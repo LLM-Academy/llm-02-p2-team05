@@ -37,3 +37,4 @@
 | 2026-12-08 | `so-jung0729` | chore/설정: main의 첫 승격 병합 커밋을 dev에 반영 | [#33](https://github.com/LLM-Academy/llm-02-p2-team05/pull/33) | [20261208_pages_results_toggle.md](conversations/20261208_pages_results_toggle.md) |
 | 2026-12-08 | `so-jung0729` | docs/README: 첫 화면·주요 기능·기술 스택 형식으로 다시 쓰기 | [#34](https://github.com/LLM-Academy/llm-02-p2-team05/pull/34) | [20261208_readme_layout.md](conversations/20261208_readme_layout.md) |
 | 2026-12-08 | `so-jung0729` | docs/기획: 제출용 기획 요약 v2와 기획 보드 통합 PDF 추가 | [#35](https://github.com/LLM-Academy/llm-02-p2-team05/pull/35) | [20261208_plan_brief_pdf.md](conversations/20261208_plan_brief_pdf.md) |
+| 2026-12-08 | `lovechoi527` | docs/기획: 분류표에서 담당 표현 모두 삭제 | [#36](https://github.com/LLM-Academy/llm-02-p2-team05/pull/36) | [20261208_feedback_triage_02.md](conversations/20261208_feedback_triage_02.md) |
