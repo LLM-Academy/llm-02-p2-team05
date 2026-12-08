@@ -44,3 +44,4 @@
 | 2026-12-08 | `so-jung0729` | rename/보관: 밸류체인 v0와 기획 보드 이전 판을 archive로 옮김 | [#40](https://github.com/LLM-Academy/llm-02-p2-team05/pull/40) | [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md) |
 | 2026-12-08 | `so-jung0729` | docs/문서: 일차별 산출물 폴더와 배포 주소 반영 | [#41](https://github.com/LLM-Academy/llm-02-p2-team05/pull/41) | [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md) |
 | 2026-12-08 | `so-jung0729` | chore/설정: 발표 자료 탭에 내보낸 PPT·PDF 올리기 | [#42](https://github.com/LLM-Academy/llm-02-p2-team05/pull/42) | [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md) |
+| 2026-12-08 | `lovechoi527` | docs/기획: 페인포인트 Top 3 v2와 JTBD 잡 스토리 추가 | [#43](https://github.com/LLM-Academy/llm-02-p2-team05/pull/43) | [20261208_plan_gap_fill.md](conversations/20261208_plan_gap_fill.md) |
