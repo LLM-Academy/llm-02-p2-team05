@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" font-family="'Pretendard','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <title>결과물 구성: 소재 카드 한 벌로 상세페이지, 영문 책자, 인스타 게시글을 만든다</title>
+  <rect width="1200" height="420" fill="#f4f6f8"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#8a97a3"/>
+    </marker>
+  </defs>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#1b2a38">소재 카드 한 벌, 홍보물 세 가지</text>
+  <text x="40" y="70" font-size="14" fill="#8a97a3">구성 예시 그림입니다. 실제 화면은 첫 결과물이 나오면 바꿉니다.</text>
+
+  <!-- 소재 카드 -->
+  <g>
+    <rect x="40" y="110" width="250" height="120" rx="12" fill="#ffffff" stroke="#0b6b57" stroke-width="2"/>
+    <text x="60" y="140" font-size="17" font-weight="700" fill="#0b6b57">브랜드 카드</text>
+    <text x="60" y="166" font-size="14" fill="#5b6873">공장 역사 · 대구 생산 공정</text>
+    <text x="60" y="188" font-size="14" fill="#5b6873">직접 하는 공정 · 인증</text>
+    <text x="60" y="210" font-size="14" fill="#5b6873">수출 실적 · 연락처</text>
+
+    <rect x="40" y="250" width="250" height="140" rx="12" fill="#ffffff" stroke="#0b6b57" stroke-width="2"/>
+    <text x="60" y="280" font-size="17" font-weight="700" fill="#0b6b57">제품 카드</text>
+    <text x="60" y="306" font-size="14" fill="#5b6873">소재 · 무게 · 48-21-145 mm</text>
+    <text x="60" y="328" font-size="14" fill="#5b6873">색상 · 핵심 강점</text>
+    <text x="60" y="350" font-size="14" fill="#5b6873">착용 컷 · 어울리는 톤</text>
+    <text x="60" y="372" font-size="14" fill="#5b6873">거래 조건</text>
+  </g>
+
+  <g stroke="#8a97a3" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M292 250 C340 250 340 140 386 140"/>
+    <path d="M292 250 L386 250"/>
+    <path d="M292 250 C340 250 340 360 386 360"/>
+  </g>
+
+  <!-- 상세페이지 -->
+  <g>
+    <rect x="390" y="100" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3dc"/>
+    <rect x="390" y="100" width="250" height="30" rx="12" fill="#1b2a38"/>
+    <rect x="390" y="118" width="250" height="12" fill="#1b2a38"/>
+    <text x="406" y="121" font-size="14" font-weight="700" fill="#ffffff">① 상세페이지</text>
+    <rect x="408" y="144" width="214" height="96" rx="6" fill="#e6ecef"/>
+    <circle cx="490" cy="192" r="20" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <circle cx="540" cy="192" r="20" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <path d="M510 190 Q515 182 520 190" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <rect x="408" y="254" width="160" height="10" rx="5" fill="#1b2a38"/>
+    <rect x="408" y="274" width="214" height="8" rx="4" fill="#c9d3dc"/>
+    <rect x="408" y="290" width="190" height="8" rx="4" fill="#c9d3dc"/>
+    <rect x="408" y="314" width="100" height="56" rx="6" fill="#e6ecef"/>
+    <rect x="522" y="314" width="100" height="56" rx="6" fill="#e6ecef"/>
+    <text x="414" y="390" font-size="13" fill="#5b6873">자사몰 · 바이어에게 보내는 링크</text>
+  </g>
+
+  <!-- 책자 -->
+  <g>
+    <rect x="670" y="100" width="250" height="300" rx="12" fill="#ffffff" stroke="#c9d3dc"/>
+    <rect x="670" y="100" width="250" height="30" rx="12" fill="#1b2a38"/>
+    <rect x="670" y="118" width="250" height="12" fill="#1b2a38"/>
+    <text x="686" y="121" font-size="14" font-weight="700" fill="#ffffff">② 영문 브랜드 책자 (PDF)</text>
+    <rect x="690" y="146" width="100" height="140" rx="4" fill="#1b2a38"/>
+    <text x="700" y="250" font-size="12" font-weight="700" fill="#ffffff">BRAND BOOK</text>
+    <text x="700" y="268" font-size="10" fill="#c9d3dc">Made in Daegu</text>
+    <rect x="800" y="146" width="100" height="140" rx="4" fill="#e6ecef"/>
+    <rect x="810" y="158" width="80" height="8" rx="4" fill="#1b2a38"/>
+    <rect x="810" y="176" width="80" height="6" rx="3" fill="#c9d3dc"/>
+    <rect x="810" y="188" width="64" height="6" rx="3" fill="#c9d3dc"/>
+    <rect x="852" y="236" width="38" height="38" fill="#ffffff" stroke="#1b2a38" stroke-width="2"/>
+    <rect x="858" y="242" width="10" height="10" fill="#1b2a38"/>
+    <rect x="874" y="242" width="10" height="10" fill="#1b2a38"/>
+    <rect x="858" y="258" width="10" height="10" fill="#1b2a38"/>
+    <rect x="876" y="260" width="6" height="6" fill="#1b2a38"/>
+    <text x="690" y="318" font-size="13" fill="#5b6873">브랜드 이야기 · 공정 · 컬렉션</text>
+    <text x="690" y="340" font-size="13" fill="#5b6873">사양표 · 상세페이지로 가는 QR</text>
+    <text x="694" y="390" font-size="13" fill="#5b6873">해외 박람회 · 바이어 상담</text>
+  </g>
+
+  <!-- 인스타 -->
+  <g>
+    <rect x="950" y="100" width="210" height="300" rx="12" fill="#ffffff" stroke="#c9d3dc"/>
+    <rect x="950" y="100" width="210" height="30" rx="12" fill="#1b2a38"/>
+    <rect x="950" y="118" width="210" height="12" fill="#1b2a38"/>
+    <text x="966" y="121" font-size="14" font-weight="700" fill="#ffffff">③ 인스타 게시글</text>
+    <rect x="968" y="144" width="174" height="174" rx="6" fill="#d6ebe4"/>
+    <circle cx="1030" cy="231" r="18" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <circle cx="1080" cy="231" r="18" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <path d="M1048 229 Q1055 221 1062 229" fill="none" stroke="#1b2a38" stroke-width="4"/>
+    <rect x="968" y="330" width="150" height="8" rx="4" fill="#c9d3dc"/>
+    <text x="968" y="360" font-size="13" fill="#0b6b57">#MadeInDaegu #Titanium</text>
+    <text x="974" y="390" font-size="13" fill="#5b6873">브랜드 인스타그램</text>
+  </g>
+</svg>

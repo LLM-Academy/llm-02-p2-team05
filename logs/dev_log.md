@@ -12,3 +12,23 @@
 | 날짜 | 담당 | 작업 | PR | 대화 기록 |
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | [확인 필요] | 저장소 초기 구성: Git 규칙(TREAGENT 기반), 폴더 구조, PR·이슈 템플릿, 자동 승격, 개발 로그 자동 기록 | 초기 커밋 (PR 없음) | [20261208_git_rules_setup.md](conversations/20261208_git_rules_setup.md) |
+| 2026-12-08 | `so-jung0729` | chore/설정: PR 소식을 Slack 하루 스레드로 알림 | [#1](https://github.com/LLM-Academy/llm-02-p2-team05/pull/1) | [20261208_pr_slack_notify.md](conversations/20261208_pr_slack_notify.md) |
+| 2026-12-08 | `so-jung0729` | fix/설정: Slack PR 알림 부모 중복 수정, 답글 TREAGENT 형식 | [#2](https://github.com/LLM-Academy/llm-02-p2-team05/pull/2) | [20261208_slack_thread_message.md](conversations/20261208_slack_thread_message.md) |
+| 2026-12-08 | `so-jung0729` | feat/설정: HTML 자료 Pages 배포와 발표 backup·PPT 내보내기 규칙 | [#3](https://github.com/LLM-Academy/llm-02-p2-team05/pull/3) | [20261208_pages_deploy.md](conversations/20261208_pages_deploy.md) |
+| 2026-12-08 | `lovechoi527` | docs/기획: 주제 발표 피드백 정리와 확정 주제 문서 추가 | [#4](https://github.com/LLM-Academy/llm-02-p2-team05/pull/4) | [20261208_topic_feedback.md](conversations/20261208_topic_feedback.md) |
+| 2026-12-08 | `so-jung0729` | docs/리서치: 대구 안경 제조업체 VOC 조사 추가 | [#5](https://github.com/LLM-Academy/llm-02-p2-team05/pull/5) | [20261208_daegu_eyewear_voc.md](conversations/20261208_daegu_eyewear_voc.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 대구 안경테 수출 마케팅 밸류체인 맵 v1 추가 | [#6](https://github.com/LLM-Academy/llm-02-p2-team05/pull/6) | [20261208_export_marketing_valuechain.md](conversations/20261208_export_marketing_valuechain.md) |
+| 2026-12-08 | `pmj1124` | docs/리서치: 페르소나 조사와 상세 프로필 추가 | [#7](https://github.com/LLM-Academy/llm-02-p2-team05/pull/7) | [20261208_persona.md](conversations/20261208_persona.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 페인포인트 정의서 v1 추가 | [#8](https://github.com/LLM-Academy/llm-02-p2-team05/pull/8) | [20261208_painpoint.md](conversations/20261208_painpoint.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 협업 후보 업체 인벤토리 v1 추가 | [#9](https://github.com/LLM-Academy/llm-02-p2-team05/pull/9) | [20261208_partner_inventory.md](conversations/20261208_partner_inventory.md) |
+| 2026-12-08 | `pmj1124` | docs/리서치: 수출 고객 여정 지도 v1 추가 | [#10](https://github.com/LLM-Academy/llm-02-p2-team05/pull/10) | [20261208_export_journey.md](conversations/20261208_export_journey.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 숫자 교차검증표 v1 추가와 기획·리서치 문서 수치 수정 | [#11](https://github.com/LLM-Academy/llm-02-p2-team05/pull/11) | [20261208_crosscheck.md](conversations/20261208_crosscheck.md) |
+| 2026-12-08 | `so-jung0729` | feat/웹: 서비스 소개 index.html 추가와 배포 사이트 구분 | [#12](https://github.com/LLM-Academy/llm-02-p2-team05/pull/12) | [20261208_web_minimal_page.md](conversations/20261208_web_minimal_page.md) |
+| 2026-12-08 | `seongjihan-19` | docs/리서치: 대구 안경 VOC 조사 v1 출처 확인 추가 | [#13](https://github.com/LLM-Academy/llm-02-p2-team05/pull/13) | [20261208_daegu_eyewear_voc_source_check.md](conversations/20261208_daegu_eyewear_voc_source_check.md) |
+| 2026-12-08 | `seongjihan-19` | docs/리서치: 대구 안경테 산업 전체 밸류체인 맵 v0 추가 | [#14](https://github.com/LLM-Academy/llm-02-p2-team05/pull/14) | [20261208_daegu_eyewear_valuechain.md](conversations/20261208_daegu_eyewear_valuechain.md) |
+| 2026-12-08 | `lovechoi527` | docs/기획: 상세페이지 구성 규칙과 서비스 명세 v1 추가 | [#15](https://github.com/LLM-Academy/llm-02-p2-team05/pull/15) | [20261208_page_structure_spec.md](conversations/20261208_page_structure_spec.md) |
+| 2026-12-08 | `so-jung0729` | docs/기획: VOC v2와 주제별 기획 보드(페르소나·여정 지도·가치사슬·페인포인트), 서비스 기획 v1 추가 | [#16](https://github.com/LLM-Academy/llm-02-p2-team05/pull/16) | [20261208_voc_v2_persona_journey.md](conversations/20261208_voc_v2_persona_journey.md) |
+| 2026-12-08 | `so-jung0729` | docs/기획: 프로젝트 소개형 README와 README 그림 추가 | [#17](https://github.com/LLM-Academy/llm-02-p2-team05/pull/17) | [20261208_service_plan_readme.md](conversations/20261208_service_plan_readme.md) |
+| 2026-12-08 | `seongjihan-19` | docs/리서치: 산업 전체 밸류체인 맵 v1 최신 자료 반영과 HTML 추가 | [#18](https://github.com/LLM-Academy/llm-02-p2-team05/pull/18) | [20261208_daegu_eyewear_valuechain_v1.md](conversations/20261208_daegu_eyewear_valuechain_v1.md) |
+| 2026-12-08 | `so-jung0729` | chore/설정: Vercel 자동 배포(Actions)와 PR 없는 자동 승격 | [#19](https://github.com/LLM-Academy/llm-02-p2-team05/pull/19) | [20261208_vercel_actions_deploy.md](conversations/20261208_vercel_actions_deploy.md) |
+| 2026-12-08 | `so-jung0729` | docs/기획: README를 현재 상태 중심으로 정리하고 데일리 산출물 분류표 추가 | [#29](https://github.com/LLM-Academy/llm-02-p2-team05/pull/29) | [20261208_readme_daily_issues.md](conversations/20261208_readme_daily_issues.md) |

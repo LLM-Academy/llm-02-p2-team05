@@ -19,7 +19,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 | `apps/server/` | API 서버와 AI 에이전트 (`src/agent/prompts/`, `src/agent/tools/`). 웹 프레임워크 하나로 처리하면 만들지 않음 |
 | `docs/` | 고쳐 쓰는 문서: `plan/`(기획·명세), `research/`(조사), `agent/`(에이전트 설계), `git-convention.md` |
 | `logs/` | 덧붙이기만 하는 기록: `dev_log.md`·`dev_log_detail.md`(개발 로그, 자동), `conversations/`(대화 기록) |
-| `presentation/YYYYMMDD/` | 발표 자료 (html, pdf, 대본, 발표 전용 이미지 `assets/`) |
+| `presentation/YYYYMMDD/` | 발표 자료 (html 원본, 내보낸 pptx, 대본, 발표 전용 이미지 `assets/`). 만드는 과정은 `backup/`, 최종본만 날짜 폴더 바로 아래 |
 | `archive/` | 폐기·보류한 문서 |
 | `.github/`, `.claude/` | 템플릿, 자동화, 스킬 |
 
@@ -73,6 +73,14 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 - 파일 이동은 `git mv`로 해서 이력을 유지합니다. 커밋 타입은 `rename`입니다.
 - 이동 전에 `원래 경로 → 새 경로 → 함께 고칠 인용 위치` 목록을 보여 주고 확인받습니다.
 - **이동 PR에는 내용 수정을 섞지 않습니다.** 이동과 내용 수정은 PR을 나눕니다.
+  - 예외: 발표 최종본을 `backup/`에서 날짜 폴더로 올릴 때는 이동과 이미지 경로 수정(`../assets/` → `assets/`)을 한 PR에 넣고 커밋만 나눕니다 (`presentation/README.md`).
+
+### 발표 자료와 배포
+
+- 발표 자료는 **HTML로 만듭니다** (PowerPoint로 직접 만들지 않음). 슬라이드는 `<section class="slide">`, 16:9(1280×720). PPT가 필요하면 최종본에서 `python .github/scripts/html_to_pptx.py <html>`로 내보내 같은 폴더에 둡니다.
+- 발표 자료는 처음부터 `presentation/YYYYMMDD/backup/`에서 만들고, 발표할 버전만 `git mv`로 날짜 폴더 바로 아래로 올립니다. 이전 최종본은 `backup/`으로 내립니다.
+- `main`에 들어간 html은 `.github/workflows/deploy-pages.yml`이 GitHub Pages에 배포합니다. `backup/` 폴더(어느 위치든)와 `apps/`는 배포하지 않습니다. 그 밖에 뺄 것은 `.github/site/exclude.txt`에 적습니다.
+- 저장소가 공개라 `backup/`도 GitHub에서는 보입니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
 - 이동한 뒤 저장소의 md·html·py에서 옛 경로를 검색해 함께 고치고, 상대 링크가 깨지지 않았는지 확인해 보고합니다.
 - 다른 브랜치가 같은 폴더를 바꾸고 있는지(`git branch -r`) 확인한 뒤 옮깁니다.
 
@@ -92,6 +100,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 - 커밋·PR·병합 요청을 받으면 `.claude/skills/git-task-commit/SKILL.md` 순서를 따릅니다.
 - `main`, `dev`에 직접 푸시하지 않습니다. 병합은 팀원 1명 승인 후 사람이 합니다.
 - `dev → main`은 `.github/workflows/promote-dev-to-main.yml`이 하루 3번(09:07, 12:07, 18:07 KST) 자동으로 합니다. 멈출 때는 저장소 변수 `AUTO_PROMOTE`를 `false`로 둡니다.
+- PR을 열거나 병합·닫으면 `.github/workflows/pr-slack-notify.yml`이 Slack 채널의 "오늘 PR 스레드"에 답글로 알립니다. 설정과 끄는 방법은 `docs/git-convention.md` "Slack PR 알림".
 - 이슈는 자동으로 만들지 않습니다. 사용자가 요청할 때만 만듭니다.
 - 기존 미커밋 변경을 임의로 덮어쓰거나 삭제하지 않습니다. 파일 삭제는 목록을 먼저 보여 주고 확인받습니다.
 

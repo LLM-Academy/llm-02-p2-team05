@@ -3,3 +3,325 @@
 - 날짜별 요약: [dev_log.md](dev_log.md)
 - 작업 PR이 `dev`에 병합되면 `.github/workflows/dev-log.yml`이 자동으로 덧붙입니다. 손으로 고치지 않습니다.
 - PR 본문의 "변경 내용"과 "수용 기준 검증"의 `미확인` 행을 옮긴 것입니다. 작성 당시 설명이며 다시 검증하지 않았습니다.
+
+## 2026-12-08
+
+### [#1](https://github.com/LLM-Academy/llm-02-p2-team05/pull/1) chore/설정: PR 소식을 Slack 하루 스레드로 알림
+
+- `so-jung0729` · `chore/config-pr-slack-notify` → `dev` · 12:03 병합 · 파일 5개 · +174 −2
+- 대화 기록: [20261208_pr_slack_notify.md](conversations/20261208_pr_slack_notify.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    PR을 열거나(리뷰 준비 완료 포함) 병합·닫으면 Slack `실전프로젝트-5조` 채널의 "📋 MM/DD PR 스레드"에 답글로 알리는 워크플로(`pr-slack-notify.yml`)를 추가했습니다. 채널에는 하루에 메시지 1개만 올라옵니다.
+
+    **왜 바꿨나**
+    `docs/git-convention.md`의 `결정 필요` 항목(Slack 알림)을 정했습니다. PR마다 채널 메시지가 생기면 팀 대화가 묻혀서, 하루 스레드 하나에 모으는 방식을 골랐습니다. GitHub 앱과 Incoming Webhook은 정해 둔 메시지 아래로 답글을 달 수 없어 고르지 않았습니다.
+- 미확인
+    - | 6 | 병합하면 같은 날 스레드에 "병합됨" 답글이 달린다 | 병합 후 확인 | 미확인 |
+
+### [#2](https://github.com/LLM-Academy/llm-02-p2-team05/pull/2) fix/설정: Slack PR 알림 부모 중복 수정, 답글 TREAGENT 형식
+
+- `so-jung0729` · `fix/config-slack-thread-message` → `dev` · 12:18 병합 · 파일 3개 · +100 −22
+- 대화 기록: [20261208_slack_thread_message.md](conversations/20261208_slack_thread_message.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Slack PR 알림에서 하루 부모 메시지가 이벤트마다 새로 생기던 버그를 고쳤습니다. 부모 메시지는 안내 문장으로, 답글은 TREAGENT 알림 형식으로 바꿨고, PR 링크 미리보기(본문 펼침)를 껐습니다.
+
+    **왜 바꿨나**
+    PR #1을 열고 병합했을 때 부모 메시지(`📋 12/08 PR 스레드`)가 두 개 생겼습니다. 부모를 글 전체가 같은지로 찾았는데, Slack은 이모지를 `:clipboard:` 같은 이름으로 저장해서 항상 못 찾았습니다 [미검증: 저장된 원문은 직접 보지 못함]. 이제 봇이 쓴 글(`bot_id` 있음) 중 `MM/DD 오늘의 PR`이 들어 있는 것으로 찾고, 여러 개면 먼저 만든 것에 답글을 답니다.
+
+    답글 아래에 PR 본문("이슈 / 해당 없음 / 변경 종류 ...")이 펼쳐져 나와서 `unfurl_links: false`로 껐습니다. 답글 내용은 팀이 익숙한 TREAGENT 형식으로 맞췄습니다. 병합 알림에는 "작업 시작 전에 dev를 받아 가세요"가 들어갑니다.
+
+    ```
+    📋 12/08 오늘의 PR
+       오늘 올라온 PR은 이 스레드에 모아요. 리뷰 요청이 보이면 확인 부탁드려요 🙏
+      └ 👀 리뷰 요청 — sojung님이 PR을 올렸어요.
+        feat/웹: 에이전트 대화 화면 추가
+        `feat/web-chat-panel` → `dev`
+        확인 부탁해요: https://github.com/.../pull/12
+      └ ✅ dev 반영 — feat/웹: 에이전트 대화 화면 추가
+        pmj님이 dev에 병합했어요. 작업 시작 전에 dev를 받아 가세요.
+    ```
+- 미확인
+    - | 6 | 병합 답글이 실제 Slack에서 이 PR의 리뷰 요청 답글과 같은 부모에 달린다 | 병합 후 확인 | 미확인 |
+    - | 7 | 실제 Slack에서 PR 본문 미리보기가 나오지 않는다 (GitHub 앱 미리보기까지 막히는지 [미검증]) | 병합 후 확인 | 미확인 |
+
+### [#3](https://github.com/LLM-Academy/llm-02-p2-team05/pull/3) feat/설정: HTML 자료 Pages 배포와 발표 backup·PPT 내보내기 규칙
+
+- `so-jung0729` · `feat/config-pages-deploy` → `dev` · 12:48 병합 · 파일 10개 · +554 −10
+- 대화 기록: [20261208_pages_deploy.md](conversations/20261208_pages_deploy.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - TREAGENT처럼 `main`의 html을 GitHub Pages로 배포합니다 (`deploy-pages.yml`, `build_site.py`, `exclude.txt`). `backup/` 폴더(어느 위치든)와 `apps/`는 배포하지 않습니다.
+    - 발표 자료는 처음부터 `presentation/YYYYMMDD/backup/`에서 만들고, 발표할 최종본만 `git mv`로 날짜 폴더 바로 아래로 올립니다.
+    - 발표는 HTML로 만들고(`<section class="slide">`, 16:9), PPT가 필요하면 최종본에서 `html_to_pptx.py`로 내보냅니다.
+    - 자동 승격 뒤 Pages 배포를 다시 실행합니다.
+
+    **왜 바꿨나**
+    발표를 만드는 과정 파일이 최종본과 섞이지 않게 하고, html 자료를 웹에서 바로 볼 수 있게 하되 과정(backup)은 사이트에 넣지 않기 위해서입니다. 원본을 HTML 하나로 두면 배포와 PPT를 같은 원본에서 만들 수 있습니다.
+- 미확인
+    - | 7 | 실제 GitHub Pages 배포, 자동 승격 뒤 재배포 | Pages를 켠 뒤 Actions에서 확인 | 미확인 |
+
+### [#4](https://github.com/LLM-Academy/llm-02-p2-team05/pull/4) docs/기획: 주제 발표 피드백 정리와 확정 주제 문서 추가
+
+- `lovechoi527` · `docs/plan-topic-feedback` → `dev` · 15:02 병합 · 파일 3개 · +197 −1
+- 대화 기록: [20261208_topic_feedback.md](conversations/20261208_topic_feedback.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/8 주제 발표 피드백 정리와 확정 주제 문서(v1)를 `docs/plan/`에 추가했습니다.
+
+    **왜 바꿨나**
+    확정 주제, 에이전트 역할, 범위, 협업 업체 확보 일정을 팀이 같은 문서로 보기 위해서입니다. 첨부받은 원본을 내용 수정 없이 그대로 옮겼습니다.
+- 미확인
+    - | 3 | 문서 안의 사실·수치가 출처와 맞다 | 출처 대조 | 미확인 |
+
+### [#5](https://github.com/LLM-Academy/llm-02-p2-team05/pull/5) docs/리서치: 대구 안경 제조업체 VOC 조사 추가
+
+- `so-jung0729` · `docs/research-daegu-eyewear-voc` → `dev` · 15:07 병합 · 파일 3개 · +141 −1
+- 대화 기록: [20261208_daegu_eyewear_voc.md](conversations/20261208_daegu_eyewear_voc.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    대구 안경 제조업체·안경원 VOC를 웹 기사에서 모아 `docs/research/`에 조사 문서로 추가했습니다. VOC 표, 기존 인용 3개의 원 출처, 주제별 어려움, 페르소나 가설 3개 검증, 박람회 홍보물 대행 경쟁 업체 표가 들어 있습니다.
+
+    **왜 바꿨나**
+    업체가 직접 한 말이 2차 인용 3개뿐이었고, 그 원 출처도 확인되지 않았습니다. 확인 결과 인용 ①은 매일신문 2025-03-11의 이름 없는 업계 관계자 발언(설문 아님), 인용 ②는 한국안경신문 2021-11-18 자체 설문(안경원 100곳)이었습니다.
+- 미확인
+    - | 2 | 인용 문구가 원문과 같다 | 가져오기 도구 요약본 기준으로만 확인 | 미확인 |
+
+### [#6](https://github.com/LLM-Academy/llm-02-p2-team05/pull/6) docs/리서치: 대구 안경테 수출 마케팅 밸류체인 맵 v1 추가
+
+- `lovechoi527` · `docs/research-eyewear-export-valuechain` → `dev` · 15:24 병합 · 파일 3개 · +279 −1
+- 대화 기록: [20261208_export_marketing_valuechain.md](conversations/20261208_export_marketing_valuechain.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    대구 자체 브랜드 안경테 제조사의 수출 마케팅 구간(소재 정리 → 콘텐츠 제작 → 노출·배포 → 상담·샘플 → 주문·재주문)을 Day 10 강의의 네 층(활동·이해관계자·돈·데이터) 틀로 정리한 밸류체인 맵 v1을 추가했습니다. Mermaid 맵, 병목 2·비용 2·기회 3 마커와 근거, 우선순위, 검증 목록, 출처(S1~S12)가 들어 있습니다.
+
+    **왜 바꿨나**
+    확정 주제(수출용 다국어 상세페이지 생성 에이전트)가 밸류체인 어디에 들어가는지 근거와 함께 보이기 위해서입니다. 우선 기회는 "한 번 입력 → 다국어 상세페이지·카탈로그 생성"으로 정리됐습니다.
+- 미확인
+    - | 3 | Mermaid 맵이 GitHub에서 그려짐 | PR Files changed 화면 | 미확인 |
+
+### [#7](https://github.com/LLM-Academy/llm-02-p2-team05/pull/7) docs/리서치: 페르소나 조사와 상세 프로필 추가
+
+- `pmj1124` · `docs/research-persona` → `dev` · 15:28 병합 · 파일 5개 · +657 −2
+- 대화 기록: [20261208_persona.md](conversations/20261208_persona.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    페르소나 3명(제조사 대표, 수출 실무자, 해외 바이어)의 조사 근거와 상세 프로필을 추가하고, 프로필을 HTML로도 정리했습니다.
+
+    **왜 바꿨나**
+    화면 기획, 프롬프트, 시연에서 같은 인물을 기준으로 이야기하기 위해서입니다. VOC 조사에 없던 수출 쪽과 해외 바이어 쪽 근거를 보충했습니다.
+- 미확인
+    - | 3 | 인물 설정이 실제 업체와 맞다 | 업체 인터뷰 필요 | 미확인 |
+
+### [#8](https://github.com/LLM-Academy/llm-02-p2-team05/pull/8) docs/리서치: 페인포인트 정의서 v1 추가
+
+- `lovechoi527` · `docs/research-painpoint` → `dev` · 15:37 병합 · 파일 3개 · +336 −1
+- 대화 기록: [20261208_painpoint.md](conversations/20261208_painpoint.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Day 11 강의 방법으로 페인포인트 정의서 v1을 추가했습니다. VOC 35건 정리(번호·여정 단계·좋음/나쁨), 대표 페르소나(칸마다 VOC 번호), 6단계 여정 지도, 가치사슬(소재 → 제조 → 유통 → 주문 → 판매), 점수 기반 Top 3와 보류 목록을 담았습니다.
+
+    **왜 바꿨나**
+    다음 단계(AX 기회, spec)의 입력이 될 문제 정의가 필요해서입니다. Top 3는 P1 강점 정리 못함(45), P2 제작비 지원 의존(24), P3 바이어 판단 근거 부족(24)입니다.
+- 미확인
+    - | 2 | VOC 표본 20건 사람 재분류 | - | 미확인 |
+    - | 3 | Mermaid 그림이 GitHub에서 깨지지 않는다 | GitHub 화면 | 미확인 |
+
+### [#9](https://github.com/LLM-Academy/llm-02-p2-team05/pull/9) docs/리서치: 협업 후보 업체 인벤토리 v1 추가
+
+- `lovechoi527` · `docs/research-partner-inventory` → `dev` · 15:53 병합 · 파일 3개 · +224 −1
+- 대화 기록: [20261208_partner_inventory.md](conversations/20261208_partner_inventory.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    협업 후보 업체 인벤토리 v1을 추가했습니다. 기사 속 자체 브랜드 업체 8곳, MIDO 2026 대구공동관 18곳, DIOPS 2026 국내 완제품 업체 67곳을 표로 정리했고, 중복을 빼면 후보는 81곳(대구 소재 확인 21곳)입니다. 칸마다 대구 소재, 자체 브랜드, 수출, 연락 경로, 근거 출처, 상태를 적었고 확인 못 한 칸은 `[확인 필요]`입니다.
+
+    **왜 바꿨나**
+    주제 발표 피드백대로 실제 업체 1곳과 함께 진행해야 해서입니다. 12/9~10 연락, 12/11 업체 확정에 쓸 목록입니다. 우선 연락 후보는 팬텀옵티칼, 어반아이웨어, 반도옵티칼, 정스옵티칼입니다.
+- 미확인
+    - | 3 | 기사 내용이 원문과 맞다 | 웹 가져오기 도구 요약으로만 확인 | 미확인 |
+
+### [#10](https://github.com/LLM-Academy/llm-02-p2-team05/pull/10) docs/리서치: 수출 고객 여정 지도 v1 추가
+
+- `pmj1124` · `docs/research-voc-journey` → `dev` · 16:09 병합 · 파일 4개 · +150 −1
+- 대화 기록: [20261208_export_journey.md](conversations/20261208_export_journey.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    페인포인트 정의서의 여섯 단계와 P1~P3에 맞춰, 칸마다 근거 번호를 붙인 수출 고객 여정 지도를 추가했습니다. 대구 업체 25곳의 영문 제품 페이지도 직접 확인했습니다.
+
+    **왜 바꿨나**
+    정의서에 `[확인 필요]`로 남은 부분의 근거를 찾기 위해서입니다.
+
+    - P1: 25곳 중 18곳에 영어로 된 특징 설명이 없음. 원인은 아직 모름
+    - P2: 수출바우처 자부담은 매출 100억 원 미만 기준 30%. "지원이 끊기면 못 만든다"는 직접 근거는 없음
+    - P3: 최소 주문·납기·샘플 조건을 적은 곳이 25곳 중 0곳. 카탈로그는 확인하지 못함
+- 미확인
+    - | 3 | 25곳 판정이 맞다 | AI가 두 번 확인함 (두 번째에 특징 설명 6→7곳, 무게 1→2곳으로 고침). 사람 확인 필요 | 미확인 |
+
+### [#11](https://github.com/LLM-Academy/llm-02-p2-team05/pull/11) docs/리서치: 숫자 교차검증표 v1 추가와 기획·리서치 문서 수치 수정
+
+- `lovechoi527` · `docs/research-crosscheck` → `dev` · 16:10 병합 · 파일 8개 · +219 −10
+- 대화 기록: [20261208_crosscheck.md](conversations/20261208_crosscheck.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    기획·리서치 문서 6개의 숫자를 문서끼리, 그리고 원출처와 대조한 교차검증표를 추가하고, 찾은 불일치 중 3건을 기존 문서에 반영했습니다.
+
+    **왜 바꿨나**
+    같은 수치가 문서마다 다른 연도·출처로 적혀 있었습니다. 자체 브랜드 비중 15.7%→20.6%의 비교 연도, 대구 제조업체 약 70%의 "(2024)" 표기와 출처 날짜, DIOPS 2026 참가 135곳(해외 11개사 포함)을 협업 후보 수로 쓴 부분입니다.
+- 미확인
+    - | 4 | 자체 브랜드 비중 비교 연도 확정 | 진흥원 통계지표조사 원문 | 미확인 |
+
+### [#12](https://github.com/LLM-Academy/llm-02-p2-team05/pull/12) feat/웹: 서비스 소개 index.html 추가와 배포 사이트 구분
+
+- `so-jung0729` · `feat/web-minimal-page` → `dev` · 16:13 병합 · 파일 5개 · +116 −9
+- 대화 기록: [20261208_web_minimal_page.md](conversations/20261208_web_minimal_page.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/web/index.html`에 디자인 없는 서비스 소개 "준비 중" 페이지를 추가하고, README에 사이트 두 개(작업물 모음 = GitHub Pages, 프로젝트 결과 웹페이지 = Vercel)를 구분하는 "배포" 절을 넣었습니다.
+
+    **왜 바꿨나**
+    Vercel의 GitHub 조직 연동은 조직 소유자 승인이 필요해 대기 중입니다. 승인 없이 Vercel CLI로 배포하기로 했고, 웹 프레임워크가 아직 정해지지 않아 정적 페이지 한 장으로 배포 경로부터 확인하려고 합니다. README의 Pages 문구("아직 Pages를 켜지 않음")도 실제 상태에 맞게 고쳤습니다.
+- 미확인
+    - | 4 | Vercel로 배포된다 | - | 미확인 (이 PR 뒤에 진행) |
+
+### [#13](https://github.com/LLM-Academy/llm-02-p2-team05/pull/13) docs/리서치: 대구 안경 VOC 조사 v1 출처 확인 추가
+
+- `seongjihan-19` · `docs/research-voc-source-check` → `dev` · 16:14 병합 · 파일 3개 · +174 −1
+- 대화 기록: [20261208_daegu_eyewear_voc_source_check.md](conversations/20261208_daegu_eyewear_voc_source_check.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    대구 안경 VOC 조사 v1의 인용과 수치를 원문 기사와 대조한 출처확인 문서를 추가했습니다.
+
+    **왜 바꿨나**
+    v1은 웹 도구가 요약한 본문 기준이라, 핵심 기사 7개와 추가 자료 4개를 원문으로 다시 읽어 v1과 다르게 읽히는 부분(페르소나 ③ 근거, "각 분야 1~2명"의 단위, 인터뷰 업체 규모)을 정리했습니다.
+- 미확인
+    - | 1 | 인용이 원문과 맞는다 | 결과 문서 3장 (브라우저로 원문 대조, 문서 작성 시) | 미확인 (이 PR 작성자는 다시 확인하지 않음) |
+
+### [#14](https://github.com/LLM-Academy/llm-02-p2-team05/pull/14) docs/리서치: 대구 안경테 산업 전체 밸류체인 맵 v0 추가
+
+- `seongjihan-19` · `docs/research-daegu-eyewear-valuechain` → `dev` · 16:14 병합 · 파일 4개 · +267 −1
+- 대화 기록: [20261208_daegu_eyewear_valuechain.md](conversations/20261208_daegu_eyewear_valuechain.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Day10 「산업 밸류체인 맵핑」 프레임(네 층 + 병목·비용·기회)으로 대구 안경테 산업 전체 밸류체인 맵 v0를 추가하고, 기존 수출 마케팅 밸류체인 맵 v1과 서로 링크했습니다.
+
+    **왜 바꿨나**
+    기존 v1은 수출 마케팅 구간 세부를 다루고, 원자재·하청 가공·국내 도매 유통은 `[확인 필요]`로 비어 있었습니다. 이 칸들을 원문 자료(KOTRA MIDO 2027 공고, 2013년 도매 유통 논문, 2011년 안경산업 보고서)로 채운 산업 전체 개요를 별도 문서로 둡니다. 모든 칸에 출처 번호와 확인 수준(A 원문 직접 추출 / B 웹 도구가 읽은 본문 / C 팀 대조 완료)을 붙였고, 금액·비율은 원문에 있는 것만 적었습니다.
+- 미확인
+    - | 2 | B등급 출처 내용이 원문과 맞는다 | 웹 도구가 기사 본문을 읽어 정리한 내용 기준 | 미확인 |
+    - | 4 | Mermaid 그림이 GitHub에서 그려진다 | PR Files changed 미리보기 | 미확인 |
+    - | 5 | 강의 4교시 팀 검증(원페이지 대조, 불일치 목록) | 팀 토론 | 미확인 |
+
+### [#15](https://github.com/LLM-Academy/llm-02-p2-team05/pull/15) docs/기획: 상세페이지 구성 규칙과 서비스 명세 v1 추가
+
+- `lovechoi527` · `docs/plan-page-structure-spec` → `dev` · 16:23 병합 · 파일 4개 · +482 −1
+- 대화 기록: [20261208_page_structure_spec.md](conversations/20261208_page_structure_spec.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    상세페이지 구성 규칙 v1(`docs/plan/page_structure.md`)과 서비스 명세 v1(`docs/plan/spec.md`)을 추가했습니다.
+
+    **왜 바꿨나**
+    확정 주제의 "7개 섹션 상세페이지"와 에이전트 6개가 문서로 정해져 있지 않아, 카피·검수 기준과 입력·출력·흐름을 한곳에 정리했습니다.
+    - 7개 섹션: 첫 화면, 핵심 사양, 디자인과 착용감, 만듦새와 원산지, 브랜드, 거래 조건, 문의 (바이어 읽는 순서 기준)
+    - 사이즈 표기: `48-21-145 mm` 한 줄 + 렌즈폭·브릿지·다리 길이 표 (ISO 8624 정의 확인)
+    - 원산지: 업체가 기준 충족을 확인한 경우에만 `Made in Korea`
+- 미확인
+    - | 4 | 대외무역관리규정 현행 조문, ISO 12870 □ 표기 | 원문 확인 | 미확인 (`[확인 필요]`로 표시) |
+
+### [#16](https://github.com/LLM-Academy/llm-02-p2-team05/pull/16) docs/기획: VOC v2와 주제별 기획 보드(페르소나·여정 지도·가치사슬·페인포인트), 서비스 기획 v1 추가
+
+- `so-jung0729` · `docs/research-voc-v2-persona-journey` → `dev` · 16:30 병합 · 파일 16개 · +2627 −1
+- 대화 기록: [20261208_voc_v2_persona_journey.md](conversations/20261208_voc_v2_persona_journey.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    VOC를 48건으로 늘려 CSV·HTML로 저장하고, 페르소나·여정 지도·가치사슬·페인포인트를 정리했습니다. 이를 주제별 카드형 "기획 보드" 6페이지로 나누어 서로 연결하고, 여정 지도(감정 곡선)·가치사슬(흐름도)·VOC·페인포인트는 그래프로 그렸습니다. 기획안 링크 대상인 서비스 기획 v1(md·html)도 함께 넣었습니다.
+
+    **왜 바꿨나**
+    VOC 24건으로는 원인 묶음을 세우기 부족했고, 기획 산출물이 문서 여러 개에 흩어져 팀원이 한눈에 보기 어려웠습니다. 보드에서 카드를 누르면 근거 VOC와 다른 페이지 카드가 그 자리에서 열립니다.
+- 미확인
+    - | 8 | 기사 인용이 원문과 같다 | - | 미확인 (V07, V29, V39) |
+    - | 9 | 모바일 화면에서 깨지지 않는다 | - | 미확인 |
+
+### [#17](https://github.com/LLM-Academy/llm-02-p2-team05/pull/17) docs/기획: 프로젝트 소개형 README와 README 그림 추가
+
+- `so-jung0729` · `docs/plan-service-definition` → `dev` · 16:33 병합 · 파일 8개 · +336 −51
+- 대화 기록: [20261208_service_plan_readme.md](conversations/20261208_service_plan_readme.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    루트 `README.md`를 프로젝트 소개 페이지로 다시 썼고, README에 쓰는 그림 5개를 `docs/images/`에 추가했습니다.
+    - 맨 위 바로가기: 우리 웹페이지(Vercel, 준비 중) / 작업물 모음(GitHub Pages) / 진행 상황
+    - 대상, 결과물(구성 그림), 이용 흐름(6단계 그림)
+    - "지금 개발 중인 것": 일차별 진행표, 영역별 담당·상태, 팀이 정할 것
+    - "볼 수 있는 곳": 두 사이트 구분, 작업물 미리보기, 기획 보드·서비스 기획·서비스 명세 링크
+    - 폴더 구조·협업 규칙은 맨 아래 접기로 옮김
+
+    **왜 바꿨나**
+    README가 규칙 문서에 가까워서, 처음 보는 사람이 무엇을 만드는지, 어디까지 왔는지, 결과물을 어디서 보는지 알기 어려웠습니다. 출처 표는 README에서 빼고 기획·조사 문서에 맡겼습니다.
+- 미확인
+    - | 3 | GitHub PR 화면에서 README와 그림이 제대로 보인다 | Files changed에서 확인 | 미확인 |
+    - | 4 | Pages 링크(작업물 모음, 미리보기, 기획 보드)가 열린다 | - | 미확인 `[확인 필요: Pages 첫 배포 전]` |
+
+### [#18](https://github.com/LLM-Academy/llm-02-p2-team05/pull/18) docs/리서치: 산업 전체 밸류체인 맵 v1 최신 자료 반영과 HTML 추가
+
+- `seongjihan-19` · `docs/research-valuechain-recent-sources` → `dev` · 16:45 병합 · 파일 3개 · +530 −0
+- 대화 기록: [20261208_daegu_eyewear_valuechain_v1.md](conversations/20261208_daegu_eyewear_valuechain_v1.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    산업 전체 밸류체인 맵 v0에 최근 자료(2022~2026)를 반영한 v1과, 이를 한 화면(1280×720)으로 옮긴 HTML을 추가했습니다.
+
+    **왜 바꿨나**
+    v0의 여러 칸이 2011·2013년 자료에 기대고 있었습니다. 최근 3년(없으면 5년) 자료로 다시 찾아 새 출처 6개(S18~S23)를 넣고, 최근 자료를 찾지 못한 칸은 지우지 않고 `[5년 초과]`로 표시했습니다. 병목 1은 무역협회 조사(해외마케팅·홍보 역량 부족 56.5%, 2026)로 근거를 바꿨고, 기회 3의 데이터 접근 문제는 진흥원 국가별 수출 요약표가 공개되어 있어 해소했습니다.
+- 미확인
+    - | 6 | 강의 4교시 팀 검증 | 팀 토론 | 미확인 |
+
+### [#19](https://github.com/LLM-Academy/llm-02-p2-team05/pull/19) chore/설정: Vercel 자동 배포(Actions)와 PR 없는 자동 승격
+
+- `so-jung0729` · `chore/config-vercel-deploy` → `dev` · 17:06 병합 · 파일 5개 · +192 −58
+- 대화 기록: [20261208_vercel_actions_deploy.md](conversations/20261208_vercel_actions_deploy.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    1. `apps/web/`을 GitHub Actions + Vercel CLI로 배포하는 워크플로(`deploy-vercel.yml`)를 추가했습니다. `dev`로 가는 PR은 미리보기 배포와 주소 댓글, `main`은 운영 배포입니다.
+    2. `dev → main` 자동 승격을 PR 없이 fast-forward push로 바꿨습니다.
+
+    **왜 바꿨나**
+    - Vercel GitHub 연동은 조직 소유자의 앱 설치 승인이 필요해 막혀 있습니다. Vercel 문서의 CI 방식(`vercel pull` → `vercel build` → `vercel deploy --prebuilt`)으로 승인 없이 자동 배포합니다.
+    - 자동 승격이 오늘 두 번 실패했습니다: "GitHub Actions is not permitted to create or approve pull requests". 조직 정책으로 저장소 설정이 잠겨 있어 켤 수 없습니다. 그래서 `main`이 계속 예전 상태이고, Pages 워크플로가 `main`에 없어 작업물 모음 사이트가 404입니다.
+    - `main`에 보호 규칙이 없고 `main`이 `dev`의 조상이라 fast-forward push가 가능합니다. 병합 커밋이 없어지므로 "main을 dev에 합치기" 단계도 지웠습니다.
+- 미확인
+    - | 3 | `gh pr comment --edit-last --create-if-none` 옵션이 있다 | 로컬 `gh` 2.103 도움말 | 통과 (러너 버전은 미확인) |
+    - | 4 | PR에서 Vercel 미리보기 주소가 댓글로 달린다 | - | 미확인 (Secrets 미등록) |
+    - | 5 | 자동 승격이 PR 없이 `main`을 올린다 | - | 미확인 (`main`에 올라간 뒤 확인) |
+
+### [#29](https://github.com/LLM-Academy/llm-02-p2-team05/pull/29) docs/기획: README를 현재 상태 중심으로 정리하고 데일리 산출물 분류표 추가
+
+- `so-jung0729` · `docs/plan-readme-daily-issues` → `dev` · 17:10 병합 · 파일 4개 · +220 −111
+- 대화 기록: [20261208_readme_daily_issues.md](conversations/20261208_readme_daily_issues.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    README를 저장소 현재 상태 중심으로 줄였습니다. 일정·영역 상태는 일차별 이슈(#20~#28)로, 작업물 미리보기는 `docs/README.md`로 옮겼습니다. 데일리 산출물(1일차~최종)마다 다시 쓸 강의 산출물을 정리한 분류표를 추가했습니다.
+
+    **왜 바꿨나**
+    README에 기획 설명과 일정 표가 길게 들어가 폴더 구조·실행 방법 같은 현재 상태가 묻혀 있었습니다. 진행 상황은 LMS 제출 단위(일차)로 이슈에서 체크하는 편이 맞아서 옮겼습니다.
+- 미확인
+    - | 4 | docs/README의 그림·링크가 깨지지 않는다 | GitHub 화면에서 확인 | 미확인 |
+    - | 5 | 분류표가 강의 산출물을 빠짐없이 담았다 | 강의 노트 "오늘의 목표와 산출물" 절과 본문 파일 경로 기준, 본문 전체는 읽지 않음 | 미확인 |

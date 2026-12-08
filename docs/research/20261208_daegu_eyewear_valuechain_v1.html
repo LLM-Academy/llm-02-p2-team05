@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>대구 안경테 산업 전체 밸류체인 맵 v1</title>
+<style>
+  :root{
+    --ink:#1f2328; --sub:#59636e; --line:#d0d7de; --bg:#ffffff; --band:#f6f8fa;
+    --money:#d9730d; --data:#2f6fdb;
+    --bn-fill:#FEF3DC; --bn-stroke:#E89B00;
+    --cost-fill:#FCEBE5; --cost-stroke:#E8603C;
+    --opp-fill:#EEF7E2; --opp-stroke:#9BD24B;
+    --team-fill:#D9F2EF; --team-stroke:#1A9E8F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#e9ecef;width:100%;height:100%;overflow:hidden}
+  body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);
+       display:flex;justify-content:center;align-items:center}
+  /* 16:9 고정 슬라이드. 한국어는 단어(띄어쓰기) 단위로만 줄바꿈 */
+  .slide{flex:none;width:1280px;height:720px;background:var(--bg);padding:10px 16px 8px;position:relative;
+         transform-origin:center center;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+         word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:6px}
+  header h1{font-size:20px;font-weight:800;letter-spacing:-0.3px}
+  header .meta{font-size:11px;color:var(--sub);text-align:right;line-height:1.45}
+  .grid{display:grid;grid-template-columns:92px 168px 190px 202px 352px 206px;column-gap:6px;row-gap:4px;flex:1;min-height:0}
+  .lab{font-size:12px;font-weight:800;display:flex;flex-direction:column;justify-content:center;padding:0 6px;
+       border-radius:6px;background:var(--band);line-height:1.3}
+  .lab small{font-weight:500;font-size:10px;color:var(--sub)}
+  .cell{font-size:10.5px;line-height:1.38;border-radius:6px;padding:5px 7px;min-width:0}
+  .src{color:var(--sub);font-size:9.5px;white-space:nowrap}
+  .tbd{color:#9a6700;font-weight:700;white-space:nowrap}
+  .old{color:#8250df;font-weight:700;font-size:9px;border:1px solid #c8b3f0;border-radius:3px;padding:0 2px;white-space:nowrap}
+  b{font-weight:800}
+
+  /* ① 활동 */
+  .stage{border:1.5px solid var(--ink);background:#fff;position:relative}
+  .stage .no{display:inline-block;width:17px;height:17px;border-radius:50%;background:var(--ink);color:#fff;
+             font-size:10px;font-weight:800;text-align:center;line-height:17px;margin-right:4px}
+  .stage .nm{font-size:12.5px;font-weight:800}
+  .stage .ds{margin-top:3px}
+  .stage:not(.last)::after{content:"";position:absolute;right:-7px;top:50%;width:0;height:0;
+       border-left:7px solid var(--ink);border-top:6px solid transparent;border-bottom:6px solid transparent;transform:translateY(-50%)}
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+  .lane{border:1px solid var(--line);border-radius:5px;padding:3px 5px;background:#fff}
+  .lane .lt{font-weight:800;font-size:10px;color:var(--sub)}
+  .team{background:var(--team-fill);border:1.5px solid var(--team-stroke)}
+  .lanes1{display:flex;flex-direction:column;gap:4px;margin-top:3px}
+
+  /* ② 이해관계자 */
+  .sh{background:#fff;border:1px solid var(--line)}
+  .sh .inf{color:var(--sub)}
+
+  /* ③ 돈 */
+  .moneyrow{grid-column:2 / 7;position:relative;display:grid;grid-template-columns:168px 190px 202px 352px 206px;column-gap:6px;
+            background:#fff7ef;border-radius:6px;padding:16px 0 4px}
+  .moneyrow::before{content:"";position:absolute;left:14px;right:8px;top:7px;border-top:2.5px solid var(--money)}
+  .moneyrow::after{content:"";position:absolute;left:4px;top:2px;border-right:11px solid var(--money);
+            border-top:6px solid transparent;border-bottom:6px solid transparent}
+  .moneyrow .arrowlab{position:absolute;right:12px;top:-1px;font-size:9.5px;color:var(--money);font-weight:800;background:#fff7ef;padding:0 4px}
+  .m{font-size:10.5px;line-height:1.38;padding:0 7px}
+  .m .chip{display:block;border-left:3px solid var(--money);padding-left:5px;margin-bottom:3px}
+  .m .side{border-left:3px dotted var(--money)}
+  .m .memo{color:var(--sub);font-size:9.5px}
+
+  /* ④ 데이터 */
+  .dt{border:1.5px dashed var(--data);background:#f3f7ff}
+  .dt .who{color:var(--data);font-weight:700}
+  .fb{grid-column:2 / 7;position:relative;height:22px}
+  .fb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .fb .fbl{position:absolute;font-size:10px;color:var(--data);font-weight:700;background:#fff;padding:0 4px;white-space:nowrap}
+
+  /* 마커 */
+  .mk{display:block;border-radius:5px;padding:2px 6px;margin-bottom:3px;font-size:10.3px;line-height:1.33}
+  .bn{background:var(--bn-fill);border:1.5px solid var(--bn-stroke)}
+  .cost{background:var(--cost-fill);border:1.5px solid var(--cost-stroke)}
+  .opp{background:var(--opp-fill);border:1.5px solid var(--opp-stroke)}
+  .mk .t{font-weight:800}
+  .none{color:var(--sub);font-size:10px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px}
+  .mkcols{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .warn{font-size:9.5px;color:#9a6700;font-weight:700;margin-top:1px}
+
+  footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:5px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .sw{display:inline-block;width:18px;height:11px;border-radius:3px}
+  .fnote{font-size:9.5px;color:var(--sub);text-align:right;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+  <header>
+    <h1>대구 안경테 산업 전체 밸류체인 맵 <span style="font-weight:600;color:var(--sub)">v1 · 최신 자료 반영 · 팀 검증 전</span></h1>
+    <div class="meta">Day10 「산업 밸류체인 맵핑」 네 층 + 병목·비용·기회 · 2026-12-08<br>
+      수출 마케팅 구간 세부: 20261208_eyewear_export_marketing_valuechain_v1.md</div>
+  </header>
+
+  <div class="grid">
+    <!-- ① 활동 -->
+    <div class="lab">① 활동<small>단계</small></div>
+    <div class="cell stage"><span class="no">1</span><span class="nm">원자재·부품 조달</span>
+      <div class="ds">소재·부속품 확보. "대부분의 안경 부속품을 중국에서 들여와 조립만" (2025) <span class="src">[S7][S20]</span></div></div>
+    <div class="cell stage"><span class="no">2</span><span class="nm">공정별 가공 (분업·하청)</span>
+      <div class="ds">금형·프레스·연마·도금 등을 업체마다 나눠 맡음 <span class="old">5년 초과</span> <span class="src">[S3][S4][S5]</span>. 대구3산단은 5명 이하 영세 공장이 대부분 (2025) <span class="src">[S20]</span></div></div>
+    <div class="cell stage"><span class="no">3</span><span class="nm">완제품 제조</span>
+      <div class="ds">본사가 주요 공정·완제품 <span class="old">5년 초과</span>. OEM 판매 사업체 90.1%→79.8%, 자체 브랜드 15.7%→20.6% (2022→2024, 비교 연도 <span class="tbd">[확인 필요]</span>) <span class="src">[S4][S10]</span></div></div>
+    <div class="cell stage"><span class="no">4</span><span class="nm">판로·마케팅</span>
+      <div class="lanes">
+        <div class="lane"><div class="lt">국내</div>도매상 납품 <span class="old">5년 초과</span> <span class="src">[S2]</span>, 안경원 대상 B2B 수주회 <span class="src">[S13]</span></div>
+        <div class="lane team"><div class="lt">수출 · 우리 서비스 자리</div>전시회 한국관·무역사절단·buyKOREA. 신청에 국·영문 카탈로그 필수 <span class="src">[S1][S21]</span></div>
+      </div></div>
+    <div class="cell stage last"><span class="no">5</span><span class="nm">판매·전달</span>
+      <div class="lanes1">
+        <div class="lane"><span class="lt">국내</span> 안경원(안경사)이 소매 <span class="old">5년 초과</span> <span class="src">[S3]</span></div>
+        <div class="lane"><span class="lt">수출</span> 해외 바이어가 상담·주문 <span class="src">[S8][S21]</span></div>
+      </div></div>
+
+    <!-- ② 이해관계자 -->
+    <div class="lab">② 이해관계자<small><b>하는 사람</b> · (영향)</small></div>
+    <div class="cell sh"><b>부품 협력업체</b><br><b>중국산 부품 공급처</b><br><span class="tbd">업체명 [확인 필요]</span> <span class="src">[S7]</span></div>
+    <div class="cell sh"><b>연마·코팅·도금 하청업체</b> <span class="old">5년 초과</span> <span class="src">[S4][S5]</span><br><span class="inf">(대구시 표면처리센터: 2022-01 기준 22개 호실 중 2개 입주)</span> <span class="src">[S23]</span></div>
+    <div class="cell sh"><b>대구 안경테 제조사</b><br>예: 정스옵티칼, 팬텀옵티칼, 투페이스옵티칼, 어반아이웨어<br><span class="inf">(진흥원 고도화육성사업)</span> <span class="src">[S9][S10][S12]</span></div>
+    <div class="cell sh"><div class="mkcols">
+      <div><b>도매상</b> <span class="old">5년 초과</span><br><span class="inf">(브랜드쇼 수주회: 산업통상부·대구시 주최, 진흥원 주관)</span> <span class="src">[S2][S13]</span></div>
+      <div><b>KOTRA</b>·<b>한국광학공업협동조합</b>(MIDO), <b>대구시</b>·<b>한국안광학산업진흥원</b>(무역사절단)<br><span class="inf">(디자인 대행사 · buyKOREA)</span> <span class="src">[S1][S8][S16][S21]</span></div>
+    </div></div>
+    <div class="cell sh"><b>안경원(안경사)</b> <span class="inf">(의료기사법)</span> <span class="old">5년 초과</span> <span class="src">[S3]</span><br>
+      <b>해외 바이어</b>: 룩소티카·텔리오스(MIDO 한국관 방문), 동남아 바이어 43개사 <span class="inf">(TOA·OAT·비전벤처스)</span> <span class="src">[S8][S21]</span></div>
+
+    <!-- ③ 돈 흐름 -->
+    <div class="lab">③ 돈 흐름<small>소비자·바이어 → 원천</small></div>
+    <div class="moneyrow">
+      <span class="arrowlab">돈은 오른쪽 → 왼쪽</span>
+      <div class="m"><span class="chip">제조사 → 부품 구매비 <span class="src">[S7][S20]</span></span>
+        <span class="memo">끝점: 공급처·하청 몫 자료 없음</span> <span class="tbd">[확인 필요]</span></div>
+      <div class="m"><span class="chip">제조사 → 하청 가공비 <span class="old">5년 초과</span> <span class="src">[S4]</span></span><span class="memo">금액 자료 없음</span></div>
+      <div class="m"><span class="chip side">부수: 정부·지자체 → 제조사 마케팅 지원금 <span class="src">[S12][S17]</span></span><span class="memo">금액 자료 없음</span></div>
+      <div class="m"><div class="mkcols">
+        <div><span class="chip">안경원 → 도매상 매입 대금</span><span class="chip">도매상 → 제조사 납품 대금 (도매 마진 차감) <span class="old">5년 초과</span> <span class="src">[S2][S3]</span></span></div>
+        <div><span class="chip side">부수: 제조사 → 한국관 참가비 <span class="memo">MIDO 기업 납부 450만 원</span> <span class="src">[S1]</span></span>
+             <span class="chip side">부수: 제조사 → 대행사 디자인비 <span class="memo">카탈로그 1쪽 4.5~11만 원</span> <span class="src">[S16]</span></span></div>
+      </div></div>
+      <div class="m"><span class="chip"><b>시작점</b> 소비자 → 안경원 결제</span>
+        <span class="chip"><b>시작점</b> 바이어 → 제조사 수출 대금 <span class="src">[S19][S20]</span><br><span class="memo">안경테 수출 2023년 8,511만 달러, 2024년 7,292만 달러</span></span></div>
+    </div>
+
+    <!-- ④ 데이터 -->
+    <div class="lab">④ 데이터<small>데이터 · <span style="color:var(--data)">보유자</span></small></div>
+    <div class="cell dt">안경테 국가별 수입 통계 · <span class="who">진흥원 요약표(공개)</span> <span class="src">[S19]</span></div>
+    <div class="cell dt">사업장별 폐수량(설계) · <span class="who">표면처리센터</span> <span class="old">5년 초과</span> <span class="src">[S6]</span></div>
+    <div class="cell dt">제품 사양·사진·업력 · <span class="who">제조사</span> <span class="src">[팀 기획]</span><br>
+      카탈로그·전시품목 상세서 → <span class="who">조합·KOTRA</span> <span class="src">[S1]</span></div>
+    <div class="cell dt"><div class="mkcols">
+      <div>재고 · <span class="who">도매상</span> <span class="old">5년 초과</span> <span class="src">[S2]</span><br>국가별 수출 2024.1~11: 일본 > 미국 > 독일 > 중국 · <span class="who">진흥원 요약표</span> <span class="src">[S19]</span></div>
+      <div>buyKOREA 상품정보(2개 이상) · <span class="who">KOTRA</span><br>관심 바이어 리스트 · <span class="who">KOTRA → 제조사</span> <span class="src">[S1]</span></div>
+    </div></div>
+    <div class="cell dt">안경사 추천 브랜드 응답 · <span class="who">업계지 설문</span> <span class="src">[S15]</span><br>
+      제조유통사 SNS 보고 온 고객 "거의 없다" 45% <span class="old">5년 초과</span> <span class="src">[S14]</span><br>
+      상담·계약 예상액 · <span class="who">주최 측</span> <span class="src">[S21]</span></div>
+
+    <!-- 피드백 화살표 -->
+    <div class="lab" style="background:none;font-size:10.5px;color:var(--data)">피드백</div>
+    <div class="fb">
+      <svg viewBox="0 0 1142 30" preserveAspectRatio="none">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2f6fdb"/></marker></defs>
+        <path d="M1036,2 C1036,22 990,24 930,24 L560,24 C500,24 470,22 470,4" fill="none" stroke="#2f6fdb" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+      </svg>
+      <span class="fbl" style="left:560px;top:10px">안경원 → 제조사: 브랜드쇼에서 국산 브랜드 비교 [S13] · 체계화 여부 <span class="tbd">[확인 필요]</span> · 바이어 → 제조사: 자료 없음 <span class="tbd">[확인 필요]</span></span>
+    </div>
+
+    <!-- 마커 -->
+    <div class="lab">마커<small>병목 · 비용 · 기회</small></div>
+    <div class="none">근거 있는 마커 없음</div>
+    <div class="none">근거 있는 마커 없음</div>
+    <div class="none">근거 있는 마커 없음</div>
+    <div class="cell" style="padding:0"><div class="mkcols">
+      <div>
+        <span class="mk bn"><span class="t">병목 2</span> 국내 판로가 영업사원·도매 경로에 묶임 <span class="src">[S13][S3]</span></span>
+        <span class="mk cost"><span class="t">비용 1</span> 유통 다단계의 중간 마진 <span class="old">5년 초과</span> <span class="src">[S3][S2]</span> <span class="tbd">유지 여부 [팀 판단 필요]</span></span>
+      </div>
+      <div>
+        <span class="mk bn"><span class="t">병목 1</span> 해외마케팅·홍보 역량 부족 56.5% (무역협회 2026) <span class="src">[S18][S12]</span></span>
+        <span class="mk cost"><span class="t">비용 2</span> 전시회 참가·홍보물 제작 자체 부담 <span class="src">[S1][S16]</span></span>
+        <span class="mk opp"><span class="t">기회 1</span> 국·영문(다국어) 카탈로그·상세페이지 생성 <span class="src">[S1][S16]</span></span>
+        <span class="mk opp"><span class="t">기회 2</span> 제품 정보 재사용 <span class="tbd">재입력 여부 [확인 필요]</span></span>
+        <span class="mk opp"><span class="t">기회 3</span> 수출 데이터로 국가·언어 추천 (국가별 요약표 공개) <span class="src">[S19]</span></span>
+      </div>
+    </div>
+    <div class="warn">4단계 마커 7개(기준 2개 초과) → 팀 정리 · 우선 기회 [팀 판단 필요]</div></div>
+    <div class="none">근거 있는 마커 없음</div>
+  </div>
+
+  <footer>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--bn-fill);border:1.5px solid var(--bn-stroke)"></i>병목</span>
+      <span><i class="sw" style="background:var(--cost-fill);border:1.5px solid var(--cost-stroke)"></i>비용</span>
+      <span><i class="sw" style="background:var(--opp-fill);border:1.5px solid var(--opp-stroke)"></i>기회</span>
+      <span><i class="sw" style="background:var(--team-fill);border:1.5px solid var(--team-stroke)"></i>팀 자산(우리 서비스)</span>
+      <span><i class="sw" style="border-top:2.5px solid var(--money);height:0;border-radius:0"></i>돈(역방향)</span>
+      <span><i class="sw" style="border-top:2px dashed var(--data);height:0;border-radius:0"></i>데이터·피드백</span>
+      <span style="color:#9a6700;font-weight:700">[확인 필요] 근거 미확보</span>
+      <span><span class="old">5년 초과</span> 최근 자료 없음(2021-12 이전)</span>
+    </div>
+    <div class="fnote">[S n] = valuechain_v1.md 출처 표 · 수치는 원문에 있는 것만<br>
+      우리 서비스: 수출용 다국어 상세페이지 생성 에이전트</div>
+  </footer>
+</div>
+<script>
+  // 창 크기에 맞춰 1280×720(16:9) 슬라이드를 확대·축소해 가운데에 보여 줌
+  function fit(){const s=document.getElementById('slide');const k=Math.min(window.innerWidth/1280,window.innerHeight/720);
+    s.style.transform='scale('+k+')';}
+  window.addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

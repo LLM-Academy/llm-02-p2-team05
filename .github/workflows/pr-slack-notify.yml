@@ -1,0 +1,103 @@
+# PR 소식을 Slack 채널의 "오늘 PR 스레드" 하나에 모아 답글로 보냅니다.
+# - 채널에는 하루에 메시지 1개(📋 MM/DD 오늘의 PR + 안내 문장)만 올라오고, PR 소식은 그 스레드에 답글로 달립니다(TREAGENT 형식).
+# - 그날 첫 PR 이벤트 때 부모 메시지를 만들고, 이후에는 봇이 쓴 "MM/DD 오늘의 PR" 문구로 찾아서 답글을 답니다.
+# - 필요한 설정: Secret SLACK_BOT_TOKEN(봇 토큰, scope chat:write·groups:history),
+#   Variable SLACK_CHANNEL_ID(채널 ID). 하나라도 없으면 실패하지 않고 건너뜁니다.
+# - 끄기: Variables에서 SLACK_PR_NOTIFY를 false로 둡니다.
+name: PR Slack 알림 (하루 스레드)
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, closed]
+
+# PR 두 개가 동시에 와도 오늘 부모 메시지가 두 번 생기지 않게 차례로 실행
+concurrency:
+  group: slack-daily-thread
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event.pull_request.draft == false && vars.SLACK_PR_NOTIFY != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 오늘 스레드에 답글 달기
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          CHANNEL: ${{ vars.SLACK_CHANNEL_ID }}
+          ACTION: ${{ github.event.action }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+          ACTOR: ${{ github.actor }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_BOT_TOKEN:-}" ] || [ -z "${CHANNEL:-}" ]; then
+            echo "SLACK_BOT_TOKEN 또는 SLACK_CHANNEL_ID가 없어 건너뜁니다."
+            exit 0
+          fi
+
+          # Slack API는 실패해도 HTTP 200을 주므로 .ok를 직접 확인합니다.
+          check() {
+            if [ "$(echo "$1" | jq -r .ok)" != "true" ]; then
+              echo "Slack API 오류: $(echo "$1" | jq -c '{error, needed, provided}')" >&2
+              exit 1
+            fi
+          }
+          post() {
+            local res
+            res=$(curl -sS -X POST https://slack.com/api/chat.postMessage \
+              -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+              -H 'Content-Type: application/json; charset=utf-8' -d "$1")
+            check "$res"
+            echo "$res"
+          }
+
+          DAY=$(TZ=Asia/Seoul date +%m/%d)
+          TAG="$DAY 오늘의 PR"   # 오늘 부모 메시지를 찾는 표시 (이모지 없이)
+          PARENT=$(printf ':clipboard: *%s*\n오늘 올라온 PR은 이 스레드에 모아요. 리뷰 요청이 보이면 확인 부탁드려요 :pray:' "$TAG")
+          OLDEST=$(TZ=Asia/Seoul date -d 'today 00:00' +%s)
+
+          # 1) 오늘(KST) 봇이 만든 부모 메시지 찾기, 없으면 만들기
+          #    Slack은 이모지를 :clipboard: 같은 이름으로 저장하므로, 글 전체가 아니라 TAG가 들어 있는지로 찾습니다.
+          #    같은 날 여러 개면 가장 먼저 만든 것(목록의 마지막)을 씁니다.
+          HIST=$(curl -sS -G https://slack.com/api/conversations.history \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+            --data-urlencode "channel=$CHANNEL" \
+            --data-urlencode "oldest=$OLDEST" \
+            --data-urlencode "limit=200")
+          check "$HIST"
+          TS=$(echo "$HIST" | jq -r --arg t "$TAG" \
+            '[.messages[]? | select(.bot_id != null and ((.text // "") | contains($t)))] | last | .ts // empty')
+          if [ -z "$TS" ]; then
+            TS=$(post "$(jq -n --arg c "$CHANNEL" --arg t "$PARENT" '{channel: $c, text: $t}')" | jq -r .ts)
+          fi
+
+          # 2) 답글 (TREAGENT 형식)
+          #    Slack 문법이 깨지지 않게 제목의 &, <, > 를 바꿉니다.
+          SAFE=$(printf '%s' "$TITLE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+          case "$ACTION" in
+            closed)
+              if [ "$MERGED" = "true" ]; then
+                TEXT=$(printf ':white_check_mark: *%s 반영* — %s\n%s님이 %s에 병합했어요. 작업 시작 전에 %s를 받아 가세요.' \
+                  "$BASE" "$SAFE" "${MERGED_BY:-$ACTOR}" "$BASE" "$BASE")
+              else
+                TEXT=$(printf ':x: *닫힘* — %s\n%s님이 병합하지 않고 닫았어요.' "$SAFE" "$ACTOR")
+              fi ;;
+            *)
+              TEXT=$(printf ':eyes: *리뷰 요청* — %s님이 PR을 올렸어요.\n*%s*\n`%s` → `%s`\n확인 부탁해요: %s' \
+                "$AUTHOR" "$SAFE" "$HEAD" "$BASE" "$URL") ;;
+          esac
+
+          # 3) 스레드에 답글 (PR 링크 미리보기로 본문이 펼쳐지지 않게 unfurl을 끔)
+          post "$(jq -n --arg c "$CHANNEL" --arg ts "$TS" --arg t "$TEXT" \
+            '{channel: $c, thread_ts: $ts, text: $t, unfurl_links: false, unfurl_media: false}')" > /dev/null
+          echo "보냄: PR #$NUMBER $ACTION → 스레드 $TS"
+          echo "$TEXT"
