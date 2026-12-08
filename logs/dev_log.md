@@ -18,3 +18,4 @@
 | 2026-12-08 | `lovechoi527` | docs/기획: 주제 발표 피드백 정리와 확정 주제 문서 추가 | [#4](https://github.com/LLM-Academy/llm-02-p2-team05/pull/4) | [20261208_topic_feedback.md](conversations/20261208_topic_feedback.md) |
 | 2026-12-08 | `so-jung0729` | docs/리서치: 대구 안경 제조업체 VOC 조사 추가 | [#5](https://github.com/LLM-Academy/llm-02-p2-team05/pull/5) | [20261208_daegu_eyewear_voc.md](conversations/20261208_daegu_eyewear_voc.md) |
 | 2026-12-08 | `lovechoi527` | docs/리서치: 대구 안경테 수출 마케팅 밸류체인 맵 v1 추가 | [#6](https://github.com/LLM-Academy/llm-02-p2-team05/pull/6) | [20261208_export_marketing_valuechain.md](conversations/20261208_export_marketing_valuechain.md) |
+| 2026-12-08 | `pmj1124` | docs/리서치: 페르소나 조사와 상세 프로필 추가 | [#7](https://github.com/LLM-Academy/llm-02-p2-team05/pull/7) | [20261208_persona.md](conversations/20261208_persona.md) |
