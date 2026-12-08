@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고객 여정 지도 · 대구 안경 에이전트 기획 보드 v1</title>
+<meta name="description" content="OEM에서 자체 브랜드로 넘어가는 대구 공장 대표의 홍보 여정 6단계와 감정 곡선">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="20261208_board_v1.css">
+</head>
+<body data-page="journey">
+
+<header class="ph wrap">
+  <p class="kicker">기획 보드 · 3 / 5</p>
+  <h1>고객 여정 지도: 어디서 가장 아픈가</h1>
+  <p class="lead">주 페르소나(OEM에서 자체 브랜드로 넘어가는 대구 공장 대표)가 브랜드를 결심하고 홍보를 이어 가기까지 6단계입니다. 감정은 그 단계 VOC의 불만(−)과 칭찬(+)으로 셌습니다(+2 ~ −2).</p>
+</header>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">1</span>
+    <h2>감정 곡선</h2>
+    <p class="sub">점에 마우스를 올리면 그 단계의 생각과 페인포인트가, 누르면 단계 카드가 열립니다.</p>
+    <figure class="viz" id="emo-chart" aria-label="여정 단계별 감정 점수 꺾은선 그래프"></figure>
+    <div class="box r"><b>가장 아픈 구간: ② → ③</b>강점을 꼽는 ② 홍보 소재 정리(+1)에서 ③ 홍보 자료 만들기(−2)로 가장 크게 떨어집니다. 강점은 있는데 그걸 자료로 만들 사람과 돈이 없습니다. 우리 서비스가 들어갈 자리입니다.</div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">2</span>
+    <h2>단계별 레인</h2>
+    <p class="sub">행동 · 생각 · 터치포인트 · 페인포인트 · 기회를 단계마다 나란히 놓았습니다. 표는 옆으로 밀어 볼 수 있습니다.</p>
+    <div class="scroll"><div class="lanes" id="lanes"></div></div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">3</span>
+    <h2>단계 카드</h2>
+    <p class="sub">카드마다 근거 VOC와 다음·이전 단계가 연결돼 있습니다.</p>
+    <div class="rail" data-cards="jr"></div>
+  </div>
+</section>
+
+<script src="20261208_board_v1.js"></script>
+<script>
+(function(){
+  /* 감정 곡선: 단일 시리즈. 점 색은 발산(빨강 −, 회색 0, 초록 +)이고 값은 늘 글자로 함께 표시 */
+  const W=1080,H=400,L=70,R=30,T=30,B=78;
+  const x=i=>L+(W-L-R)*(i+.5)/6, y=e=>T+(H-T-B)*(2.4-e)/4.9;
+  const col=e=>e<0?'var(--neg)':e>0?'var(--pos)':'var(--mid)';
+  const fmt=e=>(e>0?'+':e<0?'−':'')+Math.abs(e);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="et"><title id="et">여정 단계별 감정 점수</title>`;
+  // 좋음/나쁨 띠
+  s+=`<rect x="${L}" y="${T}" width="${W-L-R}" height="${y(0)-T}" fill="#f1f8f5"/><rect x="${L}" y="${y(0)}" width="${W-L-R}" height="${H-B-y(0)}" fill="#fbf2f1"/>`;
+  [2,1,0,-1,-2].forEach(e=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(e)}" y2="${y(e)}" stroke="${e===0?'#506170':'#dde3e7'}" ${e===0?'stroke-dasharray="5 4"':''}/>
+    <text x="${L-12}" y="${y(e)+4}" font-size="13" fill="#506170" text-anchor="end">${fmt(e)}</text>`;});
+  s+=`<text x="${L+8}" y="${T+16}" font-size="12" fill="#0c6a58" font-weight="700">좋음</text><text x="${L+8}" y="${H-B-8}" font-size="12" fill="#a3322a" font-weight="700">나쁨</text>`;
+  // ②→③ 강조
+  s+=`<path d="M${x(1)},${y(1)} L${x(2)},${y(-2)}" stroke="var(--neg)" stroke-width="10" stroke-opacity=".15" stroke-linecap="round"/>`;
+  s+=`<polyline points="${JR.map((j,i)=>x(i)+','+y(j.e)).join(' ')}" fill="none" stroke="#1c2b38" stroke-width="2" stroke-linejoin="round"/>`;
+  JR.forEach((j,i)=>{
+    const tipHtml=`<b>${'①②③④⑤⑥'[i]} ${j.name} · 감정 ${fmt(j.e)}</b><br>${j.think}<br>페인: ${j.pain.replace(/<[^>]+>/g,'')}<br><span style='opacity:.75'>VOC ${j.cnt.n}건 (불만 ${j.cnt.불만} · 칭찬 ${j.cnt.칭찬} · 요청 ${j.cnt.요청})</span>`;
+    s+=`<g class="hit" tabindex="0" role="button" data-open="jr-${j.n}" data-tip="${tipHtml.replace(/"/g,'&quot;')}" aria-label="${j.n}단계 ${j.name}, 감정 ${fmt(j.e)}">
+      <rect x="${x(i)-60}" y="${T}" width="120" height="${H-T-B+60}" fill="transparent"/>
+      <circle cx="${x(i)}" cy="${y(j.e)}" r="${j.hot?11:8}" fill="${col(j.e)}" stroke="#fff" stroke-width="2"/>
+      <text x="${x(i)}" y="${y(j.e)+(j.e<0?32:-18)}" font-size="${j.hot?17:15}" font-weight="700" text-anchor="middle" fill="#1c2b38">${fmt(j.e)}</text>
+      <text x="${x(i)}" y="${H-B+30}" font-size="14" font-weight="700" text-anchor="middle" fill="#1c2b38">${'①②③④⑤⑥'[i]} ${j.name}</text>
+      <text x="${x(i)}" y="${H-B+50}" font-size="12" text-anchor="middle" fill="#506170">VOC ${j.cnt.n}건</text></g>`;});
+  // 설명 글
+  s+=`<text x="${x(2)+20}" y="${y(-2)+5}" font-size="13" fill="#a3322a" font-weight="700">가장 아픔: 자료를 만들 사람·돈이 없다</text>`;
+  s+=`</svg><div class="vlegend"><span><i style="background:var(--pos)"></i>+ 칭찬이 많음</span><span><i style="background:var(--mid)"></i>0 비슷하거나 요청 위주</span><span><i style="background:var(--neg)"></i>− 불만이 많음</span><span>· ③은 VOC 3건으로 기준(3건)을 겨우 넘음</span></div>
+  <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th>단계</th><th>감정</th><th>VOC</th><th>불만</th><th>칭찬</th><th>요청</th></tr></thead><tbody>${JR.map((j,i)=>`<tr><td>${'①②③④⑤⑥'[i]} ${j.name}</td><td>${fmt(j.e)}</td><td>${j.cnt.n}</td><td>${j.cnt.불만}</td><td>${j.cnt.칭찬}</td><td>${j.cnt.요청}</td></tr>`).join('')}</tbody></table></details>`;
+  const fig=document.getElementById('emo-chart');fig.innerHTML=s;bindTips(fig);
+
+  /* 레인 */
+  const rows=[['행동','act',''],['생각','think',''],['터치포인트','tp',''],['페인포인트','pain','pain'],['기회','opp','opp']];
+  let h='<div></div>'+JR.map((j,i)=>`<button type="button" class="st" data-open="jr-${j.n}">${'①②③④⑤⑥'[i]} ${j.name}</button>`).join('');
+  rows.forEach(r=>{h+=`<div class="lh">${r[0]}</div>`+JR.map(j=>`<div class="cell ${r[2]}${j.hot&&r[2]?' hot':''}">${j[r[1]]}</div>`).join('');});
+  document.getElementById('lanes').innerHTML=h;
+})();
+</script>
+</body>
+</html>

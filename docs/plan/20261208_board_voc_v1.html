@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOC · 대구 안경 에이전트 기획 보드 v1</title>
+<meta name="description" content="대구 안경테 제조사·안경사·바이어 VOC 48건: 원인 묶음과 개별 발언 카드">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="20261208_board_v1.css">
+</head>
+<body data-page="voc">
+
+<header class="ph wrap">
+  <p class="kicker">기획 보드 · 1 / 5</p>
+  <h1>VOC: 고객이 직접 한 말 48건</h1>
+  <p class="lead">대구 안경테 제조사 대표, 안경사, 바이어가 언론에서 한 말과 설문을 여정 단계·유형·강도·원인 묶음으로 나눴습니다. V24는 주제와 멀어 분류에서 뺐습니다 (분류에 쓴 것 47건).</p>
+</header>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">1</span>
+    <h2>원인 묶음: 무엇이 가장 자주 나왔나</h2>
+    <p class="sub">한 발언이 두 묶음에 들어가기도 해서 합계가 47건보다 많습니다. 막대를 누르면 그 묶음 카드가 열립니다.</p>
+    <figure class="viz" id="cl-chart" aria-label="원인 묶음별 VOC 건수 막대 그래프"></figure>
+    <div class="box g"><b>읽는 법</b>강점(E 13건)은 많은데, 그 강점을 자료로 만들 사람이 없고(A 7건), 이야기·현지에 맞게 보여 주지 못합니다(F 4건). 이 둘을 합친 것이 페인포인트 P1입니다. D(시장 환경 11건)는 회사 밖 문제라 배경으로만 씁니다.</div>
+    <h3>묶음 카드</h3>
+    <div class="rail" data-cards="cl"></div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">2</span>
+    <h2>발언 하나하나</h2>
+    <p class="sub">카드 색은 유형입니다(빨강 불만 · 주황 요청 · 초록 칭찬). 카드를 누르면 출처 링크와 연결된 묶음·여정 단계가 나옵니다.</p>
+    <div class="chips" role="group" aria-label="VOC 거르기" id="chips"></div>
+    <div class="grid" id="voc-grid" data-cards="vocall"></div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">3</span>
+    <h2>참고와 한계</h2>
+    <div class="rail" data-cards="vocinfo"></div>
+  </div>
+</section>
+
+<script src="20261208_board_v1.js"></script>
+<script>
+/* 묶음 막대 그래프: 단일 시리즈 → 한 색, 값은 막대 끝에 직접 표시 */
+(function(){
+  const data=Object.keys(CL).map(k=>({k,name:CL[k][1],n:byId['cl-'+k].n}));
+  const W=760,rowH=40,top=10,left=150,right=60,H=top+data.length*rowH+30,max=14;
+  const x=v=>left+(W-left-right)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="clt"><title id="clt">원인 묶음별 VOC 건수</title>`;
+  for(let t=0;t<=max;t+=2) s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-26}" stroke="#e3e8ec"/><text x="${x(t)}" y="${H-8}" font-size="12" fill="#506170" text-anchor="middle">${t}</text>`;
+  data.forEach((d,i)=>{const y=top+i*rowH+8,h=24;
+    const fill=d.k==='A'||d.k==='F'?'#257de0':'#9fb0bd';
+    s+=`<g class="hit" tabindex="0" role="button" data-open="cl-${d.k}" data-tip="<b>${d.k} · ${d.name}</b><br>${d.n}건 · 눌러서 발언 보기" aria-label="${d.k} ${d.name} ${d.n}건">
+      <rect x="0" y="${y-6}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${left-12}" y="${y+h/2+5}" font-size="14" text-anchor="end" fill="#1c2b38"><tspan font-weight="700">${d.k}</tspan> ${d.name}</text>
+      <path d="M${left},${y} H${x(d.n)-4} a4,4 0 0 1 4,4 V${y+h-4} a4,4 0 0 1 -4,4 H${left} Z" fill="${fill}"/>
+      <text x="${x(d.n)+8}" y="${y+h/2+5}" font-size="14" font-weight="700" fill="#1c2b38">${d.n}</text></g>`;});
+  s+=`<line x1="${left}" x2="${left}" y1="${top}" y2="${H-26}" stroke="#1c2b38"/></svg>
+   <div class="vlegend"><span><i style="background:#257de0"></i>P1의 근거 (A, F)</span><span><i style="background:#9fb0bd"></i>그 밖의 묶음</span></div>
+   <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th>묶음</th><th>내용</th><th>건수</th></tr></thead><tbody>${data.map(d=>`<tr><td>${d.k}</td><td>${CL[d.k][0]}</td><td>${d.n}</td></tr>`).join('')}</tbody></table></details>`;
+  const fig=document.getElementById('cl-chart');fig.innerHTML=s;bindTips(fig);
+})();
+
+/* 거르기 + 더 보기 */
+(function(){
+  const chips=document.getElementById('chips');
+  chips.innerHTML=`<button type="button" data-f="all" aria-pressed="true">전체</button>`
+   +Object.keys(CL).map(k=>`<button type="button" data-f="${k}" aria-pressed="false">${k} ${CL[k][1]}</button>`).join('')
+   +`<button type="button" data-f="new" aria-pressed="false">이번에 추가한 것</button><span class="n" id="voc-n" aria-live="polite"></span>`;
+  const grid=document.getElementById('voc-grid');
+  grid.insertAdjacentHTML('afterend','<button type="button" class="chips" id="voc-more" style="margin:16px auto 0;display:block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 20px;cursor:pointer">48건 모두 보기</button>');
+  let f='all',all=false;
+  function apply(){let n=0,shown=0;
+    grid.querySelectorAll('.card').forEach(el=>{const v=byId[el.dataset.open].voc;
+      const ok=f==='all'||(f==='new'?isNewVoc(v):inCl(v,f));if(ok)n++;
+      const vis=ok&&(all||f!=='all'||shown<12);if(vis)shown++;el.hidden=!vis;});
+    document.getElementById('voc-n').textContent=n+'건';
+    document.getElementById('voc-more').hidden=all||f!=='all';
+    chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));}
+  chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{f=b.dataset.f;apply();});
+  document.getElementById('voc-more').onclick=()=>{all=true;apply();};
+  window.showAllVoc=()=>{f='all';all=true;apply();};
+  apply();
+})();
+</script>
+</body>
+</html>
