@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""저장소의 HTML을 GitHub Pages용 폴더(_site)로 모읍니다.
+
+TREAGENT(k-1026/TREAGENT)의 .github/scripts/build_site.py를 이 저장소에 맞게 고친 것입니다.
+
+- 저장소의 모든 .html을 같은 경로로 복사합니다.
+- 항상 빼는 폴더: backup/(어느 위치든, 만드는 과정), apps/(웹앱 코드), .git, node_modules, _site.
+  .github/site/exclude.txt에 적은 경로도 뺍니다.
+- html이 상대경로로 참조하는 파일(이미지, 다른 문서 등)도 같은 경로로 함께 복사합니다.
+  단, 빼는 폴더 안의 파일은 참조해도 복사하지 않습니다 (backup이 새지 않게).
+- 모든 html의 <title>을 읽어 목차(index.html)를 만듭니다.
+- 사용: python3 .github/scripts/build_site.py [--out _site]
+"""
+import argparse
+import fnmatch
+import html
+import os
+import re
+import shutil
+from urllib.parse import quote, unquote, urlsplit
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SKIP_DIRS = {".git", "node_modules", "_site", "apps", "backup"}
+EXCLUDE_FILE = os.path.join(ROOT, ".github", "site", "exclude.txt")
+REF_RE = re.compile(r"""(?:src|href|poster|data-src)\s*=\s*["']([^"']+)["']""", re.I)
+TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+DESC_RE = re.compile(r"""<meta\s+name=["']description["']\s+content=["']([^"']*)["']""", re.I)
+
+# 목차에서 보여 줄 분류 (경로 앞부분, 이름). 위에서부터 먼저 맞는 것을 씁니다. CLAUDE.md 폴더 구조 기준과 맞춥니다.
+GROUPS = [
+    ("presentation/", "발표"),
+    ("docs/plan/", "기획"),
+    ("docs/research/", "리서치"),
+    ("docs/agent/", "에이전트 설계"),
+    ("docs/", "문서"),
+    ("archive/", "보관"),
+]
+
+
+def load_excludes():
+    pats = []
+    if os.path.exists(EXCLUDE_FILE):
+        for line in open(EXCLUDE_FILE, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#"):
+                pats.append(line)
+    return pats
+
+
+def is_excluded(rel, pats):
+    if any(part in SKIP_DIRS for part in rel.split("/")[:-1]):
+        return True
+    return any(fnmatch.fnmatch(rel, p) or rel.startswith(p.rstrip("/") + "/") for p in pats)
+
+
+def find_html(pats):
+    found = []
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for f in sorted(files):
+            if f.lower().endswith(".html"):
+                rel = os.path.relpath(os.path.join(base, f), ROOT).replace(os.sep, "/")
+                if not is_excluded(rel, pats):
+                    found.append(rel)
+    return found
+
+
+def local_refs(rel):
+    """html 하나가 참조하는 저장소 안의 파일 경로(루트 기준)를 돌려줍니다. 없는 파일은 missing에 모읍니다."""
+    text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+    found, missing = set(), set()
+    for raw in REF_RE.findall(text):
+        parts = urlsplit(raw.strip())
+        if parts.scheme or parts.netloc or raw.startswith(("#", "//", "data:", "mailto:", "javascript:")):
+            continue
+        if not parts.path:
+            continue
+        target = os.path.normpath(os.path.join(os.path.dirname(rel), unquote(parts.path)))
+        if target.startswith(".."):
+            missing.add(raw)
+            continue
+        target = target.replace(os.sep, "/")
+        if os.path.isfile(os.path.join(ROOT, target)):
+            found.add(target)
+        else:
+            missing.add(raw)
+    return found, missing
+
+
+def page_info(rel):
+    text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+    m = TITLE_RE.search(text)
+    title = html.unescape(re.sub(r"\s+", " ", m.group(1)).strip()) if m else ""
+    d = DESC_RE.search(text)
+    return title or os.path.basename(rel), html.unescape(d.group(1)) if d else "", bool(m)
+
+
+def group_of(rel):
+    for prefix, label in GROUPS:
+        if rel.startswith(prefix):
+            return label
+    return "기타"
+
+
+def make_index(pages):
+    order = []
+    for _, label in GROUPS + [("", "기타")]:
+        if label not in order:
+            order.append(label)
+    by_group = {}
+    for p in pages:
+        by_group.setdefault(group_of(p["path"]), []).append(p)
+    sections = []
+    for label in order:
+        items = by_group.get(label)
+        if not items:
+            continue
+        rows = []
+        for p in items:
+            href = quote(p["path"])
+            desc = f'<span class="desc">{html.escape(p["desc"])}</span>' if p["desc"] else ""
+            rows.append(
+                f'<li data-q="{html.escape((p["title"] + " " + p["path"]).lower())}">'
+                f'<a href="{href}">{html.escape(p["title"])}</a>{desc}'
+                f'<code>{html.escape(p["path"])}</code></li>'
+            )
+        sections.append(
+            f'<section><h2>{html.escape(label)} <small>{len(items)}</small></h2><ul>{"".join(rows)}</ul></section>'
+        )
+    if not sections:
+        sections.append('<p class="sub">아직 배포할 HTML이 없습니다.</p>')
+    return INDEX_TEMPLATE.replace("__SECTIONS__", "\n".join(sections)).replace("__COUNT__", str(len(pages)))
+
+
+INDEX_TEMPLATE = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실전프로젝트 5조 자료 모음</title>
+<meta name="description" content="llm-02-p2-team05 저장소의 HTML 자료 목차">
+<style>
+  :root { --bg:#f7f7f5; --card:#ffffff; --text:#1f2328; --muted:#6b7077; --line:#e2e2de; --accent:#1f6feb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181b; --card:#1f2226; --text:#e8eaed; --muted:#9aa0a6; --line:#33373c; --accent:#6ea8fe; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { margin:0 0 4px; font-size:1.6rem; }
+  .sub { margin:0 0 20px; color:var(--muted); }
+  input { width:100%; padding:10px 14px; font-size:1rem; color:var(--text); background:var(--card);
+          border:1px solid var(--line); border-radius:10px; }
+  section { margin-top:28px; }
+  h2 { font-size:1.1rem; margin:0 0 8px; color:var(--accent); }
+  h2 small { color:var(--muted); font-weight:400; }
+  ul { list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  li { padding:10px 14px; border-top:1px solid var(--line); }
+  li:first-child { border-top:0; }
+  li a { color:var(--text); font-weight:600; text-decoration:none; }
+  li a:hover { color:var(--accent); text-decoration:underline; }
+  .desc { display:block; color:var(--muted); font-size:.9rem; }
+  code { display:block; color:var(--muted); font-size:.78rem; word-break:break-all; }
+  .hide { display:none; }
+  footer { margin-top:32px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>실전프로젝트 5조 자료 모음</h1>
+  <p class="sub">저장소의 HTML __COUNT__개를 폴더별로 모았습니다. 만드는 과정(<code style="display:inline">backup/</code>)은 넣지 않습니다. 목차는 <code style="display:inline">main</code>에 병합될 때마다 자동으로 다시 만들어집니다.</p>
+  <input id="q" type="search" placeholder="제목이나 경로로 찾기" aria-label="검색">
+__SECTIONS__
+  <footer>프로젝트 설명과 문서 안내는 저장소 README를 봐 주세요.</footer>
+</main>
+<script>
+  var q = document.getElementById('q');
+  q.addEventListener('input', function () {
+    var v = q.value.trim().toLowerCase();
+    document.querySelectorAll('li[data-q]').forEach(function (li) {
+      li.classList.toggle('hide', v && li.getAttribute('data-q').indexOf(v) < 0);
+    });
+    document.querySelectorAll('section').forEach(function (s) {
+      s.classList.toggle('hide', !s.querySelector('li:not(.hide)'));
+    });
+  });
+</script>
+</body>
+</html>
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="_site")
+    out = os.path.abspath(ap.parse_args().out)
+    pats = load_excludes()
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    os.makedirs(out)
+
+    pages = find_html(pats)
+    if not pages:
+        print("아직 배포할 HTML이 없습니다. 빈 목차만 만듭니다.")
+
+    copy, warnings, info, no_title = set(pages), [], [], []
+    for rel in pages:
+        refs, missing = local_refs(rel)
+        for r in refs:
+            if is_excluded(r, pats):
+                warnings.append(f"{rel}: 배포에서 빼는 파일 참조 '{r}' (사이트에서 깨짐)")
+            else:
+                copy.add(r)
+        for m in missing:
+            warnings.append(f"{rel}: 없는 파일 참조 '{m}'")
+        title, desc, has_title = page_info(rel)
+        if not has_title:
+            no_title.append(rel)
+        info.append({"path": rel, "title": title, "desc": desc})
+
+    for rel in sorted(copy):
+        dst = os.path.join(out, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(os.path.join(ROOT, rel), dst)
+
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info))
+    open(os.path.join(out, ".nojekyll"), "w").close()
+
+    size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(out) for f in fs)
+    print(f"html {len(pages)}개, 함께 복사한 참조 파일 {len(copy) - len(pages)}개, 합계 {size / 1024 / 1024:.1f}MB -> {out}")
+    for w in warnings:
+        print("경고:", w)
+    for n in no_title:
+        print("경고: <title> 없음 (파일명을 제목으로 씀):", n)
+
+
+if __name__ == "__main__":
+    main()

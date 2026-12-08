@@ -49,9 +49,9 @@
 │   ├── dev_log.md           개발 로그, 날짜별 (PR 병합 때 자동 기록)
 │   ├── dev_log_detail.md    개발 로그, PR별 (자동 기록)
 │   └── conversations/       작업별 대화 기록
-├── presentation/YYYYMMDD/ 발표 자료
+├── presentation/YYYYMMDD/ 발표 자료 (최종본만 앞에, 만드는 과정은 backup/)
 ├── archive/              폐기·보류한 문서
-├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록, Slack PR 알림
+├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록, Slack PR 알림, HTML 배포
 └── .claude/skills/       Claude 스킬 (git-task-commit)
 ```
 
@@ -64,5 +64,6 @@
 - 브랜치: `dev`(개발) → `main`(최종). `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동으로 올라갑니다.
 - 작업 순서: 최신 `dev`에서 작업 브랜치 → 커밋 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합 → 개발 로그 자동 기록.
 - PR 알림: Slack 채널의 "오늘 PR 스레드"에 답글로 옵니다 ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드)).
+- HTML 자료 사이트: `main`의 html(발표 최종본, 문서)을 GitHub Pages로 배포합니다. `backup/`은 넣지 않습니다. 주소는 Pages를 켠 뒤 `https://llm-academy.github.io/llm-02-p2-team05/` [확인 필요: 아직 Pages를 켜지 않음] ([배포 규칙](docs/git-convention.md#html-배포-github-pages)).
 - 자세한 규칙: [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)

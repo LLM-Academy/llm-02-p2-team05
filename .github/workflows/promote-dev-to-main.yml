@@ -1,7 +1,7 @@
 name: dev → main 자동 승격
 
 # dev에 쌓인 변경을 하루 3번(09시, 12시, 18시 무렵, 한국 시간) main으로 올립니다.
-# 순서: 앞선 커밋 확인 → PR 만들기 → Create a merge commit으로 병합 → main을 dev에 합치기
+# 순서: 앞선 커밋 확인 → PR 만들기 → Create a merge commit으로 병합 → main을 dev에 합치기 → Pages 다시 배포
 #
 # 멈추기: Settings > Secrets and variables > Actions > Variables에서 AUTO_PROMOTE를 false로 둡니다.
 # 필요한 설정(저장소 관리자가 1회): Settings > Actions > General >
@@ -20,6 +20,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # Pages 배포 워크플로 실행
 
 # 승격이 겹치지 않게 하나씩 처리합니다.
 concurrency:
@@ -98,3 +99,8 @@ jobs:
           git checkout dev
           git merge origin/main --no-edit
           git push origin dev
+
+      # 이 워크플로의 병합은 다른 워크플로를 자동으로 깨우지 않으므로 Pages 배포를 직접 실행합니다.
+      - name: Pages 다시 배포
+        if: steps.diff.outputs.ahead != '0'
+        run: gh workflow run deploy-pages.yml --ref main

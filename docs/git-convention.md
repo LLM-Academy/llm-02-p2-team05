@@ -43,7 +43,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - 정시(`0분`)는 GitHub 스케줄이 몰려 늦거나 건너뛸 수 있어서 7분으로 옮겼습니다. 시각은 워크플로 파일의 `cron`만 바꾸면 됩니다 (KST = UTC + 9시간).
 - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
-- 순서: `dev`가 `main`보다 앞섰는지 확인 → `dev → main` PR 생성 → **`Create a merge commit`** 으로 병합 → `main`을 `dev`에 합치기.
+- 순서: `dev`가 `main`보다 앞섰는지 확인 → `dev → main` PR 생성 → **`Create a merge commit`** 으로 병합 → `main`을 `dev`에 합치기 → HTML 배포 다시 실행.
 - **사람의 승인이 없습니다.** 실행 확인·개인정보·키 확인은 `dev`에 병합하는 작업 PR 단계에서 합니다. 테스트가 생기면 워크플로의 "점검" 단계에 추가합니다.
 - 멈추기: Settings > Secrets and variables > Actions > Variables에서 `AUTO_PROMOTE`를 `false`로 둡니다. 시연 직전처럼 `main`을 고정할 때 씁니다.
 - 필요한 설정(저장소 관리자가 1회)
@@ -173,6 +173,21 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 끄기: Variables에서 `SLACK_PR_NOTIFY`를 `false`로 둡니다.
 - 고르지 않은 것: Slack의 GitHub 앱(PR마다 채널 메시지가 생김), Incoming Webhook(스레드 답글을 달 수 없음). 근거는 [대화 기록](../logs/conversations/20261208_pr_slack_notify.md).
 
+## HTML 배포 (GitHub Pages)
+
+- `.github/workflows/deploy-pages.yml`이 `main`의 html을 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
+  - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 병합 뒤 배포를 직접 다시 실행합니다 (봇의 병합은 다른 워크플로를 깨우지 않기 때문).
+  - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
+- 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
+- **배포하지 않는 것**
+  - `backup/` 폴더 (어느 위치든). 발표를 만드는 과정은 여기에 둡니다 (`presentation/README.md`).
+  - `apps/` (웹앱 코드), `.git`, `node_modules`
+  - `.github/site/exclude.txt`에 적은 경로
+- 발표 자료는 HTML로 만들고, PPT는 최종본에서 `.github/scripts/html_to_pptx.py`로 내보냅니다 (`presentation/README.md`). 내보낸 `.pptx`는 목차에 나오지 않고, html이 링크(`<a href="..._v3.pptx">`)로 걸어 둔 경우에만 사이트에 함께 올라갑니다.
+- 최종본이 `backup/` 안의 파일이나 없는 파일을 참조하면 배포 로그에 경고가 나옵니다. 사이트에서 그 부분이 깨집니다.
+- 저장소가 공개라 `backup/`도 GitHub에서는 보입니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
+- 필요한 설정 (저장소 관리자가 1회): Settings > Pages > Source를 "GitHub Actions"로 바꿉니다.
+
 ## 이슈
 
 - 이슈는 자동으로 만들지 않습니다. 필요할 때만 사람이 [이슈 템플릿](../.github/ISSUE_TEMPLATE/task.md)으로 직접 만듭니다.
@@ -183,6 +198,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - 폴더 위치·깊이·폐기·이미지·이동 규칙은 [CLAUDE.md](../CLAUDE.md)의 "폴더 구조 기준"을 따릅니다.
 - 파일 이동은 `git mv`로 하고, 이동 PR(`rename/...`)에는 내용 수정을 섞지 않습니다.
+  - 예외: 발표 최종본을 `backup/`에서 날짜 폴더로 올릴 때는 이동과 이미지 경로 수정을 한 PR에 넣고 커밋만 나눕니다.
 
 ## 금지 사항
 
