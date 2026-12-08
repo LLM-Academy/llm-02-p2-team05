@@ -469,3 +469,20 @@
     `docs/plan/`과 `docs/research/`에 대체된 판이 함께 남아 어느 판이 최신인지 헷갈렸습니다. `CLAUDE.md` "폐기·보류" 규칙에 따라 지우지 않고 `archive/docs_plan/`, `archive/docs_research/`로 옮겼습니다.
 - 미확인
     - | 3 | 빌드 스크립트에서 옮긴 파일 경로 오류가 없다 | `build_site.py` 로컬 실행 | 미확인 (콘솔 인코딩 때문에 경고 문구를 읽지 못함) |
+
+### [#41](https://github.com/LLM-Academy/llm-02-p2-team05/pull/41) docs/문서: 일차별 산출물 폴더와 배포 주소 반영
+
+- `so-jung0729` · `docs/plan-cleanup-readme` → `dev` · 18:55 병합 · 파일 7개 · +128 −7
+- 대화 기록: [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    1. 작업물 모음(Pages)의 "여기서 시작" 카드가 서비스 웹페이지(Vercel 배포)를 가리키도록 했습니다. `build_site.py`가 `results.txt`의 `https://주소 | 제목 | 설명` 줄을 바깥 링크로 처리합니다.
+    2. 일차별 산출물을 모으는 `docs/daily/`를 만들었습니다. 날짜 폴더 `YYYYMMDD/`마다 README 하나만 두고 파일은 원래 자리에 둡니다. 2일차(`20261208`) 제출 목록을 먼저 채웠습니다.
+    3. README에 Vercel 배포 주소와 `docs/daily/`를 반영했습니다.
+
+    **왜 바꿨나**
+    매일 산출물을 올릴 자리가 없었고, Pages 첫 화면은 배포된 서비스 화면으로 이어지지 않았습니다. 같은 파일을 여러 곳에 복사하지 않도록 날짜 폴더는 링크만 둡니다.
+- 미확인
+    - | 2 | 날짜 폴더 README의 링크가 실제 파일을 가리킨다 | 링크 대상 파일 존재 확인 (수동) | 미확인 |
+    - | 4 | 빌드 스크립트 경고가 없다 | 로컬 실행 경고 출력 확인 | 미확인 (콘솔 인코딩 때문에 경고 문구를 읽지 못함) |
