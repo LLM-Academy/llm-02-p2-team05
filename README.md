@@ -2,56 +2,18 @@
 
 > 제품 사진과 공장 이야기만 넣으면, 온라인과 해외 박람회에서 쓸 홍보물 한 세트를 만들어 줍니다.
 
-| 🌐 우리 웹페이지 | 📂 작업물 모음 (기획·조사·발표) | 📋 진행 상황 |
-| --- | --- | --- |
-| `준비 중` (Vercel 배포 전) | [llm-academy.github.io/llm-02-p2-team05](https://llm-academy.github.io/llm-02-p2-team05/) | [지금 개발 중인 것](#지금-개발-중인-것) |
-
 LLM Academy 2기 프로젝트 2 · 5팀
+
+대구의 작은 안경테 공장이 바이어에게 보낼 홍보물(상세페이지, 영문 책자, 인스타 게시글, 착용 사진)을 에이전트와 함께 만드는 웹페이지입니다.
+대상, 결과물, 이용 흐름은 [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md)을 봅니다.
+
+| 🌐 우리 웹페이지 | 📂 작업물 모음 (기획·조사·발표) |
+| --- | --- |
+| `준비 중` (Vercel 배포 전) | [llm-academy.github.io/llm-02-p2-team05](https://llm-academy.github.io/llm-02-p2-team05/) |
 
 ![지금의 웹페이지: 소개 페이지 한 장 (준비 중)](docs/images/readme_hero.png)
 
 <sub>지금의 웹페이지 (`apps/web/index.html`). 아직 소개 글 한 장이고, 서비스 화면이 생기면 이 그림을 바꿉니다.</sub>
-
----
-
-## 누구를 위한 서비스인가
-
-**대구의 작은 안경테 공장**을 위한 서비스입니다. OEM으로 만들어 오다가 자기 브랜드를 시작한 곳들입니다.
-
-기술은 있는데 홍보할 사람이 없습니다. 대행사에 맡겨도 "무엇을 내세울지"는 결국 공장이 직접 정리해 와야 합니다.
-**이 서비스는 그 정리를 에이전트가 질문으로 끌어내는 데서 시작합니다.**
-
-| 사람 | 바라는 것 |
-| --- | --- |
-| 공장 대표 (핵심 사용자) | 무엇을 내세울지 모르는 상태에서 바이어에게 보낼 자료를 만드는 것 |
-| 수출 담당 직원 | 사양 하나 바뀔 때 모든 자료를 다시 만들지 않는 것 |
-| 해외 바이어 (결과물을 읽는 사람) | 2분 안에 소재·사이즈·첫 주문 조건을 찾는 것 |
-
-## 무엇을 만들어 주는가
-
-![소재 카드 한 벌로 상세페이지, 영문 책자, 인스타 게시글을 만든다](docs/images/readme_outputs.svg)
-
-| 결과물 | 쓰는 곳 |
-| --- | --- |
-| **상세페이지** | 자사몰, 스마트스토어, 바이어에게 보내는 링크 |
-| **착용 사진** | 가상 모델에 실제 제품을 씌운 컷. 모든 결과물에 들어감 |
-| **영문 브랜드 책자 (PDF)** | 해외 박람회, 바이어 상담. 상세페이지로 가는 QR 포함 |
-| **인스타 게시글** | 브랜드 인스타그램 |
-
-하지 않는 것: 판로 연결·바이어 매칭·광고 집행, 결제·쇼핑몰 자동 등록.
-
-## 어떻게 쓰는가
-
-![이용 흐름 6단계](docs/images/readme_flow.svg)
-
-1. **소재 입력**: 제품 사진과 사양을 넣고, 에이전트의 질문에 답합니다.
-2. **소재 정리**: 답이 브랜드 카드와 제품 카드로 정리됩니다.
-3. **착용 사진**: 가상 모델을 고르고 제품을 씌워 컷을 저장합니다.
-4. **홍보물 생성**: 같은 카드로 상세페이지, 책자, 인스타 글이 나옵니다.
-5. **검수·수정**: 카드에 없는 사실과 과장 표현이 표시되고, 말로 고칩니다.
-6. **저장**: HTML·링크, PDF, 글·이미지로 받습니다.
-
-안경은 AI가 새로 그리지 않고 업체가 올린 실제 제품 사진을 합성합니다. 모델은 AI로 만든 가상 인물입니다.
 
 ---
 
@@ -65,33 +27,7 @@ LLM Academy 2기 프로젝트 2 · 5팀
 
 **지금: 1~2일차, 범위와 소재 카드 정하기** (마지막 갱신 2026-12-08)
 
-| 일차 | 할 일 | 끝났다는 기준 | 상태 |
-| --- | --- | --- | --- |
-| 1~2 | MVP 범위, 소재 카드 항목, 기술 스택, 업체 연락 | 카드 양식 + 예시 카드 1세트 | 🔵 진행 중 |
-| 3~5 | 상세페이지 틀, 글 작성 에이전트, 입력 화면, 착용 사진 시험 | 제품 1개로 상세페이지가 끝까지 나옴 | ⚪ |
-| 6~8 | 책자 + QR, 인스타 글, 검수 에이전트, 착용 사진 화면 | 같은 카드로 결과물 3종 | ⚪ |
-| 9~11 | 협업 업체 실제 데이터로 생성, 사용자 테스트 | 업체 평가 결과 | ⚪ |
-| 12~14 | 버그 수정, 발표 자료, 리허설 | 발표 준비 끝 | ⚪ |
-
-### 영역별 상태
-
-| 영역 | 담당 | 상태 | 위치 |
-| --- | --- | --- | --- |
-| 기획·조사 | 전원 | ✅ 페르소나, VOC, 여정 지도, 페인포인트, 서비스 기획 v1 | [`docs/`](docs/) |
-| 웹 화면 | 민지 | 🟡 소개 페이지 한 장 (디자인 없음) | [`apps/web/`](apps/web/) |
-| 에이전트 (소재·작성·검수) | 소정 | ⚪ 시작 전 | `apps/server/` |
-| 홍보물 틀 (상세페이지·책자·인스타) | 성지 | ⚪ 시작 전 | |
-| 소재 카드·질문 목록·업체 섭외 | 소형 | 🔵 진행 중 | |
-| 착용 사진 합성 | 미정 | ⚪ 시작 전 | |
-
-✅ 끝 · 🔵 진행 중 · 🟡 일부 됨 · ⚪ 시작 전. 담당은 [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md) 6절의 분담안이고, 아직 확정 전입니다.
-
-### 팀이 정할 것
-
-- [ ] 범위: 상세페이지 1종 vs 소재 카드 + 홍보물 3종 + 착용 사진
-- [ ] 소재 카드 항목, 에이전트 구성
-- [ ] 기술 스택 (웹 프레임워크, 서버를 따로 둘지)
-- [ ] 착용 사진 담당, 발표일
+할 일, 담당, 진행 상태는 [이슈](https://github.com/LLM-Academy/llm-02-p2-team05/issues)에서 봅니다. 정하지 않은 것(범위, 기술 스택, 착용 사진 담당, 발표일)도 이슈에 있습니다.
 
 ### 성능
 
@@ -102,6 +38,28 @@ LLM Academy 2기 프로젝트 2 · 5팀
 
 ---
 
+## 폴더 구조
+
+```
+.
+├── README.md             현재 상태 (기능·성능이 바뀌면 바로 갱신)
+├── CLAUDE.md             작업 규칙 (폴더 구조 기준 포함)
+├── apps/
+│   ├── web/              웹페이지 (화면, 에이전트 대화 화면)   [결정 필요]
+│   └── server/           API 서버, AI 에이전트 (prompts, tools) [결정 필요]
+├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
+├── logs/
+│   ├── dev_log.md           개발 로그, 날짜별 (PR 병합 때 자동 기록)
+│   ├── dev_log_detail.md    개발 로그, PR별 (자동 기록)
+│   └── conversations/       작업별 대화 기록
+├── presentation/YYYYMMDD/ 발표 자료
+├── archive/              폐기·보류한 문서
+├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록
+└── .claude/skills/       Claude 스킬 (git-task-commit)
+```
+
+- 모든 대분류 폴더에 `README.md`가 있습니다. 넣는 것과 규칙은 그 README를 봅니다.
+
 ## 볼 수 있는 곳
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
@@ -111,52 +69,16 @@ LLM Academy 2기 프로젝트 2 · 5팀
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
 - Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
-
-### 작업물 미리보기
-
-| [페르소나 상세 프로필](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_persona_profile_v1.html) | [수출 고객 여정 지도](https://llm-academy.github.io/llm-02-p2-team05/docs/research/20261208_export_journey_v1.html) |
-| --- | --- |
-| ![페르소나 상세 프로필](docs/images/readme_docs_persona.png) | ![수출 고객 여정 지도](docs/images/readme_docs_journey.png) |
-
-| 문서 | 내용 |
-| --- | --- |
-| [기획 보드](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) ([원본](docs/plan/20261208_board_home_v1.html)) | VOC·페르소나·여정 지도·가치사슬·페인포인트를 한 곳에서 넘겨 보는 페이지 |
-| [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md) | 누구를 위해, 무엇을, 어떻게. MVP 범위 기준 |
-| [서비스 명세 v1](docs/plan/spec.md) · [상세페이지 구성 규칙 v1](docs/plan/page_structure.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙 |
-| [주제 발표 피드백 정리 v1](docs/plan/20261208_feedback_v1.md) | 12/8 발표 피드백과 처음 정한 주제 |
-| [페르소나 상세 프로필 v1](docs/plan/20261208_persona_profile_v1.md) | 대표 사용자 3명 설정 (지어낸 인물) |
-| [`docs/research/`](docs/research/) | VOC, 밸류체인, 고객 여정, 페인포인트, 협업 후보 업체 조사 |
+- 문서 목록과 미리보기: [docs/README.md](docs/README.md#주요-문서)
 
 ## 실행 방법
 
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
 - 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
 
----
+## 협업 규칙
 
-<details>
-<summary>폴더 구조와 협업 규칙</summary>
-
-```
-.
-├── apps/
-│   ├── web/          웹페이지 (Vercel). 지금은 소개 index.html 한 장, 프레임워크 [결정 필요]
-│   └── server/       API 서버, AI 에이전트 (prompts, tools) [결정 필요]
-├── docs/
-│   ├── plan/         기획·명세
-│   ├── research/     조사
-│   └── images/       이 README에 쓰는 그림 (readme_*)
-├── logs/             개발 로그(PR 병합 때 자동 기록), 대화 기록
-├── presentation/     발표 자료 (YYYYMMDD/, 만드는 과정은 backup/)
-├── archive/          폐기·보류 문서
-├── .github/          템플릿, 자동 승격, 로그 자동 기록, Slack PR 알림, 작업물 모음 배포(Pages)
-└── .claude/skills/   Claude 스킬 (git-task-commit)
-```
-
-- 모든 대분류 폴더에 `README.md`가 있습니다. 넣는 것과 규칙은 그 README를 봅니다.
 - 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다.
 - PR 알림: Slack 채널의 "오늘 PR 스레드" ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드))
 - 자세한 규칙: [CLAUDE.md](CLAUDE.md), [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)
-
-</details>
