@@ -351,3 +351,20 @@
     지금 목차는 html 13개를 폴더별로 모두 같은 무게로 보여 줘서, 팀 결과물(기획 보드·기획안)과 과정·근거 자료가 섞여 있었습니다. 파일을 `backup/`으로 옮기면 결과물 속 링크(보드 → 피드백, 기획안 → 페르소나 프로필)가 깨지고 이동 PR을 따로 내야 해서, 파일은 그대로 두고 목록 파일로 나눴습니다. 결과물이 아닌 html도 배포는 계속됩니다.
 - 미확인
     - | 3 | 실제 GitHub Pages에 같은 화면이 나온다 | #30 병합 후 Actions 배포 | 미확인 |
+
+### [#33](https://github.com/LLM-Academy/llm-02-p2-team05/pull/33) chore/설정: main의 첫 승격 병합 커밋을 dev에 반영
+
+- `so-jung0729` · `main` → `dev` · 17:35 병합 · 파일 0개 · +0 −0
+- 대화 기록: [20261208_pages_results_toggle.md](conversations/20261208_pages_results_toggle.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    #30(`dev → main` 첫 승격)을 merge commit으로 병합하면서 `main`에만 생긴 병합 커밋을 `dev`로 가져옵니다. 파일 내용 변화는 없습니다.
+
+    **왜 바꿨나**
+    자동 승격(`promote-dev-to-main.yml`)은 `main`을 `dev` 위치로 fast-forward합니다. `main`에 `dev`에 없는 커밋이 있으면 push가 거절되어 18:07 승격부터 멈춥니다. 이 PR을 병합하면 `dev`가 `main`을 포함해 승격이 다시 돕니다.
+
+    **병합 방식: Create a merge commit** (squash 하면 `main`의 커밋이 `dev`에 들어오지 않아 문제가 그대로 남습니다.)
+- 미확인
+    - | 1 | 병합 후 `main`이 `dev`의 조상이다 | `git merge-base --is-ancestor origin/main origin/dev` | 미확인 (병합 전) |
+    - | 2 | 다음 자동 승격이 성공한다 | Actions의 승격 실행 기록 | 미확인 |
