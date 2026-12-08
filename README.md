@@ -79,7 +79,7 @@
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
 | **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | 준비 중 (첫 배포 전) |
-| **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에 목차가 자동으로 생김 | `main`에 들어가면 자동 (`dev → main`은 하루 3번) | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
+| **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물과 작업 과정·근거 자료를 토글로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | `main`에 들어가면 자동 (`dev → main`은 하루 3번) | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
 - Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
