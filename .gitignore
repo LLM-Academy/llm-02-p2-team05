@@ -1,0 +1,24 @@
+# 비밀 값: 실제 .env는 올리지 않고 예시 파일(.env.example)만 올립니다.
+.env
+.env.*
+!.env.example
+
+# 의존성·로그
+node_modules/
+*.log
+
+# 빌드 결과·캐시 (웹)
+.next/
+dist/
+build/
+out/
+.vercel/
+.turbo/
+coverage/
+
+# 파이썬 (서버를 파이썬으로 만들 경우)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

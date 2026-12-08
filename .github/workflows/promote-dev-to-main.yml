@@ -1,0 +1,100 @@
+name: dev → main 자동 승격
+
+# dev에 쌓인 변경을 하루 3번(09시, 12시, 18시 무렵, 한국 시간) main으로 올립니다.
+# 순서: 앞선 커밋 확인 → PR 만들기 → Create a merge commit으로 병합 → main을 dev에 합치기
+#
+# 멈추기: Settings > Secrets and variables > Actions > Variables에서 AUTO_PROMOTE를 false로 둡니다.
+# 필요한 설정(저장소 관리자가 1회): Settings > Actions > General >
+#   "Allow GitHub Actions to create and approve pull requests"를 켭니다.
+# 스케줄 워크플로는 기본 브랜치(main)에 있는 파일만 실행됩니다. 이 파일이 main에 올라간 뒤부터 동작합니다.
+on:
+  schedule:
+    # GitHub 스케줄은 정시에 몰려 늦거나 건너뛰므로 7분으로 옮겼습니다. KST = UTC + 9시간.
+    # 먼저 도는 실행이 병합하고, 나머지는 "올릴 변경 없음"으로 끝납니다.
+    - cron: '7 0 * * *'    # 09:07 KST
+    - cron: '7 3 * * *'    # 12:07 KST
+    - cron: '7 9 * * *'    # 18:07 KST
+    - cron: '37 9 * * *'   # 18:37 KST (저녁 백업)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# 승격이 겹치지 않게 하나씩 처리합니다.
+concurrency:
+  group: promote-dev-to-main
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: ${{ vars.AUTO_PROMOTE != 'false' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: 올릴 변경이 있는지 확인
+        id: diff
+        run: |
+          git fetch origin main dev
+          ahead=$(git rev-list --count origin/main..origin/dev)
+          echo "dev가 main보다 앞선 커밋: ${ahead}개"
+          echo "ahead=${ahead}" >> "$GITHUB_OUTPUT"
+
+      # 테스트가 생기면 여기에 점검 단계를 추가합니다. 실패하면 승격을 멈춥니다.
+      # 예)
+      # - name: 웹 빌드와 테스트
+      #   if: steps.diff.outputs.ahead != '0'
+      #   run: |
+      #     cd apps/web && npm ci && npm run build && npm test
+
+      - name: PR 만들고 병합
+        if: steps.diff.outputs.ahead != '0'
+        run: |
+          pr=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')
+          if [ -z "$pr" ]; then
+            {
+              echo "정해진 시간에 자동으로 올리는 \`dev → main\` PR입니다 (.github/workflows/promote-dev-to-main.yml)."
+              echo
+              echo "## 올라가는 커밋"
+              git log origin/main..origin/dev --pretty='- %s'
+              echo
+              echo "## 확인"
+              echo "- 자동 점검: 없음 (테스트가 생기면 워크플로에 추가)"
+              echo "- 실행, 개인정보, 키 확인: 작업 PR 단계에서 확인 (이 PR에서는 미확인)"
+              echo
+              echo "병합 방식: Create a merge commit. \`dev\` 브랜치는 지우지 않습니다."
+            } > "$RUNNER_TEMP/pr_body.md"
+            gh pr create --base main --head dev \
+              --title "dev → main: $(TZ=Asia/Seoul date '+%F %H:%M') 자동 승격" \
+              --body-file "$RUNNER_TEMP/pr_body.md"
+            pr=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')
+          fi
+          echo "PR #${pr}"
+          # 병합 가능 여부가 계산되기까지 몇 번 다시 시도합니다.
+          for i in 1 2 3 4 5; do
+            if gh pr merge "$pr" --merge; then
+              echo "병합 완료"
+              exit 0
+            fi
+            echo "병합 실패, 20초 뒤 다시 시도 (${i}/5)"
+            sleep 20
+          done
+          echo "병합하지 못했습니다. PR #${pr}을 직접 확인하세요 (충돌 등)."
+          exit 1
+
+      # 병합 커밋이 main에만 생기므로 dev에 합쳐 이력을 맞춥니다. dev는 삭제하지 않습니다.
+      - name: main을 dev에 합치기
+        if: steps.diff.outputs.ahead != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main dev
+          git checkout dev
+          git merge origin/main --no-edit
+          git push origin dev

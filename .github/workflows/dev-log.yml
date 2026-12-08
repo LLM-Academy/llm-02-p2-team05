@@ -1,0 +1,49 @@
+name: 개발 로그 자동 기록
+
+# 작업 PR이 dev에 병합되면 logs/에 그 PR을 바로 기록합니다.
+# 따로 "로그 남겨 줘"라고 할 필요가 없습니다.
+# 기록 내용: 날짜, PR 연 사람, 제목, PR 링크, 대화 기록 링크, PR 본문의 "변경 내용"과 "미확인" 항목.
+# PR 본문의 "## 변경 내용", "## 대화 기록", "## 수용 기준 검증" 제목을 읽으므로 템플릿 제목을 바꾸지 않습니다.
+on:
+  pull_request:
+    types: [closed]
+    branches: [dev]
+
+permissions:
+  contents: write
+
+# 동시에 여러 PR이 병합돼도 하나씩 기록해서 충돌을 막습니다.
+concurrency:
+  group: dev-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: 로그에 덧붙이고 dev에 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin dev
+            git reset --hard origin/dev
+            python3 .github/scripts/update_dev_log.py
+            git add logs/dev_log.md logs/dev_log_detail.md
+            if git diff --cached --quiet; then
+              echo "기록할 변경 없음"
+              exit 0
+            fi
+            git commit -m "docs/로그: #${{ github.event.pull_request.number }} 개발 로그 자동 기록"
+            if git push origin HEAD:dev; then
+              exit 0
+            fi
+            echo "푸시 실패 (dev가 그사이 바뀜), 다시 시도 (${i}/5)"
+            sleep 5
+          done
+          exit 1

@@ -1,0 +1,14 @@
+# 개발 로그
+
+저장소에서 한 작업을 날짜순으로 정리한 기록입니다. 코드뿐 아니라 기획·리서치·발표 작업도 포함합니다.
+
+- PR별 변경 내용: [dev_log_detail.md](dev_log_detail.md)
+- 작업별 대화 요약: [conversations/](conversations/)
+- **자동 기록:** 작업 PR이 `dev`에 병합되면 `.github/workflows/dev-log.yml`이 이 표와 `dev_log_detail.md`에 바로 덧붙입니다. 손으로 고치지 않습니다.
+- 병합 기록입니다. 기능이 동작한다는 확인이 아닙니다. 검증 결과는 PR 본문과 `dev_log_detail.md`의 `미확인` 항목을 봅니다.
+
+## 날짜별
+
+| 날짜 | 담당 | 작업 | PR | 대화 기록 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | [확인 필요] | 저장소 초기 구성: Git 규칙(TREAGENT 기반), 폴더 구조, PR·이슈 템플릿, 자동 승격, 개발 로그 자동 기록 | 초기 커밋 (PR 없음) | [20261208_git_rules_setup.md](conversations/20261208_git_rules_setup.md) |
