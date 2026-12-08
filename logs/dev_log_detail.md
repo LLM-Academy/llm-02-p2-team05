@@ -455,3 +455,17 @@
 - 미확인
     - | 3 | 실제 삭제 시도가 거절된다 | - | 미확인 (삭제 시험 안 함) |
     - | 5 | `presentation` push 때 Pages가 다시 배포된다 | - | 미확인 (병합 후 동기화 뒤 확인) |
+
+### [#40](https://github.com/LLM-Academy/llm-02-p2-team05/pull/40) rename/보관: 밸류체인 v0와 기획 보드 이전 판을 archive로 옮김
+
+- `so-jung0729` · `rename/plan-archive-valuechain` → `dev` · 18:55 병합 · 파일 7개 · +12 −8
+- 대화 기록: [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    기획 보드 페이지와 밸류체인 v1로 대체된 두 문서를 `archive/`로 옮기고, 옛 경로를 가리키던 링크를 새 위치로 고쳤습니다. 내용 수정은 하지 않았습니다 (옮긴 파일 맨 위 안내 주석과 상대 링크 경로만 변경).
+
+    **왜 바꿨나**
+    `docs/plan/`과 `docs/research/`에 대체된 판이 함께 남아 어느 판이 최신인지 헷갈렸습니다. `CLAUDE.md` "폐기·보류" 규칙에 따라 지우지 않고 `archive/docs_plan/`, `archive/docs_research/`로 옮겼습니다.
+- 미확인
+    - | 3 | 빌드 스크립트에서 옮긴 파일 경로 오류가 없다 | `build_site.py` 로컬 실행 | 미확인 (콘솔 인코딩 때문에 경고 문구를 읽지 못함) |
