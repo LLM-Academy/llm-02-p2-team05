@@ -368,3 +368,17 @@
 - 미확인
     - | 1 | 병합 후 `main`이 `dev`의 조상이다 | `git merge-base --is-ancestor origin/main origin/dev` | 미확인 (병합 전) |
     - | 2 | 다음 자동 승격이 성공한다 | Actions의 승격 실행 기록 | 미확인 |
+
+### [#34](https://github.com/LLM-Academy/llm-02-p2-team05/pull/34) docs/README: 첫 화면·주요 기능·기술 스택 형식으로 다시 쓰기
+
+- `so-jung0729` · `docs/plan-readme-layout` → `dev` · 17:36 병합 · 파일 2개 · +108 −26
+- 대화 기록: [20261208_readme_layout.md](conversations/20261208_readme_layout.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    README 첫 화면을 가운데 정렬 제목·한 줄 소개·배지·링크 줄로 바꾸고, 소개 문단, 주요 기능 표(7개), 기술 스택 배지 표를 추가했습니다. 폴더 구조와 협업 규칙은 접어 두었습니다.
+
+    **왜 바꿨나**
+    처음 들어온 사람이 서비스가 무엇이고 무엇으로 만드는지 한눈에 보기 어려웠습니다. 다른 프로젝트 README 형식을 참고해 위쪽에 요약을 모았습니다. 정하지 않은 것(MVP 범위, 웹 프레임워크·서버·LLM)은 `[결정 필요]`로 적었습니다.
+- 미확인
+    - | 3 | 배지 그림이 GitHub에서 나온다 | 이 PR의 Files changed에서 README 보기 | 미확인 |
