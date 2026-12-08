@@ -37,7 +37,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 문서는 언제나 main에서, 발표 자료(presentation/)는 presentation 브랜치에서 가져옵니다.
+      # Pages 환경은 main에서만 배포할 수 있어서, presentation 브랜치의 변경은
+      # deploy-pages-presentation.yml이 이 워크플로를 main 기준으로 다시 실행합니다.
       - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 발표 자료를 presentation 브랜치에서 가져오기
+        run: |
+          if git fetch --depth 1 origin presentation; then
+            rm -rf presentation
+            git checkout FETCH_HEAD -- presentation || echo "presentation 브랜치에 presentation/ 폴더가 없습니다."
+          else
+            echo "presentation 브랜치가 없어 main의 presentation/을 그대로 씁니다."
+          fi
 
       - name: 사이트 폴더 만들기
         run: python3 .github/scripts/build_site.py --out _site

@@ -2,6 +2,8 @@
 
 발표 자료를 발표일 단위로 둡니다.
 
+**발표 자료는 `presentation` 브랜치에만 올립니다.** 최신 `presentation`에서 작업 브랜치를 만들고 `presentation`으로 PR합니다. 병합되면 GitHub Pages 첫 화면의 "발표 자료" 탭에 바로 나옵니다 (`dev → main` 승격을 기다리지 않음). `dev`·`main`의 이 폴더에는 이 README만 둡니다. 자세한 규칙: [docs/git-convention.md "발표 자료"](../docs/git-convention.md#발표-자료-presentation-브랜치)
+
 ## 구조
 ```
 presentation/
@@ -47,7 +49,7 @@ presentation/
 ## 규칙
 - 웹페이지 화면 캡처처럼 발표에만 쓰는 이미지는 `assets/`에 둡니다. 문서에 이미 있는 그림은 상대경로로 참조하고 복사하지 않습니다.
 - 같은 내용의 다른 형식(html과 내보낸 pptx)은 같은 폴더에 둡니다.
-- 배포: `main`에 들어간 html은 GitHub Pages에 올라갑니다. `backup/`은 사이트에 나오지 않지만, 저장소가 공개라 GitHub에서는 누구나 볼 수 있습니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
+- 배포: `presentation` 브랜치에 들어간 html은 GitHub Pages "발표 자료" 탭에 올라갑니다. `backup/`은 사이트에 나오지 않지만, 저장소가 공개라 GitHub에서는 누구나 볼 수 있습니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
 
 ## 발표 목록
 | 날짜 | 주제 | 폴더 |
