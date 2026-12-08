@@ -13,3 +13,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-08 | [확인 필요] | 저장소 초기 구성: Git 규칙(TREAGENT 기반), 폴더 구조, PR·이슈 템플릿, 자동 승격, 개발 로그 자동 기록 | 초기 커밋 (PR 없음) | [20261208_git_rules_setup.md](conversations/20261208_git_rules_setup.md) |
 | 2026-12-08 | `so-jung0729` | chore/설정: PR 소식을 Slack 하루 스레드로 알림 | [#1](https://github.com/LLM-Academy/llm-02-p2-team05/pull/1) | [20261208_pr_slack_notify.md](conversations/20261208_pr_slack_notify.md) |
+| 2026-12-08 | `so-jung0729` | fix/설정: Slack PR 알림 부모 중복 수정, 답글 TREAGENT 형식 | [#2](https://github.com/LLM-Academy/llm-02-p2-team05/pull/2) | [20261208_slack_thread_message.md](conversations/20261208_slack_thread_message.md) |
