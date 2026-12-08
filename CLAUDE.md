@@ -92,6 +92,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 - 커밋·PR·병합 요청을 받으면 `.claude/skills/git-task-commit/SKILL.md` 순서를 따릅니다.
 - `main`, `dev`에 직접 푸시하지 않습니다. 병합은 팀원 1명 승인 후 사람이 합니다.
 - `dev → main`은 `.github/workflows/promote-dev-to-main.yml`이 하루 3번(09:07, 12:07, 18:07 KST) 자동으로 합니다. 멈출 때는 저장소 변수 `AUTO_PROMOTE`를 `false`로 둡니다.
+- PR을 열거나 병합·닫으면 `.github/workflows/pr-slack-notify.yml`이 Slack 채널의 "오늘 PR 스레드"에 답글로 알립니다. 설정과 끄는 방법은 `docs/git-convention.md` "Slack PR 알림".
 - 이슈는 자동으로 만들지 않습니다. 사용자가 요청할 때만 만듭니다.
 - 기존 미커밋 변경을 임의로 덮어쓰거나 삭제하지 않습니다. 파일 삭제는 목록을 먼저 보여 주고 확인받습니다.
 
