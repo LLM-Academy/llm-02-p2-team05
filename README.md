@@ -119,7 +119,9 @@ LLM Academy 2기 프로젝트 2 · 5팀
 
 | 문서 | 내용 |
 | --- | --- |
+| [기획 보드](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) ([원본](docs/plan/20261208_board_home_v1.html)) | VOC·페르소나·여정 지도·가치사슬·페인포인트를 한 곳에서 넘겨 보는 페이지 |
 | [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md) | 누구를 위해, 무엇을, 어떻게. MVP 범위 기준 |
+| [서비스 명세 v1](docs/plan/spec.md) · [상세페이지 구성 규칙 v1](docs/plan/page_structure.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙 |
 | [주제 발표 피드백 정리 v1](docs/plan/20261208_feedback_v1.md) | 12/8 발표 피드백과 처음 정한 주제 |
 | [페르소나 상세 프로필 v1](docs/plan/20261208_persona_profile_v1.md) | 대표 사용자 3명 설정 (지어낸 인물) |
 | [`docs/research/`](docs/research/) | VOC, 밸류체인, 고객 여정, 페인포인트, 협업 후보 업체 조사 |
