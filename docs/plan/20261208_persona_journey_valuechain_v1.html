@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페르소나 · 고객 여정 지도 · 가치사슬 · 페인포인트 v1</title>
+<meta name="description" content="VOC 48건으로 만든 대구 안경테 제조사 페르소나, 고객 여정 지도, 가치사슬, 페인포인트 Top 3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#e9eef0;--paper:#fff;--ink:#1c2b38;--soft:#506170;--line:#b9c5cc;--green:#0c6a58;--green-t:#d5ebe4;--blue:#2f5f8f;--blue-t:#dce8f3;--violet:#62489b;--violet-t:#e6e0f3;--amber:#9a5b12;--amber-t:#f6e7d2;--red:#a3322a;--red-t:#f5dcd9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 "IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.25;letter-spacing:-.03em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.3;letter-spacing:-.03em}
+h3{font-size:20px;line-height:1.4;margin:40px 0 14px}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header.wrap{padding-top:56px;padding-bottom:48px}
+.kicker{color:var(--green);font-weight:700;font-size:15px}
+header h1{margin-top:8px}
+header .lead{max-width:46em;margin-top:14px;color:var(--soft)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;font-size:15px}
+.toc a{text-decoration:none;background:var(--paper);padding:6px 12px;border:1px solid var(--line)}
+.toc a:hover{border-color:var(--ink)}
+.tag{display:inline-block;padding:1px 8px;font-size:13px;font-weight:700;line-height:1.6;vertical-align:2px;white-space:nowrap;border:1px solid;color:var(--blue);background:var(--blue-t);border-color:#b5cbe2}
+.tag.h{color:var(--violet);background:var(--violet-t);border-color:#c9bde6}
+section.paper{background:var(--paper);padding:64px 0;margin-top:28px}
+.num{display:block;color:var(--green);font-weight:700;font-size:15px;margin-bottom:6px}
+.sub{margin-top:12px;color:var(--soft);max-width:46em}
+.quote{margin-top:24px;border-left:8px solid var(--green);padding:6px 0 6px 22px;font-size:clamp(19px,2.2vw,24px);line-height:1.5;font-weight:500;letter-spacing:-.02em}
+.quote small{display:block;font-size:14px;font-weight:400;color:var(--soft);margin-top:4px}
+ul{padding-left:1.2em}li+li{margin-top:5px}li::marker{color:var(--green)}
+.scroll{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--ink);font-size:14px}
+tbody th{white-space:nowrap}
+small,.ref{color:var(--soft);font-size:13px}
+.box{margin-top:24px;padding:18px 22px;background:var(--amber-t);border-left:6px solid var(--amber)}
+.box.g{background:var(--green-t);border-color:var(--green)}
+.box b{display:block;margin-bottom:4px}
+/* 페르소나 */
+.persona{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-top:24px}
+.who{border-top:8px solid var(--c);background:var(--t);padding:22px 24px}
+.who .r{color:var(--c);font-weight:700;font-size:14px}
+.who b.n{display:block;font-size:20px;line-height:1.4;margin:4px 0 12px}
+.who dl{margin:0;font-size:15px}
+.who dt{font-weight:700;margin-top:10px}
+.who dd{margin:2px 0 0}
+.who.p{--c:var(--green);--t:var(--green-t)}.who.k{--c:var(--blue);--t:var(--blue-t)}.who.e{--c:var(--violet);--t:var(--violet-t)}
+/* 여정 */
+.journey{min-width:1100px}
+.journey th[scope=row]{width:96px;font-size:14px;color:var(--soft)}
+.journey thead th{background:#f4f7f8;padding:10px 12px;font-size:15px;color:var(--ink);white-space:normal}
+.journey td{padding:10px 12px;font-size:14px}
+.emo td{text-align:center;font-weight:700;font-size:20px}
+.e-2{background:var(--red);color:#fff}.e-1{background:var(--red-t);color:var(--red)}.e0{background:#eef1f3}.e1{background:var(--green-t);color:var(--green)}
+tr.pain td{background:#fbf4f3}
+tr.opp td{background:#f1f8f5}
+td.hot{outline:3px solid var(--red);outline-offset:-3px}
+/* 가치사슬 */
+.vc{min-width:1000px}
+.vc thead th{background:var(--ink);color:#fff;padding:10px 12px}
+.vc td{padding:10px 12px;font-size:14px}
+.vc th[scope=row]{font-size:14px;color:var(--soft);width:110px}
+.markers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.mk{padding:16px 18px;border-top:6px solid var(--k);background:#f4f7f8;font-size:15px}
+.mk b{display:block;color:var(--k)}
+.mk.r{--k:var(--red)}.mk.y{--k:var(--amber)}.mk.gr{--k:var(--green)}
+.mk ul{margin-top:6px}
+/* 페인포인트 */
+.pains{display:grid;gap:16px;margin-top:24px}
+.pp{display:grid;grid-template-columns:120px 1fr 200px;gap:20px;padding:22px 24px;background:#f4f7f8;border-left:8px solid var(--k)}
+.pp.p1{--k:var(--red)}.pp.p2{--k:var(--amber)}.pp.p3{--k:var(--blue)}
+.pp .id{font-size:28px;font-weight:700;color:var(--k);line-height:1.2}
+.pp .id small{display:block;font-size:14px;font-weight:500}
+.pp h4{margin:0 0 6px;font-size:19px}
+.pp blockquote{margin:0;font-size:16px}
+.pp .ev{margin-top:8px;font-size:14px;color:var(--soft)}
+.score{font-size:14px}
+.score b{display:block;font-size:34px;line-height:1.1;color:var(--k)}
+.bar{display:grid;grid-template-columns:70px 1fr 18px;gap:6px;align-items:center;margin-top:4px}
+.bar i{display:block;height:8px;background:var(--k)}
+footer{padding:40px 0 64px;font-size:15px;color:var(--soft)}
+@media (max-width:900px){.persona,.markers{grid-template-columns:1fr}.pp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <p class="kicker">기획 · 2026.12.8 · v1</p>
+  <h1>페르소나 · 고객 여정 지도 · 가치사슬 · 페인포인트</h1>
+  <p class="lead">VOC 48건(분류에 쓴 것 47건)을 근거로 만들었습니다. 각 칸의 V번호는 근거 VOC입니다.</p>
+  <p class="sub">근거 데이터: <a href="../research/20261208_daegu_eyewear_voc_v2.html">VOC v2 (HTML)</a> · <a href="../research/20261208_daegu_eyewear_voc_v2.csv">CSV</a></p>
+  <nav class="toc" aria-label="목차">
+    <a href="#s1">1. 페르소나</a>
+    <a href="#s2">2. 고객 여정 지도</a>
+    <a href="#s3">3. 가치사슬</a>
+    <a href="#s4">4. 페인포인트 Top 3</a>
+    <a href="#s5">5. 한계</a>
+  </nav>
+</header>
+
+<!-- 1 페르소나 -->
+<section class="paper" id="s1"><div class="wrap">
+  <span class="num">1</span>
+  <h2>고객 페르소나</h2>
+  <p class="sub">상황 → 행동 → 동기 → 불만 순서로 썼습니다. 인구통계는 근거가 없어 비워 둡니다.</p>
+  <p class="quote">"기술력은 뛰어나지만 브랜드 홍보와 시장 진출 전략이 부족했다"<small>장용찬 대표, 팬텀옵티칼 (V07, 원문 재확인 필요)</small></p>
+
+  <div class="persona">
+    <div class="who p">
+      <span class="r">주 페르소나</span>
+      <b class="n">OEM에서 자체 브랜드로 넘어가는 대구 안경테 공장 대표</b>
+      <dl>
+        <dt>상황</dt><dd>10년 넘게 OEM으로 납품해 왔다. 해외 브랜드의 직접 생산과 중국 저가 공세로 물량이 줄어 자체 브랜드를 시작했다. 직원은 분야마다 1~2명 <span class="ref">V10 V44 V13 V01</span></dd>
+        <dt>행동</dt><dd>정부 지원사업으로 화보, 셀럽 마케팅, SNS, 전시회 참가. 문의가 몰리면 급히 블로그를 만든다 <span class="ref">V05 V34 V38 V40 V11</span></dd>
+        <dt>동기</dt><dd>OEM으로는 남는 게 없다, 결국 브랜드다. 대구 생산·장인 기술은 대체할 수 없다고 믿는다 <span class="ref">V44 V10 V25 V04</span></dd>
+        <dt>불만·장벽</dt><dd>홍보·시장 진출 전략을 세울 사람과 돈이 없다. 지원사업이 끝나면 홍보가 끊긴다. 큰 전시회에서는 묻힌다 <span class="ref">V07 V38 V09 V23</span></dd>
+        <dt>이런 업체들</dt><dd>팬텀옵티칼, 이호아이티씨, 허브아이웨어, 성산정공, 정스옵티칼</dd>
+        <dt>인구통계</dt><dd>비워 둠. 2대 경영자 사례(어반아이웨어, 슬릭스틸)도 있음 <span class="ref">V15 V41</span></dd>
+      </dl>
+    </div>
+    <div class="who k">
+      <span class="r">보조 ① 국내 판매 결정자</span>
+      <b class="n">국산 안경테를 들이는 안경사</b>
+      <dl>
+        <dt>상황</dt><dd>손님에게 어떤 테를 권할지 안경사가 정한다 <span class="ref">V21</span></dd>
+        <dt>행동</dt><dd>국산 브랜드는 영업사원이 가져올 때만 본다. 행사에서 한자리에 모아 비교한다 <span class="ref">V22</span></dd>
+        <dt>불만</dt><dd>듣도 보도 못한 상표가 난립한다. 국산 하우스 브랜드는 개성이 없다. 제조사 SNS를 보고 오는 손님은 거의 없다 <span class="ref">V29 S2 S1</span></dd>
+        <dt>바라는 것</dt><dd>"대구 설계·국내 생산" 스토리텔링 <span class="ref">V29</span></dd>
+      </dl>
+    </div>
+    <div class="who e">
+      <span class="r">보조 ② <span class="tag h">가설</span></span>
+      <b class="n">해외 바이어</b>
+      <dl>
+        <dt>반응한 것</dt><dd>독자 특허, 품질 일관성, 디자인, 한국적 요소 <span class="ref">V32 V16</span></dd>
+        <dt>행동</dt><dd>전시회·상담회에서 신제품을 직접 발주한다 <span class="ref">V33</span></dd>
+        <dt>필요한 것</dt><dd>현지에 맞는 설명, "Made in Korea"가 분명히 보이는 자료 <span class="ref">V39 V45</span></dd>
+        <dt>빈 곳</dt><dd>바이어 본인의 직접 발언 0건. 기자 정리와 영문 번역뿐</dd>
+      </dl>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2 여정 -->
+<section class="paper" id="s2"><div class="wrap">
+  <span class="num">2</span>
+  <h2>고객 여정 지도 (주 페르소나)</h2>
+  <p class="sub">감정은 VOC의 불만(−)과 칭찬(+)으로 셌습니다(+2 ~ −2). 빨간 테두리가 가장 아픈 구간입니다. 표는 옆으로 밀어 볼 수 있습니다.</p>
+  <div class="scroll"><table class="journey">
+    <thead><tr><th></th><th>① 자체 브랜드 결심</th><th>② 홍보 소재 정리</th><th>③ 홍보 자료 만들기</th><th>④ 알리기</th><th>⑤ 반응 받기</th><th>⑥ 계속 이어 가기</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">행동</th><td>OEM 물량 감소, 브랜드 출범 <span class="ref">V10 V44</span></td><td>공정·특허·소재 강점을 꼽음 <span class="ref">V04 V27</span></td><td>지원사업으로 화보·영상·SNS 제작 <span class="ref">V05 V38</span></td><td>전시회, 온라인, 셀럽 마케팅 <span class="ref">V06 V40</span></td><td>문의 대응, 영업사원이 안경원 방문 <span class="ref">V11 V22</span></td><td>지원사업 이후 스스로 이어 감 <span class="ref">V09</span></td></tr>
+      <tr><th scope="row">생각</th><td>"OEM에만 기댈 수 없다" <span class="ref">V10</span></td><td>"대구의 가치는 대체할 수 없다" <span class="ref">V25</span></td><td>"자금과 마케팅 전략이 부족하다" <span class="ref">V38</span></td><td>"부스가 제품만 나열한다" <span class="ref">V26</span></td><td>"현지 시장에 맞춰야 한다" <span class="ref">V39</span></td><td>"지원이 끝이 아니라 시작이길" <span class="ref">V09</span></td></tr>
+      <tr class="emo"><th scope="row">감정</th><td class="e-1">−1</td><td class="e1">+1</td><td class="e-2 hot">−2</td><td class="e0">0</td><td class="e0">0</td><td class="e0">0</td></tr>
+      <tr><th scope="row">터치포인트</th><td>해외 OEM 발주처, 서울 대형 체인</td><td>공장, 장인, 특허</td><td>진흥원, 대행사</td><td>전시회, 인스타그램, 블로그</td><td>안경사, 해외 바이어, 영업사원</td><td>진흥원, 대구시</td></tr>
+      <tr class="pain"><th scope="row">페인포인트</th><td>도매로 넘겨 이익이 적다 <span class="ref">V44</span></td><td>강점은 있는데 정리된 형태가 없다 <span class="tag h">가설</span></td><td class="hot"><b>강점을 자료로 만들 사람·돈이 없다</b> <span class="ref">V07 V13 V38</span></td><td>제품만 나열하는 자료, 큰 전시회에서 묻힘 <span class="ref">V26 V23</span></td><td>상표 난립 속에 차별점이 안 보임 <span class="ref">V29 S2</span></td><td>지원 종료 후 공백 <span class="ref">V09 V12</span></td></tr>
+      <tr class="opp"><th scope="row">기회</th><td>-</td><td>공정·사양을 홍보 소재로 정리</td><td><b>소재 한 벌로 상세페이지 자동 생성</b></td><td>이야기 중심 구성</td><td>언어·시장별 버전</td><td>지원사업 없이도 쓰는 도구</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box"><b>핵심</b>강점이 있는 ②(+1)에서 가장 나쁜 ③(−2)으로 떨어집니다. 강점은 있는데 자료로 만들지 못하는 구간이고, 우리 서비스가 들어갈 자리입니다.</div>
+</div></section>
+
+<!-- 3 가치사슬 -->
+<section class="paper" id="s3"><div class="wrap">
+  <span class="num">3</span>
+  <h2>가치사슬 (대구 안경테 산업)</h2>
+  <p class="sub">활동 · 이해관계자 · 돈 · 데이터 4층으로 그렸습니다. 금액은 근거가 없어 적지 않았습니다.</p>
+  <div class="scroll"><table class="vc">
+    <thead><tr><th></th><th>1 소재·부품</th><th>2 제조</th><th>3 유통·알리기</th><th>4 주문·구매</th><th>5 판매·착용</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">① 활동</th><td>소재·부품·도금 조달</td><td>설계, 가공, 조립, 장인 마무리 <span class="ref">V04</span></td><td>영업사원, 전시회, 수출 상담회, 온라인</td><td>안경원·체인·해외 바이어·OEM 발주처의 주문</td><td>안경원에서 피팅·판매</td></tr>
+      <tr><th scope="row">② 이해관계자</th><td>부품·도금 업체 <span class="tag">수집 필요</span></td><td><b>대구 소규모 제조사</b> (진흥원, 대구시 지원)</td><td>영업사원, 전시 주최 (KOTRA, 진흥원, 대행사)</td><td>서울 대형 체인, 안경원, 해외 바이어</td><td>안경사, 소비자</td></tr>
+      <tr><th scope="row">③ 돈 흐름</th><td>소재 대금 ←</td><td>납품·도매 단가 ← (이익이 적음 <span class="ref">V44</span>)</td><td>홍보·전시 비용 ← (지원사업이 메움 <span class="ref">V38</span>)</td><td>주문 대금 ←</td><td>소비자 결제 ←</td></tr>
+      <tr><th scope="row">④ 데이터 흐름</th><td><span class="tag">수집 필요</span></td><td>공정·사양·특허 정보 (제조사 보유)</td><td>상담 기록 (기관이 집계)</td><td>주문 기록</td><td>소비자 반응 (안경원·체인 보유, 제조사로 안 돌아옴 <span class="ref">V21</span>)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="markers">
+    <div class="mk r"><b>병목</b><ul>
+      <li>2 → 3: 제조사가 가진 공정·특허 정보가 홍보 자료로 바뀌지 않음 <span class="ref">V07 V13 V26 V29</span></li>
+      <li>2: 공장 폐업·고령화로 생산 기반 약화 <span class="ref">V43</span></li></ul></div>
+    <div class="mk y"><b>비용</b><ul>
+      <li>3: 홍보비를 지원사업에 의존 <span class="ref">V38 V40 V09</span></li>
+      <li>2 → 4: 서울 대형 체인에 도매로 넘겨 마진을 뺏김 <span class="ref">V44</span></li></ul></div>
+    <div class="mk gr"><b>기회</b><ul>
+      <li>2 → 3: 제조사가 이미 가진 데이터(사양, 공정, 특허)를 다국어 상세페이지로 <span class="ref">V39 V45 V32</span></li>
+      <li>4: 국내 체인의 국산화 검토 (중국 생산에서 대구로) <span class="ref">V42 V28</span></li></ul></div>
+  </div>
+</div></section>
+
+<!-- 4 페인포인트 -->
+<section class="paper" id="s4"><div class="wrap">
+  <span class="num">4</span>
+  <h2>페인포인트 Top 3</h2>
+  <p class="sub">진술문은 "누가 · 언제 · 무엇을 하려다 · 왜 막히는가"로 쓰고 해결책은 넣지 않았습니다. 점수는 빈도·강도·해결 가능성 각 1~5점이고, 해결 가능성은 "우리 AI 서비스로 줄일 수 있는가"입니다.</p>
+  <div class="pains">
+    <article class="pp p1">
+      <div class="id">P1<small>묶음 A + F</small></div>
+      <div><h4>강점을 자료로 만들지 못함</h4>
+        <blockquote>자체 브랜드를 시작한 대구 소규모 안경테 제조사 대표가 <b>홍보 자료를 만드는 단계에서</b>, 공정·특허·대구 생산 같은 강점을 바이어와 안경사에게 전하려다 막힌다. <b>이 일을 맡을 사람이 분야마다 1~2명뿐이고 시장별 전략을 세울 역량이 없어서</b>, 제품만 나열한 자료에 그친다.</blockquote>
+        <p class="ev">근거 11건: V07 V08 V11 V13 V17 V26 V29 V30 V38 V39 V45 · 제조사 대표 7곳, 안경사 1명</p></div>
+      <div class="score"><b>12</b>
+        <div class="bar"><span>빈도</span><i style="width:80%"></i>4</div>
+        <div class="bar"><span>강도</span><i style="width:60%"></i>3</div>
+        <div class="bar"><span>해결</span><i style="width:100%"></i>5</div></div>
+    </article>
+    <article class="pp p2">
+      <div class="id">P2<small>묶음 B</small></div>
+      <div><h4>지원사업이 끝나면 홍보가 끊김</h4>
+        <blockquote>자체 브랜드 제조사가 <b>알리기와 그 이후 단계에서</b> 홍보를 계속하려다 막힌다. <b>홍보비와 방법을 정부 지원사업에 기대고 있어서</b>, 지원이 끝나면 이어 갈 수단이 없다.</blockquote>
+        <p class="ev">근거 11건: V05 V06 V09 V12 V14 V30 V31 V34 V37 V38 V40</p></div>
+      <div class="score"><b>11</b>
+        <div class="bar"><span>빈도</span><i style="width:100%"></i>5</div>
+        <div class="bar"><span>강도</span><i style="width:60%"></i>3</div>
+        <div class="bar"><span>해결</span><i style="width:60%"></i>3</div></div>
+    </article>
+    <article class="pp p3">
+      <div class="id">P3<small>묶음 C</small></div>
+      <div><h4>구매자에게 닿는 길이 좁음</h4>
+        <blockquote>국산 브랜드 제조사가 <b>알리기와 반응 받기 단계에서</b> 안경사와 해외 바이어에게 제품을 비교·확인시키려다 막힌다. <b>닿는 길이 영업사원과 큰 전시회뿐이라서</b> 해외 브랜드와 이름 모를 상표 사이에 묻힌다.</blockquote>
+        <p class="ev">근거 6건: V21 V22 V23 V29 S1 S2</p></div>
+      <div class="score"><b>8</b>
+        <div class="bar"><span>빈도</span><i style="width:60%"></i>3</div>
+        <div class="bar"><span>강도</span><i style="width:60%"></i>3</div>
+        <div class="bar"><span>해결</span><i style="width:40%"></i>2</div></div>
+    </article>
+  </div>
+  <div class="box"><b>제외한 것: D (시장 압박, 11건)</b>건수는 많지만 OEM 구조·중국 저가·공장 폐업은 회사 밖 환경이라 우리 서비스로 줄일 수 없습니다. 발표의 "배경"에만 씁니다.</div>
+  <div class="box g"><b>결론</b>P1이 우리 서비스와 가장 직접 닿습니다. 다국어 상세페이지는 P1의 "시장별 전략" 부분을 겨냥하고, P2의 비용 부담도 줄입니다. P3은 자료는 줄 수 있어도 유통 경로 자체는 바꾸지 못합니다.</div>
+</div></section>
+
+<!-- 5 한계 -->
+<section class="paper" id="s5"><div class="wrap">
+  <span class="num">5</span>
+  <h2>한계와 다음 할 일</h2>
+  <ul style="margin-top:20px">
+    <li>근거 VOC 대부분이 언론 기사(지원사업 홍보 성격)입니다. 인터뷰로 출처를 2종 이상으로 늘려야 합니다.</li>
+    <li>보조 페르소나 ②(해외 바이어)와 여정 ②의 페인포인트는 가설입니다.</li>
+    <li>감정 점수는 단계마다 VOC 3~12건으로 셌습니다. ③은 3건으로 기준을 겨우 넘습니다.</li>
+    <li><b>다음</b>: 업체 인터뷰 1~2곳(팬텀옵티칼, 이호아이티씨, 슬릭스틸) → AI 기회·리스크 점검 → spec.md v1</li>
+  </ul>
+</div></section>
+
+<footer class="wrap">근거: <a href="../research/20261208_daegu_eyewear_voc_v2.html">대구 안경 제조업체 VOC 조사 v2</a> · 강의 Lifestyle 모듈 Day09~18 (VOC 분류, 여정 지도, 페인포인트, 가치사슬)</footer>
+</body>
+</html>
