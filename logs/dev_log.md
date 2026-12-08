@@ -30,3 +30,4 @@
 | 2026-12-08 | `so-jung0729` | docs/기획: VOC v2와 주제별 기획 보드(페르소나·여정 지도·가치사슬·페인포인트), 서비스 기획 v1 추가 | [#16](https://github.com/LLM-Academy/llm-02-p2-team05/pull/16) | [20261208_voc_v2_persona_journey.md](conversations/20261208_voc_v2_persona_journey.md) |
 | 2026-12-08 | `so-jung0729` | docs/기획: 프로젝트 소개형 README와 README 그림 추가 | [#17](https://github.com/LLM-Academy/llm-02-p2-team05/pull/17) | [20261208_service_plan_readme.md](conversations/20261208_service_plan_readme.md) |
 | 2026-12-08 | `seongjihan-19` | docs/리서치: 산업 전체 밸류체인 맵 v1 최신 자료 반영과 HTML 추가 | [#18](https://github.com/LLM-Academy/llm-02-p2-team05/pull/18) | [20261208_daegu_eyewear_valuechain_v1.md](conversations/20261208_daegu_eyewear_valuechain_v1.md) |
+| 2026-12-08 | `so-jung0729` | chore/설정: Vercel 자동 배포(Actions)와 PR 없는 자동 승격 | [#19](https://github.com/LLM-Academy/llm-02-p2-team05/pull/19) | [20261208_vercel_actions_deploy.md](conversations/20261208_vercel_actions_deploy.md) |

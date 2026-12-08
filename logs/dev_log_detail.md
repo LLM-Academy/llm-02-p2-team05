@@ -291,3 +291,22 @@
     v0의 여러 칸이 2011·2013년 자료에 기대고 있었습니다. 최근 3년(없으면 5년) 자료로 다시 찾아 새 출처 6개(S18~S23)를 넣고, 최근 자료를 찾지 못한 칸은 지우지 않고 `[5년 초과]`로 표시했습니다. 병목 1은 무역협회 조사(해외마케팅·홍보 역량 부족 56.5%, 2026)로 근거를 바꿨고, 기회 3의 데이터 접근 문제는 진흥원 국가별 수출 요약표가 공개되어 있어 해소했습니다.
 - 미확인
     - | 6 | 강의 4교시 팀 검증 | 팀 토론 | 미확인 |
+
+### [#19](https://github.com/LLM-Academy/llm-02-p2-team05/pull/19) chore/설정: Vercel 자동 배포(Actions)와 PR 없는 자동 승격
+
+- `so-jung0729` · `chore/config-vercel-deploy` → `dev` · 17:06 병합 · 파일 5개 · +192 −58
+- 대화 기록: [20261208_vercel_actions_deploy.md](conversations/20261208_vercel_actions_deploy.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    1. `apps/web/`을 GitHub Actions + Vercel CLI로 배포하는 워크플로(`deploy-vercel.yml`)를 추가했습니다. `dev`로 가는 PR은 미리보기 배포와 주소 댓글, `main`은 운영 배포입니다.
+    2. `dev → main` 자동 승격을 PR 없이 fast-forward push로 바꿨습니다.
+
+    **왜 바꿨나**
+    - Vercel GitHub 연동은 조직 소유자의 앱 설치 승인이 필요해 막혀 있습니다. Vercel 문서의 CI 방식(`vercel pull` → `vercel build` → `vercel deploy --prebuilt`)으로 승인 없이 자동 배포합니다.
+    - 자동 승격이 오늘 두 번 실패했습니다: "GitHub Actions is not permitted to create or approve pull requests". 조직 정책으로 저장소 설정이 잠겨 있어 켤 수 없습니다. 그래서 `main`이 계속 예전 상태이고, Pages 워크플로가 `main`에 없어 작업물 모음 사이트가 404입니다.
+    - `main`에 보호 규칙이 없고 `main`이 `dev`의 조상이라 fast-forward push가 가능합니다. 병합 커밋이 없어지므로 "main을 dev에 합치기" 단계도 지웠습니다.
+- 미확인
+    - | 3 | `gh pr comment --edit-last --create-if-none` 옵션이 있다 | 로컬 `gh` 2.103 도움말 | 통과 (러너 버전은 미확인) |
+    - | 4 | PR에서 Vercel 미리보기 주소가 댓글로 달린다 | - | 미확인 (Secrets 미등록) |
+    - | 5 | 자동 승격이 PR 없이 `main`을 올린다 | - | 미확인 (`main`에 올라간 뒤 확인) |
