@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `chore/config-presentation-branch` / [확인 필요: PR 번호]
+- 브랜치 / PR: `chore/config-presentation-branch` / #39
 
 ## 요청
 - 원격 `main` 브랜치가 없어졌으니 되살리고, 다시 없어지지 않게 해 달라.
