@@ -43,12 +43,16 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - 정시(`0분`)는 GitHub 스케줄이 몰려 늦거나 건너뛸 수 있어서 7분으로 옮겼습니다. 시각은 워크플로 파일의 `cron`만 바꾸면 됩니다 (KST = UTC + 9시간).
 - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
-- 순서: `dev`가 `main`보다 앞섰는지 확인 → `dev → main` PR 생성 → **`Create a merge commit`** 으로 병합 → `main`을 `dev`에 합치기 → HTML 배포 다시 실행.
+- 순서: `dev`가 `main`보다 앞섰는지 확인 → **`main`을 `dev` 위치로 바로 올리기(fast-forward)** → HTML 배포(Pages)와 웹 배포(Vercel) 다시 실행.
+- **PR을 만들지 않습니다.** 조직 정책으로 GitHub Actions가 PR을 만들 수 없어서(2026-12-08 확인, 저장소 설정이 잠겨 있음) 봇이 `main`에 바로 push합니다. 병합 커밋이 생기지 않으므로 `main`을 `dev`에 다시 합칠 필요도 없습니다.
+  - 올라간 커밋 목록은 Actions 실행 화면의 요약(Summary)에 남습니다. Slack 알림은 가지 않습니다.
+  - `main`에 `dev`에 없는 커밋(예: `hotfix`)이 있으면 push가 거절되고 승격이 멈춥니다. 이때는 `main`을 `dev`에 먼저 합칩니다. 강제 push는 하지 않습니다.
+  - 올라갈 커밋에 `.github/workflows/` 변경이 있으면 봇 권한으로 push가 거절될 수 있습니다 `[확인 필요]`. 이때는 사람이 `dev → main` PR을 만들어 `Create a merge commit`으로 병합합니다.
 - **사람의 승인이 없습니다.** 실행 확인·개인정보·키 확인은 `dev`에 병합하는 작업 PR 단계에서 합니다. 테스트가 생기면 워크플로의 "점검" 단계에 추가합니다.
 - 멈추기: Settings > Secrets and variables > Actions > Variables에서 `AUTO_PROMOTE`를 `false`로 둡니다. 시연 직전처럼 `main`을 고정할 때 씁니다.
 - 필요한 설정(저장소 관리자가 1회)
-  - Settings > Actions > General에서 "Allow GitHub Actions to create and approve pull requests"를 켭니다.
-  - 스케줄 워크플로는 기본 브랜치(`main`)에 있는 파일만 실행됩니다. 이 파일이 `main`에 올라간 뒤부터 동작합니다.
+  - 스케줄 워크플로는 기본 브랜치(`main`)에 있는 파일만 실행됩니다. 이 파일이 `main`에 올라간 뒤부터 동작합니다. 처음 한 번은 Actions 탭에서 브랜치를 `dev`로 골라 `Run workflow` 합니다.
+  - `main`에 보호 규칙(직접 푸시 금지)을 걸면 승격도 막힙니다. 걸 때는 우회 대상(bypass)에 GitHub Actions를 넣습니다.
   - Settings > Rules에서 `dev`의 삭제 금지(Restrict deletions)를 켭니다.
 - `main`의 긴급 오류는 `main`에서 `hotfix/...` 브랜치를 따서 `main`으로 PR을 열고, 병합 직후 `dev`에도 합칩니다.
 
@@ -113,7 +117,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 대화 기록: 이번 작업의 `logs/conversations/` 파일 경로를 PR 본문에 적습니다.
 - 이슈 연결: 이슈를 따로 만든 작업에만 씁니다. 다 끝나면 `Closes #번호`, 일부만 끝나면 `관련 이슈 #번호`. 이슈가 없으면 "해당 없음". (`Closes`는 기본 브랜치 `main`으로 병합될 때만 자동으로 닫히므로, `dev` 병합 때는 직접 닫습니다.)
 - 리뷰어는 팀원 1명 이상 지정합니다. 승인 후 사람이 병합합니다.
-- 병합 방식: 작업 브랜치 → `dev`는 `Squash and merge`, `dev → main`은 `Create a merge commit`입니다.
+- 병합 방식: 작업 브랜치 → `dev`는 `Squash and merge`입니다. `dev → main`은 자동 승격이 fast-forward로 올리고, 사람이 PR로 올릴 때만 `Create a merge commit`입니다.
 - 예외: `main`을 `dev`에 합치는 PR은 반드시 `Create a merge commit`으로 병합합니다. squash로 병합하면 `main` 쪽 이력이 빠져 다음 승격이 충돌합니다 (TREAGENT 2026-12-03 사례).
 
 ## README 갱신 규칙
@@ -138,7 +142,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 봇이 `dev`에 커밋 `docs/로그: #번호 개발 로그 자동 기록`을 직접 올립니다. 그래서 작업 PR끼리 로그 파일로 충돌하지 않습니다.
 - 자동 기록은 PR 본문의 `## 변경 내용`, `## 대화 기록`, `## 수용 기준 검증` 제목을 읽습니다. 템플릿의 제목을 바꾸지 않습니다.
 - 로그 파일은 손으로 고치지 않습니다. 잘못 기록됐으면 별도 `fix/로그-...` PR로 고칩니다.
-- `dev`에 보호 규칙(직접 푸시 금지)을 걸면 봇 커밋도 막힙니다. 이때는 규칙의 우회 대상(bypass)에 GitHub Actions를 넣습니다. 자동 승격의 "main을 dev에 합치기"도 같습니다.
+- `dev`에 보호 규칙(직접 푸시 금지)을 걸면 봇 커밋도 막힙니다. 이때는 규칙의 우회 대상(bypass)에 GitHub Actions를 넣습니다. `main`에 거는 보호 규칙과 자동 승격도 같습니다.
 
 ## Slack PR 알림 (하루 스레드)
 
@@ -176,17 +180,38 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 ## HTML 배포 (GitHub Pages)
 
 - `.github/workflows/deploy-pages.yml`이 `main`의 html을 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
-  - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 병합 뒤 배포를 직접 다시 실행합니다 (봇의 병합은 다른 워크플로를 깨우지 않기 때문).
+  - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 올린 뒤 배포를 직접 다시 실행합니다 (봇의 push는 다른 워크플로를 깨우지 않기 때문).
   - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
 - 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
 - **배포하지 않는 것**
   - `backup/` 폴더 (어느 위치든). 발표를 만드는 과정은 여기에 둡니다 (`presentation/README.md`).
-  - `apps/` (웹앱 코드. 서비스 화면은 Vercel로 따로 배포합니다. `README.md` "배포"), `.git`, `node_modules`
+  - `apps/` (웹앱 코드. 서비스 화면은 Vercel로 따로 배포합니다. 아래 "웹 배포 (Vercel)"), `.git`, `node_modules`
   - `.github/site/exclude.txt`에 적은 경로
 - 발표 자료는 HTML로 만들고, PPT는 최종본에서 `.github/scripts/html_to_pptx.py`로 내보냅니다 (`presentation/README.md`). 내보낸 `.pptx`는 목차에 나오지 않고, html이 링크(`<a href="..._v3.pptx">`)로 걸어 둔 경우에만 사이트에 함께 올라갑니다.
 - 최종본이 `backup/` 안의 파일이나 없는 파일을 참조하면 배포 로그에 경고가 나옵니다. 사이트에서 그 부분이 깨집니다.
 - 저장소가 공개라 `backup/`도 GitHub에서는 보입니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
 - 필요한 설정 (저장소 관리자가 1회): Settings > Pages > Source를 "GitHub Actions"로 바꿉니다.
+
+## 웹 배포 (Vercel)
+
+- `.github/workflows/deploy-vercel.yml`이 `apps/web/`을 Vercel에 올립니다. Vercel GitHub 연동은 조직 소유자의 앱 설치 승인이 필요해서, 대신 GitHub Actions에서 Vercel CLI를 씁니다 (Vercel 문서 "Deploying from CLI": `vercel pull` → `vercel build` → `vercel deploy --prebuilt`).
+
+| 언제 | 무엇을 | 결과 |
+| --- | --- | --- |
+| `dev`로 가는 PR에서 `apps/web/`이 바뀔 때 | 미리보기 배포 | PR에 미리보기 주소 댓글 (push할 때마다 같은 댓글을 고쳐 씀) |
+| `main`에 `apps/web/`이 들어올 때 | 운영 배포 | 고정 주소 갱신 |
+| 자동 승격 직후 | 운영 배포를 직접 실행 | 봇의 push는 다른 워크플로를 깨우지 않기 때문 |
+| Actions 탭에서 `Run workflow` | `main`이면 운영, 그 밖은 미리보기 | |
+
+- fork에서 온 PR은 Secrets를 받지 못해 배포하지 않습니다. 팀원은 이 저장소 안에서 브랜치를 만들어 작업합니다.
+- Root Directory(`apps/web`)와 빌드 설정은 Vercel 프로젝트 설정에서 정하고, 워크플로는 `vercel pull`로 가져옵니다.
+- 미리보기 주소는 Vercel 프로젝트의 Deployment Protection 설정에 따라 Vercel 로그인을 요구할 수 있습니다. `[확인 필요]`
+- LLM API 키 같은 비밀 값은 Vercel 프로젝트 환경 변수에 넣습니다. 저장소와 `apps/web/` 코드에는 넣지 않습니다.
+- 필요한 설정 (저장소 관리자가 1회): Settings > Secrets and variables > Actions에 아래 세 값을 등록합니다.
+  - `VERCEL_TOKEN`: Vercel Account Settings > Tokens에서 만든 토큰 (프로젝트가 있는 팀 범위, 만료일 지정)
+  - `VERCEL_ORG_ID`: Vercel 팀 Settings > General의 Team ID (`team_…`)
+  - `VERCEL_PROJECT_ID`: Vercel 프로젝트 Settings > General의 Project ID (`prj_…`)
+- 조직 소유자가 Vercel GitHub 앱을 승인하면 Git 연동으로 바꿀 수 있습니다. 그때는 이 워크플로를 지워 배포가 두 번 되지 않게 합니다.
 
 ## 이슈
 
