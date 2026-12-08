@@ -1,0 +1,20 @@
+# 2일차 (12/8) 산출물 · 기획안 초안 (주제 발표)
+
+- LMS 요구: 대상 사용자와 문제·근거, 에이전트 역할, 데이터·출처 후보와 사용 확인 계획, 발표 피드백과 확정 주제
+- 기준: [데일리 산출물 분류표](../../plan/20261208_deliverable_map_v1.md) 2일차 절
+- 제출 파일의 원래 자리는 `docs/plan/`, `docs/research/`입니다. 여기는 목록만 둡니다.
+
+| 담을 것 | 파일 | 상태 |
+| --- | --- | --- |
+| 대상 사용자 | [페르소나 상세 프로필 v1](../../plan/20261208_persona_profile_v1.md) · [페르소나 조사 v1](../../research/20261208_persona_v1.md) | ✅ |
+| 문제와 근거 | [VOC v2](../../research/20261208_daegu_eyewear_voc_v2.html) · [페인포인트 정의서 v1](../../research/20261208_painpoint_v1.md) · [수출 고객 여정 지도 v1](../../research/20261208_export_journey_v1.md) · [밸류체인 맵 v1](../../research/20261208_daegu_eyewear_valuechain_v1.md) | ✅ |
+| 에이전트 역할 | [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 3절 | ✅ |
+| 데이터·출처 후보 | [교차검증표 v1](../../research/20261208_crosscheck_v1.md) (자료 목록은 3일차에 따로 만듦) | 🟡 |
+| 사용 확인 계획 | [협력 후보 업체 인벤토리 v1](../../research/20261208_partner_inventory_v1.md) · [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 7절 | 🟡 |
+| 발표 피드백과 확정 주제 | [피드백 정리 v1](../../plan/20261208_feedback_v1.md) · [피드백 분류표](../../plan/feedback_triage_v1.md) | ✅ |
+| 기획 보드 (보조) | [기획 보드 홈](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) | ✅ |
+
+## 아직 없는 것
+
+- 데이터·자료 목록 (자료명·출처·쓰는 곳): 3일차 산출물
+- 사용 확인 계획을 실행할 대상과 방식 확정
