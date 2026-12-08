@@ -79,7 +79,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 
 - 발표 자료는 **HTML로 만듭니다** (PowerPoint로 직접 만들지 않음). 슬라이드는 `<section class="slide">`, 16:9(1280×720). PPT가 필요하면 최종본에서 `python .github/scripts/html_to_pptx.py <html>`로 내보내 같은 폴더에 둡니다.
 - 발표 자료는 처음부터 `presentation/YYYYMMDD/backup/`에서 만들고, 발표할 버전만 `git mv`로 날짜 폴더 바로 아래로 올립니다. 이전 최종본은 `backup/`으로 내립니다.
-- `main`에 들어간 html은 `.github/workflows/deploy-pages.yml`이 GitHub Pages에 배포합니다. `backup/` 폴더(어느 위치든)와 `apps/`는 배포하지 않습니다. 그 밖에 뺄 것은 `.github/site/exclude.txt`에 적습니다.
+- `main`에 들어간 html은 `.github/workflows/deploy-pages.yml`이 GitHub Pages에 배포합니다. `backup/` 폴더(어느 위치든)와 `apps/`는 배포하지 않습니다. 그 밖에 뺄 것은 `.github/site/exclude.txt`에 적습니다. 사이트 첫 화면의 결과물/작업 과정 토글은 `.github/site/results.txt`로 나누고, 이 목록은 하루 끝(18:07 승격 전)에 한 번 정리합니다.
 - 저장소가 공개라 `backup/`도 GitHub에서는 보입니다. 밖에 보이면 안 되는 자료는 올리지 않습니다.
 - 이동한 뒤 저장소의 md·html·py에서 옛 경로를 검색해 함께 고치고, 상대 링크가 깨지지 않았는지 확인해 보고합니다.
 - 다른 브랜치가 같은 폴더를 바꾸고 있는지(`git branch -r`) 확인한 뒤 옮깁니다.
