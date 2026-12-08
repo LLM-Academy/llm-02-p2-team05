@@ -9,7 +9,7 @@
 [![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
 [![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-웹 페이지 (준비 중) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
+[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
 <img src="docs/images/readme_hero.png" alt="지금의 웹페이지: 소개 페이지 한 장 (준비 중)" width="720">
 
@@ -78,7 +78,7 @@
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | 준비 중 (첫 배포 전) |
+| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 소개 한 장) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
@@ -87,6 +87,7 @@
 
 ## 실행 방법
 
+- 배포본: <https://4sight-eyewear.vercel.app/> (`apps/web/index.html`과 같은 화면)
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
@@ -105,6 +106,7 @@
 │   │   └── templates/    홍보물 틀 (상세페이지 v0, 시연 데이터)
 │   └── server/           API 서버, AI 에이전트 (prompts, tools) [결정 필요]
 ├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
+│   └── daily/            일차별 산출물 목록 (날짜 폴더 YYYYMMDD마다 README 하나)
 ├── logs/
 │   ├── dev_log.md           개발 로그, 날짜별 (PR 병합 때 자동 기록)
 │   ├── dev_log_detail.md    개발 로그, PR별 (자동 기록)

@@ -111,7 +111,7 @@ def group_of(rel):
 
 
 def row(p):
-    href = quote(p["path"])
+    href = href_of(p)
     desc = f'<span class="desc">{html.escape(p["desc"])}</span>' if p["desc"] else ""
     return (
         f'<li data-q="{html.escape((p["title"] + " " + p["path"]).lower())}">'
@@ -149,9 +149,34 @@ def talks_pane(talks, hidden):
     return f'<div class="pane{" hide" if hidden else ""}" data-pane="talks">{body}</div>'
 
 
+def is_url(line):
+    return line.startswith(("http://", "https://"))
+
+
+def parse_results(lines):
+    """results.txt 줄을 항목으로 바꿉니다. 'https://...' 줄은 '주소 | 제목 | 설명'으로 쓰는 바깥 링크입니다 (html이 아님)."""
+    items = []
+    for line in lines:
+        if is_url(line):
+            parts = [x.strip() for x in line.split("|")]
+            items.append({
+                "path": parts[0],
+                "title": parts[1] if len(parts) > 1 else parts[0],
+                "desc": parts[2] if len(parts) > 2 else "",
+                "external": True,
+            })
+        else:
+            items.append(line)
+    return items
+
+
+def href_of(p):
+    return p["path"] if p.get("external") else quote(p["path"])
+
+
 def make_index(pages, results):
     by_path = {p["path"]: p for p in pages}
-    featured = [by_path[r] for r in results if r in by_path]
+    featured = [r if isinstance(r, dict) else by_path[r] for r in results if isinstance(r, dict) or r in by_path]
     # 발표 자료(presentation/)는 결과물·작업 과정과 섞지 않고 "발표 자료" 탭에 따로 둡니다.
     talks = [p for p in pages if p["path"].startswith("presentation/") and p not in featured]
     rest = [p for p in pages if p not in featured and p not in talks]
@@ -160,7 +185,7 @@ def make_index(pages, results):
         start = featured[0]
         sdesc = f'<span class="desc">{html.escape(start["desc"])}</span>' if start["desc"] else ""
         sections.append(
-            f'<a class="start" href="{quote(start["path"])}"><small>여기서 시작</small>'
+            f'<a class="start" href="{href_of(start)}"><small>여기서 시작</small>'
             f'<b>{html.escape(start["title"])}</b>{sdesc}</a>'
         )
         sections.append(
@@ -307,9 +332,9 @@ def main():
 
     results = read_list(RESULTS_FILE)
     for r in results:
-        if r not in pages:
+        if not is_url(r) and r not in pages:
             warnings.append(f"results.txt: 배포할 html에 없는 경로 '{r}' (목차에서 뺌)")
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info, results))
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info, parse_results(results)))
     open(os.path.join(out, ".nojekyll"), "w").close()
 
     size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(out) for f in fs)
