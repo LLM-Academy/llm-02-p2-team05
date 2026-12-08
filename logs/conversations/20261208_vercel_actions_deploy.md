@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `chore/config-vercel-deploy` / #[확인 필요: PR 번호]
+- 브랜치 / PR: `chore/config-vercel-deploy` / #19
 - 이전 기록: [20261208_web_minimal_page.md](20261208_web_minimal_page.md) (웹 소개 페이지, PR #12)
 
 ## 요청
