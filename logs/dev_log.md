@@ -31,3 +31,4 @@
 | 2026-12-08 | `so-jung0729` | docs/기획: 프로젝트 소개형 README와 README 그림 추가 | [#17](https://github.com/LLM-Academy/llm-02-p2-team05/pull/17) | [20261208_service_plan_readme.md](conversations/20261208_service_plan_readme.md) |
 | 2026-12-08 | `seongjihan-19` | docs/리서치: 산업 전체 밸류체인 맵 v1 최신 자료 반영과 HTML 추가 | [#18](https://github.com/LLM-Academy/llm-02-p2-team05/pull/18) | [20261208_daegu_eyewear_valuechain_v1.md](conversations/20261208_daegu_eyewear_valuechain_v1.md) |
 | 2026-12-08 | `so-jung0729` | chore/설정: Vercel 자동 배포(Actions)와 PR 없는 자동 승격 | [#19](https://github.com/LLM-Academy/llm-02-p2-team05/pull/19) | [20261208_vercel_actions_deploy.md](conversations/20261208_vercel_actions_deploy.md) |
+| 2026-12-08 | `so-jung0729` | docs/기획: README를 현재 상태 중심으로 정리하고 데일리 산출물 분류표 추가 | [#29](https://github.com/LLM-Academy/llm-02-p2-team05/pull/29) | [20261208_readme_daily_issues.md](conversations/20261208_readme_daily_issues.md) |
