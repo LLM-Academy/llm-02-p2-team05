@@ -158,10 +158,25 @@ def folder_sections(pages):
     return sections
 
 
+def talk_block(p, pdf_stems):
+    """발표 파일 한 건. PDF는 페이지에서 바로 보이고, PPTX는 같은 이름의 PDF가 없을 때만 다운로드 링크를 씁니다."""
+    lower = p["path"].lower()
+    if p.get("file") and lower.endswith(".pdf"):
+        return (
+            f'<section><h2>{html.escape(p["title"])}</h2>'
+            f'<iframe src="{quote(p["path"])}" title="{html.escape(p["title"])}" '
+            'style="width:100%;height:82vh;border:0;border-radius:8px"></iframe></section>'
+        )
+    if p.get("file") and lower.endswith(".pptx") and os.path.splitext(p["path"])[0] in pdf_stems:
+        return ""
+    return f'<section><ul>{row(p)}</ul></section>'
+
+
 def talks_pane(talks, hidden):
     """발표 자료 탭. 발표 자료는 presentation 브랜치에서 가져옵니다 (deploy-pages.yml)."""
+    pdf_stems = {os.path.splitext(p["path"])[0] for p in talks if p.get("file") and p["path"].lower().endswith(".pdf")}
     body = (
-        f'<section><ul>{"".join(row(p) for p in talks)}</ul></section>'
+        "".join(talk_block(p, pdf_stems) for p in talks)
         if talks
         else '<p class="sub">아직 발표 자료가 없습니다. <code style="display:inline">presentation</code> 브랜치에 올리면 여기에 나옵니다.</p>'
     )
