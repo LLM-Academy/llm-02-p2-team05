@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 담당: 소형
 - 도구: Claude Code (클라우드)
-- 브랜치 / PR: `docs/plan-page-structure-spec` / #[PR 번호는 PR 생성 후 확인]
+- 브랜치 / PR: `docs/plan-page-structure-spec` / #15
 
 ## 요청
 - 현재 버전을 pull하고 다음 작업으로 넘어가자 (작업 중 dev를 한 번 더 받아 반영).
