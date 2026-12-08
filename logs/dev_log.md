@@ -24,3 +24,4 @@
 | 2026-12-08 | `pmj1124` | docs/리서치: 수출 고객 여정 지도 v1 추가 | [#10](https://github.com/LLM-Academy/llm-02-p2-team05/pull/10) | [20261208_export_journey.md](conversations/20261208_export_journey.md) |
 | 2026-12-08 | `lovechoi527` | docs/리서치: 숫자 교차검증표 v1 추가와 기획·리서치 문서 수치 수정 | [#11](https://github.com/LLM-Academy/llm-02-p2-team05/pull/11) | [20261208_crosscheck.md](conversations/20261208_crosscheck.md) |
 | 2026-12-08 | `so-jung0729` | feat/웹: 서비스 소개 index.html 추가와 배포 사이트 구분 | [#12](https://github.com/LLM-Academy/llm-02-p2-team05/pull/12) | [20261208_web_minimal_page.md](conversations/20261208_web_minimal_page.md) |
+| 2026-12-08 | `seongjihan-19` | docs/리서치: 대구 안경 VOC 조사 v1 출처 확인 추가 | [#13](https://github.com/LLM-Academy/llm-02-p2-team05/pull/13) | [20261208_daegu_eyewear_voc_source_check.md](conversations/20261208_daegu_eyewear_voc_source_check.md) |
