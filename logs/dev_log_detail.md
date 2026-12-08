@@ -437,3 +437,21 @@
     결과물 범위(C5)가 어느 쪽으로 정해져도 상세페이지는 들어가므로 먼저 만들었습니다. 데이터 키를 `spec.md` 5-1 제품 정보 JSON과 맞춰, 에이전트가 같은 모양을 내주면 틀이 그대로 그립니다. 프레임워크가 정해지지 않아 설치 없는 HTML·JS로 두고, 정해지면 옮깁니다.
 - 미확인
     - | 6 | 업체·바이어 관점에서 읽힌다 | 협업 업체 확인 | 미확인 |
+
+### [#39](https://github.com/LLM-Academy/llm-02-p2-team05/pull/39) chore/설정: presentation 브랜치 분리와 Pages 발표 자료 탭, 장수 브랜치 삭제 방지
+
+- `so-jung0729` · `chore/config-presentation-branch` → `dev` · 18:10 병합 · 파일 8개 · +133 −18
+- 대화 기록: [20261208_branch_protect_presentation.md](conversations/20261208_branch_protect_presentation.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    발표 자료를 `presentation` 브랜치로 분리하고, GitHub Pages 첫 화면에 "발표 자료" 탭을 따로 만들었습니다. `main`·`dev`·`presentation`에 걸린 삭제·강제 푸시 금지 규칙을 규칙 문서에 적었습니다.
+
+    **왜 바꿨나**
+    2026-12-08 08:35(UTC)에 PR #33(`main → dev`)을 병합하자 저장소 설정 "병합 후 브랜치 자동 삭제"가 `main`을 지웠습니다. `main`은 되살렸고(`b913be7` → 승격 후 `dev`와 같은 위치), 저장소 규칙(ruleset)으로 세 장수 브랜치의 삭제와 강제 푸시를 막았습니다. 같은 요청으로 발표 자료는 `dev`를 거치지 않고 `presentation` 브랜치에서 바로 Pages에 나오게 했습니다.
+
+    - Pages 환경은 `main`에서만 배포할 수 있습니다. 그래서 배포는 언제나 `main` 기준으로 돌고, `presentation/` 폴더만 `presentation` 브랜치에서 가져옵니다.
+    - `presentation`에 push되면 `deploy-pages-presentation.yml`이 `deploy-pages.yml`을 `main` 기준으로 다시 실행합니다.
+- 미확인
+    - | 3 | 실제 삭제 시도가 거절된다 | - | 미확인 (삭제 시험 안 함) |
+    - | 5 | `presentation` push 때 Pages가 다시 배포된다 | - | 미확인 (병합 후 동기화 뒤 확인) |

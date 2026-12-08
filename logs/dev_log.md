@@ -40,3 +40,4 @@
 | 2026-12-08 | `lovechoi527` | docs/기획: 분류표에서 담당 표현 모두 삭제 | [#36](https://github.com/LLM-Academy/llm-02-p2-team05/pull/36) | [20261208_feedback_triage_02.md](conversations/20261208_feedback_triage_02.md) |
 | 2026-12-08 | `lovechoi527` | docs/기획: 발표 피드백 분류표 v2 갱신 (C5·E1·D6) | [#37](https://github.com/LLM-Academy/llm-02-p2-team05/pull/37) | [20261208_feedback_triage_v2.md](conversations/20261208_feedback_triage_v2.md) |
 | 2026-12-08 | `seongjihan-19` | feat/웹: 상세페이지 틀 v0과 시연용 데이터 추가 | [#38](https://github.com/LLM-Academy/llm-02-p2-team05/pull/38) | [20261208_detail_page_template.md](conversations/20261208_detail_page_template.md) |
+| 2026-12-08 | `so-jung0729` | chore/설정: presentation 브랜치 분리와 Pages 발표 자료 탭, 장수 브랜치 삭제 방지 | [#39](https://github.com/LLM-Academy/llm-02-p2-team05/pull/39) | [20261208_branch_protect_presentation.md](conversations/20261208_branch_protect_presentation.md) |
