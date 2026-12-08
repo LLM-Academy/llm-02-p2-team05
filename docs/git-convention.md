@@ -181,7 +181,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
 - **배포하지 않는 것**
   - `backup/` 폴더 (어느 위치든). 발표를 만드는 과정은 여기에 둡니다 (`presentation/README.md`).
-  - `apps/` (웹앱 코드), `.git`, `node_modules`
+  - `apps/` (웹앱 코드. 서비스 화면은 Vercel로 따로 배포합니다. `README.md` "배포"), `.git`, `node_modules`
   - `.github/site/exclude.txt`에 적은 경로
 - 발표 자료는 HTML로 만들고, PPT는 최종본에서 `.github/scripts/html_to_pptx.py`로 내보냅니다 (`presentation/README.md`). 내보낸 `.pptx`는 목차에 나오지 않고, html이 링크(`<a href="..._v3.pptx">`)로 걸어 둔 경우에만 사이트에 함께 올라갑니다.
 - 최종본이 `backup/` 안의 파일이나 없는 파일을 참조하면 배포 로그에 경고가 나옵니다. 사이트에서 그 부분이 깨집니다.
