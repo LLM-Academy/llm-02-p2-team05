@@ -61,6 +61,25 @@ def is_excluded(rel, pats):
     return any(fnmatch.fnmatch(rel, p) or rel.startswith(p.rstrip("/") + "/") for p in pats)
 
 
+PRESENTATION_FILE_EXT = (".pptx", ".pdf")
+
+
+def find_presentation_files(pats):
+    """presentation/ 아래의 내보낸 PPT·PDF를 찾습니다 (backup/은 SKIP_DIRS로 뺌). 발표 자료 탭에 다운로드 링크로 올립니다."""
+    found = []
+    base = os.path.join(ROOT, "presentation")
+    if not os.path.isdir(base):
+        return found
+    for b, dirs, files in os.walk(base):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for f in sorted(files):
+            if f.lower().endswith(PRESENTATION_FILE_EXT):
+                rel = os.path.relpath(os.path.join(b, f), ROOT).replace(os.sep, "/")
+                if not is_excluded(rel, pats):
+                    found.append(rel)
+    return found
+
+
 def find_html(pats):
     found = []
     for base, dirs, files in os.walk(ROOT):
@@ -311,6 +330,9 @@ def main():
         print("아직 배포할 HTML이 없습니다. 빈 목차만 만듭니다.")
 
     copy, warnings, info, no_title = set(pages), [], [], []
+    for rel in find_presentation_files(pats):
+        copy.add(rel)
+        info.append({"path": rel, "title": os.path.basename(rel), "desc": "내보낸 발표 파일 (다운로드)", "file": True})
     for rel in pages:
         refs, missing = local_refs(rel)
         for r in refs:
