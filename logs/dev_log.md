@@ -20,3 +20,6 @@
 | 2026-12-08 | `lovechoi527` | docs/리서치: 대구 안경테 수출 마케팅 밸류체인 맵 v1 추가 | [#6](https://github.com/LLM-Academy/llm-02-p2-team05/pull/6) | [20261208_export_marketing_valuechain.md](conversations/20261208_export_marketing_valuechain.md) |
 | 2026-12-08 | `pmj1124` | docs/리서치: 페르소나 조사와 상세 프로필 추가 | [#7](https://github.com/LLM-Academy/llm-02-p2-team05/pull/7) | [20261208_persona.md](conversations/20261208_persona.md) |
 | 2026-12-08 | `lovechoi527` | docs/리서치: 페인포인트 정의서 v1 추가 | [#8](https://github.com/LLM-Academy/llm-02-p2-team05/pull/8) | [20261208_painpoint.md](conversations/20261208_painpoint.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 협업 후보 업체 인벤토리 v1 추가 | [#9](https://github.com/LLM-Academy/llm-02-p2-team05/pull/9) | [20261208_partner_inventory.md](conversations/20261208_partner_inventory.md) |
+| 2026-12-08 | `pmj1124` | docs/리서치: 수출 고객 여정 지도 v1 추가 | [#10](https://github.com/LLM-Academy/llm-02-p2-team05/pull/10) | [20261208_export_journey.md](conversations/20261208_export_journey.md) |
+| 2026-12-08 | `lovechoi527` | docs/리서치: 숫자 교차검증표 v1 추가와 기획·리서치 문서 수치 수정 | [#11](https://github.com/LLM-Academy/llm-02-p2-team05/pull/11) | [20261208_crosscheck.md](conversations/20261208_crosscheck.md) |
