@@ -10,6 +10,7 @@ TREAGENT(k-1026/TREAGENT)의 .github/scripts/build_site.py를 이 저장소에 �
   단, 빼는 폴더 안의 파일은 참조해도 복사하지 않습니다 (backup이 새지 않게).
 - 모든 html의 <title>을 읽어 목차(index.html)를 만듭니다.
   .github/site/results.txt에 적은 html은 첫 화면 "결과물"에 적은 순서대로 보이고, 첫 줄이 "여기서 시작" 카드가 됩니다.
+  presentation/ 아래 html은 "발표 자료" 탭에 따로 모입니다 (발표 자료는 presentation 브랜치에서 가져옴, deploy-pages.yml).
   나머지 html은 토글의 "작업 과정·근거 자료" 쪽에 폴더별로 들어갑니다 (배포는 되므로 결과물 속 링크가 깨지지 않음).
 - 사용: python3 .github/scripts/build_site.py [--out _site]
 """
@@ -138,10 +139,22 @@ def folder_sections(pages):
     return sections
 
 
+def talks_pane(talks, hidden):
+    """발표 자료 탭. 발표 자료는 presentation 브랜치에서 가져옵니다 (deploy-pages.yml)."""
+    body = (
+        f'<section><ul>{"".join(row(p) for p in talks)}</ul></section>'
+        if talks
+        else '<p class="sub">아직 발표 자료가 없습니다. <code style="display:inline">presentation</code> 브랜치에 올리면 여기에 나옵니다.</p>'
+    )
+    return f'<div class="pane{" hide" if hidden else ""}" data-pane="talks">{body}</div>'
+
+
 def make_index(pages, results):
     by_path = {p["path"]: p for p in pages}
     featured = [by_path[r] for r in results if r in by_path]
-    rest = [p for p in pages if p not in featured]
+    # 발표 자료(presentation/)는 결과물·작업 과정과 섞지 않고 "발표 자료" 탭에 따로 둡니다.
+    talks = [p for p in pages if p["path"].startswith("presentation/") and p not in featured]
+    rest = [p for p in pages if p not in featured and p not in talks]
     sections = []
     if featured:
         start = featured[0]
@@ -153,19 +166,21 @@ def make_index(pages, results):
         sections.append(
             '<div class="tabs" role="tablist">'
             f'<button role="tab" data-tab="main" aria-selected="true">결과물 <small>{len(featured)}</small></button>'
+            f'<button role="tab" data-tab="talks" aria-selected="false">발표 자료 <small>{len(talks)}</small></button>'
             f'<button role="tab" data-tab="backup" aria-selected="false">작업 과정·근거 자료 <small>{len(rest)}</small></button>'
             '</div>'
         )
         sections.append(
             f'<div class="pane" data-pane="main"><section><ul>{"".join(row(p) for p in featured)}</ul></section></div>'
         )
+        sections.append(talks_pane(talks, hidden=True))
         sections.append(
             '<div class="pane hide" data-pane="backup">'
             + ("".join(folder_sections(rest)) or '<p class="sub">아직 없습니다.</p>')
             + "</div>"
         )
     else:
-        sections = folder_sections(pages)
+        sections = [talks_pane(talks, hidden=False)] + folder_sections(rest)
     if not sections:
         sections.append('<p class="sub">아직 배포할 HTML이 없습니다.</p>')
     return INDEX_TEMPLATE.replace("__SECTIONS__", "\n".join(sections)).replace("__COUNT__", str(len(pages)))
@@ -220,7 +235,7 @@ INDEX_TEMPLATE = """<!doctype html>
 <body>
 <main>
   <h1>실전프로젝트 5조 자료 모음</h1>
-  <p class="sub">팀 결과물과 작업 과정·근거 자료를 토글로 나눠 두었습니다 (HTML __COUNT__개). 만드는 과정(<code style="display:inline">backup/</code>)은 넣지 않습니다. 목차는 <code style="display:inline">main</code>에 병합될 때마다 자동으로 다시 만들어집니다.</p>
+  <p class="sub">팀 결과물, 발표 자료, 작업 과정·근거 자료를 탭으로 나눠 두었습니다 (HTML __COUNT__개). 발표 자료는 <code style="display:inline">presentation</code> 브랜치에서 가져옵니다. 만드는 과정(<code style="display:inline">backup/</code>)은 넣지 않습니다. 목차는 <code style="display:inline">main</code>에 병합될 때마다 자동으로 다시 만들어집니다.</p>
   <input id="q" type="search" placeholder="제목이나 경로로 찾기" aria-label="검색">
 __SECTIONS__
   <footer>프로젝트 설명과 문서 안내는 저장소 README를 봐 주세요.</footer>

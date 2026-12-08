@@ -1,0 +1,25 @@
+name: 발표 자료 배포 (presentation → Pages)
+
+# presentation 브랜치에 발표 자료가 병합되면 Pages를 바로 다시 배포합니다 (dev → main 승격을 기다리지 않음).
+# Pages 환경은 main에서만 배포할 수 있어서, 여기서는 deploy-pages.yml을 main 기준으로 실행만 합니다.
+# deploy-pages.yml이 문서는 main에서, presentation/ 폴더는 presentation 브랜치에서 가져와 사이트를 만듭니다.
+# push로 깨어나는 워크플로는 push된 브랜치(presentation)에 있는 파일이 실행됩니다.
+# 그래서 이 파일이 presentation 브랜치에 들어간 뒤부터 동작합니다 (main → presentation 동기화, docs/git-convention.md).
+on:
+  push:
+    branches: [presentation]
+    paths:
+      - 'presentation/**'
+  workflow_dispatch:
+
+permissions:
+  actions: write  # 다른 워크플로 실행
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pages 다시 배포
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main --repo "${{ github.repository }}"

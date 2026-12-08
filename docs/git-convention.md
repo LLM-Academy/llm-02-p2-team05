@@ -3,21 +3,32 @@
 TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장소에 맞게 바꾼 규칙입니다.
 
 - TREAGENT와 다른 점
-  - 장수 브랜치가 3개에서 2개(`dev`, `main`)로 줄었습니다. 발표 자료도 `dev`를 거쳐 최상위 `presentation/`에 둡니다.
+  - 장수 브랜치는 3개(`dev`, `main`, `presentation`)입니다. 발표 자료는 `dev`를 거치지 않고 `presentation` 브랜치에 바로 올려 Pages에 따로 보입니다 (2026-12-08 다시 나눔).
   - `dev → main` 자동 승격을 하루 3번(09:00, 12:00, 18:00 무렵, 한국 시간) 합니다.
   - 기능·성능이 바뀌면 같은 PR에서 `README.md`를 바로 고칩니다.
   - 작업마다 대화 기록(`logs/conversations/`)을 같은 PR에 남깁니다.
   - 개발 로그는 PR이 `dev`에 병합될 때 자동으로 기록됩니다.
   - 폴더는 웹페이지 + AI 에이전트 기준으로 `apps/`·`docs/`·`logs/` 구조를 씁니다 (`CLAUDE.md` "폴더 구조 기준").
 
-## 장수 브랜치 2개
+## 장수 브랜치 3개
 
 | 브랜치 | 역할 | 들어오는 길 |
 | --- | --- | --- |
-| `dev` | 지금 개발 중인 것. 코드(`apps/`), 문서(`docs/`), 발표(`presentation/`) 등 모든 작업이 모이는 곳 | 작업 브랜치 → `dev` PR |
+| `dev` | 지금 개발 중인 것. 코드(`apps/`), 문서(`docs/`) 등 발표 자료를 뺀 모든 작업이 모이는 곳 | 작업 브랜치 → `dev` PR |
 | `main` | 최종. 시연·제출에 쓰는 확인된 상태 | `dev → main` 자동 승격, `hotfix` PR |
+| `presentation` | 발표 자료(`presentation/`). Pages 첫 화면의 "발표 자료" 탭에 따로 나옴 | 발표 작업 브랜치 → `presentation` PR |
 
 - `dev → main`은 정해진 시간에 자동으로 올라갑니다 (아래 "`dev` → `main` 올리기"). `hotfix`는 사람이 PR을 열고 승인한 뒤 병합합니다.
+- 세 브랜치는 저장소 규칙(Settings > Rules > Rulesets, "main·dev·presentation 삭제·강제 푸시 금지")으로 **삭제와 강제 푸시가 막혀 있습니다** (2026-12-08 설정). 일반 push(fast-forward)는 막지 않으므로 자동 승격은 그대로 동작합니다.
+  - 이 규칙을 건 이유: 2026-12-08에 `main → dev` PR(#33)을 병합하자, 저장소 설정 "병합 후 브랜치 자동 삭제"가 head 브랜치인 `main`을 지웠습니다. 규칙이 있으면 이런 PR을 병합해도 세 브랜치는 지워지지 않습니다.
+
+## 발표 자료 (`presentation` 브랜치)
+
+- 발표 작업은 최신 `presentation`에서 브랜치를 만듭니다 (`git fetch origin` → `git switch -c docs/presentation-<설명> origin/presentation`). PR 대상도 `presentation`입니다. 병합은 `Squash and merge`입니다.
+- `presentation`에 병합되면 `.github/workflows/deploy-pages-presentation.yml`이 Pages를 바로 다시 배포합니다. `dev → main` 승격을 기다리지 않습니다.
+  - Pages는 `main`에서만 배포할 수 있어서, 배포는 언제나 `main` 기준으로 돌고 `presentation/` 폴더만 `presentation` 브랜치에서 가져옵니다 (`deploy-pages.yml`).
+- `dev`·`main`의 `presentation/`에는 `README.md`만 둡니다. 발표 파일을 `dev`로 올리면 사이트에 나오지 않습니다.
+- `presentation`은 가끔 `main`을 합쳐 최신 설정(워크플로, 스크립트, 규칙 문서)을 받습니다: `main → presentation` PR을 `Create a merge commit`으로 병합합니다. 특히 `deploy-pages-presentation.yml`은 이 동기화로 `presentation`에 들어간 뒤부터 동작합니다.
 
 ## 흐름
 
@@ -53,7 +64,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 필요한 설정(저장소 관리자가 1회)
   - 스케줄 워크플로는 기본 브랜치(`main`)에 있는 파일만 실행됩니다. 이 파일이 `main`에 올라간 뒤부터 동작합니다. 처음 한 번은 Actions 탭에서 브랜치를 `dev`로 골라 `Run workflow` 합니다.
   - `main`에 보호 규칙(직접 푸시 금지)을 걸면 승격도 막힙니다. 걸 때는 우회 대상(bypass)에 GitHub Actions를 넣습니다.
-  - Settings > Rules에서 `dev`의 삭제 금지(Restrict deletions)를 켭니다.
+  - 삭제 금지는 위 "장수 브랜치 3개"의 저장소 규칙으로 이미 켜져 있습니다.
 - `main`의 긴급 오류는 `main`에서 `hotfix/...` 브랜치를 따서 `main`으로 PR을 열고, 병합 직후 `dev`에도 합칩니다.
 
 ## 브랜치
@@ -62,7 +73,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 예: `feat/web-chat-panel`, `feat/agent-search-tool`, `fix/server-timeout`, `docs/plan-user-flow`
 - 타입은 아래 커밋 타입과 같습니다.
 - 브랜치 하나 = 작업 하나 = PR 하나.
-- `main`, `dev`에 직접 푸시하지 않습니다.
+- `main`, `dev`, `presentation`에 직접 푸시하지 않습니다.
 - 이슈는 자동으로 만들지 않습니다. 브랜치를 만들거나 푸시해도 이슈가 생기지 않습니다.
 
 ## 커밋 메시지
@@ -179,7 +190,8 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 ## HTML 배포 (GitHub Pages)
 
-- `.github/workflows/deploy-pages.yml`이 `main`의 html을 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
+- `.github/workflows/deploy-pages.yml`이 `main`의 html과 `presentation` 브랜치의 발표 자료를 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
+  - 첫 화면은 "결과물", "발표 자료", "작업 과정·근거 자료" 세 탭입니다. `presentation/` 아래 html은 "발표 자료" 탭에만 나옵니다.
   - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 올린 뒤 배포를 직접 다시 실행합니다 (봇의 push는 다른 워크플로를 깨우지 않기 때문).
   - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
 - 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
@@ -230,7 +242,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 ## 금지 사항
 
-- `main`, `dev`에 직접 푸시, 강제 푸시(`git push --force`) 금지
+- `main`, `dev`, `presentation`에 직접 푸시, 강제 푸시(`git push --force`), 브랜치 삭제 금지
 - 자동 승격(`promote-dev-to-main.yml`) 외의 방법으로 승인 없이 `main`에 병합하지 않음
 - 다른 사람의 미커밋 변경을 덮어쓰거나 지우지 않음
 - 민감 정보(개인정보, 키, 토큰)를 커밋하지 않음
