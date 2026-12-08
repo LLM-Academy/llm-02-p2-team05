@@ -70,18 +70,6 @@
 - 수출바우처 정부 지원 비율: 중소벤처기업부 공식 공고
 - 대구 제조업체 비중: 진흥원장 2020년 발언(611/829곳, 73.7%)과 이코노미스트 2026년 "약 70%" 중 무엇을 쓸지. 최신 업체 수 통계가 있으면 그것으로 바꿈
 
-## 출처 (이번에 직접 연 페이지)
-
-- [매일신문 2025-03-11, 대구서 최초 시작한 '안경산업', 위탁생산→자체 브랜드 판매로 변화 중](https://www.imaeil.com/page/view/2025031109551932495)
-- [이코노미스트 2026-08-03, 젠몬·블펀이 연 K아이웨어 전성시대, 이젠 대구가 키운다](https://economist.co.kr/article/view/ecn202607280001)
-- [매일신문 2020-11-19, [이코노피플] 진광식 한국안광학산업진흥원장](https://www.imaeil.com/page/view/2020111617575550399)
-- [대구일보 2026-02-10, 대구 아이웨어 밀라노서 120억 원 수출 상담](https://www.idaegu.com/news/articleView.html?idxno=656948)
-- [파이낸셜뉴스 2026-04-06, 대구국제안경전 성료, 5899만달러 수출 상담 실적](https://www.fnnews.com/news/202604060740060622)
-- [KOTRA 2026-10-23, 2027 MIDO 한국관 참가기업 모집 공고 (PDF)](https://kotra.or.kr/upload/2026/10/23/BM202610230000112888_0.pdf)
-- [한국무역협회 보도자료 2026-09-21, 2026년 해외마케팅 지원사업 설문조사](https://www.kita.net/board/pressData/pressDataDetail.do?no=12205)
-- [아시아경제(영문) 2025-09-02, 13 Daegu Eyewear Companies Secure $1.52 Million Export Contracts in Bangkok](https://view.asiae.co.kr/en/article/2025090215380081901)
-- [한국경제 2025-08-06, 쇠락하는 안경테…'세계 4대 메카' 대구선 이미 代 끊겨](https://www.hankyung.com/article/2025080656311)
-
 ## 4. 재검증: 먼저 고칠 3건의 판단과 제안 문구 (2026-12-08 추가)
 
 아래는 채택할 값, 근거, 고칠 위치, 바꿀 문구입니다. 2026-12-08 승인을 받아 아래 제안 문구를 각 문서에 반영했습니다 (커밋 전).
@@ -160,3 +148,15 @@
 - [대경사업정보통 2026-06-15, 외국인은 안경 사러 한국 오는데](https://maily.so/dgexport/posts/l1zqy934r5x)
 - [헤럴드경제 2026-04-05, 2026 대구국제안경전 폐막](https://www.heraldk.com/article/2026040514292444113)
 - [DIOPS 부스배치도 페이지](https://diops.co.kr/front/sub/sub02_03.php)와 거기서 링크한 `2026_diops_booth_list.xlsx` (팀 PC 원본으로 확인, 저장소에는 넣지 않음)
+
+## 출처 (이번에 직접 연 페이지)
+
+- [매일신문 2025-03-11, 대구서 최초 시작한 '안경산업', 위탁생산→자체 브랜드 판매로 변화 중](https://www.imaeil.com/page/view/2025031109551932495)
+- [이코노미스트 2026-08-03, 젠몬·블펀이 연 K아이웨어 전성시대, 이젠 대구가 키운다](https://economist.co.kr/article/view/ecn202607280001)
+- [매일신문 2020-11-19, [이코노피플] 진광식 한국안광학산업진흥원장](https://www.imaeil.com/page/view/2020111617575550399)
+- [대구일보 2026-02-10, 대구 아이웨어 밀라노서 120억 원 수출 상담](https://www.idaegu.com/news/articleView.html?idxno=656948)
+- [파이낸셜뉴스 2026-04-06, 대구국제안경전 성료, 5899만달러 수출 상담 실적](https://www.fnnews.com/news/202604060740060622)
+- [KOTRA 2026-10-23, 2027 MIDO 한국관 참가기업 모집 공고 (PDF)](https://kotra.or.kr/upload/2026/10/23/BM202610230000112888_0.pdf)
+- [한국무역협회 보도자료 2026-09-21, 2026년 해외마케팅 지원사업 설문조사](https://www.kita.net/board/pressData/pressDataDetail.do?no=12205)
+- [아시아경제(영문) 2025-09-02, 13 Daegu Eyewear Companies Secure $1.52 Million Export Contracts in Bangkok](https://view.asiae.co.kr/en/article/2025090215380081901)
+- [한국경제 2025-08-06, 쇠락하는 안경테…'세계 4대 메카' 대구선 이미 代 끊겨](https://www.hankyung.com/article/2025080656311)

@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 담당: 소형
 - 도구: Claude Code (클라우드)
-- 브랜치 / PR: `docs/research-crosscheck` / #[확인 필요]
+- 브랜치 / PR: `docs/research-crosscheck` / #11
 
 ## 요청
 - `docs/research`, `docs/plan` 문서에 나오는 숫자(점유율, 업체 수, 비율, 비용, 날짜, 출처 연도)를 모아 문서끼리 같은지, 원출처와 같은지 비교하는 교차검증표를 만든다.
