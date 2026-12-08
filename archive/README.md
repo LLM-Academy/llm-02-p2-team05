@@ -10,4 +10,5 @@
 ## 보관 목록
 | 날짜 | 원래 경로 | 이유 | 대체 문서 |
 | --- | --- | --- | --- |
-| - | 아직 없음 | - | - |
+| 2026-12-08 | `docs/plan/20261208_persona_journey_valuechain_v1.html` | 기획 보드 페이지 5개로 나뉘어 대체됨 | [기획 보드 홈](../docs/plan/20261208_board_home_v1.html) |
+| 2026-12-08 | `docs/research/20261208_daegu_eyewear_valuechain_v0.md` | v1이 최신 판 (v0에서 바뀐 것은 v1 8장) | [밸류체인 맵 v1](../docs/research/20261208_daegu_eyewear_valuechain_v1.md) |
