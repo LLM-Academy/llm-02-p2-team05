@@ -16,3 +16,4 @@
 | 2026-12-08 | `so-jung0729` | fix/설정: Slack PR 알림 부모 중복 수정, 답글 TREAGENT 형식 | [#2](https://github.com/LLM-Academy/llm-02-p2-team05/pull/2) | [20261208_slack_thread_message.md](conversations/20261208_slack_thread_message.md) |
 | 2026-12-08 | `so-jung0729` | feat/설정: HTML 자료 Pages 배포와 발표 backup·PPT 내보내기 규칙 | [#3](https://github.com/LLM-Academy/llm-02-p2-team05/pull/3) | [20261208_pages_deploy.md](conversations/20261208_pages_deploy.md) |
 | 2026-12-08 | `lovechoi527` | docs/기획: 주제 발표 피드백 정리와 확정 주제 문서 추가 | [#4](https://github.com/LLM-Academy/llm-02-p2-team05/pull/4) | [20261208_topic_feedback.md](conversations/20261208_topic_feedback.md) |
+| 2026-12-08 | `so-jung0729` | docs/리서치: 대구 안경 제조업체 VOC 조사 추가 | [#5](https://github.com/LLM-Academy/llm-02-p2-team05/pull/5) | [20261208_daegu_eyewear_voc.md](conversations/20261208_daegu_eyewear_voc.md) |
