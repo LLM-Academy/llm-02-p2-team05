@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페르소나 · 대구 안경 에이전트 기획 보드 v1</title>
+<meta name="description" content="VOC로 만든 페르소나: OEM에서 자체 브랜드로 넘어가는 대구 공장 대표, 안경사, 해외 바이어">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="20261208_board_v1.css">
+<style>
+.who-src{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.vbar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:14px;gap:2px;background:#fff}
+.vbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;cursor:default}
+</style>
+</head>
+<body data-page="persona">
+
+<header class="ph wrap">
+  <p class="kicker">기획 보드 · 2 / 5</p>
+  <h1>페르소나: 누구를 위한 서비스인가</h1>
+  <p class="lead">VOC에서 실제로 나온 말만으로 만들었습니다. 상황 → 행동 → 동기 → 불만 순서이고, 인구통계는 근거가 없어 비워 둡니다.</p>
+</header>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">1</span>
+    <h2>VOC는 누가 말했나</h2>
+    <p class="sub">분류에 쓴 47건을 말한 사람으로 나눴습니다. 제조사 쪽 목소리가 대부분이고, 해외 바이어 본인의 말은 없습니다.</p>
+    <div class="vbar" id="who-bar" role="img" aria-label="말한 사람별 VOC 건수"></div>
+    <div class="vlegend" id="who-legend"></div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">2</span>
+    <h2>페르소나 3명</h2>
+    <p class="sub">근거 VOC 번호를 누르면 원래 발언이 열립니다.</p>
+    <div class="ppl" id="ppl"></div>
+    <div class="box"><b>주 페르소나를 고른 이유</b>P1(강점을 자료로 만들지 못함)의 근거 11건 중 7건을 제조사 대표가 말했습니다. 안경사와 바이어는 우리 결과물(상세페이지)을 읽는 쪽입니다.</div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">3</span>
+    <h2>기획안의 가상 인물</h2>
+    <p class="sub">서비스 기획 v1은 위 페르소나를 지어낸 인물로 옮겨 씁니다.</p>
+    <div class="rail" data-cards="perx"></div>
+  </div>
+</section>
+
+<script src="20261208_board_v1.js"></script>
+<script>
+(function(){
+  /* 말한 사람 막대: 범주 3개 → 기준 팔레트 1~3번 슬롯, 이름과 숫자를 막대 안에 직접 표시 */
+  const used=VOC.filter(v=>v.cluster!=='제외');
+  const grp=[['제조사·업계',v=>['제조사','업계'].includes(v.speaker_type),'var(--s1)'],
+             ['안경사·국내 구매자·설문',v=>['안경사','국내 구매자','통계'].includes(v.speaker_type),'var(--s2)'],
+             ['해외 바이어 (반응 기사 포함)',v=>v.speaker_type.startsWith('해외'),'var(--s3)']];
+  const rows=grp.map(g=>({name:g[0],n:used.filter(g[1]).length,c:g[2]}));
+  document.getElementById('who-bar').innerHTML=rows.map(r=>`<span style="flex:${r.n};background:${r.c}" data-tip="<b>${r.name}</b><br>${r.n}건">${r.n}</span>`).join('');
+  document.getElementById('who-legend').innerHTML=rows.map(r=>`<span><i style="background:${r.c}"></i>${r.name} ${r.n}건</span>`).join('');
+  bindTips(document.getElementById('who-bar'));
+
+  /* 페르소나 카드 (펼친 모양) */
+  const el=document.getElementById('ppl');
+  el.innerHTML=['per-main','per-optician','per-buyer'].map(id=>{const c=byId[id];
+    const vs=c.links.filter(x=>x.startsWith('voc-'));
+    return `<article class="who ${c.color}" id="card-${id}">
+      <span class="r">${c.cat.replace('페르소나 · ','')} ${(c.badges||[]).map(b=>`<span class="bd ${b}">${BD[b]}</span>`).join('')}</span>
+      <b class="n">${c.title}</b>
+      <p class="q">“${c.quote}”<br><small>${c.qsrc}</small></p>
+      <ul class="flow">${c.flow.map(f=>`<li><b>${f[0]}</b>${f[1]}</li>`).join('')}</ul>
+      <div class="more"><span class="ref">근거</span>${vs.map(v=>`<button type="button" data-open="${v}">${v.slice(4)}</button>`).join('')}
+        <button type="button" data-open="${id}">자세히</button></div></article>`;}).join('');
+})();
+</script>
+</body>
+</html>
