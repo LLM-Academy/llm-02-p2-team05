@@ -1,19 +1,57 @@
-# 안경 공장 홍보물 에이전트
+<div align="center">
 
-> 제품 사진과 공장 이야기만 넣으면, 온라인과 해외 박람회에서 쓸 홍보물 한 세트를 만들어 줍니다.
+# 👓 안경 공장 홍보물 에이전트
 
-LLM Academy 2기 프로젝트 2 · 5팀
+**제품 사진과 공장 이야기만 넣으면, 온라인과 해외 박람회에서 쓸 홍보물 한 세트를 만들어 주는 웹 서비스**
 
-대구의 작은 안경테 공장이 바이어에게 보낼 홍보물(상세페이지, 영문 책자, 인스타 게시글, 착용 사진)을 에이전트와 함께 만드는 웹페이지입니다.
-대상, 결과물, 이용 흐름은 [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md)을 봅니다.
+[![contributors](https://img.shields.io/github/contributors/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/graphs/contributors)
+[![issues](https://img.shields.io/github/issues/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/issues)
+[![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
+[![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-| 🌐 우리 웹페이지 | 📂 작업물 모음 (기획·조사·발표) |
-| --- | --- |
-| `준비 중` (Vercel 배포 전) | [llm-academy.github.io/llm-02-p2-team05](https://llm-academy.github.io/llm-02-p2-team05/) |
+웹 페이지 (준비 중) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
-![지금의 웹페이지: 소개 페이지 한 장 (준비 중)](docs/images/readme_hero.png)
+<img src="docs/images/readme_hero.png" alt="지금의 웹페이지: 소개 페이지 한 장 (준비 중)" width="720">
 
 <sub>지금의 웹페이지 (`apps/web/index.html`). 아직 소개 글 한 장이고, 서비스 화면이 생기면 이 그림을 바꿉니다.</sub>
+
+</div>
+
+---
+
+**안경 공장 홍보물 에이전트 (가칭)** 는 대구의 작은 안경테 공장이 바이어에게 보낼 홍보물을 에이전트와 대화하며 만드는 웹 서비스입니다. 에이전트가 질문으로 공장의 강점과 제품 사양을 끌어내 **소재 카드**로 정리하고, 같은 카드로 상세페이지·영문 책자·인스타 게시글을 만듭니다.
+
+- 팀: LLM Academy 2기 프로젝트 2 · 5팀 · 2026-12-07 ~ 2026-12-17 ([일차별 산출물](docs/plan/20261208_deliverable_map_v1.md))
+- 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경테 공장 ([페르소나](docs/plan/20261208_persona_profile_v1.md))
+- MVP 범위: **상세페이지 1종** vs **상세페이지 + 착용 사진 + 영문 책자 + 인스타 글** `[결정 필요]` ([피드백 분류표 C5](docs/plan/feedback_triage_v1.md))
+
+## 주요 기능
+
+아직 모두 계획 단계입니다. 구현되면 상태를 바꿉니다.
+
+| 기능 | 설명 | 상태 |
+| --- | --- | --- |
+| 💬 **소재 입력 대화** | 제품 사진과 사양을 넣으면 에이전트가 되물어 빠진 정보를 채움 | ⚪ |
+| 🗂️ **소재 카드** | 대화 내용을 브랜드 카드와 제품 카드로 정리. 모든 결과물이 이 카드 한 벌에서 나옴 | ⚪ |
+| 🛍️ **상세페이지** | 자사몰·스마트스토어·바이어 링크용 페이지. 7개 섹션 규칙을 따름 ([구성 규칙](docs/plan/page_structure.md)) | ⚪ |
+| 🧑‍🦱 **착용 사진** | AI로 만든 가상 모델에 업체의 실제 제품 사진을 합성. 안경은 새로 그리지 않음 | ⚪ `[결정 필요]` |
+| 📘 **영문 책자 (PDF)** | 해외 박람회·바이어 상담용. 상세페이지로 가는 QR 포함 | ⚪ `[결정 필요]` |
+| 📱 **인스타 게시글** | 브랜드 인스타그램용 글과 이미지 | ⚪ `[결정 필요]` |
+| ✅ **검수** | 카드에 없는 사실과 과장 표현을 표시하고, 말로 고칠 수 있음 | ⚪ |
+
+하지 않는 것: 판로 연결·바이어 매칭·광고 집행, 결제·쇼핑몰 자동 등록. 자세한 흐름은 [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md)을 봅니다.
+
+## 기술 스택
+
+| 영역 | 스택 |
+| --- | --- |
+| 웹 | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) 프레임워크 `[결정 필요]` |
+| 서버·에이전트 | `[결정 필요]` (서버를 따로 둘지, 언어, LLM) |
+| 배포 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) |
+| 협업·도구 | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Slack](https://img.shields.io/badge/Slack%20PR%20알림-4A154B?style=flat-square&logo=slack&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) |
+
+- 근거: `apps/web/index.html`, `.github/workflows/` (`deploy-vercel.yml`, `deploy-pages.yml`, `pr-slack-notify.yml`), `.github/scripts/*.py`, `.claude/skills/`
+- 정해지지 않은 것은 [`apps/README.md`](apps/README.md)와 [서비스 명세 7절](docs/plan/spec.md)에 있습니다. 정해지면 이 표를 바로 고칩니다.
 
 ---
 
@@ -36,9 +74,27 @@ LLM Academy 2기 프로젝트 2 · 5팀
 | 상세페이지 1개 생성 시간 | - | 아직 없음 |
 | 업체 평가 ("이걸로 팔 수 있겠다", 5점) | - | 아직 없음 |
 
+## 볼 수 있는 곳
+
+| 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
+| --- | --- | --- | --- |
+| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | 준비 중 (첫 배포 전) |
+| **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물과 작업 과정·근거 자료를 토글로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | `main`에 들어가면 자동 (`dev → main`은 하루 3번) | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
+
+- 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
+- Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
+- 문서 목록과 미리보기: [docs/README.md](docs/README.md#주요-문서)
+
+## 실행 방법
+
+- 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
+- 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
+- 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
+
 ---
 
-## 폴더 구조
+<details>
+<summary><b>폴더 구조</b></summary>
 
 ```
 .
@@ -46,6 +102,7 @@ LLM Academy 2기 프로젝트 2 · 5팀
 ├── CLAUDE.md             작업 규칙 (폴더 구조 기준 포함)
 ├── apps/
 │   ├── web/              웹페이지 (화면, 에이전트 대화 화면)   [결정 필요]
+│   │   └── templates/    홍보물 틀 (상세페이지 v0, 시연 데이터)
 │   └── server/           API 서버, AI 에이전트 (prompts, tools) [결정 필요]
 ├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
 ├── logs/
@@ -60,26 +117,14 @@ LLM Academy 2기 프로젝트 2 · 5팀
 
 - 모든 대분류 폴더에 `README.md`가 있습니다. 넣는 것과 규칙은 그 README를 봅니다.
 
-## 볼 수 있는 곳
+</details>
 
-| 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
-| --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | 준비 중 (첫 배포 전) |
-| **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에 목차가 자동으로 생김 | `main`에 들어가면 자동 (`dev → main`은 하루 3번) | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
-
-- 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
-- Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
-- 문서 목록과 미리보기: [docs/README.md](docs/README.md#주요-문서)
-
-## 실행 방법
-
-- 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
-- 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
-- 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
-
-## 협업 규칙
+<details>
+<summary><b>협업 규칙</b></summary>
 
 - 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다.
 - PR 알림: Slack 채널의 "오늘 PR 스레드" ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드))
 - 자세한 규칙: [CLAUDE.md](CLAUDE.md), [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)
+
+</details>

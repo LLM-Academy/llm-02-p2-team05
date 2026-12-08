@@ -337,3 +337,89 @@
 
     **왜 바꿨나**
     피드백 중 이미 문서에 들어간 것과 팀 결정이나 확인이 남은 것이 섞여 있어 다음 회의에서 무엇을 정할지 보기 어려웠습니다. 업체 직접 문의는 보류로 두었고, 결과물 범위가 문서마다 다른 점(C5)을 다음 회의 첫 안건으로 제안했습니다.
+
+### [#32](https://github.com/LLM-Academy/llm-02-p2-team05/pull/32) chore/설정: Pages 첫 화면을 결과물/작업 과정 토글로 나누기
+
+- `so-jung0729` · `chore/config-pages-results` → `dev` · 17:35 병합 · 파일 6개 · +161 −22
+- 대화 기록: [20261208_pages_results_toggle.md](conversations/20261208_pages_results_toggle.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    GitHub Pages 첫 화면(자동 목차)을 "여기서 시작" 카드와 **결과물 / 작업 과정·근거 자료 토글**로 나눴습니다. 결과물은 `.github/site/results.txt`에 적은 html이고, 이 목록은 하루 끝(18:07 승격 전)에 한 번 정리합니다.
+
+    **왜 바꿨나**
+    지금 목차는 html 13개를 폴더별로 모두 같은 무게로 보여 줘서, 팀 결과물(기획 보드·기획안)과 과정·근거 자료가 섞여 있었습니다. 파일을 `backup/`으로 옮기면 결과물 속 링크(보드 → 피드백, 기획안 → 페르소나 프로필)가 깨지고 이동 PR을 따로 내야 해서, 파일은 그대로 두고 목록 파일로 나눴습니다. 결과물이 아닌 html도 배포는 계속됩니다.
+- 미확인
+    - | 3 | 실제 GitHub Pages에 같은 화면이 나온다 | #30 병합 후 Actions 배포 | 미확인 |
+
+### [#33](https://github.com/LLM-Academy/llm-02-p2-team05/pull/33) chore/설정: main의 첫 승격 병합 커밋을 dev에 반영
+
+- `so-jung0729` · `main` → `dev` · 17:35 병합 · 파일 0개 · +0 −0
+- 대화 기록: [20261208_pages_results_toggle.md](conversations/20261208_pages_results_toggle.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    #30(`dev → main` 첫 승격)을 merge commit으로 병합하면서 `main`에만 생긴 병합 커밋을 `dev`로 가져옵니다. 파일 내용 변화는 없습니다.
+
+    **왜 바꿨나**
+    자동 승격(`promote-dev-to-main.yml`)은 `main`을 `dev` 위치로 fast-forward합니다. `main`에 `dev`에 없는 커밋이 있으면 push가 거절되어 18:07 승격부터 멈춥니다. 이 PR을 병합하면 `dev`가 `main`을 포함해 승격이 다시 돕니다.
+
+    **병합 방식: Create a merge commit** (squash 하면 `main`의 커밋이 `dev`에 들어오지 않아 문제가 그대로 남습니다.)
+- 미확인
+    - | 1 | 병합 후 `main`이 `dev`의 조상이다 | `git merge-base --is-ancestor origin/main origin/dev` | 미확인 (병합 전) |
+    - | 2 | 다음 자동 승격이 성공한다 | Actions의 승격 실행 기록 | 미확인 |
+
+### [#34](https://github.com/LLM-Academy/llm-02-p2-team05/pull/34) docs/README: 첫 화면·주요 기능·기술 스택 형식으로 다시 쓰기
+
+- `so-jung0729` · `docs/plan-readme-layout` → `dev` · 17:36 병합 · 파일 2개 · +108 −26
+- 대화 기록: [20261208_readme_layout.md](conversations/20261208_readme_layout.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    README 첫 화면을 가운데 정렬 제목·한 줄 소개·배지·링크 줄로 바꾸고, 소개 문단, 주요 기능 표(7개), 기술 스택 배지 표를 추가했습니다. 폴더 구조와 협업 규칙은 접어 두었습니다.
+
+    **왜 바꿨나**
+    처음 들어온 사람이 서비스가 무엇이고 무엇으로 만드는지 한눈에 보기 어려웠습니다. 다른 프로젝트 README 형식을 참고해 위쪽에 요약을 모았습니다. 정하지 않은 것(MVP 범위, 웹 프레임워크·서버·LLM)은 `[결정 필요]`로 적었습니다.
+- 미확인
+    - | 3 | 배지 그림이 GitHub에서 나온다 | 이 PR의 Files changed에서 README 보기 | 미확인 |
+
+### [#35](https://github.com/LLM-Academy/llm-02-p2-team05/pull/35) docs/기획: 제출용 기획 요약 v2와 기획 보드 통합 PDF 추가
+
+- `so-jung0729` · `docs/plan-brief-pdf` → `dev` · 17:38 병합 · 파일 5개 · +566 −1
+- 대화 기록: [20261208_plan_brief_pdf.md](conversations/20261208_plan_brief_pdf.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    제출용 기획 요약 v2(HTML·PDF 8쪽)와, 기획 보드 7개 페이지를 하나로 합친 PDF(23쪽)를 추가했습니다.
+
+    **왜 바꿨나**
+    기획 보드 HTML은 공통 css·js와 다른 페이지 6개가 함께 있어야 보여서 파일 하나로 제출할 수 없습니다. 요약 v2는 무엇을 만드는지(서비스 흐름도, 상세페이지 예시)를 먼저 보여 주고, 근거(VOC 묶음 막대, 여정 감정 곡선, 가치사슬 흐름도, 페인포인트 점수)는 보드의 그래프를 그대로 넣어 뒤에 붙였습니다. 결과물은 다국어, 입력은 브랜드 스토리 기준입니다.
+- 미확인
+    - | 4 | 예시의 일본어·중국어 문구가 자연스럽다 | 원어민 확인 | 미확인 |
+
+### [#36](https://github.com/LLM-Academy/llm-02-p2-team05/pull/36) docs/기획: 분류표에서 담당 표현 모두 삭제
+
+- `lovechoi527` · `docs/plan-triage-owner-cleanup` → `dev` · 17:40 병합 · 파일 2개 · +32 −4
+- 대화 기록: [20261208_feedback_triage_02.md](conversations/20261208_feedback_triage_02.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    발표 피드백 분류표(`docs/plan/feedback_triage_v1.md`)에 남아 있던 "담당" 표현을 모두 지웠습니다 (D7, E3, E4, 회의 안건 3번).
+
+    **왜 바꿨나**
+    소형님 요청으로 분류표에서 담당 내용을 뺍니다. #31에서 E3의 담당자 이름 문장을 뺐고, 이번에 나머지 표현을 정리합니다. 분류 결과와 건수는 그대로입니다.
+
+### [#37](https://github.com/LLM-Academy/llm-02-p2-team05/pull/37) docs/기획: 발표 피드백 분류표 v2 갱신 (C5·E1·D6)
+
+- `lovechoi527` · `docs/plan-triage-v2` → `dev` · 17:47 병합 · 파일 2개 · +41 −7
+- 대화 기록: [20261208_feedback_triage_v2.md](conversations/20261208_feedback_triage_v2.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    발표 피드백 분류표(`docs/plan/feedback_triage_v1.md`)의 기준 커밋을 `dev` 7f32445로 올리고, 그 뒤 들어온 기획 요약 v2(#35)·루트 README(#33)·이슈 #28을 근거로 C5·E1·D6을 고쳤습니다.
+
+    **왜 바꿨나**
+    분류표가 47a7b05 기준이라 기획 요약 v2와 새 README의 결과물 범위, 이슈 #28의 최종 제출일이 빠져 있었습니다.
+    - C5 결과물 범위: 보류(팀 결정) 유지. 근거를 1종 쪽(명세)과 여러 종 쪽(서비스 기획 v1, 웹 소개 페이지, 기획 요약 v2, 이슈 #28)으로 나누고, README가 두 안을 함께 `[결정 필요]`로 적는다고 표시
+    - E1 시연 채널: 보류(팀 결정) → 보류(초안 있음). 기획 요약 v2의 결과물 순위(상세페이지 1, 책자 QR 2, 인스타 3)와 상세페이지로 잇는 흐름을 근거로 적음. 결과물 순위라 시연 채널 1개를 정한 것은 아님
+    - D6 발표일: 질문 유지. "최종 제출 12/17은 확인됨. 발표일은 `[확인 필요]`"로 좁힘
