@@ -1,5 +1,5 @@
 # PR 소식을 Slack 채널의 "오늘 PR 스레드" 하나에 모아 답글로 보냅니다.
-# - 채널에는 하루에 메시지 1개(📋 MM/DD 오늘의 PR + 안내 문장)만 올라오고, PR 소식은 그 스레드에 한 줄씩 달립니다.
+# - 채널에는 하루에 메시지 1개(📋 MM/DD 오늘의 PR + 안내 문장)만 올라오고, PR 소식은 그 스레드에 답글로 달립니다(TREAGENT 형식).
 # - 그날 첫 PR 이벤트 때 부모 메시지를 만들고, 이후에는 봇이 쓴 "MM/DD 오늘의 PR" 문구로 찾아서 답글을 답니다.
 # - 필요한 설정: Secret SLACK_BOT_TOKEN(봇 토큰, scope chat:write·groups:history),
 #   Variable SLACK_CHANNEL_ID(채널 ID). 하나라도 없으면 실패하지 않고 건너뜁니다.
@@ -33,6 +33,10 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           URL: ${{ github.event.pull_request.html_url }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
+          MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+          ACTOR: ${{ github.actor }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.ref }}
         run: |
           set -euo pipefail
           if [ -z "${SLACK_BOT_TOKEN:-}" ] || [ -z "${CHANNEL:-}" ]; then
@@ -76,19 +80,24 @@ jobs:
             TS=$(post "$(jq -n --arg c "$CHANNEL" --arg t "$PARENT" '{channel: $c, text: $t}')" | jq -r .ts)
           fi
 
-          # 2) 한 줄 답글
-          #    제목 앞 "feat/웹: " 같은 머리말을 빼고, Slack 링크가 깨지지 않게 &, <, > 를 바꿉니다.
-          SHORT=$(printf '%s' "$TITLE" | sed -e 's/^[a-z]*\/[^:]*: //' \
-            -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
-          LINK="<$URL|#$NUMBER>"
+          # 2) 답글 (TREAGENT 형식)
+          #    Slack 문법이 깨지지 않게 제목의 &, <, > 를 바꿉니다.
+          SAFE=$(printf '%s' "$TITLE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
           case "$ACTION" in
             closed)
-              if [ "$MERGED" = "true" ]; then TEXT=":white_check_mark: $LINK 병합"
-              else TEXT=":x: $LINK 닫힘"; fi ;;
-            *) TEXT=":eyes: $LINK $SHORT · $AUTHOR" ;;
+              if [ "$MERGED" = "true" ]; then
+                TEXT=$(printf ':white_check_mark: *%s 반영* — %s\n%s님이 %s에 병합했어요. 작업 시작 전에 %s를 받아 가세요.' \
+                  "$BASE" "$SAFE" "${MERGED_BY:-$ACTOR}" "$BASE" "$BASE")
+              else
+                TEXT=$(printf ':x: *닫힘* — %s\n%s님이 병합하지 않고 닫았어요.' "$SAFE" "$ACTOR")
+              fi ;;
+            *)
+              TEXT=$(printf ':eyes: *리뷰 요청* — %s님이 PR을 올렸어요.\n*%s*\n`%s` → `%s`\n확인 부탁해요: %s' \
+                "$AUTHOR" "$SAFE" "$HEAD" "$BASE" "$URL") ;;
           esac
 
           # 3) 스레드에 답글 (PR 링크 미리보기로 본문이 펼쳐지지 않게 unfurl을 끔)
           post "$(jq -n --arg c "$CHANNEL" --arg ts "$TS" --arg t "$TEXT" \
             '{channel: $c, thread_ts: $ts, text: $t, unfurl_links: false, unfurl_media: false}')" > /dev/null
-          echo "보냄: $TEXT → 스레드 $TS"
+          echo "보냄: PR #$NUMBER $ACTION → 스레드 $TS"
+          echo "$TEXT"
