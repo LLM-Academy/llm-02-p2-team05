@@ -27,3 +27,4 @@
 | 2026-12-08 | `seongjihan-19` | docs/리서치: 대구 안경 VOC 조사 v1 출처 확인 추가 | [#13](https://github.com/LLM-Academy/llm-02-p2-team05/pull/13) | [20261208_daegu_eyewear_voc_source_check.md](conversations/20261208_daegu_eyewear_voc_source_check.md) |
 | 2026-12-08 | `seongjihan-19` | docs/리서치: 대구 안경테 산업 전체 밸류체인 맵 v0 추가 | [#14](https://github.com/LLM-Academy/llm-02-p2-team05/pull/14) | [20261208_daegu_eyewear_valuechain.md](conversations/20261208_daegu_eyewear_valuechain.md) |
 | 2026-12-08 | `lovechoi527` | docs/기획: 상세페이지 구성 규칙과 서비스 명세 v1 추가 | [#15](https://github.com/LLM-Academy/llm-02-p2-team05/pull/15) | [20261208_page_structure_spec.md](conversations/20261208_page_structure_spec.md) |
+| 2026-12-08 | `so-jung0729` | docs/기획: VOC v2와 주제별 기획 보드(페르소나·여정 지도·가치사슬·페인포인트), 서비스 기획 v1 추가 | [#16](https://github.com/LLM-Academy/llm-02-p2-team05/pull/16) | [20261208_voc_v2_persona_journey.md](conversations/20261208_voc_v2_persona_journey.md) |
