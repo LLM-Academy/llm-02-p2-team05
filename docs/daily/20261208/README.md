@@ -7,7 +7,7 @@
 | 담을 것 | 파일 | 상태 |
 | --- | --- | --- |
 | 대상 사용자 | [페르소나 상세 프로필 v1](../../plan/20261208_persona_profile_v1.md) · [페르소나 조사 v1](../../research/20261208_persona_v1.md) | ✅ |
-| 문제와 근거 | [VOC v2](../../research/20261208_daegu_eyewear_voc_v2.html) · [페인포인트 정의서 v1](../../research/20261208_painpoint_v1.md) · [수출 고객 여정 지도 v1](../../research/20261208_export_journey_v1.md) · [밸류체인 맵 v1](../../research/20261208_daegu_eyewear_valuechain_v1.md) | ✅ |
+| 문제와 근거 | [VOC v2](../../research/20261208_daegu_eyewear_voc_v2.html) · [페인포인트 정의서 v2 (Top 3 점수)](../../research/20261208_painpoint_v2.md) · [JTBD 잡 스토리 v1](../../plan/20261208_jtbd_v1.md) · [페인포인트 정의서 v1](../../research/20261208_painpoint_v1.md) · [수출 고객 여정 지도 v1](../../research/20261208_export_journey_v1.md) · [밸류체인 맵 v1](../../research/20261208_daegu_eyewear_valuechain_v1.md) | ✅ |
 | 에이전트 역할 | [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 3절 | ✅ |
 | 데이터·출처 후보 | [교차검증표 v1](../../research/20261208_crosscheck_v1.md) (자료 목록은 3일차에 따로 만듦) | 🟡 |
 | 사용 확인 계획 | [협력 후보 업체 인벤토리 v1](../../research/20261208_partner_inventory_v1.md) · [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 7절 | 🟡 |
