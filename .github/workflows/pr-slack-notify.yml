@@ -88,7 +88,7 @@ jobs:
             *) TEXT=":eyes: $LINK $SHORT · $AUTHOR" ;;
           esac
 
-          # 3) 스레드에 답글
+          # 3) 스레드에 답글 (PR 링크 미리보기로 본문이 펼쳐지지 않게 unfurl을 끔)
           post "$(jq -n --arg c "$CHANNEL" --arg ts "$TS" --arg t "$TEXT" \
-            '{channel: $c, thread_ts: $ts, text: $t}')" > /dev/null
+            '{channel: $c, thread_ts: $ts, text: $t, unfurl_links: false, unfurl_media: false}')" > /dev/null
           echo "보냄: $TEXT → 스레드 $TS"
