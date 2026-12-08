@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/plan-brief-pdf` / #번호는 PR을 연 뒤 적음
+- 브랜치 / PR: `docs/plan-brief-pdf` / #35 (충돌 해결: #34)
 
 ## 요청
 - 기획 보드(`20261208_board_home_v1.html`)를 바탕으로 PDF를 만들어 올리고 싶다. HTML로 올리면 다른 파일도 다 올려야 하나?
