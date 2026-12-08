@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" font-family="'Pretendard','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <title>이용 흐름: 소재 입력부터 저장까지 6단계</title>
+  <rect width="1200" height="300" fill="#f4f6f8"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#8a97a3"/>
+    </marker>
+  </defs>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#1b2a38">이용 흐름</text>
+  <text x="150" y="44" font-size="15" fill="#5b6873">공장은 답하고 고르기만, 정리와 글은 에이전트가</text>
+
+  <!-- 업체 / 에이전트 구분 -->
+  <rect x="40" y="250" width="14" height="14" rx="3" fill="#1b2a38"/>
+  <text x="62" y="262" font-size="14" fill="#5b6873">업체가 하는 일</text>
+  <rect x="180" y="250" width="14" height="14" rx="3" fill="#0b6b57"/>
+  <text x="202" y="262" font-size="14" fill="#5b6873">에이전트가 하는 일</text>
+
+  <g font-size="15">
+    <!-- 1 -->
+    <rect x="40" y="80" width="165" height="140" rx="14" fill="#1b2a38"/>
+    <text x="60" y="114" font-size="26" font-weight="700" fill="#ffffff">1</text>
+    <text x="60" y="148" font-size="18" font-weight="700" fill="#ffffff">소재 입력</text>
+    <text x="60" y="176" fill="#c9d3dc">제품 사진·사양,</text>
+    <text x="60" y="198" fill="#c9d3dc">질문에 답하기</text>
+    <!-- 2 -->
+    <rect x="232" y="80" width="165" height="140" rx="14" fill="#0b6b57"/>
+    <text x="252" y="114" font-size="26" font-weight="700" fill="#ffffff">2</text>
+    <text x="252" y="148" font-size="18" font-weight="700" fill="#ffffff">소재 정리</text>
+    <text x="252" y="176" fill="#cfe8e0">브랜드 카드,</text>
+    <text x="252" y="198" fill="#cfe8e0">제품 카드</text>
+    <!-- 3 -->
+    <rect x="424" y="80" width="165" height="140" rx="14" fill="#1b2a38"/>
+    <text x="444" y="114" font-size="26" font-weight="700" fill="#ffffff">3</text>
+    <text x="444" y="148" font-size="18" font-weight="700" fill="#ffffff">착용 사진</text>
+    <text x="444" y="176" fill="#c9d3dc">모델 고르고</text>
+    <text x="444" y="198" fill="#c9d3dc">제품 씌우기</text>
+    <!-- 4 -->
+    <rect x="616" y="80" width="165" height="140" rx="14" fill="#0b6b57"/>
+    <text x="636" y="114" font-size="26" font-weight="700" fill="#ffffff">4</text>
+    <text x="636" y="148" font-size="18" font-weight="700" fill="#ffffff">홍보물 생성</text>
+    <text x="636" y="176" fill="#cfe8e0">상세페이지·책자·</text>
+    <text x="636" y="198" fill="#cfe8e0">인스타 글</text>
+    <!-- 5 -->
+    <rect x="808" y="80" width="165" height="140" rx="14" fill="#0b6b57"/>
+    <text x="828" y="114" font-size="26" font-weight="700" fill="#ffffff">5</text>
+    <text x="828" y="148" font-size="18" font-weight="700" fill="#ffffff">검수·수정</text>
+    <text x="828" y="176" fill="#cfe8e0">과장·없는 사실 표시,</text>
+    <text x="828" y="198" fill="#cfe8e0">말로 고치기</text>
+    <!-- 6 -->
+    <rect x="1000" y="80" width="160" height="140" rx="14" fill="#1b2a38"/>
+    <text x="1020" y="114" font-size="26" font-weight="700" fill="#ffffff">6</text>
+    <text x="1020" y="148" font-size="18" font-weight="700" fill="#ffffff">저장</text>
+    <text x="1020" y="176" fill="#c9d3dc">HTML·링크, PDF,</text>
+    <text x="1020" y="198" fill="#c9d3dc">글·이미지</text>
+  </g>
+
+  <g stroke="#8a97a3" stroke-width="2" marker-end="url(#a)">
+    <line x1="207" y1="150" x2="229" y2="150"/>
+    <line x1="399" y1="150" x2="421" y2="150"/>
+    <line x1="591" y1="150" x2="613" y2="150"/>
+    <line x1="783" y1="150" x2="805" y2="150"/>
+    <line x1="975" y1="150" x2="997" y2="150"/>
+  </g>
+  <text x="1160" y="262" font-size="13" text-anchor="end" fill="#8a97a3">5단계 최종 승인은 사람이 합니다</text>
+</svg>
