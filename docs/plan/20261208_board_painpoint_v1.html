@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페인포인트 · 대구 안경 에이전트 기획 보드 v1</title>
+<meta name="description" content="페인포인트 Top 3: 빈도·강도·해결 가능성 점수와 진술문">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="20261208_board_v1.css">
+<style>
+.stmt{display:grid;gap:14px;margin-top:22px}
+.stmt article{display:grid;grid-template-columns:110px 1fr;gap:18px;background:#f4f7f8;border-left:8px solid var(--c);border-radius:0 var(--r) var(--r) 0;padding:20px 22px}
+.stmt .id{font-size:30px;font-weight:700;color:var(--c);line-height:1.1}
+.stmt .id small{display:block;font-size:13px;font-weight:500;margin-top:4px}
+.stmt h4{font-size:18px;margin-bottom:6px}
+.stmt blockquote{margin:0;font-size:16px}
+.stmt .ev{margin-top:10px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.stmt .ev button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;font-size:12px;cursor:pointer}
+@media (max-width:700px){.stmt article{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="painpoint">
+
+<header class="ph wrap">
+  <p class="kicker">기획 보드 · 5 / 5</p>
+  <h1>페인포인트: 무엇부터 풀 것인가</h1>
+  <p class="lead">원인 묶음을 페인포인트로 바꾸고 빈도·강도·해결 가능성(각 1~5점)으로 점수를 매겼습니다. 해결 가능성은 "우리 AI 서비스로 줄일 수 있는가"입니다.</p>
+</header>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">1</span>
+    <h2>점수</h2>
+    <p class="sub">막대를 누르면 페인포인트 카드가 열립니다.</p>
+    <figure class="viz" id="pp-chart" aria-label="페인포인트별 점수 누적 막대 그래프"></figure>
+    <div class="box g"><b>1순위: P1 강점을 자료로 만들지 못함 (12점)</b>빈도는 P2가 더 높지만, 해결 가능성이 5점인 것은 P1뿐입니다. 다국어 상세페이지는 P1의 "시장별 전략" 부분을 직접 겨냥하고, P2의 비용 부담도 줄입니다.</div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">2</span>
+    <h2>진술문</h2>
+    <p class="sub">"누가 · 언제 · 무엇을 하려다 · 왜 막히는가"로 쓰고 해결책은 넣지 않았습니다. 번호를 누르면 근거 발언이 열립니다.</p>
+    <div class="stmt" id="stmt"></div>
+    <h3>뺀 것</h3>
+    <div class="rail" data-cards="ppx"></div>
+  </div>
+</section>
+
+<script src="20261208_board_v1.js"></script>
+<script>
+(function(){
+  /* 누적 막대: 범주 3개(빈도·강도·해결 가능성) → 기준 팔레트 1~3번 슬롯, 조각 사이 2px 간격, 합계는 막대 끝 */
+  const K=[['빈도','var(--s1)'],['강도','var(--s2)'],['해결 가능성','var(--s3)']];
+  const W=820,rowH=62,T=10,L=200,R=60,H=T+PP.length*rowH+34,max=15;
+  const x=v=>(W-L-R)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="ppt"><title id="ppt">페인포인트별 점수 (빈도·강도·해결 가능성)</title>`;
+  for(let t=0;t<=max;t+=5) s+=`<line x1="${L+x(t)}" x2="${L+x(t)}" y1="${T}" y2="${H-26}" stroke="#e3e8ec"/><text x="${L+x(t)}" y="${H-8}" font-size="12" fill="#506170" text-anchor="middle">${t}</text>`;
+  PP.forEach((p,i)=>{const y=T+i*rowH+12,h=32;let acc=0;
+    s+=`<g class="hit" tabindex="0" role="button" data-open="pp-${p.id}" aria-label="${p.id} ${p.name} 합계 ${p.tot}점" data-tip="<b>${p.id}. ${p.name}</b><br>빈도 ${p.s[0]} · 강도 ${p.s[1]} · 해결 가능성 ${p.s[2]}<br>합계 ${p.tot}점 · 근거 VOC ${p.v.length}건">
+      <rect x="0" y="${y-12}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${L-14}" y="${y+12}" font-size="15" font-weight="700" text-anchor="end" fill="#1c2b38">${p.id}</text>
+      <text x="${L-14}" y="${y+30}" font-size="12.5" text-anchor="end" fill="#506170">${p.name}</text>`;
+    p.s.forEach((v,k)=>{const x0=L+x(acc)+(k?1:0),w=x(v)-(k?1:0)-(k<2?1:0);acc+=v;
+      s+=`<rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="${k===2?4:0}" fill="${K[k][1]}"/>`;
+      if(w>22) s+=`<text x="${x0+w/2}" y="${y+21}" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${v}</text>`;});
+    s+=`<text x="${L+x(acc)+10}" y="${y+22}" font-size="17" font-weight="700" fill="#1c2b38">${p.tot}</text></g>`;});
+  s+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-26}" stroke="#1c2b38"/></svg>
+   <div class="vlegend">${K.map(k=>`<span><i style="background:${k[1]}"></i>${k[0]}</span>`).join('')}<span>· 각 1~5점, 합계 15점 만점</span></div>
+   <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th>페인포인트</th><th>빈도</th><th>강도</th><th>해결 가능성</th><th>합계</th><th>근거</th></tr></thead><tbody>${PP.map(p=>`<tr><td>${p.id} ${p.name}</td><td>${p.s[0]}</td><td>${p.s[1]}</td><td>${p.s[2]}</td><td>${p.tot}</td><td>${p.v.length}건</td></tr>`).join('')}</tbody></table></details>`;
+  const fig=document.getElementById('pp-chart');fig.innerHTML=s;bindTips(fig);
+
+  document.getElementById('stmt').innerHTML=PP.map(p=>`<article class="${p.color}" id="card-pp-${p.id}">
+    <div class="id">${p.id}<small>묶음 ${p.cl} · ${p.tot}점</small></div>
+    <div><h4>${p.name}</h4><blockquote>${p.st}</blockquote>
+    <div class="ev"><span class="ref">근거 ${p.v.length}건</span>${p.v.map(v=>`<button type="button" data-open="voc-${v}">${v}</button>`).join('')}
+      ${p.l.map(l=>`<button type="button" data-open="${l}">${(byId[l]?byId[l].cat.split(' · ')[0]:EXT[l][2])+' ↗'}</button>`).join('')}</div></div></article>`).join('');
+})();
+</script>
+</body>
+</html>

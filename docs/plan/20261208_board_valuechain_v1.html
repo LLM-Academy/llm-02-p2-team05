@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가치사슬 · 대구 안경 에이전트 기획 보드 v1</title>
+<meta name="description" content="대구 안경테 산업 가치사슬 흐름도: 제품·돈·데이터의 흐름과 병목·비용·기회">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="20261208_board_v1.css">
+<style>.viz .hit:hover rect.node,.viz .hit:focus rect.node{stroke-width:3}</style>
+</head>
+<body data-page="valuechain">
+
+<header class="ph wrap">
+  <p class="kicker">기획 보드 · 4 / 5</p>
+  <h1>가치사슬: 어디서 막히고, 어디가 기회인가</h1>
+  <p class="lead">대구 안경테가 소재에서 소비자에게 가기까지 5단계를 제품·돈·데이터 세 흐름으로 그렸습니다. 금액은 근거가 없어 적지 않았습니다.</p>
+</header>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">1</span>
+    <h2>흐름도</h2>
+    <p class="sub">단계 상자를 누르면 단계 카드가, 동그란 표시(병목·비용·기회)를 누르면 그 내용이 열립니다. 화면이 좁으면 옆으로 밀어 봅니다.</p>
+    <div class="scroll"><figure class="viz" id="vc-chart" style="min-width:1000px" aria-label="가치사슬 흐름도"></figure></div>
+    <div class="box g"><b>우리 서비스의 자리: 2 제조 → 3 알리기</b>제조사는 공정·사양·특허 정보를 이미 갖고 있는데, 이것이 홍보 자료로 넘어가지 않습니다(병목). 이 정보를 다국어 상세페이지로 바꾸는 것이 기회입니다.</div>
+  </div>
+</section>
+
+<section class="paper">
+  <div class="wrap">
+    <span class="num">2</span>
+    <h2>병목 · 비용 · 기회</h2>
+    <div class="rail" data-cards="mk"></div>
+    <h3>단계 카드</h3>
+    <div class="rail" data-cards="vc"></div>
+  </div>
+</section>
+
+<script src="20261208_board_v1.js"></script>
+<script>
+(function(){
+  const W=1180,H=640,L=112,CW=172,G=46;
+  const cx=i=>L+i*(CW+G), mid=i=>cx(i)+CW/2;
+  const wrap=(t,n)=>{const w=t.split(' '),out=[];let line='';w.forEach(p=>{if((line+' '+p).trim().length>n){out.push(line.trim());line=p;}else line+=' '+p;});out.push(line.trim());return out;};
+  const tsp=(x,y,lines,lh=17)=>lines.map((l,k)=>`<tspan x="${x}" y="${y+k*lh}">${l}</tspan>`).join('');
+  const rowY={who:40,main:150,money:370,data:480};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="vct"><title id="vct">대구 안경테 가치사슬: 제품, 돈, 데이터의 흐름</title>
+  <defs>
+   <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2b38"/></marker>
+   <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a5b12"/></marker>
+   <marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f5f8f"/></marker>
+  </defs>`;
+  // 행 이름
+  [['이해관계자',rowY.who+28],['① 활동·제품 →',rowY.main+48],['③ 돈 ←',rowY.money+22],['④ 데이터',rowY.data+30]].forEach(r=>s+=`<text x="12" y="${r[1]}" font-size="13" font-weight="700" fill="#506170">${r[0]}</text>`);
+  // 레인 배경
+  s+=`<rect x="${L-10}" y="${rowY.money-12}" width="${W-L}" height="70" rx="10" fill="#fbf4ea"/><rect x="${L-10}" y="${rowY.data-12}" width="${W-L}" height="96" rx="10" fill="#eef4fa"/>`;
+  VC.forEach((v,i)=>{
+    const key=i===1;
+    // 이해관계자
+    s+=`<rect x="${cx(i)}" y="${rowY.who}" width="${CW}" height="52" rx="8" fill="#f4f7f8" stroke="#dbe2e6"/>
+        <text font-size="12.5" fill="#1c2b38" text-anchor="middle">${tsp(mid(i),rowY.who+20,wrap(v.who.replace(/\(.*\)/,'').trim(),15))}</text>
+        <line x1="${mid(i)}" x2="${mid(i)}" y1="${rowY.who+52}" y2="${rowY.main}" stroke="#b9c5cc" stroke-dasharray="3 3"/>`;
+    // 단계 상자
+    s+=`<g class="hit" tabindex="0" role="button" data-open="vc-${v.n}" data-tip="<b>${v.n} ${v.name}</b><br>${v.act}" aria-label="${v.n}단계 ${v.name}">
+        <rect class="node" x="${cx(i)}" y="${rowY.main}" width="${CW}" height="96" rx="12" fill="${key?'#d5ebe4':'#fff'}" stroke="${key?'#0c6a58':'#1c2b38'}" stroke-width="${key?3:2}"/>
+        <text x="${cx(i)+14}" y="${rowY.main+28}" font-size="16" font-weight="700" fill="#1c2b38">${v.n} ${v.name}</text>
+        <text font-size="12.5" fill="#506170">${tsp(cx(i)+14,rowY.main+52,wrap(v.act,14))}</text></g>`;
+    if(i<4) s+=`<line x1="${cx(i)+CW+2}" x2="${cx(i+1)-4}" y1="${rowY.main+48}" y2="${rowY.main+48}" stroke="#1c2b38" stroke-width="2" marker-end="url(#ah)"/>`;
+    // 돈 (오른쪽 → 왼쪽)
+    s+=`<text font-size="12.5" fill="#7a470c" text-anchor="middle">${tsp(mid(i),rowY.money+18,wrap(v.money,16),15)}</text>`;
+    if(i<4) s+=`<line x1="${cx(i+1)-2}" x2="${cx(i)+CW+4}" y1="${rowY.money+8}" y2="${rowY.money+8}" stroke="#9a5b12" stroke-width="2" marker-end="url(#ahm)"/>`;
+    // 데이터
+    s+=`<rect x="${cx(i)+6}" y="${rowY.data}" width="${CW-12}" height="66" rx="8" fill="#fff" stroke="#b5cbe2"/>
+        <text font-size="12.5" fill="#1c2b38" text-anchor="middle">${tsp(mid(i),rowY.data+22,wrap(v.data,15),16)}</text>`;
+  });
+  // 데이터가 제조사로 돌아오지 않음 (5 → 2, 끊긴 화살표)
+  s+=`<path d="M${mid(4)},${rowY.data+66} V${rowY.data+108} H${mid(1)} V${rowY.data+70}" fill="none" stroke="#2f5f8f" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ahd)"/>
+      <g><circle cx="${(mid(4)+mid(1))/2}" cy="${rowY.data+108}" r="11" fill="#fff" stroke="#a3322a" stroke-width="2"/><path d="M${(mid(4)+mid(1))/2-5},${rowY.data+103} l10,10 M${(mid(4)+mid(1))/2+5},${rowY.data+103} l-10,10" stroke="#a3322a" stroke-width="2"/></g>
+      <text x="${(mid(4)+mid(1))/2+18}" y="${rowY.data+128}" font-size="12.5" fill="#a3322a">소비자 반응이 제조사로 돌아오지 않음 (V21)</text>`;
+  // 마진 화살표 (2 → 4, 곡선)
+  s+=`<path d="M${mid(1)+30},${rowY.main+96} C${mid(1)+70},${rowY.main+200} ${mid(3)-70},${rowY.main+200} ${mid(3)-30},${rowY.main+100}" fill="none" stroke="#9a5b12" stroke-width="2" stroke-dasharray="2 4" marker-end="url(#ahm)"/>
+      <text x="${mid(2)}" y="${rowY.main+186}" font-size="12.5" fill="#7a470c" text-anchor="middle">도매로 넘겨 마진을 뺏김 (V44)</text>`;
+  // 표시 (동그라미 + 기호 + 글자)
+  const M=[
+   {id:'mk-bottle',x:(cx(1)+CW+cx(2))/2,y:rowY.main+48,c:'#a3322a',sym:'!',lab:'병목',dy:-26,tip:'제조 → 알리기: 공정·특허 정보가 홍보 자료로 바뀌지 않음'},
+   {id:'mk-bottle',x:cx(1)+16,y:rowY.main-2,c:'#a3322a',sym:'!',lab:'',tip:'제조: 공장 폐업·고령화로 생산 기반 약화 (V43)'},
+   {id:'mk-opp',x:(cx(1)+CW+cx(2))/2,y:rowY.main+96,c:'#0c6a58',sym:'★',lab:'기회',dy:36,tip:'이미 가진 사양·공정·특허 데이터를 다국어 상세페이지로'},
+   {id:'mk-cost',x:cx(2)+CW-14,y:rowY.main+14,c:'#9a5b12',sym:'₩',lab:'',tip:'알리기: 홍보비를 지원사업에 의존 (V38 V40 V09)'},
+   {id:'mk-opp',x:cx(3)+CW-14,y:rowY.main+14,c:'#0c6a58',sym:'★',lab:'',tip:'주문: 국내 체인의 국산화 검토 (V42)'}];
+  M.forEach(m=>{s+=`<g class="hit" tabindex="0" role="button" data-open="${m.id}" data-tip="${m.tip}" aria-label="${byId[m.id].cat}: ${m.tip}">
+    <circle cx="${m.x}" cy="${m.y}" r="15" fill="${m.c}" stroke="#fff" stroke-width="2"/>
+    <text x="${m.x}" y="${m.y+5}" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${m.sym}</text>
+    ${m.lab?`<text x="${m.x}" y="${m.y+m.dy}" font-size="13" font-weight="700" fill="${m.c}" text-anchor="middle">${m.lab}</text>`:''}</g>`;});
+  s+=`</svg>
+  <div class="vlegend"><span><i style="background:#1c2b38"></i>제품 흐름 →</span><span><i style="background:#9a5b12"></i>돈 흐름 ←</span><span><i style="background:#2f5f8f"></i>데이터 흐름</span>
+   <span><i style="background:#a3322a;border-radius:50%"></i>! 병목</span><span><i style="background:#9a5b12;border-radius:50%"></i>₩ 비용</span><span><i style="background:#0c6a58;border-radius:50%"></i>★ 기회</span></div>
+  <details class="tbl"><summary>표로 보기</summary><table><thead><tr><th>단계</th><th>활동</th><th>이해관계자</th><th>돈</th><th>데이터</th></tr></thead><tbody>${VC.map(v=>`<tr><td>${v.n} ${v.name}</td><td>${v.act}</td><td>${v.who}</td><td>${v.money}</td><td>${v.data}</td></tr>`).join('')}</tbody></table></details>`;
+  const fig=document.getElementById('vc-chart');fig.innerHTML=s;bindTips(fig);
+})();
+</script>
+</body>
+</html>
