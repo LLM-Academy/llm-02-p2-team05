@@ -51,7 +51,7 @@
 │   └── conversations/       작업별 대화 기록
 ├── presentation/YYYYMMDD/ 발표 자료
 ├── archive/              폐기·보류한 문서
-├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록
+├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록, Slack PR 알림
 └── .claude/skills/       Claude 스킬 (git-task-commit)
 ```
 
@@ -63,5 +63,6 @@
 
 - 브랜치: `dev`(개발) → `main`(최종). `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동으로 올라갑니다.
 - 작업 순서: 최신 `dev`에서 작업 브랜치 → 커밋 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합 → 개발 로그 자동 기록.
+- PR 알림: Slack 채널의 "오늘 PR 스레드"에 답글로 옵니다 ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드)).
 - 자세한 규칙: [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)

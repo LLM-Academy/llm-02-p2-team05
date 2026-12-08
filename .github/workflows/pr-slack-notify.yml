@@ -1,0 +1,92 @@
+# PR 소식을 Slack 채널의 "오늘 PR 스레드" 하나에 모아 답글로 보냅니다.
+# - 채널에는 하루에 메시지 1개(📋 MM/DD PR 스레드)만 올라오고, PR 소식은 그 스레드에 달립니다.
+# - 그날 첫 PR 이벤트 때 부모 메시지를 만들고, 이후에는 같은 날짜 문구로 찾아서 답글을 답니다.
+# - 필요한 설정: Secret SLACK_BOT_TOKEN(봇 토큰, scope chat:write·groups:history),
+#   Variable SLACK_CHANNEL_ID(채널 ID). 하나라도 없으면 실패하지 않고 건너뜁니다.
+# - 끄기: Variables에서 SLACK_PR_NOTIFY를 false로 둡니다.
+name: PR Slack 알림 (하루 스레드)
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, closed]
+
+# PR 두 개가 동시에 와도 오늘 부모 메시지가 두 번 생기지 않게 차례로 실행
+concurrency:
+  group: slack-daily-thread
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event.pull_request.draft == false && vars.SLACK_PR_NOTIFY != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 오늘 스레드에 답글 달기
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          CHANNEL: ${{ vars.SLACK_CHANNEL_ID }}
+          ACTION: ${{ github.event.action }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SLACK_BOT_TOKEN:-}" ] || [ -z "${CHANNEL:-}" ]; then
+            echo "SLACK_BOT_TOKEN 또는 SLACK_CHANNEL_ID가 없어 건너뜁니다."
+            exit 0
+          fi
+
+          # Slack API는 실패해도 HTTP 200을 주므로 .ok를 직접 확인합니다.
+          check() {
+            if [ "$(echo "$1" | jq -r .ok)" != "true" ]; then
+              echo "Slack API 오류: $(echo "$1" | jq -c '{error, needed, provided}')" >&2
+              exit 1
+            fi
+          }
+          post() {
+            local res
+            res=$(curl -sS -X POST https://slack.com/api/chat.postMessage \
+              -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+              -H 'Content-Type: application/json; charset=utf-8' -d "$1")
+            check "$res"
+            echo "$res"
+          }
+
+          MARK="📋 $(TZ=Asia/Seoul date +%m/%d) PR 스레드"
+          OLDEST=$(TZ=Asia/Seoul date -d 'today 00:00' +%s)
+
+          # 1) 오늘(KST) 만든 부모 메시지 찾기, 없으면 만들기
+          HIST=$(curl -sS -G https://slack.com/api/conversations.history \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+            --data-urlencode "channel=$CHANNEL" \
+            --data-urlencode "oldest=$OLDEST" \
+            --data-urlencode "limit=200")
+          check "$HIST"
+          TS=$(echo "$HIST" | jq -r --arg m "$MARK" \
+            '[.messages[]? | select(.text == $m)] | last | .ts // empty')
+          if [ -z "$TS" ]; then
+            TS=$(post "$(jq -n --arg c "$CHANNEL" --arg t "$MARK" '{channel: $c, text: $t}')" | jq -r .ts)
+          fi
+
+          # 2) 상태 문구
+          case "$ACTION" in
+            closed)
+              if [ "$MERGED" = "true" ]; then EMOJI=":white_check_mark:"; STATE="병합됨"
+              else EMOJI=":x:"; STATE="닫힘"; fi ;;
+            *) EMOJI=":eyes:"; STATE="리뷰 요청" ;;
+          esac
+          # Slack 링크 문법이 깨지지 않게 제목의 &, <, > 를 바꿉니다.
+          SAFE_TITLE=$(printf '%s' "$TITLE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+          TEXT=$(printf '%s *PR #%s %s* — <%s|%s>\n%s · `%s` → `%s`' \
+            "$EMOJI" "$NUMBER" "$STATE" "$URL" "$SAFE_TITLE" "$AUTHOR" "$HEAD" "$BASE")
+
+          # 3) 스레드에 답글
+          post "$(jq -n --arg c "$CHANNEL" --arg ts "$TS" --arg t "$TEXT" \
+            '{channel: $c, thread_ts: $ts, text: $t}')" > /dev/null
+          echo "보냄: PR #$NUMBER $STATE → 스레드 $TS"

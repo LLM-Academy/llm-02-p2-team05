@@ -140,6 +140,26 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 로그 파일은 손으로 고치지 않습니다. 잘못 기록됐으면 별도 `fix/로그-...` PR로 고칩니다.
 - `dev`에 보호 규칙(직접 푸시 금지)을 걸면 봇 커밋도 막힙니다. 이때는 규칙의 우회 대상(bypass)에 GitHub Actions를 넣습니다. 자동 승격의 "main을 dev에 합치기"도 같습니다.
 
+## Slack PR 알림 (하루 스레드)
+
+- `.github/workflows/pr-slack-notify.yml`이 PR 소식을 `실전프로젝트-5조` 채널에 보냅니다.
+- 채널에는 하루에 메시지 1개(`📋 MM/DD PR 스레드`)만 올라오고, 그날의 PR 소식은 모두 그 스레드에 답글로 달립니다. 그날 첫 PR 이벤트 때 부모 메시지를 만듭니다.
+
+| 이벤트 | 답글 |
+| --- | --- |
+| PR 열림, 초안 → 리뷰 준비 완료 | 👀 리뷰 요청 |
+| 병합 | ✅ 병합됨 |
+| 병합 없이 닫힘 | ❌ 닫힘 |
+
+- 초안(Draft) PR은 알리지 않습니다. 날짜는 한국 시간 기준이라, 어제 연 PR이 오늘 병합되면 오늘 스레드에 달립니다.
+- 스레드 답글은 기본적으로 알림이 가지 않습니다. 팀원은 그날 스레드를 "스레드 팔로우"하거나 직접 확인합니다.
+- 필요한 설정 (1회)
+  - Slack: 봇 앱을 만들고 Bot Token Scopes에 `chat:write`, `groups:history`를 넣어 설치한 뒤, 채널에 봇을 초대합니다.
+  - GitHub: Settings > Secrets and variables > Actions에서 Secret `SLACK_BOT_TOKEN`(봇 토큰 `xoxb-...`), Variable `SLACK_CHANNEL_ID`(채널 ID)를 넣습니다.
+  - 둘 중 하나라도 없으면 워크플로는 실패하지 않고 건너뜁니다.
+- 끄기: Variables에서 `SLACK_PR_NOTIFY`를 `false`로 둡니다.
+- 고르지 않은 것: Slack의 GitHub 앱(PR마다 채널 메시지가 생김), Incoming Webhook(스레드 답글을 달 수 없음). 근거는 [대화 기록](../logs/conversations/20261208_pr_slack_notify.md).
+
 ## 이슈
 
 - 이슈는 자동으로 만들지 않습니다. 필요할 때만 사람이 [이슈 템플릿](../.github/ISSUE_TEMPLATE/task.md)으로 직접 만듭니다.
@@ -162,4 +182,4 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - [ ] GitHub 설정(저장소 관리자): 기본 브랜치를 `dev`로 바꿀지, 두 브랜치에 보호 규칙(직접 푸시 금지, 승인 1명)을 걸지
 - [ ] 승인 인원: 1명 (권장) / 2명
-- [ ] Slack 알림을 TREAGENT처럼 붙일지 (`SLACK_WEBHOOK_URL` 시크릿 필요)
+- [x] Slack 알림: 하루 스레드 방식으로 결정 (위 "Slack PR 알림" 절)
