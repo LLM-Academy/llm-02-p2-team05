@@ -47,3 +47,20 @@
 - 미확인
     - | 6 | 병합 답글이 실제 Slack에서 이 PR의 리뷰 요청 답글과 같은 부모에 달린다 | 병합 후 확인 | 미확인 |
     - | 7 | 실제 Slack에서 PR 본문 미리보기가 나오지 않는다 (GitHub 앱 미리보기까지 막히는지 [미검증]) | 병합 후 확인 | 미확인 |
+
+### [#3](https://github.com/LLM-Academy/llm-02-p2-team05/pull/3) feat/설정: HTML 자료 Pages 배포와 발표 backup·PPT 내보내기 규칙
+
+- `so-jung0729` · `feat/config-pages-deploy` → `dev` · 12:48 병합 · 파일 10개 · +554 −10
+- 대화 기록: [20261208_pages_deploy.md](conversations/20261208_pages_deploy.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - TREAGENT처럼 `main`의 html을 GitHub Pages로 배포합니다 (`deploy-pages.yml`, `build_site.py`, `exclude.txt`). `backup/` 폴더(어느 위치든)와 `apps/`는 배포하지 않습니다.
+    - 발표 자료는 처음부터 `presentation/YYYYMMDD/backup/`에서 만들고, 발표할 최종본만 `git mv`로 날짜 폴더 바로 아래로 올립니다.
+    - 발표는 HTML로 만들고(`<section class="slide">`, 16:9), PPT가 필요하면 최종본에서 `html_to_pptx.py`로 내보냅니다.
+    - 자동 승격 뒤 Pages 배포를 다시 실행합니다.
+
+    **왜 바꿨나**
+    발표를 만드는 과정 파일이 최종본과 섞이지 않게 하고, html 자료를 웹에서 바로 볼 수 있게 하되 과정(backup)은 사이트에 넣지 않기 위해서입니다. 원본을 HTML 하나로 두면 배포와 PPT를 같은 원본에서 만들 수 있습니다.
+- 미확인
+    - | 7 | 실제 GitHub Pages 배포, 자동 승격 뒤 재배포 | Pages를 켠 뒤 Actions에서 확인 | 미확인 |
