@@ -486,3 +486,15 @@
 - 미확인
     - | 2 | 날짜 폴더 README의 링크가 실제 파일을 가리킨다 | 링크 대상 파일 존재 확인 (수동) | 미확인 |
     - | 4 | 빌드 스크립트 경고가 없다 | 로컬 실행 경고 출력 확인 | 미확인 (콘솔 인코딩 때문에 경고 문구를 읽지 못함) |
+
+### [#42](https://github.com/LLM-Academy/llm-02-p2-team05/pull/42) chore/설정: 발표 자료 탭에 내보낸 PPT·PDF 올리기
+
+- `so-jung0729` · `chore/settings-pages-presentation` → `dev` · 19:36 병합 · 파일 1개 · +38 −1
+- 대화 기록: [20261208_plan_cleanup_readme.md](conversations/20261208_plan_cleanup_readme.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    작업물 모음의 "발표 자료" 탭에 `presentation/` 아래의 내보낸 PPT(`.pptx`)와 PDF를 다운로드 링크로 올리도록 `build_site.py`를 고쳤습니다. `backup/` 폴더는 여전히 뺍니다.
+
+    **왜 바꿨나**
+    빌드 스크립트는 HTML만 복사해서, 내보낸 PPT가 발표 자료 탭에 나오지 않았습니다.
