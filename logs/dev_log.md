@@ -50,3 +50,4 @@
 | 2026-12-09 | `lovechoi527` | docs/research: 산업 리서치 원페이지 (팬텀옵티칼) 추가 | [#46](https://github.com/LLM-Academy/llm-02-p2-team05/pull/46) | [20261209_industry_onepager_fantom.md](conversations/20261209_industry_onepager_fantom.md) |
 | 2026-12-09 | `lovechoi527` | docs/research: 3일차 데이터·자료 목록 추가 | [#47](https://github.com/LLM-Academy/llm-02-p2-team05/pull/47) | [20261209_data_sources.md](conversations/20261209_data_sources.md) |
 | 2026-12-09 | `lovechoi527` | rename/docs: 20261208 기회 매트릭스를 archive로 이동, 20261209 PC판 추가 | [#48](https://github.com/LLM-Academy/llm-02-p2-team05/pull/48) | [20261208_plan_day2_remaining.md](conversations/20261208_plan_day2_remaining.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: AX Top 3와 한 장 기획서를 PC판 매트릭스 기준으로 수정 | [#49](https://github.com/LLM-Academy/llm-02-p2-team05/pull/49) | [20261209_ax_top3_pc_matrix.md](conversations/20261209_ax_top3_pc_matrix.md) |
