@@ -123,6 +123,14 @@ def md_title(text, rel):
 
 
 MD_LINK_RE = re.compile(r'href="([^"]+?)\.md(#[^"]*)?"', re.I)
+MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">(.*?)</code></pre>', re.S)
+MERMAID_SCRIPT = (
+    '<script type="module">\n'
+    '  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";\n'
+    '  mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });\n'
+    '</script>'
+)
+HREF_RE = re.compile(r'href="([^"#?]+)')
 REPO_BLOB = (
     os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/"
     + os.environ.get("GITHUB_REPOSITORY", "LLM-Academy/llm-02-p2-team05") + "/blob/main/"
@@ -178,6 +186,8 @@ MD_PAGE = """<!doctype html>
                color:var(--text); }
   blockquote p { margin:.3em 0; }
   img { max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); }
+  pre.mermaid { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; text-align:center; overflow-x:auto; }
+  pre.mermaid svg { max-width:100%; height:auto; }
   @media (max-width:600px) {
     main { padding:24px 16px 72px; }
     article > h1:first-child { font-size:1.6rem; }
@@ -193,6 +203,7 @@ MD_PAGE = """<!doctype html>
 __BODY__
 </article>
 </main>
+__SCRIPT__
 </body>
 </html>
 """
@@ -215,7 +226,24 @@ def render_md(text, rel, is_published):
         unpublished.append(target)
         return f'href="{REPO_BLOB}{target}{frag}"'
 
-    return MD_LINK_RE.sub(fix, body), unpublished
+    body = MD_LINK_RE.sub(fix, body)
+    # ```mermaid 블록은 브라우저에서 도식으로 그립니다 (mermaid.js는 md 페이지에만 붙음).
+    body = MERMAID_RE.sub(lambda m: '<pre class="mermaid">' + m.group(1) + '</pre>', body)
+    return body, unpublished
+
+
+def daily_links(body, src_rel, own, site):
+    """데일리 README가 링크한 산출물 경로(루트 기준)를 순서대로 돌려줍니다. 원래 자리의 파일을 가리키고, 복사하지 않습니다."""
+    base = os.path.dirname(src_rel)
+    out, seen = [], set()
+    for raw in HREF_RE.findall(body):
+        if urlsplit(raw).scheme or raw.startswith(("//", "mailto:")):
+            continue
+        target = os.path.normpath(os.path.join(base, unquote(raw))).replace(os.sep, "/")
+        if target in site and target != own and target not in seen:
+            seen.add(target)
+            out.append(target)
+    return out
 
 
 def local_refs(rel):
@@ -346,8 +374,18 @@ def href_of(p):
     return p["path"] if p.get("external") else quote(p["path"])
 
 
-def daily_pane(daily, hidden):
-    """데일리 탭. docs/daily/YYYYMMDD/ 폴더마다 한 묶음으로 보여 줍니다. 산출물 파일은 원래 자리에 있고 여기는 목록입니다."""
+def link_row(t, by_path):
+    info = by_path.get(t)
+    title = info["title"] if info else os.path.basename(t)
+    return (
+        f'<li data-q="{html.escape((title + " " + t).lower())}">'
+        f'<a href="{quote(t)}">{html.escape(title)}</a>'
+        f'<code>{html.escape(t)}</code></li>'
+    )
+
+
+def daily_pane(daily, by_path, hidden):
+    """데일리 탭. 날짜 폴더마다 README 목록과, 그 README가 링크한 산출물 전부를 보여 줍니다. 파일은 원래 자리에 있고 복사하지 않습니다."""
     if not daily:
         body = '<p class="sub">아직 데일리 목록이 없습니다.</p>'
     else:
@@ -367,9 +405,19 @@ def daily_pane(daily, hidden):
         for day in sorted(by_day):
             items = by_day[day]
             label = f"{day[:4]}.{day[4:6]}.{day[6:8]}" if day.isdigit() and len(day) == 8 else day
+            readmes = [p for p in items if p["path"].endswith("/README.html")]
+            deliverables, seen = [], set()
+            for p in readmes:
+                for t in p.get("links", []):
+                    if t not in seen:
+                        seen.add(t)
+                        deliverables.append(t)
+            linked = "".join(link_row(t, by_path) for t in deliverables)
             secs.append(
-                f'<section class="day"><h2>{html.escape(label)} <small>{len(items)}</small></h2>'
-                f'<ul class="cards">{"".join(row(p) for p in items)}</ul></section>'
+                f'<section class="day"><h2>{html.escape(label)} <small>산출물 {len(deliverables)}개</small></h2>'
+                f'<ul class="cards">{"".join(row(p) for p in readmes)}</ul>'
+                + (f'<h3 class="sub-h">이 날의 산출물 (원래 자리의 파일 링크)</h3><ul class="cards">{linked}</ul>' if linked else "")
+                + "</section>"
             )
         body = "".join(secs)
     return f'<div class="pane{" hide" if hidden else ""}" data-pane="daily">{body}</div>'
@@ -410,7 +458,7 @@ def make_index(pages, results):
         main_body = '<p class="sub">아직 결과물 목록이 없습니다.</p>'
     panes = [
         talks_pane(talks, hidden=(first != "talks")),
-        daily_pane(daily, hidden=(first != "daily")),
+        daily_pane(daily, by_path, hidden=(first != "daily")),
         f'<div class="pane{" hide" if first != "main" else ""}" data-pane="main">{main_body}</div>',
         f'<div class="pane{" hide" if first != "backup" else ""}" data-pane="backup">'
         + ("".join(folder_sections(rest)) or '<p class="sub">아직 없습니다.</p>')
@@ -482,6 +530,7 @@ INDEX_TEMPLATE = """<!doctype html>
   .desc { display:block; color:var(--muted); font-size:.9rem; margin-top:2px; }
   li code { display:block; margin-top:8px; background:none; color:var(--muted); padding:0; font-size:.76rem; word-break:break-all; }
   .hide { display:none; }
+  .sub-h { font-size:.9rem; color:var(--muted); margin:18px 0 8px; font-weight:600; }
   footer { margin-top:48px; color:var(--muted); font-size:.85rem; text-align:center; }
   @media (max-width:600px) {
     main { padding:32px 16px 56px; }
@@ -576,6 +625,7 @@ def main():
         return os.path.isfile(os.path.join(ROOT, html_target)) and not is_excluded(html_target, pats)
 
     md_pages = {}
+    daily_bodies = {}
     for rel in md_rels:
         text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
         body, unpublished = render_md(text, rel, is_published)
@@ -596,9 +646,12 @@ def main():
             .replace("__UP__", "../" * rel.count("/"))
             .replace("__SRC__", html.escape(rel))
             .replace("__BODY__", body)
+            .replace("__SCRIPT__", MERMAID_SCRIPT if 'class="mermaid"' in body else "")
         )
         md_pages[out_rel] = page
         info.append({"path": out_rel, "title": title, "desc": ""})
+        if rel.startswith("docs/daily/"):
+            daily_bodies[out_rel] = (rel, body)
 
     for rel in sorted(copy):
         dst = os.path.join(out, rel)
@@ -609,6 +662,12 @@ def main():
         dst = os.path.join(out, out_rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         open(dst, "w", encoding="utf-8").write(page)
+
+    site = {p["path"] for p in info} | copy | set(md_pages)
+    for p in info:
+        if p["path"] in daily_bodies:
+            src_rel, body = daily_bodies[p["path"]]
+            p["links"] = daily_links(body, src_rel, p["path"], site)
 
     results = read_list(RESULTS_FILE)
     for r in results:
