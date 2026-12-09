@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `rename/archive-agent-intake` / 미정
+- 브랜치 / PR: `rename/archive-agent-intake` / #100
 
 ## 요청
 
