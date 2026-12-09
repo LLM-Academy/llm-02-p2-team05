@@ -1329,3 +1329,18 @@
 
     **왜 바꿨나**
     자료 목록(`20261209_data_sources_v1.csv`)에는 D40이 있는데 메타데이터에는 D39까지만 있어 두 파일의 행 수가 달랐습니다. 이제 둘 다 40행입니다.
+
+### [#97](https://github.com/LLM-Academy/llm-02-p2-team05/pull/97) docs/spec: 가상 모델 추천을 FLUX로, 명세 v2 구조도를 SVG로
+
+- `so-jung0729` · `docs/spec-flux-model` → `dev` · 17:18 병합 · 파일 8개 · +319 −22
+- 대화 기록: [20261209_virtual_model_flux.md](conversations/20261209_virtual_model_flux.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    가상 모델(합성 A) 추천을 Gemini 이미지에서 Cloudflare Workers AI FLUX.1 [schnell]로 바꾸고, 에이전트 명세 v2의 HTML 구조도 두 개를 SVG 파일로 뽑아 md 안에 넣었습니다. 예전 그림 3개의 가상 모델 이름표도 FLUX로 맞췄습니다.
+
+    **왜 바꿨나**
+    가상 모델은 API로 부를 수 있고 무료로 시작할 수 있어야 합니다 (하루 10,000 Neurons 무료, 2026-12-09 Cloudflare 가격 페이지 확인). 구조도는 md에서 바로 보이도록 SVG로 둡니다. `dev`의 `docs/daily/20261209/README.md` · `docs/spec/20261209_doc_alignment_v1.md`가 이미 `agent_architecture_v2.svg` · `agent_graph_v2.svg`를 가리키고 있어 지금은 링크가 깨져 있는데, 이 PR로 고쳐집니다.
+- 미확인
+    - | 3 | GitHub에서 md와 SVG가 제대로 보인다 | PR 미리보기 | 미확인 |
+    - | 4 | FLUX로 안경 없는 정면 얼굴이 나온다 | 직접 생성 | 미확인 `[확인 필요]` |
