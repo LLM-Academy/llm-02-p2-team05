@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG (결정), Claude
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/spec-data-inventory` / 생성 후 기입
+- 브랜치 / PR: `docs/spec-data-inventory` / #102
 
 ## 요청
 - 홍보물 에이전트가 쓰고 만드는 데이터를 목록으로 정리 (지어낸 것 없이, 확인 안 된 것은 표시, 기존 문서는 고치지 않음).
