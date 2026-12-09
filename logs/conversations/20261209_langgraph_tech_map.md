@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `docs/research-langgraph-tech-map` / PR 번호는 PR을 연 뒤 확인
+- 브랜치 / PR: `docs/research-langgraph-tech-map` / #93
 
 ## 요청
 - 웹이 HTML·JS뿐이고 서버가 없는데, 서버 언어를 무엇으로 할지, 나중에 서버를 붙여도 되는지 보고 싶음
