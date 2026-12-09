@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `docs/spec-agent-architecture` / 미정
+- 브랜치 / PR: `docs/spec-agent-architecture` / #99
 
 가상 모델 FLUX 변경과 명세 v2 SVG는 `20261209_virtual_model_flux.md`(별도 PR)에 따로 적었습니다. 이 기록 앞부분에 있던 "에이전트 하나 + 실행 3개(브랜드 카드 · 소재 카드 · 결과물)" 구조는 아래 3층 구조로 바뀌었습니다.
 
