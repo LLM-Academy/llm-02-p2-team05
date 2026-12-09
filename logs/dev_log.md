@@ -104,3 +104,4 @@
 | 2026-12-09 | `so-jung0729` | docs/데일리: 3일차 입력 → 처리 → 결과 흐름 HTML · PDF 추가 | [#101](https://github.com/LLM-Academy/llm-02-p2-team05/pull/101) | [20261209_daily_io_flow.md](conversations/20261209_daily_io_flow.md) |
 | 2026-12-09 | `so-jung0729` | docs/명세: 데이터 목록 · DB 구조 v1 추가 | [#102](https://github.com/LLM-Academy/llm-02-p2-team05/pull/102) | [20261209_spec_data_inventory.md](conversations/20261209_spec_data_inventory.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: spec.md v1 초안과 협업 업체 문구 제거 | [#103](https://github.com/LLM-Academy/llm-02-p2-team05/pull/103) | [20261209_spec_v1.md](conversations/20261209_spec_v1.md), [20261209_spec_collab_removed.md](conversations/20261209_spec_collab_removed.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: 유저 스토리와 인수 조건 v1 (핵심 H1~H8) | [#104](https://github.com/LLM-Academy/llm-02-p2-team05/pull/104) | [20261209_user_stories_day4.md](conversations/20261209_user_stories_day4.md) |
