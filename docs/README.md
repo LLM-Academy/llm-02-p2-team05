@@ -22,7 +22,7 @@
 | 문서 | 내용 |
 | --- | --- |
 | [기획 보드](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) ([원본](plan/20261208_board_home_v1.html)) | VOC·페르소나·여정 지도·가치사슬·페인포인트를 한 곳에서 넘겨 보는 페이지 |
-| [기획 요약 v2](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_plan_brief_v2.html) ([PDF](plan/20261208_plan_brief_v2.pdf)) | 제출용 8쪽 요약. 무엇을 만드는지(서비스 흐름도, 상세페이지 예시)를 먼저, 근거(VOC·여정·가치사슬·페인포인트 그래프)를 뒤에 |
+| [기획 요약 v2](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_plan_brief_v2.html) ([PDF](daily/20261208/20261208_plan_brief_v2.pdf)) | 제출용 8쪽 요약. 무엇을 만드는지(서비스 흐름도, 상세페이지 예시)를 먼저, 근거(VOC·여정·가치사슬·페인포인트 그래프)를 뒤에 |
 | [서비스 기획 v1](plan/20261208_service_plan_v1.md) | 누구를 위해, 무엇을, 어떻게. MVP 범위 기준 |
 | [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) · [데이터셋 명세 v1](plan/20261209_data_spec_v1.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙, 상세페이지가 받는 JSON 항목 |
 | [데일리 산출물 분류표 v1](plan/20261208_deliverable_map_v1.md) | 1일차~최종 산출물마다 다시 쓸 강의 산출물과 지금 있는 문서 |

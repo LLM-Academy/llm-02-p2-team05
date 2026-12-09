@@ -20,6 +20,7 @@ import argparse
 import fnmatch
 import html
 import os
+import posixpath
 import re
 import shutil
 from urllib.parse import quote, unquote, urlsplit
@@ -130,7 +131,7 @@ MERMAID_SCRIPT = (
     '  mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });\n'
     '</script>'
 )
-HREF_RE = re.compile(r'href="([^"#?]+)')
+HREF_ANY_RE = re.compile(r'href="([^"]+)"')
 REPO_BLOB = (
     os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/"
     + os.environ.get("GITHUB_REPOSITORY", "LLM-Academy/llm-02-p2-team05") + "/blob/main/"
@@ -230,20 +231,6 @@ def render_md(text, rel, is_published):
     # ```mermaid 블록은 브라우저에서 도식으로 그립니다 (mermaid.js는 md 페이지에만 붙음).
     body = MERMAID_RE.sub(lambda m: '<pre class="mermaid">' + m.group(1) + '</pre>', body)
     return body, unpublished
-
-
-def daily_links(body, src_rel, own, site):
-    """데일리 README가 링크한 산출물 경로(루트 기준)를 순서대로 돌려줍니다. 원래 자리의 파일을 가리키고, 복사하지 않습니다."""
-    base = os.path.dirname(src_rel)
-    out, seen = [], set()
-    for raw in HREF_RE.findall(body):
-        if urlsplit(raw).scheme or raw.startswith(("//", "mailto:")):
-            continue
-        target = os.path.normpath(os.path.join(base, unquote(raw))).replace(os.sep, "/")
-        if target in site and target != own and target not in seen:
-            seen.add(target)
-            out.append(target)
-    return out
 
 
 def local_refs(rel):
@@ -374,56 +361,130 @@ def href_of(p):
     return p["path"] if p.get("external") else quote(p["path"])
 
 
-def link_row(t, by_path):
-    info = by_path.get(t)
-    title = info["title"] if info else os.path.basename(t)
-    return (
-        f'<li data-q="{html.escape((title + " " + t).lower())}">'
-        f'<a href="{quote(t)}">{html.escape(title)}</a>'
-        f'<code>{html.escape(t)}</code></li>'
-    )
+def rebase(body, base):
+    """데일리 탭은 사이트 맨 위에 붙이므로, 날짜 README 안의 상대 링크를 사이트 루트 기준으로 고칩니다."""
+    def fix(m):
+        raw = m.group(1)
+        if raw.startswith(("#", "/")) or urlsplit(raw).scheme or raw.startswith("//"):
+            return m.group(0)
+        path, sep, frag = raw.partition("#")
+        return f'href="{quote(posixpath.normpath(posixpath.join(base, path)))}{sep}{frag}"'
+    return HREF_ANY_RE.sub(fix, body)
 
 
-def daily_pane(daily, by_path, hidden):
-    """데일리 탭. 날짜 폴더마다 README 목록과, 그 README가 링크한 산출물 전부를 보여 줍니다. 파일은 원래 자리에 있고 복사하지 않습니다."""
-    if not daily:
-        body = '<p class="sub">아직 데일리 목록이 없습니다.</p>'
-    else:
-        by_day, top = {}, []
-        for p in daily:
-            parts = p["path"].split("/")
-            if len(parts) >= 4:
-                by_day.setdefault(parts[2], []).append(p)
-            else:
-                top.append(p)
-        secs = []
-        if top:
-            secs.append(
-                '<section class="day"><h2>전체 목록</h2>'
-                f'<ul class="cards">{"".join(row(p) for p in top)}</ul></section>'
+def drop_todo(body):
+    """'아직 없는 것' 절과 안내 줄('기준', '제출 파일의 원래 자리')은 탭에 넣지 않습니다."""
+    body = re.sub(r"<(p|li)>(기준:|제출 파일의 원래 자리).*?</\1>\s*", "", body, flags=re.S)
+    start = body.find(">아직 없는 것<")
+    if start < 0:
+        return body
+    start = body.rfind("<h2", 0, start)
+    nxt = body.find("<h2", start + 3)
+    return body[:start] + (body[nxt:] if nxt >= 0 else "")
+
+
+def split_day(body):
+    """날짜 README를 '설명 줄'과 '표'로 나눕니다. 표는 따로 접을 수 있게 합니다."""
+    i = body.find("<table")
+    if i < 0:
+        return body, ""
+    return body[:i], '<div class="tw">' + style_status(body[i:]) + "</div>"
+
+
+STATUS_CHIP = {"✅": ("ok", "있음"), "🟡": ("part", "일부"), "⬜": ("none", "없음")}
+
+
+def style_status(table):
+    """표의 상태 칸 이모지(✅ 🟡 ⬜)를 글자가 든 칩으로 바꿉니다. 뒤에 붙은 설명은 그대로 둡니다."""
+    def chip(m):
+        emoji, rest = m.group(1), m.group(2)
+        cls, word = STATUS_CHIP[emoji]
+        tail = f' <span class="note">{rest.strip()}</span>' if rest.strip() else ""
+        return f'<td><span class="st {cls}">{word}</span>{tail}</td>'
+    return re.sub(r"<td>(✅|🟡|⬜)(.*?)</td>", chip, table, flags=re.S)
+
+
+def planned_lists(schedule):
+    """일정 아래 '예정 산출물 (이슈 기준)'의 날짜별 체크리스트를 {날짜: html}로 돌려줍니다."""
+    out = {}
+    for m in re.finditer(r"<h3[^>]*>(.*?)</h3>(.*?)(?=<h[23]|\Z)", schedule, re.S):
+        d = re.search(r"\d{4}-\d{2}-\d{2}", m.group(1))
+        if not d:
+            continue
+        lst = m.group(2).replace("<li>[x] ", '<li><span class="cb on">☑</span> ').replace("<li>[X] ", '<li><span class="cb on">☑</span> ')
+        lst = lst.replace("<li>[ ] ", '<li><span class="cb">☐</span> ')
+        out[d.group(0)] = lst
+    return out
+
+
+def schedule_list(schedule, days):
+    """일정 표를 날짜별 카드 목록으로 바꿉니다. 카드를 누르면 그날 제출한 산출물(폴더가 있으면 표, 없으면 이슈 기준 체크리스트)이 밑에 펼쳐집니다. 가장 최근 제출일은 처음부터 펼쳐 둡니다."""
+    m = re.search(r"<table>(.*?)</table>", schedule, re.S)
+    if not m:
+        return schedule
+    by_folder = dict(days)
+    plans = planned_lists(schedule)
+    items, last_open = [], None
+    for row in re.findall(r"<tr>(.*?)</tr>", m.group(1), re.S):
+        cells = [c.strip() for c in re.findall(r"<td>(.*?)</td>", row, re.S)]
+        if len(cells) < 4:
+            continue
+        date, day, need, folder = cells[:4]
+        fm = re.search(r'href="docs/daily/(\d{8})/', folder)
+        body = by_folder.get(fm.group(1)) if fm else None
+        head = f'<div><strong>{date} · {day}</strong><span class="desc">{need}</span></div>'
+        if body:
+            ok, part, none = body.count("✅"), body.count("🟡"), body.count("⬜")
+            count = f'<span class="cnt">✅ {ok} · 🟡 {part} · ⬜ {none}</span>'
+            table = re.sub(r"<table>.*?</table>", lambda m: '<div class="tw">' + style_status(m.group(0)) + '</div>',
+                           drop_todo(body), flags=re.S)
+            last_open = len(items)
+            items.append(
+                f'<details class="sched-item"><summary>{head}<div class="end">{count}</div></summary>'
+                f'<div class="sched-body">{table}</div></details>'
             )
-        for day in sorted(by_day):
-            items = by_day[day]
-            label = f"{day[:4]}.{day[4:6]}.{day[6:8]}" if day.isdigit() and len(day) == 8 else day
-            readmes = [p for p in items if p["path"].endswith("/README.html")]
-            deliverables, seen = [], set()
-            for p in readmes:
-                for t in p.get("links", []):
-                    if t not in seen:
-                        seen.add(t)
-                        deliverables.append(t)
-            linked = "".join(link_row(t, by_path) for t in deliverables)
-            secs.append(
-                f'<section class="day"><h2>{html.escape(label)} <small>산출물 {len(deliverables)}개</small></h2>'
-                f'<ul class="cards">{"".join(row(p) for p in readmes)}</ul>'
-                + (f'<h3 class="sub-h">이 날의 산출물 (원래 자리의 파일 링크)</h3><ul class="cards">{linked}</ul>' if linked else "")
-                + "</section>"
+        elif date in plans:
+            lst = plans[date]
+            total, done = lst.count("<li>"), lst.count('cb on')
+            count = f'<span class="cnt">산출물 {done} / {total}</span>'
+            items.append(
+                f'<details class="sched-item plan"><summary>{head}<div class="end">{count}</div></summary>'
+                f'<div class="sched-body"><ul class="plan-list">{lst}</ul></div></details>'
             )
-        body = "".join(secs)
-    return f'<div class="pane{" hide" if hidden else ""}" data-pane="daily">{body}</div>'
+        else:
+            items.append(f'<div class="sched-item plain">{head}<div class="end"><span class="st none">예정</span></div></div>')
+    if last_open is not None:
+        items[last_open] = items[last_open].replace('<details class="sched-item">', '<details class="sched-item" open>', 1)
+    tail = schedule[m.end():]
+    cut = tail.find(">예정 산출물")
+    if cut >= 0:
+        tail = tail[:tail.rfind("<h2", 0, cut)]
+    return schedule[:m.start()] + '<div class="sched-list">' + "".join(items) + "</div>" + tail
 
 
-def make_index(pages, results):
+def daily_pane(schedule, days, hidden):
+    """데일리 탭. 일정 카드를 누르면 그날 제출한 산출물 표가 바로 밑에 펼쳐집니다."""
+    secs = []
+    if schedule:
+        secs.append(f'<section class="day sched">{schedule_list(schedule, days)}</section>')
+    if not days and not schedule:
+        secs.append('<p class="sub">아직 날짜별 산출물 폴더가 없습니다.</p>')
+    return f'<div class="pane{" hide" if hidden else ""}" data-pane="daily">{"".join(secs)}</div>'
+
+
+
+def schedule_part(body):
+    """docs/daily/README 본문에서 '일정' 절만 잘라 냅니다 (제목줄과 '규칙' 절은 탭에 넣지 않음)."""
+    body = re.sub(r"<(p|li)>기준:.*?</\1>\s*", "", body, flags=re.S)
+    start = body.find("<h2")
+    if start < 0:
+        return ""
+    mark = body.find(">규칙<")
+    end = body.rfind("<h2", 0, mark) if mark > start else len(body)
+    return body[start:end] if end > start else body[start:]
+
+
+def make_index(pages, results, daily_docs):
     by_path = {p["path"]: p for p in pages}
     featured = [r if isinstance(r, dict) else by_path[r] for r in results if isinstance(r, dict) or r in by_path]
     feat_paths = {p["path"] for p in featured}
@@ -458,7 +519,15 @@ def make_index(pages, results):
         main_body = '<p class="sub">아직 결과물 목록이 없습니다.</p>'
     panes = [
         talks_pane(talks, hidden=(first != "talks")),
-        daily_pane(daily, by_path, hidden=(first != "daily")),
+        daily_pane(
+            schedule_part(rebase(daily_docs.get("docs/daily/README.html", ""), "docs/daily")),
+            [
+                (k.split("/")[2], rebase(v, posixpath.dirname(k)))
+                for k, v in sorted(daily_docs.items())
+                if re.fullmatch(r"docs/daily/\d{8}/README\.html", k)
+            ],
+            hidden=(first != "daily"),
+        ),
         f'<div class="pane{" hide" if first != "main" else ""}" data-pane="main">{main_body}</div>',
         f'<div class="pane{" hide" if first != "backup" else ""}" data-pane="backup">'
         + ("".join(folder_sections(rest)) or '<p class="sub">아직 없습니다.</p>')
@@ -530,6 +599,54 @@ INDEX_TEMPLATE = """<!doctype html>
   .desc { display:block; color:var(--muted); font-size:.9rem; margin-top:2px; }
   li code { display:block; margin-top:8px; background:none; color:var(--muted); padding:0; font-size:.76rem; word-break:break-all; }
   .hide { display:none; }
+  details.day > summary { cursor:pointer; list-style:none; }
+  details.day > summary::-webkit-details-marker { display:none; }
+  section.sched table { font-size:.92rem; }
+  details.tbl { margin:12px 0 6px; }
+  .sched-list { display:grid; gap:10px; margin-top:4px; }
+  .sched-item { background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:0; }
+  .sched-item > summary, .sched-item.plain { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:14px 18px; list-style:none; }
+  .sched-item > summary { cursor:pointer; }
+  .sched-item > summary::-webkit-details-marker { display:none; }
+  .sched-item > summary:hover strong { color:var(--accent); }
+  .sched-item[open] > summary { border-bottom:1px solid var(--line); }
+  .sched-item strong { display:block; font-size:1rem; }
+  .sched-item .desc { display:block; color:var(--muted); font-size:.9rem; margin-top:4px; }
+  .sched-item .end { flex:none; }
+  .sched-item .cnt { color:var(--muted); font-size:.85rem; white-space:nowrap; }
+  .sched-body { padding:14px 16px; }
+  .plan-list { list-style:none; display:block; margin:0; padding:0; }
+  .plan-list li { background:none; border:none; box-shadow:none; padding:6px 0; transform:none; }
+  .cb { display:inline-block; width:1.2em; color:var(--muted); }
+  .cb.on { color:#17703a; }
+  .sched-body .tw { border:none; border-radius:0; background:transparent; overflow-x:auto; }
+  details.tbl > summary { cursor:pointer; list-style:none; display:block; color:var(--text); font-size:.92rem; font-weight:600;
+                          background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
+  details.tbl > summary::-webkit-details-marker { display:none; }
+  details.tbl > summary::before { content:"▸ "; color:var(--accent); }
+  details.tbl[open] > summary::before { content:"▾ "; }
+  details.tbl[open] > summary { border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom-color:transparent; }
+  details.tbl[open] > .tw { border-top-left-radius:0; border-top-right-radius:0; margin-top:-1px; }
+  .tw { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .sched-body table { width:100%; border-collapse:separate; border-spacing:0; font-size:.92rem; min-width:520px; }
+  .sched-body th { text-align:left; font-weight:600; color:var(--muted); font-size:.82rem; letter-spacing:.02em;
+                   background:var(--bg); padding:10px 14px; border-bottom:1px solid var(--line); }
+  .sched-body td { padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.55; }
+  .sched-body tr:last-child td { border-bottom:none; }
+  .sched-body tbody tr:hover td { background:var(--bg); }
+  .sched-body td:first-child { font-weight:600; width:24%; }
+  .sched-body th:last-child, .sched-body td:last-child { width:9em; white-space:nowrap; }
+  .sched-body td a { word-break:keep-all; }
+  .st { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.8rem; font-weight:600; line-height:1.5; }
+  .st.ok { background:#dff5e6; color:#17703a; }
+  .st.part { background:#fff1cc; color:#7a5200; }
+  .st.none { background:#eceef0; color:#5b6168; }
+  .note { display:block; color:var(--muted); font-size:.8rem; margin-top:4px; white-space:normal; }
+  @media (prefers-color-scheme: dark) {
+    .st.ok { background:#16382a; color:#7fe0a5; }
+    .st.part { background:#3d3015; color:#ffd77a; }
+    .st.none { background:#2a2e33; color:#aab0b6; }
+  }
   .sub-h { font-size:.9rem; color:var(--muted); margin:18px 0 8px; font-weight:600; }
   footer { margin-top:48px; color:var(--muted); font-size:.85rem; text-align:center; }
   @media (max-width:600px) {
@@ -571,6 +688,7 @@ __SECTIONS__
       li.classList.toggle('hide', v && li.getAttribute('data-q').indexOf(v) < 0);
     });
     document.querySelectorAll('section').forEach(function (s) {
+      if (!s.querySelector('li[data-q]')) return;
       s.classList.toggle('hide', !s.querySelector('li:not(.hide)'));
     });
   });
@@ -651,7 +769,7 @@ def main():
         md_pages[out_rel] = page
         info.append({"path": out_rel, "title": title, "desc": ""})
         if rel.startswith("docs/daily/"):
-            daily_bodies[out_rel] = (rel, body)
+            daily_bodies[out_rel] = body
 
     for rel in sorted(copy):
         dst = os.path.join(out, rel)
@@ -663,17 +781,11 @@ def main():
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         open(dst, "w", encoding="utf-8").write(page)
 
-    site = {p["path"] for p in info} | copy | set(md_pages)
-    for p in info:
-        if p["path"] in daily_bodies:
-            src_rel, body = daily_bodies[p["path"]]
-            p["links"] = daily_links(body, src_rel, p["path"], site)
-
     results = read_list(RESULTS_FILE)
     for r in results:
         if not is_url(r) and r not in pages and r not in md_pages:
             warnings.append(f"results.txt: 배포할 html에 없는 경로 '{r}' (목차에서 뺌)")
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info, parse_results(results)))
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info, parse_results(results), daily_bodies))
     open(os.path.join(out, ".nojekyll"), "w").close()
 
     size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(out) for f in fs)

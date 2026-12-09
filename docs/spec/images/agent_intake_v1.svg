@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 720" width="760" height="720" role="img">
+<title>입력 정리 에이전트 v1</title>
+<desc>입력 정리 에이전트 흐름: intake · tag_photos · confirm_card</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:14px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:12px;fill:#5F5E5A}
+.tl{font-size:11px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.dash{stroke:#6B6A64;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+.c-purple>rect,.c-purple>polygon{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-teal>rect,.c-teal>polygon{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect,.c-coral>polygon{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect,.c-gray>polygon{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect,.c-blue>polygon{fill:#E6F1FB;stroke:#185FA5;stroke-width:1}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-amber>rect,.c-amber>polygon{fill:#FAEEDA;stroke:#854F0B;stroke-width:1}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.lbg{fill:#FFFFFF}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="760" height="720" fill="#FFFFFF"/>
+<path class="arr" d="M380 70 L380 88" marker-end="url(#arrow)"/>
+<path class="arr" d="M480 130 L558 130" marker-end="url(#arrow)"/>
+<path class="arr" d="M650 155 L650 178 L382 178 L382 188" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 170 L380 188" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 246 L380 264" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 322 L380 340" marker-end="url(#arrow)"/>
+<path class="arr" d="M480 385 L558 385" marker-end="url(#arrow)"/>
+<path class="arr" d="M650 360 L650 294 L532 294" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 428 L380 446" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 498 L380 516" marker-end="url(#arrow)"/>
+<path class="arr" d="M280 561 L200 561 L200 294 L228 294" marker-end="url(#arrow)"/>
+<path class="arr" d="M380 604 L380 628" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="230" y="20" width="300" height="50" rx="8"/><text class="th" x="380" y="35.5" text-anchor="middle" dominant-baseline="central">사진 · 메모 올림</text><text class="ts" x="380" y="54.5" text-anchor="middle" dominant-baseline="central">웹 화면 3 (제품 정보)</text></g>
+<g class="c-teal"><polygon points="380,90 480,130 380,170 280,130"/><text class="th" x="380" y="129.5" text-anchor="middle" dominant-baseline="central">사진 1장 이상?</text></g>
+<g class="c-coral"><rect x="560" y="105" width="180" height="50" rx="8"/><text class="th" x="650" y="129.5" text-anchor="middle" dominant-baseline="central">사진 요청</text></g>
+<g class="c-purple"><rect x="230" y="190" width="300" height="56" rx="8"/><text class="th" x="380" y="208.5" text-anchor="middle" dominant-baseline="central">사진 각도 분류 (AI)</text><text class="ts" x="380" y="227.5" text-anchor="middle" dominant-baseline="central">정면 · 측면 · 디테일 · 대표</text></g>
+<g class="c-purple"><rect x="230" y="266" width="300" height="56" rx="8"/><text class="th" x="380" y="284.5" text-anchor="middle" dominant-baseline="central">카드 초안 (AI)</text><text class="ts" x="380" y="303.5" text-anchor="middle" dominant-baseline="central">Card 스키마로 구조화 출력</text></g>
+<g class="c-teal"><polygon points="380,342 480,385 380,428 280,385"/><text class="th" x="380" y="384.5" text-anchor="middle" dominant-baseline="central">필수 항목 다 찼나? (코드)</text></g>
+<g class="c-coral"><rect x="560" y="360" width="180" height="56" rx="8"/><text class="th" x="650" y="378.5" text-anchor="middle" dominant-baseline="central">질문 1개</text><text class="ts" x="650" y="397.5" text-anchor="middle" dominant-baseline="central">interrupt → 답</text></g>
+<g class="c-teal"><rect x="230" y="448" width="300" height="50" rx="8"/><text class="th" x="380" y="472.5" text-anchor="middle" dominant-baseline="central">카드 요약 만들기 (코드)</text></g>
+<g class="c-coral"><polygon points="380,518 480,561 380,604 280,561"/><text class="th" x="380" y="560.5" text-anchor="middle" dominant-baseline="central">카드 확인 (사람)</text></g>
+<g class="c-gray"><rect x="230" y="630" width="300" height="50" rx="8"/><text class="th" x="380" y="645.5" text-anchor="middle" dominant-baseline="central">card_v1 확정</text><text class="ts" x="380" y="664.5" text-anchor="middle" dominant-baseline="central">confirmed_by_maker 기록</text></g>
+<rect class="lbg" x="497.5" y="110" width="41.0" height="16"/><text class="tl" x="518" y="122" text-anchor="middle">아니오</text>
+<rect class="lbg" x="384.0" y="170" width="19.0" height="16"/><text class="tl" x="388" y="182">예</text>
+<rect class="lbg" x="497.5" y="365" width="41.0" height="16"/><text class="tl" x="518" y="377" text-anchor="middle">아니오</text>
+<rect class="lbg" x="654.0" y="318" width="19.0" height="16"/><text class="tl" x="658" y="330">답</text>
+<rect class="lbg" x="384.0" y="428" width="19.0" height="16"/><text class="tl" x="388" y="440">예</text>
+<rect class="lbg" x="148.8" y="418" width="47.2" height="16"/><text class="tl" x="192" y="430" text-anchor="end">고칠 것</text>
+<rect class="lbg" x="384.0" y="608" width="52.0" height="16"/><text class="tl" x="388" y="620">맞습니다</text>
+</svg>
