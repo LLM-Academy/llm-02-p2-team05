@@ -51,3 +51,4 @@
 | 2026-12-09 | `lovechoi527` | docs/research: 3일차 데이터·자료 목록 추가 | [#47](https://github.com/LLM-Academy/llm-02-p2-team05/pull/47) | [20261209_data_sources.md](conversations/20261209_data_sources.md) |
 | 2026-12-09 | `lovechoi527` | rename/docs: 20261208 기회 매트릭스를 archive로 이동, 20261209 PC판 추가 | [#48](https://github.com/LLM-Academy/llm-02-p2-team05/pull/48) | [20261208_plan_day2_remaining.md](conversations/20261208_plan_day2_remaining.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: AX Top 3와 한 장 기획서를 PC판 매트릭스 기준으로 수정 | [#49](https://github.com/LLM-Academy/llm-02-p2-team05/pull/49) | [20261209_ax_top3_pc_matrix.md](conversations/20261209_ax_top3_pc_matrix.md) |
+| 2026-12-09 | `pmj1124` | docs/기획: 유저 플로우와 화면 흐름도 추가 | [#50](https://github.com/LLM-Academy/llm-02-p2-team05/pull/50) | [20261209_userflow_diagrams.md](conversations/20261209_userflow_diagrams.md) |
