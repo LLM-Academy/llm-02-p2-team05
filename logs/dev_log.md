@@ -81,3 +81,4 @@
 | 2026-12-09 | `lovechoi527` | fix/웹: 탭 제목을 "EYEON 아이온"으로 변경 | [#78](https://github.com/LLM-Academy/llm-02-p2-team05/pull/78) | [20261209_web_tab_title.md](conversations/20261209_web_tab_title.md) |
 | 2026-12-09 | `so-jung0729` | docs/데일리: 제출 원본을 날짜 카드에 넣고 산출물 표 접기 | [#79](https://github.com/LLM-Academy/llm-02-p2-team05/pull/79) | [20261209_daily_upload_cards.md](conversations/20261209_daily_upload_cards.md) |
 | 2026-12-09 | `seongjihan-19` | feat/웹: 상세페이지 디자인 시안 3종 추가 | [#80](https://github.com/LLM-Academy/llm-02-p2-team05/pull/80) | [20261209_detail_page_mockups.md](conversations/20261209_detail_page_mockups.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: As-Is → To-Be 시나리오 v1 추가 | [#81](https://github.com/LLM-Academy/llm-02-p2-team05/pull/81) | [20261209_scenario_asis_tobe.md](conversations/20261209_scenario_asis_tobe.md) |
