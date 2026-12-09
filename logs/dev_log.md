@@ -58,3 +58,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: 산출물 지도 2일차 체크를 실제 파일에 맞춤 | [#54](https://github.com/LLM-Academy/llm-02-p2-team05/pull/54) | [20261209_deliverable_map_day2.md](conversations/20261209_deliverable_map_day2.md) |
 | 2026-12-09 | `seongjihan-19` | docs/기획: 상세페이지 데이터셋 명세 v1 추가 | [#55](https://github.com/LLM-Academy/llm-02-p2-team05/pull/55) | [20261209_data_spec.md](conversations/20261209_data_spec.md) |
 | 2026-12-09 | `seongjihan-19` | docs/기획: spec.md 5-1 빠진 키 되살리고 명세에 소재 카드 관계 추가 | [#56](https://github.com/LLM-Academy/llm-02-p2-team05/pull/56) | [20261209_data_spec_02.md](conversations/20261209_data_spec_02.md) |
+| 2026-12-09 | `lovechoi527` | docs/research: 산업 리서치 원페이지를 자료용으로 문구 정정 | [#57](https://github.com/LLM-Academy/llm-02-p2-team05/pull/57) | [20261209_onepager_reference.md](conversations/20261209_onepager_reference.md) |
