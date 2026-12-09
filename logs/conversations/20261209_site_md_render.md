@@ -46,3 +46,8 @@
 - `.github/scripts/build_site.py` (`find_md`, `render_md`, `refs_in`, `main`)
 - `docs/git-convention.md` "흐름"
 - `docs/daily/README.md` (산출물 파일은 원래 자리에 두고 목록만 둠)
+
+## 추가 변경 (같은 PR)
+- md 페이지 화면을 다듬었다: 상단 바(목차 버튼·원본 경로), 제목 밑줄, 표 줄무늬, 인용문 강조, 모바일·인쇄 대응. 제목에 찾기용 id를 붙이도록 `toc` 확장을 켰다.
+- 확인: 로컬 빌드 후 브라우저에서 `docs/plan/spec` 페이지와 목차를 열어 봄 (통과, 로컬 http 서버). 배포 후 확인은 `미확인`.
+- 발표 PDF는 `presentation` 브랜치에만 있어서 dev 기준 미리보기의 "발표 자료" 탭은 0개다 (의도한 동작).

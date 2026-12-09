@@ -137,26 +137,60 @@ MD_PAGE = """<!doctype html>
   @media (prefers-color-scheme: dark) {
     :root { --bg:#16181b; --card:#1f2226; --text:#e8eaed; --muted:#9aa0a6; --line:#33373c; --accent:#6ea8fe; }
   }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
-         font:16px/1.7 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; overflow-wrap:anywhere; }
-  a { color:var(--accent); }
-  .back { font-size:.9rem; color:var(--muted); }
-  h1, h2, h3 { line-height:1.35; }
-  table { border-collapse:collapse; width:100%; margin:16px 0; display:block; overflow-x:auto; font-size:.92rem; }
-  th, td { border:1px solid var(--line); padding:6px 10px; vertical-align:top; text-align:left; }
-  th { background:var(--card); }
-  code { background:var(--card); padding:1px 5px; border-radius:4px; font-size:.9em; }
-  pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
-  pre code { padding:0; background:none; }
-  blockquote { margin:12px 0; padding:4px 14px; border-left:3px solid var(--line); color:var(--muted); }
-  img { max-width:100%; height:auto; }
+         font:16px/1.8 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-underline-offset:3px; }
+  .bar { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--bg) 88%, transparent);
+         backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .bar-in { max-width:820px; margin:0 auto; padding:10px 20px; display:flex; gap:12px; align-items:center;
+            font-size:.88rem; color:var(--muted); overflow:hidden; }
+  .bar-in a.pill { text-decoration:none; background:var(--card); border:1px solid var(--line);
+                   padding:4px 12px; border-radius:999px; color:var(--text); font-weight:600; white-space:nowrap; }
+  .bar-in a.pill:hover { border-color:var(--accent); color:var(--accent); }
+  .bar-in code { background:none; padding:0; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  main { max-width:820px; margin:0 auto; padding:36px 20px 96px; overflow-wrap:anywhere; }
+  article > h1:first-child { font-size:2rem; line-height:1.3; margin:0 0 .4em; padding-bottom:.35em;
+                             border-bottom:2px solid var(--accent); }
+  h1, h2, h3, h4 { line-height:1.35; font-weight:700; scroll-margin-top:72px; }
+  h2 { font-size:1.4rem; margin:2.2em 0 .6em; padding-left:12px; border-left:4px solid var(--accent); }
+  h3 { font-size:1.12rem; margin:1.8em 0 .4em; }
+  h4 { font-size:1rem; margin:1.4em 0 .3em; color:var(--muted); }
+  p, li { margin:.6em 0; }
+  ul, ol { padding-left:1.4em; }
+  li { margin:.3em 0; }
+  hr { border:0; height:1px; background:var(--line); margin:2.4em 0; }
+  table { border-collapse:separate; border-spacing:0; width:100%; margin:18px 0; display:block; overflow-x:auto;
+          font-size:.92rem; border:1px solid var(--line); border-radius:10px; }
+  th, td { padding:8px 12px; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:var(--card); font-weight:700; white-space:nowrap; }
+  tr:last-child td { border-bottom:0; }
+  tbody tr:nth-child(even) td { background:color-mix(in srgb, var(--card) 60%, transparent); }
+  code { background:var(--card); border:1px solid var(--line); padding:1px 6px; border-radius:6px;
+         font:.88em ui-monospace,SFMono-Regular,Consolas,"Noto Sans Mono CJK KR",monospace; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto;
+        line-height:1.55; font-size:.88rem; }
+  pre code { padding:0; border:0; background:none; font-size:inherit; }
+  blockquote { margin:16px 0; padding:10px 16px; border-left:4px solid var(--accent);
+               background:color-mix(in srgb, var(--accent) 8%, transparent); border-radius:0 8px 8px 0;
+               color:var(--text); }
+  blockquote p { margin:.3em 0; }
+  img { max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); }
+  @media (max-width:600px) {
+    main { padding:24px 16px 72px; }
+    article > h1:first-child { font-size:1.6rem; }
+    .bar-in { padding:8px 14px; }
+  }
+  @media print { .bar { display:none; } body { background:#fff; color:#000; } }
 </style>
 </head>
 <body>
+<header class="bar"><div class="bar-in"><a class="pill" href="__UP__index.html">← 목차</a><code>__SRC__</code></div></header>
 <main>
-<p class="back"><a href="__UP__index.html">← 목차</a> · 원본 <code>__SRC__</code></p>
+<article>
 __BODY__
+</article>
 </main>
 </body>
 </html>
@@ -165,7 +199,7 @@ __BODY__
 
 def render_md(text, rel, is_published):
     """md 본문을 html 조각으로 바꿉니다. 배포하는 문서(is_published)로 가는 md 링크는 .html로 고치고, 나머지 md 링크는 목록으로 돌려줍니다."""
-    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "toc"])
     base = os.path.dirname(rel)
     unpublished = []
 
