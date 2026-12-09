@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홍보물 생성 에이전트 구조도 v1</title>
+<style>
+  body { margin: 0; background: #fafafa; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; }
+  svg text { font-family: inherit; fill: #202124; }
+  .t { font-size: 13px; font-weight: 600; }
+  .s { font-size: 11px; fill: #5f6368; }
+  .g { font-size: 12px; font-weight: 700; fill: #3c4043; }
+  .h { font-size: 20px; font-weight: 700; }
+  p.note { font-size: 13px; color: #5f6368; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg viewBox="0 0 1190 990" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="홍보물 생성 에이전트 구조도">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="30" y="36" class="h">홍보물 생성 에이전트 구조도 v1</text>
+  <text x="30" y="56" class="s">2026-12-09 · 근거: docs/spec/20261209_agent_spec_v1.md · 레이아웃은 고정 틀, 에이전트는 틀을 채울 JSON만 만듦</text>
+
+  <!-- 업체 -->
+  <rect x="30" y="84" width="170" height="56" rx="8" fill="#FEF7E0" stroke="#F29900"/>
+  <text x="115" y="107" class="t" text-anchor="middle">업체 (박 대표)</text>
+  <text x="115" y="125" class="s" text-anchor="middle">사진 · 메모 · 말로 피드백</text>
+  <line x1="200" y1="112" x2="258" y2="112" stroke="#5f6368" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 웹 화면 -->
+  <rect x="260" y="64" width="900" height="90" rx="10" fill="none" stroke="#F29900" stroke-dasharray="5 4"/>
+  <text x="272" y="80" class="g">웹 화면 (apps/web)</text>
+  <rect x="290" y="88" width="260" height="56" rx="8" fill="#FEF7E0" stroke="#F29900"/>
+  <text x="420" y="111" class="t" text-anchor="middle">입력 화면</text>
+  <text x="420" y="129" class="s" text-anchor="middle">사진 올리기 · 질문에 답하기</text>
+  <rect x="570" y="88" width="260" height="56" rx="8" fill="#FEF7E0" stroke="#F29900"/>
+  <text x="700" y="111" class="t" text-anchor="middle">카드 확인 화면</text>
+  <text x="700" y="129" class="s" text-anchor="middle">업체가 "맞습니다" (사람 확인, 필수)</text>
+  <rect x="850" y="88" width="280" height="56" rx="8" fill="#FEF7E0" stroke="#F29900"/>
+  <text x="990" y="111" class="t" text-anchor="middle">미리보기 · 피드백</text>
+  <text x="990" y="129" class="s" text-anchor="middle">v1/v2 바뀐 곳 표시 · 다운로드 · 링크</text>
+
+  <line x1="710" y1="156" x2="710" y2="210" stroke="#5f6368" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="718" y="190" class="s">요청 / 결과</text>
+
+  <!-- 서버 -->
+  <rect x="260" y="184" width="900" height="476" rx="10" fill="none" stroke="#9AA0A6" stroke-dasharray="5 4"/>
+  <text x="272" y="200" class="g">서버 (apps/server) · 언어·프레임워크 [결정 필요]</text>
+
+  <rect x="290" y="212" width="840" height="46" rx="8" fill="#E8EAED" stroke="#5f6368"/>
+  <text x="710" y="240" class="t" text-anchor="middle">오케스트레이터: 단계 순서 · 사람 확인 지점에서 멈춤 · 검수 재시도 최대 2번</text>
+
+  <!-- 에이전트 -->
+  <text x="290" y="290" class="s">에이전트 (LLM 호출)</text>
+  <g>
+    <rect x="290" y="296" width="156" height="70" rx="8" fill="#E8F0FE" stroke="#3B6FD8"/>
+    <text x="368" y="324" class="t" text-anchor="middle">① 입력 정리</text>
+    <text x="368" y="344" class="s" text-anchor="middle">질문 · 사진 각도 분류</text>
+    <rect x="460" y="296" width="156" height="70" rx="8" fill="#E8F0FE" stroke="#3B6FD8"/>
+    <text x="538" y="324" class="t" text-anchor="middle">② 톤 설정</text>
+    <text x="538" y="344" class="s" text-anchor="middle">국가 규칙표 + 문장</text>
+    <rect x="630" y="296" width="156" height="70" rx="8" fill="#E8F0FE" stroke="#3B6FD8"/>
+    <text x="708" y="324" class="t" text-anchor="middle">③ 카피</text>
+    <text x="708" y="344" class="s" text-anchor="middle">칸별 문구 JSON (en/ko)</text>
+    <rect x="800" y="296" width="156" height="70" rx="8" fill="#E8F0FE" stroke="#3B6FD8"/>
+    <text x="878" y="324" class="t" text-anchor="middle">⑤ 검수 (문장)</text>
+    <text x="878" y="344" class="s" text-anchor="middle">과장 · 사실과 다른 말</text>
+    <rect x="970" y="296" width="156" height="70" rx="8" fill="#E8F0FE" stroke="#3B6FD8"/>
+    <text x="1048" y="324" class="t" text-anchor="middle">⑥ 수정</text>
+    <text x="1048" y="344" class="s" text-anchor="middle">피드백 → 섹션 + 바꿀 것</text>
+  </g>
+  <g stroke="#5f6368" stroke-width="1.5">
+    <line x1="368" y1="258" x2="368" y2="294" marker-end="url(#a)"/>
+    <line x1="538" y1="258" x2="538" y2="294" marker-end="url(#a)"/>
+    <line x1="708" y1="258" x2="708" y2="294" marker-end="url(#a)"/>
+    <line x1="878" y1="258" x2="878" y2="294" marker-end="url(#a)"/>
+    <line x1="1048" y1="258" x2="1048" y2="294" marker-end="url(#a)"/>
+    <line x1="368" y1="368" x2="368" y2="398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="538" y1="368" x2="538" y2="398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="708" y1="368" x2="708" y2="398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="878" y1="368" x2="878" y2="398" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="1048" y1="368" x2="1048" y2="398" marker-start="url(#a)" marker-end="url(#a)"/>
+  </g>
+
+  <!-- 데이터 -->
+  <rect x="290" y="400" width="840" height="86" rx="8" fill="#F6FBF7" stroke="#34A853"/>
+  <text x="300" y="416" class="g">데이터 · 모든 결과물이 소재 카드 한 벌을 읽음 (카드를 바꾸는 곳은 ①과 ⑥뿐)</text>
+  <rect x="300" y="426" width="195" height="44" rx="6" fill="#E6F4EA" stroke="#34A853"/>
+  <text x="397" y="453" class="t" text-anchor="middle">소재 카드 vN (JSON)</text>
+  <rect x="508" y="426" width="195" height="44" rx="6" fill="#E6F4EA" stroke="#34A853"/>
+  <text x="605" y="453" class="t" text-anchor="middle">사진 + 각도 태그</text>
+  <rect x="716" y="426" width="195" height="44" rx="6" fill="#E6F4EA" stroke="#34A853"/>
+  <text x="813" y="453" class="t" text-anchor="middle">문구 JSON (en/ko)</text>
+  <rect x="924" y="426" width="195" height="44" rx="6" fill="#E6F4EA" stroke="#34A853"/>
+  <text x="1021" y="453" class="t" text-anchor="middle">검수 결과 · 수정 기록</text>
+
+  <line x1="710" y1="488" x2="710" y2="504" stroke="#5f6368" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 코드 도구 -->
+  <rect x="290" y="506" width="840" height="138" rx="8" fill="#FAFAFA" stroke="#9AA0A6"/>
+  <text x="300" y="522" class="g">코드 도구 (LLM 아님)</text>
+  <g>
+    <rect x="300" y="532" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="397" y="557" class="t" text-anchor="middle">save_card · 카드 버전</text>
+    <rect x="508" y="532" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="605" y="557" class="t" text-anchor="middle">get_rules · 구성 규칙</text>
+    <rect x="716" y="532" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="813" y="557" class="t" text-anchor="middle">render_page · 고정 틀</text>
+    <rect x="924" y="532" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="1021" y="557" class="t" text-anchor="middle">check_page · 숫자·금지어</text>
+    <rect x="300" y="584" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="397" y="609" class="t" text-anchor="middle">핏 그래프 · mm/in</text>
+    <rect x="508" y="584" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="605" y="609" class="t" text-anchor="middle">make_qr · QR</text>
+    <rect x="716" y="584" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="813" y="609" class="t" text-anchor="middle">remove_bg · 배경 제거</text>
+    <rect x="924" y="584" width="195" height="40" rx="6" fill="#F1F3F4" stroke="#9AA0A6"/>
+    <text x="1021" y="609" class="t" text-anchor="middle">착용 사진 합성</text>
+  </g>
+
+  <!-- 외부 API -->
+  <rect x="260" y="690" width="560" height="86" rx="10" fill="none" stroke="#D93025" stroke-dasharray="5 4"/>
+  <text x="272" y="706" class="g">외부 API (키는 서버 환경 변수에만)</text>
+  <rect x="280" y="716" width="260" height="50" rx="8" fill="#FCE8E6" stroke="#D93025"/>
+  <text x="410" y="737" class="t" text-anchor="middle">LLM API (Claude 또는 Gemini)</text>
+  <text x="410" y="755" class="s" text-anchor="middle">①②③⑤⑥이 호출 · 모델 [결정 필요]</text>
+  <rect x="556" y="716" width="250" height="50" rx="8" fill="#FCE8E6" stroke="#D93025"/>
+  <text x="681" y="737" class="t" text-anchor="middle">이미지 생성 API</text>
+  <text x="681" y="755" class="s" text-anchor="middle">가상 모델 3명 얼굴, 한 번만 생성</text>
+  <line x1="410" y1="662" x2="410" y2="714" stroke="#5f6368" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+  <line x1="681" y1="662" x2="681" y2="714" stroke="#5f6368" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- 결과물 -->
+  <rect x="850" y="690" width="310" height="196" rx="10" fill="#F3E8FD" stroke="#8E44AD"/>
+  <text x="866" y="710" class="g">결과물 4종 + 공유</text>
+  <text x="866" y="736" class="t">· 다국어 상세페이지 HTML (1순위)</text>
+  <text x="866" y="760" class="t">· 착용 사진 (정면)</text>
+  <text x="866" y="784" class="t">· 영문 브랜드 책자 PDF + QR</text>
+  <text x="866" y="808" class="t">· 인스타 캡션 + 이미지 PNG</text>
+  <text x="866" y="832" class="t">· 검수 결과 · 수정 기록</text>
+  <text x="866" y="856" class="t">· 링크 · QR</text>
+  <line x1="1005" y1="646" x2="1005" y2="688" stroke="#5f6368" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="1012" y="672" class="s">render_page 출력</text>
+
+  <!-- 바이어 -->
+  <rect x="850" y="912" width="310" height="54" rx="8" fill="#FEF7E0" stroke="#F29900"/>
+  <text x="1005" y="935" class="t" text-anchor="middle">해외 바이어</text>
+  <text x="1005" y="953" class="s" text-anchor="middle">QR · 메일 링크 → 상세페이지 → 샘플 요청</text>
+  <line x1="1005" y1="888" x2="1005" y2="910" stroke="#5f6368" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <!-- 피드백 루프 -->
+  <path d="M848 872 H236 V140 H256" fill="none" stroke="#F29900" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="300" y="896" class="s" style="fill:#B06000">v1 미리보기 → 업체가 말로 피드백 → ⑥ 수정 → 바뀐 섹션만 다시 → v2</text>
+
+  <!-- 범례 -->
+  <rect x="30" y="184" width="190" height="196" rx="8" fill="#fff" stroke="#dadce0"/>
+  <text x="44" y="206" class="g">범례</text>
+  <rect x="44" y="220" width="16" height="16" rx="3" fill="#E8F0FE" stroke="#3B6FD8"/><text x="68" y="233" class="s">LLM 에이전트</text>
+  <rect x="44" y="246" width="16" height="16" rx="3" fill="#F1F3F4" stroke="#9AA0A6"/><text x="68" y="259" class="s">코드 (LLM 아님)</text>
+  <rect x="44" y="272" width="16" height="16" rx="3" fill="#E6F4EA" stroke="#34A853"/><text x="68" y="285" class="s">데이터 저장</text>
+  <rect x="44" y="298" width="16" height="16" rx="3" fill="#FEF7E0" stroke="#F29900"/><text x="68" y="311" class="s">사람 · 화면</text>
+  <rect x="44" y="324" width="16" height="16" rx="3" fill="#FCE8E6" stroke="#D93025"/><text x="68" y="337" class="s">외부 API</text>
+  <rect x="44" y="350" width="16" height="16" rx="3" fill="#F3E8FD" stroke="#8E44AD"/><text x="68" y="363" class="s">결과물</text>
+
+  <rect x="30" y="400" width="190" height="168" rx="8" fill="#fff" stroke="#dadce0"/>
+  <text x="44" y="422" class="g">사람 확인 지점</text>
+  <text x="44" y="446" class="s">1. 카드 확인 (필수)</text>
+  <text x="44" y="468" class="s">2. 검수의 "업체 확인 필요"</text>
+  <text x="44" y="490" class="s">3. v2에서 바뀐 곳 확인</text>
+  <text x="44" y="512" class="s">4. 공유 전 "보내도 되겠다"</text>
+  <text x="44" y="540" class="s">AI가 하지 않는 것:</text>
+  <text x="44" y="558" class="s">안경·공정 사진 생성, 원산지 판정</text>
+</svg>
+<p class="note">④ 비주얼은 LLM 에이전트가 아니라 코드 도구(render_page, 핏 그래프, 착용 사진 합성)로 나뉘어 있습니다. 서버 언어·프레임워크, LLM 모델, 배경 제거 도구, 핏 그래프 기준 범위는 [결정 필요]입니다.</p>
+</div>
+</body>
+</html>
