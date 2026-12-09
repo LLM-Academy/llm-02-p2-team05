@@ -42,7 +42,7 @@
     ["page", "5. 상세페이지", "결과 확인, 말로 수정"], ["more", "6. 책자·인스타", "같은 정보로 다른 홍보물"],
     ["share", "7. 보내기", "승인한 뒤 링크, QR, PDF"], ["design", "8. 디자인", "홈페이지 모양 고르기"],
     ["site", "9. 내 홈페이지", "승인한 제품이 모인 사이트"], ["buyer", "10. 바이어가 보는 상세페이지", "링크로 열고 문의 (휴대폰)"],
-    ["brand", "11. 우리 공장", "모든 제품에 들어가는 정보"],
+    ["brand", "11. 브랜드 정보", "모든 제품에 들어가는 정보"],
   ];
   document.getElementById("all").innerHTML = list.map(([s, name, what]) => `<li><a href="index.html?screen=${s}"><div class="shot${s === "buyer" ? " phone" : ""}"><iframe src="index.html?screen=${s}" title="${name}" tabindex="-1" inert></iframe></div><strong>${name}</strong><span>${what}</span></a></li>`).join("");
   const fit = () => document.querySelectorAll(".shot").forEach((b) => {

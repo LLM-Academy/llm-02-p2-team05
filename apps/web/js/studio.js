@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "design", "site", "store", "more", "share", "buyer"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "design", "site", "store", "more", "share", "buyer", "about"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -17,11 +17,11 @@ const CRAFTS = [["polish", "마지막 연마", "Final polishing by hand"], ["wel
 const PRIDES = [["light", "가벼워요", ""], ["flex", "탄성이 좋아요", "Flexible temples"], ["skin", "피부에도 좋아요", ""], ["unbreak", "절대 안 부러져요", ""]];
 const ORIGINS = [["ok", "Made in Korea, 기준도 확인했어요"], ["unsure", "Made in Korea인데 기준은 몰라요"], ["no", "안 찍혀 있거나 다른 나라예요"]];
 const STORIES = [
-  ["oem", "남의 이름으로만 만들다가 우리 이름을 걸고 싶었어요", "After years of making frames for other brands, we started our own."],
-  ["family", "부모님이 하시던 공장을 이어받았어요", "Our family has passed this factory from one generation to the next."],
-  ["wear", "우리가 쓰고 싶은 안경을 만들고 싶었어요", "We make the frames we want to wear ourselves."],
+  ["oem", "쓰고 싶은 안경이 없어서 직접 만들었어요", "We couldn't find the frames we wanted, so we made our own."],
+  ["family", "부모님의 안경 일을 이어 우리 이름을 걸었어요", "We carry on our family's eyewear craft under our own name."],
+  ["wear", "한국인 얼굴에 잘 맞는 안경을 만들고 싶었어요", "We set out to make frames that truly fit Korean faces."],
 ];
-const BRAND = ["story", "year", "email"]; // 한 번 답하면 모든 제품에 들어가는 공장 정보
+const BRAND = ["story", "year", "email"]; // 한 번 답하면 모든 제품에 들어가는 브랜드 정보
 const DESIGNS = [["basic", "쇼룸", "큰 제품 사진이 화면을 채웁니다."], ["catalog", "도록", "사진과 사양을 나란히 놓아 찾기 쉽습니다."], ["color", "컬러", "짙은 바탕이 제품을 돋보이게 합니다."]];
 const ASK = ["ask", "문의 오면 알려 줄래요"];
 
@@ -38,10 +38,10 @@ const Q = {
   weight: { cap: "무게", ask: "무게는 몇 그램인가요?", chips: [["14", "14g"], ["18", "18g"], ["22", "22g"]], parse: (t) => { const n = num(t, 3, 80); return n && String(n); }, retry: "3에서 80 사이의 숫자로 적어 주세요. 예: 14", place: "예: 14", show: (v) => v + "g" + ({ no: ", 렌즈 빼고", yes: ", 렌즈 포함" }[S.a.lenses] || "") },
   lenses: { cap: "무게 기준", ask: "렌즈를 빼고 잰 무게인가요?", chips: [["no", "렌즈 빼고"], ["yes", "렌즈 포함"]], parse: (t) => (/빼|없|제외/.test(t) ? "no" : /포함|끼/.test(t) ? "yes" : null), retry: "렌즈 빼고, 렌즈 포함 중에 골라 주세요.", place: "예: 렌즈 빼고" },
   colors: { cap: "색상", ask: "어떤 색이 있나요?", hint: "여러 개를 고를 수 있습니다.", chips: COLORS, multi: true, parse: (t) => { const v = COLORS.filter((c) => t.includes(c[1])).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 검정, 은색, 브라운, 금색, 네이비만 됩니다.", place: "예: 검정, 은색" },
-  craft: { cap: "손으로 하는 일", ask: "공장에서 손으로 직접 하는 일이 있나요?", hint: "대표님께는 당연한 일도 바이어에게는 좋은 이야깃거리입니다.", chips: CRAFTS, multi: true, parse: (t) => { const v = [["polish", /연마|광/], ["weld", /용접/], ["assemble", /조립/], ["align", /각도|휨|피팅/]].filter((c) => c[1].test(t)).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 연마, 용접, 조립, 각도 맞추기만 알아듣습니다.", place: "예: 마지막 연마는 제가 직접 합니다" },
+  craft: { cap: "손으로 하는 일", ask: "연마나 용접처럼, 이 안경을 만들 때 손으로 직접 하는 과정이 있나요?", hint: "대표님께는 당연한 일도 바이어에게는 좋은 이야깃거리입니다.", chips: CRAFTS, multi: true, parse: (t) => { const v = [["polish", /연마|광/], ["weld", /용접/], ["assemble", /조립/], ["align", /각도|휨|피팅/]].filter((c) => c[1].test(t)).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 연마, 용접, 조립, 각도 맞추기만 알아듣습니다.", place: "예: 마지막 연마는 제가 직접 합니다" },
   pride: { cap: "자랑할 점", ask: "이 안경의 자랑할 점은 무엇인가요?", hint: "편하게 고르세요. 바이어가 안 믿을 말은 같이 다듬겠습니다.", chips: PRIDES, multi: true, parse: (t) => { const v = [["light", /가벼|가볍/], ["flex", /탄성|유연/], ["skin", /피부|알레르기/], ["unbreak", /부러|튼튼/]].filter((c) => c[1].test(t)).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 가벼움, 탄성, 피부, 튼튼함만 알아듣습니다.", place: "예: 가볍고 탄성이 좋아요", show: (v) => (v.length ? labels(PRIDES, v) : "쓸 말 없음") },
   origin: { cap: "원산지", ask: "안경다리에 원산지가 어떻게 찍혀 있나요?", hint: "한국산 기준을 확인한 경우에만 Made in Korea라고 씁니다.", chips: ORIGINS, parse: () => null, retry: "잘못 쓰면 문제가 될 수 있어 위 세 가지 중에서 골라 주세요.", place: "위에서 골라 주세요", show: (v) => ({ ok: "Made in Korea", unsure: "기준 확인 필요", no: "문구 쓰지 않음" })[v] },
-  year: { cap: "시작한 해", ask: "공장은 몇 년에 시작했나요?", chips: [["2005", "2005년"]], parse: (t) => { const n = num(t, 1940, 2026); return n && String(n); }, retry: "'20년 넘게' 대신 연도로 알려 주세요. 예: 2005", place: "예: 2005", show: (v) => v + "년" },
+  year: { cap: "시작한 해", ask: "브랜드는 몇 년에 시작했나요?", chips: [["2005", "2005년"]], parse: (t) => { const n = num(t, 1940, 2026); return n && String(n); }, retry: "'20년 넘게' 대신 연도로 알려 주세요. 예: 2005", place: "예: 2005", show: (v) => v + "년" },
   story: { cap: "브랜드 이야기", ask: "왜 우리 브랜드를 시작하셨나요?", hint: "한 번 답하면 모든 제품에 들어갑니다.", chips: STORIES, parse: (t) => t.slice(0, 200), place: "다른 이유면 편하게 적어 주세요" },
   country: { cap: "먼저 보낼 나라", ask: "어느 나라 바이어에게 먼저 보낼까요?", hint: "첫 버전은 영어로 만듭니다.", chips: [["미국", "미국"], ["독일", "독일"], ["일본", "일본"]], parse: (t) => t.slice(0, 20), place: "다른 나라면 적어 주세요" },
   moq: { cap: "최소 주문", ask: "첫 주문은 몇 장부터 받나요?", chips: [["30", "30장"], ["50", "50장"], ["100", "100장"], ASK], parse: (t) => { const n = num(t, 1, 10000); return n && String(n); }, retry: "숫자로 적어 주세요. 예: 30", place: "예: 30", show: (v) => (v === "ask" ? "문의 때 안내" : v + "장") },
@@ -446,12 +446,12 @@ function renderPage() {
 function render() {
   const screen = view || S.step, full = FULL.includes(screen);
   document.body.dataset.screen = screen;
-  const inside = !shared && screen !== "home"; // 왼쪽 메뉴가 있는 작업실 화면
+  const inside = !shared && screen !== "home" && screen !== "about"; // 왼쪽 메뉴가 있는 작업실 화면
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { home: homeHTML, list: listHTML, brand: brandHTML, design: designHTML, site: siteHTML, store: () => storeHTML(siteData()), more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
+    $("#full").innerHTML = { about: aboutHTML, home: homeHTML, list: listHTML, brand: brandHTML, design: designHTML, site: siteHTML, store: () => storeHTML(siteData()), more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
   } else { ({ info: renderInfo, wear: renderWear, page: renderPage })[screen](); renderChat(); }
   save();
 }
@@ -512,6 +512,11 @@ $("#full").addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.do) act(b.dataset.do, b);
   if (b.dataset.open) open(b.dataset.open);
+  if (b.dataset.look) look(b.dataset.look);
+  if (b.dataset.bv) answerBrand(b.dataset.bv);
+  if (b.dataset.bpick) { const v = b.dataset.bpick; bPicked = bPicked.includes(v) ? bPicked.filter((x) => x !== v) : [...bPicked, v]; look("brand"); }
+  if (b.dataset.bdone !== undefined) answerBrand(bPicked);
+  if (b.dataset.bedit) { bAt = b.dataset.bedit; bError = ""; bPicked = Array.isArray(DB.brand[bAt]) ? [...DB.brand[bAt]] : []; look("brand"); document.getElementById("btext")?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
   if (b.dataset.pick) { DB.site.design = b.dataset.pick; DB.items.forEach(withDesign); look("site"); }
   if (b.dataset.jump) b.closest(".store").querySelector("section." + b.dataset.jump).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -530,13 +535,13 @@ $("#full").addEventListener("change", (e) => {
   $(".wide").classList.toggle("korean", S.korean);
   save();
 });
-$("#full").addEventListener("submit", (e) => { e.preventDefault(); saveBrand(e.target); });
+$("#full").addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "bform") answerBrand(e.target.btext.value); });
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".cta")) return;
   e.preventDefault(); // 주소의 # 뒤에 제품 정보가 있어 바꾸지 않습니다.
   e.target.closest(".page").querySelector(".contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
-$(".menu").addEventListener("click", (e) => document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+$(".menu").addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => look("home"));
 $("#mine").addEventListener("click", () => look("list"));
 
