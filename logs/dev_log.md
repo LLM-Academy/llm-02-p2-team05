@@ -53,3 +53,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: AX Top 3와 한 장 기획서를 PC판 매트릭스 기준으로 수정 | [#49](https://github.com/LLM-Academy/llm-02-p2-team05/pull/49) | [20261209_ax_top3_pc_matrix.md](conversations/20261209_ax_top3_pc_matrix.md) |
 | 2026-12-09 | `pmj1124` | docs/기획: 유저 플로우와 화면 흐름도 추가 | [#50](https://github.com/LLM-Academy/llm-02-p2-team05/pull/50) | [20261209_userflow_diagrams.md](conversations/20261209_userflow_diagrams.md) |
 | 2026-12-09 | `so-jung0729` | docs/기획: 결과물 4종 범위로 명세와 기획 문서 맞춤 | [#51](https://github.com/LLM-Academy/llm-02-p2-team05/pull/51) | [20261209_plan_scope_four_outputs.md](conversations/20261209_plan_scope_four_outputs.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: 팀 AI 사용 가이드라인 v1 추가 | [#52](https://github.com/LLM-Academy/llm-02-p2-team05/pull/52) | [20261209_ai_guideline.md](conversations/20261209_ai_guideline.md) |
