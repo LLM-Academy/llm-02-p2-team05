@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Blueprint Navy</title>
+<!-- B안: 사양서·타일형. 밝은 바탕에 네이비 격자, 크기가 다른 타일을 맞춰 끼운 화면, FIG 번호와 고정폭 글꼴 -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0b1f3a;--blue:#1f6fa5;--sub:#5d728a;--line:rgba(11,31,58,.16);--grid:rgba(11,31,58,.08);--tile:#ffffff;--soft:#eef2f7;
+  --sx-line:#0b1f3a;--sx-text:#0b1f3a;--sx-sub:#5d728a;--sx-card:#ffffff;--sx-border:rgba(11,31,58,.16);--sx-acc:#1f6fa5;--sx-radius:12px}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--navy);line-height:1.55;
+  background-color:#f5f7fa;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;
+  word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,blockquote{text-wrap:balance}p{text-wrap:pretty}
+.mono{font-family:Consolas,"SFMono-Regular",Menlo,monospace}
+.demo{background:var(--navy);color:#fff;font-size:12px;text-align:center;padding:7px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.tile{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:26px;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,31,58,.1);border-color:rgba(11,31,58,.35)}
+.fig{position:absolute;top:14px;left:16px;font-size:11px;color:var(--blue);letter-spacing:.1em}
+.ph{background:var(--soft);border:1px dashed rgba(11,31,58,.3);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px;text-align:center}
+.slotbox{border:1px dashed rgba(11,31,58,.35);border-radius:6px;padding:2px 10px;color:var(--sub);font-size:.92em;display:inline-block}
+.btn{display:inline-block;background:var(--navy);color:#fff;padding:14px 24px;border-radius:8px;font-weight:700;font-size:14px;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(11,31,58,.25)}
+.btn.line{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.sechead{display:flex;align-items:baseline;gap:16px;margin:0 0 22px}
+.sechead .no{font-size:13px;color:var(--blue)}
+.sechead h2{font-size:34px;letter-spacing:-.8px}
+.sechead .ln{flex:1;height:1px;background:var(--line)}
+section{padding:70px 0}
+/* 1·2 첫 화면 타일 */
+.top{padding-top:40px}
+.t-stage{grid-column:span 7;grid-row:span 2;padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:560px;background:radial-gradient(ellipse at center,#ffffff,#e9eef4 78%)}
+.t-stage .glass{flex:1;filter:drop-shadow(0 14px 18px rgba(11,31,58,.18))}
+.picker{display:flex;gap:8px;justify-content:center;padding:0 0 24px}
+.picker button{font:inherit;font-size:13px;padding:8px 16px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--navy);cursor:pointer}
+.picker button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.t-brand{grid-column:span 5;display:flex;gap:18px;align-items:center;padding-top:40px}
+.t-brand .logo{width:64px;height:64px;border-radius:12px;border:1px dashed rgba(11,31,58,.35);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub);flex:0 0 64px}
+.t-brand .bname{font-size:20px;font-weight:700}
+.t-brand .tag{color:var(--sub);font-size:14px}
+.t-main{grid-column:span 5;padding-top:44px}
+.t-main .model{font-size:64px;font-weight:800;letter-spacing:-2px;line-height:1.05;color:transparent;-webkit-text-stroke:1.6px var(--navy)}
+.t-main .model .slot{border-bottom-color:var(--navy)}
+.t-main h1{font-size:26px;letter-spacing:-.4px;line-height:1.3;margin:16px 0 8px}
+.t-main .sub{color:var(--sub);font-size:15px;margin-bottom:22px}
+/* 3 작은 띠 */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;overflow:hidden;white-space:nowrap;padding:12px 0;margin-top:50px}
+.ticker .track{display:inline-block;animation:tk 40s linear infinite}
+.ticker span{font-size:14px;margin:0 22px;color:var(--navy)}
+.ticker em{color:var(--blue);font-style:normal}
+@keyframes tk{to{transform:translateX(-50%)}}
+/* 4·5 착용 + 디자인 타일 */
+.t-wear{grid-column:span 3;grid-row:span 2;padding:0;overflow:hidden;min-height:520px;background:#ddd}
+.t-wear .fig{z-index:2;background:#fff;padding:3px 8px;border-radius:6px}
+.t-points{grid-column:span 6}
+.t-points li{list-style:none;display:grid;grid-template-columns:70px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.t-points li:first-child{border-top:0;padding-top:20px}
+.t-points .n{font-size:13px;color:var(--blue)}
+.t-points h3{font-size:18px}
+.t-points p{color:var(--sub);font-size:14px}
+.t-fit{grid-column:span 3;background:var(--navy);color:#fff;border-color:var(--navy)}
+.t-fit .fig{color:#7fb6dc}
+.t-fit p.v{font-size:19px;font-weight:600;margin-top:22px;line-height:1.45}
+.t-size{grid-column:span 3}
+.t-size p.v{margin-top:22px}
+/* 6 상세 사진 */
+.t-detail{grid-column:span 4;padding:0;overflow:hidden}
+.t-detail .zoom{height:240px;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#fff,#e9eef4 80%);cursor:zoom-in}
+.t-detail .zoom > div:first-child{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.t-detail:hover .zoom > div:first-child{transform:scale(1.08)}
+.t-detail [data-glasses] img{width:100%!important;max-height:none!important}
+.t-detail .t{padding:18px 22px 22px;border-top:1px solid var(--line)}
+.t-detail h3{font-size:17px;margin-bottom:6px}
+.zhint{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--navy)}
+.lb .zhint{display:none}
+/* 8 색상: 탭으로 바꿔 보는 큰 화면 */
+.t-viewer{grid-column:span 8;padding:0;overflow:hidden;min-height:420px;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,#fff,#e9eef4 78%)}
+.t-viewer .glass{flex:1}
+.t-tabs{grid-column:span 4;display:flex;flex-direction:column;gap:10px;padding:40px 22px 22px}
+.t-tabs button{font:inherit;text-align:left;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;transition:all .25s}
+.t-tabs button i{width:44px;height:44px;border-radius:10px;border:1px solid var(--line)}
+.t-tabs button b{display:block;font-size:12px;color:var(--blue)}
+.t-tabs button span{font-size:20px;font-weight:700}
+.t-tabs button.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
+/* 9 만듦새: 흐름도 */
+.t-quote{grid-column:span 7;padding:48px 34px 34px}
+.t-quote blockquote{font-size:30px;font-weight:700;letter-spacing:-.6px;line-height:1.4}
+.t-cphoto{grid-column:span 5;grid-row:span 2;padding:0;overflow:hidden}
+.t-cphoto .ph{height:100%;min-height:420px;border-radius:12px;border:0}
+.t-flow{grid-column:span 7;padding-top:44px}
+.flow{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center}
+.flow .box{border:1px solid var(--line);border-radius:10px;padding:16px;min-height:96px;font-size:14px;background:var(--soft)}
+.flow .box b{display:block;font-size:12px;color:var(--blue);margin-bottom:6px}
+.flow .arr{text-align:center;color:var(--blue);font-size:18px}
+.flow-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;font-size:14px}
+/* 10 브랜드 */
+.t-year{grid-column:span 4}
+.t-year .year{font-size:96px;font-weight:800;letter-spacing:-4px;line-height:1;margin-top:20px;color:transparent;-webkit-text-stroke:1.6px var(--navy)}
+.t-year small{font-size:12px;color:var(--sub);letter-spacing:.15em}
+.t-intro{grid-column:span 8;padding-top:44px}
+.t-intro p.body{font-size:19px;line-height:1.7}
+.t-rec{grid-column:span 4;padding-top:44px;display:grid;gap:10px;align-content:start}
+.t-founder{grid-column:span 8;padding:0;overflow:hidden}
+.t-founder .ph{height:260px;border:0;border-radius:12px}
+/* 11 거래 조건: 사양서 표 */
+.ttab{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ttab th{width:28%;text-align:left;font-weight:600;font-size:13px;color:var(--sub);padding:16px 22px;border-bottom:1px solid var(--line);background:#f8fafc}
+.ttab td{padding:16px 22px;border-bottom:1px solid var(--line);font-size:16px}
+.ttab tr:last-child th,.ttab tr:last-child td{border-bottom:0}
+.ttab tr:hover td{background:#f8fafc}
+/* 12 문의 */
+.t-contact{grid-column:span 12;display:flex;justify-content:space-between;align-items:center;padding:40px 40px;background:var(--navy);color:#fff;border-color:var(--navy)}
+.t-contact h2{font-size:38px;letter-spacing:-1px}
+.t-contact .meta{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.t-contact .slotbox{color:#c6d6e6;border-color:rgba(255,255,255,.4)}
+.t-contact .btn{background:#fff;color:var(--navy);margin-left:8px}
+.t-contact .btn.line{background:transparent;color:#fff;border-color:#fff}
+@media (max-width:860px){
+  .wrap{padding:0 18px}.bento{grid-template-columns:1fr}
+  .bento > *{grid-column:auto!important;grid-row:auto!important}
+  .t-stage{min-height:360px}.t-main .model{font-size:44px}.t-wear{min-height:420px}.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg)}
+  .t-contact{flex-direction:column;align-items:flex-start;gap:20px}
+}
+</style></head><body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="anim.js"></script>
+<script src="specs.js"></script>
+<script type="module" src="glasses.js"></script>
+<script src="lightbox.js"></script>
+<script>
+var D=MOCK,T=window.T,S=T.slots,PK={C1:"black",C2:"silver",C3:"brown"};
+document.title=T.productName+" · B Blueprint ("+LANG+")";
+function box(t){return '<span class="slotbox">'+t+'</span>'}
+function head(no,t){return '<div class="sechead" data-reveal="up"><span class="no mono">'+no+'</span><h2>'+t+'</h2><span class="ln"></span></div>'}
+var zoomMedia=['<div style="transform:scale(2.8);transform-origin:96% 40%"><div data-glasses="black" data-fixed style="height:100%"></div></div>',
+ '<div style="transform:scale(2.6);transform-origin:50% 30%"><div data-glasses="black" data-fixed style="height:100%"></div></div>',
+ '<div style="transform:scale(2.4);transform-origin:96% 70%;display:flex;align-items:center;padding:0 10%"><div data-glasses-side="black" style="width:100%"></div></div>'];
+var tk='<span class="mono">'+slot(T.brandName)+'</span><span><em>/</em></span><span class="mono">'+slot(T.brandCopy)+'</span><span><em>/</em></span>';
+document.getElementById("app").innerHTML=
+'<div class="demo">'+T.demo+'</div>'+
+// 1·2 첫 화면 타일
+'<section class="top"><div class="wrap bento">'+
+ '<div class="tile t-stage" data-reveal="zoom"><span class="fig mono">FIG. 01</span><div class="glass" data-glasses></div><div class="picker">'+T.colors.map(function(c){return '<button data-pick="'+PK[c[0]]+'">'+c[1]+'</button>'}).join("")+'</div></div>'+
+ '<div class="tile t-brand" data-reveal="up"><span class="fig mono">BRAND</span><div class="logo">'+S.logo+'</div><div><p class="bname">'+slot(T.brandName)+'</p><p class="tag">'+slot(S.tagline)+'</p></div></div>'+
+ '<div class="tile t-main" data-reveal="up" data-delay="120"><span class="fig mono">PRODUCT</span><p class="model">'+slot(T.productName)+'</p><h1>'+T.headline+'</h1><p class="sub">'+T.sub+'</p><a class="btn" href="#contact">'+T.cta+'</a></div>'+
+'</div><div class="ticker"><div class="track">'+tk+tk+tk+tk+tk+tk+'</div></div></section>'+
+// 4·5 착용 + 디자인과 착용감
+'<section><div class="wrap">'+head("01",T.secDesign)+'<div class="bento">'+
+ '<div class="tile t-wear" data-reveal="up" data-wear="a"></div>'+
+ '<div class="tile t-points" data-reveal="up" data-delay="100"><span class="fig mono">DESIGN</span><ul>'+[0,1,2].map(function(i){return '<li><span class="n mono">0'+(i+1)+'</span><div><h3>'+slot(S.point+' '+(i+1))+'</h3><p>'+S.pointNote+'</p></div></li>'}).join("")+'</ul></div>'+
+ '<div class="tile t-wear" data-reveal="up" data-delay="200" data-wear="c"></div>'+
+ '<div class="tile t-fit" data-reveal="up"><span class="fig mono">'+(LANG==="ko"?"착용감":"FIT")+'</span><p class="v">'+T.fit+'</p></div>'+
+ '<div class="tile t-size" data-reveal="up" data-delay="100"><span class="fig mono">'+S.sizeGuide.split(" (")[0]+'</span><p class="v">'+box(S.sizeGuide)+'</p></div>'+
+ // 6 상세 사진
+ T.details.map(function(d,i){return '<div class="tile t-detail" data-reveal="up" data-delay="'+(i*100)+'"><div class="zoom" data-zoomable="'+d+'">'+zoomMedia[i]+'<span class="zhint">+</span></div><div class="t"><p class="mono" style="font-size:11px;color:#1f6fa5">FIG. '+["A","B","C"][i]+'</p><h3>'+d+'</h3>'+box(S.detailCap)+'</div></div>'}).join("")+
+'</div><p class="mono" style="font-size:12px;color:#5d728a;margin-top:10px">'+S.wearPhoto+'</p></div></section>'+
+// 7 핵심 사양
+'<section><div class="wrap">'+head("02",T.sec.specs)+specBlock("sheet")+'</div></section>'+
+// 8 색상
+'<section><div class="wrap">'+head("03",T.secColor)+'<div class="bento">'+
+ '<div class="tile t-viewer" data-reveal="left"><span class="fig mono">FIG. 02</span><div class="glass" data-glasses></div></div>'+
+ '<div class="tile t-tabs" data-reveal="right"><span class="fig mono">COLOR</span>'+T.colors.map(function(c){return '<button data-pick="'+PK[c[0]]+'"><i style="background:'+D.swatch[c[0]]+'"></i><div><b class="mono">'+c[0]+'</b><span>'+c[1]+'</span></div></button>'}).join("")+'</div>'+
+'</div></div></section>'+
+// 9 만듦새 (제목 없이 내용만)
+'<section><div class="wrap bento">'+
+ '<div class="tile t-quote" data-reveal="up"><span class="fig mono">PROCESS</span><blockquote>'+T.craft+'</blockquote></div>'+
+ '<div class="tile t-cphoto" data-reveal="right"><div class="ph">'+T.photo.craft+'</div></div>'+
+ '<div class="tile t-flow" data-reveal="up" data-delay="100"><span class="fig mono">STEP</span><div class="flow">'+
+  '<div class="box"><b class="mono">01</b>'+T.points[2].v+'</div><span class="arr">→</span><div class="box"><b class="mono">02</b>'+box(S.step+' 2')+'</div><span class="arr">→</span><div class="box"><b class="mono">03</b>'+box(S.step+' 3')+'</div></div>'+
+  '<div class="flow-meta">'+box(S.origin)+box(S.region)+'</div></div>'+
+'</div></section>'+
+// 10 브랜드
+'<section><div class="wrap">'+head("04",T.sec.about)+'<div class="bento">'+
+ '<div class="tile t-year" data-reveal="up"><span class="fig mono">'+T.sinceLabel+'</span><p class="year">'+D.founded+'</p></div>'+
+ '<div class="tile t-intro" data-reveal="up" data-delay="100"><span class="fig mono">ABOUT</span><p class="body">'+T.aboutHtml+'</p></div>'+
+ '<div class="tile t-rec" data-reveal="up"><span class="fig mono">RECORD</span>'+box(S.record+' 1')+box(S.record+' 2')+'</div>'+
+ '<div class="tile t-founder" data-reveal="up" data-delay="100"><div class="ph">'+S.founder+'</div></div>'+
+'</div></div></section>'+
+// 11 거래 조건
+'<section><div class="wrap">'+head("05",T.sec.terms)+'<table class="ttab" data-reveal="up"><tbody>'+
+ T.terms.map(function(t){return '<tr><th class="mono">'+t[0]+'</th><td>'+t[1]+'</td></tr>'}).join("")+
+ T.termsMore.map(function(k,i){return '<tr><th class="mono">'+k+'</th><td>'+box([S.retail,S.parts,S.payment][i])+'</td></tr>'}).join("")+
+'</tbody></table></div></section>'+
+// 12 문의
+'<section id="contact" style="padding-bottom:90px"><div class="wrap bento"><div class="tile t-contact" data-reveal="up"><div><h2>'+T.sec.contact+'</h2><p class="mono" style="margin-top:8px">'+slot(T.email)+'</p><div class="meta">'+box(S.reply)+box(S.fair)+'</div></div>'+
+ '<div><a class="btn" href="#contact">'+T.cta+'</a><a class="btn line" href="#contact">'+T.cta2+'</a></div></div></div></section>';
+startAnim();
+</script>
+</body></html>

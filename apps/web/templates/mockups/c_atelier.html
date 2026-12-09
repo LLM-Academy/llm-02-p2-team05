@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Forest Atelier</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#1e3a2f;--green2:#2b4d3f;--cream:#f4efe4;--cream2:#ebe3d3;--paper:#fbf8f1;--brass:#b08d57;--ink:#1d2a24;--sub:#6d7a71;--line:#d6cbb5}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;
+  word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,blockquote,.sx-big{text-wrap:balance}p{text-wrap:pretty}
+a{color:inherit;text-decoration:none}
+.demo{background:var(--green);color:var(--cream);font-size:12px;text-align:center;padding:7px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 48px}
+.ph{border:1px dashed #b9ad95;display:flex;align-items:center;justify-content:center;color:#93876f;font-size:14px;background:#efe8da;border-radius:4px;text-align:center;padding:10px}
+.btn{display:inline-block;background:var(--green);color:var(--cream);padding:15px 30px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-radius:999px;transition:background .3s,color .3s}
+.btn:hover{background:var(--brass);color:var(--green)}
+.btn.line{background:transparent;color:var(--green);border:1px solid var(--green)}
+section.s{padding:120px 0}
+.eyebrow{font-size:12px;letter-spacing:.3em;color:var(--brass);text-transform:uppercase;font-weight:600}
+h2{font-size:44px;font-weight:700;letter-spacing:-1px;color:var(--green);margin:8px 0 16px}
+.uline{height:2px;width:64px;background:var(--brass);margin-bottom:50px;transform:scaleX(0);transform-origin:left;transition:transform 1s .2s}
+.in .uline{transform:scaleX(1)}
+.center{text-align:center}.center .uline{margin-left:auto;margin-right:auto}
+.slotbox{border:1px dashed #b9ad95;border-radius:4px;padding:3px 10px;color:var(--sub);font-size:.92em;display:inline-block}
+
+/* 1 브랜드 첫인사 */
+.intro{padding:90px 0 70px;text-align:center}
+.intro .logo{width:88px;height:88px;border-radius:50%;border:1px dashed #b9ad95;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;color:#93876f;font-size:13px}
+.intro .bname{font-size:26px;font-weight:700;letter-spacing:.08em;color:var(--green)}
+.intro svg{width:150px;height:auto;margin:18px auto;display:block;color:var(--green)}
+.intro .tag{font-size:17px;color:var(--sub)}
+
+/* 2 첫 화면 */
+.hero{padding:30px 0 100px}
+.hero .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center}
+.stage{height:600px;border-radius:300px 300px 4px 4px;background:linear-gradient(180deg,#efe8da,#e4dac6);display:flex;flex-direction:column;padding:120px 0 34px;overflow:hidden}
+.stage .glass{flex:1}
+.hero .brand{font-size:14px;letter-spacing:.3em;color:var(--brass);font-weight:600}
+.hero .model{font-weight:700;letter-spacing:-2px;font-size:76px;line-height:1.05;margin:10px 0 24px;color:var(--green)}
+.hero h1{font-size:34px;font-weight:600;letter-spacing:-.5px;line-height:1.35;margin-bottom:16px}
+.hero .sub{color:var(--sub);font-size:16px;margin-bottom:34px}
+.picker{display:flex;gap:8px;justify-content:center}
+.picker button{font:inherit;font-size:13px;padding:8px 16px;border-radius:999px;background:var(--paper);border:1px solid #cdbf9f;color:var(--green);transition:all .25s}
+.picker button.on{background:var(--green);color:var(--cream);border-color:var(--green)}
+
+/* 3 흐르는 띠 */
+.marquee{background:var(--green);color:var(--cream);overflow:hidden;white-space:nowrap;padding:20px 0}
+.marquee .track{display:inline-block;animation:mq 28s linear infinite}
+.marquee span{font-size:22px;margin:0 28px;font-weight:600}
+.marquee em{color:var(--brass);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* 4 착용 컷 */
+.wear{background:var(--cream2);padding:110px 0;overflow:hidden}
+.wear .grid{position:relative;height:760px}
+.wear .arch{position:absolute;inset:0 6% 0 6%;background:#e2d8c4;border-radius:420px 420px 0 0}
+.wear .big{position:absolute;left:9%;top:24%;font-size:110px;font-weight:800;letter-spacing:-3px;color:var(--paper);line-height:1;z-index:2;max-width:42%}
+.wear .vline{position:absolute;left:9%;top:6%;width:1px;height:15%;background:var(--paper)}
+.wear .p1{position:absolute;right:12%;top:9%;width:42%;height:76%;border-radius:4px 40px 4px 4px;overflow:hidden;box-shadow:0 20px 40px rgba(30,58,47,.18);background:#ddd}
+.wear .p2{position:absolute;left:10%;bottom:-2%;width:30%;height:52%;border-radius:4px 4px 4px 40px;overflow:hidden;box-shadow:0 20px 40px rgba(30,58,47,.22);background:#ddd;z-index:3}
+.wear .cap{position:absolute;right:12%;bottom:-2%;font-size:13px;color:var(--sub)}
+
+/* 5 디자인과 착용감 */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pcard{background:var(--paper);border-radius:6px;padding:34px 30px;border-top:3px solid var(--brass);transition:transform .35s,box-shadow .35s;min-height:230px}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(30,58,47,.12)}
+.pcard .ic{width:52px;height:52px;border-radius:50%;background:var(--cream2);display:flex;align-items:center;justify-content:center;margin-bottom:22px;color:var(--green)}
+.pcard .n{font-size:13px;color:var(--brass);font-weight:700;letter-spacing:.1em}
+.pcard h3{font-size:21px;margin:6px 0 10px}
+.pcard p{color:var(--sub);font-size:15px}
+.fitrow{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+.fit{background:var(--green);color:var(--cream);border-radius:6px;padding:30px 32px}
+.fit .k{font-size:12px;letter-spacing:.2em;color:var(--brass);text-transform:uppercase;font-weight:600}
+.fit p{font-size:21px;font-weight:600;margin-top:10px;line-height:1.45}
+.fit.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+
+/* 6 상세 사진 */
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.dcard{background:var(--paper);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.zoom{height:260px;overflow:hidden;position:relative;background:linear-gradient(180deg,#f3ede1,#e6dcc9)}
+.zoom > div{position:absolute;inset:0;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.dcard:hover .zoom > div{transform:scale(1.08)}
+.zoom [data-glasses] img{width:100%!important;max-height:none!important}
+.dcard .t{padding:22px 24px 26px}
+.dcard .no{font-size:30px;font-weight:700;color:var(--brass);line-height:1}
+.dcard h3{font-size:19px;margin:10px 0 6px}
+
+.zhint{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .25s}
+.dcard:hover .zhint{transform:scale(1.15)}.lb .zhint{display:none}
+/* 7 핵심 사양 */
+.specs{background:var(--cream2)}
+:root{--sx-line:#1e3a2f;--sx-text:#1d2a24;--sx-sub:#6d7a71;--sx-card:#fbf8f1;--sx-border:#ddd2bd;--sx-acc:#b08d57;--sx-radius:6px}
+
+/* 8 색상 */
+.cgrid{display:grid;gap:26px}
+.ccard{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;background:var(--paper);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ccard .shot{height:300px;background:linear-gradient(180deg,#f7f3ea,#ebe3d3);display:flex}
+.ccard .shot [data-glasses]{flex:1}
+.ccard .t{padding:36px 40px}
+.ccard .code{font-size:14px;color:var(--brass);font-weight:700;letter-spacing:.15em}
+.ccard .name{font-size:40px;font-weight:700;color:var(--green);letter-spacing:-1px;line-height:1.1;margin:6px 0 14px}
+.ccard .chip{width:46px;height:8px;border-radius:4px}
+
+/* 9 만듦새 (제목 없이 내용만) */
+.craft{background:var(--green);color:var(--cream)}
+.craft .grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.craft .ph{height:560px;background:var(--green2);border-color:#5d7a6c;color:#a9bdb2;border-radius:4px 4px 280px 280px}
+.craft blockquote{font-size:34px;font-weight:600;letter-spacing:-.6px;line-height:1.45}
+.craft blockquote::before{content:"\201C";display:block;font-size:100px;line-height:.6;color:var(--brass)}
+.steps{margin-top:44px;border-top:1px solid #4b6a5c}
+.steps li{list-style:none;display:grid;grid-template-columns:54px 1fr;padding:18px 0;border-bottom:1px solid #4b6a5c;font-size:17px}
+.steps b{color:var(--brass);font-size:15px}
+.craft .slotbox{color:#c3d2c9;border-color:#6f8c7e}
+.cmeta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.cmeta div{border:1px solid #4b6a5c;border-radius:6px;padding:16px 18px;font-size:14px}
+.cmeta .k{font-size:11px;letter-spacing:.2em;color:var(--brass);text-transform:uppercase;font-weight:600;margin-bottom:6px}
+
+/* 10 브랜드 */
+.about .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:center}
+.about .ph{height:440px}
+.year{font-weight:700;letter-spacing:-3px;font-size:110px;color:var(--brass);line-height:1}
+.year small{display:block;font-size:13px;letter-spacing:.2em;color:var(--sub);margin-bottom:8px;font-weight:600}
+.about p.body{font-size:20px;line-height:1.7;margin:24px 0 28px}
+.records{display:grid;gap:10px}
+.records div{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.records i{width:8px;height:8px;border-radius:50%;background:var(--brass);flex:0 0 8px}
+
+/* 11 거래 조건 */
+.terms{background:var(--cream2)}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--paper)}
+.tgrid div{padding:32px 24px;border-right:1px solid var(--line);transition:background .35s,color .35s}
+.tgrid div:last-child{border-right:0}
+.tgrid div:hover{background:var(--green);color:var(--cream)}
+.tgrid .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.tgrid .v{font-size:19px;margin-top:12px;line-height:1.4}
+.tmore{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.tmore div{border:1px solid var(--line);border-radius:6px;padding:18px 22px;background:var(--paper)}
+.tmore .k{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--sub);font-weight:600;margin-bottom:8px}
+
+/* 12 문의 */
+.contact{padding:130px 0;text-align:center}
+.contact .btn{margin:0 6px}
+.contact .mail{display:block;margin-top:28px;font-size:18px;color:var(--sub)}
+.contact .meta{display:flex;gap:14px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+html[lang=ko] .hero .brand,html[lang=ko] .eyebrow,html[lang=ko] .btn,html[lang=ko] .year small{letter-spacing:.04em}
+@media (max-width:860px){
+  .wrap{padding:0 22px}section.s{padding:72px 0}h2{font-size:32px}
+  .hero .grid,.pgrid,.fitrow,.dgrid,.ccard,.craft .grid,.about .grid,.tgrid,.tmore,.cmeta{grid-template-columns:1fr;gap:20px}
+  .stage{height:380px;padding-top:70px}.hero .model{font-size:48px}
+  .wear .grid{height:620px}.wear .big{font-size:52px;max-width:80%}.wear .p1{width:62%;right:4%}.wear .p2{width:46%;left:4%}
+  .craft .ph{height:300px}.year{font-size:76px}.tgrid div{border-right:0;border-bottom:1px solid var(--line)}
+}
+</style></head><body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="anim.js"></script>
+<script src="specs.js"></script>
+<script type="module" src="glasses.js"></script>
+<script src="lightbox.js"></script>
+<script>
+var D=MOCK,T=window.T,S=T.slots;
+document.title=T.productName+" · C Atelier ("+LANG+")";
+var PK={C1:"black",C2:"silver",C3:"brown"};
+function head(eb,title,center){return '<div data-reveal="up"'+(center?' class="center"':'')+'>'+(eb?'<p class="eyebrow">'+eb+'</p>':'')+'<h2>'+title+'</h2><div class="uline"></div></div>'}
+function box(t){return '<span class="slotbox">'+t+'</span>'}
+var icon=['<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="13" r="4"/><circle cx="17" cy="13" r="4"/><path d="M11 13q1-2 2 0"/></svg>',
+ '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12q4 0 4 4"/><rect x="2" y="10" width="4" height="4" rx="1"/></svg>',
+ '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>'];
+var mq='<span>'+slot(T.brandName)+'</span><span><em>✦</em></span><span>'+slot(T.brandCopy)+'</span><span><em>✦</em></span>';
+// 상세 사진: 예시 안경을 확대해 힌지·브릿지·다리 끝 부분을 보여 줌 (실제 서비스에서는 업체 상세 사진)
+var zooms=['transform:scale(2.8);transform-origin:96% 40%','transform:scale(2.6);transform-origin:50% 30%',''];
+document.getElementById("app").innerHTML=
+'<div class="demo">'+T.demo+'</div>'+
+// 1 브랜드 첫인사
+'<section class="intro" data-reveal="up"><div class="logo">'+S.logo+'</div><p class="bname">'+slot(T.brandName)+'</p>'+
+ '<svg viewBox="0 0 150 46" fill="none" stroke="currentColor" stroke-width="2"><circle cx="40" cy="25" r="18"/><circle cx="110" cy="25" r="18"/><path d="M58 22q17-8 34 0M22 20H6M128 20h16"/></svg>'+
+ '<p class="tag">'+slot(S.tagline)+'</p></section>'+
+// 2 첫 화면
+'<section class="hero"><div class="wrap grid"><div class="stage" data-reveal="zoom"><div class="glass" data-glasses></div><div class="picker">'+
+ T.colors.map(function(c){return '<button data-pick="'+PK[c[0]]+'">'+c[1]+'</button>'}).join("")+'</div></div>'+
+ '<div><p class="brand" data-reveal="up">'+slot(T.brandName)+'</p><p class="model" data-reveal="up" data-delay="100">'+slot(T.productName)+'</p>'+
+ '<h1 data-reveal="up" data-delay="200">'+T.headline+'</h1><p class="sub" data-reveal="up" data-delay="280">'+T.sub+'</p>'+
+ '<a class="btn" href="#contact" data-reveal="up" data-delay="340">'+T.cta+'</a></div></div></section>'+
+// 3 흐르는 띠
+'<div class="marquee"><div class="track">'+mq+mq+mq+mq+'</div></div>'+
+// 4 착용 컷
+'<section class="wear"><div class="wrap"><div class="grid"><div class="arch"></div><div class="vline" data-reveal="up"></div>'+
+ '<p class="big" data-reveal="left">'+T.productName+'</p>'+
+ '<div class="p1" data-reveal="right" data-wear="a"></div><div class="p2" data-reveal="up" data-delay="200" data-wear="c"></div>'+
+ '<p class="cap">'+S.wearPhoto+'</p></div></div></section>'+
+// 5 디자인과 착용감
+'<section class="s design"><div class="wrap">'+head("",T.secDesign)+'<div class="pgrid">'+
+ [0,1,2].map(function(i){return '<div class="pcard" data-reveal="up" data-delay="'+(i*120)+'"><div class="ic">'+icon[i]+'</div><p class="n">0'+(i+1)+'</p><h3>'+slot(S.point+' '+(i+1))+'</h3><p>'+S.pointNote+'</p></div>'}).join("")+
+ '</div><div class="fitrow"><div class="fit" data-reveal="up"><p class="k">'+(LANG==="ko"?"착용감":"Fit")+'</p><p>'+T.fit+'</p></div>'+
+ '<div class="fit alt" data-reveal="up" data-delay="120"><p class="k">'+S.sizeGuide.split(" (")[0]+'</p><p>'+box(S.sizeGuide)+'</p></div></div>'+
+ // 6 상세 사진
+ '<div class="dgrid" style="margin-top:60px">'+T.details.map(function(d,i){
+   var media=i<2?'<div style="'+zooms[i]+'"><div data-glasses="black" data-fixed style="height:100%"></div></div>':'<div style="transform:scale(2.4);transform-origin:96% 70%;display:flex;align-items:center;padding:0 10%"><div data-glasses-side="black" style="width:100%"></div></div>';
+   return '<div class="dcard" data-reveal="up" data-delay="'+(i*120)+'"><div class="zoom" data-zoomable="'+d+'">'+media+'<span class="zhint">+</span></div><div class="t"><p class="no">0'+(i+1)+'</p><h3>'+d+'</h3><p>'+box(S.detailCap)+'</p></div></div>'}).join("")+'</div>'+
+'</div></section>'+
+// 7 핵심 사양
+'<section class="s specs"><div class="wrap">'+head("",T.sec.specs)+specBlock()+'</div></section>'+
+// 8 색상
+'<section class="s colors"><div class="wrap">'+head("",T.secColor)+'<div class="cgrid">'+
+ T.colors.map(function(c,i){return '<div class="ccard" data-reveal="'+(i%2?'right':'left')+'"><div class="shot"><div data-glasses="'+PK[c[0]]+'" data-fixed></div></div>'+
+  '<div class="t"><p class="code">'+c[0]+'</p><p class="name">'+c[1]+'</p><div class="chip" style="background:'+D.swatch[c[0]]+'"></div></div></div>'}).join("")+
+'</div></div></section>'+
+// 9 만듦새 (제목 없이 내용만)
+'<section class="s craft"><div class="wrap grid"><div data-reveal="left"><blockquote>'+T.craft+'</blockquote>'+
+ '<ol class="steps"><li><b>01</b><span>'+T.points[2].v+'</span></li><li><b>02</b><span>'+box(S.step+' 2')+'</span></li><li><b>03</b><span>'+box(S.step+' 3')+'</span></li></ol>'+
+ '<div class="cmeta"><div><p class="k">'+S.origin.split(" (")[0]+'</p>'+box(S.origin)+'</div><div><p class="k">'+S.region+'</p>'+box(S.region)+'</div></div></div>'+
+ '<div class="ph" data-reveal="right">'+T.photo.craft+'</div></div></section>'+
+// 10 브랜드
+'<section class="s about"><div class="wrap">'+head("",T.sec.about)+'<div class="grid"><div class="ph" data-reveal="left">'+S.founder+'</div>'+
+ '<div data-reveal="right"><p class="year"><small>'+T.sinceLabel+'</small>'+D.founded+'</p><p class="body">'+T.aboutHtml+'</p>'+
+ '<div class="records"><div><i></i>'+box(S.record+' 1')+'</div><div><i></i>'+box(S.record+' 2')+'</div></div></div></div></div></section>'+
+// 11 거래 조건
+'<section class="s terms"><div class="wrap">'+head("",T.sec.terms)+'<div class="tgrid">'+
+ T.terms.map(function(t,i){return '<div data-reveal="up" data-delay="'+(i*110)+'"><p class="k">'+t[0]+'</p><p class="v">'+t[1]+'</p></div>'}).join("")+'</div>'+
+ '<div class="tmore">'+T.termsMore.map(function(k,i){return '<div data-reveal="up" data-delay="'+(i*110)+'"><p class="k">'+k+'</p>'+box([S.retail,S.parts,S.payment][i])+'</div>'}).join("")+'</div>'+
+'</div></section>'+
+// 12 문의
+'<section class="contact" id="contact"><div class="wrap">'+head("",T.sec.contact,true)+
+ '<div data-reveal="up"><a class="btn" href="#contact">'+T.cta+'</a><a class="btn line" href="#contact">'+T.cta2+'</a><span class="mail">'+slot(T.email)+'</span>'+
+ '<div class="meta">'+box(S.reply)+box(S.fair)+'</div></div></div></section>';
+startAnim();
+</script>
+</body></html>

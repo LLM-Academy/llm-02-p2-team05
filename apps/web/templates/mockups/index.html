@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상세페이지 시안 비교 · 한글 / 영어</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI","Malgun Gothic",sans-serif;background:#2a2b2f;color:#fff;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#18191c;flex-wrap:wrap}
+.top b{font-size:14px;margin-right:6px}
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid #4a4c52;background:transparent;color:#d6d7db;padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer}
+.tabs button.on{background:#fff;color:#111;border-color:#fff;font-weight:700}
+.opt{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:13px;color:#b9bbc0}
+.opt a{color:#9ec5ff}
+.desc{padding:8px 16px;font-size:13px;color:#c9cbd0;background:#202125;border-bottom:1px solid #333}
+.panes{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0}
+.pane .lab{font-size:12px;color:#b9bbc0;margin-bottom:6px;display:flex;justify-content:space-between}
+.frame{flex:1;position:relative;overflow:hidden;background:#fff;border-radius:6px;min-height:0}
+.frame iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+</style></head><body>
+<div class="top">
+  <b>상세페이지 시안 비교</b>
+  <div class="tabs" id="tabs"></div>
+  <div class="opt"><label><input type="checkbox" id="sync" checked> 스크롤 같이 움직이기</label><span id="open"></span></div>
+</div>
+<p class="desc" id="desc"></p>
+<div class="panes">
+  <div class="pane"><p class="lab"><span>한글 버전</span><span id="scaleK"></span></p><div class="frame"><iframe id="ko" title="한글 버전"></iframe></div></div>
+  <div class="pane"><p class="lab"><span>영어 버전</span><span id="scaleE"></span></p><div class="frame"><iframe id="en" title="영어 버전"></iframe></div></div>
+</div>
+<script>
+// 웹사이트 기준(폭 1280px)으로 그린 페이지를 반으로 줄여 나란히 보여 줍니다.
+var C=[
+ {id:"a",file:"a_gallery.html",name:"A · 갤러리 흑백",desc:"잡지형. 흰색·검정, 가운데 큰 상품명, 화면 폭 전체 사진, 착용 사진 반반, 카드 대신 선으로 나눈 번호 목록, 큰 사진 하나+작은 사진 둘, 가로 공정 단계. 상세 사진을 누르면 크게 보기."},
+ {id:"b",file:"b_blueprint.html",name:"B · 네이비 설계도",desc:"사양서·타일형. 밝은 바탕에 네이비 격자, 크기가 다른 타일을 맞춰 끼운 화면, FIG 번호, 사양서 표, 탭으로 바꾸는 색상 화면, 화살표 공정 흐름도. 상세 사진을 누르면 크게 보기."},
+ {id:"c",file:"c_atelier.html",name:"C · 숲색 공방",desc:"이야기형. 짙은 초록과 크림색, 황동색 포인트, 고딕 글꼴. 브랜드 첫인사 → 첫 화면 → 착용 컷 → 디자인과 착용감·상세 사진 → 핵심 사양 → 색상 → 만듦새 → 브랜드 → 거래 조건 → 문의. 점선 칸은 값이 들어올 자리. 상세 사진을 누르면 크게 보기. 애니메이션: 브랜드 카피 흐르는 띠, 제목 밑줄 그리기, 카드 떠오르기, 거래 조건 칸 색 바뀜."}
+];
+var W=1280, cur=(location.hash.slice(1)||"a"), ko=document.getElementById("ko"), en=document.getElementById("en");
+function fit(){
+  [ko,en].forEach(function(f){
+    var box=f.parentNode, s=box.clientWidth/W;
+    f.style.width=W+"px"; f.style.height=(box.clientHeight/s)+"px"; f.style.transform="scale("+s+")";
+    document.getElementById(f===ko?"scaleK":"scaleE").textContent=Math.round(s*100)+"% 크기로 보는 중";
+  });
+}
+function load(id){
+  cur=id; location.hash=id; var c=C.filter(function(x){return x.id===id})[0];
+  ko.src=c.file+"?lang=ko"; en.src=c.file+"?lang=en";
+  document.getElementById("desc").textContent=c.desc;
+  document.getElementById("open").innerHTML='크게 보기: <a href="'+c.file+'?lang=ko" target="_blank">한글</a> · <a href="'+c.file+'?lang=en" target="_blank">영어</a>';
+  [].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.classList.toggle("on",b.dataset.id===id)});
+}
+document.getElementById("tabs").innerHTML=C.map(function(c){return '<button data-id="'+c.id+'">'+c.name+'</button>'}).join("");
+document.getElementById("tabs").addEventListener("click",function(e){if(e.target.dataset.id)load(e.target.dataset.id)});
+// 스크롤 같이 움직이기: 페이지 길이가 달라서 비율로 맞춤
+var lock=false;
+function hook(src,dst){
+  src.addEventListener("load",function(){
+    src.contentWindow.addEventListener("scroll",function(){
+      if(!document.getElementById("sync").checked||lock)return;
+      var a=src.contentDocument.documentElement, b=dst.contentDocument&&dst.contentDocument.documentElement; if(!b)return;
+      var r=a.scrollTop/Math.max(1,a.scrollHeight-a.clientHeight);
+      lock=true; dst.contentWindow.scrollTo({top:r*(b.scrollHeight-b.clientHeight),behavior:"instant"}); setTimeout(function(){lock=false},60);
+    });
+  });
+}
+hook(ko,en); hook(en,ko);
+window.addEventListener("resize",fit); fit(); load(cur);
+</script>
+</body></html>
