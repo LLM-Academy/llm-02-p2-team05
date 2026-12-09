@@ -10,7 +10,7 @@
 | 문제와 근거 | [VOC v2](../../research/20261208_daegu_eyewear_voc_v2.html) · [페인포인트 정의서 v2 (Top 3 점수)](../../research/20261208_painpoint_v2.md) · [JTBD 잡 스토리 v1](../../plan/20261208_jtbd_v1.md) · [페인포인트 정의서 v1](../../research/20261208_painpoint_v1.md) · [수출 고객 여정 지도 v1](../../research/20261208_export_journey_v1.md) · [밸류체인 맵 v1](../../research/20261208_daegu_eyewear_valuechain_v1.md) | ✅ |
 | 에이전트 역할 | [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 3절 | ✅ |
 | 한 장 기획서 (열 항목) | [한 장 기획서 v1](../../plan/20261208_onepager_v1.md) | ✅ |
-| AX 기회 매트릭스 (기회 10개, 1~5점) | [AX 기회 매트릭스 v1](../../plan/20261208_opportunity_matrix_v1.csv) (점수는 팀 확인 전 초안) | 🟡 |
+| AX 기회 매트릭스 (기회 10개, 1~5점) | [AX 기회 매트릭스 v1](../../../archive/docs_plan/20261208_opportunity_matrix_v1.csv) (점수는 팀 확인 전 초안) | 🟡 |
 | AX 아이디어 Top 3 | [AX 아이디어 Top 3 v1](../../plan/20261208_ax_ideas_top3_v1.md) | 🟡 |
 | 리스크 4종 점검 (개인정보·저작권·편향·책임 소재) | [리스크 4종 점검 v1](../../plan/20261208_risk_check_v1.md) | 🟡 |
 | 산업 리서치 원페이지 (업체 1곳) | [팬텀옵티칼 원페이지 v1](../../research/20261208_industry_onepager_fantom_v1.md) (공개 기사만, 업체 미연락) | 🟡 |
