@@ -73,3 +73,4 @@
 | 2026-12-09 | `lovechoi527` | docs/research: 메타데이터 수집일·저작권 보유자, R1~R9 갱신 주기, AI 가이드라인 상표·착용 사진 표시 보완 | [#70](https://github.com/LLM-Academy/llm-02-p2-team05/pull/70) | [20261209_sources_metadata_fixes.md](conversations/20261209_sources_metadata_fixes.md) |
 | 2026-12-09 | `pmj1124` | feat/웹: 화면 시안을 EyeOn 웹사이트로 개편 | [#71](https://github.com/LLM-Academy/llm-02-p2-team05/pull/71) | [20261209_web_eyeon_site.md](conversations/20261209_web_eyeon_site.md) |
 | 2026-12-09 | `so-jung0729` | docs/데일리: 날짜별 체크리스트와 제출 원본 정리 | [#72](https://github.com/LLM-Academy/llm-02-p2-team05/pull/72) | [20261209_daily_checklist_files.md](conversations/20261209_daily_checklist_files.md) |
+| 2026-12-09 | `so-jung0729` | docs/spec: 에이전트 구조 설계 v1(소비자·바이어 구분)과 문서 맞추기 목록 추가 | [#73](https://github.com/LLM-Academy/llm-02-p2-team05/pull/73) | [20261209_agent_architecture_consumer.md](conversations/20261209_agent_architecture_consumer.md) |
