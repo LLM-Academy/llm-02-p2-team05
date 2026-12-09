@@ -152,6 +152,7 @@ flowchart TD
 ```json
 {
   "brand": "MUYEONG",
+  "brand_story": "",
   "model": "M-07",
   "size_mm": { "lens_width": 48, "bridge": 21, "temple_length": 145 },
   "weight_g": { "value": 14, "with_lenses": false },
@@ -165,12 +166,12 @@ flowchart TD
   "craft_steps": ["final_polishing_by_hand"],
   "founded_year": 2005,
   "trade_terms": { "moq": "30 pcs, mixed colors", "lead_time_days": 60, "sample": "paid", "wholesale_price": "on_request" },
-  "target": { "country": "US", "language": "en" },
+  "target": { "country": "US", "languages": { "required": ["en", "ko"], "optional": ["ja", "zh"] } },
   "confirmed_by_maker": ["size_mm", "weight_g", "materials", "colors", "craft_steps", "trade_terms", "founded_year"]
 }
 ```
 
-- 값은 상세 프로필 1절의 시연용 입력(지어낸 업체)을 옮긴 것입니다. 실제 업체 정보가 아닙니다.
+- 값은 상세 프로필 1절의 시연용 입력(지어낸 업체)을 옮긴 것입니다. 실제 업체 정보가 아닙니다. 시연용 브랜드 이름은 `MUYEONG`으로 통일합니다 (2026-12-09).
 - `confirmed_by_maker`에 없는 항목은 ⑤ 검수가 "업체 확인 필요"로 표시합니다. 확인받는 키는 위 7개입니다. `founded_year`는 섹션 5(브랜드)가 페이지에 나갈 때만 확인받습니다 ([데이터셋 명세 v1](20261209_data_spec_v1.md) 2절, 2026-12-09 결정).
 
 ### 5-2. 수정 기록 형식

@@ -695,3 +695,15 @@
     - page_structure에는 있는데 데이터에 자리가 없는 선택 항목 6개는 MVP 제작 단계에서 추가
 - 미확인
     - | 3 | demo_data.js 수정 후 화면이 그대로다 | 브라우저 확인 | 미확인 (주석만 바뀜) |
+
+### [#56](https://github.com/LLM-Academy/llm-02-p2-team05/pull/56) docs/기획: spec.md 5-1 빠진 키 되살리고 명세에 소재 카드 관계 추가
+
+- `seongjihan-19` · `docs/plan-spec-restore-keys` → `dev` · 11:06 병합 · 파일 3개 · +56 −2
+- 대화 기록: [20261209_data_spec_02.md](conversations/20261209_data_spec_02.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    #55(데이터셋 명세)를 병합할 때 충돌 해결 과정에서 빠진 #51의 spec.md 5-1 내용(`brand_story`, `target.languages`, MUYEONG 통일 문장)을 되살렸습니다. 데이터셋 명세에 소재 카드와의 관계(1-1절)를 추가했습니다.
+
+    **왜 바꿨나**
+    #55와 #51이 spec.md 5-1의 같은 곳을 고쳐 충돌이 났고, 병합된 결과에는 #55 쪽만 남았습니다. 지금 `dev`의 5-1은 결과물 4종 결정 이전 모양(`"language": "en"`, `brand_story` 없음)입니다. 두 PR의 내용을 모두 살리는 것이 목적입니다. 확인 목록 7개와 공정 코드(#55 결정)는 그대로입니다.
