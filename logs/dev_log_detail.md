@@ -1492,3 +1492,15 @@
 
     **왜 바꿨나**
     팀이 MVP 범위를 확정하기 전에 쓸 초안입니다. 근거 없는 값은 [미검증], 팀이 정할 값은 [결정 필요], 측정 전 목표는 [목표값]으로 표시했습니다. 기능 목록 v1은 dev에 아직 없고 docs/feature-list-v1 브랜치(커밋 eb3b7d3)에 있어서 그 커밋을 근거로 적었습니다. 명세 spec 3절(일본어·중국어 포함)과 기능 목록 X1(확장)의 불일치는 A2로 올렸습니다. 협업 업체 내용은 넣지 않았습니다.
+
+### [#107](https://github.com/LLM-Academy/llm-02-p2-team05/pull/107) docs/README: 로고·파비콘 위치 문장을 실제 위치에 맞춤
+
+- `so-jung0729` · `docs/readme-logo-path` → `dev` · 18:05 병합 · 파일 2개 · +31 −1
+- 대화 기록: [20261209_readme_logo_path.md](conversations/20261209_readme_logo_path.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    README "볼 수 있는 곳" 아래의 로고·파비콘 위치 문장을 실제 위치로 고쳤습니다: PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래.
+
+    **왜 바꿨나**
+    README에는 "로고·파비콘은 `apps/web/` 바로 아래에 둡니다"라고 적혀 있었지만, 폴더 정리(#85) 뒤 PNG는 `apps/web/assets/`에 있습니다. CLAUDE.md "이미지" 절도 이 위치로 적혀 있어 README만 어긋나 있었습니다. 매일 저장소 점검에서 찾았습니다.
