@@ -1382,3 +1382,15 @@
     결과물마다 하는 일이 달라 에이전트 하나 + 실행 3개 구조로는 담기 어려웠습니다. 결과물을 만드는 도중에 빠진 정보를 채우는 방식은 결과물 에이전트가 아래층을 불러야 하고 같은 재료를 동시에 요청하는 문제가 생겨서, 브랜드 · 제품 · 모델 시안을 결과물 앞에서 차례로 채우는 순서로 바꿨습니다. 지금 웹의 쇼룸 · 도록 · 컬러(`DESIGNS`)는 시안이 아니라 테마라서, 홈페이지 시안은 "없음 (새로 만듦)"으로 바로잡았습니다.
 - 미확인
     - | 4 | GitHub에서 md와 SVG가 제대로 보인다 | PR 미리보기 | 미확인 |
+
+### [#100](https://github.com/LLM-Academy/llm-02-p2-team05/pull/100) rename/보관: agent_intake_v1.svg를 archive로 옮김
+
+- `so-jung0729` · `rename/archive-agent-intake` → `dev` · 17:20 병합 · 파일 3개 · +42 −0
+- 대화 기록: [20261209_archive_agent_intake.md](conversations/20261209_archive_agent_intake.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `docs/spec/images/agent_intake_v1.svg`(입력 정리 흐름 그림)를 `git mv`로 `archive/docs_spec_images/`에 옮기고, `archive/README.md` 보관 목록에 한 줄 더했습니다.
+
+    **왜 바꿨나**
+    에이전트 구조 설계(#99)에서 입력 정리 흐름이 제품 에이전트(점검 + 대화형)로 대체되어, 설계 문서가 이 그림을 더 쓰지 않습니다. 대체 그림은 `docs/spec/images/agent_product_v1.svg`입니다. 이동 PR에 내용 수정을 섞지 않는 규칙에 따라 SVG 안에는 대체 위치를 적지 않고, 보관 목록에만 적었습니다.

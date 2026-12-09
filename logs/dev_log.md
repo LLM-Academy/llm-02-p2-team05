@@ -100,3 +100,4 @@
 | 2026-12-09 | `so-jung0729` | docs/spec: 가상 모델 추천을 FLUX로, 명세 v2 구조도를 SVG로 | [#97](https://github.com/LLM-Academy/llm-02-p2-team05/pull/97) | [20261209_virtual_model_flux.md](conversations/20261209_virtual_model_flux.md) |
 | 2026-12-09 | `lovechoi527` | docs: 속성 표 스키마, 오케스트레이터 문서, 3일차 JSON 확정 반영 | [#98](https://github.com/LLM-Academy/llm-02-p2-team05/pull/98) | [20261209_schema_orchestrator_json.md](conversations/20261209_schema_orchestrator_json.md) |
 | 2026-12-09 | `so-jung0729` | docs/spec: 에이전트 구조 3층 · 결과물별 시안 · 새 이용 순서 | [#99](https://github.com/LLM-Academy/llm-02-p2-team05/pull/99) | [20261209_agent_brand_output_runs.md](conversations/20261209_agent_brand_output_runs.md) |
+| 2026-12-09 | `so-jung0729` | rename/보관: agent_intake_v1.svg를 archive로 옮김 | [#100](https://github.com/LLM-Academy/llm-02-p2-team05/pull/100) | [20261209_archive_agent_intake.md](conversations/20261209_archive_agent_intake.md) |
