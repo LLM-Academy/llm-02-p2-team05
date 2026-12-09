@@ -64,3 +64,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: 서비스 기획의 협업 전제 항목 정리 | [#60](https://github.com/LLM-Academy/llm-02-p2-team05/pull/60) | [20261209_collab_cleanup.md](conversations/20261209_collab_cleanup.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 7절 평가 질문을 팀 밖 사용자 테스트로 변경 | [#62](https://github.com/LLM-Academy/llm-02-p2-team05/pull/62) | [20261209_collab_cleanup.md](conversations/20261209_collab_cleanup.md) |
 | 2026-12-09 | `seongjihan-19` | docs/문서: 3일차 체크리스트에 데이터셋 명세 연결 | [#63](https://github.com/LLM-Academy/llm-02-p2-team05/pull/63) | [20261209_daily_day3_data_spec_link.md](conversations/20261209_daily_day3_data_spec_link.md) |
+| 2026-12-09 | `so-jung0729` | docs/기획: 12/9 정리 자료(명세 초안)를 데일리 3일차에 연결 | [#64](https://github.com/LLM-Academy/llm-02-p2-team05/pull/64) | [20261209_daily_spec_draft.md](conversations/20261209_daily_spec_draft.md) |
