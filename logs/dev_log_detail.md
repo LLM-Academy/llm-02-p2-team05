@@ -826,3 +826,18 @@
     소형님이 추천안대로 일단 정해 두자고 했습니다("그래 일단 그렇게 해놔").
 - 미확인
     - | 2 | 5절 법 조항(인공지능기본법 표시 의무) | 원문 대조 안 함 | 미확인 |
+
+### [#66](https://github.com/LLM-Academy/llm-02-p2-team05/pull/66) chore/배포: Pages 배포 기준을 main에서 dev로 바꾸기
+
+- `so-jung0729` · `chore/deploy-pages-from-dev` → `dev` · 11:31 병합 · 파일 5개 · +52 −14
+- 대화 기록: [20261209_deploy_from_dev.md](conversations/20261209_deploy_from_dev.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    HTML 배포(GitHub Pages)의 기준 브랜치를 `main`에서 `dev`로 바꿨습니다. `deploy-pages.yml`은 `dev` 푸시에서 돌고 `dev`를 체크아웃합니다. `deploy-pages-presentation.yml`은 `dev` 기준으로 재실행합니다. 규칙 문서 두 곳도 맞췄습니다.
+
+    **왜 바꿨나**
+    작업물 모음 페이지를 `dev`의 최신 내용으로 보기 위해서입니다. Vercel 운영 배포(`apps/web/`)는 그대로 `main` 기준입니다.
+- 미확인
+    - | 1 | `dev` 병합 뒤 Pages 배포가 돈다 | Actions 실행 확인 (환경 설정 후) | 미확인 |
+    - | 2 | 작업물 모음에 dev 내용이 나온다 | 배포 사이트 확인 | 미확인 |
