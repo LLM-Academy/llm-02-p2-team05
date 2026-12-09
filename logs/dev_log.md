@@ -96,3 +96,4 @@
 | 2026-12-09 | `so-jung0729` | docs/리서치: LangGraph·RAG·메모리 기술 정리와 우리 필요 여부 | [#93](https://github.com/LLM-Academy/llm-02-p2-team05/pull/93) | [20261209_langgraph_tech_map.md](conversations/20261209_langgraph_tech_map.md) |
 | 2026-12-09 | `lovechoi527` | docs/research: 상세페이지 주장-근거 표 v1 추가 | [#94](https://github.com/LLM-Academy/llm-02-p2-team05/pull/94) | [20261209_evidence_table.md](conversations/20261209_evidence_table.md) |
 | 2026-12-09 | `lovechoi527` | docs/research: 주장-근거 표 정정 (829곳 표기, 미검증 표시) | [#95](https://github.com/LLM-Academy/llm-02-p2-team05/pull/95) | [20261209_evidence_table.md](conversations/20261209_evidence_table.md) |
+| 2026-12-09 | `lovechoi527` | docs: 메타데이터에 D40 제품 속성 표 추가 | [#96](https://github.com/LLM-Academy/llm-02-p2-team05/pull/96) | 없음 |
