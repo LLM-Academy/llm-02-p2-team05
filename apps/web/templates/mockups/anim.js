@@ -11,6 +11,8 @@
     "[data-reveal]{opacity:0;transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}" +
     "[data-reveal='up']{transform:translateY(36px)}[data-reveal='left']{transform:translateX(-48px)}" +
     "[data-reveal='right']{transform:translateX(48px)}[data-reveal='zoom']{transform:scale(.94)}" +
+    // 좁은 화면에서는 옆에서 들어오는 효과를 아래에서 올라오는 효과로 바꿈 (옆으로 밀린 칸 때문에 가로 스크롤이 생기지 않게)
+    "@media (max-width:720px){[data-reveal='left'],[data-reveal='right']{transform:translateY(36px)}}" +
     "[data-reveal].in{opacity:1;transform:none}" +
     "[data-draw] path,[data-draw] line,[data-draw] rect,[data-draw] circle{transition:stroke-dashoffset 1.6s ease}" +
     "html{scroll-behavior:smooth}";
