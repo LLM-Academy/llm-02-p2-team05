@@ -25,7 +25,7 @@ p { margin: 0; }
 /* 위쪽 줄 */
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 0 32px; height: 68px; }
 .service { font: 800 28px/1.2 var(--kr); letter-spacing: -.05em; justify-self: start; padding: 8px 0; display: inline-flex; align-items: center; gap: .3em; }
-.service .mark { width: 1em; height: 1em; flex: none; }
+.service .logo { height: 1em; width: auto; flex: none; display: block; }
 [hidden] { display: none !important; }
 .tools { display: flex; justify-content: flex-end; gap: 4px; }
 .tools button { padding: 10px 12px; font-size: 15px; color: var(--steel); border-radius: 22px; }
