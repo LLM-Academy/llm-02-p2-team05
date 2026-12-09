@@ -9,6 +9,9 @@
 # 서비스 웹페이지 (Vercel 배포, apps/web/). 준비 중인 화면이 바뀌면 이 주소는 그대로 둡니다.
 https://4sight-eyewear.vercel.app/ | 서비스 웹페이지 (Vercel 배포) | 안경 공장 홍보물 에이전트 · 지금 배포된 화면 (준비 중)
 
+# 2일차(12/8) 결과물: 기획 요약 v2 (제출용 8쪽).
+docs/plan/20261208_plan_brief_v2.html
+
 # 기획 보드: 홈에서 VOC → 페르소나 → 여정 지도 → 가치사슬 → 페인포인트 → 기획안으로 넘겨 봅니다.
 docs/plan/20261208_board_home_v1.html
 docs/plan/20261208_service_plan_v1.html
