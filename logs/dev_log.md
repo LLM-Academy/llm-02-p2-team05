@@ -48,3 +48,4 @@
 | 2026-12-09 | `pmj1124` | feat/웹: 홍보물 에이전트 화면 시안 추가 | [#44](https://github.com/LLM-Academy/llm-02-p2-team05/pull/44) | [20261209_web_ui_prototype.md](conversations/20261209_web_ui_prototype.md) |
 | 2026-12-09 | `lovechoi527` | docs/기획: 2일차 남은 기획 산출물 (한 장 기획서, AX 매트릭스, 리스크, AX Top 3) | [#45](https://github.com/LLM-Academy/llm-02-p2-team05/pull/45) | [20261208_plan_day2_remaining.md](conversations/20261208_plan_day2_remaining.md) |
 | 2026-12-09 | `lovechoi527` | docs/research: 산업 리서치 원페이지 (팬텀옵티칼) 추가 | [#46](https://github.com/LLM-Academy/llm-02-p2-team05/pull/46) | [20261209_industry_onepager_fantom.md](conversations/20261209_industry_onepager_fantom.md) |
+| 2026-12-09 | `lovechoi527` | docs/research: 3일차 데이터·자료 목록 추가 | [#47](https://github.com/LLM-Academy/llm-02-p2-team05/pull/47) | [20261209_data_sources.md](conversations/20261209_data_sources.md) |
