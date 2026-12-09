@@ -2,7 +2,7 @@
 
 - 작성일: 2026-12-09
 - 성격: **아직 코드가 없습니다.** 안경 홍보물 에이전트를 어떻게 만들지 정한 설계안입니다. 팀 확인 전 초안입니다.
-- 근거 문서: [20261209_agent_spec_v2.md](20261209_agent_spec_v2.md) (노드 · 상태 · 외부 API 조사), [docs/plan/20261209_usage_flow_v1.md](../plan/20261209_usage_flow_v1.md) (이용 흐름), [docs/plan/20261208_screen_map_v1.html](../plan/20261208_screen_map_v1.html) (화면)
+- 근거 문서: [20261209_agent_spec_v2.md](20261209_agent_spec_v2.md) (노드 · 상태 · 외부 API 조사), [docs/plan/flow/20261209_usage_flow_v1.md](../plan/flow/20261209_usage_flow_v1.md) (이용 흐름), [docs/plan/flow/20261208_screen_map_v1.html](../plan/flow/20261208_screen_map_v1.html) (화면)
 - 숫자 상한(재시도 2번 등)은 모두 **임시값**입니다. 팀 확정값이 아닙니다.
 
 ## 1. 한눈에 보기
@@ -263,7 +263,7 @@
 
 - 노드: `wearing_photo` (`imaging/wearing.py`)
 - 도는 때: 카드 확정 뒤, 정면 사진이 있을 때 (문구 3채널과 동시에)
-- 두 가지를 함께 씁니다 (2026-12-09 사용자 결정). 비교는 [docs/research/20261209_wearing_photo_methods_v1.html](../research/20261209_wearing_photo_methods_v1.html)
+- 두 가지를 함께 씁니다 (2026-12-09 사용자 결정). 비교는 [docs/research/reference/20261209_wearing_photo_methods_v1.html](../research/reference/20261209_wearing_photo_methods_v1.html)
 
 | | A · 착용 사진 (기본) | B · 분위기 컷 (선택) |
 |---|---|---|
@@ -420,7 +420,7 @@ apps/server/
 - 전자상거래 등에서의 상품 등의 정보제공에 관한 고시 (공정위고시 제2022-15호) `https://www.law.go.kr/행정규칙/전자상거래등에서의상품등의정보제공에관한고시` (2026-12-09 확인)
 - [20261209_agent_spec_v2.md](20261209_agent_spec_v2.md) 2~9절 (기술 구성, 상태, 노드, 외부 API 조사 URL)
 - [20261209_agent_spec_v1.md](20261209_agent_spec_v1.md) 5~6절 (소재 카드, 틀 칸)
-- [docs/plan/20261209_usage_flow_v1.md](../plan/20261209_usage_flow_v1.md) 4절 (이용 흐름)
-- [docs/plan/20261208_screen_map_v1.html](../plan/20261208_screen_map_v1.html) (화면)
+- [docs/plan/flow/20261209_usage_flow_v1.md](../plan/flow/20261209_usage_flow_v1.md) 4절 (이용 흐름)
+- [docs/plan/flow/20261208_screen_map_v1.html](../plan/flow/20261208_screen_map_v1.html) (화면)
 - [docs/plan/page_structure.md](../plan/page_structure.md) (책자 7섹션)
 - 형식 참고: TREAGENT `plan/spec/agent_architecture_v3.md` (2026-12-01)

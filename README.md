@@ -9,7 +9,7 @@
 [![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
 [![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
+[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/service/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
 <img src="docs/images/readme_hero.png" alt="지금의 웹페이지: 소개 페이지 한 장 (준비 중)" width="720">
 
@@ -21,9 +21,9 @@
 
 **안경 공장 홍보물 에이전트 (가칭)** 는 대구의 작은 안경테 공장이 바이어에게 보낼 홍보물을 에이전트와 대화하며 만드는 웹 서비스입니다. 에이전트가 질문으로 공장의 강점과 제품 사양을 끌어내 **소재 카드**로 정리하고, 같은 카드로 다국어 상세페이지·착용 사진·다국어 브랜드 책자·인스타 게시글을 만듭니다.
 
-- 팀: LLM Academy 2기 프로젝트 2 · 5팀 · 2026-12-07 ~ 2026-12-17 ([일차별 산출물](docs/plan/20261208_deliverable_map_v1.md))
-- 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경테 공장 ([페르소나](docs/plan/20261208_persona_profile_v1.md))
-- MVP 범위: **결과물 4종** (다국어 상세페이지, 착용 사진, 다국어 브랜드 책자, 인스타 글). 2026-12-09 팀 결정 ([피드백 분류표 C5](docs/plan/feedback_triage_v1.md))
+- 팀: LLM Academy 2기 프로젝트 2 · 5팀 · 2026-12-07 ~ 2026-12-17 ([일차별 산출물](docs/plan/service/20261208_deliverable_map_v1.md))
+- 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경테 공장 ([페르소나](docs/plan/persona/20261208_persona_profile_v1.md))
+- MVP 범위: **결과물 4종** (다국어 상세페이지, 착용 사진, 다국어 브랜드 책자, 인스타 글). 2026-12-09 팀 결정 ([피드백 분류표 C5](docs/plan/feedback/feedback_triage_v1.md))
 
 ## 주요 기능
 
@@ -39,7 +39,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 | 📱 **인스타 게시글** | 브랜드 인스타그램용 글과 이미지 | ⚪ |
 | ✅ **검수** | 카드에 없는 사실과 과장 표현을 표시하고, 말로 고칠 수 있음 | ⚪ |
 
-하지 않는 것: 판로 연결·바이어 매칭·광고 집행, 결제·쇼핑몰 자동 등록. 자세한 흐름은 [서비스 기획 v1](docs/plan/20261208_service_plan_v1.md)을 봅니다.
+하지 않는 것: 판로 연결·바이어 매칭·광고 집행, 결제·쇼핑몰 자동 등록. 자세한 흐름은 [서비스 기획 v1](docs/plan/service/20261208_service_plan_v1.md)을 봅니다.
 
 ## 기술 스택
 
