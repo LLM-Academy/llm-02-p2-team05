@@ -24,23 +24,30 @@ const HOW = [
   ["올리고 보냅니다", "대표님이 승인하면 상세페이지와 인스타 글은 바로 올리고, 책자 PDF는 바이어에게 보냅니다."],
 ];
 // 누르면 새 탭에서 예시가 열립니다 (?screen= 예시 화면, 저장하지 않음).
-const MAKES = [["상세페이지", "스마트스토어·쿠팡 손님에게", "page"], ["인스타 글", "사진과 해시태그까지", "more"], ["영문 책자", "해외 바이어에게", "more"], ["브랜드 홈페이지", "우리 안경을 한곳에", "store"]];
 const SHELF = "1486250944723-86bca2b15b06";
 const MODEL = "1513673054901-2b5f51551112"; // 안경 쓴 모델 (Unsplash 무료 사진)
+const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["인스타 글", "more", "result_instagram.png", 237, 272, "안경 사진을 쓴 인스타 게시물 예시"], ["영문 책자", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 책자 예시"]];
 function homeHTML() {
   const going = DB.items.some(started);
   const start = `<button type="button" class="main" data-do="${going ? "list" : "new"}">${going ? "내 제품 보기" : "제품 등록하기"}</button>`;
   return `<div class="home">
-    <section class="intro"><img src="${photo(MODEL, 2200)}" alt="">
-      <div class="words"><h1>안경 사진 한 장으로,<br>손님에게도 바이어에게도</h1><p>사진을 올리면 손님이 볼 상세페이지·인스타 글과 바이어가 볼 영문 책자가 만들어집니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
-      <ul class="makes">${MAKES.map(([t, x, s]) => `<li><a href="?screen=${s}" target="_blank" rel="noopener"><strong>${t}</strong>${x}<span class="ex">예시 보기</span></a></li>`).join("")}</ul>
+    <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
+      <div class="words"><h1>안경 사진 한 장으로,<br>손님에게도 바이어에게도</h1><p>사진을 올리면 상세페이지부터 인스타 글, 영문 책자까지 만들어집니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
+    </section>
+    <section class="results" id="h-results" aria-labelledby="h-results-t"><div class="results-copy"><h2 id="h-results-t">사진 한 장이,<br>이렇게 달라집니다</h2><span class="results-rule" aria-hidden="true"></span></div>
+      ${RESULTS.map(([t, s, img, w, h, alt]) => `<a class="result" href="?screen=${s}" target="_blank" rel="noopener"><span class="result-img"><img src="assets/${img}" width="${w}" height="${h}" alt="${alt}" loading="lazy"></span><h3>${t}</h3></a>`).join("")}
+    </section>
+    <section class="hm-about" id="h-about" aria-labelledby="h-about-t"><p class="hm-tag">EyeOn 소개</p>
+      <div class="hm-about-top"><div><p class="eq" aria-label="Eye 더하기 On"><span>Eye</span><i>+</i><span>On</span></p><p>‘눈여겨본다’는 뜻의 <span lang="en">keep an eye on</span>에서 따온 이름입니다.</p></div>
+        <div><h2 id="h-about-t">좋은 안경을, 눈여겨보게</h2><p>좋은 안경을 만들어도 그 좋은 점을 글과 사진으로 보여 주기는 쉽지 않습니다. 상세페이지를 쓰고, 인스타에 올리고, 바이어에게 영어로 설명하는 일은 안경을 만드는 일과는 또 다른 일이니까요.</p><p>EyeOn은 그 일을 덜어 드리려고 시작했습니다. 사진 한 장과 대표님의 말씀이면 충분합니다.</p></div></div>
+      <ul class="hm-goods">${GOODS.map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join("")}</ul>
     </section>
     <section class="looks" id="h-what"><h2>마음에 드는 홈페이지를 고르세요</h2><p>고르기만 하면 우리 안경으로 채워집니다. 나중에 바꿔도 됩니다.</p>${designCards("home")}</section>
     <section class="how" id="h-how"><h2>안경 하나, 세 단계면 됩니다</h2><ol>${HOW.map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join("")}</ol></section>
     <section class="say"><img src="${samplePhoto("s2")}" alt="" loading="lazy"><div><h2>대표님은<br>평소처럼 말씀하세요</h2>
       <dl><dt>대표님 말씀</dt><dd>마지막 연마는 제가 직접 합니다</dd><dt>손님이 읽는 문장</dt><dd>마지막 연마까지 손으로 다듬어 매끈합니다</dd><dt>바이어가 읽는 문장</dt><dd lang="en">Final polishing by hand</dd></dl></div></section>
     <section class="last"><h2>손님도 바이어도 눈여겨보는 안경으로</h2><p>EyeOn(아이온)은 '눈여겨본다'는 뜻의 keep an eye on에서 따온 이름입니다.</p><p class="acts">${start}</p></section>
-    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 화면 시안이며 AI는 연결 전입니다. 사진은 Unsplash의 무료 사진이고 예시 업체는 지어낸 것입니다.</span></footer>
+    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 화면 시안이며 AI는 연결 전입니다. 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
   </div>`;
 }
 
@@ -124,34 +131,68 @@ const BQ = () => [
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요?", hint: "홈페이지 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["story", { ...Q.story, ask: "브랜드는 어떻게 시작하셨나요?", hint: "손님과 바이어 모두 궁금해하는 이야기입니다.", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
   ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "여러 개 골라도 됩니다. 상세페이지와 인스타 글에도 쓰입니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 손 마무리, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
-  ["quote", { ask: "손님에게 꼭 하고 싶은 말이 있나요?", hint: "대표님 한마디로 소개 아래에 들어갑니다. 예: 안경은 얼굴의 일부라고 생각합니다.", chips: [["skip", "나중에 쓸게요"]], parse: (t) => t.trim().slice(0, 120) || null, retry: "한두 문장으로 적어 주세요.", place: "하고 싶은 말을 편하게 적어 주세요", show: (v) => (v === "skip" ? "나중에 쓸게요" : v) }],
-  ["year", { ...Q.year, ask: "브랜드는 몇 년에 시작했나요?" }],
+  ["quote", { ask: "손님에게 꼭 하고 싶은 말이 있나요?", hint: "대표님 한마디로 소개 아래에 들어갑니다. 예: 안경은 얼굴의 일부라고 생각합니다.", chips: [], parse: (t) => t.trim().slice(0, 120) || null, retry: "한두 문장으로 적어 주세요.", place: "하고 싶은 말을 편하게 적어 주세요", show: (v) => (v === "skip" ? "나중에 쓸게요" : v) }],
+  ["year", { ...Q.year, ask: "브랜드는 몇 년에 시작했나요?", retry: "시작한 해를 숫자로 알려 주세요. 예: 2005" }],
   ["email", Q.email],
 ];
-let bPicked = [];
-let bAt = null, bError = "";
+// 한 화면 카드형: 질문을 모두 보여 주고, 순서 없이 채우면 바로 저장합니다.
+let bErr = {}, bLast = null, bSaved = false;
 const bGet = (k) => { const v = k === "site" ? DB.site.name : DB.brand[k]; return Array.isArray(v) ? (v.length ? v : "") : v || ""; };
-const bNow = () => bAt || (BQ().find(([k]) => !bGet(k)) || [])[0] || null;
-function brandHTML() {
-  const now = bNow(), q = now && BQ().find(([k]) => k === now)[1];
-  const log = BQ().filter(([k]) => bGet(k) || k === now).map(([k, x]) => k === now
-    ? `<p class="agent ask">${esc(x.ask)}</p>${x.hint ? `<p class="hint">${esc(x.hint)}</p>` : ""}${bError ? `<p class="error" role="alert">${esc(bError)}</p>` : ""}`
-    : `<p class="agent">${esc(x.ask)}</p><button type="button" class="me" data-bedit="${k}" aria-label="${esc(x.ask)} 답 고치기">${esc(x.show(bGet(k)))}<small>고치기</small></button>`).join("");
-  const b = DB.brand, tale = enOf(STORIES, b.story), motto = enOf(MOTTOS, b.motto), own = (v) => `<span class="ko">${esc(v)}</span>`;
-  return `<div class="wide brandchat"><div class="head"><h1>브랜드 정보</h1></div><p>대화로 답하면 홈페이지와 모든 제품에 똑같이 들어갑니다. 보낸 답을 누르면 다시 고칠 수 있습니다.</p>
-    <div class="bc"><section class="chat" aria-label="브랜드 정보 대화"><div class="log" aria-live="polite">${log}${now ? "" : `<p class="agent ask">모두 채웠습니다. 고칠 답이 있으면 눌러 주세요.</p>`}</div>
-      ${now ? `<div class="answer"><div class="chips">${q.chips.map(([v, t]) => q.multi ? `<button type="button" data-bpick="${esc(v)}" aria-pressed="${bPicked.includes(v)}">${esc(t)}</button>` : `<button type="button" data-bv="${esc(v)}">${esc(t)}</button>`).join("")}${q.multi && bPicked.length ? `<button type="button" class="go" data-bdone>${bPicked.length}개 선택 완료</button>` : ""}</div>
-        <form id="bform"><label class="sr" for="btext">직접 입력</label><input id="btext" type="text" autocomplete="off" placeholder="${esc(q.place)}"><button type="submit">보내기</button></form></div>` : ""}</section>
-      <aside class="bc-peek" aria-label="홈페이지 미리보기"><p class="cap">홈페이지 브랜드 소개에 이렇게 들어갑니다</p>
-        <div lang="en"><b>${esc(bGet("site") || "Your brand")}</b><h2>${b.motto ? (motto ? esc(motto) : own(b.motto)) : "About us"}</h2>${b.story ? `<p>${tale ? esc(tale) : own(b.story)}</p>` : ""}${b.strengths?.length ? `<ul>${b.strengths.map((k) => `<li>${esc(enOf(STRENGTHS, k))}</li>`).join("")}</ul>` : ""}${b.quote && b.quote !== "skip" ? `<blockquote>${own(b.quote)}</blockquote>` : ""}${b.year ? `<p class="since">Since ${esc(b.year)}</p>` : ""}${b.email ? `<p class="mail">Contact: ${esc(b.email)}</p>` : ""}</div>${[b.motto, b.story, b.quote].some((v) => v && v !== "skip" && !enOf(MOTTOS, v) && !enOf(STORIES, v)) ? `<p class="cap">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}</aside></div></div>`;
+function setBrandField(k, raw) {
+  const q = BQ().find(([x]) => x === k)[1];
+  const empty = Array.isArray(raw) ? !raw.length : !String(raw).trim();
+  const v = empty ? null : Array.isArray(raw) || q.chips.some(([c]) => c === raw) ? raw : q.parse(String(raw).trim());
+  if (!empty && !v) { bErr[k] = q.retry || "다시 적어 주세요."; return look("brand"); }
+  delete bErr[k];
+  if (k === "site") DB.site.name = v || "";
+  else if (!v) { delete DB.brand[k]; if (BRAND.includes(k)) DB.items.forEach((p) => delete p.a[k]); }
+  else if (BRAND.includes(k)) setBrand(k, v); else DB.brand[k] = v;
+  bLast = k; bSaved = true; save(); look("brand");
 }
-function answerBrand(t) {
-  const k = bNow(); if (!k) return;
-  const q = BQ().find(([x]) => x === k)[1], v = Array.isArray(t) ? t : q.parse(String(t).trim());
-  if (!v) { bError = q.retry || "다시 적어 주세요."; return look("brand"); }
-  if (k === "site") DB.site.name = v; else if (BRAND.includes(k)) setBrand(k, v); else DB.brand[k] = v;
-  bAt = null; bError = ""; bPicked = []; save(); look("brand");
-  document.getElementById("btext")?.focus();
+function brandHTML() {
+  const flash = bLast; bLast = null;
+  const total = BQ().length, answered = BQ().filter(([k]) => bGet(k) && bGet(k) !== "skip").length;
+  const optional = ["quote"];
+  const card = ([k, q]) => {
+    const val = bGet(k), picked = Array.isArray(val) ? val : [];
+    const known = q.chips.some(([c]) => c === val), own = val && !known && !Array.isArray(val) ? val : "";
+    const chips = k === "site" || k === "year" || k === "email" || k === "quote" ? ""
+      : `<div class="bf-chips" role="group" aria-label="${esc(q.cap || q.ask)}">${q.chips.map(([v, t]) => q.multi
+        ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
+        : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
+    const input = q.multi ? ""
+      : k === "quote" ? `<textarea name="quote" rows="2" maxlength="120" placeholder="${esc(q.place)}…">${val && val !== "skip" ? esc(val) : ""}</textarea>`
+      : `<input name="${k}" type="${k === "email" ? "email" : "text"}"${k === "year" ? ' inputmode="numeric"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""}${k === "email" ? ' autocomplete="email"' : ' autocomplete="off"'} value="${esc(k === "motto" || k === "story" ? own : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}…">`;
+    const done = val && val !== "skip";
+    return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
+      ${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}${chips}${input.replace("<input ", `<input id="bfi-${k}" `).replace("<textarea ", `<textarea id="bfi-${k}" `)}
+      ${bErr[k] ? `<p class="bf-err" role="alert">${esc(bErr[k])}</p>` : ""}</div>`;
+  };
+
+  // 오른쪽: 홈페이지 브랜드 소개 미리보기. 아직 채우지 않은 곳은 빈 자리로 보여 줍니다.
+  const b = DB.brand, ownTxt = (v) => `<span class="ko">${esc(v)}</span>`;
+  const part = (k, html, empty) => `<div class="pv-${k}${flash === k ? " flash" : ""}">${html || `<span class="pv-empty">${empty}</span>`}</div>`;
+  const motto = b.motto ? (enOf(MOTTOS, b.motto) ? esc(enOf(MOTTOS, b.motto)) : ownTxt(b.motto)) : "";
+  const tale = b.story ? (enOf(STORIES, b.story) ? esc(enOf(STORIES, b.story)) : ownTxt(b.story)) : "";
+  const tags = b.strengths?.length ? `<ul>${b.strengths.map((k) => `<li>${esc(enOf(STRENGTHS, k))}</li>`).join("")}</ul>` : "";
+  const quote = b.quote && b.quote !== "skip" ? `<blockquote>${ownTxt(b.quote)}</blockquote>` : "";
+  const meta = [b.year && `Since ${esc(b.year)}`, b.email && esc(b.email)].filter(Boolean).join(`<span aria-hidden="true"> · </span>`);
+  const korean = [b.motto, b.story, b.quote].some((v) => v && v !== "skip" && !enOf(MOTTOS, v) && !enOf(STORIES, v));
+  const site = bGet("site");
+
+  return `<div class="wide brandchat"><div class="bc-head"><div><h1>브랜드 정보</h1><p>채운 내용은 홈페이지와 모든 제품에 똑같이 들어갑니다. 순서 없이 채워도 됩니다.</p></div>
+      <p class="bc-saved" role="status">${bSaved ? "자동 저장됨 · " : ""}${total}개 중 ${answered}개 채움</p></div>
+    <div class="bc"><form id="bcards" class="bcards" novalidate aria-label="브랜드 정보">${BQ().map(card).join("")}</form>
+      <aside class="bc-peek" aria-label="홈페이지 미리보기"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>내 홈페이지 미리보기</p>
+        <div class="pv-card"><div class="pv-body" lang="en">
+            ${part("site", site ? `<b translate="no">${esc(site)}</b>` : "", "브랜드 이름")}
+            ${part("motto", motto ? `<h2>${motto}</h2>` : "", "한 줄 철학")}
+            ${part("story", tale ? `<p>${tale}</p>` : "", "시작한 이야기")}
+            ${part("strengths", tags, "우리만의 강점")}
+            ${quote ? part("quote", quote) : ""}
+            ${part("year", meta ? `<p class="pv-meta">${meta}</p>` : "", "시작한 해 · 연락처")}
+          </div></div>
+        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}</aside></div></div>`;
 }
 
 /* 디자인 고르기 */
@@ -296,3 +337,33 @@ function aboutParts() {
 
 const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><img src="${samplePhoto("s3", 2000)}" alt=""><h1>EyeOn 소개</h1><p>손님도 바이어도 눈여겨보는 안경을 위해 만들었습니다.</p></section>${aboutParts()}
   <section class="last"><h2>안경 사진 한 장으로 시작해 보세요</h2><p class="acts"><button type="button" class="main" data-do="new">제품 등록하기</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></section></div>`;
+
+/* 가입·로그인 (화면 시안: 서버가 없어 실제로 가입되지 않고, 비밀번호는 어디에도 저장하지 않습니다) */
+let sMode = "signup", sError = "";
+function signupHTML() {
+  const join = sMode === "signup";
+  return `<div class="join"><div class="join-art"><img src="${photo(MODEL, 1400)}" alt=""><p>안경 사진 한 장으로,<br>손님에게도 바이어에게도</p></div>
+    <div class="join-box"><h1>${join ? "EyeOn 시작하기" : "다시 오신 걸 환영합니다"}</h1><p class="lead">${join ? "가입하면 바로 첫 제품을 등록할 수 있습니다." : "가입한 방법으로 로그인해 주세요."}</p>
+      <div class="sns"><button type="button" class="google" data-sns="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="kakao" data-sns="kakao">카카오로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="naver" data-sns="naver">네이버로 ${join ? "시작하기" : "로그인"}</button></div>
+      <p class="or"><span>또는 이메일로</span></p>
+      <form id="sform" novalidate>
+        <label>이메일<input name="email" type="email" autocomplete="email" spellcheck="false" placeholder="hello@example.com…"></label>
+        <label>비밀번호<input name="pw" type="password" autocomplete="${join ? "new-password" : "current-password"}" placeholder="${join ? "8자 이상…" : ""}"></label>
+        ${join ? `<label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
+        ${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}
+        <button type="submit" class="main">${join ? "이메일로 가입하기" : "로그인"}</button>
+      </form>
+      <p class="switch">${join ? "이미 계정이 있나요?" : "아직 계정이 없나요?"} <button type="button" data-smode="${join ? "login" : "signup"}">${join ? "로그인" : "가입하기"}</button></p>
+      ${AUTH_CONFIG.server ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`}
+    </div></div>`;
+}
+function submitSignup(form) {
+  const f = new FormData(form), email = String(f.get("email")).trim(), pw = String(f.get("pw"));
+  sError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@example.com"
+    : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
+    : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
+    : sMode === "signup" && !f.get("agree") ? "이용약관과 개인정보 처리방침에 동의해 주세요."
+    : "";
+  if (sError) { look("signup"); document.querySelector("#sform input")?.focus(); return; }
+  sMode = "signup"; look("list");
+}

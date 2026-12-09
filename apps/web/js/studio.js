@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "design", "site", "store", "more", "share", "buyer", "about"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "design", "site", "store", "more", "share", "buyer", "about", "signup"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -446,12 +446,12 @@ function renderPage() {
 function render() {
   const screen = view || S.step, full = FULL.includes(screen);
   document.body.dataset.screen = screen;
-  const inside = !shared && screen !== "home" && screen !== "about"; // 왼쪽 메뉴가 있는 작업실 화면
+  const inside = !shared && screen !== "home" && screen !== "about" && screen !== "signup"; // 왼쪽 메뉴가 있는 작업실 화면
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { about: aboutHTML, home: homeHTML, list: listHTML, brand: brandHTML, design: designHTML, site: siteHTML, store: () => storeHTML(siteData()), more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
+    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, home: homeHTML, list: listHTML, brand: brandHTML, design: designHTML, site: siteHTML, store: () => storeHTML(siteData()), more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
   } else { ({ info: renderInfo, wear: renderWear, page: renderPage })[screen](); renderChat(); }
   save();
 }
@@ -513,10 +513,10 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.do) act(b.dataset.do, b);
   if (b.dataset.open) open(b.dataset.open);
   if (b.dataset.look) look(b.dataset.look);
-  if (b.dataset.bv) answerBrand(b.dataset.bv);
-  if (b.dataset.bpick) { const v = b.dataset.bpick; bPicked = bPicked.includes(v) ? bPicked.filter((x) => x !== v) : [...bPicked, v]; look("brand"); }
-  if (b.dataset.bdone !== undefined) answerBrand(bPicked);
-  if (b.dataset.bedit) { bAt = b.dataset.bedit; bError = ""; bPicked = Array.isArray(DB.brand[bAt]) ? [...DB.brand[bAt]] : []; look("brand"); document.getElementById("btext")?.focus(); }
+  if (b.dataset.bset) { const k = b.dataset.bset, v = b.dataset.v; setBrandField(k, bGet(k) === v ? "" : v); document.querySelector(`[data-bset="${k}"][data-v="${v}"]`)?.focus(); }
+  if (b.dataset.btog) { const k = b.dataset.btog, v = b.dataset.v, cur = Array.isArray(DB.brand[k]) ? DB.brand[k] : []; setBrandField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-btog="${k}"][data-v="${v}"]`)?.focus(); }
+  if (b.dataset.smode) { sMode = b.dataset.smode; sError = ""; look("signup"); }
+  if (b.dataset.sns && !startLogin(b.dataset.sns)) { sMode = "signup"; sError = ""; look("list"); } // 키가 없으면 시안 동작
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
   if (b.dataset.pick) { DB.site.design = b.dataset.pick; DB.items.forEach(withDesign); look("site"); }
   if (b.dataset.jump) b.closest(".store").querySelector("section." + b.dataset.jump).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -535,15 +535,18 @@ $("#full").addEventListener("change", (e) => {
   $(".wide").classList.toggle("korean", S.korean);
   save();
 });
-$("#full").addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "bform") answerBrand(e.target.btext.value); });
+$("#full").addEventListener("change", (e) => { const f = e.target; if (f.form?.id === "bcards" && f.name) setBrandField(f.name, f.value); });
+$("#full").addEventListener("keydown", (e) => { if (e.target.form?.id === "bcards" && e.target.tagName === "INPUT" && e.key === "Enter") { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) e.target.blur(); } });
+$("#full").addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "sform") submitSignup(e.target); });
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".cta")) return;
   e.preventDefault(); // 주소의 # 뒤에 제품 정보가 있어 바꾸지 않습니다.
   e.target.closest(".page").querySelector(".contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
-$(".menu").addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+$(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => look("home"));
 $("#mine").addEventListener("click", () => look("list"));
+$("#join").addEventListener("click", () => { sMode = "login"; sError = ""; look("signup"); });
 
 // 바이어가 홈페이지 링크로 열었을 때 목록과 제품 사이를 오갑니다. 브라우저의 뒤로 가기도 됩니다.
 function showGoods() { const p = DB.items[history.state?.goods]; if (p) S = p; look(p ? "buyer" : "store"); }
@@ -565,6 +568,7 @@ if (siteLink || location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.cuts = [{ model: "a", color: "black", y: 0, scale: 100 }];
   S.okPage = pageKey();
-  if (["home", "list", "brand", "design", "site", "store"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "brand", "design", "site", "store", "about", "signup"].includes(demoScreen)) look(demoScreen);
   else go(["info", "wear", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "info");
 } else render();
+finishLogin(); // 간편 로그인에서 돌아왔으면 마무리
