@@ -5,11 +5,16 @@ const FRAME_COLORS = { black: "#1b1e20", silver: "#8e999e", brown: "#6d4530", go
 
 const photo = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&auto=format&fit=crop`;
 
-// Unsplash 무료 사진. eyes는 사진 너비를 1로 봤을 때 눈동자 위치, w·x·y는 400x480 칸에 놓는 크기와 위치.
+// 예시 제품 사진(Unsplash). 업체 이름과 사양은 지어낸 것입니다. 값은 [사진, 확대]
+const SAMPLES = { sample: ["1602703522866-fb486308da5d", 1.15], s2: ["1574258495973-f010dfbb5371", 1.25], s3: ["1646083774155-2a40b675641d", 1.35], s4: ["1646084081219-1090f72a531c", 1.2] };
+const samplePhoto = (k, w = 1400) => `https://images.unsplash.com/photo-${SAMPLES[k][0]}?w=${w}&h=${Math.round(w * 0.64)}&q=80&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.5&fp-z=${SAMPLES[k][1]}`;
+
+// 실제 인물은 쓰지 않습니다(명세 6절). AI 가상 모델이 나올 때까지 마네킹 사진(Unsplash)을 씁니다.
+// eyes는 사진 너비를 1로 봤을 때 눈 위치, w·x·y는 400x480 칸에 놓는 크기와 위치.
 const MODELS = [
-  { id: "a", name: "밝은 배경", src: "1580489944761-15a19d654956", ratio: 1.2586, w: 480, x: -40, y: -80, eyes: [[0.423, 0.631], [0.579, 0.633]] },
-  { id: "b", name: "어두운 배경", src: "1506794778202-cad84cf45f1d", ratio: 1.5, w: 420, x: -9, y: 0, eyes: [[0.4, 0.44], [0.595, 0.435]] },
-  { id: "c", name: "회색 배경", src: "1507003211169-0a1dd7228f2d", ratio: 1.5, w: 430, x: 0, y: 0, eyes: [[0.375, 0.514], [0.557, 0.5075]] },
+  { id: "a", name: "흰색 마네킹", src: "1560543771-d6be753115cd", ratio: 0.667, px: 2800, w: 1380, x: -740, y: -29, eyes: [[0.652, 0.166], [0.711, 0.166]] },
+  { id: "b", name: "베이지 마네킹", src: "1642980553967-a0d41211b21c", ratio: 1.5, px: 1200, w: 420, x: -4, y: -18, eyes: [[0.367, 0.519], [0.602, 0.519]] },
+  { id: "c", name: "회색 마네킹", src: "1789925941254-2f9eaafa8171", ratio: 1.333, px: 1200, w: 340, x: 18, y: -11, eyes: [[0.383, 0.625], [0.686, 0.614]] },
 ];
 
 // 3D 안경 이미지. 아직 못 불러왔거나 3D를 못 쓰는 기기면 선으로 그린 그림을 씁니다.
@@ -21,7 +26,7 @@ function shot(name, ...args) {
   if (!shots.has(key)) try { shots.set(key, studio3d[name](...args)); } catch { shots.set(key, ""); }
   return shots.get(key);
 }
-import("./eyewear3d.js").then((m) => { studio3d = m; if (view !== "home") render(); }).catch(() => {});
+import("./eyewear3d.js").then((m) => { studio3d = m; render(); }).catch(() => {});
 
 // 단위 mm, 가운데(브릿지)가 0,0
 function frameFront(size, color, thick, worn) {
@@ -65,9 +70,18 @@ function portrait(m, cut, product) {
       ? `<g transform="${at}" style="mix-blend-mode:multiply"><image href="${product.photo}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}"/></g>`
       : `<g transform="${at}" style="filter:drop-shadow(0 1.6px 1.4px rgb(30 12 4 / .45))">${frameFront(product.size, cut.color, product.thick, true)}</g>`;
   }
-  return `<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${m.name} 예시 모델">
-    <image href="${photo(m.src, 1200)}" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.w * m.ratio}"/>${glasses}
+  return `<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${m.name}">
+    <rect width="400" height="480" fill="#fff"/><image href="${photo(m.src, m.px)}" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.w * m.ratio}"/>${glasses}
   </svg>`;
+}
+
+// 측면·상세 사진은 배경을 그대로 두고 크기만 줄입니다. 다시 그리므로 위치 정보(EXIF)도 빠집니다.
+async function shrinkPhoto(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+  const cv = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.8);
 }
 
 // 사진을 줄이고, 가장자리와 비슷한 색의 배경을 지운 뒤 제품만 남깁니다.
