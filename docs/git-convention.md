@@ -195,6 +195,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
   - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 올린 뒤 배포를 직접 다시 실행합니다 (봇의 push는 다른 워크플로를 깨우지 않기 때문).
   - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
 - 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
+  - `docs/` 아래 md는 같은 경로의 html로 바꿔 올립니다 (`markdown` 패키지, 배포 워크플로가 설치). 같은 이름의 html이 있으면 html을 씁니다. md끼리 링크는 html로 고치고, 배포하지 않는 md 링크는 GitHub 원본 화면으로 잇습니다.
 - **첫 화면은 결과물만**: `.github/site/results.txt`에 적은 html이 "결과물"로 적은 순서대로 보이고, 첫 줄이 "여기서 시작" 카드가 됩니다. 나머지 html은 토글로 나뉜 "작업 과정·근거 자료" 쪽에 들어갑니다. 배포는 되므로 결과물 속 링크가 깨지지 않습니다.
   - **하루 끝에 한 번 정리**: 18:07 자동 승격 전에, 그날 `dev`에 들어온 html 중 결과물을 골라 `results.txt`를 고치는 PR(`chore/config-pages-results-YYYYMMDD`)을 하나 올립니다. 작업 PR마다 고치지 않아도 됩니다. 정리 전까지 새 html은 "작업 과정·근거 자료" 쪽에 보입니다. 목록에 적은 파일이 없으면 배포 로그에 경고가 나옵니다.
   - 아예 올리지 않을 파일은 `backup/`에 두거나 `exclude.txt`에 적습니다.

@@ -6,6 +6,8 @@ TREAGENT(k-1026/TREAGENT)의 .github/scripts/build_site.py를 이 저장소에 �
 - 저장소의 모든 .html을 같은 경로로 복사합니다.
 - 항상 빼는 폴더: backup/(어느 위치든, 만드는 과정), apps/(웹앱 코드), .git, node_modules, _site.
   .github/site/exclude.txt에 적은 경로도 뺍니다.
+- docs/ 아래 .md는 같은 경로의 .html로 바꿔 올립니다 (markdown 패키지 필요: pip install markdown).
+  같은 이름의 .html이 이미 있으면 html을 씁니다. md끼리 링크한 곳은 .html로 고쳐 연결합니다.
 - html이 상대경로로 참조하는 파일(이미지, 다른 문서 등)도 같은 경로로 함께 복사합니다.
   단, 빼는 폴더 안의 파일은 참조해도 복사하지 않습니다 (backup이 새지 않게).
 - 모든 html의 <title>을 읽어 목차(index.html)를 만듭니다.
@@ -21,6 +23,11 @@ import os
 import re
 import shutil
 from urllib.parse import quote, unquote, urlsplit
+
+try:
+    import markdown
+except ImportError:  # main()에서 md가 있을 때만 막습니다.
+    markdown = None
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SKIP_DIRS = {".git", "node_modules", "_site", "apps", "backup"}
@@ -92,9 +99,100 @@ def find_html(pats):
     return found
 
 
+def find_md(pats):
+    """docs/ 아래 md를 찾습니다. 같은 이름의 html이 있으면 html이 원본이므로 뺍니다 (CLAUDE.md: 같은 내용은 같은 폴더)."""
+    found = []
+    base = os.path.join(ROOT, "docs")
+    for b, dirs, files in os.walk(base):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for f in sorted(files):
+            if not f.lower().endswith(".md"):
+                continue
+            full = os.path.join(b, f)
+            rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
+            if is_excluded(rel, pats) or os.path.exists(os.path.splitext(full)[0] + ".html"):
+                continue
+            found.append(rel)
+    return found
+
+
+def md_title(text, rel):
+    m = re.search(r"^#[ \t]+(.+?)[ \t]*$", text, re.M)
+    return m.group(1).strip() if m else os.path.splitext(os.path.basename(rel))[0]
+
+
+MD_LINK_RE = re.compile(r'href="([^"]+?)\.md(#[^"]*)?"', re.I)
+REPO_BLOB = (
+    os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/"
+    + os.environ.get("GITHUB_REPOSITORY", "LLM-Academy/llm-02-p2-team05") + "/blob/main/"
+)
+MD_PAGE = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#ffffff; --text:#1f2328; --muted:#6b7077; --line:#e2e2de; --accent:#1f6feb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181b; --card:#1f2226; --text:#e8eaed; --muted:#9aa0a6; --line:#33373c; --accent:#6ea8fe; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.7 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; overflow-wrap:anywhere; }
+  a { color:var(--accent); }
+  .back { font-size:.9rem; color:var(--muted); }
+  h1, h2, h3 { line-height:1.35; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; display:block; overflow-x:auto; font-size:.92rem; }
+  th, td { border:1px solid var(--line); padding:6px 10px; vertical-align:top; text-align:left; }
+  th { background:var(--card); }
+  code { background:var(--card); padding:1px 5px; border-radius:4px; font-size:.9em; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
+  pre code { padding:0; background:none; }
+  blockquote { margin:12px 0; padding:4px 14px; border-left:3px solid var(--line); color:var(--muted); }
+  img { max-width:100%; height:auto; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="__UP__index.html">← 목차</a> · 원본 <code>__SRC__</code></p>
+__BODY__
+</main>
+</body>
+</html>
+"""
+
+
+def render_md(text, rel, is_published):
+    """md 본문을 html 조각으로 바꿉니다. 배포하는 문서(is_published)로 가는 md 링크는 .html로 고치고, 나머지 md 링크는 목록으로 돌려줍니다."""
+    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    base = os.path.dirname(rel)
+    unpublished = []
+
+    def fix(m):
+        raw, frag = m.group(1), m.group(2) or ""
+        if urlsplit(raw).scheme or raw.startswith("//"):
+            return m.group(0)
+        target = os.path.normpath(os.path.join(base, unquote(raw) + ".md")).replace(os.sep, "/")
+        if is_published(target):
+            return f'href="{raw}.html{frag}"'
+        # 배포하지 않는 md(예: archive/, 저장소 루트 문서)는 GitHub 원본 화면으로 연결합니다.
+        unpublished.append(target)
+        return f'href="{REPO_BLOB}{target}{frag}"'
+
+    return MD_LINK_RE.sub(fix, body), unpublished
+
+
 def local_refs(rel):
     """html 하나가 참조하는 저장소 안의 파일 경로(루트 기준)를 돌려줍니다. 없는 파일은 missing에 모읍니다."""
     text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+    return refs_in(text, rel)
+
+
+def refs_in(text, rel, skip=frozenset(), no_md=False):
+    """text(html)가 rel 위치에서 참조하는 저장소 안의 파일을 찾습니다.
+    skip: 이미 다른 페이지로 옮긴 경로(렌더된 md의 html)는 확인하지 않습니다.
+    no_md: md 파일을 복사하지 않습니다 (배포하지 않는 md를 가리키면 missing으로 모읍니다)."""
     found, missing = set(), set()
     for raw in REF_RE.findall(text):
         parts = urlsplit(raw.strip())
@@ -107,6 +205,11 @@ def local_refs(rel):
             missing.add(raw)
             continue
         target = target.replace(os.sep, "/")
+        if target in skip:
+            continue
+        if no_md and target.lower().endswith(".md"):
+            missing.add(raw)
+            continue
         if os.path.isfile(os.path.join(ROOT, target)):
             found.add(target)
         else:
@@ -362,20 +465,63 @@ def main():
             no_title.append(rel)
         info.append({"path": rel, "title": title, "desc": desc})
 
+    md_rels = find_md(pats)
+    if md_rels and markdown is None:
+        raise SystemExit("docs/ 아래 md를 html로 바꾸려면 `pip install markdown`이 필요합니다.")
+    md_set = set(md_rels)
+    md_skip = frozenset(r[:-3] + ".html" for r in md_rels)
+
+    def is_published(md_target):
+        # md로 바꿔 올리는 문서이거나, 같은 이름의 html이 배포되는 경우 (html 쪽이 원본)
+        if md_target in md_set:
+            return True
+        html_target = md_target[:-3] + ".html"
+        return os.path.isfile(os.path.join(ROOT, html_target)) and not is_excluded(html_target, pats)
+
+    md_pages = {}
+    for rel in md_rels:
+        text = open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace").read()
+        body, unpublished = render_md(text, rel, is_published)
+        for raw in unpublished:
+            warnings.append(f"{rel}: 배포하지 않는 md를 가리킴 '{raw}' (GitHub 원본 링크로 바꿈)")
+        refs, missing = refs_in(body, rel, skip=md_skip, no_md=True)
+        for r in refs:
+            if is_excluded(r, pats):
+                warnings.append(f"{rel}: 배포에서 빼는 파일 참조 '{r}' (사이트에서 깨짐)")
+            else:
+                copy.add(r)
+        for m in missing:
+            warnings.append(f"{rel}: 없는 파일 참조 '{m}'")
+        out_rel = rel[:-3] + ".html"
+        title = md_title(text, rel)
+        page = (
+            MD_PAGE.replace("__TITLE__", html.escape(title))
+            .replace("__UP__", "../" * rel.count("/"))
+            .replace("__SRC__", html.escape(rel))
+            .replace("__BODY__", body)
+        )
+        md_pages[out_rel] = page
+        info.append({"path": out_rel, "title": title, "desc": ""})
+
     for rel in sorted(copy):
         dst = os.path.join(out, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(os.path.join(ROOT, rel), dst)
 
+    for out_rel, page in md_pages.items():
+        dst = os.path.join(out, out_rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, "w", encoding="utf-8").write(page)
+
     results = read_list(RESULTS_FILE)
     for r in results:
-        if not is_url(r) and r not in pages:
+        if not is_url(r) and r not in pages and r not in md_pages:
             warnings.append(f"results.txt: 배포할 html에 없는 경로 '{r}' (목차에서 뺌)")
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(make_index(info, parse_results(results)))
     open(os.path.join(out, ".nojekyll"), "w").close()
 
     size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(out) for f in fs)
-    print(f"html {len(pages)}개, 함께 복사한 참조 파일 {len(copy) - len(pages)}개, 합계 {size / 1024 / 1024:.1f}MB -> {out}")
+    print(f"html {len(pages)}개, md를 html로 바꾼 것 {len(md_pages)}개, 함께 복사한 참조 파일 {len(copy) - len(pages)}개, 합계 {size / 1024 / 1024:.1f}MB -> {out}")
     for w in warnings:
         print("경고:", w)
     for n in no_title:
