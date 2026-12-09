@@ -1021,3 +1021,15 @@
     운영 주소(`4sight-eyewear.vercel.app`)의 `/`, `/index.html`, `/screens.html`이 모두 404였습니다. Vercel 프로젝트 `4sight` 설정이 "Framework Other, Output Directory: `public` if it exists, or `.`"이라서, 로고·파비콘 PR(#74)로 `public/`이 생긴 뒤에는 `public/` 안의 그림만 배포되고 있었습니다(`/favicon.ico`는 200). `public/`을 없애면 `apps/web/` 전체가 배포됩니다.
 - 미확인
     - | 4 | 병합·배포 후 운영 주소 `/`가 열린다 | 배포 후 주소 열기 | 미확인 |
+
+### [#78](https://github.com/LLM-Academy/llm-02-p2-team05/pull/78) fix/웹: 탭 제목을 "EYEON 아이온"으로 변경
+
+- `lovechoi527` · `fix/web-tab-title` → `dev` · 13:47 병합 · 파일 2개 · +28 −1
+- 대화 기록: [20261209_web_tab_title.md](conversations/20261209_web_tab_title.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    첫 화면(`apps/web/index.html`)의 브라우저 탭 제목을 "EyeOn 아이온 (화면 시안)"에서 "EYEON 아이온"으로 바꿨습니다.
+
+    **왜 바꿨나**
+    소형님 요청입니다. 채택 로고의 표기(EYEON)에 맞춥니다.
