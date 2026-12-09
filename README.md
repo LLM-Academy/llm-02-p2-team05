@@ -83,7 +83,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
 - Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
-- `apps/web/public/` 폴더는 만들지 않습니다. Vercel 프로젝트 설정이 `public/`이 있으면 그 폴더만 배포해서 첫 화면이 404가 됩니다 (2026-12-09 확인). 로고·파비콘은 `apps/web/` 바로 아래에 둡니다.
+- `apps/web/public/` 폴더는 만들지 않습니다. Vercel 프로젝트 설정이 `public/`이 있으면 그 폴더만 배포해서 첫 화면이 404가 됩니다 (2026-12-09 확인). 로고·파비콘 PNG는 `apps/web/assets/`에 두고, 브라우저가 자동으로 찾는 `favicon.ico`만 `apps/web/` 바로 아래에 둡니다.
 - 문서 목록과 미리보기: [docs/README.md](docs/README.md#주요-문서)
 
 ## 실행 방법
