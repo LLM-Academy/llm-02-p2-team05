@@ -93,3 +93,4 @@
 | 2026-12-09 | `lovechoi527` | docs/문서: docs/README의 design 행에 favicon.ico 위치 바로잡기 | [#90](https://github.com/LLM-Academy/llm-02-p2-team05/pull/90) | [20261209_readme_design_path.md](conversations/20261209_readme_design_path.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 시나리오의 초청 메일 문장, To-Be 순서, 하루 표 설명 고치기 | [#91](https://github.com/LLM-Academy/llm-02-p2-team05/pull/91) | [20261209_scenario_fixes.md](conversations/20261209_scenario_fixes.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 결과물 범위를 4종, 상세페이지 먼저로 문서 맞추기 | [#92](https://github.com/LLM-Academy/llm-02-p2-team05/pull/92) | [20261209_deliverable_order.md](conversations/20261209_deliverable_order.md) |
+| 2026-12-09 | `so-jung0729` | docs/리서치: LangGraph·RAG·메모리 기술 정리와 우리 필요 여부 | [#93](https://github.com/LLM-Academy/llm-02-p2-team05/pull/93) | [20261209_langgraph_tech_map.md](conversations/20261209_langgraph_tech_map.md) |
