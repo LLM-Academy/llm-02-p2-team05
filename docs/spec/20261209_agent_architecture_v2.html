@@ -25,7 +25,7 @@ svg { width: 100%; min-width: 1280px; display: block; }
 <div class="diagram-container">
 <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agent-architecture-v2-title agent-architecture-v2-desc">
 <title id="agent-architecture-v2-title">홍보물 에이전트 전체 구조</title>
-<desc id="agent-architecture-v2-desc">업체가 웹 화면에 올린 사진과 메모를 LangGraph 에이전트가 소재 카드로 정리하고, Claude로 문구를, Gemini로 가상 모델을 만든 뒤 착용 사진 합성과 렌더를 거쳐 결과물 4종을 내는 구조.</desc>
+<desc id="agent-architecture-v2-desc">업체가 웹 화면에 올린 사진과 메모를 LangGraph 에이전트가 소재 카드로 정리하고, Claude로 문구를, Cloudflare Workers AI(FLUX.1 schnell)로 가상 모델을 만든 뒤 착용 사진 합성과 렌더를 거쳐 결과물 4종을 내는 구조.</desc>
 <defs>
   <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/></pattern>
   <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
@@ -106,7 +106,7 @@ svg { width: 100%; min-width: 1280px; display: block; }
 <rect x="696" y="96" width="184" height="72" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
 <rect x="704" y="104" width="36" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
 <text x="722.0" y="113" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">IMAGE</text>
-<text x="788.0" y="135.0" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">Gemini 이미지</text>
+<text x="788.0" y="135.0" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" text-anchor="middle">FLUX.1 schnell</text>
 <text x="788.0" y="151.0" fill="#4f5d75" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">virtual model x3</text>
 <rect x="696" y="248" width="184" height="72" rx="6" fill="#f5f5f5"/>
 <rect x="696" y="248" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>

@@ -2,7 +2,8 @@
 
 - 작성일: 2026-12-09
 - v1과 다른 점: 상세페이지만 다루던 [v1](20261209_agent_spec_v1.md)을 결과물 4종(상세페이지, 영문 책자, 인스타 게시글, 착용 사진)으로 넓히고, **LangGraph + LangChain**으로 구현하는 방식을 정했습니다. 외부 이미지 API 조사를 7절에 붙였습니다.
-- 구조도: [전체 구조](20261209_agent_architecture_v2.html), [LangGraph 단계 흐름](20261209_agent_graph_v2.html)
+- 2026-12-09 수정: 가상 모델 생성 추천을 Gemini 이미지에서 **Cloudflare Workers AI (FLUX.1 [schnell])**로 바꿨습니다. API로 부를 수 있고 매일 무료 한도가 있어서입니다 (7-2절).
+- 구조도: 이 문서 안에 SVG로 넣었습니다. [2-1 전체 구조](#2-1-전체-구조) (`images/agent_architecture_v2.svg`), [4-1 단계 흐름](#4-1-연결-엣지) (`images/agent_graph_v2.svg`). 같은 그림의 이전 HTML: [전체 구조](20261209_agent_architecture_v2.html), [LangGraph 단계 흐름](20261209_agent_graph_v2.html)
 - 함께 볼 문서: [서비스 명세](../plan/spec.md), [상세페이지 구성 규칙](../plan/page_structure.md), [참고 상세페이지 분석](../research/reference/20261209_detail_page_reference_v1.md)
 - 표기: `[결정 필요]` 팀이 정할 것, `[확인 필요]` 자료·공식 문서 확인 전, `[팀 기준]` 팀이 정한 값, `[미검증]` 직접 돌려 보지 않은 기술 가정
 - LangGraph·LangChain의 함수 이름은 작성자가 알고 있는 기준입니다. 버전마다 이름이 바뀌므로 구현 전에 공식 문서로 다시 확인합니다 `[확인 필요]`.
@@ -33,6 +34,13 @@
 
 - 서버를 Python으로 권하는 이유: LangGraph·Playwright·MediaPipe·Pillow를 한 언어로 쓸 수 있습니다. LangGraph는 JS판도 있지만 기능이 늦게 들어오는 경우가 있습니다 `[확인 필요]`.
 - API 키는 서버 환경 변수에만 둡니다. `apps/web`에는 넣지 않습니다 (CLAUDE.md).
+
+### 2-1. 전체 구조
+
+![홍보물 에이전트 전체 구조: 업체 → 웹 화면 → 서버(LangGraph 에이전트, 소재 카드 저장, 착용 사진 합성, 렌더) → 결과물 4종. 외부 API는 Claude(문구·사진 태그)와 Cloudflare Workers AI FLUX.1 schnell(가상 모델 3명)](images/agent_architecture_v2.svg)
+
+- AI는 모델 얼굴만 만들고, 안경은 실물 사진을 그대로 얹습니다.
+- 점선은 한 번만 하는 일이거나 되돌아오는 흐름입니다.
 
 ---
 
@@ -76,18 +84,10 @@
 
 ### 4-1. 연결 (엣지)
 
-```
-START → intake ⇄ (질문 interrupt) → tag_photos → confirm_card
-confirm_card ─(고칠 것)→ intake
-confirm_card ─(확정)→ tone ─→ [copy_detail, copy_brochure, copy_insta] (Send로 병렬)
-confirm_card ─(확정)→ wearing_photo (병렬)
-copy_* + wearing_photo → render_all → review
-review ─(통과)→ human_review
-review ─(수정 요청, retries < 2)→ 해당 copy_* 만 다시
-review ─(retries ≥ 2)→ human_review (업체 확인 필요 표시)
-human_review ─(피드백)→ revise → 바뀐 채널의 copy_* 또는 render_all
-human_review ─(승인)→ publish → END
-```
+![LangGraph 단계 흐름: 입력 정리 → 카드 확인(사람) → 톤과 문구 3채널·착용 사진 병렬 → 렌더 → 검수 → 업체 확인(사람) → 공개. 카드 확인에서 고칠 것은 입력 정리로, 검수 수정 요청과 업체 피드백은 해당 채널로 되돌아감](images/agent_graph_v2.svg)
+
+- 사람 확인 두 곳(`confirm_card`, `human_review`)에서 그래프가 멈춥니다 (`interrupt()`). 상태는 checkpointer에 저장되고, 업체가 답하면 그 자리에서 이어집니다.
+- `review`의 수정 요청과 `revise`의 피드백은 **해당 채널의 `copy_*`만** 다시 돌립니다. 렌더만 바뀌면 `render_all`로 바로 갑니다.
 
 - **병렬**: `Send` API로 채널마다 copy 노드를 동시에 돌립니다. 착용 사진은 카드만 있으면 되므로 copy와 동시에 돕니다.
 - **재시도**: 검수에서 돌려보내는 횟수는 상태의 `retries`로 셉니다 (최대 2번 `[팀 기준]`). API 오류 재시도는 노드의 재시도 정책으로 따로 둡니다.
@@ -156,14 +156,20 @@ apps/server/
 
 ### 7-2. 가상 모델(인물) 생성
 
+조건: 안경을 쓰지 않은 정면 실사 인물 3명. 한 번 만들어 파일로 저장하고, 안경은 7-4절처럼 코드로 합성합니다. 개발 중에는 무료로 여러 번 다시 만들 수 있어야 합니다.
+
 | 서비스 | 참조 이미지 편집 | 안경 | 가격·조건 | 판단 |
 | --- | --- | --- | --- | --- |
-| **Gemini 이미지** (Nano Banana 계열) | 참조 이미지 최대 14장, 마스크 편집 | 전용 기능 없음. 문서에 "마스크 밖 원본을 지키려면 다시 블렌딩해야 한다"고 적혀 있음 = 전체를 다시 그림 | 1K 장당 $0.0336~0.134, 이미지 생성 무료 등급 없음, 출력에 SynthID 워터마크 | **가상 모델 3명 만들기에 추천** |
+| **Cloudflare Workers AI** (FLUX.1 [schnell], `@cf/black-forest-labs/flux-1-schnell`) | 글로 생성 (REST API, 결과는 base64 이미지) | 전용 기능 없음. 프롬프트로 "안경 없음, 정면" 지정 `[미검증]` | **매일 10,000 Neurons 무료** (00:00 UTC 초기화), 넘으면 1,000 Neurons당 $0.011. 1024×1024·4단계면 하루 약 100~170장 `[추정, 단가로 계산]`. 모델은 Apache-2.0 ("상업적 목적으로 사용 가능"). 모델 페이지가 연결한 BFL 이용 약관은 읽지 못함 `[확인 필요]`. "Zero data retention" 표시 | **가상 모델 3명 만들기에 추천 (무료)** |
+| Stability AI (SDXL, SD 3.5) | 글로 생성, 인페인트, 배경 교체 | 전용 기능 없음 | 가입 시 25크레딧 무료 (1크레딧 $0.01, 장당 0.9~4크레딧 → 약 6~25장). 연 매출 $1M 미만은 Community 라이선스로 상업 이용 무료, "결과물은 사용자 소유" | **예비안 (무료 크레딧)**, 배경 교체용 대안 |
+| Gemini 이미지 (Nano Banana 계열) | 참조 이미지 최대 14장, 마스크 편집 | 전용 기능 없음. 문서에 "마스크 밖 원본을 지키려면 다시 블렌딩해야 한다"고 적혀 있음 = 전체를 다시 그림 | 1K 장당 $0.0336~0.134, 이미지 생성 무료 등급 없음, 출력에 SynthID 워터마크 | 유료 대안 (처음 추천에서 바꿈) |
+| Generated Photos | AI 얼굴 전용 생성 | - | 장당 $9 구매(상업용, 한 프로젝트). API는 월 $250부터이고 내려받아 저장하는 것을 금지. 유료 광고 캠페인은 서면 동의 필요 | 제외 (비용, API 저장 금지) |
+| Hugging Face Inference Providers | 공급사 경유 | - | 무료 계정은 월 크레딧 없음 (PRO 월 $2) | 제외 |
+| Together AI | FLUX.2, SDXL | - | 이미지 모델은 크레딧 충전 필요, 무료 FLUX 없음 | 제외 |
 | OpenAI 이미지 (gpt-image 계열) | 참조 이미지 여러 장. 마스크는 "프롬프트 기반이라 정확히 따르지 않을 수 있다"고 명시 | 전용 기능 없음 | 토큰 과금, 장당 가격 `[미검증]` | 대안 |
 | FASHN Product to Model | 제품 사진 → 모델 착용 사진 | 지원 품목에 "액세서리"는 있으나 안경은 명시 없음 | 장당 1~5크레딧(1크레딧 $0.075), 상업 이용 포함 | 안경을 다시 그릴 위험. 시험만 |
 | Photoroom Virtual Model | API(Plus) | "의류 이미지용"이라고 명시 | 장당 $0.10 | 제외 |
 | Botika | 공개 API `[미검증]` | 자체 FAQ: "액세서리는 지워지거나 바뀔 수 있음" | `[미검증]` | 제외 |
-| Stability AI | 인페인트, 배경 교체 | 전용 기능 없음 | 1크레딧 $0.01, 인페인트 5크레딧 | 배경 교체용 대안 |
 | IDM-VTON (fal, Replicate 호스팅) | 사람 + 옷 사진 | 상의·하의·원피스만 | **CC BY-NC-SA 4.0 = 비상업용만** | 제외 |
 | Claude API | 이미지 생성·편집 불가 (공식 Vision 문서 FAQ) | - | - | 문구 작성·사진 검수에만 사용 |
 
@@ -178,7 +184,7 @@ apps/server/
 
 ### 7-4. 착용 사진 만드는 순서 (추천 조합)
 
-1. **한 번만**: Gemini로 안경을 쓰지 않은 정면 가상 모델 3명을 만들고, MediaPipe로 두 눈 좌표를 저장합니다. 안경 사진은 이 모델에 넣지 않습니다.
+1. **한 번만**: Cloudflare Workers AI(FLUX.1 [schnell])로 안경을 쓰지 않은 정면 가상 모델 3명을 만들고, MediaPipe로 두 눈 좌표를 저장합니다. 안경 사진은 이 모델에 넣지 않습니다.
 2. **제품마다**: 안경 정면 사진 배경을 지웁니다 (Photoroom 또는 rembg).
 3. 안경 PNG의 렌즈 중심 두 점을 모델 눈 좌표에 맞춰 크기·각도를 정하고 얹습니다 (Pillow). 안경 픽셀을 그대로 쓰므로 모양이 바뀌지 않습니다.
 4. 그림자·조명을 AI로 보정하면 안경 영역은 원본 픽셀로 다시 덮습니다.
@@ -186,7 +192,8 @@ apps/server/
 
 출처 (모두 2026-12-09 확인)
 - Fittingbox `https://fittingbox.com/en/resources/documentation/advanced-solution`, Banuba `https://banuba.com/glasses-virtual-try-on`, Perfect Corp `https://www.perfectcorp.com/business/products/eye-wear`, `https://yce.perfectcorp.com/ai-api/contents/virtual-try-on-api`, Jeeliz `https://github.com/jeeliz/jeelizGlassesVTOWidget`, DeepAR `https://docs.deepar.ai/deepar-sdk/pricing`
-- Gemini `https://aistudio.google.com/docs/image-generation`, `https://aistudio.google.com/docs/pricing`, OpenAI `https://developers.openai.com/api/docs/guides/image-generation`, FASHN `https://docs.fashn.ai/api-reference/product-to-model`, `https://fashn.ai/pricing`, Photoroom `https://www.photoroom.com/api/pricing`, `https://docs.photoroom.com/image-editing-api-plus-plan/virtual-model`, Stability `https://docs.stability.ai/pricing`, IDM-VTON `https://github.com/yisol/IDM-VTON`
+- Gemini `https://aistudio.google.com/docs/image-generation`, `https://aistudio.google.com/docs/pricing`, OpenAI `https://developers.openai.com/api/docs/guides/image-generation`, FASHN `https://docs.fashn.ai/api-reference/product-to-model`, `https://fashn.ai/pricing`, Photoroom `https://www.photoroom.com/api/pricing`, `https://docs.photoroom.com/image-editing-api-plus-plan/virtual-model`, Stability `https://docs.stability.ai/pricing`, `https://stability.ai/license`, IDM-VTON `https://github.com/yisol/IDM-VTON`
+- Cloudflare Workers AI `https://developers.cloudflare.com/workers-ai/platform/pricing/`, `https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/`, FLUX.1 [schnell] 모델 카드 `https://huggingface.co/black-forest-labs/FLUX.1-schnell`, Generated Photos `https://generated.photos/pricing`, `https://generated.photos/api`, Hugging Face `https://huggingface.co/docs/inference-providers/pricing`, Together AI `https://www.together.ai/pricing`
 - remove.bg `https://www.remove.bg/api`, rembg `https://github.com/danielgatis/rembg`, MediaPipe `https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker`
 - Claude `https://platform.claude.com/docs/en/build-with-claude/vision`
 - Botika·Pebblely·Fittingbox 3D from Photo·Canva 공지는 검색 결과로만 확인했습니다.
