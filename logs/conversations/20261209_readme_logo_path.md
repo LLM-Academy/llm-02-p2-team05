@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: Claude (매일 저장소 점검에서 찾음, 사용자 요청으로 수정)
 - 도구: Claude Code
-- 브랜치 / PR: `docs/readme-logo-path` / 생성 후 기입
+- 브랜치 / PR: `docs/readme-logo-path` / #107
 
 ## 요청
 - 저장소 점검 결과 README에서 고칠 곳이 있으면 고치기.
