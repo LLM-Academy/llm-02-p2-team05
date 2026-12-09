@@ -15,7 +15,7 @@
 - 저장 형식은 JSON으로 둔다. 상세페이지 틀이 이미 `window.EYEON_DATA` JSON을 읽고, `product`·`images`·`copy`에 `{en, ko}` 쌍이 중첩되어 CSV 한 행으로 표현하기 어렵다. CSV와 API는 전달 방식이라 저장 형식이 아니다.
 - 필수 여부 규칙: 속성 표의 "업체 확인 필요" 열에 "(필수)"가 있으면 필수, 없으면 선택. 이 규칙은 열 이름에서 유추한 것이라 팀 확인이 필요하다.
 - 허용 값이 정해지지 않은 항목은 지어내지 않고 `[결정 필요]`로 둔다.
-- `orchestrator.md`는 `docs/spec/`에 둔다. 같은 성격의 에이전트 문서가 이미 `docs/spec/`에 있다. CLAUDE.md는 에이전트 설계를 `docs/agent/`로 정하므로, 옮길지는 팀이 정한다.
+- `orchestrator.md`는 처음 `docs/spec/`에 두었다가, CLAUDE.md의 폴더 기준(에이전트 설계는 `docs/agent/`)에 맞춰 `docs/agent/`로 옮겼다. 기존 에이전트 문서는 옮기지 않았다. 옮긴 파일의 링크는 `../spec/20261209_agent_architecture_v1.md#5-오케스트레이터-langgraph`로 고쳤다.
 - 체크리스트의 "CSV·API" 문구는 저장소 파일에 없고 LMS 화면에만 있어서 repo에서는 고칠 수 없다. 대신 3일차 README에 확정 줄을 추가했다.
 - 체크 상태(✅, 🟡)는 바꾸지 않았다. 데이터 명세 표의 "저장 형식 `[결정 필요]`" 표시는 그대로 두었다. 확정 줄과 표가 서로 맞지 않으므로 팀이 정리해야 한다.
 
@@ -23,7 +23,7 @@
 | 구분 | 경로 | 내용 |
 | --- | --- | --- |
 | 수정 | `docs/plan/20261209_products_vision_v1.csv` | 자료형, 허용 값, 필수 여부 열 3개 추가 (기존 8개 열과 값은 그대로) |
-| 추가 | `docs/spec/orchestrator.md` | 노드 13개 목록과 사람 확인 지점, 되돌림 규칙, `20261209_agent_architecture_v1.md` 5절 링크 |
+| 이동 | `docs/spec/orchestrator.md` → `docs/agent/orchestrator.md` | 노드 13개 목록과 사람 확인 지점, 되돌림 규칙, 5절 링크 (경로 수정) |
 | 수정 | `docs/daily/20261209/README.md` | 저장 형식 JSON 확정 문단 추가 |
 | 추가 | `logs/conversations/20261209_schema_orchestrator_json.md` | 이 기록 |
 
@@ -36,8 +36,8 @@
 | README 확정 줄 | 문단 렌더링 | 미확인 |
 
 ## 남은 일
-- `docs/spec/`와 `docs/agent/` 중 어디에 에이전트 문서를 둘지 팀이 정하기
-- 데이터 명세 표의 "저장 형식 `[결정 필요]`" 표시와 확정 줄을 맞추기
+- (정리됨, 코디네이터 결정) `orchestrator.md`는 `docs/agent/`로 옮겼습니다. 기존 에이전트 문서는 `docs/spec/`에 그대로 둡니다.
+- (정리됨) 데이터 명세 표의 저장 형식 표시를 "JSON 확정 (2026-12-09)"로 바꿨습니다.
 - 속성 표의 "[결정 필요] 형태 목록"(1, 2, 6, 8번) 채우기
 - 3일차 체크리스트 문구 "CSV·API"를 LMS에서 고치기
 
