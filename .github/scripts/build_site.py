@@ -417,6 +417,37 @@ def planned_lists(schedule):
     return out
 
 
+def upload_map(schedule):
+    """일정 아래 '제출 원본 (올린 파일)' 표를 {2026-12-07: 파일 링크 html}로 읽습니다."""
+    out = {}
+    m = re.search(r"<h2[^>]*>제출 원본.*?(?=<h2|\Z)", schedule, re.S)
+    if not m:
+        return out
+    for row in re.findall(r"<tr>(.*?)</tr>", m.group(0), re.S):
+        cells = [c.strip() for c in re.findall(r"<td>(.*?)</td>", row, re.S)]
+        if len(cells) < 3:
+            continue
+        mo, dd = re.match(r"(\d+)/(\d+)", cells[0]).groups()
+        out[f"2026-{int(mo):02d}-{int(dd):02d}"] = cells[2]
+    return out
+
+
+def strip_upload(text):
+    return re.sub(r"<h2[^>]*>제출 원본.*?(?=<h2|\Z)", "", text, flags=re.S)
+
+
+def day_body(body):
+    """펼친 날짜 카드: 제목줄과 LMS 요구를 빼고, 산출물 표를 바로 보여 줍니다."""
+    body = re.sub(r"<h1[^>]*>.*?</h1>\s*", "", body, flags=re.S)
+    body = re.sub(r"<(p|li)>LMS 요구.*?</\1>\s*", "", body, flags=re.S)
+    m = re.search(r"<table>.*?</table>", body, re.S)
+    if not m:
+        return body
+    intro = body[:m.start()]
+    tbl = style_status(m.group(0)).replace("<th>담을 것</th>", "<th>산출물</th>")
+    return intro + '<details class="tbl"><summary>산출물 목록 펼치기</summary><div class="tw">' + tbl + '</div></details>'
+
+
 def schedule_list(schedule, days):
     """일정 표를 날짜별 카드 목록으로 바꿉니다. 카드를 누르면 그날 제출한 산출물(폴더가 있으면 표, 없으면 이슈 기준 체크리스트)이 밑에 펼쳐집니다. 가장 최근 제출일은 처음부터 펼쳐 둡니다."""
     m = re.search(r"<table>(.*?)</table>", schedule, re.S)
@@ -424,6 +455,7 @@ def schedule_list(schedule, days):
         return schedule
     by_folder = dict(days)
     plans = planned_lists(schedule)
+    uploads = upload_map(schedule)
     items, last_open = [], None
     for row in re.findall(r"<tr>(.*?)</tr>", m.group(1), re.S):
         cells = [c.strip() for c in re.findall(r"<td>(.*?)</td>", row, re.S)]
@@ -436,8 +468,10 @@ def schedule_list(schedule, days):
         if body:
             ok, part, none = body.count("✅"), body.count("🟡"), body.count("⬜")
             count = f'<span class="cnt">✅ {ok} · 🟡 {part} · ⬜ {none}</span>'
-            table = re.sub(r"<table>.*?</table>", lambda m: '<div class="tw">' + style_status(m.group(0)) + '</div>',
-                           drop_todo(body), flags=re.S)
+            up = uploads.get(date)
+            upl = ('<div class="upload"><p class="upl-label">제출 원본 (올린 파일)</p>'
+                   + f'<div class="upl-file">{up}</div></div>') if up else ""
+            table = upl + day_body(drop_todo(body))
             last_open = len(items)
             items.append(
                 f'<details class="sched-item"><summary>{head}<div class="end">{count}</div></summary>'
@@ -455,7 +489,7 @@ def schedule_list(schedule, days):
             items.append(f'<div class="sched-item plain">{head}<div class="end"><span class="st none">예정</span></div></div>')
     if last_open is not None:
         items[last_open] = items[last_open].replace('<details class="sched-item">', '<details class="sched-item" open>', 1)
-    tail = schedule[m.end():]
+    tail = strip_upload(schedule[m.end():])
     cut = tail.find(">예정 산출물")
     if cut >= 0:
         tail = tail[:tail.rfind("<h2", 0, cut)]
@@ -615,6 +649,9 @@ INDEX_TEMPLATE = """<!doctype html>
   .sched-item .end { flex:none; }
   .sched-item .cnt { color:var(--muted); font-size:.85rem; white-space:nowrap; }
   .sched-body { padding:14px 16px; }
+  .upload { margin:0 0 14px; }
+  .upl-label { font-size:.82rem; color:var(--muted); font-weight:600; margin:0 0 6px; }
+  .upl-file { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
   .plan-list { list-style:none; display:block; margin:0; padding:0; }
   .plan-list li { background:none; border:none; box-shadow:none; padding:6px 0; transform:none; }
   .cb { display:inline-block; width:1.2em; color:var(--muted); }
