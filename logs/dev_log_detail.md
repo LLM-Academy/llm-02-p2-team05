@@ -647,3 +647,18 @@
     3일차 LMS 항목 "AI가 할 일 / 사람이 확인할 부분"의 팀 규칙이 없었습니다. 데일리 README의 "아직 없는 것"에 AI 사용 가이드라인이 남아 있었습니다.
 - 미확인
     - | 4 | 5절의 법 조항(인공지능기본법 생성물 표시 의무 등) 내용이 맞다 | 원문 대조 안 함 | 미확인 |
+
+### [#53](https://github.com/LLM-Academy/llm-02-p2-team05/pull/53) feat/웹: docs 아래 md를 사이트에 html로 올리기
+
+- `so-jung0729` · `feat/site-md-render` → `dev` · 10:50 병합 · 파일 4개 · +202 −2
+- 대화 기록: [20261209_site_md_render.md](conversations/20261209_site_md_render.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    배포 스크립트가 `docs/` 아래 md를 같은 경로의 html로 바꿔 GitHub Pages에 올립니다. 같은 이름의 html이 있으면 html을 씁니다. md 사이 링크는 html로 연결하고, 배포하지 않는 md 링크는 GitHub 원본 화면으로 잇습니다. 배포 워크플로에 `markdown` 설치 단계와 `docs/**/*.md` 트리거를 넣었습니다.
+
+    **왜 바꿨나**
+    정리된 기획 md 문서를 웹 배포에서 바로 읽을 수 있게 하려고 합니다. `docs/daily/`와 `presentation/`은 그대로 분리해 둡니다 (파일 이동·복사 없음).
+- 미확인
+    - | 4 | 브라우저에서 화면이 정상이다 | 사이트 열어 보기 | 미확인 |
+    - | 5 | 배포 후 Pages에 md 페이지가 나온다 | 병합 후 Actions·Pages 확인 | 미확인 |
