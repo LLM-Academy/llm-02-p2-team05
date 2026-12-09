@@ -1,4 +1,4 @@
-// 예시 안경 그림: 민지 님 화면 시안의 apps/web/eyewear3d.js(3D)와 apps/web/drawing.js(선 그림)를 그대로 씀
+// 예시 안경 그림: 민지 님 화면 시안의 apps/web/js/eyewear3d.js(3D)와 apps/web/js/drawing.js(선 그림)를 그대로 씀
 // - [data-glasses]: 정면 예시 안경 / [data-glasses-side]: 옆모습
 // - [data-pick="black|silver|brown"]: 누르면 위 안경 색이 바뀜 (C1 Black, C2 Silver, C3 Brown → drawing.js의 색 이름)
 // 3D를 못 불러오면(인터넷 끊김 등) drawing.js의 선 그림으로 대신 그림
@@ -81,4 +81,4 @@ st.textContent = "[data-glasses]{display:flex;align-items:center;justify-content
   "[data-pick]{cursor:pointer}";
 document.head.appendChild(st);
 paint();
-import("../../eyewear3d.js").then((m) => { three = m; paint(); }).catch(() => {});
+import("../../js/eyewear3d.js").then((m) => { three = m; paint(); }).catch(() => {});

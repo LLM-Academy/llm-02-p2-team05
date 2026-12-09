@@ -3,7 +3,7 @@
 // 사양 숫자·소재·색: demo_data.js product.*
 // 한국어 항목 이름: docs/plan/page_structure.md 2절(섹션·항목 이름), 3-3절(렌즈폭·브릿지·다리 길이·무게)
 // fit·details 문구: demo_data.js copy.design.fit, images.details[].caption
-// 한국어 소재 이름: docs/plan/20261208_persona_profile_v1.md 1절 시연 입력 ("앞테는 순티타늄, 다리는 베타티타늄, 코받침은 실리콘"). 한국어 색 이름은 블랙·실버·브라운으로 통일 (사용자 결정)
+// 한국어 소재 이름: docs/plan/persona/20261208_persona_profile_v1.md 1절 시연 입력 ("앞테는 순티타늄, 다리는 베타티타늄, 코받침은 실리콘"). 한국어 색 이름은 블랙·실버·브라운으로 통일 (사용자 결정)
 window.MOCK = {
     size: { lens: 48, bridge: 21, temple: 145 }, weight: 14, founded: 2005,
   swatch: { C1: "#16171a", C2: "#c9ccd1", C3: "#7a5236" }, // 화면용 색 (색 이름에 맞춘 표시용, 실제 제품 색 아님)

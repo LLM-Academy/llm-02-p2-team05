@@ -1,6 +1,6 @@
 // 시연용 데이터 (지어낸 업체). 실제 업체 정보가 아닙니다.
 // 근거: docs/plan/spec.md 5-1 제품 정보 JSON,
-//       docs/plan/20261208_persona_profile_v1.md 1절 "시연용 입력 예시" (박 대표의 답)
+//       docs/plan/persona/20261208_persona_profile_v1.md 1절 "시연용 입력 예시" (박 대표의 답)
 // 나중에 에이전트가 같은 모양의 JSON을 내주면 detail_page.js가 그대로 그립니다.
 // 문구(copy)는 ③ 카피 에이전트가 쓸 자리입니다. 지금 값은 틀 시험용으로 사람이 쓴 것입니다.
 window.EYEON_DEMO = {
