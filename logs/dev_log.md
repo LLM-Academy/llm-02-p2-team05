@@ -102,3 +102,4 @@
 | 2026-12-09 | `so-jung0729` | docs/spec: 에이전트 구조 3층 · 결과물별 시안 · 새 이용 순서 | [#99](https://github.com/LLM-Academy/llm-02-p2-team05/pull/99) | [20261209_agent_brand_output_runs.md](conversations/20261209_agent_brand_output_runs.md) |
 | 2026-12-09 | `so-jung0729` | rename/보관: agent_intake_v1.svg를 archive로 옮김 | [#100](https://github.com/LLM-Academy/llm-02-p2-team05/pull/100) | [20261209_archive_agent_intake.md](conversations/20261209_archive_agent_intake.md) |
 | 2026-12-09 | `so-jung0729` | docs/데일리: 3일차 입력 → 처리 → 결과 흐름 HTML · PDF 추가 | [#101](https://github.com/LLM-Academy/llm-02-p2-team05/pull/101) | [20261209_daily_io_flow.md](conversations/20261209_daily_io_flow.md) |
+| 2026-12-09 | `so-jung0729` | docs/명세: 데이터 목록 · DB 구조 v1 추가 | [#102](https://github.com/LLM-Academy/llm-02-p2-team05/pull/102) | [20261209_spec_data_inventory.md](conversations/20261209_spec_data_inventory.md) |
