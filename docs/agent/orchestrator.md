@@ -1,6 +1,6 @@
 # 오케스트레이터 (에이전트 순서·사람 확인 지점)
 
-- 자세한 설명: [에이전트 구조 설계 v1 · 5절 오케스트레이터 (LangGraph)](20261209_agent_architecture_v1.md#5-오케스트레이터-langgraph)
+- 자세한 설명: [에이전트 구조 설계 v1 · 5절 오케스트레이터 (LangGraph)](../spec/20261209_agent_architecture_v1.md#5-오케스트레이터-langgraph)
 - 실습 1123의 `orchestrator.md` 자리입니다. 노드별 입력·출력·실패 처리는 위 링크의 5-1절 표를 따릅니다.
 
 ## 노드 목록 (순서대로)
