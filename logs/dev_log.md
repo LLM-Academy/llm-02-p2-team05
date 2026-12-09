@@ -67,3 +67,4 @@
 | 2026-12-09 | `so-jung0729` | docs/기획: 12/9 정리 자료(명세 초안)를 데일리 3일차에 연결 | [#64](https://github.com/LLM-Academy/llm-02-p2-team05/pull/64) | [20261209_daily_spec_draft.md](conversations/20261209_daily_spec_draft.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: AI 사용 가이드라인 미정 항목에 추천안 반영 | [#65](https://github.com/LLM-Academy/llm-02-p2-team05/pull/65) | [20261209_ai_guideline_decisions.md](conversations/20261209_ai_guideline_decisions.md) |
 | 2026-12-09 | `so-jung0729` | chore/배포: Pages 배포 기준을 main에서 dev로 바꾸기 | [#66](https://github.com/LLM-Academy/llm-02-p2-team05/pull/66) | [20261209_deploy_from_dev.md](conversations/20261209_deploy_from_dev.md) |
+| 2026-12-09 | `so-jung0729` | feat/웹: 작업물 모음 탭 순서와 디자인 바꾸기 (dev 반영) | [#67](https://github.com/LLM-Academy/llm-02-p2-team05/pull/67) | [20261209_site_md_render.md](conversations/20261209_site_md_render.md) |
