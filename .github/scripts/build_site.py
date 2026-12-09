@@ -43,6 +43,7 @@ GROUPS = [
     ("docs/plan/", "기획"),
     ("docs/research/", "리서치"),
     ("docs/agent/", "에이전트 설계"),
+    ("docs/daily/", "데일리"),
     ("docs/", "문서"),
     ("archive/", "보관"),
 ]
@@ -345,41 +346,82 @@ def href_of(p):
     return p["path"] if p.get("external") else quote(p["path"])
 
 
+def daily_pane(daily, hidden):
+    """데일리 탭. docs/daily/YYYYMMDD/ 폴더마다 한 묶음으로 보여 줍니다. 산출물 파일은 원래 자리에 있고 여기는 목록입니다."""
+    if not daily:
+        body = '<p class="sub">아직 데일리 목록이 없습니다.</p>'
+    else:
+        by_day, top = {}, []
+        for p in daily:
+            parts = p["path"].split("/")
+            if len(parts) >= 4:
+                by_day.setdefault(parts[2], []).append(p)
+            else:
+                top.append(p)
+        secs = []
+        if top:
+            secs.append(
+                '<section class="day"><h2>전체 목록</h2>'
+                f'<ul class="cards">{"".join(row(p) for p in top)}</ul></section>'
+            )
+        for day in sorted(by_day):
+            items = by_day[day]
+            label = f"{day[:4]}.{day[4:6]}.{day[6:8]}" if day.isdigit() and len(day) == 8 else day
+            secs.append(
+                f'<section class="day"><h2>{html.escape(label)} <small>{len(items)}</small></h2>'
+                f'<ul class="cards">{"".join(row(p) for p in items)}</ul></section>'
+            )
+        body = "".join(secs)
+    return f'<div class="pane{" hide" if hidden else ""}" data-pane="daily">{body}</div>'
+
+
 def make_index(pages, results):
     by_path = {p["path"]: p for p in pages}
     featured = [r if isinstance(r, dict) else by_path[r] for r in results if isinstance(r, dict) or r in by_path]
-    # 발표 자료(presentation/)는 결과물·작업 과정과 섞지 않고 "발표 자료" 탭에 따로 둡니다.
-    talks = [p for p in pages if p["path"].startswith("presentation/") and p not in featured]
-    rest = [p for p in pages if p not in featured and p not in talks]
-    sections = []
+    feat_paths = {p["path"] for p in featured}
+    others = [p for p in pages if p["path"] not in feat_paths]
+    # 발표 자료(presentation/)는 맨 앞 탭, 하루 산출물(docs/daily/)은 두 번째 탭. 둘 다 결과물·작업 과정과 섞지 않습니다.
+    talks = [p for p in others if p["path"].startswith("presentation/")]
+    daily = [p for p in others if p["path"].startswith("docs/daily/")]
+    rest = [p for p in others if p not in talks and p not in daily]
+
+    tabs = [
+        ("talks", "발표 자료", len(talks)),
+        ("daily", "데일리", len(daily)),
+        ("main", "결과물", len(featured)),
+        ("backup", "작업 과정·근거 자료", len(rest)),
+    ]
+    first = tabs[0][0]
+    tab_buttons = "".join(
+        f'<button role="tab" data-tab="{key}" aria-selected="{"true" if key == first else "false"}">'
+        f'{html.escape(label)} <small>{count}</small></button>'
+        for key, label, count in tabs
+    )
     if featured:
         start = featured[0]
         sdesc = f'<span class="desc">{html.escape(start["desc"])}</span>' if start["desc"] else ""
-        sections.append(
-            f'<a class="start" href="{href_of(start)}"><small>여기서 시작</small>'
+        start_card = (
+            f'<a class="start" href="{href_of(start)}"><small>여기서 시작 · 결과물</small>'
             f'<b>{html.escape(start["title"])}</b>{sdesc}</a>'
         )
-        sections.append(
-            '<div class="tabs" role="tablist">'
-            f'<button role="tab" data-tab="main" aria-selected="true">결과물 <small>{len(featured)}</small></button>'
-            f'<button role="tab" data-tab="talks" aria-selected="false">발표 자료 <small>{len(talks)}</small></button>'
-            f'<button role="tab" data-tab="backup" aria-selected="false">작업 과정·근거 자료 <small>{len(rest)}</small></button>'
-            '</div>'
-        )
-        sections.append(
-            f'<div class="pane" data-pane="main"><section><ul>{"".join(row(p) for p in featured)}</ul></section></div>'
-        )
-        sections.append(talks_pane(talks, hidden=True))
-        sections.append(
-            '<div class="pane hide" data-pane="backup">'
-            + ("".join(folder_sections(rest)) or '<p class="sub">아직 없습니다.</p>')
-            + "</div>"
-        )
+        main_body = f'<section><ul>{"".join(row(p) for p in featured)}</ul></section>'
     else:
-        sections = [talks_pane(talks, hidden=False)] + folder_sections(rest)
-    if not sections:
-        sections.append('<p class="sub">아직 배포할 HTML이 없습니다.</p>')
-    return INDEX_TEMPLATE.replace("__SECTIONS__", "\n".join(sections)).replace("__COUNT__", str(len(pages)))
+        start_card = ""
+        main_body = '<p class="sub">아직 결과물 목록이 없습니다.</p>'
+    panes = [
+        talks_pane(talks, hidden=(first != "talks")),
+        daily_pane(daily, hidden=(first != "daily")),
+        f'<div class="pane{" hide" if first != "main" else ""}" data-pane="main">{main_body}</div>',
+        f'<div class="pane{" hide" if first != "backup" else ""}" data-pane="backup">'
+        + ("".join(folder_sections(rest)) or '<p class="sub">아직 없습니다.</p>')
+        + "</div>",
+    ]
+    sections = [start_card, f'<div class="tabs" role="tablist">{tab_buttons}</div>', *panes]
+    return (
+        INDEX_TEMPLATE.replace("__SECTIONS__", "\n".join(sections))
+        .replace("__COUNT__", str(len(pages)))
+        .replace("__FIRST__", first)
+    )
 
 
 INDEX_TEMPLATE = """<!doctype html>
@@ -388,63 +430,84 @@ INDEX_TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>실전프로젝트 5조 자료 모음</title>
-<meta name="description" content="llm-02-p2-team05 저장소의 HTML 자료 목차">
+<meta name="description" content="llm-02-p2-team05 저장소의 자료 목차">
 <style>
-  :root { --bg:#f7f7f5; --card:#ffffff; --text:#1f2328; --muted:#6b7077; --line:#e2e2de; --accent:#1f6feb; }
+  :root {
+    --bg:#f5f6f8; --card:#ffffff; --text:#1b1f24; --muted:#67707a; --line:#e3e6ea;
+    --accent:#2b59ff; --accent-2:#7c4dff; --soft:#eef2ff; --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#16181b; --card:#1f2226; --text:#e8eaed; --muted:#9aa0a6; --line:#33373c; --accent:#6ea8fe; }
+    :root { --bg:#0f1114; --card:#171a1f; --text:#e9ecf1; --muted:#9aa3ae; --line:#2a2f36; --accent:#7c9bff; --accent-2:#b18cff; --soft:#1c2233; --shadow:none; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
-         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
-  h1 { margin:0 0 4px; font-size:1.6rem; }
-  .sub { margin:0 0 20px; color:var(--muted); }
-  input { width:100%; padding:10px 14px; font-size:1rem; color:var(--text); background:var(--card);
-          border:1px solid var(--line); border-radius:10px; }
-  section { margin-top:28px; }
-  h2 { font-size:1.1rem; margin:0 0 8px; color:var(--accent); }
-  h2 small { color:var(--muted); font-weight:400; }
-  ul { list-style:none; margin:0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; }
-  li { padding:10px 14px; border-top:1px solid var(--line); }
-  li:first-child { border-top:0; }
-  li a { color:var(--text); font-weight:600; text-decoration:none; }
-  li a:hover { color:var(--accent); text-decoration:underline; }
-  .desc { display:block; color:var(--muted); font-size:.9rem; }
-  code { display:block; color:var(--muted); font-size:.78rem; word-break:break-all; }
-  .hide { display:none; }
-  footer { margin-top:32px; color:var(--muted); font-size:.85rem; }
-  .start { display:block; margin-top:20px; padding:20px 22px; border-radius:12px; text-decoration:none;
-           background:var(--accent); color:#fff; }
-  .start small { display:block; font-size:.85rem; opacity:.85; }
-  .start b { display:block; font-size:1.25rem; }
-  .start .desc { color:#fff; opacity:.85; }
-  .tabs { display:flex; gap:4px; margin-top:28px; padding:4px; background:var(--card);
-          border:1px solid var(--line); border-radius:999px; width:fit-content; }
-  .tabs button { border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600;
-                 padding:6px 16px; border-radius:999px; cursor:pointer; }
-  .tabs button small { font-weight:400; }
+         font:15px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  main { max-width:880px; margin:0 auto; padding:48px 20px 72px; }
+  .eyebrow { margin:0 0 8px; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1 { margin:0; font-size:2.1rem; line-height:1.25; letter-spacing:-.01em; }
+  .sub { margin:10px 0 0; color:var(--muted); }
+  .sub code { font-size:.85em; }
+  code { font:.82em ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--soft); color:var(--accent);
+         padding:1px 6px; border-radius:6px; }
+  input[type=search] { width:100%; margin-top:24px; padding:12px 16px 12px 42px; font-size:1rem; color:var(--text);
+         background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2367707a' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px center no-repeat;
+         border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); outline:none; }
+  input[type=search]:focus { border-color:var(--accent); box-shadow:0 0 0 4px var(--soft); }
+  .start { display:block; margin-top:24px; padding:24px 26px; border-radius:18px; text-decoration:none; color:#fff;
+           background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:var(--shadow); }
+  .start small { display:block; font-size:.78rem; letter-spacing:.06em; opacity:.85; text-transform:uppercase; }
+  .start b { display:block; font-size:1.3rem; margin-top:4px; }
+  .start .desc { color:#fff; opacity:.88; }
+  .tabs { display:flex; gap:6px; margin-top:28px; padding:5px; background:var(--card); border:1px solid var(--line);
+          border-radius:14px; box-shadow:var(--shadow); overflow-x:auto; }
+  .tabs button { flex:1 0 auto; border:0; background:transparent; color:var(--muted); font:inherit; font-weight:600;
+                 padding:9px 14px; border-radius:10px; cursor:pointer; white-space:nowrap; transition:background .15s, color .15s; }
+  .tabs button:hover { color:var(--text); }
+  .tabs button small { display:inline-block; min-width:1.5em; padding:0 6px; margin-left:4px; border-radius:999px;
+                       background:var(--line); color:var(--muted); font-weight:600; font-size:.78rem; line-height:1.5; text-align:center; }
   .tabs button[aria-selected="true"] { background:var(--accent); color:#fff; }
-  .pane > section:first-child { margin-top:12px; }
+  .tabs button[aria-selected="true"] small { background:rgba(255,255,255,.25); color:#fff; }
+  .pane { margin-top:8px; }
+  .pane > section:first-child { margin-top:16px; }
+  section { margin-top:28px; }
+  h2 { font-size:1rem; margin:0 0 10px; color:var(--text); display:flex; align-items:center; gap:8px; }
+  h2 small { color:var(--muted); font-weight:500; font-size:.85rem; }
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
+       box-shadow:var(--shadow); transition:transform .12s, border-color .12s; }
+  li:hover { transform:translateY(-1px); border-color:var(--accent); }
+  li a { color:var(--text); font-weight:650; text-decoration:none; font-size:1.02rem; }
+  li a:hover { color:var(--accent); }
+  .desc { display:block; color:var(--muted); font-size:.9rem; margin-top:2px; }
+  li code { display:block; margin-top:8px; background:none; color:var(--muted); padding:0; font-size:.76rem; word-break:break-all; }
+  .hide { display:none; }
+  footer { margin-top:48px; color:var(--muted); font-size:.85rem; text-align:center; }
+  @media (max-width:600px) {
+    main { padding:32px 16px 56px; }
+    h1 { font-size:1.6rem; }
+    .start { padding:20px; }
+  }
 </style>
 </head>
 <body>
 <main>
+  <p class="eyebrow">llm-02-p2-team05 · 대구 안경 에이전트</p>
   <h1>실전프로젝트 5조 자료 모음</h1>
-  <p class="sub">팀 결과물, 발표 자료, 작업 과정·근거 자료를 탭으로 나눠 두었습니다 (HTML __COUNT__개). 발표 자료는 <code style="display:inline">presentation</code> 브랜치에서 가져옵니다. 만드는 과정(<code style="display:inline">backup/</code>)은 넣지 않습니다. 목차는 <code style="display:inline">main</code>에 병합될 때마다 자동으로 다시 만들어집니다.</p>
+  <p class="sub">발표 자료, 데일리 산출물, 결과물, 작업 과정 자료를 탭으로 나눠 두었습니다 (HTML·문서 __COUNT__개). 발표 자료는 <code>presentation</code> 브랜치, 나머지는 <code>main</code> 배포 기준입니다. 만드는 과정(<code>backup/</code>)은 넣지 않습니다.</p>
   <input id="q" type="search" placeholder="제목이나 경로로 찾기" aria-label="검색">
 __SECTIONS__
   <footer>프로젝트 설명과 문서 안내는 저장소 README를 봐 주세요.</footer>
 </main>
 <script>
   var q = document.getElementById('q');
-  var tab = 'main';
+  var tab = '__FIRST__';
   function showTab() {
     var v = q.value.trim();
     document.querySelectorAll('.tabs button').forEach(function (b) {
       b.setAttribute('aria-selected', !v && b.dataset.tab === tab ? 'true' : 'false');
     });
-    // 검색 중에는 두 쪽을 모두 보여 줍니다.
+    // 검색 중에는 모든 탭을 보여 줍니다.
     document.querySelectorAll('.pane').forEach(function (p) {
       p.classList.toggle('hide', !v && p.dataset.pane !== tab);
     });
