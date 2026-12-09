@@ -8,7 +8,7 @@
 
 | 폴더 | 내용 | 상태 |
 | --- | --- | --- |
-| `web/` | 웹페이지 (화면). 사용자가 브라우저에서 보는 부분과 에이전트 대화 화면 | 정적 `index.html` 한 장(서비스 소개, 준비 중)과 `templates/`(상세페이지 틀 v0, 시연 데이터), 첫 화면 `index.html`은 EyeOn 웹사이트 시안(소개, 관리자, 디자인 고르기, 브랜드 홈페이지. AI 연결 전, 이전 `studio.html`)이고, 한눈에 보기 `screens.html`. 이전 소개 한 장은 `archive/apps_web/index.html`. Vercel 배포 시험용. 프레임워크는 [결정 필요] |
+| `web/` | 웹페이지 (화면). 사용자가 브라우저에서 보는 부분과 에이전트 대화 화면 | `templates/`(상세페이지 틀 v0, 시연 데이터), 첫 화면 `index.html`은 EyeOn 웹사이트 시안(소개, 관리자, 디자인 고르기, 브랜드 홈페이지. AI 연결 전, 이전 `studio.html`)이고, 한눈에 보기 `screens.html`. 이전 소개 한 장은 `archive/apps_web/index.html`. Vercel 배포 시험용. 프레임워크는 [결정 필요] |
 | `server/` | API 서버와 AI 에이전트. LLM 호출, 도구(tool) 실행, 키 관리 | [결정 필요] 웹 프레임워크 하나로 서버까지 처리하면 만들지 않습니다 |
 
 ## 앱 안의 구조 (권장)

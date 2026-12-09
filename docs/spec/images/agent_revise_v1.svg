@@ -35,8 +35,8 @@ text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif
 <path class="arr" d="M380 378 L380 398" marker-end="url(#arrow)"/>
 <path class="arr" d="M380 450 L380 464" marker-end="url(#arrow)"/>
 <path class="arr" d="M230 486 L160 486 L160 63 L278 63" marker-end="url(#arrow)"/>
-<g class="c-coral"><polygon points="380,20 480,63 380,106 280,63"/><text class="th" x="380" y="62.5" text-anchor="middle" dominant-baseline="central">업체 확인</text></g>
-<g class="c-teal"><rect x="560" y="38" width="180" height="50" rx="8"/><text class="th" x="650" y="53.5" text-anchor="middle" dominant-baseline="central">publish</text><text class="ts" x="650" y="72.5" text-anchor="middle" dominant-baseline="central">링크 · QR</text></g>
+<g class="c-coral"><polygon points="380,20 480,63 380,106 280,63"/><text class="th" x="380" y="62.5" text-anchor="middle" dominant-baseline="central">판매자 확인</text></g>
+<g class="c-teal"><rect x="560" y="38" width="180" height="50" rx="8"/><text class="th" x="650" y="53.5" text-anchor="middle" dominant-baseline="central">publish</text><text class="ts" x="650" y="72.5" text-anchor="middle" dominant-baseline="central">내려받기 · 링크</text></g>
 <g class="c-purple"><rect x="230" y="136" width="300" height="56" rx="8"/><text class="th" x="380" y="154.5" text-anchor="middle" dominant-baseline="central">변경 목록 만들기 (AI)</text><text class="ts" x="380" y="173.5" text-anchor="middle" dominant-baseline="central">section · change · reason · quote</text></g>
 <g class="c-teal"><polygon points="380,212 480,255 380,298 280,255"/><text class="th" x="380" y="254.5" text-anchor="middle" dominant-baseline="central">카드 값이 바뀌나?</text></g>
 <g class="c-gray"><rect x="560" y="230" width="180" height="50" rx="8"/><text class="th" x="650" y="254.5" text-anchor="middle" dominant-baseline="central">card_vN+1 저장</text></g>
