@@ -18,6 +18,7 @@
 | 사용 확인 계획 | [협력 후보 업체 인벤토리 v1](../../research/20261208_partner_inventory_v1.md) · [서비스 기획 v1](../../plan/20261208_service_plan_v1.md) 7절 | 🟡 |
 | 발표 피드백과 확정 주제 | [피드백 정리 v1](../../plan/20261208_feedback_v1.md) · [피드백 분류표](../../plan/feedback_triage_v1.md) | ✅ |
 | 기획 보드 (보조) | [기획 보드 홈](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) | ✅ |
+| 기획 요약 v2 (제출용 8쪽) | [기획 요약 v2](../../plan/20261208_plan_brief_v2.html) · [PDF](../../plan/20261208_plan_brief_v2.pdf) | ✅ |
 
 ## 아직 없는 것
 
