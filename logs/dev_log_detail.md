@@ -1344,3 +1344,22 @@
 - 미확인
     - | 3 | GitHub에서 md와 SVG가 제대로 보인다 | PR 미리보기 | 미확인 |
     - | 4 | FLUX로 안경 없는 정면 얼굴이 나온다 | 직접 생성 | 미확인 `[확인 필요]` |
+
+### [#98](https://github.com/LLM-Academy/llm-02-p2-team05/pull/98) docs: 속성 표 스키마, 오케스트레이터 문서, 3일차 JSON 확정 반영
+
+- `lovechoi527` · `docs/schema-orchestrator-readme` → `dev` · 17:18 병합 · 파일 4개 · +96 −17
+- 대화 기록: [20261209_schema_orchestrator_json.md](conversations/20261209_schema_orchestrator_json.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 제품 속성 표(`products_vision_v1.csv`)에 자료형, 허용 값, 필수 여부 열 3개를 추가했습니다. 기존 8개 열과 값은 그대로입니다.
+    - 오케스트레이터 문서를 `docs/agent/orchestrator.md`로 새로 만들었습니다. 노드 13개 목록, 사람 확인 지점, 되돌림 규칙을 담고 자세한 내용은 에이전트 구조 설계 v1의 5절로 링크합니다.
+    - 3일차 README에 "저장 형식: JSON으로 확정 (2026-12-09)" 문단을 추가하고, 데이터 명세 행의 저장 형식 표시를 같은 내용으로 맞췄습니다.
+
+    **왜 바꿨나**
+    - 체크리스트에 남아 있던 "제품 사진 → 속성 표" 스키마 항목과 "에이전트 파이프라인(orchestrator.md)" 항목을 채우기 위해서입니다.
+    - 상세페이지 틀이 이미 JSON을 읽고, 중첩 구조가 CSV로 맞지 않아 저장 형식은 JSON으로 정했습니다.
+    - 오케스트레이터 문서는 CLAUDE.md의 폴더 기준에 따라 `docs/agent/`에 두었습니다.
+- 미확인
+    - | 3 | `orchestrator.md`의 5절 링크가 열린다 | 파일 경로와 앵커를 대조 | 미확인 (렌더링 미확인) |
+    - | 4 | 3일차 README 문단이 렌더링된다 | 마크다운 미리보기 | 미확인 |
