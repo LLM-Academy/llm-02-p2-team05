@@ -42,7 +42,7 @@ LMS: 데이터·자료 목록(자료명·출처·쓰는 곳, 출처 없는 숫�
 
 | 담을 것 | 참고할 강의 산출물 | 우리 저장소 |
 | --- | --- | --- |
-| 데이터·자료 목록 | Day03 `research/data/sources.md`, `data_spec.md` · Day05 `archive/metadata.csv` (한 줄 = 한 건, 출처·URL·저작권) · Day25 `docs/data_spec.md` | ⬜ |
+| 데이터·자료 목록 | Day03 `research/data/sources.md`, `data_spec.md` · Day05 `archive/metadata.csv` (한 줄 = 한 건, 출처·URL·저작권) · Day25 `docs/data_spec.md` | 🟡 `docs/research/data/20261209_data_sources_v1.md` (CSV 40행) |
 | 입력→처리→결과 흐름 | Day14 `spec/userflow.md`, `spec/dataflow.md`, `spec/scenario.md` (As-Is → To-Be) · 실습 1112 `spec/user_flow.md` · 실습 1123 `orchestrator.md` (에이전트 순서·사람 체크포인트 표) | 🟡 `plan/spec.md` (입력·출력·흐름), 서비스 기획 v1 3절 |
 | AI가 할 일 / 사람이 확인할 부분 | Day12 `ax/risk_check.md` · Day19 `modeling/ai_guideline.md` (저작권·개인정보·AI 표시) | 🟡 서비스 기획 v1 "AI가 하는 일과 하지 않는 일" |
 
