@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG (요청), Claude
 - 도구: Claude Code
-- 브랜치 / PR: `docs/daily-io-flow` / 생성 후 기입
+- 브랜치 / PR: `docs/daily-io-flow` / #101
 
 ## 요청
 - 업체 입력 → 단계별 처리 → 결과물을 한 장으로 보여 주는 문서 (서버 API · 노드 나누기의 기준).
