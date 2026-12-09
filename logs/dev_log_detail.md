@@ -676,3 +676,22 @@
     2일차를 다시 점검해 보니, 이 산출물들이 저장소에 있는데도 산출물 지도 2일차 표에는 행이 없었습니다.
 - 미확인
     - | 3 | 🟡 항목의 남은 내용(점수, 법 조항, 공시·IR)이 맞다 | 팀 확인 전 | 미확인 |
+
+### [#55](https://github.com/LLM-Academy/llm-02-p2-team05/pull/55) docs/기획: 상세페이지 데이터셋 명세 v1 추가
+
+- `seongjihan-19` · `docs/plan-data-spec` → `dev` · 10:55 병합 · 파일 5개 · +235 −11
+- 대화 기록: [20261209_data_spec.md](conversations/20261209_data_spec.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    상세페이지 틀(`apps/web/templates/`)이 받는 JSON의 키마다 형식·필수 여부·쓰는 섹션·비었을 때 동작을 정리한 데이터셋 명세 v1을 추가했습니다. spec.md 5-1을 demo_data.js와 같은 값으로 맞췄습니다.
+
+    **왜 바꿨나**
+    3일차 이슈 #22의 "데이터셋 명세" 항목입니다. spec.md 5-1에는 `product`만 있고 `images`·`copy`는 정리된 문서가 없었습니다. 또 spec.md와 demo_data.js의 값이 4곳에서 달랐습니다. 에이전트 결과물과 틀이 같은 모양을 쓰도록 기준을 하나로 만들었습니다.
+
+    결정한 것 (2026-12-09)
+    - 브랜드 표기 `MUYEONG`, 창업 연도 2005, 공정 값은 코드(`final_polishing_by_hand`)로: demo_data.js 기준
+    - 업체 확인 목록(`confirmed_by_maker`) 7개 유지. `founded_year`는 섹션 5(브랜드)가 페이지에 나갈 때만 확인 (틀 코드는 아직 안 고침, 아래 "병합 후 할 일")
+    - page_structure에는 있는데 데이터에 자리가 없는 선택 항목 6개는 MVP 제작 단계에서 추가
+- 미확인
+    - | 3 | demo_data.js 수정 후 화면이 그대로다 | 브라우저 확인 | 미확인 (주석만 바뀜) |
