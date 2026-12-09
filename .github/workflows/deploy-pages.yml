@@ -1,13 +1,13 @@
 name: HTML 배포 (GitHub Pages)
 
-# main에 html과 html이 쓰는 파일(이미지 등)이 병합되면 사이트를 다시 만들어 배포합니다.
+# dev에 html과 html이 쓰는 파일(이미지 등, docs/의 md 포함)이 병합되면 사이트를 다시 만들어 배포합니다.
 # TREAGENT(k-1026/TREAGENT)의 deploy-pages.yml을 가져온 것입니다.
 # 사이트 만드는 규칙: .github/scripts/build_site.py, 제외할 경로: .github/site/exclude.txt
 # backup/ 폴더(만드는 과정)는 어디에 있든 배포하지 않습니다.
 # 처음 한 번 저장소 Settings > Pages > Source를 "GitHub Actions"로 바꿔야 배포됩니다.
 on:
   push:
-    branches: [main]
+    branches: [dev]
     paths:
       - '**/*.html'
       - '**/*.webp'
@@ -38,12 +38,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # 문서는 언제나 main에서, 발표 자료(presentation/)는 presentation 브랜치에서 가져옵니다.
-      # Pages 환경은 main에서만 배포할 수 있어서, presentation 브랜치의 변경은
-      # deploy-pages-presentation.yml이 이 워크플로를 main 기준으로 다시 실행합니다.
+      # 문서는 언제나 dev에서, 발표 자료(presentation/)는 presentation 브랜치에서 가져옵니다.
+      # presentation 브랜치의 변경은 deploy-pages-presentation.yml이 이 워크플로를 dev 기준으로 다시 실행합니다.
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: dev
 
       - name: 발표 자료를 presentation 브랜치에서 가져오기
         run: |
@@ -51,7 +50,7 @@ jobs:
             rm -rf presentation
             git checkout FETCH_HEAD -- presentation || echo "presentation 브랜치에 presentation/ 폴더가 없습니다."
           else
-            echo "presentation 브랜치가 없어 main의 presentation/을 그대로 씁니다."
+            echo "presentation 브랜치가 없어 dev의 presentation/을 그대로 씁니다."
           fi
 
       # docs/의 md를 html로 바꾸는 데 씁니다 (build_site.py).

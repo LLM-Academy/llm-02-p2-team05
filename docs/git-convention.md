@@ -26,7 +26,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - 발표 작업은 최신 `presentation`에서 브랜치를 만듭니다 (`git fetch origin` → `git switch -c docs/presentation-<설명> origin/presentation`). PR 대상도 `presentation`입니다. 병합은 `Squash and merge`입니다.
 - `presentation`에 병합되면 `.github/workflows/deploy-pages-presentation.yml`이 Pages를 바로 다시 배포합니다. `dev → main` 승격을 기다리지 않습니다.
-  - Pages는 `main`에서만 배포할 수 있어서, 배포는 언제나 `main` 기준으로 돌고 `presentation/` 폴더만 `presentation` 브랜치에서 가져옵니다 (`deploy-pages.yml`).
+  - HTML 배포(Pages)는 `dev` 기준으로 돕니다. `presentation/` 폴더만 `presentation` 브랜치에서 가져옵니다 (`deploy-pages.yml`). `github-pages` 환경에 `dev` 배포를 허용해 두어야 합니다.
 - `dev`·`main`의 `presentation/`에는 `README.md`만 둡니다. 발표 파일을 `dev`로 올리면 사이트에 나오지 않습니다.
 - `presentation`은 가끔 `main`을 합쳐 최신 설정(워크플로, 스크립트, 규칙 문서)을 받습니다: `main → presentation` PR을 `Create a merge commit`으로 병합합니다. 특히 `deploy-pages-presentation.yml`은 이 동기화로 `presentation`에 들어간 뒤부터 동작합니다.
 
@@ -190,9 +190,9 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 ## HTML 배포 (GitHub Pages)
 
-- `.github/workflows/deploy-pages.yml`이 `main`의 html과 `presentation` 브랜치의 발표 자료를 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
+- `.github/workflows/deploy-pages.yml`이 `dev`의 html·md와 `presentation` 브랜치의 발표 자료를 모아 GitHub Pages에 올립니다. TREAGENT와 같은 방식입니다.
   - 첫 화면은 "결과물", "발표 자료", "작업 과정·근거 자료" 세 탭입니다. `presentation/` 아래 html은 "발표 자료" 탭에만 나옵니다.
-  - `main`에 html·이미지·css·js가 들어가면 실행됩니다. 자동 승격은 올린 뒤 배포를 직접 다시 실행합니다 (봇의 push는 다른 워크플로를 깨우지 않기 때문).
+  - `dev`에 html·md·이미지·css·js가 들어가면 실행됩니다.
   - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
 - 사이트 만드는 규칙은 `.github/scripts/build_site.py`입니다. 모든 html과 html이 참조하는 파일을 같은 경로로 복사하고, `<title>`로 목차(`index.html`)를 만듭니다.
   - `docs/` 아래 md는 같은 경로의 html로 바꿔 올립니다 (`markdown` 패키지, 배포 워크플로가 설치). 같은 이름의 html이 있으면 html을 씁니다. md끼리 링크는 html로 고치고, 배포하지 않는 md 링크는 GitHub 원본 화면으로 잇습니다.
