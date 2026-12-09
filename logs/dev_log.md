@@ -95,3 +95,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: 결과물 범위를 4종, 상세페이지 먼저로 문서 맞추기 | [#92](https://github.com/LLM-Academy/llm-02-p2-team05/pull/92) | [20261209_deliverable_order.md](conversations/20261209_deliverable_order.md) |
 | 2026-12-09 | `so-jung0729` | docs/리서치: LangGraph·RAG·메모리 기술 정리와 우리 필요 여부 | [#93](https://github.com/LLM-Academy/llm-02-p2-team05/pull/93) | [20261209_langgraph_tech_map.md](conversations/20261209_langgraph_tech_map.md) |
 | 2026-12-09 | `lovechoi527` | docs/research: 상세페이지 주장-근거 표 v1 추가 | [#94](https://github.com/LLM-Academy/llm-02-p2-team05/pull/94) | [20261209_evidence_table.md](conversations/20261209_evidence_table.md) |
+| 2026-12-09 | `lovechoi527` | docs/research: 주장-근거 표 정정 (829곳 표기, 미검증 표시) | [#95](https://github.com/LLM-Academy/llm-02-p2-team05/pull/95) | [20261209_evidence_table.md](conversations/20261209_evidence_table.md) |
