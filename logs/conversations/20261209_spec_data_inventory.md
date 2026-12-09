@@ -21,6 +21,7 @@
 - DB 구조(표 15개 + Storage 버킷 4개)는 제안. 표 이름·칸은 `[결정 필요]`.
 - 고르지 않은 것: 흐름 단계 4묶음(업체 입력·미리 준비·중간 데이터·최종 결과물). 메타데이터 grade와 뜻이 달라서 바꿈. 3층 구조(브랜드·제품·재료·결과물) 묶음도 제안했지만 CSV 기준을 고름.
 - 팀 메타데이터 CSV와 `docs/README.md`는 고치지 않음 (기존 문서 수정 안 함).
+- HTML·PDF는 일일 산출물이라 `docs/daily/20261209/`에 둠 (사용자 결정). 원본 CSV·md와 DB 그림은 `docs/spec/`에 둠.
 - 쓰지 않게 된 관계도 `docs/spec/images/data_inventory_flow_v1.svg`는 이번 PR에 넣지 않음.
 
 ## 바꾼 파일
@@ -28,8 +29,9 @@
 | --- | --- | --- |
 | 추가 | `docs/spec/20261209_data_inventory_v1.csv` | 데이터 목록 49행 (기준 원본, 메타데이터와 같은 칸) |
 | 추가 | `docs/spec/20261209_data_inventory_v1.md` | 요약, 데이터 목록(CSV에서 생성), DB 구조 제안 |
-| 추가 | `docs/spec/20261209_data_inventory_v1.html` | 일일 산출물 HTML (근거 뺀 판) |
-| 추가 | `docs/spec/20261209_data_inventory_v1.pdf` | HTML을 PDF로 내보낸 것 (약 15쪽) |
+| 추가 | `docs/daily/20261209/20261209_data_inventory_v1.html` | 일일 산출물 HTML (근거 뺀 판) |
+| 추가 | `docs/daily/20261209/20261209_data_inventory_v1.pdf` | HTML을 PDF로 내보낸 것 (약 15쪽) |
+| 수정 | `docs/daily/20261209/README.md` | 3일차 산출물 표에 한 줄 추가 |
 | 추가 | `docs/spec/images/data_inventory_db_v1.svg` | DB 구조도 |
 | 추가 | `logs/conversations/20261209_spec_data_inventory.md` | 이 기록 |
 
