@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화면 맵 v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+  :root { --mist: #e3e8ea; --steel: #566368; --ink: #1f292d; --blue: #3d43a0; --tint: #e9eaf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist); color: var(--ink); font: 400 17px/1.55 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+  main { max-width: 1500px; margin: auto; padding: 24px 28px; }
+  h1 { font-size: 30px; line-height: 1.3; margin: 0; font-weight: 600; }
+  p { margin: 4px 0 0; color: var(--steel); }
+  .scroll { overflow-x: auto; margin: 10px 0; }
+  svg.map { display: block; width: 100%; min-width: 1080px; height: auto; font-family: inherit; }
+  .choose { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; background: #fff; padding: 14px 20px; }
+  .choose label { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
+  .choose input { width: 20px; height: 20px; accent-color: var(--blue); }
+  .choose output { margin-left: auto; font-weight: 600; color: var(--blue); }
+
+  .map .name { font-size: 19px; font-weight: 600; fill: var(--ink); }
+  .map .desc { font-size: 16px; fill: var(--steel); }
+  .map .state { font-size: 15px; font-weight: 500; fill: var(--blue); }
+  .map .row { font-size: 17px; font-weight: 600; fill: var(--ink); }
+  .map .paper { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+  .map .way { fill: none; stroke: var(--ink); stroke-width: 2.4; marker-end: url(#tip); }
+  .map .detour .paper, .map .detour .way { stroke: #7d8a8f; stroke-dasharray: 6 5; }
+  .map .detour .way { marker-end: url(#tip-off); }
+  .map .detour.on .paper, .map .detour.on .way { stroke: var(--blue); stroke-dasharray: none; stroke-width: 2.4; }
+  .map .detour.on .way { marker-end: url(#tip-on); }
+  /* 작은 화면 그림 */
+  .map .l { stroke: #b4bfc3; stroke-width: 5; stroke-linecap: round; fill: none; }
+  .map .t { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; fill: none; }
+  .map .b { fill: var(--blue); }
+  .map .a { fill: var(--mist); }
+  .map .c { fill: var(--tint); stroke: var(--blue); stroke-width: 1.2; }
+  .map .g { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  .map .s { fill: #cbd4d7; }
+  @media print { @page { size: A4 landscape; margin: 8mm; } body { background: #fff; } main { padding: 0; } svg.map { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>꼭 필요한 화면은 5개, 넣을지 정할 화면은 3개입니다</h1>
+  <p>안경 공장 홍보물 에이전트 화면 맵 v1. 2026-12-08, 팀 논의용 초안. 화면 안의 그림은 배치만 보여 주는 예시입니다.</p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="화면 맵">
+  <svg class="map" viewBox="0 0 1440 640" role="img" aria-labelledby="map-title">
+    <title id="map-title">첫 화면, 제품 정보, 상세페이지, 저장·공유, 바이어가 보는 페이지가 차례로 이어진다. 내 제품 목록, 착용 사진, 책자·인스타 글은 중간에 넣을 수 있다.</title>
+    <defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1f292d"/></marker>
+      <marker id="tip-off" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7d8a8f"/></marker>
+      <marker id="tip-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3d43a0"/></marker>
+      <g id="glasses"><circle cx="-17" r="13"/><circle cx="17" r="13"/><path d="M-5 -3Q0 -8 5 -3M-30 -4h-5M30 -4h5"/></g>
+    </defs>
+
+    <rect x="1166" y="318" width="260" height="314" fill="#cfd7da"/>
+
+    <text class="row" x="28" y="28">넣을지 정할 화면</text>
+    <text class="row" x="28" y="346">꼭 필요한 화면 (공장 대표가 씀)</text>
+    <text class="row" x="1180" y="346">해외 바이어가 봄</text>
+
+    <!-- 넣을지 정할 화면 -->
+    <g class="detour" id="s2">
+      <path class="way" d="M144 362V356M144 322V115H170"/><path class="way" d="M404 115H420V360"/>
+      <g transform="translate(172 44)"><rect class="paper" width="232" height="142"/>
+        <path class="t" d="M18 22h70"/><rect class="b" x="162" y="14" width="54" height="17" rx="8"/>
+        <rect class="a" x="16" y="44" width="62" height="54"/><rect class="a" x="85" y="44" width="62" height="54"/><rect class="a" x="154" y="44" width="62" height="54"/>
+        <g class="g"><use href="#glasses" transform="translate(47 71) scale(.6)"/><use href="#glasses" transform="translate(116 71) scale(.6)"/><use href="#glasses" transform="translate(185 71) scale(.6)"/></g>
+        <path class="l" d="M19 114h40M88 114h40M157 114h40"/></g>
+      <text class="name" x="172" y="212">2. 내 제품 목록</text><text class="desc" x="172" y="236">만든 제품 보기, 새로 추가</text><text class="state" x="172" y="260">없음. 시간이 남으면</text>
+    </g>
+    <g class="detour" id="s4">
+      <path class="way" d="M444 362V115H458"/><path class="way" d="M692 115H708V360"/>
+      <g transform="translate(460 44)"><rect class="paper" width="232" height="142"/>
+        <rect class="a" x="14" y="14" width="136" height="114"/><path class="s" d="M36 128Q40 104 82 102Q124 104 128 128Z"/><ellipse class="s" cx="82" cy="66" rx="32" ry="40"/><use class="g" href="#glasses" transform="translate(82 62) scale(.8)"/>
+        <rect class="c" x="162" y="14" width="56" height="33"/><rect class="a" x="162" y="54" width="56" height="33"/><rect class="a" x="162" y="94" width="56" height="33"/>
+        <circle class="s" cx="190" cy="31" r="10"/><circle class="s" cx="190" cy="71" r="10"/><circle class="s" cx="190" cy="111" r="10"/></g>
+      <text class="name" x="460" y="212">4. 착용 사진</text><text class="desc" x="460" y="236">모델에게 씌우고 컷 저장</text><text class="state" x="460" y="260">시안 있음. 팀 결정 필요</text>
+    </g>
+    <g class="detour" id="s6">
+      <path class="way" d="M732 362V115H746"/><path class="way" d="M980 115H1008V360"/>
+      <g transform="translate(748 44)"><rect class="paper" width="232" height="142"/>
+        <rect class="a" x="16" y="18" width="56" height="106"/><rect class="a" x="74" y="18" width="56" height="106"/><use class="g" href="#glasses" transform="translate(44 50) scale(.6)"/><path class="l" d="M84 40h34M84 54h34M84 68h22M26 90h34M26 104h22"/>
+        <rect class="a" x="146" y="18" width="70" height="70"/><use class="g" href="#glasses" transform="translate(181 53) scale(.75)"/><path class="l" d="M149 102h62M149 116h40"/></g>
+      <text class="name" x="748" y="212">6. 책자·인스타 글</text><text class="desc" x="748" y="236">같은 정보로 다른 홍보물</text><text class="state" x="748" y="260">없음. 팀 결정 필요</text>
+    </g>
+
+    <!-- 꼭 필요한 화면 -->
+    <path class="way" d="M260 433H314"/><path class="way" d="M548 433H602"/><path class="way" d="M836 433H890"/><path class="way" d="M1124 433H1246"/>
+    <g transform="translate(28 362)"><rect class="paper" width="232" height="142"/>
+      <path class="t" d="M20 40h76M20 56h52"/><path class="l" d="M20 78h72"/><rect class="b" x="17" y="94" width="66" height="22" rx="11"/><rect class="a" x="118" y="1" width="113" height="140"/><use class="g" href="#glasses" transform="translate(175 70) scale(1.2)"/></g>
+    <text class="name" x="28" y="530">1. 첫 화면</text><text class="desc" x="28" y="554">서비스 소개, 시작하기</text><text class="state" x="28" y="578">글만 있음. 디자인 필요</text>
+
+    <g transform="translate(316 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="92" y="1" width="139" height="140"/><path class="t" d="M14 58h58"/><rect class="c" x="12" y="74" width="30" height="16" rx="8"/><rect class="c" x="46" y="74" width="34" height="16" rx="8"/><path d="M12 116h68" stroke="#1f292d" stroke-width="2"/>
+      <use class="g" href="#glasses" transform="translate(161 70) scale(1.2)"/><path class="l" d="M106 22h26M190 22h26M106 118h26M190 118h26"/><path d="M124 30l16 22M198 30l-16 22M124 110l14 -20M198 110l-14 -20" stroke="#7d8a8f"/></g>
+    <text class="name" x="316" y="530">3. 제품 정보</text><text class="desc" x="316" y="554">대화와 캡션으로 입력</text><text class="state" x="316" y="578">시안 있음. 다음에 다듬기</text>
+
+    <g transform="translate(604 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="92" y="1" width="139" height="140"/><rect x="106" y="14" width="111" height="127" fill="#fff"/><use class="g" href="#glasses" transform="translate(161 42)"/><path class="t" d="M118 74h60"/><path class="l" d="M118 90h84M118 104h84M118 118h50"/>
+      <rect class="c" x="30" y="30" width="50" height="18" rx="9"/><path class="l" d="M14 62h52"/><rect class="c" x="12" y="76" width="60" height="16" rx="8"/><path d="M12 116h68" stroke="#1f292d" stroke-width="2"/></g>
+    <text class="name" x="604" y="530">5. 상세페이지</text><text class="desc" x="604" y="554">결과 확인, 말로 수정</text><text class="state" x="604" y="578">시안 있음</text>
+
+    <g transform="translate(892 362)"><rect class="paper" width="232" height="142"/>
+      <path class="t" d="M20 26h84"/><g fill="#1f292d"><path d="M20 46h26v26h-26zM66 46h26v26h-26zM20 92h26v26h-26z"/><path d="M54 48h6v10h-6zM52 66h8v8h-8zM66 80h8v8h-8zM80 92h12v6h-12zM54 92h8v14h-8zM70 106h10v12h-10zM86 108h6v10h-6zM24 80h14v6h-14z"/></g><path d="M27 53h12v12h-12zM73 53h12v12h-12zM27 99h12v12h-12z" fill="#fff"/>
+      <rect class="b" x="116" y="46" width="98" height="22" rx="11"/><rect class="c" x="116" y="76" width="98" height="20" rx="10"/><path class="l" d="M120 112h70"/></g>
+    <text class="name" x="892" y="530">7. 저장·공유</text><text class="desc" x="892" y="554">링크, QR, PDF 받기</text><text class="state" x="892" y="578">없음. 새로 만들기</text>
+
+    <g transform="translate(1180 362)"><rect class="paper" x="68" width="96" height="142" rx="10"/>
+      <use class="g" href="#glasses" transform="translate(116 34)"/><path class="t" d="M80 64h48"/><path class="l" d="M80 78h70M80 90h70M80 102h44"/><rect class="b" x="80" y="114" width="72" height="17" rx="8"/></g>
+    <text class="name" x="1180" y="530">8. 바이어가 보는 페이지</text><text class="desc" x="1180" y="554">링크나 QR로 열고 문의</text><text class="state" x="1180" y="578">없음. 새로 만들기</text>
+    <text class="desc" x="1180" y="612">5번 결과를 휴대폰에서 봄</text>
+  </svg>
+  </div>
+
+  <div class="choose">
+    <strong>넣을 화면 골라 보기</strong>
+    <label><input type="checkbox" value="s2">2. 내 제품 목록</label>
+    <label><input type="checkbox" value="s4">4. 착용 사진</label>
+    <label><input type="checkbox" value="s6">6. 책자·인스타 글</label>
+    <output id="sum">만들 화면 5개</output>
+  </div>
+</main>
+<script>
+  const boxes = [...document.querySelectorAll(".choose input")];
+  const draw = () => {
+    boxes.forEach((b) => document.getElementById(b.value).classList.toggle("on", b.checked));
+    document.getElementById("sum").textContent = `만들 화면 ${5 + boxes.filter((b) => b.checked).length}개`;
+  };
+  boxes.forEach((b) => b.addEventListener("change", draw));
+  draw();
+</script>
+</body>
+</html>

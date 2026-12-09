@@ -27,7 +27,7 @@
 
 ## 주요 기능
 
-아직 모두 계획 단계입니다. 구현되면 상태를 바꿉니다.
+AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면 상태를 바꿉니다. 화면 흐름은 시안(`apps/web/studio.html`, AI 연결 전)으로 볼 수 있습니다.
 
 | 기능 | 설명 | 상태 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 소개 한 장) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
+| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 소개 한 장과 화면 시안 `/studio.html`) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
@@ -89,6 +89,7 @@
 
 - 배포본: <https://4sight-eyewear.vercel.app/> (`apps/web/index.html`과 같은 화면)
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
+- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/studio.html>을 엽니다. 8개 화면 한눈에 보기는 `/screens.html`입니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. AI는 연결되지 않았고 입력 내용은 브라우저에만 저장됩니다.
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
 
