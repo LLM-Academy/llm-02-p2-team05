@@ -61,3 +61,4 @@
 | 2026-12-09 | `lovechoi527` | docs/research: 산업 리서치 원페이지를 자료용으로 문구 정정 | [#57](https://github.com/LLM-Academy/llm-02-p2-team05/pull/57) | [20261209_onepager_reference.md](conversations/20261209_onepager_reference.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 웹사이트 AI 생성 방향 반영, 자료용 문서 정리 | [#58](https://github.com/LLM-Academy/llm-02-p2-team05/pull/58) | [20261209_web_ai_direction.md](conversations/20261209_web_ai_direction.md) |
 | 2026-12-09 | `so-jung0729` | docs/기획: 1일차 팀 규칙 md 올리기와 2일차 요약 결과물 연결 | [#61](https://github.com/LLM-Academy/llm-02-p2-team05/pull/61) | [20261209_daily_1day_team_rules.md](conversations/20261209_daily_1day_team_rules.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: 서비스 기획의 협업 전제 항목 정리 | [#60](https://github.com/LLM-Academy/llm-02-p2-team05/pull/60) | [20261209_collab_cleanup.md](conversations/20261209_collab_cleanup.md) |
