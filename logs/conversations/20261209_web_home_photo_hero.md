@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: 박민지
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `feat/web-home-photo-hero` / #[확인 필요]
+- 브랜치 / PR: `feat/web-home-photo-hero` / #105
 
 ## 요청
 - 가입 화면 마무리, 가입 화면에 Google 버튼 넣기, 연동하면 간편 로그인이 되도록 준비만 해 두기
