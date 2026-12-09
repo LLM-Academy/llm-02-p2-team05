@@ -8,7 +8,7 @@ window.EYEON_DEMO = {
 
   // ── 제품 정보 (spec.md 5-1과 같은 키) ──
   product: {
-    brand: "MUYEONG",            // 페르소나 문서 표기. spec.md 5-1은 "MUYOUNG" [확인 필요: 문서끼리 맞추기]
+    brand: "MUYEONG",            // 페르소나 문서 표기. spec.md 5-1도 이 표기로 맞춤 (2026-12-09)
     model: "M-07",
     size_mm: { lens_width: 48, bridge: 21, temple_length: 145 },
     weight_g: { value: 14, with_lenses: false },          // "렌즈 빼고요"
@@ -24,8 +24,8 @@ window.EYEON_DEMO = {
     ],
     // "도금만 근처 업체에 맡기고 다 대구에서 해요" → 부품 수입 여부를 모름 → 원산지 문구를 쓰지 않음 (page_structure.md 4-3)
     origin: { status: "unknown", frame_marking: "", imported_parts: [] },
-    craft_steps: ["final_polishing_by_hand"],             // "마지막 연마는 제가 직접 합니다"
-    founded_year: 2005,                                   // spec.md 5-1 값. 페르소나(34세 창업, 20년째)로는 2006 [확인 필요]
+    craft_steps: ["final_polishing_by_hand"],             // "마지막 연마는 제가 직접 합니다". 코드로 적고, 바이어가 읽는 문장은 copy.craft.steps
+    founded_year: 2005,                                   // spec.md 5-1과 같은 값. 팀이 이 값으로 정함 (2026-12-09)
     trade_terms: {                                        // "첫 주문은 색 섞어서 30장, 납기 60일, 샘플은 유료"
       moq: "30 pcs, mixed colors",
       lead_time_days: 60,

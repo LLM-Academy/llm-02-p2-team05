@@ -6,7 +6,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `git-convention.md` | Git 협업 규칙 |
-| `plan/` | 기획·명세: 확정 주제, 발표 피드백 정리와 분류표(`feedback_triage_v1.md`), 페르소나 상세 프로필, 상세페이지 구성 규칙(`page_structure.md`), 서비스 명세(`spec.md`), 서비스 기획(무엇을 만들지), 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261209_userflow_v3.md`, 그림은 `plan/images/`), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`), 기획 보드(`20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 7개 페이지를 합친 PDF `20261208_board_v1.pdf`), 기획 요약(`20261208_plan_brief_v2.html`·`.pdf`, 제출용) |
+| `plan/` | 기획·명세: 확정 주제, 발표 피드백 정리와 분류표(`feedback_triage_v1.md`), 페르소나 상세 프로필, 상세페이지 구성 규칙(`page_structure.md`), 서비스 명세(`spec.md`), 상세페이지 데이터셋 명세(`20261209_data_spec_v1.md`), 서비스 기획(무엇을 만들지), 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261209_userflow_v3.md`, 그림은 `plan/images/`), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`), 기획 보드(`20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 7개 페이지를 합친 PDF `20261208_board_v1.pdf`), 기획 요약(`20261208_plan_brief_v2.html`·`.pdf`, 제출용) |
 | `research/` | 조사 자료: 대구 안경 제조업체 VOC 조사와 출처 확인, 수출 마케팅 밸류체인 맵, 산업 전체 밸류체인 맵, 페르소나 조사, 페인포인트 정의서, 수출 고객 여정 지도, 협업 후보 업체 인벤토리, 숫자 교차검증표, 참고 서비스, 에이전트·모델 비교 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
 | `agent/` | 에이전트 설계: 역할, 대화 흐름, 도구 목록, 프롬프트 변경 이유 (생기면 추가) |
@@ -23,7 +23,7 @@
 | [기획 보드](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_board_home_v1.html) ([원본](plan/20261208_board_home_v1.html)) | VOC·페르소나·여정 지도·가치사슬·페인포인트를 한 곳에서 넘겨 보는 페이지 |
 | [기획 요약 v2](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/20261208_plan_brief_v2.html) ([PDF](plan/20261208_plan_brief_v2.pdf)) | 제출용 8쪽 요약. 무엇을 만드는지(서비스 흐름도, 상세페이지 예시)를 먼저, 근거(VOC·여정·가치사슬·페인포인트 그래프)를 뒤에 |
 | [서비스 기획 v1](plan/20261208_service_plan_v1.md) | 누구를 위해, 무엇을, 어떻게. MVP 범위 기준 |
-| [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙 |
+| [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) · [데이터셋 명세 v1](plan/20261209_data_spec_v1.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙, 상세페이지가 받는 JSON 항목 |
 | [데일리 산출물 분류표 v1](plan/20261208_deliverable_map_v1.md) | 1일차~최종 산출물마다 다시 쓸 강의 산출물과 지금 있는 문서 |
 | [주제 발표 피드백 정리 v1](plan/20261208_feedback_v1.md) | 12/8 발표 피드백과 처음 정한 주제 |
 | [발표 피드백 분류표 v1](plan/feedback_triage_v1.md) | 피드백 항목을 반영 완료·보류·질문으로 나누고 근거 파일과 다음 행동을 적은 표 |
