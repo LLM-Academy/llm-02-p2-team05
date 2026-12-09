@@ -90,3 +90,4 @@
 | 2026-12-09 | `lovechoi527` | docs/기획: 제품 사진 속성 표 v1 추가 | [#87](https://github.com/LLM-Academy/llm-02-p2-team05/pull/87) | [20261209_products_vision_schema.md](conversations/20261209_products_vision_schema.md) |
 | 2026-12-09 | `lovechoi527` | docs/데이터: 자료 목록 빠진 항목 채우기 | [#88](https://github.com/LLM-Academy/llm-02-p2-team05/pull/88) | [20261209_data_gaps.md](conversations/20261209_data_gaps.md) |
 | 2026-12-09 | `lovechoi527` | docs/데이터: R1 사진 요건에 촬영 임시 기준 넣기 | [#89](https://github.com/LLM-Academy/llm-02-p2-team05/pull/89) | [20261209_shoot_standard.md](conversations/20261209_shoot_standard.md) |
+| 2026-12-09 | `lovechoi527` | docs/문서: docs/README의 design 행에 favicon.ico 위치 바로잡기 | [#90](https://github.com/LLM-Academy/llm-02-p2-team05/pull/90) | [20261209_readme_design_path.md](conversations/20261209_readme_design_path.md) |

@@ -1213,3 +1213,15 @@
     촬영 요건에 기준이 비어 있어 업체에 안내할 수 없었습니다. 실제로 찍어 본 뒤 조정하는 임시 값이고, 근거 자료 없이 정한 값이라고 문서에 적었습니다.
 - 미확인
     - | 3 | 실제 촬영으로 값이 맞는지 | 하지 않음 | 미확인 |
+
+### [#90](https://github.com/LLM-Academy/llm-02-p2-team05/pull/90) docs/문서: docs/README의 design 행에 favicon.ico 위치 바로잡기
+
+- `lovechoi527` · `docs/readme-design-path` → `dev` · 15:23 병합 · 파일 2개 · +29 −1
+- 대화 기록: [20261209_readme_design_path.md](conversations/20261209_readme_design_path.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `docs/README.md`의 `design/` 행 한 줄을 실제 파일 위치에 맞췄습니다. 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래입니다.
+
+    **왜 바꿨나**
+    #74에서 적은 `apps/web/public/` 경로는 #85에서 이미 `apps/web/assets/`로 고쳐졌습니다. 남은 차이는 `favicon.ico` 위치 하나였습니다 (CLAUDE.md 이미지 규칙과 같게 맞춤).
