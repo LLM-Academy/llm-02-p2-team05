@@ -977,3 +977,18 @@
 - 미확인
     - | 3 | 브라우저 탭에 파비콘이 보인다 | 직접 확인 안 함 | 미확인 |
     - | 4 | 로고 생성 도구·이용 조건, 비슷한 상표 | 확인 안 함 | 미확인 |
+
+### [#75](https://github.com/LLM-Academy/llm-02-p2-team05/pull/75) rename/웹: 화면 시안을 첫 화면 index.html로 옮기고 소개 페이지 보관
+
+- `so-jung0729` · `feat/web-studio-home` → `dev` · 12:41 병합 · 파일 9개 · +138 −90
+- 대화 기록: [20261209_web_home_studio.md](conversations/20261209_web_home_studio.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    배포 첫 화면(`/`)을 준비 중 소개 페이지에서 EyeOn 화면 시안(`studio`)으로 바꿨습니다. `studio.html`을 `index.html`로 옮기고, 기존 소개 페이지는 `archive/apps_web/`에 보관했습니다.
+
+    **왜 바꿨나**
+    화면 시안에 AI를 붙일 예정이라 목업을 따로 두지 않고 앱 화면을 첫 화면으로 쓰기로 했습니다. `studio.js`의 `submit()`, `revise()`가 나중에 에이전트 API 호출로 바뀝니다.
+- 미확인
+    - | 3 | 배포 후 `/`가 앱 화면으로 열린다 | Vercel 미리보기 또는 배포 주소 열기 | 미확인 |
+    - | 4 | `studio.css`, `studio.js`가 그대로 로드된다 | 같은 폴더, 파일명 변경 없음 | 미확인 (브라우저 열기 안 함) |

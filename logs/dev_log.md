@@ -75,3 +75,4 @@
 | 2026-12-09 | `so-jung0729` | docs/데일리: 날짜별 체크리스트와 제출 원본 정리 | [#72](https://github.com/LLM-Academy/llm-02-p2-team05/pull/72) | [20261209_daily_checklist_files.md](conversations/20261209_daily_checklist_files.md) |
 | 2026-12-09 | `so-jung0729` | docs/spec: 에이전트 구조 설계 v1(소비자·바이어 구분)과 문서 맞추기 목록 추가 | [#73](https://github.com/LLM-Academy/llm-02-p2-team05/pull/73) | [20261209_agent_architecture_consumer.md](conversations/20261209_agent_architecture_consumer.md) |
 | 2026-12-09 | `lovechoi527` | feat/웹: EYEON 로고(3번안)와 파비콘 추가 | [#74](https://github.com/LLM-Academy/llm-02-p2-team05/pull/74) | [20261209_web_logo_favicon.md](conversations/20261209_web_logo_favicon.md) |
+| 2026-12-09 | `so-jung0729` | rename/웹: 화면 시안을 첫 화면 index.html로 옮기고 소개 페이지 보관 | [#75](https://github.com/LLM-Academy/llm-02-p2-team05/pull/75) | [20261209_web_home_studio.md](conversations/20261209_web_home_studio.md) |
