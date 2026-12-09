@@ -23,7 +23,7 @@
 | `c_atelier.html` | C 숲색 공방 · 이야기형 (초록·크림, 아치형 사진, 세로 흐름) |
 | `data.js` | 공통 데이터. 값은 `demo_data.js`·`page_structure.md`에서 가져옴. 가상 이름은 "브랜드명·상품명·회사명" 빈칸 |
 | `specs.js` | 핵심 사양 블록 (치수 그림 + 항목별 정리, 시안마다 다른 배치) |
-| `glasses.js` | 예시 안경 그림·착용 사진. `../../eyewear3d.js`(3D)와 `drawing.js` 방식을 그대로 씀 |
+| `glasses.js` | 예시 안경 그림·착용 사진. `../../js/eyewear3d.js`(3D)와 `drawing.js` 방식을 그대로 씀 |
 | `anim.js`, `lightbox.js` | 스크롤 애니메이션, 상세 사진 크게 보기 |
 
 - 보는 법: `apps/web`에서 `python -m http.server 5173` → <http://localhost:5173/templates/mockups/>. 한 시안만 볼 때는 주소 끝에 `?lang=ko` 또는 `?lang=en`

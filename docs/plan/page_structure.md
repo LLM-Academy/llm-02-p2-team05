@@ -4,9 +4,9 @@
 - 대상: 해외 바이어(안경원·수입상)가 읽는 안경테 1개 모델의 다국어 수출용 상세페이지 (영어 필수, 한국어 대조문, 일본어·중국어 각 1개 추가. 2026-12-09 팀 결정)
 - 쓰는 곳: ③ 카피 에이전트가 문구를 쓸 때, ⑤ 검수 에이전트가 점검할 때 이 문서를 기준으로 삼습니다. 전체 명세는 [spec.md](spec.md)에 있습니다.
 - 근거 문서 (모두 `dev` 기준)
-  - [주제 피드백 v1](20261208_feedback_v1.md): 7개 섹션, 영어 우선, 핵심 메시지 3가지(원산지·가치·기능)
-  - [페르소나 상세 프로필 v1](20261208_persona_profile_v1.md): 바이어가 읽는 순서, 시연용 입력
-  - [페르소나 조사 v1](../research/20261208_persona_v1.md), [페인포인트 정의서 v1](../research/20261208_painpoint_v1.md), [수출 고객 여정 지도 v1](../research/20261208_export_journey_v1.md), [밸류체인 맵 v1](../research/20261208_eyewear_export_marketing_valuechain_v1.md)
+  - [주제 피드백 v1](feedback/20261208_feedback_v1.md): 7개 섹션, 영어 우선, 핵심 메시지 3가지(원산지·가치·기능)
+  - [페르소나 상세 프로필 v1](persona/20261208_persona_profile_v1.md): 바이어가 읽는 순서, 시연용 입력
+  - [페르소나 조사 v1](../research/customer/20261208_persona_v1.md), [페인포인트 정의서 v1](../research/customer/20261208_painpoint_v1.md), [수출 고객 여정 지도 v1](../research/customer/20261208_export_journey_v1.md), [밸류체인 맵 v1](../research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md)
 - 표기
   - `[확인 필요]`: 원문을 못 봤거나 업체·원어민이 확인해야 하는 항목
   - `[팀 기준]`: 근거 자료 없이 팀이 정한 값. 협업 업체 테스트 뒤 고칩니다.
@@ -232,4 +232,4 @@ ISO 8624:2020 미리보기 본문에서 정의를 확인했습니다 (2026-12-08
 | ISO 12870:1997 미리보기: https://cdn.standards.iteh.ai/samples/2368/4655dc8765fd49e09a78949c9c4891d2/ISO-12870-1997.pdf | 표시된 치수에 허용 오차를 둠(4.4), 표시 방법은 별도 표준(ISO 9456)에 있음 | 2026-12-08. 표시 형식 원문은 못 봄 |
 | CBP, Informed Compliance Publication "Eyewear": https://cbp.gov/sites/default/files/assets/documents/2020-Feb/icp_eyewear_3.pdf | HS 9003 안경테 원산지 표시 위치와 문구 (11쪽) | 2026-12-08 |
 | JETRO, 한국 원산지 표시 제도 (대외무역법 시행령·대외무역관리규정 일본어 번역): https://www.jetro.go.jp/ext_images/jfile/country/kr/trade_02/pdfs/kr2B030_mark_of_origin.pdf | 시행령 제56·61조, 관리규정 제76·85·86조 | 2026-12-08. 비공식 번역이고 번역 시점 모름 |
-| 팀 문서 (위 "근거 문서"), [VOC 출처 확인](../research/20261208_daegu_eyewear_voc_source_check.md) 6절 | 섹션 순서, 바이어 읽는 순서, E17·E18 현황 조사, 시연 입력, 얼굴형 고려 연구 | `dev` 18494a9 |
+| 팀 문서 (위 "근거 문서"), [VOC 출처 확인](../research/voc/20261208_daegu_eyewear_voc_source_check.md) 6절 | 섹션 순서, 바이어 읽는 순서, E17·E18 현황 조사, 시연 입력, 얼굴형 고려 연구 | `dev` 18494a9 |

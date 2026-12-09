@@ -67,7 +67,7 @@
 | 214줄 9절 착용 사진 방식 | `[결정 필요]` | 정함: A 기본 + B 선택 |
 | 5줄 구조도 링크 | `20261209_agent_architecture_v2.html` · `agent_graph_v2.html` | 이 HTML 둘은 예전 기준. 설계 문서 md로 바꾸고 HTML은 보관할지 `[결정 필요]` |
 
-## 4. [docs/plan/20261208_screen_map_v1.html](../plan/20261208_screen_map_v1.html) (화면 지도 v1)
+## 4. [docs/plan/flow/20261208_screen_map_v1.html](../plan/flow/20261208_screen_map_v1.html) (화면 지도 v1)
 
 | 위치 | 지금 | 바뀌어야 할 것 |
 |---|---|---|
@@ -94,7 +94,7 @@
 | 문서 | 위치 | 내용 |
 |---|---|---|
 | [docs/plan/spec.md](../plan/spec.md) | 17 · 23 · 135 · 221 · 239줄 | 서비스 정의 자체가 "해외 바이어에게 보낼 다국어 상세페이지". 0절 참고 |
-| [docs/plan/20261209_usage_flow_v1.md](../plan/20261209_usage_flow_v1.md) | 51 · 106~112 · 153 · 167줄 | US5 "바이어가 첫 주문 조건 찾기", 7개 섹션 보여 주기, "8 바이어가 보는 페이지" |
+| [docs/plan/flow/20261209_usage_flow_v1.md](../plan/flow/20261209_usage_flow_v1.md) | 51 · 106~112 · 153 · 167줄 | US5 "바이어가 첫 주문 조건 찾기", 7개 섹션 보여 주기, "8 바이어가 보는 페이지" |
 
 ## 7. 그대로 둬도 되는 것
 
