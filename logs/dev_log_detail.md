@@ -577,3 +577,17 @@
 - 미확인
     - | 3 | 자료 주소가 열린다 | 주요 자료 35개 + VOC 기사 34개 + 진흥원 PDF 페이지 요청 (2026-12-09) | 통과 (모두 200, 내용 변경 여부는 미확인) |
     - | 5 | Mermaid 그림이 렌더된다 | GitHub에서 확인 | 미확인 |
+
+### [#48](https://github.com/LLM-Academy/llm-02-p2-team05/pull/48) rename/docs: 20261208 기회 매트릭스를 archive로 이동, 20261209 PC판 추가
+
+- `lovechoi527` · `docs/move-opportunity-matrix` → `dev` · 10:24 병합 · 파일 7개 · +131 −3
+- 대화 기록: [20261208_plan_day2_remaining.md](conversations/20261208_plan_day2_remaining.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    2일차 AX 기회 매트릭스(O1~O10, `docs/plan/20261208_opportunity_matrix_v1.csv`)를 `archive/docs_plan/`으로 옮기고, PC에서 만든 매트릭스(A01~A10, `docs/plan/20261209_ax_opportunity_matrix_v1.csv`·`.md`)를 내용 수정 없이 추가했습니다. 옛 경로를 가리키던 링크 3곳은 경로만 archive로 바꿨습니다.
+
+    **왜 바꿨나**
+    매트릭스가 두 판으로 나뉘어 있어서, 소형님 결정에 따라 PC판을 최신본으로 정했습니다. 저장소 규칙대로 이동 PR에는 내용 수정을 섞지 않았고, Top 3와 한 장 기획서를 PC판 기준으로 고치는 일은 뒤따르는 PR에서 합니다.
+- 미확인
+    - | 4 | PC판 매트릭스 점수가 맞다 | 팀 리뷰 | 미확인 |
