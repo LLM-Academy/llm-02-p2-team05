@@ -86,3 +86,4 @@
 | 2026-12-09 | `lovechoi527` | fix/웹: 상세페이지 시안 모바일 가로 스크롤 고치기 | [#83](https://github.com/LLM-Academy/llm-02-p2-team05/pull/83) | [20261209_mockup_mobile_overflow.md](conversations/20261209_mockup_mobile_overflow.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 서비스 기획에 상세페이지 테마 고르기 추가 | [#84](https://github.com/LLM-Academy/llm-02-p2-team05/pull/84) | [20261209_plan_theme_selection.md](conversations/20261209_plan_theme_selection.md) |
 | 2026-12-09 | `so-jung0729` | rename/문서: apps/web·docs를 주제 폴더로 정리 | [#85](https://github.com/LLM-Academy/llm-02-p2-team05/pull/85) | [20261209_folder_structure.md](conversations/20261209_folder_structure.md) |
+| 2026-12-09 | `pmj1124` | feat/웹: 첫 화면 사진·상자, EyeOn 소개, 브랜드 정보 대화 | [#86](https://github.com/LLM-Academy/llm-02-p2-team05/pull/86) | [20261209_web_home_brand_chat.md](conversations/20261209_web_home_brand_chat.md) |
