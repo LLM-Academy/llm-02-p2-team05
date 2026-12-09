@@ -14,7 +14,7 @@
 | `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`20261209_scenario_v1.md`). 그림은 `plan/images/` |
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`)와 분류표(`feedback_triage_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
-| `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
+| `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 간편 로그인 연동 준비(`20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
 | `research/voc/` | 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인 |
 | `research/valuechain/` | 산업 전체 밸류체인 맵(`.md`·`.html`), 수출 마케팅 밸류체인 맵, 산업 리서치 원페이지(팬텀옵티칼) |
