@@ -12,3 +12,4 @@
 | --- | --- | --- | --- |
 | 2026-12-08 | `docs/plan/20261208_persona_journey_valuechain_v1.html` | 기획 보드 페이지 5개로 나뉘어 대체됨 | [기획 보드 홈](../docs/plan/20261208_board_home_v1.html) |
 | 2026-12-08 | `docs/research/20261208_daegu_eyewear_valuechain_v0.md` | v1이 최신 판 (v0에서 바뀐 것은 v1 8장) | [밸류체인 맵 v1](../docs/research/20261208_daegu_eyewear_valuechain_v1.md) |
+| 2026-12-09 | `docs/plan/20261208_opportunity_matrix_v1.csv` | PC판 매트릭스(A01~A10)를 최신본으로 정함 | [AX 기회 매트릭스 v1 (PC판)](../docs/plan/20261209_ax_opportunity_matrix_v1.md) |
