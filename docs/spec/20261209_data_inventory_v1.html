@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홍보물 에이전트 데이터 목록 v1</title>
+<style>
+@page { size: A4 landscape; margin: 11mm 11mm 13mm; }
+:root { --ink:#1f2328; --sub:#59636e; --mut:#8b949e; --line:#d8dee4; --soft:#f6f8fa;
+  --in:#b35900; --in-bg:#fff4e5; --ext:#6e40c9; --ext-bg:#f3efff; --prep:#57606a; --prep-bg:#eef1f4;
+  --mid:#0b5cad; --mid-bg:#e8f1fb; --out:#1a7f37; --out-bg:#e6f6ea;
+  --ok:#1a7f37; --demo:#bf8700; --doc:#0969da; --none:#cf222e; }
+* { box-sizing:border-box; }
+html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body { margin:0; color:var(--ink); background:#fff; font:13px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:28px 24px 60px; }
+code { font:0.88em Consolas,"D2Coding",monospace; background:#eff1f3; padding:0 4px; border-radius:4px; overflow-wrap:anywhere; }
+b { font-weight:700; }
+small { color:var(--mut); font-weight:400; }
+h2 { font-size:21px; margin:0 0 6px; display:flex; align-items:center; gap:10px; }
+.sn { display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:30px; padding:0 8px; border-radius:8px; background:var(--ink); color:#fff; font-size:15px; }
+h3 { font-size:15px; margin:18px 0 8px; }
+h3 small { font-size:12px; margin-left:6px; }
+p.sub { color:var(--sub); margin:0 0 14px; font-size:12.5px; max-width:1100px; }
+.page { margin-top:40px; }
+
+/* 표지 */
+.cover .eyebrow { color:var(--mut); font-size:12px; letter-spacing:.02em; }
+.cover h1 { font-size:30px; margin:4px 0 8px; letter-spacing:-.01em; }
+.cover h1 span { color:var(--mut); font-weight:500; }
+.lead { font-size:14px; color:#30363d; margin:0 0 16px; max-width:1050px; }
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+.kpi { border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--soft); }
+.kpi .n { font-size:28px; font-weight:800; line-height:1.1; }
+.kpi .n small { font-size:14px; color:var(--sub); font-weight:600; }
+.kpi .l { color:var(--sub); font-size:12.5px; }
+.kpi.bad { background:#fff1f0; border-color:#ffcecb; } .kpi.bad .n { color:var(--none); }
+.kpi.warn { background:#eef6ff; border-color:#c8e1ff; } .kpi.warn .n { color:var(--doc); }
+.two { display:grid; grid-template-columns:1.05fr 1fr; gap:14px; }
+.two.top { align-items:start; }
+.panel { border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.ph { font-size:14px; margin:0 0 10px; }
+.bars .bar { display:grid; grid-template-columns:110px 1fr; grid-template-rows:auto auto; column-gap:10px; margin-bottom:8px; }
+.bars .bl { grid-row:1 / span 2; align-self:center; font-size:12.5px; }
+.bars .bt { display:flex; height:20px; border-radius:5px; overflow:hidden; }
+.bars .bh { font-size:11px; color:var(--mut); margin-top:1px; }
+.seg { display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700; }
+.seg.ok { background:var(--ok); } .seg.demo { background:#d4a72c; } .seg.doc { background:var(--doc); } .seg.none { background:var(--none); }
+.legend { display:flex; gap:14px; font-size:11.5px; color:var(--sub); margin-top:6px; flex-wrap:wrap; }
+.legend.right { justify-content:flex-end; }
+.lg { display:inline-flex; align-items:center; gap:5px; }
+.lg i { display:inline-block; width:11px; height:11px; border-radius:3px; }
+.call { border-left:4px solid var(--line); background:var(--soft); border-radius:6px; padding:8px 12px; margin-bottom:8px; font-size:12.5px; }
+.call .ct { font-weight:700; margin-bottom:3px; }
+.call.bad { border-color:var(--none); background:#fff5f4; }
+.call.warn { border-color:var(--doc); background:#f1f7ff; }
+.fine { margin-top:14px; font-size:11px; color:var(--sub); line-height:1.6; border-top:1px solid var(--line); padding-top:8px; }
+
+/* 분류 표시 */
+.cat { display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700; font-size:12px; }
+.cat.in { color:var(--in); background:var(--in-bg); } .cat.ext { color:var(--ext); background:var(--ext-bg); }
+.cat.prep { color:var(--prep); background:var(--prep-bg); } .cat.mid { color:var(--mid); background:var(--mid-bg); }
+.cat.out { color:var(--out); background:var(--out-bg); }
+.st { display:inline-block; padding:1px 8px; border-radius:10px; font-weight:700; font-size:11.5px; white-space:nowrap; }
+.st.ok { color:#fff; background:var(--ok); } .st.demo { color:#5c4200; background:#ffe58f; }
+.st.doc { color:#fff; background:var(--doc); } .st.none { color:#fff; background:var(--none); }
+.id { display:inline-block; font:700 11.5px Consolas,monospace; color:var(--ink); background:#eaeef2; border-radius:4px; padding:0 5px; white-space:nowrap; }
+.ref { font-family:Consolas,monospace; font-weight:700; font-size:.95em; white-space:nowrap; }
+
+/* 한눈에 보기 */
+.over { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.ocol h4 { display:block; margin:0 0 6px; padding:5px 10px; font-size:13px; }
+.ocol ul { list-style:none; margin:0; padding:0; }
+.ocol li { border:1px solid var(--line); border-left:5px solid; border-radius:5px; padding:4px 7px; margin-bottom:4px; font-size:12px; line-height:1.35; background:#fff; }
+.ocol li.ok { border-left-color:var(--ok); } .ocol li.demo { border-left-color:#d4a72c; }
+.ocol li.doc { border-left-color:var(--doc); } .ocol li.none { border-left-color:var(--none); background:#fff5f4; }
+.cid { font:700 11px Consolas,monospace; color:var(--sub); margin-right:6px; }
+.statusdef { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; font-size:12px; color:var(--sub); }
+
+/* 관계 그림 */
+svg.flow { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:10px; background:#fff; margin-bottom:6px; }
+svg.flow text { font-family:"Pretendard","Malgun Gothic",sans-serif; }
+.bx rect { stroke-width:1.4; }
+.bx.in rect { fill:var(--in-bg); stroke:#e3a35b; } .bx.mid rect { fill:var(--mid-bg); stroke:#7fb0e6; } .bx.out rect { fill:var(--out-bg); stroke:#79c08e; }
+.bx.big rect { stroke-width:2.4; stroke:var(--mid); }
+.bt { font-size:13.5px; font-weight:700; fill:var(--ink); }
+.bs { font-size:11px; fill:var(--sub); }
+.bs2 { font-size:12px; fill:var(--ink); }
+.ch { font-size:12px; font-weight:700; fill:var(--mut); letter-spacing:.04em; }
+.band rect { fill:var(--prep-bg); stroke:#c4ccd4; stroke-dasharray:5 4; }
+.bt2 { font-size:12.5px; fill:var(--sub); } .bt2 .em { font-weight:700; fill:var(--ink); } .bt2 .mut { fill:var(--mut); }
+.ar { fill:none; stroke:#6e7781; stroke-width:1.5; }
+.ar.loop { stroke:#bc4c00; stroke-dasharray:5 3; }
+.al { font-size:11px; font-weight:700; fill:#bc4c00; paint-order:stroke; stroke:#fff; stroke-width:4px; }
+.key { display:inline-block; padding:0 7px; border-radius:5px; font-weight:700; font-size:11.5px; }
+.key.in { background:var(--in-bg); color:var(--in); } .key.mid { background:var(--mid-bg); color:var(--mid); } .key.out { background:var(--out-bg); color:var(--out); }
+
+/* 표 공통 */
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; margin-bottom:10px; }
+th { background:#f0f3f6; color:#30363d; font-weight:700; text-align:left; padding:6px 8px; border-bottom:2px solid #c9d1d9; font-size:11.5px; }
+td { padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+thead { display:table-header-group; }
+tr { break-inside:avoid; }
+.num { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; border-radius:50%; background:#eaeef2; font-weight:700; font-size:11.5px; }
+tr.hot td { background:#fff8c5; }
+
+/* 데이터 목록 */
+h3.cath { display:flex; align-items:baseline; gap:8px; margin-top:22px; border-bottom:1px solid var(--line); padding-bottom:5px; }
+h3.cath .cat { font-size:14px; }
+table.inv td { font-size:11.5px; color:#30363d; }
+table.inv .nm { font-size:13px; font-weight:700; color:var(--ink); }
+table.inv .ds { margin-top:2px; }
+table.inv .src { margin-top:4px; font-size:10px; color:var(--mut); }
+table.inv .src code { background:none; padding:0; }
+table.inv .kv { margin-bottom:3px; } .kv span { display:inline-block; min-width:28px; font-size:10.5px; color:var(--mut); font-weight:700; margin-right:4px; }
+table.inv .note { margin-top:4px; font-size:10.5px; color:var(--sub); }
+tr.r-none td { background:#fff8f7; } tr.r-none td.c-id { box-shadow:inset 4px 0 0 var(--none); }
+tr.r-doc td.c-id { box-shadow:inset 4px 0 0 var(--doc); } tr.r-demo td.c-id { box-shadow:inset 4px 0 0 #d4a72c; } tr.r-ok td.c-id { box-shadow:inset 4px 0 0 var(--ok); }
+
+/* 결정·확인 카드 */
+.dgrid { display:flex; flex-direction:column; gap:6px; }
+.dc { display:grid; grid-template-columns:28px 1fr; gap:8px; border:1px solid var(--line); border-radius:8px; padding:7px 10px; break-inside:avoid; }
+.dc .dn { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#fff; }
+.dc.dec .dn { background:var(--ink); } .dc.chk .dn { background:var(--doc); }
+.dt { font-weight:600; font-size:12.5px; }
+.dm { font-size:11px; color:var(--sub); margin-top:2px; } .dm span { color:var(--mut); font-weight:700; margin:0 2px 0 4px; }
+.dm span:first-child { margin-left:0; }
+
+/* 부록 */
+pre.tree { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font:12px/1.6 Consolas,"D2Coding",monospace; white-space:pre; overflow-x:auto; }
+pre.tree .ref { color:var(--mid); }
+ul.notes { font-size:12.5px; padding-left:18px; } ul.notes li { margin:3px 0; }
+
+
+.svgwrap { border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:8px; background:#fff; }
+.svgwrap img { display:block; width:100%; height:auto; }
+.key.mat { background:#f3efff; color:#6e40c9; }
+.tagp { font-size:12px; font-weight:700; color:#8a5a00; background:#fff3c4; padding:2px 8px; border-radius:6px; }
+.hotkey { background:#fff8c5; padding:0 4px; }
+table.chg td:first-child, table.dbt td:first-child { font-weight:700; }
+table.dbt td:first-child { font-family:Consolas,monospace; }
+@media print { .svgwrap { break-inside:avoid; } }
+.statusdef3 { margin-top:14px; display:grid; gap:6px; font-size:13px; color:var(--sub); }
+.statusdef3 b { color:var(--ink); }
+@media print {
+  main { max-width:none; padding:0; }
+  .page { margin-top:0; break-before:page; }
+  h3, h3.cath { break-after:avoid; }
+  .cover { min-height:auto; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="cover">
+  <div class="eyebrow">일일 산출물 · 2026-12-09</div>
+  <h1>홍보물 에이전트 데이터 목록 · DB 구조 <span>v1</span></h1>
+  <p class="lead">웹페이지와 에이전트를 만들 때 필요한 <b>데이터·자료 목록</b>과, 그것을 담을 <b>DB 구조(제안)</b>입니다.
+  기준은 3층 구조(① 기초: 브랜드·제품 → ② 재료: 룩북·카피북·정보 그래픽 → ③ 결과물: 상세페이지·인스타·카탈로그·홈페이지)입니다.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="n">49<small>종</small></div><div class="l">데이터·자료</div></div>
+    <div class="kpi bad"><div class="n">3<small>종</small></div><div class="l">업체 값인데 <b>받는 곳 없음</b></div></div>
+    <div class="kpi warn"><div class="n">10<small>종</small></div><div class="l">업체 값 받는 칸 <b>일부만</b></div></div>
+    <div class="kpi"><div class="n">17<small>종</small></div><div class="l">팀·AI·코드가 만들 것 중 문서에만·없음</div></div>
+    <div class="kpi"><div class="n">15<small>개</small></div><div class="l">DB 표 (제안)</div></div>
+  </div>
+  <section class="panel">
+    <h2 class="ph">분류 × 지금 상태</h2>
+    <div class="bars">
+<div class="bar"><div class="bl"><span class="cat in">업체 제공</span> <b>14</b></div><div class="bt"><span class="seg ok" style="flex:1">1</span><span class="seg demo" style="flex:10">10</span><span class="seg none" style="flex:3">3</span></div><div class="bh">업체가 칸·사진·대화·확인으로 넣는 값과 그 값을 정리한 카드</div></div>
+<div class="bar"><div class="bl"><span class="cat prep">팀 작성</span> <b>9</b></div><div class="bt"><span class="seg demo" style="flex:5">5</span><span class="seg doc" style="flex:3">3</span><span class="seg none" style="flex:1">1</span></div><div class="bh">팀이 구현 전에 만들어 두는 틀·규칙표·스키마·프롬프트</div></div>
+<div class="bar"><div class="bl"><span class="cat ext">팀 설정</span> <b>1</b></div><div class="bt"><span class="seg ok" style="flex:1">1</span></div><div class="bh">시연용으로 지어낸 값</div></div>
+<div class="bar"><div class="bl"><span class="cat mid">AI 생성</span> <b>11</b></div><div class="bt"><span class="seg demo" style="flex:3">3</span><span class="seg doc" style="flex:6">6</span><span class="seg none" style="flex:2">2</span></div><div class="bh">AI가 읽거나 쓰거나 그린 것. 판매자가 확인·승인해야 씀</div></div>
+<div class="bar"><div class="bl"><span class="cat out">코드 생성</span> <b>14</b></div><div class="bt"><span class="seg demo" style="flex:9">9</span><span class="seg doc" style="flex:4">4</span><span class="seg none" style="flex:1">1</span></div><div class="bh">코드가 규칙·카드 값으로 만든 것</div></div>
+<div class="legend"><span class="lg"><i class="seg ok"></i>있음 · 받는 곳 있음 2</span><span class="lg"><i class="seg demo"></i>일부만 · 시안만 27</span><span class="lg"><i class="seg doc"></i>문서에만 13</span><span class="lg"><i class="seg none"></i>없음 7</span></div></div>
+  </section>
+  <div class="fine">예시 값은 모두 지어낸 값(시연용 업체 "무영광학" <code>MUYEONG</code>)이며, 실제 업체 데이터·키·개인정보는 없습니다.
+  <code>[결정 필요]</code> 팀이 정할 것, <code>[확인 필요]</code> 아직 확인하지 않은 것.</div>
+</header>
+
+<section class="page">
+  <h2><span class="sn">1</span>데이터 목록 — 한눈에 49종</h2>
+  <p class="sub">칸 하나가 데이터 하나입니다. 왼쪽 색이 지금 상태입니다.</p>
+  <div class="over"><div class="ocol"><h4 class="cat in">업체 제공 <small>14</small></h4><ul><li class="demo"><span class="cid">A-01</span>결과물 주문</li><li class="demo"><span class="cid">A-02</span>브랜드 기본 정보</li><li class="none"><span class="cid">A-03</span>브랜드 자료</li><li class="demo"><span class="cid">A-04</span>브랜드 대화 답</li><li class="none"><span class="cid">A-05</span>브랜드 디자인</li><li class="demo"><span class="cid">A-06</span>거래·판매 기본값</li><li class="demo"><span class="cid">A-07</span>제품 기본 정보</li><li class="demo"><span class="cid">A-08</span>제품 사진</li><li class="demo"><span class="cid">A-09</span>제품 대화 답</li><li class="demo"><span class="cid">A-10</span>고르기·확인·승인</li><li class="ok"><span class="cid">A-11</span>피드백 원문</li><li class="none"><span class="cid">A-12</span>판매자 계정</li><li class="demo"><span class="cid">A-13</span>브랜드 카드</li><li class="demo"><span class="cid">A-14</span>소재 카드</li></ul></div><div class="ocol"><h4 class="cat prep">팀 작성 <small>9</small></h4><ul><li class="demo"><span class="cid">A-15</span>틀 규칙표</li><li class="demo"><span class="cid">A-16</span>블록·정보 그래픽 정의</li><li class="demo"><span class="cid">A-17</span>렌더 틀 (HTML)</li><li class="demo"><span class="cid">A-18</span>질문 목록</li><li class="demo"><span class="cid">A-19</span>점검 기준</li><li class="doc"><span class="cid">A-20</span>사진 읽기 항목·사진 태그</li><li class="doc"><span class="cid">A-21</span>룩북 촬영 목록·등급 기준·컨셉</li><li class="doc"><span class="cid">A-22</span>스키마</li><li class="none"><span class="cid">A-23</span>노드별 프롬프트</li></ul></div><div class="ocol"><h4 class="cat ext">팀 설정 <small>1</small></h4><ul><li class="ok"><span class="cid">A-24</span>시연용 지어낸 업체 데이터</li></ul></div><div class="ocol"><h4 class="cat mid">AI 생성 <small>11</small></h4><ul><li class="demo"><span class="cid">A-25</span>가상 모델 3명 + 눈 좌표</li><li class="none"><span class="cid">A-26</span>룩 기준 사진</li><li class="doc"><span class="cid">A-27</span>사진에서 읽은 값</li><li class="doc"><span class="cid">A-28</span>브랜드 자료에서 읽은 값</li><li class="doc"><span class="cid">A-29</span>브랜드 전략</li><li class="doc"><span class="cid">A-30</span>제품 포인트·더 받을 것</li><li class="doc"><span class="cid">A-31</span>카피북</li><li class="none"><span class="cid">A-32</span>룩북 생성 컷 B</li><li class="demo"><span class="cid">A-33</span>결과물 블록 (렌더 입력)</li><li class="demo"><span class="cid">A-34</span>변경 목록·수정 기록</li><li class="doc"><span class="cid">A-35</span>취향 규칙</li></ul></div><div class="ocol"><h4 class="cat out">코드 생성 <small>14</small></h4><ul><li class="doc"><span class="cid">A-36</span>점검 결과·준비 상태</li><li class="demo"><span class="cid">A-37</span>룩북 합성 컷 A</li><li class="demo"><span class="cid">A-38</span>정보 그래픽</li><li class="doc"><span class="cid">A-39</span>재료 준비 결과</li><li class="demo"><span class="cid">A-40</span>검수 결과</li><li class="doc"><span class="cid">A-41</span>결과물 기록</li><li class="demo"><span class="cid">A-42</span>대화·그래프 상태</li><li class="none"><span class="cid">A-43</span>실행 기록</li><li class="demo"><span class="cid">A-44</span>상세페이지</li><li class="doc"><span class="cid">A-45</span>마켓 입력용 글자</li><li class="demo"><span class="cid">A-46</span>카탈로그 PDF</li><li class="demo"><span class="cid">A-47</span>인스타 게시물</li><li class="demo"><span class="cid">A-48</span>공유 링크·QR</li><li class="demo"><span class="cid">A-49</span>브랜드 홈페이지</li></ul></div></div><div class="legend right">칸 왼쪽 색 = 지금 상태 · <span class="lg"><i class="seg ok"></i>있음 · 받는 곳 있음</span><span class="lg"><i class="seg demo"></i>일부만 · 시안만</span><span class="lg"><i class="seg doc"></i>문서에만</span><span class="lg"><i class="seg none"></i>없음</span></div>
+  <div class="statusdef3">
+    <div><b>업체 제공</b> — 받는 칸·화면이 웹에 있나: 받는 곳 있음 / 일부만 / 없음. 실제 값은 업체가 쓸 때 들어오고 저장소에는 시연용 값만 둡니다.</div>
+    <div><b>팀 작성·팀 설정</b> — 팀이 만들 파일이 있나: 있음 / 시안 값만 / 문서에만 / 없음</div>
+    <div><b>AI 생성·코드 생성</b> — 만드는 코드가 있나: 시안에서 흉내만 / 문서에만 / 없음</div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="sn">1</span>데이터 목록 — 자세히</h2>
+  <p class="sub">묶음은 팀 메타데이터의 grade처럼 <b>누가 만든 값인가</b>입니다 (CSV <code>grade</code>, 팀 확인 전). "쓰는 단계"는 에이전트의 노드·도구 이름입니다. 저장 위치는 계획 경로이거나 2절 DB 구조의 표 이름이고, 아직 만든 폴더·표가 아닙니다.</p>
+  
+<h3 class="cath"><span class="cat in">업체 제공</span> 14종 <small>업체가 칸·사진·대화·확인으로 넣는 값과 그 값을 정리한 카드</small></h3>
+<table class="inv">
+<colgroup><col style="width:5.5%"><col style="width:29%"><col style="width:16%"><col style="width:13%"><col style="width:12.5%"><col style="width:11%"><col style="width:13%"></colgroup>
+<thead><tr><th>번호</th><th>데이터 · 내용</th><th>형식 · 만드는 곳</th><th>쓰는 단계(노드)</th><th>저장 위치</th><th>공개 범위 · 권리자</th><th>지금 상태</th></tr></thead>
+<tbody><tr class="r-demo">
+<td class="c-id"><span class="id">A-01</span></td>
+<td class="c-name"><div class="nm">결과물 주문</div><div class="ds">만들 결과물 종류, 고른 틀(디자인), 고른 제품 (상세·인스타 1개, 카탈로그·홈페이지 여러 개)</div></td>
+<td><div class="kv"><span>형식</span>{ kind, template, products[] }</div><div class="kv"><span>만듦</span>업체 (① 디자인, ② 제품 고르기)</div></td>
+<td>prepare, 결과물 에이전트 load_template</td>
+<td>표 outputs</td>
+<td>비공개 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">홈페이지 디자인 3종(DESIGNS)만 고름. 결과물 종류·여러 제품 고르기 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-02</span></td>
+<td class="c-name"><div class="nm">브랜드 기본 정보</div><div class="ds">정해진 칸: 브랜드 이름(필수), 시작 연도, 연락 메일, 판매 채널, 주 고객, 가격대 (아는 것만)</div></td>
+<td><div class="kv"><span>형식</span>칸별 값</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>brand_form → check_brand</td>
+<td>표 brand_cards</td>
+<td>연락 메일은 공개하기로 한 것만 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">브랜드 질문 BQ: 영문 이름·한 문장·이야기·강점·한마디·연도·메일. 판매 채널·주 고객·가격대 칸 없음</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-03</span></td>
+<td class="c-name"><div class="nm">브랜드 자료</div><div class="ds">로고, 공방·공정 사진, 기존 소개 글(붙여 넣기). AI가 이야기·연도·강점 후보와 로고 색을 읽음</div></td>
+<td><div class="kv"><span>형식</span>이미지 + 텍스트</div><div class="kv"><span>만듦</span>업체 (생성 이미지 금지)</div></td>
+<td>brand_form → read_materials</td>
+<td>Storage brand/ + 표 brand_cards</td>
+<td>비공개 (업체 저작권). 올릴 때 EXIF 지움 · 권리자 업체</td>
+<td class="c-st"><span class="st none">없음</span><div class="note">로고·공방 사진·소개 글을 올리는 곳 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-04</span></td>
+<td class="c-name"><div class="nm">브랜드 대화 답</div><div class="ds">점검에서 걸린 것에 대한 답: 어긋남(예: 시작 연도), 근거가 필요한 말, 시작 이야기·대표 한마디·다른 점, 룩 분위기 근거(좋아하는 사진·분위기 단어)</div></td>
+<td><div class="kv"><span>형식</span>질문·답 목록</div><div class="kv"><span>만듦</span>업체 (한 번에 하나씩 답함)</div></td>
+<td>brand_talk → check_brand, brand_strategy</td>
+<td>표 brand_cards (칸마다 출처 "대화 답") + 대화 기록 A-42</td>
+<td>비공개 (대화) · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">BQ의 이야기·한마디 고정 질문만. 어긋남 되묻기·룩 분위기 질문 없음</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-05</span></td>
+<td class="c-name"><div class="nm">브랜드 디자인</div><div class="ds">색·글꼴·로고. 처음 고른 틀에서 정하고 모든 결과물의 틀 미리보기에 입힘. 로고가 없으면 글자 로고, 색은 로고·사진에서 후보</div></td>
+<td><div class="kv"><span>형식</span>칸별 값</div><div class="kv"><span>만듦</span>업체 (+ read_materials가 후보 제안)</div></td>
+<td>load_template, 모든 결과물 render</td>
+<td>표 brands.design</td>
+<td>비공개 · 권리자 업체</td>
+<td class="c-st"><span class="st none">없음</span><div class="note">색·글꼴·로고를 고르는 칸 없음 (홈페이지 디자인 고르기만)</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-06</span></td>
+<td class="c-name"><div class="nm">거래·판매 기본값</div><div class="ds">브랜드에서 한 번 받는 기본값: 배송·교환·A/S(retail), MOQ·납기·샘플·도매가 공개 여부(trade_terms, 비면 "Ask us"). 제품 카드가 이어받음</div></td>
+<td><div class="kv"><span>형식</span>칸별 값</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>check_brand·check_card, 상세 notice·카탈로그 거래 조건</td>
+<td>표 brand_cards → product_cards</td>
+<td>비공개 (도매가는 기본 숨김) · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">최소 주문·납기·샘플만 (Q.moq·lead·sample). 배송·교환·A/S·도매가 칸 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-07</span></td>
+<td class="c-name"><div class="nm">제품 기본 정보</div><div class="ds">정해진 칸: 모델명(필수), 사이즈, 소재, 색상, 가격 (아는 것만)</div></td>
+<td><div class="kv"><span>형식</span>칸별 값</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>product_form → check_card</td>
+<td>표 product_cards</td>
+<td>비공개 (업체 사실) · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">제품 질문 Q: 이름·크기·소재·무게·색상. 가격 칸 없음, 크기는 숫자 3개</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-08</span></td>
+<td class="c-name"><div class="nm">제품 사진</div><div class="ds">정면(필수). 점검이 더 요청하는 것: 측면, 힌지 근접, 색상마다 정면, 다리 안쪽 각인</div></td>
+<td><div class="kv"><span>형식</span>이미지 (JPG·PNG)</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>product_form → read_photos, 룩북 합성 A, fill_slots</td>
+<td>Storage photos/ + 표 photos</td>
+<td>비공개 (업체 저작권). 올릴 때 EXIF 지움 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">정면 1장 + 측면·상세 3장까지. 색상별 정면·힌지 근접처럼 이름 붙여 받는 칸 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-09</span></td>
+<td class="c-name"><div class="nm">제품 대화 답</div><div class="ds">점검에서 걸린 것에 대한 답: 어긋남(입력 색 3개인데 사진은 검정만), 틀이 쓰는 빈 칸(부위별 소재·무게·공정·원산지·고시), 근거가 필요한 말, 이 제품만의 이야기·착용감</div></td>
+<td><div class="kv"><span>형식</span>질문·답 목록</div><div class="kv"><span>만듦</span>업체 (한 번에 하나씩 답함)</div></td>
+<td>product_talk → check_card, product_points</td>
+<td>표 product_cards (칸마다 출처 "대화 답") + 대화 기록 A-42</td>
+<td>비공개 (대화) · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">Q의 고정 질문(공정·자랑할 점·원산지) + 과장 표현 되묻기 2개(FOLLOW). 부위별 소재·고시 칸 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-10</span></td>
+<td class="c-name"><div class="nm">고르기·확인·승인</div><div class="ds">브랜드 카드·전략 확정, 소재 카드 확정, 룩북 컨셉·컷 고르기, 결과물 승인, "반영할까요?"에 예/아니오</div></td>
+<td><div class="kv"><span>형식</span>확인 기록 (무엇을·언제)</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>confirm_brand, confirm_card, 룩북 고르기, review, publish, apply</td>
+<td>각 표의 확인·승인 칸</td>
+<td>비공개 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">제품 정보 확인·페이지 승인 버튼, 착용 컷 설정. 브랜드 확정·룩북 컷 고르기·반영할까요? 없음</div></td>
+</tr><tr class="r-ok">
+<td class="c-id"><span class="id">A-11</span></td>
+<td class="c-name"><div class="nm">피드백 원문</div><div class="ds">미리보기를 보고 말로 한 수정 요청. 어느 결과물에서 받든 피드백 해석이 먼저 읽음</div></td>
+<td><div class="kv"><span>형식</span>텍스트</div><div class="kv"><span>만듦</span>업체</div></td>
+<td>feedback → A-34</td>
+<td>표 change_log.original_text</td>
+<td>비공개 (대화) · 권리자 업체</td>
+<td class="c-st"><span class="st ok">받는 곳 있음</span><div class="note">미리보기에서 말로 고치기 (보기 4개 EDITS + 직접 쓰기)</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-12</span></td>
+<td class="c-name"><div class="nm">판매자 계정</div><div class="ds">로그인, 내 제품·결과물 목록의 주인</div></td>
+<td><div class="kv"><span>형식</span>계정 레코드</div><div class="kv"><span>만듦</span>판매자 가입</div></td>
+<td>모든 API</td>
+<td>표 sellers</td>
+<td>개인정보 (계정) · 권리자 판매자 본인</td>
+<td class="c-st"><span class="st none">없음</span><div class="note">로그인 없음. 브라우저 localStorage에만 저장</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-13</span></td>
+<td class="c-name"><div class="nm">브랜드 카드</div><div class="ds">브랜드 사실 한 벌. 칸마다 출처(판매자 입력·자료에서 읽음·대화 답·제품 카드)와 점검 결과. 버전 brand_vN</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>brand_form~save_brand</div></td>
+<td>brand_strategy, check_card(거래 기본값), 결과물 브랜드 블록</td>
+<td>표 brand_cards</td>
+<td>연락처는 공개하기로 한 것만 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">브랜드 정보 화면에서 모아 보고 고침. 칸마다 출처·점검 없음</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-14</span></td>
+<td class="c-name"><div class="nm">소재 카드</div><div class="ds">제품 사실 한 벌: model·materials(부위별)·colors·photos·frame_type·size_grade·size_mm(5개)·weight_g·origin(unknown 허용)·craft·retail·notice·trade_terms, 칸마다 source·check. 버전 card_vN</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>product_form~save_card. 사실 피드백은 card_vN+1</div></td>
+<td>모든 재료·결과물, 검수</td>
+<td>표 product_cards</td>
+<td>비공개 (업체 사실) · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">일부만</span><div class="note">제품 정보 확인 화면에서 모아 봄. 칸마다 출처·점검 없음</div></td>
+</tr></tbody></table>
+
+<h3 class="cath"><span class="cat prep">팀 작성</span> 9종 <small>팀이 구현 전에 만들어 두는 틀·규칙표·스키마·프롬프트</small></h3>
+<table class="inv">
+<colgroup><col style="width:5.5%"><col style="width:29%"><col style="width:16%"><col style="width:13%"><col style="width:12.5%"><col style="width:11%"><col style="width:13%"></colgroup>
+<thead><tr><th>번호</th><th>데이터 · 내용</th><th>형식 · 만드는 곳</th><th>쓰는 단계(노드)</th><th>저장 위치</th><th>공개 범위 · 권리자</th><th>지금 상태</th></tr></thead>
+<tbody><tr class="r-demo">
+<td class="c-id"><span class="id">A-15</span></td>
+<td class="c-name"><div class="nm">틀 규칙표</div><div class="ds">결과물마다 2~3개. 블록 목록(id·type·slot·grade·count·max_chars·needs·required)과 needs_brand. 무엇을 묻고 사진이 몇 장 필요한지 정함. 점검 기준의 출처</div></td>
+<td><div class="kv"><span>형식</span>YAML</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>prepare, load_template, check_brand·check_card, check_page</td>
+<td>agent/rules/templates/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st demo">시안 값만</span><div class="note">화면만: 홈페이지 3종·카탈로그 목업 3종. 규칙표 파일 없음, 상세·인스타 틀은 새로 만듦</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-16</span></td>
+<td class="c-name"><div class="nm">블록·정보 그래픽 정의</div><div class="ds">블록 종류(문구·사진·그래픽), 그래픽 8종(치수 도면·부위별 소재·무게·사이즈 가이드·색상 칩·공정·사양 표·고시)마다 필요한 카드 값</div></td>
+<td><div class="kv"><span>형식</span>YAML + SVG 그리는 코드</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>draw_graphics, graphics, check_card</td>
+<td>agent/rules/blocks.yaml, render/graphics/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st demo">시안 값만</span><div class="note">drawing.js 선 그림·치수 표시</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-17</span></td>
+<td class="c-name"><div class="nm">렌더 틀 (HTML)</div><div class="ds">홈페이지 쇼룸·도록·컬러, 카탈로그 A 갤러리·B 블루프린트·C 아틀리에. 상세·인스타 틀은 새로 만듦</div></td>
+<td><div class="kv"><span>형식</span>Jinja2 HTML</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>render</td>
+<td>render/templates/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st demo">시안 값만</span><div class="note">상세 틀 v0, 카탈로그 목업 3개, 웹 디자인 3종</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-18</span></td>
+<td class="c-name"><div class="nm">질문 목록</div><div class="ds">브랜드·제품의 정해진 칸과 보기, 대화 질문 순서 규칙(어긋남 → 여러 결과물을 막는 칸 → 한 틀만 쓰는 것 → 이야기)</div></td>
+<td><div class="kv"><span>형식</span>규칙표</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>brand_form·brand_talk, product_form·product_talk</td>
+<td>agent/rules/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st demo">시안 값만</span><div class="note">웹 고정 값 Q·BQ</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-19</span></td>
+<td class="c-name"><div class="nm">점검 기준</div><div class="ds">입력 점검 범위(예: 렌즈 폭 40~60 mm, 임시), 근거가 필요한 표현 목록, 금칙어(최상급·근거 없는 인증·의료 효과), 원산지 문구 규칙, 상품정보 고시 항목</div></td>
+<td><div class="kv"><span>형식</span>규칙표</div><div class="kv"><span>만듦</span>팀 (규정·법령 조사가 근거)</div></td>
+<td>check_brand, check_card, check_page</td>
+<td>agent/rules/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st demo">시안 값만</span><div class="note">금칙어 BANNED 9개, 되묻기 2개, 원산지 미확인이면 숨기는 코드</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-20</span></td>
+<td class="c-name"><div class="nm">사진 읽기 항목·사진 태그</div><div class="ds">사진에서 읽을 것(각인 숫자·테 모양·색상·품질)과 태그 front·side·three_quarter·hinge·bridge·temple_tip·color:&lt;색&gt;</div></td>
+<td><div class="kv"><span>형식</span>YAML</div><div class="kv"><span>만듦</span>팀 (기획의 제품 속성 표 15개가 바탕)</div></td>
+<td>read_photos, fill_slots</td>
+<td>agent/rules/photo_tags.yaml</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note">실행용 파일 없음. 기획 표 vision.csv만 있음</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-21</span></td>
+<td class="c-name"><div class="nm">룩북 촬영 목록·등급 기준·컨셉</div><div class="ds">컷 목록(정면·색상별 정면·45도·측면·클로즈업·상반신 룩·브랜드 룩), 정확·분위기 등급 기준, 컨셉(예: 미니멀·셔츠·자연광)</div></td>
+<td><div class="kv"><span>형식</span>YAML</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>룩북 에이전트, check_card(원본 사진이 있는지)</td>
+<td>agent/rules/lookbook.yaml</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-22</span></td>
+<td class="c-name"><div class="nm">스키마</div><div class="ds">브랜드 카드·BrandStrategy·소재 카드·카피북·변경 목록·취향 규칙·사진 읽기 결과·검수 결과. 카드는 칸마다 source·check</div></td>
+<td><div class="kv"><span>형식</span>Pydantic 모델</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>모든 노드의 구조 출력</td>
+<td>agent/schemas/</td>
+<td>공개 (값 없음) · 권리자 팀</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note">칸 이름만</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-23</span></td>
+<td class="c-name"><div class="nm">노드별 프롬프트</div><div class="ds">AI 노드마다 지시문</div></td>
+<td><div class="kv"><span>형식</span>텍스트 파일</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>AI 노드 전부 (read_materials, brand_talk, read_photos, fill_copy, feedback 등)</td>
+<td>apps/server/src/agent/prompts/</td>
+<td>공개 · 권리자 팀</td>
+<td class="c-st"><span class="st none">없음</span><div class="note"></div></td>
+</tr></tbody></table>
+
+<h3 class="cath"><span class="cat ext">팀 설정</span> 1종 <small>시연용으로 지어낸 값</small></h3>
+<table class="inv">
+<colgroup><col style="width:5.5%"><col style="width:29%"><col style="width:16%"><col style="width:13%"><col style="width:12.5%"><col style="width:11%"><col style="width:13%"></colgroup>
+<thead><tr><th>번호</th><th>데이터 · 내용</th><th>형식 · 만드는 곳</th><th>쓰는 단계(노드)</th><th>저장 위치</th><th>공개 범위 · 권리자</th><th>지금 상태</th></tr></thead>
+<tbody><tr class="r-ok">
+<td class="c-id"><span class="id">A-24</span></td>
+<td class="c-name"><div class="nm">시연용 지어낸 업체 데이터</div><div class="ds">무영광학 MUYEONG 제품 4개(EXAMPLES)와 M-07 한 벌, 카탈로그 목업 데이터</div></td>
+<td><div class="kv"><span>형식</span>JS 객체</div><div class="kv"><span>만듦</span>팀</div></td>
+<td>틀 시험, 시연</td>
+<td>apps/web/js/studio.js, apps/web/templates/demo_data.js, apps/web/templates/mockups/data.js</td>
+<td>지어낸 값 (메일은 example.com) · 권리자 팀</td>
+<td class="c-st"><span class="st ok">있음</span><div class="note"></div></td>
+</tr></tbody></table>
+
+<h3 class="cath"><span class="cat mid">AI 생성</span> 11종 <small>AI가 읽거나 쓰거나 그린 것. 판매자가 확인·승인해야 씀</small></h3>
+<table class="inv">
+<colgroup><col style="width:5.5%"><col style="width:29%"><col style="width:16%"><col style="width:13%"><col style="width:12.5%"><col style="width:11%"><col style="width:13%"></colgroup>
+<thead><tr><th>번호</th><th>데이터 · 내용</th><th>형식 · 만드는 곳</th><th>쓰는 단계(노드)</th><th>저장 위치</th><th>공개 범위 · 권리자</th><th>지금 상태</th></tr></thead>
+<tbody><tr class="r-demo">
+<td class="c-id"><span class="id">A-25</span></td>
+<td class="c-name"><div class="nm">가상 모델 3명 + 눈 좌표</div><div class="ds">안경을 쓰지 않은 정면 가상 인물 3명과 두 눈 좌표 (합성 A의 바탕)</div></td>
+<td><div class="kv"><span>형식</span>이미지 + JSON</div><div class="kv"><span>만듦</span>FLUX.1 [schnell] 1회 + MediaPipe</div></td>
+<td>룩북 합성 A</td>
+<td>imaging/models/</td>
+<td>실제 인물 사진 금지. AI 생성 표시 [확인 필요] · 권리자 팀 (FLUX로 생성, 약관 [확인 필요])</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">Unsplash 마네킹 사진 3장과 손으로 잰 눈 좌표</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-26</span></td>
+<td class="c-name"><div class="nm">룩 기준 사진</div><div class="ds">모델마다 얼굴 기준 사진 (생성 B가 같은 얼굴을 유지하는 데 씀)</div></td>
+<td><div class="kv"><span>형식</span>이미지</div><div class="kv"><span>만듦</span>팀 + 이미지 생성</div></td>
+<td>룩북 생성 B</td>
+<td>imaging/models/</td>
+<td>실제 인물 금지 · 권리자 팀</td>
+<td class="c-st"><span class="st none">없음</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-27</span></td>
+<td class="c-name"><div class="nm">사진에서 읽은 값</div><div class="ds">각인 숫자(예: 지어낸 값 48□21-145), 테 모양, 색상, 사진 태그, 사진 품질. 판매자가 확인해야 사실로 씀</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>read_photos (이미지 읽는 AI)</div></td>
+<td>check_card(사진 ↔ 입력 대조), fill_slots, 룩북</td>
+<td>표 photos.reads</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-28</span></td>
+<td class="c-name"><div class="nm">브랜드 자료에서 읽은 값</div><div class="ds">소개 글의 이야기·연도·강점 후보, 로고 색, 사진 태그(공방·공정·룩), 등록된 제품 카드의 공통점</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>read_materials (AI)</div></td>
+<td>check_brand, 브랜드 디자인 후보</td>
+<td>표 brand_cards (칸마다 출처 "자료에서 읽음")</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-29</span></td>
+<td class="c-name"><div class="nm">브랜드 전략</div><div class="ds">identity·audiences·key_messages[3](메시지마다 근거 칸)·tone·look·channel_plan·avoid·gaps. 칸이 적으면 임시, 채워지면 정식 strategy_vN</div></td>
+<td><div class="kv"><span>형식</span>JSON (BrandStrategy)</div><div class="kv"><span>만듦</span>brand_strategy → check_grounds → confirm_brand</div></td>
+<td>카피북, 룩북 컨셉, check_card, 결과물 강조점, 검수(avoid)</td>
+<td>표 brand_strategies</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-30</span></td>
+<td class="c-name"><div class="nm">제품 포인트·더 받을 것</div><div class="ds">브랜드 메시지와 이은 포인트 2~3개(points), 받으면 결과물이 좋아지는 사진·숫자·이야기 목록(gaps, 그 결과물을 만들 때 하나씩 물음)</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>product_points (AI)</div></td>
+<td>카피북, 상세 포인트 블록, prepare</td>
+<td>표 product_cards 안</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-31</span></td>
+<td class="c-name"><div class="nm">카피북</div><div class="ds">상품마다 한 벌: 제품 한 줄·포인트 문장·만듦새 문장 KO/EN, 문장마다 근거. 결과물 문구의 출발점</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>카피북 (AI 한 번)</div></td>
+<td>fill_copy, write_caption, product_page, write_missing</td>
+<td>표 copybooks</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-32</span></td>
+<td class="c-name"><div class="nm">룩북 생성 컷 B</div><div class="ds">45도·측면·클로즈업·상반신 룩·브랜드 룩. 검사 통과하면 정확, 아니면 분위기. 판매자가 고른 것만</div></td>
+<td><div class="kv"><span>형식</span>PNG 여러 장 + 등급·승인</div><div class="kv"><span>만듦</span>룩북 에이전트 (컨셉 제안 → 만들기 → 검사 → 고르기)</div></td>
+<td>상세 맨 위, 인스타, 카탈로그 표지, 홈페이지</td>
+<td>Storage lookbook/ + 표 lookbook_cuts</td>
+<td>"AI 생성" 표시 문구 [결정 필요] · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st none">없음</span><div class="note"></div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-33</span></td>
+<td class="c-name"><div class="nm">결과물 블록 (렌더 입력)</div><div class="ds">틀의 블록마다 채운 문구·사진·그래픽</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>결과물 에이전트</div></td>
+<td>render, 검수, v1·v2 비교</td>
+<td>표 output_versions.blocks</td>
+<td>비공개 (승인 전) · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">window.EYEON_DEMO, 웹 pageText</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-34</span></td>
+<td class="c-name"><div class="nm">변경 목록·수정 기록</div><div class="ds">{ 대상(블록·슬라이드·쪽), 바꿀 것, 이유, 원문 } + 범위 ①~⑥. 승인하면 덧붙임</div></td>
+<td><div class="kv"><span>형식</span>표</div><div class="kv"><span>만듦</span>feedback (AI)</div></td>
+<td>다시 만들기, v1·v2 비교, publish</td>
+<td>표 change_log (덧붙이기만)</td>
+<td>비공개 (요청 원문) · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">S.history[] { what, text }, 되돌리기 10개</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-35</span></td>
+<td class="c-name"><div class="nm">취향 규칙</div><div class="ds">범위 ④ 피드백(예: "'초경량' 말고 '가볍다'")을 저장. 모든 결과물에 적용</div></td>
+<td><div class="kv"><span>형식</span>목록</div><div class="kv"><span>만듦</span>feedback</div></td>
+<td>check_page, 인스타 check</td>
+<td>표 preference_rules</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr></tbody></table>
+
+<h3 class="cath"><span class="cat out">코드 생성</span> 14종 <small>코드가 규칙·카드 값으로 만든 것</small></h3>
+<table class="inv">
+<colgroup><col style="width:5.5%"><col style="width:29%"><col style="width:16%"><col style="width:13%"><col style="width:12.5%"><col style="width:11%"><col style="width:13%"></colgroup>
+<thead><tr><th>번호</th><th>데이터 · 내용</th><th>형식 · 만드는 곳</th><th>쓰는 단계(노드)</th><th>저장 위치</th><th>공개 범위 · 권리자</th><th>지금 상태</th></tr></thead>
+<tbody><tr class="r-doc">
+<td class="c-id"><span class="id">A-36</span></td>
+<td class="c-name"><div class="nm">점검 결과·준비 상태</div><div class="ds">칸마다 ok·mismatch·missing·needs_ground, 결과물·틀마다 "준비됨 / 2개 더 필요". 대화 질문 순서와 ① 디자인 고르기 화면이 씀</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>check_brand, check_card (코드 + AI)</div></td>
+<td>brand_talk·product_talk, 틀 고르기 화면, 제품 목록 "확인할 것 2개"</td>
+<td>표 brand_cards.readiness·product_cards.readiness</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-37</span></td>
+<td class="c-name"><div class="nm">룩북 합성 컷 A</div><div class="ds">정면·색상마다 정면. 가상 모델 눈 위치에 실물 안경 사진을 코드로 얹음. 등급 "정확"</div></td>
+<td><div class="kv"><span>형식</span>PNG + 합성 좌표</div><div class="kv"><span>만듦</span>룩북 에이전트 (코드 합성)</div></td>
+<td>상세 착용·색상, 카탈로그 제품 쪽</td>
+<td>Storage lookbook/ + 표 lookbook_cuts</td>
+<td>AI 생성 모델 표시 [확인 필요] · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">마네킹 사진 위 합성, 컷 3개까지</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-38</span></td>
+<td class="c-name"><div class="nm">정보 그래픽</div><div class="ds">치수 도면·부위별 소재·무게·사이즈 가이드·색상 칩·공정·사양 표·고시. 카드 값으로 코드가 그림 (AI 안 씀)</div></td>
+<td><div class="kv"><span>형식</span>SVG</div><div class="kv"><span>만듦</span>draw_graphics / graphics</div></td>
+<td>상세·카탈로그·홈페이지의 그래픽 블록</td>
+<td>매번 그릴지 저장할지 [결정 필요]</td>
+<td>비공개 (승인 전) · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">drawing.js</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-39</span></td>
+<td class="c-name"><div class="nm">재료 준비 결과</div><div class="ds">고른 틀이 쓰는 칸·사진·블록 중 빈 것. ③ 빠진 정보·④ 사진 단계의 질문을 정함</div></td>
+<td><div class="kv"><span>형식</span>JSON</div><div class="kv"><span>만듦</span>prepare (코드)</div></td>
+<td>브랜드·제품 에이전트, 룩북</td>
+<td>checkpointer (그래프 상태)</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-40</span></td>
+<td class="c-name"><div class="nm">검수 결과</div><div class="ds">상세 check_facts(걸린 블록만 2번까지), 인스타 check, 카탈로그 check_english + 공통 check_page</div></td>
+<td><div class="kv"><span>형식</span>JSON { status, issues[], retries }</div><div class="kv"><span>만듦</span>코드 + AI</div></td>
+<td>다시 만들기, review</td>
+<td>표 reviews</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">웹 checks, 저장 안 함</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-41</span></td>
+<td class="c-name"><div class="nm">결과물 기록</div><div class="ds">상태 없음·만드는 중·승인됨(사용한 재료 버전)·반영할까요?</div></td>
+<td><div class="kv"><span>형식</span>레코드</div><div class="kv"><span>만듦</span>코드 (save_card·save_brand·publish)</div></td>
+<td>첫 화면 결과물 목록, apply</td>
+<td>표 outputs</td>
+<td>비공개 · 권리자 업체 (에이전트가 정리)</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note">웹은 제품마다 okPage만</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-42</span></td>
+<td class="c-name"><div class="nm">대화·그래프 상태</div><div class="ds">에이전트마다 그래프 하나. 질문과 답, 멈춘 자리. 며칠 뒤 답해도 이어감</div></td>
+<td><div class="kv"><span>형식</span>checkpointer 레코드</div><div class="kv"><span>만듦</span>LangGraph</div></td>
+<td>모든 에이전트 (interrupt 후 재개)</td>
+<td>Postgres (LangGraph checkpointer 표)</td>
+<td>비공개 (대화 포함) · 권리자 업체 (대화 포함)</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">브라우저 localStorage eyewear-studio-v2</div></td>
+</tr><tr class="r-none">
+<td class="c-id"><span class="id">A-43</span></td>
+<td class="c-name"><div class="nm">실행 기록</div><div class="ds">노드별 입력 요약·출력·걸린 시간·비용</div></td>
+<td><div class="kv"><span>형식</span>덧붙이는 로그</div><div class="kv"><span>만듦</span>서버</div></td>
+<td>운영·디버깅</td>
+<td>서버 로그 [결정 필요]. git에 올리지 않음</td>
+<td>비공개 (판매자 대화가 섞임) · 권리자 운영 팀 (판매자 대화가 섞임)</td>
+<td class="c-st"><span class="st none">없음</span><div class="note"></div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-44</span></td>
+<td class="c-name"><div class="nm">상세페이지</div><div class="ds">소비자·한국어 긴 JPG. 블록: 문구·사진(착용 자리는 정확 등급만)·정보 그래픽·고시</div></td>
+<td><div class="kv"><span>형식</span>긴 JPG</div><div class="kv"><span>만듦</span>상세페이지 에이전트 (블록 채우기형)</div></td>
+<td>review → publish</td>
+<td>Storage outputs/ + 표 output_versions.files</td>
+<td>승인 뒤 공개 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">틀 v0와 웹 pageHTML은 바이어·영어. 대상 [결정 필요]</div></td>
+</tr><tr class="r-doc">
+<td class="c-id"><span class="id">A-45</span></td>
+<td class="c-name"><div class="nm">마켓 입력용 글자</div><div class="ds">상세페이지와 함께 내는 복사용 글자</div></td>
+<td><div class="kv"><span>형식</span>텍스트</div><div class="kv"><span>만듦</span>상세페이지 에이전트 (카드 값)</div></td>
+<td>publish (복사)</td>
+<td>표 output_versions.files</td>
+<td>승인 뒤 공개 · 권리자 업체</td>
+<td class="c-st"><span class="st doc">문서에만</span><div class="note"></div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-46</span></td>
+<td class="c-name"><div class="nm">카탈로그 PDF</div><div class="ds">바이어·영어, 여러 제품, A4. 제품 한 장(라인시트) 따로 뽑기 [결정 필요]</div></td>
+<td><div class="kv"><span>형식</span>PDF</div><div class="kv"><span>만듦</span>카탈로그 에이전트 (조립 + 반복형)</div></td>
+<td>publish (링크·QR)</td>
+<td>Storage outputs/</td>
+<td>승인 뒤 공개 (도매가 기본 숨김) · 권리자 업체</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">웹 moreHTML 제품 하나 4쪽, 목업 3개</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-47</span></td>
+<td class="c-name"><div class="nm">인스타 게시물</div><div class="ds">PNG 4~5장 + 캡션. 분위기 등급 컷까지 씀</div></td>
+<td><div class="kv"><span>형식</span>PNG + 텍스트</div><div class="kv"><span>만듦</span>인스타 에이전트 (배치형)</div></td>
+<td>publish (판매자가 직접 올림)</td>
+<td>Storage outputs/</td>
+<td>승인 뒤 공개 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">웹 moreHTML의 글과 첫 컷</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-48</span></td>
+<td class="c-name"><div class="nm">공유 링크·QR</div><div class="ds">카탈로그 공유 링크 /p/{slug}와 QR</div></td>
+<td><div class="kv"><span>형식</span>URL + QR 이미지</div><div class="kv"><span>만듦</span>publish</div></td>
+<td>업체가 메일·부스에 씀</td>
+<td>표 share_links</td>
+<td>링크 아는 사람. 공개 범위 [결정 필요] · 권리자 업체</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">값을 주소 #b= 뒤에 그대로 담음. 이메일 포함</div></td>
+</tr><tr class="r-demo">
+<td class="c-id"><span class="id">A-49</span></td>
+<td class="c-name"><div class="nm">브랜드 홈페이지</div><div class="ds">바이어·영어, 승인한 제품 전체. 재료가 바뀌면 그 블록만 다시</div></td>
+<td><div class="kv"><span>형식</span>HTML (/s/{slug})</div><div class="kv"><span>만듦</span>홈페이지 에이전트 (증분 갱신형)</div></td>
+<td>바이어 열람</td>
+<td>표 outputs + share_links</td>
+<td>승인 뒤 공개 · 권리자 업체</td>
+<td class="c-st"><span class="st demo">시안에서 흉내만</span><div class="note">웹 "내 홈페이지" 화면, #s= 링크</div></td>
+</tr></tbody></table>
+</section>
+
+<section class="page">
+  <h2><span class="sn">2</span>DB 구조 <span class="tagp">제안</span></h2>
+  <p class="sub">Supabase(Postgres·Storage)를 쓴다는 것까지만 정해져 있고 표 구조는 없습니다. 아래는 1절의 저장 위치를 표로 묶은 <b>제안</b>이며, 표 이름·칸·나누는 방법 모두 <code>[결정 필요]</code>입니다.</p>
+  <div class="svgwrap"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjEwIDg1MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQiDqtazsobAg7KCc7JWIIj4NCjx0aXRsZT7tmY3rs7TrrLwg7JeQ7J207KCE7Yq4IERCIOq1rOyhsCDsoJzslYggKFN1cGFiYXNlIFBvc3RncmVzIMK3IFN0b3JhZ2UpPC90aXRsZT4NCjxzdHlsZT4NCnRleHQgeyBmb250LWZhbWlseTonTWFsZ3VuIEdvdGhpYycsJ0FwcGxlIFNEIEdvdGhpYyBOZW8nLCdOb3RvIFNhbnMgS1InLHNhbnMtc2VyaWY7IGZpbGw6IzFmMjMyODsgfQ0KLnRuIHsgZm9udC1zaXplOjEzcHg7IGZvbnQtd2VpZ2h0OjcwMDsgZm9udC1mYW1pbHk6Q29uc29sYXMsJ0QyQ29kaW5nJyxtb25vc3BhY2U7IH0NCi50ZyB7IGZvbnQtc2l6ZToxMC41cHg7IGZvbnQtd2VpZ2h0OjcwMDsgZmlsbDojNTk2MzZlOyB9DQouY24sIC5waywgLmZrIHsgZm9udC1zaXplOjExLjVweDsgZm9udC1mYW1pbHk6Q29uc29sYXMsJ0QyQ29kaW5nJyxtb25vc3BhY2U7IH0NCi5wayB7IGZvbnQtd2VpZ2h0OjcwMDsgfQ0KLmZrIHsgZmlsbDojMGI1Y2FkOyB9DQoubWsgeyBmb250LXNpemU6OXB4OyBmaWxsOiM4Yjk0OWU7IGZvbnQtd2VpZ2h0OjcwMDsgfQ0KLm50IHsgZm9udC1zaXplOjEwcHg7IGZpbGw6IzhiOTQ5ZTsgfQ0KLnJsIHsgZmlsbDpub25lOyBzdHJva2U6IzZlNzc4MTsgc3Ryb2tlLXdpZHRoOjEuMzsgfQ0KLmRhc2ggeyBzdHJva2UtZGFzaGFycmF5OjUgNDsgfQ0KLmxrIHsgZm9udC1zaXplOjEwcHg7IGZpbGw6IzU5NjM2ZTsgZm9udC1mYW1pbHk6Q29uc29sYXMsJ0QyQ29kaW5nJyxtb25vc3BhY2U7IH0NCi5naSB7IGZvbnQtc2l6ZToxMXB4OyBmaWxsOiMzMDM2M2Q7IH0NCi5sZyB7IGZvbnQtc2l6ZToxMS41cHg7IGZpbGw6IzU5NjM2ZTsgfQ0KLmxnYiB7IGZpbGw6I2UzYTM1YjsgfSAubGdwIHsgZmlsbDojN2ZiMGU2OyB9IC5sZ28geyBmaWxsOiM3OWMwOGU7IH0NCjwvc3R5bGU+DQo8ZGVmcz48bWFya2VyIGlkPSJjcm93IiB2aWV3Qm94PSIwIDAgMTIgMTIiIHJlZlg9IjExIiByZWZZPSI2IiBtYXJrZXJXaWR0aD0iMTEiIG1hcmtlckhlaWdodD0iMTEiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4NCjxwYXRoIGQ9Ik0wLDYgTDExLDYgTTExLDEgTDQsNiBMMTEsMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZlNzc4MSIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48L21hcmtlcj48L2RlZnM+DQo8cmVjdCB3aWR0aD0iMTIxMCIgaGVpZ2h0PSI4NTAiIGZpbGw9IiNmZmYiLz4NCjx0ZXh0IHg9IjIwIiB5PSI0MCIgY2xhc3M9ImxnIj48dHNwYW4gY2xhc3M9ImxnYiI+4pagPC90c3Bhbj4g67iM656c65OcICA8dHNwYW4gY2xhc3M9ImxncCI+4pagPC90c3Bhbj4g7KCc7ZKIIMK3IOyerOujjCAgPHRzcGFuIGNsYXNzPSJsZ28iPuKWoDwvdHNwYW4+IOqysOqzvOusvCAgIOyEoCDrgZ0g6rCI656YID0g7Jes65+sIOqwnCAoMSA6IE4pPC90ZXh0Pjx0ZXh0IHg9IjIwIiB5PSI2MCIgY2xhc3M9ImxnIj7rqqjrk6Ag7ZGcIOydtOumhCDCtyDsubjsnYAg7KCc7JWI7J6F64uI64ukIFvqsrDsoJUg7ZWE7JqUXS48L3RleHQ+PHRleHQgeD0iMjAiIHk9Ijc4IiBjbGFzcz0ibGciPuyYpOuluOyqvSDtmozsg4kg6riA7J6QID0g64u064qUIOuNsOydtO2EsCDrsojtmLggwrcg7ISk66qFPC90ZXh0PjxwYXRoIGQ9Ik02MDUuMCwxMDMgVjExNyIgY2xhc3M9InJsIi8+PHBhdGggZD0iTTEyNS4wLDExNyBIODQ1LjAiIGNsYXNzPSJybCIvPjxwYXRoIGQ9Ik0xMjUuMCwxMTcgVjE0MCIgY2xhc3M9InJsIiBtYXJrZXItZW5kPSJ1cmwoI2Nyb3cpIi8+PHBhdGggZD0iTTM2NS4wLDExNyBWMTQwIiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNNjA1LjAsMTE3IFYxNDAiIGNsYXNzPSJybCIgbWFya2VyLWVuZD0idXJsKCNjcm93KSIvPjxwYXRoIGQ9Ik04NDUuMCwxMTcgVjE0MCIgY2xhc3M9InJsIiBtYXJrZXItZW5kPSJ1cmwoI2Nyb3cpIi8+PHBhdGggZD0iTTEyNS4wLDIyNSBWMzQ1IiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNMjAsMTgwIEgxMCBWNTgwIEgyMCIgY2xhc3M9InJsIiBtYXJrZXItZW5kPSJ1cmwoI2Nyb3cpIi8+PHBhdGggZD0iTTYwNS4wLDI0MiBWMzQ1IiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNNTAwLDE4MCBINDgwIFY1ODAiIGNsYXNzPSJybCIvPjxwYXRoIGQ9Ik00ODAsNTgwIEg1MDAiIGNsYXNzPSJybCIgbWFya2VyLWVuZD0idXJsKCNjcm93KSIvPjxwYXRoIGQ9Ik00ODAsMzg1IEg0NzAiIGNsYXNzPSJybCIgbWFya2VyLWVuZD0idXJsKCNjcm93KSIvPjxwYXRoIGQ9Ik00ODAsNTgwIEg0NzAiIGNsYXNzPSJybCIgbWFya2VyLWVuZD0idXJsKCNjcm93KSIvPjxwYXRoIGQ9Ik04NDUuMCwzMTAgVjM0NSIgY2xhc3M9InJsIiBtYXJrZXItZW5kPSJ1cmwoI2Nyb3cpIi8+PHBhdGggZD0iTTg0NS4wLDQ4MSBWNTQwIiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNOTUwLDE4MCBIOTgwIiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNOTUwLDM4NSBIOTgwIiBjbGFzcz0icmwiIG1hcmtlci1lbmQ9InVybCgjY3JvdykiLz48cGF0aCBkPSJNNzEwLDIwMCBINzQwIiBjbGFzcz0icmwgZGFzaCIvPjxyZWN0IHg9IjUwMCIgeT0iMTgiIHdpZHRoPSIyMTAiIGhlaWdodD0iODUiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM4Yzk1OWYiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTUwMCwyNSBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2VhZWVmMiIvPjxsaW5lIHgxPSI1MDAiIHkxPSI0NCIgeDI9IjcxMCIgeTI9IjQ0IiBzdHJva2U9IiM4Yzk1OWYiLz48dGV4dCB4PSI1MDkiIHk9IjM1LjUiIGNsYXNzPSJ0biI+c2VsbGVyczwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjM1LjUiIGNsYXNzPSJ0ZyIgdGV4dC1hbmNob3I9ImVuZCI+QS0xMjwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjU5IiBjbGFzcz0icGsiPjx0c3BhbiBjbGFzcz0ibWsiPlBLIDwvdHNwYW4+aWQ8L3RleHQ+PHRleHQgeD0iNTA5IiB5PSI3NiIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmF1dGhfaWQ8L3RleHQ+PHRleHQgeD0iNzAyIiB5PSI3NiIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7roZzqt7jsnbggW+qysOyglSDtlYTsmpRdPC90ZXh0Pjx0ZXh0IHg9IjUwOSIgeT0iOTMiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jcmVhdGVkX2F0PC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIxNDAiIHdpZHRoPSIyMTAiIGhlaWdodD0iODUiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlM2EzNWIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTIwLDE0NyBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2ZmZjRlNSIvPjxsaW5lIHgxPSIyMCIgeTE9IjE2NiIgeDI9IjIzMCIgeTI9IjE2NiIgc3Ryb2tlPSIjZTNhMzViIi8+PHRleHQgeD0iMjkiIHk9IjE1Ny41IiBjbGFzcz0idG4iPmJyYW5kczwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjE1Ny41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtMDU8L3RleHQ+PHRleHQgeD0iMjkiIHk9IjE4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSIxOTgiIGNsYXNzPSJmayI+PHRzcGFuIGNsYXNzPSJtayI+RksgPC90c3Bhbj5zZWxsZXJfaWQ8L3RleHQ+PHRleHQgeD0iMjkiIHk9IjIxNSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmRlc2lnbjwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjIxNSIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7sg4kgwrcg6riA6ry0IMK3IOuhnOqzoDwvdGV4dD48cmVjdCB4PSIyNjAiIHk9IjE0MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIxMDIiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlM2EzNWIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTI2MCwxNDcgYTcsNyAwIDAgMSA3LC03IGgxOTYgYTcsNyAwIDAgMSA3LDcgdjE5IGgtMjEwIHoiIGZpbGw9IiNmZmY0ZTUiLz48bGluZSB4MT0iMjYwIiB5MT0iMTY2IiB4Mj0iNDcwIiB5Mj0iMTY2IiBzdHJva2U9IiNlM2EzNWIiLz48dGV4dCB4PSIyNjkiIHk9IjE1Ny41IiBjbGFzcz0idG4iPnByZWZlcmVuY2VfcnVsZXM8L3RleHQ+PHRleHQgeD0iNDYyIiB5PSIxNTcuNSIgY2xhc3M9InRnIiB0ZXh0LWFuY2hvcj0iZW5kIj5BLTM1PC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iMTgxIiBjbGFzcz0icGsiPjx0c3BhbiBjbGFzcz0ibWsiPlBLIDwvdHNwYW4+aWQ8L3RleHQ+PHRleHQgeD0iMjY5IiB5PSIxOTgiIGNsYXNzPSJmayI+PHRzcGFuIGNsYXNzPSJtayI+RksgPC90c3Bhbj5zZWxsZXJfaWQ8L3RleHQ+PHRleHQgeD0iMjY5IiB5PSIyMTUiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5ydWxlPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iMjMyIiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+ZnJvbV9jaGFuZ2VfaWQ8L3RleHQ+PHRleHQgeD0iNDYyIiB5PSIyMzIiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+4oaQIGNoYW5nZV9sb2c8L3RleHQ+PHJlY3QgeD0iNTAwIiB5PSIxNDAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMTAyIiByeD0iNyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjN2ZiMGU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik01MDAsMTQ3IGE3LDcgMCAwIDEgNywtNyBoMTk2IGE3LDcgMCAwIDEgNyw3IHYxOSBoLTIxMCB6IiBmaWxsPSIjZThmMWZiIi8+PGxpbmUgeDE9IjUwMCIgeTE9IjE2NiIgeDI9IjcxMCIgeTI9IjE2NiIgc3Ryb2tlPSIjN2ZiMGU2Ii8+PHRleHQgeD0iNTA5IiB5PSIxNTcuNSIgY2xhc3M9InRuIj5wcm9kdWN0czwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjE1Ny41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPuygnO2SiDwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjE4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9IjUwOSIgeT0iMTk4IiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+c2VsbGVyX2lkPC90ZXh0Pjx0ZXh0IHg9IjUwOSIgeT0iMjE1IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+bW9kZWw8L3RleHQ+PHRleHQgeD0iNTA5IiB5PSIyMzIiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jcmVhdGVkX2F0PC90ZXh0PjxyZWN0IHg9Ijc0MCIgeT0iMTQwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjE3MCIgcng9IjciIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzc5YzA4ZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNNzQwLDE0NyBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2U2ZjZlYSIvPjxsaW5lIHgxPSI3NDAiIHkxPSIxNjYiIHgyPSI5NTAiIHkyPSIxNjYiIHN0cm9rZT0iIzc5YzA4ZSIvPjx0ZXh0IHg9Ijc0OSIgeT0iMTU3LjUiIGNsYXNzPSJ0biI+b3V0cHV0czwvdGV4dD48dGV4dCB4PSI5NDIiIHk9IjE1Ny41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtMDEgwrcgQS00MTwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjE4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iMTk4IiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+c2VsbGVyX2lkPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iMjE1IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+a2luZDwvdGV4dD48dGV4dCB4PSI5NDIiIHk9IjIxNSIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7sg4HshLggwrcg7J247Iqk7YOAIMK3IOy5tO2DiOuhnOq3uCDCtyDtmYg8L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSIyMzIiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj50ZW1wbGF0ZTwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjI0OSIgY2xhc3M9ImZrIj48dHNwYW4gY2xhc3M9Im1rIj5GSyA8L3RzcGFuPnByb2R1Y3RfaWRzW108L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSIyNjYiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5zdGF0dXM8L3RleHQ+PHRleHQgeD0iOTQyIiB5PSIyNjYiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+7JeG7J2MIOKApiDrsJjsmIHtlaDquYzsmpQ/PC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iMjgzIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+bWF0ZXJpYWxfdmVyc2lvbnM8L3RleHQ+PHRleHQgeD0iOTQyIiB5PSIyODMiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+Y2FyZCDCtyBzdHJhdGVneSDigKY8L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSIzMDAiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj50aHJlYWRfaWQ8L3RleHQ+PHJlY3QgeD0iOTgwIiB5PSIxNDAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMTUzIiByeD0iNyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjNzljMDhlIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik05ODAsMTQ3IGE3LDcgMCAwIDEgNywtNyBoMTk2IGE3LDcgMCAwIDEgNyw3IHYxOSBoLTIxMCB6IiBmaWxsPSIjZTZmNmVhIi8+PGxpbmUgeDE9Ijk4MCIgeTE9IjE2NiIgeDI9IjExOTAiIHkyPSIxNjYiIHN0cm9rZT0iIzc5YzA4ZSIvPjx0ZXh0IHg9Ijk4OSIgeT0iMTU3LjUiIGNsYXNzPSJ0biI+Y2hhbmdlX2xvZzwvdGV4dD48dGV4dCB4PSIxMTgyIiB5PSIxNTcuNSIgY2xhc3M9InRnIiB0ZXh0LWFuY2hvcj0iZW5kIj5BLTM0IMK3IEEtMTE8L3RleHQ+PHRleHQgeD0iOTg5IiB5PSIxODEiIGNsYXNzPSJwayI+PHRzcGFuIGNsYXNzPSJtayI+UEsgPC90c3Bhbj5pZDwvdGV4dD48dGV4dCB4PSI5ODkiIHk9IjE5OCIgY2xhc3M9ImZrIj48dHNwYW4gY2xhc3M9Im1rIj5GSyA8L3RzcGFuPm91dHB1dF9pZDwvdGV4dD48dGV4dCB4PSI5ODkiIHk9IjIxNSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnRhcmdldDwvdGV4dD48dGV4dCB4PSIxMTgyIiB5PSIyMTUiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+67iU66GdIMK3IOyKrOudvOydtOuTnCDCtyDsqr08L3RleHQ+PHRleHQgeD0iOTg5IiB5PSIyMzIiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5zY29wZTwvdGV4dD48dGV4dCB4PSIxMTgyIiB5PSIyMzIiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+4pGgfuKRpTwvdGV4dD48dGV4dCB4PSI5ODkiIHk9IjI0OSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmNoYW5nZSDCtyByZWFzb248L3RleHQ+PHRleHQgeD0iOTg5IiB5PSIyNjYiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5vcmlnaW5hbF90ZXh0PC90ZXh0Pjx0ZXh0IHg9IjExODIiIHk9IjI2NiIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7sm5DrrLggKOu5hOqzteqwnCk8L3RleHQ+PHRleHQgeD0iOTg5IiB5PSIyODMiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jcmVhdGVkX2F0PC90ZXh0Pjx0ZXh0IHg9IjExODIiIHk9IjI4MyIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7rjafrtpnsnbTquLDrp4w8L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjM0NSIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIxMzYiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlM2EzNWIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTIwLDM1MiBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2ZmZjRlNSIvPjxsaW5lIHgxPSIyMCIgeTE9IjM3MSIgeDI9IjIzMCIgeTI9IjM3MSIgc3Ryb2tlPSIjZTNhMzViIi8+PHRleHQgeD0iMjkiIHk9IjM2Mi41IiBjbGFzcz0idG4iPmJyYW5kX2NhcmRzPC90ZXh0Pjx0ZXh0IHg9IjIyMiIgeT0iMzYyLjUiIGNsYXNzPSJ0ZyIgdGV4dC1hbmNob3I9ImVuZCI+QS0xMzwvdGV4dD48dGV4dCB4PSIyOSIgeT0iMzg2IiBjbGFzcz0icGsiPjx0c3BhbiBjbGFzcz0ibWsiPlBLIDwvdHNwYW4+aWQ8L3RleHQ+PHRleHQgeD0iMjkiIHk9IjQwMyIgY2xhc3M9ImZrIj48dHNwYW4gY2xhc3M9Im1rIj5GSyA8L3RzcGFuPmJyYW5kX2lkPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI0MjAiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj52ZXJzaW9uPC90ZXh0Pjx0ZXh0IHg9IjIyMiIgeT0iNDIwIiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPmJyYW5kX3ZOPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI0MzciIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5maWVsZHM8L3RleHQ+PHRleHQgeD0iMjIyIiB5PSI0MzciIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+6rCSIMK3IOy2nOyymCDCtyDsoJDqsoA8L3RleHQ+PHRleHQgeD0iMjkiIHk9IjQ1NCIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnJlYWRpbmVzczwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjQ1NCIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7ti4Drs4Qg7KSA67mEIOyDge2DnDwvdGV4dD48dGV4dCB4PSIyOSIgeT0iNDcxIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+Y29uZmlybWVkX2F0PC90ZXh0PjxyZWN0IHg9IjI2MCIgeT0iMzQ1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjEzNiIgcng9IjciIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzdmYjBlNiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNMjYwLDM1MiBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2U4ZjFmYiIvPjxsaW5lIHgxPSIyNjAiIHkxPSIzNzEiIHgyPSI0NzAiIHkyPSIzNzEiIHN0cm9rZT0iIzdmYjBlNiIvPjx0ZXh0IHg9IjI2OSIgeT0iMzYyLjUiIGNsYXNzPSJ0biI+Y29weWJvb2tzPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iMzYyLjUiIGNsYXNzPSJ0ZyIgdGV4dC1hbmNob3I9ImVuZCI+QS0zMTwvdGV4dD48dGV4dCB4PSIyNjkiIHk9IjM4NiIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNDAzIiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+cHJvZHVjdF9pZDwvdGV4dD48dGV4dCB4PSIyNjkiIHk9IjQyMCIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnZlcnNpb248L3RleHQ+PHRleHQgeD0iMjY5IiB5PSI0MzciIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jYXJkX3ZlcnNpb248L3RleHQ+PHRleHQgeD0iMjY5IiB5PSI0NTQiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5zdHJhdGVneV92ZXJzaW9uPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNDcxIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+c2VudGVuY2VzPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iNDcxIiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPktPIMK3IEVOIMK3IOq3vOqxsDwvdGV4dD48cmVjdCB4PSI1MDAiIHk9IjM0NSIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIxMzYiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM3ZmIwZTYiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTUwMCwzNTIgYTcsNyAwIDAgMSA3LC03IGgxOTYgYTcsNyAwIDAgMSA3LDcgdjE5IGgtMjEwIHoiIGZpbGw9IiNlOGYxZmIiLz48bGluZSB4MT0iNTAwIiB5MT0iMzcxIiB4Mj0iNzEwIiB5Mj0iMzcxIiBzdHJva2U9IiM3ZmIwZTYiLz48dGV4dCB4PSI1MDkiIHk9IjM2Mi41IiBjbGFzcz0idG4iPnByb2R1Y3RfY2FyZHM8L3RleHQ+PHRleHQgeD0iNzAyIiB5PSIzNjIuNSIgY2xhc3M9InRnIiB0ZXh0LWFuY2hvcj0iZW5kIj5BLTE0IMK3IEEtMzA8L3RleHQ+PHRleHQgeD0iNTA5IiB5PSIzODYiIGNsYXNzPSJwayI+PHRzcGFuIGNsYXNzPSJtayI+UEsgPC90c3Bhbj5pZDwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjQwMyIgY2xhc3M9ImZrIj48dHNwYW4gY2xhc3M9Im1rIj5GSyA8L3RzcGFuPnByb2R1Y3RfaWQ8L3RleHQ+PHRleHQgeD0iNTA5IiB5PSI0MjAiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj52ZXJzaW9uPC90ZXh0Pjx0ZXh0IHg9IjcwMiIgeT0iNDIwIiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPmNhcmRfdk48L3RleHQ+PHRleHQgeD0iNTA5IiB5PSI0MzciIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5ib2R5PC90ZXh0Pjx0ZXh0IHg9IjcwMiIgeT0iNDM3IiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPuqwkiDCtyDstpzsspggwrcg7KCQ6rKAIMK3IHBvaW50czwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjQ1NCIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnJlYWRpbmVzczwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjQ1NCIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7ti4Drs4Qg7KSA67mEIOyDge2DnDwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjQ3MSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmNvbmZpcm1lZF9hdDwvdGV4dD48cmVjdCB4PSI3NDAiIHk9IjM0NSIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIxMzYiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM3OWMwOGUiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTc0MCwzNTIgYTcsNyAwIDAgMSA3LC03IGgxOTYgYTcsNyAwIDAgMSA3LDcgdjE5IGgtMjEwIHoiIGZpbGw9IiNlNmY2ZWEiLz48bGluZSB4MT0iNzQwIiB5MT0iMzcxIiB4Mj0iOTUwIiB5Mj0iMzcxIiBzdHJva2U9IiM3OWMwOGUiLz48dGV4dCB4PSI3NDkiIHk9IjM2Mi41IiBjbGFzcz0idG4iPm91dHB1dF92ZXJzaW9uczwvdGV4dD48dGV4dCB4PSI5NDIiIHk9IjM2Mi41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtMzMgwrcgQS00NH40NzwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjM4NiIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iNDAzIiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+b3V0cHV0X2lkPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iNDIwIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+dmVyc2lvbjwvdGV4dD48dGV4dCB4PSI5NDIiIHk9IjQyMCIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj52MSDCtyB2MjwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjQzNyIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmJsb2NrczwvdGV4dD48dGV4dCB4PSI5NDIiIHk9IjQzNyIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7roIzrjZQg7J6F66ClPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iNDU0IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+ZmlsZXM8L3RleHQ+PHRleHQgeD0iOTQyIiB5PSI0NTQiIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+anBnIMK3IHBkZiDCtyBwbmcgwrcgaHRtbDwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjQ3MSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmFwcHJvdmVkX2F0PC90ZXh0PjxyZWN0IHg9Ijk4MCIgeT0iMzQ1IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjEzNiIgcng9IjciIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzc5YzA4ZSIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNOTgwLDM1MiBhNyw3IDAgMCAxIDcsLTcgaDE5NiBhNyw3IDAgMCAxIDcsNyB2MTkgaC0yMTAgeiIgZmlsbD0iI2U2ZjZlYSIvPjxsaW5lIHgxPSI5ODAiIHkxPSIzNzEiIHgyPSIxMTkwIiB5Mj0iMzcxIiBzdHJva2U9IiM3OWMwOGUiLz48dGV4dCB4PSI5ODkiIHk9IjM2Mi41IiBjbGFzcz0idG4iPnNoYXJlX2xpbmtzPC90ZXh0Pjx0ZXh0IHg9IjExODIiIHk9IjM2Mi41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtNDggwrcgQS00OTwvdGV4dD48dGV4dCB4PSI5ODkiIHk9IjM4NiIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9Ijk4OSIgeT0iNDAzIiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+b3V0cHV0X3ZlcnNpb25faWQ8L3RleHQ+PHRleHQgeD0iOTg5IiB5PSI0MjAiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5zbHVnPC90ZXh0Pjx0ZXh0IHg9Ijk4OSIgeT0iNDM3IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+a2luZDwvdGV4dD48dGV4dCB4PSIxMTgyIiB5PSI0MzciIGNsYXNzPSJudCIgdGV4dC1hbmNob3I9ImVuZCI+cCDCtyBzPC90ZXh0Pjx0ZXh0IHg9Ijk4OSIgeT0iNDU0IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+cXJfcGF0aDwvdGV4dD48dGV4dCB4PSI5ODkiIHk9IjQ3MSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnB1Ymxpc2hlZF9hdDwvdGV4dD48cmVjdCB4PSIyMCIgeT0iNTQwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjE1MyIgcng9IjciIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2UzYTM1YiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cGF0aCBkPSJNMjAsNTQ3IGE3LDcgMCAwIDEgNywtNyBoMTk2IGE3LDcgMCAwIDEgNyw3IHYxOSBoLTIxMCB6IiBmaWxsPSIjZmZmNGU1Ii8+PGxpbmUgeDE9IjIwIiB5MT0iNTY2IiB4Mj0iMjMwIiB5Mj0iNTY2IiBzdHJva2U9IiNlM2EzNWIiLz48dGV4dCB4PSIyOSIgeT0iNTU3LjUiIGNsYXNzPSJ0biI+YnJhbmRfc3RyYXRlZ2llczwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjU1Ny41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtMjk8L3RleHQ+PHRleHQgeD0iMjkiIHk9IjU4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI1OTgiIGNsYXNzPSJmayI+PHRzcGFuIGNsYXNzPSJtayI+RksgPC90c3Bhbj5icmFuZF9pZDwvdGV4dD48dGV4dCB4PSIyOSIgeT0iNjE1IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+dmVyc2lvbjwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjYxNSIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj5zdHJhdGVneV92TjwvdGV4dD48dGV4dCB4PSIyOSIgeT0iNjMyIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+YnJhbmRfY2FyZF92ZXJzaW9uPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI2NDkiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5wcm92aXNpb25hbDwvdGV4dD48dGV4dCB4PSIyMjIiIHk9IjY0OSIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj7snoTsi5wg7Jes67aAPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI2NjYiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5ib2R5PC90ZXh0Pjx0ZXh0IHg9IjIyMiIgeT0iNjY2IiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPmlkZW50aXR5IOKApiBnYXBzPC90ZXh0Pjx0ZXh0IHg9IjI5IiB5PSI2ODMiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jb25maXJtZWRfYXQ8L3RleHQ+PHJlY3QgeD0iMjYwIiB5PSI1NDAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMTcwIiByeD0iNyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjN2ZiMGU2IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik0yNjAsNTQ3IGE3LDcgMCAwIDEgNywtNyBoMTk2IGE3LDcgMCAwIDEgNyw3IHYxOSBoLTIxMCB6IiBmaWxsPSIjZThmMWZiIi8+PGxpbmUgeDE9IjI2MCIgeTE9IjU2NiIgeDI9IjQ3MCIgeTI9IjU2NiIgc3Ryb2tlPSIjN2ZiMGU2Ii8+PHRleHQgeD0iMjY5IiB5PSI1NTcuNSIgY2xhc3M9InRuIj5sb29rYm9va19jdXRzPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iNTU3LjUiIGNsYXNzPSJ0ZyIgdGV4dC1hbmNob3I9ImVuZCI+QS0zNyDCtyBBLTMyPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNTgxIiBjbGFzcz0icGsiPjx0c3BhbiBjbGFzcz0ibWsiPlBLIDwvdHNwYW4+aWQ8L3RleHQ+PHRleHQgeD0iMjY5IiB5PSI1OTgiIGNsYXNzPSJmayI+PHRzcGFuIGNsYXNzPSJtayI+RksgPC90c3Bhbj5wcm9kdWN0X2lkPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNjE1IiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+bWV0aG9kPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iNjE1IiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPkEg7ZWp7ISxIMK3IEIg7IOd7ISxPC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNjMyIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+c2xvdCDCtyBjb2xvcjwvdGV4dD48dGV4dCB4PSIyNjkiIHk9IjY0OSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmdyYWRlPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iNjQ5IiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPuygle2ZlSDCtyDrtoTsnITquLA8L3RleHQ+PHRleHQgeD0iMjY5IiB5PSI2NjYiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5jb25jZXB0PC90ZXh0Pjx0ZXh0IHg9IjI2OSIgeT0iNjgzIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+ZmlsZV9wYXRoPC90ZXh0Pjx0ZXh0IHg9IjQ2MiIgeT0iNjgzIiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPlN0b3JhZ2U8L3RleHQ+PHRleHQgeD0iMjY5IiB5PSI3MDAiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5hcHByb3ZlZF9hdDwvdGV4dD48cmVjdCB4PSI1MDAiIHk9IjU0MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIxMzYiIHJ4PSI3IiBmaWxsPSIjZmZmIiBzdHJva2U9IiM3ZmIwZTYiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBhdGggZD0iTTUwMCw1NDcgYTcsNyAwIDAgMSA3LC03IGgxOTYgYTcsNyAwIDAgMSA3LDcgdjE5IGgtMjEwIHoiIGZpbGw9IiNlOGYxZmIiLz48bGluZSB4MT0iNTAwIiB5MT0iNTY2IiB4Mj0iNzEwIiB5Mj0iNTY2IiBzdHJva2U9IiM3ZmIwZTYiLz48dGV4dCB4PSI1MDkiIHk9IjU1Ny41IiBjbGFzcz0idG4iPnBob3RvczwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjU1Ny41IiBjbGFzcz0idGciIHRleHQtYW5jaG9yPSJlbmQiPkEtMDggwrcgQS0yNzwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjU4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9IjUwOSIgeT0iNTk4IiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+cHJvZHVjdF9pZDwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjYxNSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmZpbGVfcGF0aDwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjYxNSIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj5TdG9yYWdlIMK3IEVYSUYg7KeA7JuAPC90ZXh0Pjx0ZXh0IHg9IjUwOSIgeT0iNjMyIiBjbGFzcz0iY24iPjx0c3BhbiBjbGFzcz0ibWsiPjwvdHNwYW4+dGFnczwvdGV4dD48dGV4dCB4PSI3MDIiIHk9IjYzMiIgY2xhc3M9Im50IiB0ZXh0LWFuY2hvcj0iZW5kIj5mcm9udCDCtyBzaWRlIMK3IGhpbmdlIOKApjwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjY0OSIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPnJlYWRzPC90ZXh0Pjx0ZXh0IHg9IjcwMiIgeT0iNjQ5IiBjbGFzcz0ibnQiIHRleHQtYW5jaG9yPSJlbmQiPuqwgeyduCDCtyDthYwg66qo7JaRIMK3IO2SiOyniDwvdGV4dD48dGV4dCB4PSI1MDkiIHk9IjY2NiIgY2xhc3M9ImNuIj48dHNwYW4gY2xhc3M9Im1rIj48L3RzcGFuPmlzX2hlcm88L3RleHQ+PHJlY3QgeD0iNzQwIiB5PSI1NDAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMTE5IiByeD0iNyIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjNzljMDhlIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwYXRoIGQ9Ik03NDAsNTQ3IGE3LDcgMCAwIDEgNywtNyBoMTk2IGE3LDcgMCAwIDEgNyw3IHYxOSBoLTIxMCB6IiBmaWxsPSIjZTZmNmVhIi8+PGxpbmUgeDE9Ijc0MCIgeTE9IjU2NiIgeDI9Ijk1MCIgeTI9IjU2NiIgc3Ryb2tlPSIjNzljMDhlIi8+PHRleHQgeD0iNzQ5IiB5PSI1NTcuNSIgY2xhc3M9InRuIj5yZXZpZXdzPC90ZXh0Pjx0ZXh0IHg9Ijk0MiIgeT0iNTU3LjUiIGNsYXNzPSJ0ZyIgdGV4dC1hbmNob3I9ImVuZCI+QS00MDwvdGV4dD48dGV4dCB4PSI3NDkiIHk9IjU4MSIgY2xhc3M9InBrIj48dHNwYW4gY2xhc3M9Im1rIj5QSyA8L3RzcGFuPmlkPC90ZXh0Pjx0ZXh0IHg9Ijc0OSIgeT0iNTk4IiBjbGFzcz0iZmsiPjx0c3BhbiBjbGFzcz0ibWsiPkZLIDwvdHNwYW4+b3V0cHV0X3ZlcnNpb25faWQ8L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSI2MTUiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5zdGF0dXM8L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSI2MzIiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5pc3N1ZXM8L3RleHQ+PHRleHQgeD0iNzQ5IiB5PSI2NDkiIGNsYXNzPSJjbiI+PHRzcGFuIGNsYXNzPSJtayI+PC90c3Bhbj5yZXRyaWVzPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSI3MjgiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTA0IiByeD0iOCIgZmlsbD0iI2Y2ZjhmYSIgc3Ryb2tlPSIjYzRjY2Q0IiBzdHJva2UtZGFzaGFycmF5PSI1IDQiLz48dGV4dCB4PSIzMiIgeT0iNzQ4IiBjbGFzcz0idG4iPlN0b3JhZ2Ug67KE7YK3PC90ZXh0Pjx0ZXh0IHg9IjMyIiB5PSI3NjgiIGNsYXNzPSJnaSI+cGhvdG9zLyDigJQgQS0wOCDsoJztkogg7IKs7KeEIChFWElGIOyngOyatCDrkqQpPC90ZXh0Pjx0ZXh0IHg9IjMyIiB5PSI3ODUiIGNsYXNzPSJnaSI+YnJhbmQvIOKAlCBBLTAzIOuhnOqzoCDCtyDqs7XrsKkg7IKs7KeEPC90ZXh0Pjx0ZXh0IHg9IjMyIiB5PSI4MDIiIGNsYXNzPSJnaSI+bG9va2Jvb2svIOKAlCBBLTM3IMK3IEEtMzI8L3RleHQ+PHRleHQgeD0iMzIiIHk9IjgxOSIgY2xhc3M9ImdpIj5vdXRwdXRzLyDigJQgQS00NH5BLTQ3PC90ZXh0PjxyZWN0IHg9IjMyMCIgeT0iNzI4IiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjEwNCIgcng9IjgiIGZpbGw9IiNmNmY4ZmEiIHN0cm9rZT0iI2M0Y2NkNCIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0Ii8+PHRleHQgeD0iMzMyIiB5PSI3NDgiIGNsYXNzPSJ0biI+7KCA7J6l7IaMIO2MjOydvCAoZ2l0KTwvdGV4dD48dGV4dCB4PSIzMzIiIHk9Ijc2OCIgY2xhc3M9ImdpIj5hZ2VudC9ydWxlcy8g4oCUIEEtMTV+QS0yMSDti4Agwrcg7KeI66y4IMK3IOygkOqygDwvdGV4dD48dGV4dCB4PSIzMzIiIHk9Ijc4NSIgY2xhc3M9ImdpIj5hZ2VudC9zY2hlbWFzLyDigJQgQS0yMjwvdGV4dD48dGV4dCB4PSIzMzIiIHk9IjgwMiIgY2xhc3M9ImdpIj5yZW5kZXIvIOKAlCBBLTE2IMK3IEEtMTc8L3RleHQ+PHRleHQgeD0iMzMyIiB5PSI4MTkiIGNsYXNzPSJnaSI+aW1hZ2luZy8gwrcgcHJvbXB0cy8g4oCUIEEtMjUgwrcgQS0yNiDCtyBBLTIzPC90ZXh0PjxyZWN0IHg9IjYyMCIgeT0iNzI4IiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjEwNCIgcng9IjgiIGZpbGw9IiNmNmY4ZmEiIHN0cm9rZT0iI2M0Y2NkNCIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0Ii8+PHRleHQgeD0iNjMyIiB5PSI3NDgiIGNsYXNzPSJ0biI+TGFuZ0dyYXBoIGNoZWNrcG9pbnRlciDtkZw8L3RleHQ+PHRleHQgeD0iNjMyIiB5PSI3NjgiIGNsYXNzPSJnaSI+64yA7ZmUIMK3IOupiOy2mCDsnpDrpqwgwrcg67mg7KeEIOqygyDrqqnroZ08L3RleHQ+PHRleHQgeD0iNjMyIiB5PSI3ODUiIGNsYXNzPSJnaSI+QS0zOSDCtyBBLTQyPC90ZXh0Pjx0ZXh0IHg9IjYzMiIgeT0iODAyIiBjbGFzcz0iZ2kiPkxhbmdHcmFwaOqwgCDrp4zrk6Tqs6Ag6rSA66asPC90ZXh0Pjx0ZXh0IHg9IjYzMiIgeT0iODE5IiBjbGFzcz0iZ2kiPu2RnCDqtazshLHsnYAg67KE7KCE7JeQ7IScIFvtmZXsnbgg7ZWE7JqUXTwvdGV4dD48cmVjdCB4PSI5MjAiIHk9IjcyOCIgd2lkdGg9IjI5MCIgaGVpZ2h0PSIxMDQiIHJ4PSI4IiBmaWxsPSIjZjZmOGZhIiBzdHJva2U9IiNjNGNjZDQiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNCIvPjx0ZXh0IHg9IjkzMiIgeT0iNzQ4IiBjbGFzcz0idG4iPuyggOyepe2VmOyngCDslYrsnYwgKOygnOyViCk8L3RleHQ+PHRleHQgeD0iOTMyIiB5PSI3NjgiIGNsYXNzPSJnaSI+QS00MyDsi6Ttlokg6riw66GdIOKGkiDshJzrsoQg66Gc6re4PC90ZXh0Pjx0ZXh0IHg9IjkzMiIgeT0iNzg1IiBjbGFzcz0iZ2kiPmdpdOyXkCDsmKzrpqzsp4Ag7JWK7J2MPC90ZXh0Pjx0ZXh0IHg9IjkzMiIgeT0iODAyIiBjbGFzcz0iZ2kiPkEtMzgg7KCV67O0IOq3uOuemO2UvSDihpIg66ek67KIIOq3uOumtOyngDwvdGV4dD48dGV4dCB4PSI5MzIiIHk9IjgxOSIgY2xhc3M9ImdpIj5b6rKw7KCVIO2VhOyalF08L3RleHQ+DQo8L3N2Zz4NCg==" alt="DB 구조 제안"></div>
+  <h3>표마다 담는 데이터</h3>
+  <table class="plain dbt"><thead><tr><th>표</th><th>담는 데이터</th><th>주요 칸 (제안)</th></tr></thead><tbody><tr><td><code>sellers</code></td><td><span class="ref">A-12</span></td><td><code>id</code>, 로그인 연결 <code>[결정 필요]</code>, <code>created_at</code></td></tr><tr><td><code>brands</code></td><td><span class="ref">A-05</span></td><td><code>id</code>, <code>seller_id</code>, <code>design</code> (색·글꼴·로고 경로)</td></tr><tr><td><code>brand_cards</code></td><td><span class="ref">A-13</span> (<span class="ref">A-02</span>·<span class="ref">A-03</span>·<span class="ref">A-04</span>·<span class="ref">A-06</span>, <span class="ref">A-28</span>, <span class="ref">A-36</span>)</td><td><code>id</code>, <code>brand_id</code>, <code>version</code> (<code>brand_vN</code>), <code>fields</code> (칸마다 값·출처·점검), <code>readiness</code> (결과물·틀별 준비 상태), <code>confirmed_at</code></td></tr><tr><td><code>brand_strategies</code></td><td><span class="ref">A-29</span></td><td><code>id</code>, <code>brand_id</code>, <code>version</code> (<code>strategy_vN</code>), <code>brand_card_version</code>, <code>provisional</code> (임시 여부), <code>body</code> (identity … gaps), <code>confirmed_at</code></td></tr><tr><td><code>preference_rules</code></td><td><span class="ref">A-35</span></td><td><code>id</code>, <code>seller_id</code>, <code>rule</code>, <code>from_change_id</code></td></tr><tr><td><code>products</code></td><td>제품 목록</td><td><code>id</code>, <code>seller_id</code>, <code>model</code>, <code>created_at</code></td></tr><tr><td><code>product_cards</code></td><td><span class="ref">A-14</span>·<span class="ref">A-30</span> (<span class="ref">A-06</span>·<span class="ref">A-07</span>·<span class="ref">A-09</span>, <span class="ref">A-36</span>)</td><td><code>id</code>, <code>product_id</code>, <code>version</code> (<code>card_vN</code>), <code>body</code> (칸마다 값·출처·점검, <code>points</code>·<code>gaps</code>), <code>readiness</code>, <code>confirmed_at</code></td></tr><tr><td><code>photos</code></td><td><span class="ref">A-08</span>, <span class="ref">A-27</span></td><td><code>id</code>, <code>product_id</code>, <code>file_path</code>, <code>tags</code>, <code>reads</code> (각인·테 모양·색·품질), <code>is_hero</code></td></tr><tr><td><code>copybooks</code></td><td><span class="ref">A-31</span></td><td><code>id</code>, <code>product_id</code>, <code>version</code>, <code>card_version</code>, <code>strategy_version</code>, <code>sentences</code> (KO·EN·근거)</td></tr><tr><td><code>lookbook_cuts</code></td><td><span class="ref">A-37</span>, <span class="ref">A-32</span></td><td><code>id</code>, <code>product_id</code>, <code>method</code> (A·B), <code>slot</code>, <code>color</code>, <code>grade</code> (정확·분위기), <code>concept</code>, <code>file_path</code>, <code>approved_at</code></td></tr><tr><td><code>outputs</code></td><td><span class="ref">A-01</span>, <span class="ref">A-41</span></td><td><code>id</code>, <code>seller_id</code>, <code>kind</code>, <code>template</code>, <code>product_ids</code>, <code>status</code>, <code>material_versions</code>, <code>thread_id</code></td></tr><tr><td><code>output_versions</code></td><td><span class="ref">A-33</span>, <span class="ref">A-44</span>~<span class="ref">A-47</span> 파일</td><td><code>id</code>, <code>output_id</code>, <code>version</code> (v1·v2), <code>blocks</code>, <code>files</code>, <code>approved_at</code></td></tr><tr><td><code>reviews</code></td><td><span class="ref">A-40</span></td><td><code>id</code>, <code>output_version_id</code>, <code>status</code>, <code>issues</code>, <code>retries</code></td></tr><tr><td><code>change_log</code></td><td><span class="ref">A-34</span> (<span class="ref">A-11</span> 원문)</td><td><code>id</code>, <code>output_id</code>, <code>target</code>, <code>scope</code> (①~⑥), <code>change</code>, <code>reason</code>, <code>original_text</code>, <code>created_at</code>. 덧붙이기만</td></tr><tr><td><code>share_links</code></td><td><span class="ref">A-48</span>, <span class="ref">A-49</span></td><td><code>id</code>, <code>output_version_id</code>, <code>slug</code>, <code>kind</code> (<code>p</code>·<code>s</code>), <code>qr_path</code>, <code>published_at</code></td></tr></tbody></table>
+  <ul class="notes dbn"><li><b>Storage 버킷</b> (제안): <code>photos/</code> (<span class="ref">A-08</span>, EXIF 지운 뒤), <code>brand/</code> (<span class="ref">A-03</span> 로고·공방 사진), <code>lookbook/</code> (<span class="ref">A-37</span>·<span class="ref">A-32</span>), <code>outputs/</code> (<span class="ref">A-44</span>~<span class="ref">A-47</span>).</li><li><b>저장소 파일</b> (git, DB에 넣지 않음): 틀·블록·질문·점검 기준·사진 태그·룩북 목록(<span class="ref">A-15</span>~<span class="ref">A-21</span>), 스키마(<span class="ref">A-22</span>), 가상 모델·룩 기준 사진(<span class="ref">A-25</span>·<span class="ref">A-26</span>), 프롬프트(<span class="ref">A-23</span>).</li><li><b>LangGraph checkpointer 표</b>: 대화·멈춘 자리·빠진 것 목록(<span class="ref">A-39</span>·<span class="ref">A-42</span>). LangGraph가 직접 만들고 관리합니다. 표 구성은 쓰는 버전에서 <code>[확인 필요]</code>.</li><li><b>저장하지 않음 (제안)</b>: 실행 기록(<span class="ref">A-43</span>)은 서버 로그에만 두고 git에 올리지 않음. 정보 그래픽(<span class="ref">A-38</span>)은 카드 값으로 매번 그릴지 <code>[결정 필요]</code>.</li><li>확인·승인(<span class="ref">A-10</span>)은 따로 표를 두지 않고 각 표의 <code>confirmed_at</code>·<code>approved_at</code>에 남깁니다. 누가 확인했는지(역할)까지 남길지 <code>[결정 필요]</code>.</li><li>결과물이 여러 제품을 쓰므로(카탈로그·홈페이지) <code>outputs.product_ids</code>는 목록입니다. 따로 연결 표로 둘지 <code>[결정 필요]</code>.</li><li>개인정보: <code>sellers</code>, <code>brand_cards</code>의 연락처, <code>change_log.original_text</code>, checkpointer 표에는 실제 판매자 내용이 들어갑니다. 판매자 본인만 읽게 하는 행 단위 접근 제한이 필요합니다 <code>[결정 필요]</code>.</li></ul>
+</section>
+
+</main>
+</body>
+</html>
