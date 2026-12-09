@@ -992,3 +992,18 @@
 - 미확인
     - | 3 | 배포 후 `/`가 앱 화면으로 열린다 | Vercel 미리보기 또는 배포 주소 열기 | 미확인 |
     - | 4 | `studio.css`, `studio.js`가 그대로 로드된다 | 같은 폴더, 파일명 변경 없음 | 미확인 (브라우저 열기 안 함) |
+
+### [#76](https://github.com/LLM-Academy/llm-02-p2-team05/pull/76) feat/웹: 헤더의 "EyeOn" 글자를 채택 로고(가로형)로 교체
+
+- `lovechoi527` · `feat/web-logo-replace-text` → `dev` · 12:43 병합 · 파일 4개 · +36 −3
+- 대화 기록: [20261209_web_logo_replace_text.md](conversations/20261209_web_logo_replace_text.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 첫 화면(`apps/web/index.html`) 헤더와 작업실 사이드바의 "EyeOn" 글자를 채택 로고 이미지로 바꿨습니다 (`alt="EyeOn"`).
+    - 헤더 높이에 맞도록 채택 로고(3번안)의 심볼과 EYEON 글자를 가로로 놓은 `apps/web/public/logo_eyeon_horizontal.png`를 만들었습니다. 모양과 색(#111111)은 #74의 채택 로고 그대로입니다.
+
+    **왜 바꿨나**
+    소형님이 "로고는 기존 html의 eyeon 부분을 대체해서 들어가는 거야"라고 했습니다. #74는 심볼을 "EyeOn" 글자 앞에 붙이는 방식이었습니다.
+- 미확인
+    - | 2 | 작업실 사이드바 로고 | 작업실 화면 직접 열어 보지 않음 | 미확인 |
