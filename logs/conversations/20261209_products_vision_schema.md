@@ -24,8 +24,8 @@
 ## 검증
 | 확인 | 방법 | 결과 |
 | --- | --- | --- |
-| CSV 열 수 일치 | python csv 모듈로 읽기 | 통과 (헤더 포함 13행, 모든 행 8열) |
-| R4 항목 대응 | `origin/dev`의 `docs/research/data/20261209_data_sources_v1.md` R4 행과 데이터셋 명세 2·3절 대조 | 통과 |
+| CSV 열 수 일치 | python csv 모듈로 읽기 | 통과 (헤더 포함 16행, 모든 행 8열) |
+| R4 항목 대응 | `origin/dev`의 `docs/research/data/20261209_data_sources_v1.md` R4 행과 데이터셋 명세 2·3절 대조 | 제품명·공정·부품 항목 누락을 점검 후 추가 (보완 커밋) |
 | 실제 사진 대조 | 사진 없음 | 미확인 |
 
 ## 남은 일
