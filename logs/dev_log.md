@@ -91,3 +91,4 @@
 | 2026-12-09 | `lovechoi527` | docs/데이터: 자료 목록 빠진 항목 채우기 | [#88](https://github.com/LLM-Academy/llm-02-p2-team05/pull/88) | [20261209_data_gaps.md](conversations/20261209_data_gaps.md) |
 | 2026-12-09 | `lovechoi527` | docs/데이터: R1 사진 요건에 촬영 임시 기준 넣기 | [#89](https://github.com/LLM-Academy/llm-02-p2-team05/pull/89) | [20261209_shoot_standard.md](conversations/20261209_shoot_standard.md) |
 | 2026-12-09 | `lovechoi527` | docs/문서: docs/README의 design 행에 favicon.ico 위치 바로잡기 | [#90](https://github.com/LLM-Academy/llm-02-p2-team05/pull/90) | [20261209_readme_design_path.md](conversations/20261209_readme_design_path.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: 시나리오의 초청 메일 문장, To-Be 순서, 하루 표 설명 고치기 | [#91](https://github.com/LLM-Academy/llm-02-p2-team05/pull/91) | [20261209_scenario_fixes.md](conversations/20261209_scenario_fixes.md) |
