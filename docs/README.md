@@ -6,7 +6,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `git-convention.md` | Git 협업 규칙 |
-| `plan/` | 기획·명세: 확정 주제, 발표 피드백 정리와 분류표(`feedback_triage_v1.md`), 페르소나 상세 프로필, 상세페이지 구성 규칙(`page_structure.md`), 서비스 명세(`spec.md`), 상세페이지 데이터셋 명세(`20261209_data_spec_v1.md`), 서비스 기획(무엇을 만들지), 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261209_userflow_v3.md`, 그림은 `plan/images/`), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`), 기획 보드(`20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 7개 페이지를 합친 PDF `20261208_board_v1.pdf`), 기획 요약(`20261208_plan_brief_v2.html`·`.pdf`, 제출용) |
+| `plan/` | 기획·명세: 확정 주제, 발표 피드백 정리와 분류표(`feedback_triage_v1.md`), 페르소나 상세 프로필, 상세페이지 구성 규칙(`page_structure.md`), 서비스 명세(`spec.md`), 상세페이지 데이터셋 명세(`20261209_data_spec_v1.md`), 서비스 기획(무엇을 만들지), 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261209_userflow_v3.md`, 그림은 `plan/images/`), As-Is → To-Be 시나리오(`20261209_scenario_v1.md`), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`), 기획 보드(`20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 7개 페이지를 합친 PDF `20261208_board_v1.pdf`), 기획 요약(`20261208_plan_brief_v2.html`·`.pdf`, 제출용) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
 | `research/` | 조사 자료: 대구 안경 제조업체 VOC 조사와 출처 확인, 수출 마케팅 밸류체인 맵, 산업 전체 밸류체인 맵, 페르소나 조사, 페인포인트 정의서, 수출 고객 여정 지도, 업체 인벤토리(자료용), 숫자 교차검증표, 참고 서비스, 에이전트·모델 비교, 참고 상세페이지 분석(`20261209_detail_page_reference_v1.md`), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`) |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
