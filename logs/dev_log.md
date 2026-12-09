@@ -77,3 +77,4 @@
 | 2026-12-09 | `lovechoi527` | feat/웹: EYEON 로고(3번안)와 파비콘 추가 | [#74](https://github.com/LLM-Academy/llm-02-p2-team05/pull/74) | [20261209_web_logo_favicon.md](conversations/20261209_web_logo_favicon.md) |
 | 2026-12-09 | `so-jung0729` | rename/웹: 화면 시안을 첫 화면 index.html로 옮기고 소개 페이지 보관 | [#75](https://github.com/LLM-Academy/llm-02-p2-team05/pull/75) | [20261209_web_home_studio.md](conversations/20261209_web_home_studio.md) |
 | 2026-12-09 | `lovechoi527` | feat/웹: 헤더의 "EyeOn" 글자를 채택 로고(가로형)로 교체 | [#76](https://github.com/LLM-Academy/llm-02-p2-team05/pull/76) | [20261209_web_logo_replace_text.md](conversations/20261209_web_logo_replace_text.md) |
+| 2026-12-09 | `so-jung0729` | fix/웹: public 폴더를 없애 배포 첫 화면 404 고치기 | [#77](https://github.com/LLM-Academy/llm-02-p2-team05/pull/77) | [20261209_web_vercel_output.md](conversations/20261209_web_vercel_output.md) |

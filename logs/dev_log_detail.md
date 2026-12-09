@@ -1007,3 +1007,17 @@
     소형님이 "로고는 기존 html의 eyeon 부분을 대체해서 들어가는 거야"라고 했습니다. #74는 심볼을 "EyeOn" 글자 앞에 붙이는 방식이었습니다.
 - 미확인
     - | 2 | 작업실 사이드바 로고 | 작업실 화면 직접 열어 보지 않음 | 미확인 |
+
+### [#77](https://github.com/LLM-Academy/llm-02-p2-team05/pull/77) fix/웹: public 폴더를 없애 배포 첫 화면 404 고치기
+
+- `so-jung0729` · `fix/web-vercel-output` → `dev` · 13:45 병합 · 파일 13개 · +58 −10
+- 대화 기록: [20261209_web_vercel_output.md](conversations/20261209_web_vercel_output.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/web/public/`의 그림 7개(파비콘 4개, 로고 3개)를 `apps/web/` 바로 아래로 옮기고, HTML에서 `public/` 경로를 지웠습니다. `CLAUDE.md` 이미지 규칙과 README도 맞춰 고쳤습니다.
+
+    **왜 바꿨나**
+    운영 주소(`4sight-eyewear.vercel.app`)의 `/`, `/index.html`, `/screens.html`이 모두 404였습니다. Vercel 프로젝트 `4sight` 설정이 "Framework Other, Output Directory: `public` if it exists, or `.`"이라서, 로고·파비콘 PR(#74)로 `public/`이 생긴 뒤에는 `public/` 안의 그림만 배포되고 있었습니다(`/favicon.ico`는 200). `public/`을 없애면 `apps/web/` 전체가 배포됩니다.
+- 미확인
+    - | 4 | 병합·배포 후 운영 주소 `/`가 열린다 | 배포 후 주소 열기 | 미확인 |
