@@ -38,7 +38,7 @@ text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif
 <path class="arr" d="M380 498 L380 516" marker-end="url(#arrow)"/>
 <path class="arr" d="M280 561 L200 561 L200 294 L228 294" marker-end="url(#arrow)"/>
 <path class="arr" d="M380 604 L380 628" marker-end="url(#arrow)"/>
-<g class="c-coral"><rect x="230" y="20" width="300" height="50" rx="8"/><text class="th" x="380" y="35.5" text-anchor="middle" dominant-baseline="central">사진 · 메모 올림</text><text class="ts" x="380" y="54.5" text-anchor="middle" dominant-baseline="central">웹 화면 3 (제품 정보)</text></g>
+<g class="c-coral"><rect x="230" y="20" width="300" height="50" rx="8"/><text class="th" x="380" y="35.5" text-anchor="middle" dominant-baseline="central">사진 · 메모 올림</text><text class="ts" x="380" y="54.5" text-anchor="middle" dominant-baseline="central">상품 등록 화면</text></g>
 <g class="c-teal"><polygon points="380,90 480,130 380,170 280,130"/><text class="th" x="380" y="129.5" text-anchor="middle" dominant-baseline="central">사진 1장 이상?</text></g>
 <g class="c-coral"><rect x="560" y="105" width="180" height="50" rx="8"/><text class="th" x="650" y="129.5" text-anchor="middle" dominant-baseline="central">사진 요청</text></g>
 <g class="c-purple"><rect x="230" y="190" width="300" height="56" rx="8"/><text class="th" x="380" y="208.5" text-anchor="middle" dominant-baseline="central">사진 각도 분류 (AI)</text><text class="ts" x="380" y="227.5" text-anchor="middle" dominant-baseline="central">정면 · 측면 · 디테일 · 대표</text></g>
