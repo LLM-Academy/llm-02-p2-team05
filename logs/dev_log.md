@@ -106,3 +106,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: spec.md v1 초안과 협업 업체 문구 제거 | [#103](https://github.com/LLM-Academy/llm-02-p2-team05/pull/103) | [20261209_spec_v1.md](conversations/20261209_spec_v1.md), [20261209_spec_collab_removed.md](conversations/20261209_spec_collab_removed.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 유저 스토리와 인수 조건 v1 (핵심 H1~H8) | [#104](https://github.com/LLM-Academy/llm-02-p2-team05/pull/104) | [20261209_user_stories_day4.md](conversations/20261209_user_stories_day4.md) |
 | 2026-12-09 | `pmj1124` | feat/웹: 첫 화면 안경 사진형, EyeOn 소개 구역, 가입·간편 로그인 준비, 브랜드 정보 카드형 | [#105](https://github.com/LLM-Academy/llm-02-p2-team05/pull/105) | [20261209_web_home_photo_hero.md](conversations/20261209_web_home_photo_hero.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: MVP 정의서 v1 초안 | [#106](https://github.com/LLM-Academy/llm-02-p2-team05/pull/106) | [20261209_mvp_definition_v1.md](conversations/20261209_mvp_definition_v1.md) |
