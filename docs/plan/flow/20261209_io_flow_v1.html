@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>입력 → 처리 → 결과 흐름 v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Geist', 'Noto Sans KR', sans-serif; background: #f5f5f5; color: #2d3142; padding: 3rem 2rem; line-height: 1.6; }
+.frame { max-width: 1280px; margin: 0 auto; }
+.eyebrow { font-family: 'Geist Mono', monospace; font-size: .66rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #4f5d75; margin-bottom: .5rem; }
+h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif; font-size: clamp(1.6rem, 2.4vw + .75rem, 2.2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.2; margin-bottom: .6rem; }
+h2 { font-size: 1.1rem; font-weight: 600; margin: 2.6rem 0 .8rem; }
+h2 span { font-family: 'Geist Mono', monospace; font-size: .7rem; color: #4f5d75; margin-right: .5rem; }
+.lead { color: #4f5d75; max-width: 62rem; }
+.stats { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+.stats div { background: #fff; border: 1px solid rgba(45,49,66,.12); border-radius: 6px; padding: .5rem .9rem; font-size: .85rem; color: #4f5d75; }
+.stats b { display: block; font-size: 1.3rem; color: #2d3142; font-weight: 600; }
+.stats .hot b { color: #bf4520; }
+.diagram { width: 100%; overflow-x: auto; background: #fff; border: 1px solid rgba(45,49,66,.12); border-radius: 8px; }
+svg { width: 100%; min-width: 1100px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 1.2rem; font-size: .8rem; color: #4f5d75; margin-top: .6rem; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: .88rem; border: 1px solid rgba(45,49,66,.12); }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid rgba(45,49,66,.08); vertical-align: top; }
+th { font-size: .75rem; font-weight: 600; color: #4f5d75; background: #fafafa; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+tr.human td { background: #fff6f1; }
+code { font-family: 'Geist Mono', monospace; font-size: .78em; color: #4f5d75; }
+.tag { display: inline-block; font-size: .7rem; padding: 0 .4rem; border-radius: 3px; margin-right: .25rem; font-weight: 500; white-space: nowrap; }
+.llm { background: #e8eef8; color: #2e5aa8; }
+.code { background: #eceef1; color: #4f5d75; }
+.person { background: #fbe6dc; color: #bf4520; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
+.card { background: #fff; border: 1px solid rgba(45,49,66,.12); border-radius: 8px; padding: 1rem 1.1rem; font-size: .86rem; }
+.card.human { border-color: #bf4520; }
+.card h3 { font-size: .95rem; margin-bottom: .5rem; }
+.card dl { display: grid; grid-template-columns: 3.4rem 1fr; gap: .25rem .6rem; }
+.card dt { color: #4f5d75; font-size: .8rem; }
+.note { font-size: .85rem; color: #4f5d75; margin-top: .6rem; }
+ul.plain { padding-left: 1.1rem; font-size: .9rem; }
+ul.plain li { margin: .2rem 0; }
+.foot { margin-top: 2.6rem; font-size: .8rem; color: #4f5d75; }
+.foot a { color: #2e5aa8; }
+@page { size: A4 landscape; margin: 10mm; }
+@media print { body { padding: 0; background: #fff; font-size: 12px; } .diagram { overflow: visible; } svg { min-width: 0; } h2 { break-after: avoid; margin-top: 1.6rem; } tr, .card, .diagram { break-inside: avoid; } h1 { font-size: 1.6rem; margin-bottom: .3rem; } .stats { margin-top: .6rem; } .stats div { padding: .25rem .7rem; } .stats b { font-size: 1rem; display: inline; margin-right: .3rem; } h2:first-of-type { margin-top: .9rem; } .legend { break-before: avoid; margin-top: .3rem; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">3일차 산출물 · 이용 흐름 · 2026-12-09</p>
+<h1>입력 → 처리 → 결과 흐름</h1>
+<p class="lead">판매자가 만들 결과물과 디자인 시안을 먼저 고르면, 그 시안이 쓰는 브랜드·제품 칸만 묻습니다. 착용 컷·문장·정보 그래픽 같은 재료를 만든 뒤, 결과물 에이전트가 시안에 조립합니다. 판매자는 시안을 보며 말로 고치고, 승인해야 내보냅니다. 어느 결과물부터 시작해도 순서는 같습니다.</p>
+<div class="stats">
+  <div><b>6단계</b>이용 순서 (모든 결과물 같음)</div>
+  <div><b>3층</b>기초 2 · 재료 3 · 결과물 4</div>
+  <div class="hot"><b>3곳</b>판매자 확정 (브랜드 · 제품 · 결과물)</div>
+  <div><b>4종</b>상세페이지 · 인스타 · 카탈로그 · 홈페이지</div>
+</div>
+
+<h2><span>01</span>유저 플로우</h2>
+<div class="diagram">
+<svg viewBox="0 0 1280 510" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t1 d1" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title id="t1">유저 플로우: 판매자 6단계와 그 아래에서 일하는 에이전트</title>
+<desc id="d1">판매자는 결과물·시안 고르기, 브랜드, 제품, 모델 시안, 챗으로 고치기, 승인 순서로 갑니다. 아래에서 재료 준비, 브랜드 에이전트, 제품 에이전트, 룩북·카피북·정보 그래픽, 결과물 에이전트, 피드백 해석, 내보내기가 일합니다. 피드백이 제품 사실이나 브랜드 방향이면 제품·브랜드 에이전트로 돌아갑니다.</desc>
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+</defs>
+<rect x="10" y="26" width="1260" height="124" rx="6" fill="#fff6f1"/>
+<rect x="10" y="158" width="1260" height="246" rx="6" fill="#f7f8fa"/>
+<rect x="10" y="412" width="1260" height="90" rx="6" fill="#f3f6fb"/>
+<g font-size="12" font-weight="600" fill="#4f5d75">
+  <text x="22" y="102">판매자</text>
+  <text x="22" y="276">에이전트</text>
+  <text x="22" y="292" font-size="10" font-weight="400">· 도구</text>
+  <text x="22" y="462">결과물</text>
+</g>
+
+<!-- 판매자 순서 -->
+<g fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#ah)">
+  <path d="M270,98 H291"/><path d="M465,98 H486"/><path d="M660,98 H681"/><path d="M855,98 H876"/><path d="M1050,98 H1071"/>
+</g>
+<path d="M185,70 V46 H770 V66" fill="none" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+<text x="478" y="41" font-size="11" fill="#bf4520" text-anchor="middle">브랜드 · 제품이 이미 있으면 ✓ 건너뜀 (같은 제품의 두 번째 결과물부터)</text>
+
+<!-- 위아래 연결 -->
+<g fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#a)">
+  <path d="M185,126 V196"/>
+  <path d="M270,228 H291"/>
+  <path d="M370,200 V130"/><path d="M565,200 V130"/><path d="M760,176 V130"/>
+  <path d="M465,235 H486"/>
+  <path d="M660,238 H672"/>
+  <path d="M770,300 V336"/>
+  <path d="M945,126 V196"/>
+  <path d="M945,256 V336"/>
+  <path d="M1035,340 V130"/>
+  <path d="M1160,126 V196"/>
+  <path d="M1050,366 H1160 V260"/>
+</g>
+<g fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#a)">
+  <path d="M392,126 V196"/><path d="M587,126 V196"/><path d="M782,126 V172"/>
+</g>
+<g fill="none" stroke="#4f5d75" stroke-width="1.1">
+  <path d="M676,197 V281"/>
+</g>
+<g fill="none" stroke="#4f5d75" stroke-width="1.1" marker-end="url(#a)">
+  <path d="M676,197 H681"/><path d="M676,241 H681"/><path d="M676,281 H681"/>
+</g>
+<!-- 피드백이 아래층으로 -->
+<path d="M900,200 V168 H380 V196" fill="none" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+<path d="M575,168 V196" fill="none" stroke="#bf4520" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ah)"/>
+<!-- 내보내기 → 결과물 -->
+<path d="M1245,228 H1262 V424 H582" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<g fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#a)">
+  <path d="M582,424 V432"/><path d="M752,424 V432"/><path d="M922,424 V432"/><path d="M1092,424 V432"/>
+</g>
+
+<!-- 선 이름 -->
+<g font-size="10.5" fill="#4f5d75">
+  <text x="191" y="166">빠진 것 목록</text>
+  <text x="364" y="146" text-anchor="end">질문</text><text x="398" y="146">답</text>
+  <text x="559" y="146" text-anchor="end">질문</text><text x="593" y="146">답</text>
+  <text x="754" y="146" text-anchor="end">컷 제안</text><text x="788" y="146">고름</text>
+  <text x="477" y="252" text-anchor="middle">전략</text>
+  <text x="640" y="182" fill="#bf4520">제품 사실</text>
+  <text x="430" y="182" fill="#bf4520">브랜드 방향</text>
+  <text x="951" y="300">블록 · 시안 · 전체</text>
+  <text x="1041" y="300">미리보기</text>
+  <text x="1166" y="166">승인</text>
+</g>
+
+<!-- 판매자 칸 -->
+<g text-anchor="middle">
+  <rect x="100" y="70" width="170" height="56" rx="6" fill="#fff" stroke="#bf4520"/>
+  <text x="185" y="94" font-size="13" font-weight="600">① 결과물 · 시안 고르기</text><text x="185" y="112" font-size="10" fill="#4f5d75">시안 2~3개를 예시로 미리 보기</text>
+  <rect x="295" y="70" width="170" height="56" rx="6" fill="#fbe6dc" stroke="#bf4520" stroke-width="1.6"/>
+  <text x="380" y="94" font-size="13" font-weight="600" fill="#bf4520">② 브랜드 확정</text><text x="380" y="112" font-size="10" fill="#4f5d75">시안이 쓰는 칸만 · 이름만 필수</text>
+  <rect x="490" y="70" width="170" height="56" rx="6" fill="#fbe6dc" stroke="#bf4520" stroke-width="1.6"/>
+  <text x="575" y="94" font-size="13" font-weight="600" fill="#bf4520">③ 제품 카드 확정</text><text x="575" y="112" font-size="10" fill="#4f5d75">고르거나 사진으로 등록</text>
+  <rect x="685" y="70" width="170" height="56" rx="6" fill="#fff" stroke="#bf4520"/>
+  <text x="770" y="94" font-size="13" font-weight="600">④ 모델 시안</text><text x="770" y="112" font-size="10" fill="#4f5d75">컨셉 · 착용 컷 고르기</text>
+  <rect x="880" y="70" width="170" height="56" rx="6" fill="#fff" stroke="#bf4520"/>
+  <text x="965" y="94" font-size="13" font-weight="600">⑤ 챗으로 고치기</text><text x="965" y="112" font-size="10" fill="#4f5d75">시안을 보며 말로</text>
+  <rect x="1075" y="70" width="170" height="56" rx="6" fill="#fbe6dc" stroke="#bf4520" stroke-width="1.6"/>
+  <text x="1160" y="94" font-size="13" font-weight="600" fill="#bf4520">⑥ 승인 · 내보내기</text><text x="1160" y="112" font-size="10" fill="#4f5d75">승인해야 나감</text>
+</g>
+
+<!-- 에이전트 · 도구 -->
+<g text-anchor="middle">
+  <rect x="100" y="200" width="170" height="56" rx="6" fill="#eceef1" stroke="#4f5d75"/>
+  <text x="185" y="224" font-size="13" font-weight="600">재료 준비</text><text x="185" y="242" font-size="10" fill="#4f5d75">prepare · 코드</text>
+
+  <rect x="295" y="200" width="170" height="70" rx="6" fill="#e8eef8" stroke="#2e5aa8"/>
+  <text x="380" y="218" font-size="9.5" fill="#2e5aa8" font-weight="600">① 기초</text>
+  <text x="380" y="236" font-size="13" font-weight="600">브랜드 에이전트</text><text x="380" y="254" font-size="10" fill="#2e5aa8">점검 → 대화 → 전략</text>
+
+  <rect x="490" y="200" width="170" height="70" rx="6" fill="#e8eef8" stroke="#2e5aa8"/>
+  <text x="575" y="218" font-size="9.5" fill="#2e5aa8" font-weight="600">① 기초</text>
+  <text x="575" y="236" font-size="13" font-weight="600">제품 에이전트</text><text x="575" y="254" font-size="10" fill="#2e5aa8">사진 읽기 → 점검 → 대화</text>
+
+  <rect x="685" y="176" width="170" height="44" rx="6" fill="#e8eef8" stroke="#2e5aa8"/>
+  <text x="770" y="196" font-size="12" font-weight="600"><tspan font-size="9.5" fill="#2e5aa8">② 재료 · </tspan>룩북</text><text x="770" y="211" font-size="9.5" fill="#2e5aa8">컨셉 → 컷 → 검사 · 등급</text>
+  <rect x="685" y="226" width="170" height="30" rx="6" fill="#e8eef8" stroke="#2e5aa8"/>
+  <text x="770" y="245" font-size="11" font-weight="600">카피북 <tspan font-size="9.5" font-weight="400" fill="#2e5aa8">KO / EN 문장</tspan></text>
+  <rect x="685" y="266" width="170" height="30" rx="6" fill="#eceef1" stroke="#4f5d75"/>
+  <text x="770" y="285" font-size="11" font-weight="600">정보 그래픽 <tspan font-size="9.5" font-weight="400" fill="#4f5d75">치수 · 소재 · 고시</tspan></text>
+
+  <rect x="880" y="200" width="130" height="56" rx="6" fill="#e8eef8" stroke="#2e5aa8"/>
+  <text x="945" y="224" font-size="13" font-weight="600">피드백 해석</text><text x="945" y="242" font-size="10" fill="#2e5aa8">범위 6가지 · LLM</text>
+
+  <rect x="685" y="340" width="365" height="52" rx="6" fill="#e8eef8" stroke="#2e5aa8" stroke-width="1.4"/>
+  <text x="867" y="362" font-size="13" font-weight="600">③ 결과물 에이전트 · 상세 · 인스타 · 카탈로그 · 홈페이지</text>
+  <text x="867" y="380" font-size="10" fill="#2e5aa8">고른 시안에 재료 조립 + 결과물에만 필요한 글 + 검사</text>
+
+  <rect x="1075" y="200" width="170" height="56" rx="6" fill="#eceef1" stroke="#4f5d75"/>
+  <text x="1160" y="224" font-size="13" font-weight="600">내보내기</text><text x="1160" y="242" font-size="10" fill="#4f5d75">publish · 코드</text>
+</g>
+
+<!-- 결과물 -->
+<g text-anchor="middle">
+  <rect x="500" y="436" width="164" height="50" rx="6" fill="#fff" stroke="#2d3142"/>
+  <text x="582" y="457" font-size="12" font-weight="600">상세페이지</text><text x="582" y="474" font-size="9.5" fill="#4f5d75">긴 JPG + 마켓 입력용 글자</text>
+  <rect x="670" y="436" width="164" height="50" rx="6" fill="#fff" stroke="#2d3142"/>
+  <text x="752" y="457" font-size="12" font-weight="600">인스타</text><text x="752" y="474" font-size="9.5" fill="#4f5d75">PNG 4~5장 + 캡션</text>
+  <rect x="840" y="436" width="164" height="50" rx="6" fill="#fff" stroke="#2d3142"/>
+  <text x="922" y="457" font-size="12" font-weight="600">카탈로그</text><text x="922" y="474" font-size="9.5" fill="#4f5d75">A4 PDF + 링크 · QR</text>
+  <rect x="1010" y="436" width="164" height="50" rx="6" fill="#fff" stroke="#2d3142"/>
+  <text x="1092" y="457" font-size="12" font-weight="600">홈페이지</text><text x="1092" y="474" font-size="9.5" fill="#4f5d75">HTML 공개 주소</text>
+</g>
+</svg>
+</div>
+<div class="legend">
+  <span><i style="background:#fbe6dc;border:1px solid #bf4520"></i>판매자 확정 (그래프가 멈춤)</span>
+  <span><i style="background:#fff;border:1px solid #bf4520"></i>판매자가 고르거나 말함</span>
+  <span><i style="background:#e8eef8;border:1px solid #2e5aa8"></i>LLM이 들어감</span>
+  <span><i style="background:#eceef1;border:1px solid #4f5d75"></i>코드만</span>
+  <span>점선 = 답 · 되돌아가는 길</span>
+</div>
+
+<h2><span>02</span>입력 → 처리 → 결과 (이용 순서)</h2>
+<table>
+  <thead><tr><th>단계</th><th>판매자가 넣는 것 · 하는 일</th><th>처리</th><th>나오는 것</th><th>이미 있으면</th></tr></thead>
+  <tbody>
+    <tr><td>① 결과물 · 시안</td><td>만들 결과물을 고르고, 시안 2~3개를 예시 제품으로 보고 고름</td><td><span class="tag code">코드</span>시안 목록, 시안이 쓰는 칸·사진을 확인해 빠진 것 찾기</td><td>고른 시안, 빠진 것 목록</td><td>항상 고름 (기본값 있음)</td></tr>
+    <tr class="human"><td>② 브랜드</td><td>시안이 쓰는 칸만 답 (이름만 필수), 로고 · 소개 글 · 공방 사진</td><td><span class="tag llm">LLM</span>자료 읽기, 대화, 전략 분석<br><span class="tag code">코드</span>점검, 근거 검사</td><td>브랜드 카드, 브랜드 전략 (건너뛰면 임시 전략)</td><td>✓ 건너뜀</td></tr>
+    <tr class="human"><td>③ 제품</td><td>제품을 고르거나, 정면 사진 + 모델명으로 등록하고 빈 칸 답</td><td><span class="tag llm">LLM</span>사진에서 각인·색·모양 읽기, 대화, 제품 포인트<br><span class="tag code">코드</span>점검 (입력 ↔ 사진, 근거 필요한 표현)</td><td>소재 카드 <code>card_vN</code>, 결과물별 준비 상태</td><td>목록에서 고르기만</td></tr>
+    <tr><td>④ 모델 시안</td><td>룩 컨셉과 착용 컷을 고름</td><td><span class="tag llm">LLM</span>컨셉 제안, 카피북 문장<br><span class="tag code">코드</span>정면 합성, 컷 검사·등급, 정보 그래픽, 시안 채우기</td><td>룩북 · 카피북 · 그래픽, 채운 시안 첫 화면</td><td>룩북 ✓ (채우기만)</td></tr>
+    <tr><td>⑤ 챗으로 고치기</td><td>시안을 보며 말로 고침, 시안도 바꿀 수 있음</td><td><span class="tag llm">LLM</span>피드백 → 변경 목록 + 범위<br>범위에 맞는 곳만 다시 (05 표)</td><td>v2 · v3 …, 수정 기록</td><td>-</td></tr>
+    <tr class="human"><td>⑥ 승인</td><td>승인</td><td><span class="tag code">코드</span>내려받기 · 복사 · PDF · 링크 · QR · 공개</td><td>결과물 파일, 공유 주소</td><td>-</td></tr>
+  </tbody>
+</table>
+<p class="note">결과물 에이전트는 ②~④에서 재료가 다 준비된 뒤에 돌고, 도는 동안 브랜드 · 제품 · 룩북 에이전트를 부르지 않습니다. 판매자가 제품만 등록하고 멈춰도 됩니다.</p>
+
+<h2><span>03</span>에이전트 3층</h2>
+<table>
+  <thead><tr><th>층</th><th>에이전트</th><th>하는 일</th><th>남기는 것</th></tr></thead>
+  <tbody>
+    <tr><td>① 기초</td><td>브랜드 · 제품</td><td>정해진 칸과 사진을 받고, 모든 시안 · 룩북 · 그래픽이 요구하는 것을 기준으로 점검한 뒤 모자란 것만 대화로 물음. 한 번에 하나씩</td><td>브랜드 카드 · 전략, 소재 카드 (칸마다 출처 · 점검 결과)</td></tr>
+    <tr><td>② 재료</td><td>룩북 · 카피북 · 정보 그래픽</td><td>룩북: 이미지 생성은 여기서만, 착용 자리는 정확 등급만<br>카피북: 제품 한 줄 · 포인트 · 만듦새 문장 (KO / EN)<br>정보 그래픽: 치수 도면 · 부위별 소재 · 색상 칩 · 고시를 카드 값으로 그림 (AI 안 씀)</td><td>상품마다 한 벌. 모든 결과물이 나눠 씀</td></tr>
+    <tr><td>③ 결과물</td><td>상세페이지 · 인스타 · 카탈로그 · 홈페이지</td><td>고른 시안에 재료를 조립하고 결과물에만 필요한 글을 씀. 결과물마다 구조가 다름 (06 표)</td><td>미리보기 · 결과물 파일</td></tr>
+  </tbody>
+</table>
+<p class="note">가운데에서 다음 에이전트를 고르는 오케스트레이터는 없습니다. 판매자가 고른 결과물과 시안이 할 일을 정하고, 에이전트끼리는 저장된 재료로만 이어집니다.</p>
+
+<h2><span>04</span>판매자가 확인하는 곳</h2>
+<div class="cards">
+  <div class="card human"><h3>② 브랜드 확정</h3><dl>
+    <dt>보는 것</dt><dd>브랜드 분석 (정체성 · 핵심 메시지 3개와 근거), 결과물별 준비 상태</dd>
+    <dt>답</dt><dd>확정 / 고칠 것 → 대화로</dd>
+    <dt>예외</dt><dd>건너뛰면 임시 전략을 "임시" 표시로 씀</dd></dl></div>
+  <div class="card human"><h3>③ 제품 카드 확정</h3><dl>
+    <dt>보는 것</dt><dd>소재 카드, 점검 결과 (어긋남 · 근거 필요), 제품 포인트</dd>
+    <dt>답</dt><dd>확정 / 고칠 것 → 대화로</dd>
+    <dt>규칙</dt><dd>사진에서 읽은 값은 판매자가 확인해야 사실로 씀</dd></dl></div>
+  <div class="card human"><h3>⑥ 결과물 승인</h3><dl>
+    <dt>보는 것</dt><dd>채운 시안, v1 · v2 나란히, 수정 기록</dd>
+    <dt>답</dt><dd>승인 / 챗으로 더 고침</dd>
+    <dt>규칙</dt><dd>승인 전에는 아무것도 내보내지 않음</dd></dl></div>
+  <div class="card"><h3>고르기만 하는 곳</h3><ul class="plain">
+    <li>① 결과물 · 시안</li>
+    <li>④ 룩 컨셉 · 착용 컷</li>
+    <li>질문에 답하기 (② · ③ 대화)</li></ul></div>
+</div>
+
+<h2><span>05</span>챗으로 고칠 때 (피드백 범위)</h2>
+<table>
+  <thead><tr><th>범위</th><th>예</th><th>다시 하는 곳</th><th>다른 결과물</th></tr></thead>
+  <tbody>
+    <tr><td>① 이 블록만</td><td>"이 문장 짧게", "이 컷 바꿔"</td><td>그 블록만 (문구 LLM · 그래픽 코드 · 사진은 룩북의 다른 컷)</td><td>그대로</td></tr>
+    <tr><td>② 시안 · 배치만</td><td>"사진 크게", "다른 시안으로"</td><td>시안만 다시 그림 (LLM 안 부름), 새 시안에 더 필요한 것만 물음</td><td>그대로</td></tr>
+    <tr><td>③ 이 결과물 전체</td><td>"더 고급스럽게"</td><td>결과물 에이전트</td><td>그대로</td></tr>
+    <tr><td>④ 모든 결과물 (취향)</td><td>"'초경량' 말고 '가볍다'로"</td><td>고치고 취향 규칙에 저장</td><td>"반영할까요?"</td></tr>
+    <tr><td>⑤ 제품 사실</td><td>"무게가 15g이에요"</td><td>제품 에이전트 → 카드 새 버전 → 그래픽 다시</td><td>그 카드를 쓴 결과물 모두 "반영할까요?"</td></tr>
+    <tr><td>⑥ 브랜드 방향</td><td>"더 젊은 브랜드예요"</td><td>브랜드 에이전트 → 전략 새 버전 (판매자 확인)</td><td>모두 "반영할까요?"</td></tr>
+  </tbody>
+</table>
+<p class="note">재료가 바뀌어도 다른 결과물을 자동으로 바꾸지 않고 "반영할까요?"와 바뀔 부분만 보여 줍니다. 같은 부분은 2번까지 다시 만들고, 그 뒤에는 판매자가 직접 고칩니다. 문장이 모호하면 되묻습니다.</p>
+
+<h2><span>06</span>결과물별 흐름</h2>
+<table>
+  <thead><tr><th>결과물</th><th>대상 · 제품</th><th>처리 (결과물 에이전트 안)</th><th>결과</th></tr></thead>
+  <tbody>
+    <tr><td>상세페이지</td><td>소비자 · 한국어 · 1개</td><td>시안 불러오기 → 문구(카피북에서) · 사진(룩북) · 정보 그래픽 채우기 → 사실 검사 (걸린 블록만 다시, 2번까지) → 렌더</td><td>긴 JPG + 마켓 입력용 글자 · 고시</td></tr>
+    <tr><td>인스타</td><td>소비자 · 한국어 · 1개</td><td>룩북에서 컷 고르기 → 슬라이드 순서 → 캡션 · 해시태그 (10개 이하) → 검사 → 렌더</td><td>PNG 4~5장 + 캡션</td></tr>
+    <tr><td>카탈로그</td><td>바이어 · 영어 · 여러 개</td><td>제품 · 순서 · 쪽 수 정하기 → 브랜드 쪽 조립 + 제품마다 한 쪽 → 넘치는 블록만 줄이기 → 영어 검사 → PDF</td><td>A4 PDF + 공유 링크 · QR</td></tr>
+    <tr><td>홈페이지</td><td>바이어 · 영어 · 승인한 제품 전체</td><td>재료로 블록 채우기 → 빈 블록만 새로 쓰기 → 공개 → 재료나 새 제품이 바뀌면 그 블록만 다시</td><td>HTML 공개 주소</td></tr>
+  </tbody>
+</table>
+
+<h2><span>07</span>아직 정할 것</h2>
+<ul class="plain">
+  <li>결과물별 시안 개수 · 블록 구성. 상세는 A · B · C 시안 중 무엇을 쓸지, 인스타 · 카탈로그 · 홈페이지 시안은 새로 만듦 <code>[결정 필요]</code></li>
+  <li>상세페이지 대상: 설계는 소비자 · 한국어, 지금 웹 화면은 바이어 영어 중심 <code>[결정 필요]</code></li>
+  <li>브랜드 칸 목록, 룩북 컷 수와 다시 만들기 상한 (비용), AI 생성 이미지 표시 문구 <code>[결정 필요]</code></li>
+  <li>서버 언어, 단계별 LLM, 판매자 로그인, 요금 상한 <code>[결정 필요]</code></li>
+  <li>이미지 생성으로 같은 모델 · 같은 안경 모양을 여러 각도에서 유지할 수 있는지 <code>[미검증]</code>. 안 되면 상세 착용 자리는 정면 합성만 씀</li>
+  <li>안경테 온라인 판매와 의료기사법 제12조 ⑤의 관계, 상품정보 고시 분류 <code>[확인 필요]</code></li>
+</ul>
+
+<p class="foot">기준: <a href="../../spec/20261209_agent_architecture_v1.md">에이전트 구조 설계 v1</a> 1~5절 (2026-12-09 작업본), 외부 이미지 API 조사는 <a href="../../spec/20261209_agent_spec_v2.md">에이전트 명세 v2</a> 7절. 아직 코드가 없는 설계안이고, 숫자(시안 2~3개, 컷 4~5장, 다시 만들기 2번)는 임시값입니다.</p>
+</div>
+</body>
+</html>
