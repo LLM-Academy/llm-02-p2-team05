@@ -85,3 +85,4 @@
 | 2026-12-09 | `lovechoi527` | docs/plan: 이용 흐름 v1의 초청 메일 표현을 바이어 연락 메일로 맞춤 | [#82](https://github.com/LLM-Academy/llm-02-p2-team05/pull/82) | [20261209_usage_flow_buyer_mail.md](conversations/20261209_usage_flow_buyer_mail.md) |
 | 2026-12-09 | `lovechoi527` | fix/웹: 상세페이지 시안 모바일 가로 스크롤 고치기 | [#83](https://github.com/LLM-Academy/llm-02-p2-team05/pull/83) | [20261209_mockup_mobile_overflow.md](conversations/20261209_mockup_mobile_overflow.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 서비스 기획에 상세페이지 테마 고르기 추가 | [#84](https://github.com/LLM-Academy/llm-02-p2-team05/pull/84) | [20261209_plan_theme_selection.md](conversations/20261209_plan_theme_selection.md) |
+| 2026-12-09 | `so-jung0729` | rename/문서: apps/web·docs를 주제 폴더로 정리 | [#85](https://github.com/LLM-Academy/llm-02-p2-team05/pull/85) | [20261209_folder_structure.md](conversations/20261209_folder_structure.md) |

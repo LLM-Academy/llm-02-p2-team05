@@ -1129,3 +1129,17 @@
     정하지 않은 것은 `[결정 필요]`로 두었습니다: 업체당 하나인지 제품마다인지, 나중에 바꿀 수 있는지, 책자·인스타도 같은 테마를 따르는지. 숫자나 가격은 넣지 않았습니다.
 - 미확인
     - | 5 | html 화면 | 브라우저로 열어 보지 않음 | 미확인 |
+
+### [#85](https://github.com/LLM-Academy/llm-02-p2-team05/pull/85) rename/문서: apps/web·docs를 주제 폴더로 정리
+
+- `so-jung0729` · `rename/repo-folder-structure` → `dev` · 14:45 병합 · 파일 89개 · +389 −325
+- 대화 기록: [20261209_folder_structure.md](conversations/20261209_folder_structure.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/web/`의 js·css·이미지를 `js/`·`css/`·`assets/`로, `docs/plan/`·`docs/research/`의 문서를 주제별 하위 폴더로 옮기고, 옮긴 파일을 가리키는 링크를 모두 새 경로로 고쳤습니다.
+
+    **왜 바꿨나**
+    파일이 폴더 하나에 다 나열되어 있어 찾기 어려웠습니다 (`apps/web` 바로 아래 13개, `docs/plan` 32개, `docs/research` 21개). 이동만 하고 문서 내용은 바꾸지 않았습니다. 바뀐 글자는 경로뿐입니다.
+- 미확인
+    - | 5 | Vercel 미리보기에서 첫 화면이 뜬다 | PR 미리보기 주소 | 미확인 |
