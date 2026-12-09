@@ -3,7 +3,7 @@
 - 날짜: 2026-12-09
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `docs/spec-flux-model` / 미정
+- 브랜치 / PR: `docs/spec-flux-model` / #97
 
 이 기록은 에이전트 설계 대화에서 가상 모델 · 명세 v2 그림 부분만 떼어 낸 것입니다. 에이전트 구조 설계(3층 · 결과물별 시안)는 `20261209_agent_brand_output_runs.md`(별도 PR)에 따로 적었습니다.
 
