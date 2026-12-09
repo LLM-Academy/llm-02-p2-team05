@@ -55,3 +55,4 @@
 | 2026-12-09 | `so-jung0729` | docs/기획: 결과물 4종 범위로 명세와 기획 문서 맞춤 | [#51](https://github.com/LLM-Academy/llm-02-p2-team05/pull/51) | [20261209_plan_scope_four_outputs.md](conversations/20261209_plan_scope_four_outputs.md) |
 | 2026-12-09 | `lovechoi527` | docs/plan: 팀 AI 사용 가이드라인 v1 추가 | [#52](https://github.com/LLM-Academy/llm-02-p2-team05/pull/52) | [20261209_ai_guideline.md](conversations/20261209_ai_guideline.md) |
 | 2026-12-09 | `so-jung0729` | feat/웹: docs 아래 md를 사이트에 html로 올리기 | [#53](https://github.com/LLM-Academy/llm-02-p2-team05/pull/53) | [20261209_site_md_render.md](conversations/20261209_site_md_render.md) |
+| 2026-12-09 | `lovechoi527` | docs/plan: 산출물 지도 2일차 체크를 실제 파일에 맞춤 | [#54](https://github.com/LLM-Academy/llm-02-p2-team05/pull/54) | [20261209_deliverable_map_day2.md](conversations/20261209_deliverable_map_day2.md) |
