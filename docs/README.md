@@ -16,7 +16,7 @@
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 간편 로그인 연동 준비(`20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
-| `research/voc/` | 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인 |
+| `research/voc/` | 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인, 판매처·소상공인 VOC와 서비스가 필요한 이유(`20261210_sales_channel_voc_v1.md`·`.csv`), 안경 도매몰 이용량과 우리 역할(`20261210_wholesale_usage_v1.md`), 안경 페인포인트 104건(`20261210_pain_points_v1.md`·`.csv`), 안경 전 분야 의견 747건(`20261210_eyewear_all_voc_v1.md`·`.csv`), 안경 마케팅 업체 48곳(`20261210_eyewear_marketing_companies_v1.csv`), 안경 회사 459곳의 사업 방식별 목록(`20261210_eyewear_companies_v1.md`·`.csv`), 도매 구조와 업체별 판매 방식 175건(`20261210_eyewear_sales_methods_v1.md`·`.csv`), 중계와 상세페이지 제작에 맞는 의견 168건(`20261210_service_fit_voc_v1.md`·`.csv`)과 도매 업체 160곳(`20261210_eyewear_wholesalers_v1.csv`), 도매상 문제점·직접 연결·상세페이지로 다시 고른 의견 54건(`20261210_direct_connect_voc_v1.md`·`.csv`), 업계 흐름과 주체별 VOC 76건(`20261210_industry_by_actor_v1.md`, `20261210_industry_by_actor_voc_v1.csv`) |
 | `research/valuechain/` | 산업 전체 밸류체인 맵(`.md`·`.html`), 수출 마케팅 밸류체인 맵, 산업 리서치 원페이지(팬텀옵티칼) |
 | `research/customer/` | 페르소나 조사, 수출 고객 여정 지도(`.md`·`.html`), 페인포인트 정의서(`v1`·`v2`) |
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용) |
