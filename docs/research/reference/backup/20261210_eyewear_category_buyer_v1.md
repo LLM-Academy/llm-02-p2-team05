@@ -66,4 +66,4 @@
 - Lenskart: https://www.lenskart.com/eyeglasses (요약)
 - 무신사: https://www.musinsa.com/category/101003001/goods?gf=A (브라우저)
 - 코스트코 코리아: https://www.costco.co.kr/ClothingBagsAccessories/Optical/c/cos_6.6 (브라우저)
-- 내부 문서: [VOC 수집 v1](../voc/backup/20261210_eyewear_voc_v1.md), [명세 v1](../docs_plan/spec.md), [상세페이지 구성 규칙 v1](../docs_plan/page_structure.md)
+- 내부 문서: [VOC 수집 v1](../../voc/backup/20261210_eyewear_voc_v1.md), [명세 v1](../docs_plan/spec.md), [상세페이지 구성 규칙 v1](../docs_plan/page_structure.md)
