@@ -184,7 +184,7 @@ function brandHTML() {
 /* 5. 제품 정보: 폼으로 먼저 받고, 빠진 것은 다음 화면(정보 확인)에서 대화로 묻습니다 */
 const FORM = [
   ["사진", ["photo"]],
-  ["사양", ["name", "size", "material", "weight", "lenses", "colors"]],
+  ["사양", ["name", "type", "shape", "rim", "size", "material", "weight", "lenses", "colors"]],
   ["가격대", ["price"]],
   ["공급 조건", ["moq", "lead", "sample"]],
 ];
@@ -200,6 +200,13 @@ function setField(k, raw) {
   if (k === "weight") delete S.a.lenses;
   render();
 }
+// 올린 사진마다 종류를 고릅니다. 첫 사진은 정면입니다.
+function shotsHTML() {
+  if (!S.photo) return "";
+  const one = (src, name, body) => `<li><img src="${src}" alt="${name}"><div><b>${name}</b>${body}</div></li>`;
+  return `<ul class="shots">${one(S.photo, "정면 사진", "")}${S.extra.map((x, i) => one(x.src, `추가 사진 ${i + 1}`, `<div class="bf-chips" role="group" aria-label="추가 사진 ${i + 1} 종류">${PHOTO_KINDS.map(([v, t]) => `<button type="button" data-xkind="${i}:${v}" aria-pressed="${x.kind === v}">${t}</button>`).join("")}</div>${x.kind ? "" : `<p class="bf-err">사진 종류를 골라 주세요.</p>`}<button type="button" class="link" data-drop="${i}" aria-label="추가 사진 ${i + 1} 빼기">빼기</button>`)).join("")}</ul>
+    ${S.extra.length < 3 ? `<button type="button" class="sub" data-more="1">사진 더 올리기 (${S.extra.length}/3)</button>` : ""}`;
+}
 function formHTML() {
   const keys = FORM.flatMap((g) => g[1]).filter(needed), filled = keys.filter((k) => S.a[k] !== undefined).length;
   const card = (k) => {
@@ -209,7 +216,7 @@ function formHTML() {
     const brand = k === "name" ? (DB.site.name || "").trim() : "";
     const val = brand && typeof S.a[k] === "string" && S.a[k].toLowerCase().startsWith(brand.toLowerCase() + " ") ? S.a[k].slice(brand.length + 1) : S.a[k];
     const chips = k === "photo"
-      ? `<div class="bf-chips"><button type="button" data-do="upload">사진 올리기</button><button type="button" data-fset="photo" data-v="sample" aria-pressed="${val === "sample"}">예시 안경으로 해 보기</button></div>`
+      ? `<div class="bf-chips"><button type="button" data-do="upload">사진 올리기</button><button type="button" data-fset="photo" data-v="sample" aria-pressed="${val === "sample"}">예시 안경으로 해 보기</button></div>${shotsHTML()}`
       : q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-ftog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-fset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>` : "";
@@ -233,7 +240,7 @@ function formHTML() {
 }
 
 /* 6. 정보 확인: AI가 정리한 카드 한 장. 빠진 것은 카드 안 주황 상자에서 하나씩 묻습니다. */
-const CARD = ["name", "size", "material", "weight", "colors", "pride", "origin", "price"];
+const CARD = ["name", "type", "shape", "rim", "size", "material", "weight", "colors", "pride", "origin", "price"];
 function infoHTML() {
   const ok = confirmed(), left = ORDER.filter(isOpen).length;
   const row = (k) => (S.a[k] === undefined ? "" : `<dt>${esc(Q[k].cap)}</dt><dd><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 다시 답하기">${esc(show(k))}</button></dd>`);
@@ -253,6 +260,7 @@ function infoHTML() {
   } else if (!ok) {
     box = `<p class="inote">${left ? `답하지 않은 ${left}개는 빼거나 'Ask us'(문의 주세요)로 씁니다.` : "빠진 것이 없습니다."} 값을 누르면 다시 답할 수 있습니다.</p>`;
   }
+  if (noKind()) box += `<p class="inote">종류를 고르지 않은 사진이 ${noKind()}장 있습니다. <button type="button" class="link" data-do="form">사진 종류 고르기</button></p>`;
   return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
     <div class="icard"><div class="pic">${productImage()}</div><div>
       <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>
@@ -333,14 +341,14 @@ function bookHTML(style = S.page.bookDesign || "basic") {
 }
 const moreHTML = () => `<div class="wide ${S.korean ? "korean" : ""}">
     <div class="head"><h1>책자</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="share">내보내기로</button></div>
-    <div class="more"><div class="book-box"><h2>영문 책자 4쪽</h2>${bookHTML()}</div></div>
+    <div class="more"><div class="book-box"><h2>영문 책자 4쪽</h2>${viewHTML("book")}</div></div>
   </div>`;
 
 /* 저장·공유 */
 // QR이 촘촘해지지 않도록 이름표 없이 값만, 바이어에게 필요한 것만 담습니다.
-const SENT = "name size material weight lenses colors craft pride origin year moq lead sample email story".split(" ");
+const SENT = "name size material weight lenses colors craft pride origin year moq lead sample email story type shape rim".split(" ");
 // 두 번째 칸([])은 착용 사진이 있던 자리입니다. 이미 보낸 링크와 모양을 맞추려고 둡니다.
-const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), DESIGNS.findIndex((d) => d[0] === p.page.design), Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0];
+const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), DESIGNS.findIndex((d) => d[0] === p.page.design), Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...packEdit(p)];
 const encode = (d) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const decode = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
 const shareLink = () => location.origin + location.pathname + "#b=" + encode(pack(S));
@@ -352,16 +360,16 @@ function qrSVG() {
 
 function shareHTML() {
   const list = checks(), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
-  const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => `<li><button type="button" data-open="${k}">${esc(text)}</button></li>`).join("")}</ul></div>` : "";
+  const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></div>` : "";
   const book = S.kinds.includes("book"), to = shopName() ? `${esc(shopName())} 담당자` : "판매처 담당자";
   if (!approved()) return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn}
-    <div class="approve"><div class="mini" inert aria-hidden="true"><div>${pageHTML(false)}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
+    <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
       ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
       <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>보내도 됩니다</button><button type="button" class="sub" data-do="buyer">판매처 담당자 화면 보기</button><button type="button" class="sub" data-do="page">고치러 가기</button></p></div></div></div>`;
   return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">다른 판매처용도 만들기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
     <div class="ways">
-      <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || "<p>인터넷에 연결하면 QR이 나옵니다.</p>"}</div><div><h2>링크와 QR</h2>
-        ${S.photo ? "<p>직접 올린 사진은 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 책자나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
+      <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
+        ${S.photo ? "<p>직접 올린 사진은 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 책자나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
         <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
       <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
         <p class="acts"><button type="button" class="main" data-do="${book ? "pdf-book" : "pdf-page"}">PDF 내려받기${book ? " (책자)" : ""}</button>${book ? `<button type="button" class="sub" data-do="pdf-page">상세페이지 PDF</button>` : ""}</p></section>
@@ -369,7 +377,7 @@ function shareHTML() {
 }
 
 /* 바이어 페이지 */
-const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">판매처 담당자에게는 이렇게 보입니다. <button type="button" class="sub" data-do="share">돌아가기</button></p>`}${pageHTML(false)}</div>`;
+const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">판매처 담당자에게는 이렇게 보입니다. <button type="button" class="sub" data-do="share">돌아가기</button></p>`}${viewHTML("page")}</div>`;
 
 // 링크 내용은 누구나 바꿀 수 있으므로 아는 값만 받습니다.
 function unpack(d) {
@@ -382,7 +390,7 @@ function unpack(d) {
   }
   if (typeof d[3] === "string" && Object.hasOwn(SAMPLES, d[3])) a.photo = d[3];
   const p = Array.isArray(d[2]) ? d[2] : [];
-  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2], design: (DESIGNS[p[3]] || DESIGNS[0])[0] } };
+  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2], design: (DESIGNS[p[3]] || DESIGNS[0])[0] }, edit: unpackEdit(d[4]) };
 }
 
 async function copy(text, button) {

@@ -13,6 +13,11 @@ const MATERIALS = [
   ["ac", "전체 아세테이트", "Front and temples: acetate"],
   ["mix", "앞테 아세테이트, 다리 티타늄", "Front: acetate. Temples: titanium"],
 ];
+const TYPES = [["optical", "안경테", "Optical frame"], ["sun", "선글라스", "Sunglasses"], ["blue", "블루라이트 안경", "Blue light glasses"], ["sport", "스포츠 고글", "Sports goggles"]];
+// 테 모양·림 형태 값: docs/research/category/20261210_eyewear_category_v1.md 1절
+const SHAPES = [["round", "라운드", "Round"], ["oval", "오벌", "Oval"], ["square", "스퀘어", "Square"], ["rect", "직사각", "Rectangle"], ["cat", "캣아이", "Cat-eye"], ["poly", "다각", "Geometric"], ["aviator", "보잉", "Aviator"], ["browline", "하금테", "Browline"], ["other", "기타", ""]];
+const RIMS = [["full", "풀림", "Full rim"], ["half", "반무테", "Semi-rimless"], ["rimless", "무테", "Rimless"]]; // 직접 쓴 글은 앞에서부터 찾으므로 반무테를 무테보다 먼저 둡니다
+const PHOTO_KINDS = [["a45", "45도", "45-degree view"], ["side", "측면", "Side view"], ["zoom", "확대", "Close-up"], ["wear", "착용", "Worn"]]; // 첫 사진은 늘 정면
 const PRIDES = [["light", "가벼워요", ""], ["flex", "탄성이 좋아요", "Flexible temples"], ["skin", "피부에도 좋아요", ""], ["unbreak", "절대 안 부러져요", ""]];
 const ORIGINS = [["ok", "Made in Korea, 기준도 확인했어요"], ["unsure", "Made in Korea인데 기준은 몰라요"], ["no", "안 찍혀 있거나 다른 나라예요"]];
 const STORIES = [
@@ -27,6 +32,7 @@ const PRICES = [["low", "10만 원 아래", "Under 100,000 KRW"], ["mid", "10만
 
 const num = (t, min, max) => { const n = Number((t.match(/\d+(\.\d+)?/) || [])[0]); return n >= min && n <= max ? n : null; };
 const label = (list, v) => (list.find((x) => x[0] === v) || [, v])[1];
+const pickOne = (list) => (t) => (list.find((x) => t.includes(x[1])) || [null])[0];
 const labels = (list, vs) => vs.map((v) => label(list, v)).join(", ");
 
 // parse: 직접 쓴 글을 값으로. 못 읽으면 null이고 retry를 보여 줍니다.
@@ -38,6 +44,9 @@ const withBrand = (t) => {
 const Q = {
   photo: { cap: "제품 사진", ask: "먼저 안경 정면 사진을 올려 주세요.", hint: "흰 종이 위에서 휴대폰으로 찍은 사진이면 됩니다.", chips: [["upload", "사진 올리기"], ["sample", "예시 안경으로 해 보기"]], parse: () => null, retry: "사진 올리기나 예시 안경을 눌러 주세요.", place: "위 버튼을 눌러 주세요", show: (v) => (Object.hasOwn(SAMPLES, v) ? "예시 안경" : "올린 사진") },
   name: { cap: "이름", ask: "모델 이름이 무엇인가요?", hint: "브랜드 이름은 브랜드 정보에서 가져와 앞에 붙입니다.", chips: [["M-07", "M-07"]], parse: (t) => withBrand(t).slice(0, 40), place: "예: M-07" },
+  type: { cap: "종류", ask: "어떤 종류의 안경인가요?", chips: TYPES, parse: pickOne(TYPES), retry: "안경테, 선글라스, 블루라이트 안경, 스포츠 고글 중에 골라 주세요.", place: "예: 안경테" },
+  shape: { cap: "테 모양", ask: "테 모양은 무엇인가요?", hint: "정면에서 본 모양에 가장 가까운 것을 골라 주세요.", chips: SHAPES, parse: pickOne(SHAPES), retry: "위 모양 중에 골라 주세요. 없으면 기타를 눌러 주세요.", place: "예: 라운드" },
+  rim: { cap: "림 형태", ask: "렌즈를 감싸는 테(림)는 어떤 형태인가요?", hint: "풀림은 렌즈 전체를, 반무테는 일부만 감쌉니다.", chips: RIMS, parse: pickOne(RIMS), retry: "풀림, 반무테, 무테 중에 골라 주세요.", place: "예: 풀림" },
   size: { cap: "크기", ask: "안경다리 안쪽에 찍힌 숫자 세 개를 알려 주세요.", hint: "렌즈폭, 브릿지, 다리 길이 순서입니다.", chips: [["48-21-145", "48-21-145"], ["50-20-145", "50-20-145"], ["52-18-140", "52-18-140"]], parse: (t) => { const n = (t.match(/\d+/g) || []).map(Number); return n.length === 3 && n[0] >= 35 && n[0] <= 65 && n[1] >= 10 && n[1] <= 30 && n[2] >= 110 && n[2] <= 165 ? n.join("-") : null; }, retry: "숫자 세 개가 필요합니다. 예: 48 21 145", place: "예: 48 21 145" },
   material: { cap: "소재", ask: "어떤 소재로 만들었나요?", chips: MATERIALS, parse: (t) => t.slice(0, 60), place: "다른 소재면 직접 적어 주세요" },
   weight: { cap: "무게", ask: "무게는 몇 그램인가요?", chips: [["14", "14g"], ["18", "18g"], ["22", "22g"]], parse: (t) => { const n = num(t, 3, 80); return n && String(n); }, retry: "3에서 80 사이의 숫자로 적어 주세요. 예: 14", place: "예: 14", show: (v) => v + "g" + ({ no: ", 렌즈 빼고", yes: ", 렌즈 포함" }[S.a.lenses] || "") },
@@ -58,12 +67,12 @@ const FOLLOW = {
   skin: { ask: "'피부에 좋다'는 시험 성적서가 있어야 쓸 수 있습니다. 성적서가 있나요?", chips: [["drop", "없어요, 빼 주세요"], ["keep", "있어요"]] },
   unbreak: { ask: "'절대 안 부러진다'는 바이어가 믿지 않는 표현입니다. '탄성이 좋다'로 바꿀까요?", chips: [["swap", "네, 바꿔 주세요"], ["drop", "그냥 빼 주세요"]] },
 };
-const EXAMPLE = { photo: "sample", name: "MUYEONG M-07", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
+const EXAMPLE = { photo: "sample", name: "MUYEONG M-07", type: "optical", shape: "oval", rim: "full", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
 const EXAMPLES = [
   EXAMPLE,
-  { ...EXAMPLE, photo: "s2", name: "MUYEONG B-12", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
-  { ...EXAMPLE, photo: "s3", name: "MUYEONG H-05", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
-  { ...EXAMPLE, photo: "s4", name: "MUYEONG C-21", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
+  { ...EXAMPLE, photo: "s2", name: "MUYEONG B-12", shape: "browline", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
+  { ...EXAMPLE, photo: "s3", name: "MUYEONG H-05", shape: "poly", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
+  { ...EXAMPLE, photo: "s4", name: "MUYEONG C-21", shape: "cat", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
 ];
 const EDITS = ["더 짧게", "더 미니멀하게", "글자를 더 크게", "다리 길이 148로 변경"];
 
@@ -79,7 +88,7 @@ let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않�
 try {
   const old = JSON.parse(localStorage.getItem(OLD));
   const db = JSON.parse(localStorage.getItem(SAVE)) || (old && { items: [old], at: 0 });
-  if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {} };
+  if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {} };
   S = DB.items[DB.at];
 } catch { /* 저장된 내용이 깨짐 */ }
 
@@ -94,14 +103,15 @@ const isOpen = (k) => S.a[k] === undefined && needed(k);
 const hasMinimum = () => S.a.photo !== undefined;
 
 // 승인 두 곳. 승인한 내용을 기억해 두고, 내용이 바뀌면 다시 확인받습니다.
-const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => x.length)]);
+const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => [x.src.length, x.kind])]);
 // 디자인은 내용이 아니라서 바꿔도 다시 승인받지 않습니다.
 // 끝의 []는 착용 사진 칸이 있던 자리입니다. 이미 승인한 제품이 다시 승인 전으로 바뀌지 않도록 둡니다.
-const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]);
+const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p);
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
 const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["pick", "page", "share"].includes(step) || !!S.shop));
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
+const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
 
 function setBrand(k, v) {
@@ -129,7 +139,7 @@ function prompt() {
   const chips = EDITS.map((e) => [e, e]);
   chips.push(["approve", "승인하기", "go"]);
   if (S.undo.length) chips.push(["undo", "방금 수정 되돌리기", "quiet"]);
-  return { ask: S.history.length ? "또 고칠 곳이 있나요?" : "홍보물이 나왔습니다. 고칠 곳을 말로 알려 주세요.", hint: "말한 부분만 바꾸고, 바뀐 곳을 표시합니다.", chips, place: "예: 납기 45일로 변경" };
+  return { ask: S.history.length ? "또 고칠 곳이 있나요?" : "직접 고치거나, 고칠 곳을 말로 알려 주세요.", chips, place: "예: 납기 45일로 변경" };
 }
 
 function renderChat() {
@@ -329,7 +339,7 @@ function renderInfo() {
       ${Object.entries(SPOTS).map(([q, s]) => caption(q, s)).join("")}
     </div>
     <div class="rest">${["year", "story", "price", "moq", "lead", "sample", "email"].map((q) => caption(q)).join("")}</div>
-    ${S.photo ? `<div class="extra"><p>측면·상세 사진 ${S.extra.length}/3</p>${S.extra.map((x, i) => `<button type="button" data-drop="${i}" aria-label="${i + 1}번째 사진 빼기"><img src="${x}" alt="">빼기</button>`).join("")}${S.extra.length < 3 ? `<button type="button" class="sub" data-more>사진 더 올리기</button>` : ""}</div>` : ""}
+    ${S.photo ? `<div class="extra"><p>측면·상세 사진 ${S.extra.length}/3</p>${S.extra.map((x, i) => `<button type="button" data-drop="${i}" aria-label="${i + 1}번째 사진 빼기"><img src="${x.src}" alt="">빼기</button>`).join("")}${S.extra.length < 3 ? `<button type="button" class="sub" data-more>사진 더 올리기</button>` : ""}</div>` : ""}
   </div>`;
 }
 
@@ -343,7 +353,9 @@ function checks() {
   if (a.story && !STORIES.some((x) => x[0] === a.story)) out.push(["story", "브랜드 이야기: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
   if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 Made in Korea를 넣습니다"]);
   if (a.origin === "no") out.push(["origin", "원산지: 업체와 표기를 정할 때까지 문구를 뺐습니다"]);
+  if (noKind()) out.push(["photo", `사진: 종류를 고르지 않은 사진이 ${noKind()}장 있습니다`]);
   ["moq", "lead", "sample"].forEach((k) => a[k] === "ask" && out.push([k, `${Q[k].cap}: 바이어에게는 Ask us로 보입니다`]));
+  out.push(...editChecks());
   return out;
 }
 
@@ -359,7 +371,10 @@ function pageText() {
   const sub = [a.size && `Size ${a.size}.`, colors.length && `${colors.length} color${colors.length > 1 ? "s" : ""}.`, a.origin === "ok" && "Made in Korea."].filter(Boolean).join(" ");
   const subKo = [a.size && `크기 ${a.size}.`, colors.length && `색상 ${colors.length}가지.`, a.origin === "ok" && "한국산."].filter(Boolean).join(" ");
   const ask = ["Ask us", "문의 주세요"];
-  const specs = `${a.size ? row("Size", "크기", `${a.size} mm`) + row("Lens width", "렌즈폭", `${l} mm`) + row("Bridge", "브릿지", `${b} mm`) + row("Temple length", "다리 길이", `${t} mm`) : row("Size", "크기", ...ask)}
+  // 종류, 테 모양, 림 형태는 한 줄로 (책자 한 쪽을 넘지 않게). 답한 것만 씁니다.
+  const frame = [[TYPES, a.type], [SHAPES, a.shape], [RIMS, a.rim]].map(([list, v]) => list.find((x) => x[0] === v)).filter((x) => x && x[2]);
+  const specs = `${frame.length ? row("Frame", "테", frame.map((x) => x[2]).join(", "), frame.map((x) => x[1]).join(", ")) : ""}
+      ${a.size ? row("Size", "크기", `${a.size} mm`) + row("Lens width", "렌즈폭", `${l} mm`) + row("Bridge", "브릿지", `${b} mm`) + row("Temple length", "다리 길이", `${t} mm`) : row("Size", "크기", ...ask)}
       ${row("Material", "소재", ...(mat ? [mat[2], mat[1]] : ask))}
       ${row("Weight", "무게", ...(w || ask))}
       ${row("Colors", "색상", ...(colors.length ? [colors.map((c) => c[0]).join(", "), colors.map((c) => c[1]).join(", ")] : ask))}`;
@@ -380,7 +395,7 @@ function pageHTML(korean, style = S.page.design || "basic") {
     pride.includes("flex") && ["Flexible temples", "탄성이 좋은 다리"],
     a.size && [`${b} mm bridge, ${l} mm lens width`, `브릿지 ${b}mm, 렌즈폭 ${l}mm`],
   ].filter(Boolean);
-  const design = `<section class="design${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}<ul class="points">${points.map((p) => line(p[0], p[1], "li")).join("")}</ul>${S.extra.length ? `<div class="cuts">${S.extra.map((x) => `<img src="${x}" alt="Product detail">`).join("")}</div>` : ""}</section>`;
+  const design = `<section class="design${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}<ul class="points">${points.map((p) => line(p[0], p[1], "li")).join("")}</ul>${S.extra.length ? `<div class="cuts">${S.extra.map((x) => `<img src="${x.src}" alt="${enOf(PHOTO_KINDS, x.kind) || "Product detail"}">`).join("")}</div>` : ""}</section>`;
   const made = a.origin === "ok" ? `<section class="craft${mark("craft")}">${line("Origin", "원산지", "h3")}<ul class="points">${a.origin === "ok" ? line("Country of Origin: Korea", "원산지: 한국", "li") : ""}</ul></section>` : "";
   return `<article class="page d-${style} ${korean ? "korean" : ""} ${P.minimal ? "minimal" : ""} ${P.big ? "big" : ""}" lang="en">
     <section class="hero${mark("hero")}">
@@ -400,19 +415,6 @@ function pageHTML(korean, style = S.page.design || "basic") {
     </dl></section>
     <section class="contact">${line("Request a sample", "샘플 문의", "h3")}<p>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "Email address needed"}</p></section>
   </article>`;
-}
-
-function renderPage() {
-  const a = S.a, list = checks();
-
-  const kinds = S.kinds.length ? S.kinds : ["page"], tab = kinds.includes(S.tab) ? S.tab : kinds[0];
-  const tabs = kinds.length > 1 ? `<span class="tabs" role="group" aria-label="홍보물">${kinds.map((k) => `<button type="button" class="${k === tab ? "main" : "sub"}" data-tab="${k}" aria-pressed="${k === tab}">${KINDS.find((x) => x[0] === k)[1]}</button>`).join("")}</span>` : "";
-  $("#stage").innerHTML = `<div class="bar"><strong>${S.shop ? esc(shopName()) + "용, " : ""}버전 ${S.history.length + 1}</strong>${tabs}<label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label></div>
-  <div class="review">
-    ${list.length ? `<details><summary>보내기 전에 확인할 것 ${list.length}개</summary><ul>${list.map(([k, text]) => `<li><button type="button" data-open="${k}">${esc(text)}</button></li>`).join("")}</ul></details>` : ""}
-    ${S.history.length ? `<details><summary>고친 기록 ${S.history.length}개</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
-  </div>
-  ${tab === "book" ? `<div class="stage-book${S.korean ? " korean" : ""}">${bookHTML()}</div>` : pageHTML(S.korean)}`;
 }
 
 function render() {
@@ -445,6 +447,7 @@ $(".side").addEventListener("click", (e) => {
   if (b.dataset.do) act(b.dataset.do, b);
   if (b.dataset.step) go(b.dataset.step);
 });
+startEditor(); // 홍보물 직접 편집 (editor.js)
 $("#stage").addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]");
   if (o) open(o.dataset.open);
@@ -470,7 +473,7 @@ $("#file").addEventListener("change", async (e) => {
     const front = more ? null : await preparePhoto(files.shift());
     const rest = await Promise.all(files.map(shrinkPhoto));
     if (front) { S.photo = front; S.extra = []; }
-    S.extra = [...S.extra, ...rest].slice(0, 3);
+    S.extra = [...S.extra, ...rest.map((src) => ({ src, kind: "" }))].slice(0, 3);
   } catch { error = "이 사진은 쓰지 못했습니다. 흰 종이 위에서 찍은 JPG나 PNG 사진을 올려 주세요."; return render(); }
   if (more) render(); else if (!view && S.step === "form") { S.a.photo = "upload"; render(); } else answer("photo", "upload");
 });
@@ -479,7 +482,10 @@ $("#full").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.do) act(b.dataset.do, b);
-  if (b.dataset.open) open(b.dataset.open);
+  if (b.dataset.more) { adding = true; $("#file").click(); }
+  if (b.dataset.drop) { S.extra = S.extra.filter((_, i) => i !== Number(b.dataset.drop)); render(); }
+  if (b.dataset.xkind) { const [i, v] = b.dataset.xkind.split(":"); S.extra[i].kind = v; render(); document.querySelector(`[data-xkind="${i}:${v}"]`)?.focus(); }
+  if (b.dataset.open) { if (b.dataset.open === "photo" && noKind()) go("form"); else open(b.dataset.open); }
   if (b.dataset.look) look(b.dataset.look);
   if (b.dataset.bset) { const k = b.dataset.bset, v = b.dataset.v; setBrandField(k, bGet(k) === v ? "" : v); document.querySelector(`[data-bset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.btog) { const k = b.dataset.btog, v = b.dataset.v, cur = Array.isArray(DB.brand[k]) ? DB.brand[k] : []; setBrandField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-btog="${k}"][data-v="${v}"]`)?.focus(); }
@@ -519,7 +525,8 @@ $("#full").addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".cta")) return;
   e.preventDefault(); // 주소의 # 뒤에 제품 정보가 있어 바꾸지 않습니다.
-  e.target.closest(".page").querySelector(".contact").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const page = e.target.closest(".page");
+  (page ? page.querySelector(".contact") : e.target.closest(".cv-page")).scrollIntoView({ block: page ? "start" : "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => look("home"));
