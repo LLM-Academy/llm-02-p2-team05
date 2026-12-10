@@ -1689,3 +1689,17 @@
       - 추가 보드: https://claude.ai/artifact/8zgyZautJb1YZZKmpZ1q6N
 - 미확인
     - | 3 | 마크다운 링크와 표 형식이 깨지지 않는다 | 렌더링 확인 | 미확인 |
+
+### [#123](https://github.com/LLM-Academy/llm-02-p2-team05/pull/123) docs/계획: 12/10 프로토타입 범위 문서 추가
+
+- `lovechoi527` · `docs/prototype-scope-1211` → `dev` · 15:45 병합 · 파일 2개 · +92 −0
+- 대화 기록: [20261210_prototype_scope_pr.md](conversations/20261210_prototype_scope_pr.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/10 프로토타입 범위 문서(`docs/plan/20261210_prototype_scope_v1.md`)를 추가합니다.
+
+    **왜 바꿨나**
+    오늘 정리한 프로토타입 범위를 저장소 기획 문서로 남기고, 팀이 같은 기준으로 다음 작업을 나누도록 하려고 합니다.
+- 미확인
+    - | 2 | 마크다운 표 형식이 깨지지 않는다 | 렌더링 확인 | 미확인 |
