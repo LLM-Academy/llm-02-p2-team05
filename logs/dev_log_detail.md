@@ -1668,3 +1668,53 @@
 - 미확인
     - | 4 | VOC가 원문과 맞다 | 진저아이웨어 대표 2023년 인터뷰 1건만 이번에 원문 대조 | 미확인 (나머지는 대부분 조사 도구 요약 기준) |
     - | 5 | Pages에서 흐름도(mermaid)가 보인다 | 배포 전이라 확인 못 함 | 미확인 |
+
+### [#122](https://github.com/LLM-Academy/llm-02-p2-team05/pull/122) docs/조사: 12/10 안경 VOC와 바이어용 카테고리 기준 추가
+
+- `lovechoi527` · `docs/research-20261210` → `dev` · 15:45 병합 · 파일 4개 · +170 −0
+- 대화 기록: [20261210_research_commit.md](conversations/20261210_research_commit.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/10 안경 VOC 원자료(CSV)와 요약(MD), 바이어용 카테고리 분류 기준 초안을 추가합니다.
+
+    **왜 바꿨나**
+    오늘 만든 리서치 산출물을 저장소에 남기고 팀이 함께 볼 수 있게 하려고 합니다.
+
+    - VOC 원자료와 요약은 `docs/research/voc/`에 둡니다.
+    - 카테고리 문서는 `docs/research/reference/`에 둡니다. dev에 같은 이름의 다른 문서(브랜드·판매처 매칭 기준)가 있어, 덮어쓰지 않도록 `20261210_eyewear_category_buyer_v1.md`로 이름을 달리했습니다.
+    - 리서치 참고 보드와 AI 사이트 보드는 게시된 아티팩트라 파일로 넣지 않고 아래 링크로 대신합니다.
+      - 참고 보드: https://claude.ai/artifact/NW6iCSbMw3HP3WBhucnxHw
+      - AI 사이트 보드: https://claude.ai/artifact/DK9grN8EVQMWegBb3WWiUD
+      - 추가 보드: https://claude.ai/artifact/8zgyZautJb1YZZKmpZ1q6N
+- 미확인
+    - | 3 | 마크다운 링크와 표 형식이 깨지지 않는다 | 렌더링 확인 | 미확인 |
+
+### [#123](https://github.com/LLM-Academy/llm-02-p2-team05/pull/123) docs/계획: 12/10 프로토타입 범위 문서 추가
+
+- `lovechoi527` · `docs/prototype-scope-1211` → `dev` · 15:45 병합 · 파일 2개 · +92 −0
+- 대화 기록: [20261210_prototype_scope_pr.md](conversations/20261210_prototype_scope_pr.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/10 프로토타입 범위 문서(`docs/plan/20261210_prototype_scope_v1.md`)를 추가합니다.
+
+    **왜 바꿨나**
+    오늘 정리한 프로토타입 범위를 저장소 기획 문서로 남기고, 팀이 같은 기준으로 다음 작업을 나누도록 하려고 합니다.
+- 미확인
+    - | 2 | 마크다운 표 형식이 깨지지 않는다 | 렌더링 확인 | 미확인 |
+
+### [#119](https://github.com/LLM-Academy/llm-02-p2-team05/pull/119) docs/조사: 안경 상세페이지 레퍼런스 91곳 추가
+
+- `so-jung0729` · `docs/research-eyewear-detail-reference` → `dev` · 15:45 병합 · 파일 276개 · +903 −1
+- 대화 기록: [20261210_eyewear_detail_page_reference.md](conversations/20261210_eyewear_detail_page_reference.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    실제 안경 상세페이지 91곳을 HTML 한 파일로 정리했습니다. 페이지마다 구성 순서, 사진 종류, 들어간 정보, 문구 요약, 가져올 점, 캡처, 링크가 있습니다.
+
+    **왜 바꿨나**
+    우리가 만들 안경 상세페이지의 참고 자료가 4곳뿐이었습니다. 12월 10일 멘토링에서 레퍼런스를 더 많이 조사하라는 의견을 받았습니다.
+- 미확인
+    - | 4 | Pages에서 보인다 | 병합 뒤 확인 | 미확인 |
+    - | 5 | 원래 페이지 링크가 지금도 열린다 | 다시 열어 보지 않음 | 미확인 |

@@ -119,3 +119,6 @@
 | 2026-12-10 | `so-jung0729` | docs/조사: 상세페이지 경쟁사 레퍼런스 추가 | [#118](https://github.com/LLM-Academy/llm-02-p2-team05/pull/118) | [20261210_detail_page_competitors.md](conversations/20261210_detail_page_competitors.md) |
 | 2026-12-10 | `so-jung0729` | docs/조사: 브랜드와 판매처 매칭 기준 추가 | [#120](https://github.com/LLM-Academy/llm-02-p2-team05/pull/120) | [20261210_eyewear_matching_criteria.md](conversations/20261210_eyewear_matching_criteria.md) |
 | 2026-12-10 | `so-jung0729` | docs/조사: 안경 업계 현황과 주체별 VOC 추가 | [#121](https://github.com/LLM-Academy/llm-02-p2-team05/pull/121) | [20261210_eyewear_voc.md](conversations/20261210_eyewear_voc.md) |
+| 2026-12-10 | `lovechoi527` | docs/조사: 12/10 안경 VOC와 바이어용 카테고리 기준 추가 | [#122](https://github.com/LLM-Academy/llm-02-p2-team05/pull/122) | [20261210_research_commit.md](conversations/20261210_research_commit.md) |
+| 2026-12-10 | `lovechoi527` | docs/계획: 12/10 프로토타입 범위 문서 추가 | [#123](https://github.com/LLM-Academy/llm-02-p2-team05/pull/123) | [20261210_prototype_scope_pr.md](conversations/20261210_prototype_scope_pr.md) |
+| 2026-12-10 | `so-jung0729` | docs/조사: 안경 상세페이지 레퍼런스 91곳 추가 | [#119](https://github.com/LLM-Academy/llm-02-p2-team05/pull/119) | [20261210_eyewear_detail_page_reference.md](conversations/20261210_eyewear_detail_page_reference.md) |
