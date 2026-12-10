@@ -136,3 +136,4 @@
 | 2026-12-10 | `lovechoi527` | rename/조사: 레퍼런스 조사 자료 정리와 archive 이동 | [#133](https://github.com/LLM-Academy/llm-02-p2-team05/pull/133) | [20261210_reference_archive_pr.md](conversations/20261210_reference_archive_pr.md) |
 | 2026-12-10 | `seongjihan-19` | docs/research: 판매업체 후보 1단계 검증 결과 추가 (매칭 기준 v8) | [#138](https://github.com/LLM-Academy/llm-02-p2-team05/pull/138) | [20261210_daegu_candidate_verify.md](conversations/20261210_daegu_candidate_verify.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 내 작업실에 6단계 안내 띠와 제품별 지금 단계 표시 | [#136](https://github.com/LLM-Academy/llm-02-p2-team05/pull/136) | [20261210_web_workspace_steps.md](conversations/20261210_web_workspace_steps.md) |
+| 2026-12-11 | `pmj1124` | docs/조사: 상세페이지 만드는 곳 경쟁사 조사 통합본 추가 | [#139](https://github.com/LLM-Academy/llm-02-p2-team05/pull/139) | [20261210_competitor_merge.md](conversations/20261210_competitor_merge.md) |
