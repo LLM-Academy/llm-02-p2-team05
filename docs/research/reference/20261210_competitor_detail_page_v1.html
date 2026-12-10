@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경쟁사 조사: 안경 상세페이지를 만드는 곳</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F5F1;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#2C2C2A;line-height:1.65;word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:30px;line-height:1.3;margin:0 0 8px}
+h2{font-size:23px;margin:56px 0 6px}
+h3{font-size:19px;margin:0 0 2px}
+p{margin:0 0 12px}
+a{color:#0C447C}
+.sub{color:#5F5E5A;font-size:14px}
+.box{background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:18px 22px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+nav a{background:#fff;border:1px solid #D3D1C7;border-radius:16px;padding:4px 14px;font-size:14px;text-decoration:none}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.plan div{background:#E6F1FB;border-radius:10px;padding:14px 16px;font-size:14px}
+.plan b{display:block;font-size:16px;color:#0C447C}
+.tbl{overflow-x:auto;background:#fff;border:1px solid #D3D1C7;border-radius:10px}
+table{width:100%;min-width:980px;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid #EDEBE4}
+tr:first-child th{border-top:0;background:#F1EFE8}
+td.no{color:#993C1D;font-weight:700}
+td.mid{color:#8A6A10}
+.card{display:grid;grid-template-columns:1fr 440px;gap:22px;background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:20px 22px;margin-top:18px}
+.card .tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 9px;margin-right:6px;background:#F1EFE8;color:#5F5E5A}
+.card .tag.a{background:#FAEEDA;color:#7A4A06}.card .tag.b{background:#E6F1FB;color:#0C447C}
+.card dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px}
+.card dt{color:#5F5E5A;font-weight:700}
+.card dd{margin:0}
+.card ul{margin:0;padding-left:18px}
+.card figure{margin:0}
+.card figure a{display:block;border:1px solid #D3D1C7;border-radius:8px;overflow:hidden}
+.card figure img{display:block;width:100%;height:auto}
+.card figcaption{font-size:12px;color:#6B6A64;margin-top:6px}
+.good{color:#1E6B3A}.bad{color:#993C1D}
+.gap{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.gap div{background:#fff;border:1px solid #D3D1C7;border-left:4px solid #0C447C;border-radius:8px;padding:14px 18px;font-size:15px}
+.gap b{display:block;font-size:16px;margin-bottom:2px}
+.warn{background:#FAECE7;border:1px solid #993C1D;border-radius:10px;padding:14px 18px;color:#712B13;font-size:14px;margin-top:20px}
+@media(max-width:860px){.card{grid-template-columns:1fr}.plan,.gap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>경쟁사 조사: 안경 상세페이지를 만드는 곳</h1>
+<p class="sub">조사·캡처일 2026-12-10 · 로그인하지 않고 볼 수 있는 공식 사이트, 앱 스토어, 공식 도움말을 확인 · 가격은 그날 화면 기준 · 사진을 누르면 크게 열립니다</p>
+
+<nav>
+<a href="#plan">조사 기준</a><a href="#table">한눈에 비교</a><a href="#group1">① 안경 도매·위탁 업체</a><a href="#group2">② AI 상세페이지 사이트</a><a href="#gap">우리에게 남는 자리</a><a href="#learn">우리가 참고할 점</a><a href="#limit">확인하지 못한 것</a>
+</nav>
+
+<h2 id="plan">조사 기준: 바뀐 기획</h2>
+<p>12/10 멘토링 발표 자료(<code>presentation/20261210/20261210_mentoring_v7.html</code>, 3쪽 "최종 기획")를 기준으로 봤습니다.</p>
+<div class="plan">
+<div><b>누가 쓰나</b>대구 안경 브랜드 (개인, 소규모)</div>
+<div><b>누가 보나</b>매칭된 대형 위탁업체 (판매처)</div>
+<div><b>무엇을 만드나</b>정보 입력 → AI 판매처 매칭 → 상세페이지, 책자</div>
+</div>
+<p>그래서 경쟁사를 두 무리로 나눴습니다. <b>① 안경 도매·위탁 업체</b>는 도매 상품의 상세페이지를 만들어 셀러에게 주는 곳이고, <b>② AI 상세페이지 사이트</b>는 브랜드가 직접 쓰는 도구입니다. 각 칸에서 본 것은 넣는 정보 → 만드는 과정 → 나오는 결과 / 가격 / 잘하는 점·부족한 점입니다. 입력·편집 화면은 이미 정리한 <a href="20261210_ai_detail_page_screens_v1.html">AI 상세페이지 서비스 화면 구조 정리</a>에 있어서, 이 문서는 ②의 가격 화면과 첫 화면, ①의 이미지 사용 공지와 상품 화면을 캡처했습니다.</p>
+
+<h2 id="table">한눈에 비교</h2>
+<p class="sub">빨간 글씨는 우리 기획에서 중요한 칸인데 "없음"인 곳입니다.</p>
+<div class="tbl"><table>
+<tr><th>#</th><th>이름</th><th>구분</th><th>넣는 정보</th><th>나오는 결과</th><th>가격 (2026-12-10)</th><th>안경 사이즈·핏</th><th>판매처 맞춤</th><th>확인 수준</th></tr>
+<tr><td>1</td><td>블루몽</td><td>① 위탁 도매몰</td><td>없음 (사업자 인증만)</td><td>업체가 만든 상세페이지</td><td>상세는 도매회원 무료, 상품가는 회원 공개</td><td class="mid">실물 확인 못 함</td><td class="no">판매처별 버전 안내 없음</td><td>공식 공지</td></tr>
+<tr><td>2</td><td>클린프로젝트</td><td>① 도매 공급사</td><td>없음 (상품 선택)</td><td>860×15,444px 상세 이미지</td><td>상품 4,600~4,900원, 상세 별도 요금 표시 없음</td><td class="mid">치수·무게는 있음, 핏 안내 없음</td><td class="no">없음</td><td>상품 화면</td></tr>
+<tr><td>3</td><td>셀러프렌드</td><td>① 도매 공급사</td><td>없음 (상품 선택)</td><td>1,024×5,481px 상세 이미지</td><td>상품 2,360원, 공급 기간 중 이미지 무료</td><td class="mid">확인 안 함</td><td class="no">없음</td><td>상품 화면</td></tr>
+<tr><td>4</td><td>크몽 상세페이지 대행</td><td>참고: 사람 대행</td><td>사진, 상품 정보, 판매처</td><td>폭 1080px JPG (+원본 PSD)</td><td>예시 상품 5만 / 8만 / 12만 원, 카테고리 시세 10만~50만 원 이상</td><td class="mid">디자이너마다 다름</td><td class="mid">요청하면 (비용 추가)</td><td>직접</td></tr>
+<tr><td>5</td><td>젠시 GENCY</td><td>② AI</td><td>제품 사진</td><td>세로형 상세페이지 (편집기)</td><td>1회 6,000원 / 5회 19,500원 / 30회 90,000원 (VAT 별도)</td><td class="no">없음 (의류·주얼리 중심)</td><td class="no">없음</td><td>직접</td></tr>
+<tr><td>6</td><td>제디터 (가비아)</td><td>② AI</td><td>상품명, 특징, 사진</td><td>PNG 이미지, 공유 주소</td><td>월 5,500 / 16,500 / 36,300 / 55,000원 (VAT 포함), 3.0은 1회 5,000토큰</td><td class="no">없음</td><td class="no">없음</td><td>직접</td></tr>
+<tr><td>7</td><td>드랩아트</td><td>② AI</td><td>사진 1장</td><td>이미지 또는 HTML, 아마존 A+</td><td>상세페이지는 Pro+ 월 49,900원부터 (월간 결제)</td><td class="no">없음 (패션잡화에 포함)</td><td class="mid">쿠팡·스마트스토어·아마존 규격</td><td>직접</td></tr>
+<tr><td>8</td><td>GemPages</td><td>② AI (해외)</td><td>Shopify 스토어 + 템플릿·AI</td><td>Shopify 페이지</td><td>$0 / $29 / $59 / $199 (월)</td><td class="no">없음</td><td class="mid">Shopify만</td><td>직접</td></tr>
+<tr><td>9</td><td>PagePilot</td><td>② AI (해외)</td><td>해외 상품 링크</td><td>Shopify 상품 페이지</td><td>무료 / ₩51,415 / ₩77,782 (월, 앱 스토어 원화 표시)</td><td class="no">없음</td><td class="mid">Shopify만</td><td>직접</td></tr>
+<tr><td>10</td><td>카페24 PRO</td><td>② AI (쇼핑몰 내장)</td><td>상품 정보·이미지 + 브랜드 정보</td><td>카페24 쇼핑몰 상세</td><td>비공개</td><td class="no">없음</td><td class="mid">카페24 자사몰만</td><td>직접 (가격 제외)</td></tr>
+<tr><td>11</td><td>커머스 스튜디오 (비즈스프링)</td><td>② AI</td><td>사진 + AI 모델 설정</td><td>이미지 (가로 최대 1,500px), 영상</td><td>월 39,000원 (10장) / 87,000원 / 200,000원 (VAT 별도)</td><td class="no">없음</td><td class="mid">채널 규격 변환</td><td>직접</td></tr>
+<tr><td>12</td><td>브이캣 VCAT.AI</td><td>② AI</td><td>상품 주소</td><td>배너·영상 (상세페이지 빌더는 "출시 예정")</td><td>비공개 (상담)</td><td class="mid">액세서리 착용샷 앱 [확인 필요]</td><td class="no">없음</td><td>직접</td></tr>
+</table></div>
+
+<h2 id="group1">① 안경 도매·위탁 업체</h2>
+<p>도매 업체가 상세페이지를 만들어 두고, 셀러(재판매자)가 가져다 씁니다. 브랜드가 정보를 넣어 새로 만드는 방식이 아니라, <b>도매 상품에 딸려 오는 상세</b>입니다. 공식 공지나 상품 화면에서 제공을 확인한 곳 3곳을 먼저 적었습니다.</p>
+
+<div class="card">
+<div>
+<h3>1. 블루몽 BLEUMONG</h3>
+<span class="tag a">① 안경 전문 위탁 도매몰</span><span class="tag">상세페이지 제공: 공지로 확인</span>
+<dl><dt>넣는 정보</dt><dd>셀러가 넣는 상품 정보는 없음. 가입할 때 사업자등록증만 냄</dd><dt>만드는 과정</dt><dd>"사업자회원"으로 가입 → 사업자등록증 제출 → 도매회원 승인 → 상품 상세페이지에서 이미지 저장 → 내 판매처에 등록 → 주문은 블루몽이 위탁배송</dd><dt>나오는 결과</dt><dd>블루몽이 만든 상세페이지·이미지. 구성 변경과 편집 가능. 실제 모양은 도매회원만 볼 수 있어 <code>[확인 못 함]</code></dd><dt>가격</dt><dd>상세페이지·이미지는 승인된 도매회원 무료. 상품가는 회원 공개, 배송비 3,000원</dd><dt>조건</dt><dd>같은 사업자면 여러 판매처에 사용 가능. 탈퇴하면 사용 중단. 다른 도매 사이트에 올리면 자격 박탈</dd><dt>잘하는 점</dt><dd class="good"><ul><li>사용 조건을 공지에 분명히 적음</li><li>무료이고 고쳐 쓸 수 있음</li><li>재고 없이 팔 수 있음</li></ul></dd><dt>부족한 점</dt><dd class="bad"><ul><li>블루몽 상품에만 쓸 수 있어 자체 브랜드는 이용할 수 없음</li><li>회원들이 같은 원본을 받아 차이를 내기 어려움</li><li>판매처별 버전은 안내에 없음</li></ul></dd><dt>링크</dt><dd><a href="https://bleumong.co.kr/board/product/read.html?no=2395&board_no=5">이미지 사용안내</a> · <a href="https://bleumong.co.kr/board/product/read.html?no=2394&board_no=5">도매회원 이용안내</a></dd></dl>
+</div>
+<figure><a href="images/competitor_bleumong_imageuse.png"><img src="images/competitor_bleumong_imageuse.png" alt="공식 공지 "이미지 사용안내". 도매회원은 상세페이지 무료 사용 · 출처: 블루몽" loading="lazy"></a><figcaption>공식 공지 "이미지 사용안내". 도매회원은 상세페이지 무료 사용 · 출처: 블루몽</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>2. 클린프로젝트 (도매꾹·도매매 공급사)</h3>
+<span class="tag a">① 도매 공급사</span><span class="tag">상세페이지 제공: 상품 화면으로 확인</span>
+<dl><dt>넣는 정보</dt><dd>셀러가 넣는 상품 정보는 없음. 상품을 고르면 됨</dd><dt>만드는 과정</dt><dd>도매 사이트에서 상품 고르기 → "상세설명 이미지 사용여부"와 공급사 공지 확인 → 이미지를 내 판매처에 등록 → 주문 넣기</dd><dt>나오는 결과</dt><dd>폭 860px, 세로 15,444px 상세 이미지 1장. 첫 장면 → 착용 모습 → 특징(무게, 안경다리, 테, 코받침) → 색상 5종 → 치수·상품정보 표</dd><dt>가격</dt><dd>예시 상품(AR-30052 안경테) 1개 4,600~4,900원, 최소 2개. 상세 이미지에 별도 요금 표시는 없음</dd><dt>조건</dt><dd>"상세이미지 사용을 한시적으로 허용". 자세한 조건은 공급사 공지</dd><dt>잘하는 점</dt><dd class="good"><ul><li>안경 치수(47·22·136·50·146mm)와 무게(20.8g)를 그림으로 보여 줌</li><li>받아서 바로 올릴 수 있음</li></ul></dd><dt>부족한 점</dt><dd class="bad"><ul><li>"어떤 얼굴형에도 잘 어울리는" 같은 일반 문구이고 얼굴 크기별 착용감 안내는 없음</li><li>셀러가 여럿이면 같은 상세가 반복됨</li><li>허용이 "한시적"이라 중단될 수 있음</li></ul></dd><dt>링크</dt><dd><a href="https://www.domeggook.com/14386262">예시 상품</a></dd></dl>
+</div>
+<figure><a href="images/competitor_cleanproject_top.png"><img src="images/competitor_cleanproject_top.png" alt="공급사가 만든 상세 이미지의 앞부분 · 출처: 클린프로젝트(도매꾹)" loading="lazy"></a><figcaption>공급사가 만든 상세 이미지의 앞부분 · 출처: 클린프로젝트(도매꾹)</figcaption><a href="images/competitor_cleanproject_size.png"><img src="images/competitor_cleanproject_size.png" alt="같은 상세 이미지의 치수·상품정보 표" loading="lazy"></a><figcaption>같은 상세 이미지의 치수·상품정보 표</figcaption><a href="images/competitor_domeggook_detail1.png"><img src="images/competitor_domeggook_detail1.png" alt="상품 화면. "상세설명 이미지 사용여부: 사용허용" · 출처: 도매꾹" loading="lazy"></a><figcaption>상품 화면. "상세설명 이미지 사용여부: 사용허용" · 출처: 도매꾹</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>3. 셀러프렌드 (도매꾹·도매매 공급사)</h3>
+<span class="tag a">① 도매 공급사</span><span class="tag">상세페이지 제공: 상품 화면으로 확인</span>
+<dl><dt>넣는 정보</dt><dd>없음. 상품을 고르면 됨</dd><dt>만드는 과정</dt><dd>상품 고르기 → 이미지 사용 조건 확인 → 판매처에 등록 → 주문</dd><dt>나오는 결과</dt><dd>폭 1,024px, 세로 5,481px 상세 이미지 (상품 화면에 들어 있음. 제작 주체는 <code>[확인 필요]</code>)</dd><dt>가격</dt><dd>예시 상품(안경테 호피) 2,360원, 최소 3개</dd><dt>조건</dt><dd>공급받는 기간에만 무료. 저작권은 공급자. 상품 판매 밖의 용도 금지</dd><dt>잘하는 점</dt><dd class="good"><ul><li>사용 조건이 상품 화면에 구체적으로 적힘</li><li>값이 싼 상품도 상세 이미지가 있음</li></ul></dd><dt>부족한 점</dt><dd class="bad"><ul><li>공급이 끝나면 이미지를 쓸 수 없음</li><li>저작권 때문에 편집에 제한이 있음</li></ul></dd><dt>링크</dt><dd><a href="https://www.domeggook.com/12140446">예시 상품</a></dd></dl>
+</div>
+<figure><a href="images/competitor_domeggook_detail2.png"><img src="images/competitor_domeggook_detail2.png" alt="상품 화면의 사용 조건과 상세 이미지 앞부분 · 출처: 도매꾹" loading="lazy"></a><figcaption>상품 화면의 사용 조건과 상세 이미지 앞부분 · 출처: 도매꾹</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>4. 크몽 상세페이지 제작 대행</h3>
+<span class="tag a">참고: 도매 업체 아님 · 사람 디자이너</span><span class="tag">안경 전용 상품은 찾지 못함</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품 사진, 상품 정보, 판매처 (기획안까지 받는 상품도 있음)</dd>
+<dt>만드는 과정</dt><dd>디자이너 고르기 → 패키지 결제 → 자료 전달 → 기획·디자인 → 수정 (횟수 제한) → 납품</dd>
+<dt>나오는 결과</dt><dd>예시 상품 기준 폭 1080px JPG (장면별 + 세로로 이은 1장), 작업 3~6일</dd>
+<dt>가격</dt><dd>예시 상품 STANDARD 50,000원 / DELUXE 80,000원 / PREMIUM 120,000원. 카테고리 안내 시세 기본형 10만~25만, 표준형 25만~50만, 고급형 50만 원 이상</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>사람이 기획해서 원하는 대로 고칠 수 있음</li><li>원본 파일을 받을 수 있음</li><li>판매처 규격에 맞춰 줌</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>상품 1개에 5만~50만 원 이상, 3~10일</li><li>판매처마다 버전을 만들면 비용이 그만큼 늘어남</li><li>안경을 잘 아는지는 디자이너마다 다름</li></ul></dd>
+<dt>링크</dt><dd><a href="https://kmong.com/category/113">크몽 상세페이지 카테고리</a> · <a href="https://kmong.com/gig/845979">예시 상품</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_kmong_gig.jpg"><img src="images/competitor_kmong_gig.jpg" alt="크몽 상세페이지 제작 상품 화면과 패키지 가격" loading="lazy"></a><figcaption>예시 상품 "스마트스토어 쿠팡 상세페이지 기획부터 디자인까지". 오른쪽에 패키지별 가격 · 출처: 크몽</figcaption></figure>
+</div>
+
+<h3 style="margin-top:28px">상세페이지 제공을 확인하지 못했거나, 쓸 수 없는 곳</h3>
+<div class="tbl"><table>
+<tr><th>업체</th><th>확인한 내용</th><th>화면</th></tr>
+<tr><td><a href="https://freehold.co.kr/board/product/read.html?no=93&board_no=3">프리홀드</a> (안경 전문 도매)</td><td class="no">이미지 사용 "불가능합니다" (공식 FAQ). 도매 업체라고 모두 상세를 주는 것은 아님</td><td><a href="images/competitor_freehold_faq.png">FAQ 캡처</a></td></tr>
+<tr><td><a href="https://dasadome.com/index.html">다사도매</a></td><td>상세페이지 제공 안내를 찾지 못함 <code>[확인 필요]</code></td><td><a href="images/competitor_dasadome_home.jpg">첫 화면</a></td></tr>
+<tr><td><a href="https://plumemall.com/">플럼몰</a></td><td>사업자 승인 뒤 이용. 상세페이지 제공 안내를 찾지 못함 <code>[확인 필요]</code></td><td><a href="images/competitor_plumemall_home.jpg">첫 화면</a></td></tr>
+</table></div>
+
+<h2 id="group2">② AI 상세페이지 사이트</h2>
+<p>브랜드가 사진과 정보를 넣으면 AI가 상세페이지를 만듭니다. 흐름은 거의 같습니다: <b>입력 → AI 생성 → 편집 → 이미지·HTML로 내보내기</b>. 차이는 가격 방식과 어떤 판매처로 내보내느냐입니다.</p>
+
+<div class="card">
+<div>
+<h3>5. 젠시 GENCY</h3>
+<span class="tag b">② AI</span><span class="tag">의류·주얼리 중심</span>
+<dl>
+<dt>넣는 정보</dt><dd>제품 사진 ("제품 사진만으로"), 템플릿 선택</dd>
+<dt>만드는 과정</dt><dd>사진 올리기 → 카테고리 템플릿 제안 → AI가 배치와 문구 작성 → 편집기에서 수정. 사진 1장으로 보정·디테일컷·AI 모델 착용 이미지도 만듦</dd>
+<dt>나오는 결과</dt><dd>세로형 상세페이지. 다운로드 형식 [확인 필요]</dd>
+<dt>가격</dt><dd>크레딧 충전 (VAT 별도). 100크레딧 = 1회 6,000원, 500 = 5회 19,500원, 3,000 = 30회 90,000원. 가입 시 300크레딧</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>1회 3,000~6,000원으로 가장 쌈</li><li>패션 기업 사용 사례가 많음</li><li>AI 착용 이미지까지 만듦</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>안경 템플릿과 사이즈·소재·렌즈 항목이 없음</li><li>판매처별 버전 개념이 없음</li><li>책자 같은 B2B 자료는 만들지 않음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://gency.ai/ko">gency.ai</a> · <a href="https://gency.ai/ko/pricing">요금</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_gency_pricing.jpg"><img src="images/competitor_gency_pricing.jpg" alt="젠시 요금제: 100, 500, 3000 크레딧" loading="lazy"></a><figcaption>요금 화면. 크레딧 3단계 · 출처: 젠시</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>6. 제디터 (가비아 AI 에디터)</h3>
+<span class="tag b">② AI</span><span class="tag">범용</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품명, 상품 특징 (짧은 문장), 사진 몇 장, 디자인 방향</dd>
+<dt>만드는 과정</dt><dd>입력 → AI 생성 (3.0은 약 20분) → 블록 편집기와 채팅으로 수정 → 다운로드 또는 공유 주소. 같은 디자인에 다른 상품·다른 언어 문구만 바꿀 수 있음</dd>
+<dt>나오는 결과</dt><dd>PNG 이미지 (세로 5만 px 미만, 상위 요금은 15만 px), 공유 주소. 한·영·중·일 (Basic 이상)</dd>
+<dt>가격</dt><dd>월 Lite 5,500원 / Basic 16,500원 / Advanced 36,300원 / Premium 55,000원 (VAT 포함). 상세 3.0 1회 = 5,000토큰이라 Lite는 월 1회</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>가장 싼 월 구독과 무료 체험</li><li>같은 틀로 상품·언어만 바꿔 반복 생산</li><li>채팅으로 고치기</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>1회 약 20분, 토큰을 많이 씀</li><li>업종 특화가 없음</li><li>판매처 추천이 없음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://aieditor.gabia.com/">aieditor.gabia.com</a> · <a href="https://aieditor.gabia.com/price">요금</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_jeditor_price.jpg"><img src="images/competitor_jeditor_price.jpg" alt="제디터 요금표" loading="lazy"></a><figcaption>요금표. 요금제별 토큰과 기능 · 출처: 제디터</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>7. 드랩아트 draph art</h3>
+<span class="tag b">② AI</span><span class="tag">패션잡화 포함 11개 품목</span>
+<dl>
+<dt>넣는 정보</dt><dd>제품 사진 1장 (프롬프트 없이)</dd>
+<dt>만드는 과정</dt><dd>스마트폰 촬영 → 올리기 → AI 자동 생성 (평균 10분 안팎) → 이미지 또는 HTML 다운로드 → 쿠팡·스마트스토어 등록. "에이전트 요금제"는 등록까지 대신 함</dd>
+<dt>나오는 결과</dt><dd>이미지 또는 HTML. 국내 오픈마켓용과 아마존 A+ 두 종류</dd>
+<dt>가격</dt><dd>월간 결제 Pro 29,900원 (상세페이지 불가) / Pro+ 49,900원 / Omni 99,900원. 캡처는 연간 결제 화면이라 25,400 / 42,400 / 84,900원으로 보임. 포인트는 한 달 뒤 소멸</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>사진 1장으로 HTML까지</li><li>오픈마켓 등록까지 해 주는 에이전트</li><li>아마존 등 해외 채널 버전</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>상세페이지는 최소 월 49,900원</li><li>포인트가 한 달이면 사라져 가끔 쓰는 업체에 불리</li><li>위탁업체·편집숍 같은 B2B 판매처는 다루지 않음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://draph.art/ko/pricing">요금</a> · <a href="https://draph.art/ko/blog/insights/create-coupang-page-with-draphart">쿠팡 상세페이지 만들기 안내</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_draph_pricing.jpg"><img src="images/competitor_draph_pricing.jpg" alt="드랩아트 요금제 프로, 프로 플러스, 옴니" loading="lazy"></a><figcaption>요금 화면 (연간 결제 선택 상태). "상세페이지와 영상 제작은 프로 플러스 or 옴니" 안내 · 출처: 드랩아트</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>8. GemPages</h3>
+<span class="tag b">② AI · 해외</span><span class="tag">Shopify 페이지 빌더</span>
+<dl>
+<dt>넣는 정보</dt><dd>Shopify 스토어 연결 → 템플릿 또는 AI (참고 페이지 주소, 이미지, 채팅)</dd>
+<dt>만드는 과정</dt><dd>템플릿·AI로 생성 → 드래그 편집 → 스토어에 바로 게시</dd>
+<dt>나오는 결과</dt><dd>Shopify 스토어 페이지 (이미지 파일이 아님)</dd>
+<dt>가격</dt><dd>Free $0 / Build $29 / Optimize $59 / Enterprise $199 (월)</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>자사몰에 바로 게시</li><li>무료 플랜, 참고 페이지 구조 가져오기</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>국내 오픈마켓용 이미지 상세가 아님</li><li>국내 위탁·편집숍 판매처와 맞지 않음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://gempages.net/pricing">gempages.net/pricing</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_gempages_pricing.jpg"><img src="images/competitor_gempages_pricing.jpg" alt="GemPages 요금 화면" loading="lazy"></a><figcaption>요금 화면 (할인 팝업을 닫은 상태) · 출처: GemPages</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>9. PagePilot</h3>
+<span class="tag b">② AI · 해외</span><span class="tag">드롭쉬핑용 Shopify 앱</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품 링크 (AliExpress, Amazon, Etsy, TikTok Shop, Temu)</dd>
+<dt>만드는 과정</dt><dd>링크 붙이기 → AI가 이미지·설명·섹션 생성 → 스토어로 가져오기</dd>
+<dt>나오는 결과</dt><dd>Shopify 상품 페이지, AI 상품 이미지, 광고 문구</dd>
+<dt>가격</dt><dd>무료 (스토어로 가져오기 불가) / Lite ₩51,415 / Scaler ₩77,782 (월, 앱 스토어 원화 표시). 달러 정가는 출처마다 달라 [확인 필요]</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>링크 하나로 끝</li><li>전환율 템플릿</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>남의 상품을 파는 드롭쉬핑 전제라 자체 브랜드와 맞지 않음</li><li>Shopify 전용</li></ul></dd>
+<dt>링크</dt><dd><a href="https://apps.shopify.com/pagepilotai">Shopify 앱 스토어</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_pagepilot_pricing.jpg"><img src="images/competitor_pagepilot_pricing.jpg" alt="PagePilot 앱 스토어 화면" loading="lazy"></a><figcaption>앱 스토어 화면. "Paste any Product Link" · 출처: Shopify App Store</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>10. 카페24 PRO (AI 상품 상세)</h3>
+<span class="tag b">② AI · 쇼핑몰 내장</span><span class="tag">브랜드 정보를 반영</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품 정보와 이미지. 여기에 브랜드 정보 (톤, 스타일, 메인·보조 색, 브랜드 소개)와 리뷰·판매 데이터를 참고</dd>
+<dt>만드는 과정</dt><dd>카페24 관리자 → PRO → "상품 등록 요청" → 템플릿으로 제작 → 직접 수정 또는 챗봇에 다시 요청</dd>
+<dt>나오는 결과</dt><dd>카페24 쇼핑몰 상세페이지 (바로 적용)</dd>
+<dt>가격</dt><dd>공식 도움말에 금액 없음 (비공개)</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>브랜드 정보를 먼저 넣고 톤을 맞춤 → 우리 "브랜드 정보 입력"과 가장 비슷</li><li>리뷰·판매 데이터 반영</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>카페24 자사몰 안에서만 동작</li><li>외부 판매처 추천 없음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://docs.channel.io/cafe24pro/ko/articles/PRO-%EC%84%9C%EB%B9%84%EC%8A%A4-%ED%95%9C%EB%88%88%EC%97%90-%EB%B3%B4%EA%B8%B0-6dd00fbb">PRO 한눈에 보기</a> · <a href="https://docs.channel.io/cafe24pro/ko/articles/AI%EA%B0%80-%EB%A7%8C%EB%93%A0-%EC%BD%98%ED%85%90%EC%B8%A0-%EC%96%B4%EB%96%BB%EA%B2%8C-%EB%A7%8C%EB%93%A4%EC%96%B4%EC%A7%80%EA%B3%A0-%EC%96%B4%EB%94%94%EA%B9%8C%EC%A7%80-%EA%B3%A0%EC%B9%A0-%EC%88%98-%EC%9E%88%EB%82%98%EC%9A%94-d7e01298">입력 데이터 설명</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_cafe24pro.jpg"><img src="images/competitor_cafe24pro.jpg" alt="카페24 PRO 도움말: AI가 만든 콘텐츠는 어떻게 만들어지나" loading="lazy"></a><figcaption>공식 도움말. "어떤 재료로 만들어지나요" 표에 브랜드 정보가 있음 · 출처: 카페24 PRO</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>11. 커머스 스튜디오 (비즈스프링)</h3>
+<span class="tag b">② AI</span><span class="tag">장수로 계산</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품 사진, AI 모델 설정 (나이, 성별, 인종, 분위기)</dd>
+<dt>만드는 과정</dt><dd>사진 올리기 → 배경·모델 설정 → 상세페이지·썸네일·영상 생성 → 채널 규격별 다운로드 (세부 단계 [확인 필요])</dd>
+<dt>나오는 결과</dt><dd>이미지 가로 최대 1,500px, 1:1·4:5·9:16·16:9, 영상 1080×1920</dd>
+<dt>가격</dt><dd>월 라이트 39,000원 (상세 10장) / 프로팩 87,000원 / 맥스팩 200,000원 (VAT 별도). 3개월 결제 25% 할인</dd>
+<dt>잘하는 점</dt><dd class="good"><ul><li>장수가 정해져 비용 계산이 쉬움</li><li>채널 규격·영상까지</li></ul></dd>
+<dt>부족한 점</dt><dd class="bad"><ul><li>가로 1,500px 제한</li><li>업종 특화 없음</li></ul></dd>
+<dt>링크</dt><dd><a href="https://bizspring.ai/kb/pricing/commerce-studio">요금 안내</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_bizspring_pricing.jpg"><img src="images/competitor_bizspring_pricing.jpg" alt="커머스 스튜디오 요금 문서" loading="lazy"></a><figcaption>공식 요금 문서 (2026-10-18 기준으로 표기됨) · 출처: 비즈스프링</figcaption></figure>
+</div>
+
+<div class="card">
+<div>
+<h3>12. 브이캣 VCAT.AI (참고)</h3>
+<span class="tag b">② AI</span><span class="tag">상세페이지 빌더 출시 전</span>
+<dl>
+<dt>넣는 정보</dt><dd>상품 주소 ("URL 하나로 배너 10종")</dd>
+<dt>만드는 과정 · 결과</dt><dd>지금은 배너, 광고 영상, "제품 한 장으로 상세컷 한 세트", "모델 없이 액세서리 착용샷". 상세페이지 빌더(PDP Builder)는 메뉴에 "출시 예정"</dd>
+<dt>가격</dt><dd>비공개 (상담 신청)</dd>
+<dt>잘하는 점</dt><dd class="good">주소 하나로 소재를 많이 만듦, 착용샷 앱</dd>
+<dt>부족한 점</dt><dd class="bad">상세페이지는 아직 없음, 기업 상담형이라 작은 업체가 쓰기 어려움</dd>
+<dt>링크</dt><dd><a href="https://vcat.ai/kr">vcat.ai/kr</a></dd>
+</dl>
+</div>
+<figure><a href="images/competitor_vcat_home.jpg"><img src="images/competitor_vcat_home.jpg" alt="브이캣 첫 화면" loading="lazy"></a><figcaption>첫 화면. "우리 브랜드의 AI 마케팅팀" · 출처: 브이캣</figcaption></figure>
+</div>
+
+<h2 id="gap">우리에게 남는 자리</h2>
+<p>12곳을 바뀐 기획의 세 단계(정보 입력 → 판매처 매칭 → 상세페이지·책자)에 대 보면 이렇습니다.</p>
+<div class="gap">
+<div><b>판매처 매칭을 하는 곳이 없음</b>판매처 맞춤은 기껏해야 "쿠팡·스마트스토어·아마존 규격"(드랩아트)이나 "Shopify"·"카페24" 한 곳입니다. 위탁업체·편집숍을 추천하는 곳은 12곳 중 없습니다.</div>
+<div><b>안경 정보를 받아 만들어 주는 도구는 확인 안 됨</b>AI 사이트 8곳에서 사이즈·무게·핏을 따로 입력받는 칸은 보지 못했습니다. 도매 공급사 상세에는 치수·무게가 있는 예가 있지만(클린프로젝트), 얼굴 크기에 맞춘 착용감 안내는 없었습니다.</div>
+<div><b>도매몰 상세는 모두 같음</b>블루몽과 도매꾹 공급사처럼 도매 쪽이 준 상세 이미지는 여러 셀러가 같은 것을 씁니다. 반대로 자체 브랜드가 위탁업체에 들어가려면 그 업체 양식에 맞춘 자료가 필요합니다.</div>
+<div><b>책자(B2B 자료)를 만드는 곳이 없음</b>브랜드 정보를 반영하는 곳은 카페24 PRO뿐이고, 판매처에 보낼 책자나 입점 제안 자료는 아무도 만들지 않습니다.</div>
+</div>
+<div class="box" style="margin-top:14px">
+<b>가격 감</b>
+<p style="margin:6px 0 0">AI 사이트는 상세페이지 1회에 대략 6,000원(젠시)부터 월 49,900원(드랩아트)까지, 사람 대행은 5만~50만 원 이상입니다. "판매처마다 다른 버전"이 필요하면 대행 비용은 판매처 수만큼 늘어납니다. 우리 가격을 정할 때 이 범위를 기준으로 삼을 수 있습니다 <code>[결정 필요]</code>.</p>
+</div>
+
+<h2 id="learn">우리가 참고할 점</h2>
+<p class="sub">직접 써 보지 않고 공개 화면과 안내를 기준으로 고른 제안입니다.</p>
+<h3 style="margin-top:14px">먼저 넣을 것</h3>
+<div class="tbl"><table>
+<tr><th>참고한 곳</th><th>좋은 점</th><th>우리 서비스에 적용</th></tr>
+<tr><td>클린프로젝트 상세</td><td>안경 치수 5개와 무게를 그림으로 보여 줌</td><td>치수를 입력하면 <b>치수 그림이 자동으로</b> 만들어지게 하고, <b>얼굴 크기별 착용감 안내</b>를 더함</td></tr>
+<tr><td>카페24 PRO</td><td>브랜드 정보(톤, 색, 소개)를 먼저 넣고 상세에 반영</td><td><b>폼으로 먼저 입력</b>받고 그 값을 모든 결과물에 사용</td></tr>
+<tr><td>제디터</td><td>만든 뒤 채팅으로 수정</td><td>폼으로 만들고 <b>채팅으로 고치기</b></td></tr>
+</table></div>
+<p class="sub" style="margin-top:6px">"폼으로 먼저, 수정은 채팅으로"는 12/10 멘토링에서 검토하자고 한 방향과 같습니다.</p>
+<h3 style="margin-top:18px">여유가 있으면 넣을 것</h3>
+<div class="box"><ul style="margin:0;padding-left:20px">
+<li><b>제디터:</b> 같은 틀에서 상품만 바꿔 여러 개 만들기. 안경은 모델과 색상이 많아 쓸모가 있음</li>
+<li><b>드랩아트:</b> 쿠팡·스마트스토어처럼 판매처 규격에 맞춰 내보내기. 우리의 "판매처 맞춤"과 이어짐</li>
+<li><b>블루몽:</b> 이미지를 어디까지 써도 되는지 분명히 적기. 착용컷의 AI 생성 표시도 함께 검토</li>
+</ul></div>
+<h3 style="margin-top:18px">따라 하지 않을 것</h3>
+<div class="box"><ul style="margin:0;padding-left:20px">
+<li>"어떤 얼굴형에도 잘 어울리는" 같은 일반 문구. 차별점이 되지 않음</li>
+<li>모든 셀러에게 똑같은 상세를 주는 방식. 우리의 판매처 맞춤과 반대</li>
+</ul></div>
+<div class="box" style="margin-top:14px"><b>한 줄 정리</b><p style="margin:6px 0 0">안경 치수를 넣으면 착용감까지 설명하는 상세페이지를 만들고, 판매처에 맞게 바꿔 준다. 치수만으로 착용감을 어디까지 말할지는 팀 기준이 필요합니다 <code>[결정 필요]</code>.</p></div>
+
+<h2 id="limit">확인하지 못한 것</h2>
+<div class="box"><ul style="margin:0;padding-left:20px">
+<li>블루몽 상세페이지의 실제 모양은 도매회원만 볼 수 있어 보지 못했습니다.</li>
+<li>오너클랜·젠트레이드, 대구 안경 제조사가 셀러에게 상세페이지를 주는지는 근거를 찾지 못했습니다. 업체에 직접 물어보는 것이 좋습니다 <code>[확인 필요]</code>.</li>
+<li>도매꾹 공급사의 상세 이미지를 누가 만들었는지(직접 제작인지 외주인지)는 확인하지 못했습니다.</li>
+<li>젠시의 다운로드 형식, 드랩아트의 상세페이지 1회당 포인트, PagePilot의 달러 정가는 확인하지 못했습니다.</li>
+<li>네이버 스마트스토어가 2026-07-10부터 AI 활용 표기를 의무로 했다는 기사가 있습니다(MTN 뉴스, 검색결과만). 우리가 만든 상세페이지에도 해당할 수 있어 확인이 필요합니다 <code>[확인 필요]</code>.</li>
+<li>캔바(요금 페이지 접속 막힘), 플레이오토 셀핏AI(공식 주소·가격 미확인), Shopify Magic(문구 생성 위주)은 뺐습니다.</li>
+</ul></div>
+
+<div class="warn">이미지 사용 안내. 이 문서의 캡처는 각 회사의 화면입니다. 팀 내부 조사용이며, 우리 서비스 화면이나 홍보물에는 쓰지 않습니다.</div>
+
+</div>
+</body>
+</html>

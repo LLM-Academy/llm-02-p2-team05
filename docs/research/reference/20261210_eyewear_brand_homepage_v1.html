@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안경 브랜드 홈페이지는 어떻게 되어 있나</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F5F1;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#2C2C2A;line-height:1.65;word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:30px;line-height:1.3;margin:0 0 8px}
+h2{font-size:23px;margin:56px 0 6px}
+h3{font-size:19px;margin:0 0 2px}
+p{margin:0 0 12px}
+a{color:#0C447C}
+.sub{color:#5F5E5A;font-size:14px}
+.box{background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:18px 22px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+nav a{background:#fff;border:1px solid #D3D1C7;border-radius:16px;padding:4px 14px;font-size:14px;text-decoration:none}
+.tbl{overflow-x:auto;background:#fff;border:1px solid #D3D1C7;border-radius:10px}
+table{width:100%;min-width:960px;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid #EDEBE4}
+tr:first-child th{border-top:0;background:#F1EFE8}
+td.no{color:#993C1D}
+td.yes{color:#1E6B3A;font-weight:700}
+.card{display:grid;grid-template-columns:1fr 440px;gap:22px;background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:20px 22px;margin-top:18px}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 9px;margin-right:6px;background:#F1EFE8;color:#5F5E5A}
+.tag.k{background:#FAEEDA;color:#7A4A06}.tag.o{background:#E6F1FB;color:#0C447C}
+dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:12px 0 0;font-size:14px}
+dt{color:#5F5E5A;font-weight:700}
+dd{margin:0}
+.card figure{margin:0}
+.card figure+figure{margin-top:12px}
+.card figure a{display:block;border:1px solid #D3D1C7;border-radius:8px;overflow:hidden}
+.card figure img{display:block;width:100%;height:auto}
+figcaption{font-size:12px;color:#6B6A64;margin-top:6px}
+.take{background:#EAF3DE;border-radius:8px;padding:10px 14px;font-size:14px;margin-top:12px}
+.take b{color:#27500A}
+.quote{font-size:14px;color:#444;background:#F6F5F1;border-left:3px solid #B4B2A9;padding:4px 12px;margin:4px 0}
+.gap{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.gap div{background:#fff;border:1px solid #D3D1C7;border-left:4px solid #0C447C;border-radius:8px;padding:14px 18px;font-size:15px}
+.gap b{display:block;font-size:16px;margin-bottom:2px}
+.warn{background:#FAECE7;border:1px solid #993C1D;border-radius:10px;padding:14px 18px;color:#712B13;font-size:14px;margin-top:20px}
+@media(max-width:860px){.card{grid-template-columns:1fr}.gap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>안경 브랜드 홈페이지는 어떻게 되어 있나</h1>
+<p class="sub">조사·캡처일 2026-12-10 · 국내 4곳(대구 2곳 포함), 해외 5곳 · 첫 화면과 판매처용 화면을 캡처 · 사진을 누르면 크게 열립니다</p>
+
+<nav>
+<a href="#why">왜 봤나</a><a href="#table">한눈에 비교</a><a href="#korea">국내 브랜드</a><a href="#abroad">해외 브랜드</a><a href="#take">책자와 매칭에 가져올 점</a><a href="#limit">확인하지 못한 것</a>
+</nav>
+
+<h2 id="why">왜 봤나</h2>
+<p>바뀐 기획(12/10 멘토링 발표 자료 v7)에서 홈페이지는 만들지 않습니다. 멘토도 홈페이지는 유지 비용이 들어 작은 업체에 부담이라고 했습니다. 그래도 홈페이지를 본 이유는, <b>판매처(위탁업체, 편집숍, 안경원)가 브랜드를 처음 볼 때 확인하는 곳</b>이기 때문입니다. 브랜드 이야기, 입점·도매 문의, 판매처 목록, 카탈로그처럼 판매처가 보는 자리를 찾아, 우리가 만들 <b>책자</b>와 <b>판매처 매칭 화면</b>에 무엇을 옮길지 봤습니다.</p>
+
+<h2 id="table">한눈에 비교</h2>
+<div class="tbl"><table>
+<tr><th>브랜드</th><th>메뉴</th><th>브랜드·제조 이야기</th><th>입점·도매 문의</th><th>판매처 목록</th><th>카탈로그 PDF</th><th>자사몰</th></tr>
+<tr><td>블루엘리펀트 (서울)</td><td>Sunglasses / Glasses / Find Us</td><td class="no">약함 (메인에 없음)</td><td>폼 없음, 영업 이메일만</td><td class="yes">Find Us (나라·도시, 지도)</td><td class="no">없음</td><td>있음</td></tr>
+<tr><td>나인어코드 (대구)</td><td>안경 / 선글라스 / 브랜드 / 프로젝트 / 연예인 착용 / 컬렉션 (중국어)</td><td class="no">이미지로만</td><td class="no">없음</td><td class="no">없음</td><td class="no">없음</td><td>없음 (외부 링크)</td></tr>
+<tr><td>닥터그램 (대구)</td><td>ABOUT / STRIP / WIRE / MAGAZINE</td><td class="no">메인에 없음</td><td class="no">없음</td><td class="no">없음 (스마트스토어 링크만)</td><td class="no">없음</td><td>있음</td></tr>
+<tr><td>로우로우 (서울)</td><td>ABOUT US / TRUNK / BAG / EYEWEAR / SHOWCASE</td><td>철학만</td><td class="no">없음</td><td>Stockist 페이지 (내용 [확인 필요])</td><td class="no">없음</td><td>있음</td></tr>
+<tr><td>MOSCOT (뉴욕)</td><td>EYEGLASSES / SUNGLASSES / COLLECTIONS / STORY / SHOPS</td><td class="yes">강함 (가족 연대기, 제조 페이지)</td><td class="yes">EU·미국 도매 포털</td><td class="yes">Shops</td><td>[확인 필요]</td><td>있음</td></tr>
+<tr><td>LUNOR (독일)</td><td>Kollektion / Marke / Journal / Stores</td><td class="yes">강함 (Made in Germany 글)</td><td class="yes">B2B 포털 (로그인 + 가입 신청)</td><td class="yes">Store Locator</td><td class="no">없음</td><td>없음 (판매처 통해)</td></tr>
+<tr><td>ØRGREEN (코펜하겐)</td><td>Glasses / Collections / Stores / About / <b>B2B</b></td><td class="yes">강함 (일본 수제작 섹션)</td><td class="yes">최상위 메뉴 B2B</td><td class="yes">Stores</td><td class="no">없음</td><td>[확인 필요]</td></tr>
+<tr><td>Kirk &amp; Kirk (영국)</td><td>Glasses / Sunglasses / About us / Customer Care</td><td class="yes">강함 (100년 가족, 제조 페이지)</td><td class="yes">입점 신청 폼 + 전문가 로그인</td><td class="yes">Find Retailer</td><td class="no">없음</td><td>있음</td></tr>
+<tr><td>Jacques Marie Mage (LA)</td><td>SHOP / Réserve / GALLERIES / JACQUES</td><td class="yes">강함 (Craftsmanship)</td><td class="no">없음</td><td class="yes">Store Locator + 직영 갤러리 10곳</td><td class="no">없음</td><td>있음</td></tr>
+</table></div>
+<p class="sub" style="margin-top:8px">9곳 모두 카탈로그·룩북 PDF를 누구나 받을 수 있게 두지 않았습니다. 해외 브랜드는 B2B 포털에 로그인해야 자료를 받습니다.</p>
+
+<h2 id="korea">국내 브랜드</h2>
+
+<div class="card">
+<div>
+<h3>1. 블루엘리펀트 BLUE ELEPHANT</h3>
+<span class="tag k">서울</span><span class="tag">2019년 온라인 시작, 국내외 직영 매장</span>
+<dl>
+<dt>메뉴</dt><dd>Sunglasses, Glasses (View all / New / Best / Basic / Exclusive / Active), Find Us, 언어(한국어·국제·미국·일본어)</dd>
+<dt>첫 화면</dt><dd>캠페인 배너 "New Campaign 'Look Again'", 버튼 "ENTER THE THEATRE"</dd>
+<dt>섹션 순서</dt><dd>캠페인 → 대표 제품 4개 → 캠페인 배너 2개 → 제품 그리드 → 뉴스레터 → 푸터</dd>
+<dt>브랜드 이야기</dt><dd>메인에 없음. 푸터에 Stories 링크. 상품 정보의 제조국은 China</dd>
+<dt>판매처용</dt><dd>입점 폼은 없고 푸터에 이메일 두 줄: 비즈니스(국내/해외 영업), 마케팅(홍보/협찬). Find Us는 나라·도시 필터와 지도·목록 보기 (직영 매장 위주)</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 캠페인 → 에디트 → 제품으로 이어지는 잡지 같은 흐름은 책자 목차로 쓸 만합니다. 영업·홍보 이메일을 나눈 두 줄은 작은 브랜드가 바로 따라 할 수 있는 가장 싼 판매처 창구입니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://blueelephant.co">blueelephant.co</a> · <a href="https://blueelephant.co/stores.html">Find Us</a></p>
+</div>
+<div>
+<figure><a href="images/homepage_blueelephant.jpg"><img src="images/homepage_blueelephant.jpg" alt="블루엘리펀트 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: 블루엘리펀트</figcaption></figure>
+<figure><a href="images/homepage_blueelephant_stores.jpg"><img src="images/homepage_blueelephant_stores.jpg" alt="블루엘리펀트 매장 찾기 지도" loading="lazy"></a><figcaption>Find Us: 나라·도시 필터와 지도 · 출처: 블루엘리펀트</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<div>
+<h3>2. 나인어코드 NINE ACCORD</h3>
+<span class="tag k">대구</span><span class="tag">중국어 사이트</span>
+<dl>
+<dt>메뉴</dt><dd>光学眼镜(안경) / 太阳镜(선글라스) / 品牌(브랜드) / 项目(프로젝트) / 明星同款(연예인 착용) / 收藏(컬렉션)</dd>
+<dt>첫 화면</dt><dd>안경 클로즈업 사진. 텍스트로는 "9ACCORD STYLE" 아래 Projects, Collections 카드</dd>
+<dt>브랜드 이야기</dt><dd>브랜드 페이지의 소개가 이미지 7장뿐이라 글로 읽을 수 없음. 기사에는 대구 북구 어반아이웨어가 운영하고 안경원·면세점·백화점과 해외 5개국에 판다고 나옴 (세계일보 2025-02-05). 홈페이지와 운영사의 관계는 [확인 필요]</dd>
+<dt>판매처용</dt><dd>입점 폼, 판매처 목록, 자료 모두 없음. 연락처는 샤오홍슈 링크만. 자사몰 없이 외부 판매처로 연결</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 중국 시장을 겨냥해 "연예인 착용"과 "프로젝트(화보)"를 메뉴 앞에 둡니다. 반대로 판매처가 찾는 대구 제조 이야기, 판매처, 문의 창구는 없습니다. 우리 책자가 채울 빈칸의 대표 예입니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://www.nineaccord.com">nineaccord.com</a></p>
+</div>
+<div><figure><a href="images/homepage_nineaccord.jpg"><img src="images/homepage_nineaccord.jpg" alt="나인어코드 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: 나인어코드</figcaption></figure></div>
+</div>
+
+<div class="card">
+<div>
+<h3>3. 닥터그램 Dr.GRAM</h3>
+<span class="tag k">대구 남구</span><span class="tag">주식회사 두눈</span>
+<dl>
+<dt>메뉴</dt><dd>ABOUT, STRIP OPTICAL, WIRE OPTICAL, WIRE + SOLTAX OPTICAL, MAGAZINE, 커뮤니티</dd>
+<dt>첫 화면</dt><dd>제품 사진 한 장 (카멜레온과 안경) 뒤에 바로 상품 목록</dd>
+<dt>브랜드 이야기</dt><dd>메인에 없음. 대구는 회사 주소에만 나옴. iF 디자인 어워드 수상 목록에 "Dr.GRAM, Daegu, KR"로 올라 있지만 홈페이지에서는 보이지 않음. ABOUT 내용 [확인 필요]</dd>
+<dt>판매처용</dt><dd>입점·도매·대리점 문의, 판매처 목록, 자료 모두 없음. 다른 판매 채널은 네이버 스마트스토어 링크 하나</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 대구 작은 브랜드 홈페이지의 현실입니다. 쇼핑몰 템플릿만 있고 수상 경력, 소재(베타티타늄 등), 대구 제조처럼 판매처에 보여 줄 이야기가 드러나지 않습니다. "홈페이지는 유지 부담이 크다"는 멘토 의견을 뒷받침합니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://www.drgram.co.kr">drgram.co.kr</a></p>
+</div>
+<div><figure><a href="images/homepage_drgram.jpg"><img src="images/homepage_drgram.jpg" alt="닥터그램 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: 닥터그램</figcaption></figure></div>
+</div>
+
+<div class="card">
+<div>
+<h3>4. 로우로우 RAWROW · R EYE</h3>
+<span class="tag k">서울</span><span class="tag">가방 브랜드의 안경 라인</span>
+<dl>
+<dt>메뉴</dt><dd>ABOUT US / TRUNK / TUMBLER / BAG / EYEWEAR / ACC / SHOWCASE / PROJECT, 영어·중국어</dd>
+<dt>첫 화면</dt><dd>슬라이드 "Introducing AERO CAN". 사이트 제목 "RAWROW designs TRIPWEAR for wanderers"</dd>
+<dt>섹션 순서</dt><dd>트렁크 → 가방 → 안경(R EYE) → 협업 타일(NASA 등) → 보증 → Stockist / About Us → 브랜드 소개</dd>
+<dt>판매처용</dt><dd>Stockist 페이지가 있지만 목록 내용은 [확인 필요]. 문의 폼, 자료 없음</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 협업 타일과 평생 보증 블록이 믿을 근거 역할을 합니다. 판매처 매칭에서 "라이프스타일 편집숍" 유형을 정할 때 기준 사례로 쓸 수 있습니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://www.rawrow.com">rawrow.com</a> · <a href="https://www.rawrow.com/pages/stockist">Stockist</a></p>
+</div>
+<div><figure><a href="images/homepage_rawrow.jpg"><img src="images/homepage_rawrow.jpg" alt="로우로우 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: 로우로우</figcaption></figure></div>
+</div>
+
+<h2 id="abroad">해외 브랜드</h2>
+<p>판매처용 화면이 잘 갖춰진 곳으로 골랐습니다.</p>
+
+<div class="card">
+<div>
+<h3>5. MOSCOT</h3>
+<span class="tag o">미국 뉴욕</span><span class="tag">1915년, 가족 경영</span>
+<dl>
+<dt>메뉴</dt><dd>EYEGLASSES / SUNGLASSES / COLLECTIONS / STORY / SHOPS, 그 밖에 Craftsmanship, Size &amp; Fit</dd>
+<dt>첫 화면</dt><dd>대표 모델 렘토쉬 꾸미기 "configure your lemtosh" (캡처 시점에는 연말 배너)</dd>
+<dt>브랜드 이야기</dt><dd>STORY에 1899년 손수레부터 5대째 가족 경영까지 연대기. 제조 페이지(Craftsmanship) 따로</dd>
+<dt>판매처용</dt><dd>EU 도매 포털, 미국 도매 포털이 따로 있음 (로그인). 언론 보도 모음, 매장 찾기</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 지역별 도매 포털, 그리고 가족 연대기를 소비자 화면 한가운데 둔 점. "대구 몇 대째 안경 공장" 연대기는 책자 앞부분으로 바로 쓸 수 있는 구조입니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://moscot.com">moscot.com</a> · <a href="https://wholesale.moscot.com/">EU 도매</a> · <a href="https://wholesaleusa.moscot.com/">미국 도매</a> · <a href="https://moscot.com/pages/locations">매장</a></p>
+</div>
+<div>
+<figure><a href="images/homepage_moscot.jpg"><img src="images/homepage_moscot.jpg" alt="모스콧 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: MOSCOT</figcaption></figure>
+<figure><a href="images/homepage_moscot_wholesale.jpg"><img src="images/homepage_moscot_wholesale.jpg" alt="모스콧 도매 포털 로그인" loading="lazy"></a><figcaption>도매 포털 로그인 화면 · 출처: MOSCOT</figcaption></figure>
+</div>
+</div>
+
+<div class="card">
+<div>
+<h3>6. LUNOR</h3>
+<span class="tag o">독일</span><span class="tag">1991년, 독일 생산</span>
+<dl>
+<dt>메뉴</dt><dd>Kollektion(컬렉션) / Marke(브랜드) / Journal / Stores / Jobs, 상담(Concierge)</dd>
+<dt>첫 화면</dt><dd>35주년 한정판과 "35 JAHRE LUNOR · 1991–2026"</dd>
+<dt>섹션 순서</dt><dd>한정판 → 소재별 컬렉션 타일(아세테이트 / 스틸 / 티타늄 / 선글라스) → 영상 → Journal 글 3개 → 입구 타일 4개 (상담, 컬렉션, 브랜드, 판매처 찾기)</dd>
+<dt>브랜드 이야기</dt><dd>아주 많음. 제조(Manufaktur), 책임(Verantwortung) 페이지, "Made in Germany가 무슨 뜻인가" 글</dd>
+<dt>판매처용</dt><dd>B2B 포털 (로그인, 신규 가입 신청), 공인 파트너 매장 찾기. 자사몰 결제 없이 안경원을 통해 판매</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 소비자 화면(이야기 + 판매처 찾기)과 B2B(포털)를 깔끔하게 나눔. 소재별 컬렉션 분류는 책자 제품 페이지 목차로, "Made in Germany가 무슨 뜻인가"는 "Made in Daegu가 무슨 뜻인가" 한 장으로 옮길 수 있습니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://www.lunor.com">lunor.com</a> · <a href="https://www.lunor.com/store-locator">Store Locator</a> · <a href="https://b2b.lunor.com">B2B 포털</a></p>
+</div>
+<div><figure><a href="images/homepage_lunor.jpg"><img src="images/homepage_lunor.jpg" alt="루노 첫 화면" loading="lazy"></a><figcaption>첫 화면 (캡처 시점에는 영상 "Lunor Talks" 배너) · 출처: LUNOR</figcaption></figure></div>
+</div>
+
+<div class="card">
+<div>
+<h3>7. ØRGREEN</h3>
+<span class="tag o">덴마크 코펜하겐</span><span class="tag">1997년, 일본 수제작</span>
+<dl>
+<dt>메뉴</dt><dd>Glasses / Collections / NYHAVN / Stores / About / <b>B2B</b> (Order Online, Community, The HUB, Academy, OMA)</dd>
+<dt>첫 화면</dt><dd>"EXPLORE LATEST STYLES" 버튼, 신제품</dd>
+<dt>섹션 순서</dt><dd>신제품 → 인기 검색어 → 배너 → 브랜드 소개 → 컬렉션 6개 → 제조 섹션 "JAPAN'S CRAFT HERITAGE BRINGS PRECISION" → <b>For Retailers</b> (매장 진열 비주얼, 커뮤니티)</dd>
+<dt>판매처용</dt><dd>최상위 메뉴에 B2B를 둔 유일한 곳. 온라인 주문, 판매처 교육(Academy), 매장 진열 비주얼, 지역별 영업 담당자 목록</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 판매처에 진열 비주얼과 교육까지 줍니다. 우리 책자에 "판매처용 진열 가이드" 페이지를 넣을 근거입니다. 지역별 영업 담당자 목록은 판매처 매칭 결과를 보여 주는 방식의 참고가 됩니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://orgreenoptics.com">orgreenoptics.com</a> · <a href="https://orgreenoptics.com/find-store">Stores</a></p>
+</div>
+<div><figure><a href="images/homepage_orgreen.jpg"><img src="images/homepage_orgreen.jpg" alt="외르그린 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: ØRGREEN</figcaption></figure></div>
+</div>
+
+<div class="card">
+<div>
+<h3>8. Kirk &amp; Kirk</h3>
+<span class="tag o">영국</span><span class="tag">가족 경영 100년</span>
+<dl>
+<dt>메뉴</dt><dd>Glasses / Sunglasses / About us (Our Story, Crafting Our Eyewear 등) / Customer Care (Find Recommended Optician 등)</dd>
+<dt>첫 화면</dt><dd class="quote">"British design. Handcrafted in Italy."</dd>
+<dt>섹션 순서</dt><dd>컬렉션 → 신뢰 배지 → 카테고리 → 브랜드 특징 → 가상 착용 → 대표 모델 → 후기 → 독립 안경원 소개 → 뉴스레터 ("Are you an optician?") → 판매처 찾기</dd>
+<dt>판매처용</dt><dd>가장 잘 갖춰짐. <b>입점 신청 페이지</b>: 혜택(전 제품 취급, 입점 교육, 전담 담당자, 마케팅·트렁크쇼) → 원하는 파트너 → 신청 폼(안경사인지, 나라, 이미 취급하는지). 전문가 로그인, 판매처 찾기</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 입점 페이지의 "혜택 → 원하는 파트너 → 신청" 순서는 우리 책자 마지막 <b>입점 제안</b> 페이지의 틀로 바로 쓸 수 있습니다. 뉴스레터에서 "안경사인가요?"를 묻는 방식은 소비자와 판매처를 한 폼에서 가르는 싼 방법입니다. 제조지는 메인에 이탈리아와 프랑스가 함께 나와 [확인 필요].</div>
+<p class="sub" style="margin-top:10px"><a href="https://kirkandkirk.com">kirkandkirk.com</a> · <a href="https://kirkandkirk.com/home/become-an-optician-partner/">입점 신청</a> · <a href="https://kirkandkirk.com/find-store/">판매처 찾기</a></p>
+</div>
+<div><figure><a href="images/homepage_kirk_partner.jpg"><img src="images/homepage_kirk_partner.jpg" alt="커크 앤 커크 입점 신청 페이지" loading="lazy"></a><figcaption>입점 신청 페이지 "Become an Optician Partner" · 출처: Kirk &amp; Kirk</figcaption></figure></div>
+</div>
+
+<div class="card">
+<div>
+<h3>9. Jacques Marie Mage</h3>
+<span class="tag o">미국 LA</span><span class="tag">일본·이탈리아 수제작</span>
+<dl>
+<dt>메뉴</dt><dd>SHOP / Réserve / GALLERIES / JACQUES (La Maison, Craftsmanship, Stewardship, Journal 등)</dd>
+<dt>첫 화면</dt><dd>협업 한정판 "Kim Gordon for Jacques Marie Mage"</dd>
+<dt>섹션 순서</dt><dd>협업 → 가죽 제품 → 선글라스 → 안경 → 협업 이야기 → 기사형 콘텐츠 → Journal → GALLERIES (직영 매장 10곳)</dd>
+<dt>판매처용</dt><dd>도매·입점 메뉴는 없음. 매장 찾기에서 직영 "갤러리"와 판매처를 함께 보여 줌</dd>
+</dl>
+<div class="take"><b>가져올 점</b> 직영 매장을 "갤러리"라 부르고 도시 이름 목록으로 보여 줍니다. 판매처 목록이 브랜드의 격을 보여 주는 장치가 됩니다. 책자의 "현재 판매처" 페이지를 도시 목록으로 꾸밀 때 참고합니다.</div>
+<p class="sub" style="margin-top:10px"><a href="https://www.jacquesmariemage.com">jacquesmariemage.com</a> · <a href="https://www.jacquesmariemage.com/pages/store-locator">Store Locator</a></p>
+</div>
+<div><figure><a href="images/homepage_jmm.jpg"><img src="images/homepage_jmm.jpg" alt="자크 마리 마주 첫 화면" loading="lazy"></a><figcaption>첫 화면 · 출처: Jacques Marie Mage</figcaption></figure></div>
+</div>
+
+<h2 id="take">책자와 매칭에 가져올 점</h2>
+<div class="gap">
+<div><b>대구 브랜드는 판매처용 화면이 없음</b>나인어코드와 닥터그램 모두 브랜드·제조 이야기, 입점 문의, 판매처 목록이 없습니다. 해외 브랜드는 소비자 화면과 판매처 화면을 나눠 둡니다. 이 빈칸을 홈페이지 대신 <b>책자 한 권</b>으로 채우는 것이 바뀐 기획과 맞습니다.</div>
+<div><b>판매처 자료는 공개하지 않음</b>9곳 모두 카탈로그 PDF를 공개하지 않고, 해외는 로그인한 B2B 포털 안에서만 줍니다. 작은 브랜드는 포털을 만들 수 없으니, 판매처에 맞춘 책자 PDF를 대신 만들어 주는 것이 차별점이 됩니다.</div>
+<div><b>책자 목차 (안)</b>① 브랜드 연대기 (MOSCOT) → ② Made in Daegu가 무슨 뜻인가 (LUNOR) → ③ 소재별 컬렉션 (LUNOR) → ④ 진열 가이드 (ØRGREEN) → ⑤ 현재 판매처 (Jacques Marie Mage) → ⑥ 입점 제안: 혜택, 원하는 파트너, 연락처 (Kirk &amp; Kirk) <code>[결정 필요]</code></div>
+<div><b>판매처 매칭 결과 화면</b>판매처 목록은 나라·도시 필터에 지도를 붙인 형식이 많습니다 (블루엘리펀트, LUNOR, ØRGREEN, Kirk &amp; Kirk). 매칭 결과도 도시, 판매처 종류, 지도로 보여 주면 대표에게 익숙합니다.</div>
+</div>
+
+<h2 id="limit">확인하지 못한 것</h2>
+<div class="box"><ul style="margin:0;padding-left:20px">
+<li>홈페이지를 찾지 못하거나 열지 못한 곳: 프로젝트프로덕트(접속 거부), 카린(조사 때 주소 연결 실패. 상세페이지 레퍼런스의 caringlasses.com 자사몰은 열림), 브리즘, 바이코즈, 루페토, 티페이스, 래쉬, 에이치핀, 원업(와디즈 펀딩 페이지만), Mykita(403).</li>
+<li>나인어코드 브랜드 소개 글(이미지로만 되어 있음), 닥터그램 ABOUT, 로우로우 판매처 목록, ØRGREEN 매장 지도, Kirk &amp; Kirk 제조지는 다시 봐야 합니다 <code>[확인 필요]</code>.</li>
+<li>내용은 대부분 페이지 글을 읽어 정리했고, 캡처는 첫 화면과 판매처용 화면만 찍었습니다. 캡처 시점(12/10)에는 연말 배너가 걸린 곳이 많아 평소 첫 화면과 다를 수 있습니다.</li>
+</ul></div>
+
+<div class="warn">이미지 사용 안내. 이 문서의 캡처는 각 브랜드의 화면입니다. 팀 내부 조사용이며, 우리 서비스 화면이나 홍보물에는 쓰지 않습니다.</div>
+
+</div>
+</body>
+</html>
