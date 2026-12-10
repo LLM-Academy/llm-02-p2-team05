@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레퍼런스: 실제 안경 상세페이지는 어떻게 되어 있나</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F6F5F1;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#2C2C2A;line-height:1.65;word-break:keep-all}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 72px}
+h1{font-size:30px;line-height:1.3;margin:0 0 8px}
+h2{font-size:23px;margin:56px 0 6px}
+h3{font-size:19px;margin:0 0 2px}
+h4{font-size:15px;margin:14px 0 4px}
+p{margin:0 0 12px}
+a{color:#0C447C}
+.sub{color:#5F5E5A;font-size:14px}
+.box{background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:18px 22px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+nav a{background:#fff;border:1px solid #D3D1C7;border-radius:16px;padding:4px 14px;font-size:14px;text-decoration:none}
+.tbl{overflow-x:auto;background:#fff;border:1px solid #D3D1C7;border-radius:10px}
+table{width:100%;min-width:900px;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid #EDEBE4}
+tr:first-child th{border-top:0;background:#F1EFE8}
+.page{display:grid;grid-template-columns:1fr 360px;gap:24px;background:#fff;border:1px solid #D3D1C7;border-radius:10px;padding:20px 22px;margin-top:18px}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 9px;margin-right:6px;background:#E6F1FB;color:#0C447C}
+.tag.g{background:#F1EFE8;color:#5F5E5A}
+ol.order{margin:4px 0 0;padding-left:22px;font-size:14px}
+ol.order li{margin:2px 0}
+ul{margin:4px 0 0;padding-left:20px;font-size:14px}
+.quote{font-size:14px;color:#444;background:#F6F5F1;border-left:3px solid #B4B2A9;padding:6px 12px;margin:4px 0}
+.take{background:#EAF3DE;border-radius:8px;padding:10px 14px;font-size:14px;margin-top:12px}
+.take b{color:#27500A}
+.scroll{height:640px;overflow-y:auto;background:#EDEBE4;border:1px solid #D3D1C7;border-radius:8px}
+.scroll:focus{outline:2px solid #185FA5;outline-offset:-2px}
+.scroll img{display:block;width:100%;height:auto}
+.cap{font-size:12px;color:#6B6A64;margin-top:6px}
+.blocks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.blocks span{background:#fff;border:1px solid #0C447C;color:#0C447C;border-radius:6px;padding:6px 12px;font-size:14px;font-weight:700}
+.blocks span.c{border-style:dashed;color:#5F5E5A;border-color:#888780;font-weight:400}
+.warn{background:#FAECE7;border:1px solid #993C1D;border-radius:10px;padding:14px 18px;color:#712B13;font-size:14px;margin-top:20px}
+@media(max-width:860px){.page{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>레퍼런스: 실제 안경 상세페이지는 어떻게 되어 있나</h1>
+<p class="sub">조사·캡처일 2026-12-10 · 판매 중인 상품 페이지 7곳을 열어 위에서부터 끝까지 확인 · 오른쪽 캡처는 칸 안에서 스크롤하면 끝까지 볼 수 있습니다 · 캡처는 PC 화면(폭 1280px)을 줄인 것입니다</p>
+
+<nav>
+<a href="#why">왜 판매처별로 봤나</a><a href="#table">한눈에 비교</a><a href="#carin">카린</a><a href="#musinsa">무신사</a><a href="#29cm">29CM</a><a href="#wconcept">W컨셉</a><a href="#11st">11번가</a><a href="#domeggook">도매꾹</a><a href="#aceandtate">Ace &amp; Tate</a><a href="#take">가져올 점</a><a href="#limit">확인하지 못한 것</a>
+</nav>
+
+<h2 id="why">왜 판매처별로 봤나</h2>
+<p>바뀐 기획(12/10 멘토링 발표 자료 v7)은 "브랜드 정보 입력 → AI가 판매처 매칭 → <b>그 판매처에 맞춘</b> 상세페이지·책자"입니다. 같은 안경도 어디서 파느냐에 따라 상세페이지 모양이 달라서, 판매처 종류마다 하나 이상 골랐습니다: 브랜드 자사몰, 패션 플랫폼(무신사, 29CM, W컨셉), 오픈마켓(11번가), 도매·위탁몰(도매꾹), 해외 자사몰.</p>
+<p class="sub">젠틀몬스터와 블루엘리펀트는 <a href="20261209_detail_page_reference_v1.md">참고 상세페이지 분석 v1</a>에서 이미 봐서 이번에는 다시 열지 않았습니다.</p>
+
+<h2 id="table">한눈에 비교</h2>
+<div class="tbl"><table>
+<tr><th>판매처 종류</th><th>예시</th><th>상세 형식</th><th>맨 위에 두는 것</th><th>착용컷</th><th>사이즈 표기</th><th>소재·원산지</th><th>말투</th></tr>
+<tr><td>브랜드 자사몰</td><td>카린, Ace &amp; Tate</td><td>텍스트 스펙 + 이미지 블록 여러 장</td><td>모델 화보, 착용컷</td><td>꼭 있음 (Ace &amp; Tate는 남녀 둘 다)</td><td>mm, A~E 도식, 무게, <b>핏 등급</b></td><td>소재는 분명, 원산지는 약함</td><td>감성 한 줄 + 짧은 스펙</td></tr>
+<tr><td>패션 플랫폼</td><td>무신사, 29CM, W컨셉</td><td>브랜드가 만든 이미지 블록 또는 긴 이미지 1장 + 플랫폼 공통 표</td><td>화보 또는 제품컷</td><td>있는 곳(리에티)과 없는 곳(리끌로우, 사가와후지이)</td><td>mm(브랜드) + <b>cm 실측표</b>(무신사)</td><td>정보고시에 제조국</td><td>브랜드 톤</td></tr>
+<tr><td>오픈마켓</td><td>11번가</td><td>긴 이미지, 모음전은 수십 장</td><td><b>국내생산·MADE IN KOREA 배지</b>, 무게</td><td>거의 없음</td><td>cm, 사진 위 화살표, 중량</td><td>"국산" 강조</td><td>키워드 나열, 기능 위주</td></tr>
+<tr><td>도매·위탁몰</td><td>도매꾹</td><td>긴 이미지 1~2장 + 공급사 공지 이미지</td><td>기능(블루라이트), 착용컷</td><td>실사 1장 + <b>마네킹 두상</b></td><td>cm 도식 + 간단한 표</td><td>"중국 OEM", "플라스틱"</td><td>친근한 말투</td></tr>
+</table></div>
+
+<h2>판매처별 상세페이지</h2>
+
+<div class="page" id="carin">
+<div>
+<h3>1. 카린 CARIN · ARNO R_C3</h3>
+<span class="tag">브랜드 자사몰</span><span class="tag g">218,000원 · 리뷰 366</span>
+<h4>위에서부터 구성 순서</h4>
+<ol class="order">
+<li>사진 5장 (첫 장은 크림색 배경 정면 제품컷)</li>
+<li>상품명, 가격, 짧은 설명 한 단락</li>
+<li>컬러 선택 썸네일 (C1, C2, C3)</li>
+<li>제품정보 표: Design by Korea / 컬러 / 소재 / 보증 / A~E 사이즈 / 무게</li>
+<li>접는 칸: 렌즈 정보, 배송·반품, 주의사항, A/S, 회원 혜택</li>
+<li>상세 이미지: 모델 화보 → 착용컷 3장 → Product Detail (디테일 확대, 사이즈 도식, <b>핏 슬라이더</b>) → 패키지 (모든 상품 공통)</li>
+<li>리뷰, 관련 상품</li>
+</ol>
+<h4>사진 종류</h4>
+<ul><li>정면 제품컷, 위에서 본 컷 (다리를 편 상태), 디테일 확대 2장 (코패드, 테 라인), 패키지</li><li>여성 모델 1명 착용컷 4장 이상. 남성 착용컷과 접은 모습은 이 상품에서 보지 못함</li></ul>
+<h4>들어가는 정보</h4>
+<ul><li>사이즈 A 전체폭 142 / B 렌즈폭 52 / C 렌즈높이 39 / D 브릿지 21 / E 다리 148 (mm), 표와 도식 둘 다</li><li>무게 16g, 소재 아세테이트, 보증 6개월, 블루라이트 렌즈 기본 장착</li><li>핏 슬라이더 2개: 좁음↔넓음, 낮음↔높음</li></ul>
+<h4>문구</h4>
+<div class="quote">"슬림한 프레임과 부드러운 오벌 쉐입으로 완성된 뿔테 안경"</div>
+<div class="take"><b>가져오고 싶은 점</b><ul><li>숫자 사이즈 옆에 <b>핏 슬라이더</b>를 두어 얼굴 크기 감을 쉽게 전함</li><li>사이즈 표와 A~E 도식을 한 블록에</li><li>패키지·A/S 이미지는 모든 상품이 같은 파일을 씀 → 우리도 "브랜드 공통 블록"으로 한 번 만들어 재사용</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://caringlasses.com/product/detail.html?product_no=3124">caringlasses.com · ARNO R_C3</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_carin.jpg" alt="카린 ARNO R_C3 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 · 출처: 카린 자사몰</p></div>
+</div>
+
+<div class="page" id="musinsa">
+<div>
+<h3>2. 리에티 RIETI · ANNA C3 (무신사)</h3>
+<span class="tag">패션 플랫폼</span><span class="tag g">후기 172 · 누적판매 1.1천 개 이상</span>
+<h4>위에서부터 구성 순서 (상세 이미지 파일 이름 순서 그대로)</h4>
+<ol class="order">
+<li>무신사 공통: 사진 8장 → 품번·성별·시즌·누적판매 → 배송 배지</li>
+<li><code>01_intro</code>: 브랜드 로고 → 여성 모델 화보 → 컬러별 제품컷 (정면, 45도, 접은 모습)</li>
+<li><code>02_material</code>: 프레임·렌즈 설명 → 블루라이트 파장 도표 → 디테일 확대</li>
+<li>후기 모음 이미지</li>
+<li><code>03_c1~c4</code> + <code>_fitting</code>: 컬러별 제품컷과 착용컷을 4컬러만큼 반복</li>
+<li><code>04_info</code>: 프레임, 렌즈, 무게, 사이즈 A~E 도식</li>
+<li><code>05_package</code> · <code>06_brandstory</code> · <code>07_notice</code>: 모든 상품 공통</li>
+<li>무신사 공통: 안경 사이즈 실측표 (cm), 추천 상품</li>
+</ol>
+<h4>사진 종류</h4>
+<ul><li>여성 모델 착용컷 다수 (컬러별 피팅컷 4세트), 정면, 45도, 접은 모습, 디테일, 패키지. 남성 착용컷 없음</li></ul>
+<h4>들어가는 정보</h4>
+<ul><li>사이즈 두 번: 브랜드 이미지 mm (A 137 / B 49 / C 40 / D 19 / E 145)와 무신사 실측표 cm (13.7 / 4.9 / 4 / 1.9 / 14.5)</li><li>프론트 TR-90, 템플 아세테이트, 렌즈 PC (탈부착), 무게 16g (렌즈 제외)</li><li>구성품: 케이스, 파우치, 품질보증서 카드, 안경닦이</li></ul>
+<h4>문구</h4>
+<div class="quote">"측정 위치나 방법에 따라 약간의 오차가 발생할 수 있습니다."</div>
+<div class="take"><b>가져오고 싶은 점</b><ul><li><b>상세를 블록 파일로 나눔</b>: 상품별 블록(intro, material, 컬러, 피팅, info)과 공통 블록(package, brandstory, notice). 우리 템플릿 구조로 거의 그대로 쓸 수 있음</li><li>플랫폼이 cm 실측표를 따로 요구 → 판매처마다 단위와 항목을 맞춰 내보내야 함</li><li>컬러마다 "제품컷 + 착용컷"을 한 세트로 반복</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.musinsa.com/products/4988542">musinsa.com/products/4988542</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_musinsa.jpg" alt="무신사 리에티 ANNA 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 · 출처: 무신사</p></div>
+</div>
+
+<div class="page" id="29cm">
+<div>
+<h3>3. 사가와후지이 · S5072 (29CM)</h3>
+<span class="tag">패션 플랫폼</span><span class="tag g">반면교사 · 상세 이미지 2장 (2017년 등록)</span>
+<h4>위에서부터 구성 순서</h4>
+<ol class="order"><li>사진 2장</li><li>가격, 혜택, 배송</li><li>브랜드</li><li>도수 없음 안내</li><li>상품 설명 텍스트</li><li>탭: 배송·교환, 상품정보 고시, 판매자 정보</li></ol>
+<h4>사진 종류</h4>
+<ul><li>제품컷 2장뿐. 착용컷 없음</li></ul>
+<h4>들어가는 정보</h4>
+<ul><li>사이즈 "47x21 148" 한 줄, 아세테이트, 원산지 China OEM, 보증 90일</li><li>무게, 케이스, 핏 안내 없음</li></ul>
+<h4>문구</h4>
+<div class="quote">"도수 렌즈가 필요하신 분들은 제품 수령 후 가까운 안경점 방문"</div>
+<div class="take"><b>가져오고 싶은 점</b><ul><li>착용컷과 무게가 없으면 20만 원대 상품도 설득력이 떨어짐</li><li>다만 "도수 렌즈는 안경원에서 맞추세요" 안내는 온라인 안경테 판매에 꼭 필요한 문장</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.29cm.co.kr/products/159404">29cm.co.kr/products/159404</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_29cm.jpg" alt="29CM 사가와후지이 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 · 출처: 29CM</p></div>
+</div>
+
+<div class="page" id="wconcept">
+<div>
+<h3>4. 리끌로우 RECLOW · E273 CRYSTAL (W컨셉)</h3>
+<span class="tag">패션 플랫폼</span><span class="tag g">긴 이미지 1장 (960×8518)</span>
+<h4>위에서부터 구성 순서 (긴 이미지 한 장 안)</h4>
+<ol class="order"><li>투명 프레임 제품컷 (정면 → 45도 → 상품명·소재 → 측면·디테일 → 위에서 본 컷)</li><li>디자인 설명 짧은 문단</li><li>CASE: 케이스 사진 4컷</li><li>SIZE INFO: 도식 + A~E (mm), MATERIAL</li><li>NOTICE: 구매 유의사항, 교환·반품 → 브랜드 로고</li></ol>
+<h4>사진 종류</h4>
+<ul><li>제품컷만 (정면, 45도, 측면, 디테일, 위에서 본 컷, 케이스). <b>착용컷 없음</b></li></ul>
+<h4>들어가는 정보</h4>
+<ul><li>A 전면 146 / B 브릿지 20 / C 렌즈가로 55 / D 템플 142 / E 렌즈세로 51 (mm)</li><li>소재, 케이스, 제조국 CHINA, UV400 렌즈. 무게는 보이는 곳에 없음</li></ul>
+<div class="take"><b>가져오고 싶은 점</b><ul><li>저가 상품은 <b>긴 이미지 1장</b>이면 무신사·W컨셉·자사몰에 그대로 붙여 넣을 수 있음 → "긴 이미지 1장 내보내기"가 필요한 이유</li><li>투명 프레임은 흰 배경 + 디테일 확대로 질감을 보여 줌</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.wconcept.co.kr/Product/301930655">wconcept.co.kr/Product/301930655</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_wconcept.jpg" alt="W컨셉 리끌로우 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 · 출처: W컨셉</p></div>
+</div>
+
+<div class="page" id="11st">
+<div>
+<h3>5. 11번가 · ENA 국산 TR 뿔테 / 제임스아이웨어 (대구 공장 직영)</h3>
+<span class="tag">오픈마켓</span><span class="tag g">캡처는 제임스아이웨어</span>
+<h4>ENA eyewear 모음전: 위에서부터 구성 순서</h4>
+<ol class="order"><li>브랜드 배너: MADE IN KOREA 배지, "100% 국내생산 안경테", 자체 제작·생산·유통</li><li>무게 안내 띠: 평균 5~7g (데모렌즈 포함)</li><li>모델별 블록: 컬러명 → 큰 제품컷 → 기능 아이콘 (내열·내한, 초경량 등) → 사이즈 도식 (cm) + 중량 → 다리를 편 컷, 뒤에서 본 컷</li><li>이 블록을 모델·컬러 수만큼 반복 (이미지 약 80장)</li><li>하단 고객센터 배너</li></ol>
+<div class="quote">"100% 국내생산 안경테"</div>
+<div class="quote">"안경테의 중량은 평균 5~7g의 데모렌즈를 포함한 무게입니다."</div>
+<h4>제임스아이웨어 BT 7069 (판매자 주소 대구 북구)</h4>
+<ul><li>상품명에 "가벼운 국산 안경테/투톤/대구/공장직영" 키워드를 나열</li><li>상세는 상품 이미지 1장 + 배송 안내 1장뿐이고, 외부 이미지 서버라 캡처 시점에 이미지가 열리지 않음</li><li>상품정보 고시는 모두 "상품상세설명 참조", 브랜드 "알수 없음"</li></ul>
+<div class="take"><b>가져오고 싶은 점</b><ul><li>오픈마켓은 <b>"국내생산, MADE IN KOREA"를 첫 화면 배지</b>로 둠 → 대구 제조사가 가장 먼저 내세울 강점</li><li>실측 6항목을 cm로, 사진 위에 화살표로 표시. 무게에 데모렌즈가 포함됐는지까지 적음</li><li>제임스아이웨어는 <b>대구 소규모 제조사의 지금 모습</b>: 이미지 2장, 정보고시 빈칸, 깨질 수 있는 외부 이미지 → 우리가 풀 문제의 근거</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.11st.co.kr/products/1911770">ENA 모음전</a> · <a href="https://www.11st.co.kr/products/113495200">제임스아이웨어 BT 7069</a> · ENA 페이지는 캡처 도구에서 시간 초과로 찍지 못해 조사 메모로만 정리했습니다</p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_11st_james.jpg" alt="11번가 제임스아이웨어 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">제임스아이웨어 페이지 전체. 상세 영역이 거의 비어 있음 · 출처: 11번가</p></div>
+</div>
+
+<div class="page" id="domeggook">
+<div>
+<h3>6. 어나더뷰 2780 블루라이트 차단 안경 (도매꾹)</h3>
+<span class="tag">도매·위탁몰</span><span class="tag g">1,100원 · 최소 5개</span>
+<h4>위에서부터 구성 순서</h4>
+<ol class="order"><li>도매꾹 공통: 가격, 최소구매수량, 재고, 원산지 → <b>"상세설명 이미지 사용여부: 사용불가"</b></li><li>공급사 공지 이미지 (검수 안내, KC 인증, 반품 공지, 기획전 배너)</li><li>상세 1: 블루라이트 렌즈 설명 → 여성 착용컷 → 컬러 4종 → 짧은 문장</li><li>상세 2 (긴 이미지 860×9490): 컬러별 [마네킹 두상 착용컷 → 45도 제품컷] 반복 → 사이즈 도식 (cm) → 표 → 측정 오차·모니터 색상 안내</li><li>도매꾹 공통: 정보고시, 거래 조건, 공급사 정보</li></ol>
+<h4>사진 종류</h4>
+<ul><li>여성 착용컷 1장, <b>마네킹 두상 착용컷</b> (컬러별), 45도 제품컷. 정면·측면·패키지 없음</li></ul>
+<h4>문구</h4>
+<div class="quote">"블루라이트를 효과적으로 차단하여 눈의 피로를 줄여줍니다."</div>
+<div class="take"><b>가져오고 싶은 점</b><ul><li>도매몰은 <b>재판매자가 상세 이미지를 써도 되는지</b>를 칸으로 표시함 → 위탁 판매처용으로 만들 때는 "가져다 써도 되는 버전"(공급사 공지 빼고)을 따로 내보내는 기능 검토</li><li>마네킹 두상 착용컷: 모델 없이 착용 비율을 보여 주는 싼 방법 (AI 착용컷의 비교 대상)</li><li>같은 모델이 "어나더뷰 / 하이뷰 / 브랜드 없음" 세 이름으로 따로 올라옴 → 위탁 채널은 같은 상세를 여러 이름으로 다시 씀</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.domeggook.com/60158011">domeggook.com/60158011</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_domeggook.jpg" alt="도매꾹 어나더뷰 2780 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 · 출처: 도매꾹</p></div>
+</div>
+
+<div class="page" id="aceandtate">
+<div>
+<h3>7. Ace &amp; Tate · Brooks Black</h3>
+<span class="tag">해외 자사몰</span><span class="tag g">렌즈 포함 £145부터</span>
+<h4>위에서부터 구성 순서</h4>
+<ol class="order"><li>사진: <b>여성 착용 → 남성 착용</b> → 정면 → 펼친 모습 → 측면 → 연출컷</li><li>상품명, 가격 (도수 렌즈 포함), 컬러</li><li>렌즈 고르고 구매 버튼</li><li>혜택 3줄: 30일 무료 반품, 무료배송, 프레임·렌즈 2년 보증</li><li>짧은 소개 한 단락</li><li>Specifications: 도수, 렌즈, 구성품, 소재 → "Show all"을 누르면 렌즈폭, 브릿지, 다리, 프레임 폭</li><li>"These would look good on you." 추천</li></ol>
+<h4>들어가는 정보</h4>
+<ul><li>렌즈폭 54mm, 다리 145mm, 프레임 폭 128mm + 폭 등급 (Narrow / Medium / Wide)</li><li>소재, 렌즈 (초박형, 긁힘 방지), 구성품, 사이즈 가이드 링크</li></ul>
+<div class="quote">"30 days no-questions-asked free returns"</div>
+<div class="take"><b>가져오고 싶은 점</b><ul><li><b>남녀 착용컷을 같은 구도로 맨 앞에</b> + 제품컷 4종(정면, 펼친 모습, 측면, 연출)을 표준 세트로</li><li>사이즈 숫자 옆에 <b>폭 등급(좁음/보통/넓음)</b> → 카린 핏 슬라이더와 같은 생각</li><li>긴 이미지 없이 텍스트 스펙과 정해진 사진으로 끝냄. 한국 판매처와 반대 방향이라, 해외 판매처용 버전을 만들 때 참고</li></ul></div>
+<p class="sub" style="margin-top:10px">링크: <a href="https://www.aceandtate.com/gb/brooks-medium-black">aceandtate.com/gb/brooks-medium-black</a></p>
+</div>
+<div><div class="scroll" tabindex="0"><img src="images/reference_aceandtate.jpg" alt="Ace and Tate Brooks 상세페이지 전체 캡처" loading="lazy"></div><p class="cap">페이지 전체 (쿠키 동의 창은 누르지 않고 화면에서 지운 상태) · 출처: Ace &amp; Tate</p></div>
+</div>
+
+<h2 id="take">우리 상세페이지에 가져올 점</h2>
+
+<h4>1. 블록 구조 (리에티 파일 구조 기준)</h4>
+<div class="blocks"><span>인트로·화보</span><span>소재·디테일</span><span>컬러별 제품컷 + 착용컷</span><span>사이즈와 핏</span><span class="c">패키지 (공통)</span><span class="c">브랜드 이야기 (공통)</span><span class="c">공지 (공통)</span></div>
+<p class="sub">점선은 브랜드마다 한 번 만들어 모든 상품에 다시 쓰는 블록입니다.</p>
+
+<h4>2. 판매처마다 다르게 내보내기</h4>
+<div class="tbl"><table style="min-width:700px">
+<tr><th>판매처</th><th>바꿔서 내보낼 것</th><th>근거</th></tr>
+<tr><td>브랜드 자사몰</td><td>블록 여러 장 + 텍스트 스펙, 핏 등급</td><td>카린, Ace &amp; Tate</td></tr>
+<tr><td>패션 플랫폼</td><td>긴 이미지 1장 + cm 실측값을 따로 (실측표 입력용)</td><td>무신사 실측표, W컨셉 긴 이미지</td></tr>
+<tr><td>오픈마켓</td><td>국산 배지와 무게를 맨 위로, 상품정보 고시 칸 자동 채우기</td><td>ENA, 제임스아이웨어</td></tr>
+<tr><td>도매·위탁몰</td><td>재판매자가 가져다 써도 되는 버전 (공급사 공지 제외, 사용 허용 표시)</td><td>도매꾹 "이미지 사용여부"</td></tr>
+</table></div>
+
+<h4>3. 사이즈 블록 표준</h4>
+<p>A 전체폭 / B 렌즈폭 / C 렌즈높이 / D 브릿지 / E 다리 + 무게 (렌즈 포함 여부) + 핏 등급 (좁음~넓음). mm와 cm를 자동으로 바꿔 줌. 7곳 중 핏을 그림으로 보여 준 곳은 카린과 Ace &amp; Tate뿐이고, 둘 다 브랜드 자사몰입니다. 안경만의 차별점(얼굴 맞춤 착용감)을 보여 줄 자리입니다.</p>
+
+<h4>4. 사진 세트 표준</h4>
+<p>정면, 45도, 측면, 펼친 모습, 디테일 2장 + 착용컷 (여, 남). 착용컷이 없으면 마네킹이나 AI 착용컷으로 대신합니다. 7곳 중 3곳(29CM, W컨셉, 11번가)은 착용컷이 없었습니다.</p>
+
+<h4>5. 꼭 넣을 안내 문장</h4>
+<ul><li>도수 렌즈는 안경원에서 맞춰야 한다는 안내 (29CM)</li><li>실측 오차 안내 (무신사, 도매꾹)</li><li>모니터 색상 차이 안내 (도매꾹)</li><li>무게에 렌즈가 포함됐는지 (ENA, 리에티)</li></ul>
+
+<h2 id="limit">확인하지 못한 것</h2>
+<div class="box"><ul style="margin:0">
+<li>쿠팡 (접속 차단 403)과 네이버 스마트스토어 (브라우저 안전 제한)는 열지 못했습니다. 오픈마켓은 11번가로 대신했습니다 <code>[확인 필요]</code>.</li>
+<li>Warby Parker (404·403), Zenni (404)는 열리지 않아 해외는 Ace &amp; Tate 1곳입니다.</li>
+<li>프로젝트프로덕트는 공식몰 주소를 찾지 못했습니다.</li>
+<li>11번가 ENA 페이지는 조사 때 열어 봤지만 캡처 도구에서는 시간 초과로 찍히지 않았습니다.</li>
+<li>카린 상세 이미지의 두 번째 블록, 리끌로우 무게, 각 상품의 원산지 일부는 보지 못했습니다.</li>
+</ul></div>
+
+<div class="warn">이미지 사용 안내. 이 문서의 캡처와 인용 문구는 각 브랜드와 쇼핑몰의 것입니다. 팀 내부 조사용이며, 우리 서비스 화면이나 홍보물에는 쓰지 않습니다.</div>
+
+</div>
+</body>
+</html>
