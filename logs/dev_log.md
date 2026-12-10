@@ -138,3 +138,4 @@
 | 2026-12-11 | `pmj1124` | feat/웹: 내 작업실에 6단계 안내 띠와 제품별 지금 단계 표시 | [#136](https://github.com/LLM-Academy/llm-02-p2-team05/pull/136) | [20261210_web_workspace_steps.md](conversations/20261210_web_workspace_steps.md) |
 | 2026-12-11 | `pmj1124` | docs/조사: 상세페이지 만드는 곳 경쟁사 조사 통합본 추가 | [#139](https://github.com/LLM-Academy/llm-02-p2-team05/pull/139) | [20261210_competitor_merge.md](conversations/20261210_competitor_merge.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 홍보물 직접 편집과 필수 입력 추가 | [#140](https://github.com/LLM-Academy/llm-02-p2-team05/pull/140) | [20261211_web_editor.md](conversations/20261211_web_editor.md) |
+| 2026-12-11 | `so-jung0729` | docs/기획: 공장 웹과 안경원 웹으로 나눈 4일차 산출물과 PDF 추가 | [#137](https://github.com/LLM-Academy/llm-02-p2-team05/pull/137) | [20261210_day4_plan.md](conversations/20261210_day4_plan.md) |
