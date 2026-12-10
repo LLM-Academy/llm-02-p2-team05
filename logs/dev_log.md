@@ -112,3 +112,4 @@
 | 2026-12-10 | `lovechoi527` | docs/plan: 4일차 팀 담당과 단계별 제작 일정 v1 | [#109](https://github.com/LLM-Academy/llm-02-p2-team05/pull/109) | 없음 |
 | 2026-12-10 | `lovechoi527` | docs/plan: 4일차 기능 목록 v1 (X1 MVP 포함) | [#110](https://github.com/LLM-Academy/llm-02-p2-team05/pull/110) | 없음 |
 | 2026-12-10 | `lovechoi527` | docs/plan: 2·3일차 기획 변경 이력 v1 (4일차 보완 기획안) | [#112](https://github.com/LLM-Academy/llm-02-p2-team05/pull/112) | 없음 |
+| 2026-12-10 | `lovechoi527` | docs/plan: 12/10 현직자 멘토링 피드백 추가 | [#113](https://github.com/LLM-Academy/llm-02-p2-team05/pull/113) | [20261210_mentoring_feedback_pr.md](conversations/20261210_mentoring_feedback_pr.md) |

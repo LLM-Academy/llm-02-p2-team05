@@ -1562,3 +1562,12 @@
 
     **왜 바꿨나**
     - 4일차 준비물 "보완한 기획안: 바꾼 부분과 이유 한 줄씩"을 채우기 위해서입니다.
+
+### [#113](https://github.com/LLM-Academy/llm-02-p2-team05/pull/113) docs/plan: 12/10 현직자 멘토링 피드백 추가
+
+- `lovechoi527` · `docs/mentoring-feedback-1210` → `dev` · 11:28 병합 · 파일 3개 · +116 −1
+- 대화 기록: [20261210_mentoring_feedback_pr.md](conversations/20261210_mentoring_feedback_pr.md)
+- 변경 내용
+
+    - 12/10 현직자 멘토링 회의록을 `docs/plan/feedback/20261210_mentoring_feedback_v1.md`로 추가 (원본 파일명의 한글을 영문 규칙에 맞춰 바꿈, 내용 동일)
+    - `docs/README.md`의 `plan/feedback/` 설명에 새 파일 한 줄 추가
