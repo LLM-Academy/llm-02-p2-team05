@@ -1,0 +1,78 @@
+﻿표,열 이름,받을 정보,넣는 사람,필수 여부,형식,예시 (지어낸 값),지금 웹,쓰는 곳,근거
+brands (브랜드),id,브랜드 번호,자동,,번호,,자동,연결,
+brands (브랜드),name,브랜드 이름,공장,필수,글,MUYEONG,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 1
+brands (브랜드),target_ages,주 손님 나이대,공장,필수,여러 개 고르기,"20~30대, 40~50대",있음,추천,docs/research/matching/20261210_partner_matching_criteria_v1.md 1절
+brands (브랜드),email,연락받을 이메일,공장,필수,글,hello@example.com,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 7
+brands (브랜드),sales_channels,지금 파는 곳 (온라인 판매 여부 포함),공장,권장,여러 개 고르기,"자사몰, 안경원",없음,"추천, 상세페이지",docs/research/customer/20261210_painpoint_v3.md 3절 안경원
+brands (브랜드),makes_own,직접 디자인·생산하는지,공장,권장,예/아니오,예,없음,추천,docs/research/reference/backup/20261210_consignment_company_v1.html 2절 (W컨셉·29CM 조건)
+brands (브랜드),monthly_capacity,한 달에 만들 수 있는 수량 (장),공장,권장,숫자,500,없음,추천,docs/research/matching/20261210_partner_matching_criteria_v1.md 4절
+brands (브랜드),story,브랜드를 시작한 이야기,공장,권장,글,쓰고 싶은 안경이 없어서 직접 만들었어요,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 5
+brands (브랜드),founded_year,시작한 해 (브랜드 소개를 넣을 때는 필수),공장,권장,숫자,2005,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 5
+brands (브랜드),motto,한 줄 소개,공장,선택,글,오래 쓰는 좋은 안경,있음,상세페이지,apps/web/js/screens.js 브랜드 질문
+brands (브랜드),strengths,브랜드 강점,공장,선택,여러 개 고르기,"디자인, 좋은 소재",있음,추천,apps/web/js/screens.js 브랜드 질문
+brands (브랜드),quote,대표님 한마디,공장,선택,글,안경은 얼굴의 일부라고 생각합니다,있음,상세페이지,apps/web/js/screens.js 브랜드 질문
+products (제품),id,제품 번호,자동,,번호,,자동,연결,
+products (제품),brand_id,어느 브랜드 제품인지,자동,,번호,,자동,연결,
+products (제품),model_name,모델 이름,공장,필수,글,M-07,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 1
+products (제품),product_type,종류 (안경테·선글라스 등),공장,필수,하나 고르기,안경테,있음,추천,docs/research/reference/backup/20261210_mall_category_filter_v1.md 2-1절
+products (제품),frame_shape,테 모양,공장,필수,하나 고르기,라운드,있음,"상세페이지, 추천",docs/research/category/20261210_eyewear_category_v1.md 1절
+products (제품),rim_type,림 형태 (풀림·반무테·무테),공장,필수,하나 고르기,풀림,있음,"상세페이지, 추천",docs/research/category/20261210_eyewear_category_v1.md 1절
+products (제품),lens_width_mm,렌즈폭 (mm),공장,필수,숫자,48,있음,상세페이지,docs/plan/page_structure.md 3절 / 상세페이지 91곳 중 73곳이 사이즈를 적음
+products (제품),bridge_mm,브릿지 (mm),공장,필수,숫자,21,있음,상세페이지,docs/plan/page_structure.md 3절
+products (제품),temple_length_mm,다리 길이 (mm),공장,필수,숫자,145,있음,상세페이지,docs/plan/page_structure.md 3절
+products (제품),lens_height_mm,렌즈 높이 (mm),공장,권장,숫자,42,없음,상세페이지,docs/research/reference/backup/20261210_mall_category_filter_v1.md 2-1절 (무신사 실측)
+products (제품),frame_width_mm,테 전체 폭 (mm). 얼굴 크기 안내에 씀,공장,권장,숫자,140,없음,상세페이지,docs/research/reference/backup/20261210_mall_category_filter_v1.md 2-1절 / docs/research/customer/20261210_painpoint_v3.md 3순위
+products (제품),front_material,앞테 소재,공장,필수,글,순티타늄,있음,"상세페이지, 추천",docs/plan/page_structure.md 2절 섹션 2 / 91곳 중 71곳이 소재를 적음
+products (제품),temple_material,다리 소재,공장,필수,글,베타티타늄,있음,"상세페이지, 추천",docs/plan/page_structure.md 2절 섹션 2
+products (제품),nose_pad_material,코받침 소재,공장,선택,글,실리콘,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2
+products (제품),weight_g,무게 (g),공장,필수,숫자,14,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 2 / 91곳 중 25곳만 적어 차별점이 됨
+products (제품),weight_with_lenses,렌즈를 포함한 무게인지,공장,필수,예/아니오,아니오,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 2
+products (제품),selling_points,자랑할 점,공장,권장,여러 개 고르기,"가벼워요, 탄성이 좋아요",있음,"상세페이지, 추천",apps/web/js/studio.js 제품 질문
+products (제품),fit_features,착용감 (낮은 콧대 맞춤·코받침 조절·다리 조절 등),공장,권장,여러 개 고르기,낮은 콧대 맞춤,없음,"상세페이지, 추천",docs/research/category/20261210_eyewear_category_v1.md 1절 / 91곳 중 27곳이 핏을 적음
+products (제품),target_gender,대상 (남성·여성·공용·아동),공장,선택,하나 고르기,공용,없음,추천,조사 문서끼리 필수·선택이 다름 [결정 필요]
+products (제품),hinge_type,경첩 종류,공장,선택,글,스프링 힌지,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2
+products (제품),lens_info,렌즈 (도수 가능 여부·데모 렌즈),공장,선택,글,"도수 가능, 데모 렌즈 포함",없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2 / docs/research/customer/20261210_painpoint_v3.md 3절 편집숍
+products (제품),package_items,구성품,공장,선택,여러 개 고르기,"케이스, 안경닦이",없음,상세페이지,상세페이지 91곳 중 15곳이 적음
+products (제품),origin_status,원산지 확인 상태 (한국산 확인·모름·아님),공장,필수,하나 고르기,한국산 확인,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 4
+products (제품),frame_marking,안경다리에 찍힌 원산지 글자,공장,권장,글,MADE IN KOREA,없음,검수,docs/plan/20261209_data_spec_v1.md 2절
+products (제품),craft_steps,직접 하는 공정,공장,권장,여러 개 고르기,"폴리싱, 조립",없음,상세페이지,docs/plan/page_structure.md 2절 섹션 4 (규칙은 필수인데 웹은 묻지 않음 [결정 필요])
+products (제품),price_band,손님이 사는 가격대,공장,필수,하나 고르기,10만~20만 원,있음,추천,docs/research/matching/20261210_partner_matching_criteria_v1.md 1절 (조사는 4구간·웹은 3구간 [결정 필요])
+products (제품),retail_price_krw,권장 소비자가 (원),공장,권장,숫자,150000,없음,"추천, 상세페이지",도매몰 아이엔샵이 표시 (상세페이지 91곳 조사)
+products (제품),moq,최소 주문 수량 (장). 비면 '문의',공장,필수,숫자,30,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 6 / docs/research/customer/20261208_export_journey_v1.md E17·E18
+products (제품),lead_time_days,납기 (일). 비면 '문의',공장,필수,숫자,60,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 6 / 같은 여정 지도 E17·E18
+products (제품),sample_policy,샘플 조건 (유료·무료). 비면 '문의',공장,필수,하나 고르기,유료,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 6 / 같은 여정 지도 E17·E18
+products (제품),return_policy,안경원 반품·교환 조건,공장,권장,글,불량은 14일 안에 교환,없음,상세페이지,docs/research/customer/20261210_painpoint_v3.md 3절 안경원 / 도매몰 글래시스몰이 표시
+products (제품),warranty,보증·AS,공장,권장,글,구매 후 1년,없음,상세페이지,상세페이지 91곳 중 27곳이 적음
+products (제품),reorder_parts,재주문·교체 부품 공급,공장,선택,글,같은 모델 재주문 가능,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 6
+products (제품),info_confirmed_at,"사장님이 ""맞아요""를 누른 때",자동,,날짜·시각,,자동,검수,4일차 기획안 2-1절 2번
+products (제품),created_at,등록한 때,자동,,날짜·시각,,자동,기록,
+product_colors (제품 색상),id,색상 번호,자동,,번호,,자동,연결,
+product_colors (제품 색상),product_id,어느 제품인지,자동,,번호,,자동,연결,
+product_colors (제품 색상),color_group,대표색,공장,필수,하나 고르기,블랙,있음,"상세페이지, 추천",docs/research/category/20261210_eyewear_category_v1.md 1절
+product_colors (제품 색상),color_name,업체가 쓰는 색 이름,공장,권장,글,매트 블랙,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2
+product_colors (제품 색상),color_code,업체 색 번호 (주문용),공장,권장,글,C1,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2 (지금 웹은 C1부터 자동으로 붙임)
+product_images (제품 사진),id,사진 번호,자동,,번호,,자동,연결,
+product_images (제품 사진),product_id,어느 제품인지,자동,,번호,,자동,연결,
+product_images (제품 사진),color_id,어느 색 사진인지,공장,선택,번호,,없음,상세페이지,상세페이지 91곳 중 39곳이 색상별 사진을 씀
+product_images (제품 사진),image_url,사진 파일 (정면 1장은 필수),공장,필수,파일 주소,products/m07_front.jpg,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 1 / 91곳 중 85곳이 정면 사진을 씀
+product_images (제품 사진),image_type,사진 종류 (정면·45도·측면·확대·착용 등),공장,필수,하나 고르기,정면,있음,상세페이지,"상세페이지 91곳 중 45도 76곳, 착용 48곳, 확대 46곳"
+product_images (제품 사진),rights_confirmed,사진을 쓸 권리가 있는지,공장,필수,예/아니오,예,있음,검수,apps/web/js/screens.js 내보내기 화면
+retailers (판매처),id,판매처 번호,자동,,번호,,자동,연결,
+retailers (판매처),name,판매처 이름,팀,필수,글,예시 안경원 A,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),type,형태 (안경원·편집숍·온라인몰 등),팀,필수,하나 고르기,안경원,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),region,동네 또는 나라,팀,필수,글,대구 수성구,일부,추천,4일차 기획안 1-2절
+retailers (판매처),customer_ages,주 손님 나이대,팀,필수,여러 개 고르기,40~50대,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),price_band,파는 가격대,팀,필수,하나 고르기,10만~20만 원,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),style,찾는 스타일 (패션·기능 등),팀,필수,여러 개 고르기,기능,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),intro,글로 쓴 매장 소개 (LLM이 읽음),팀,필수,글,중장년 손님이 많아 가벼운 테를 찾습니다,일부,추천,4일차 기획안 1-1절
+retailers (판매처),show_first,홍보물에서 먼저 보여 줄 것,팀,필수,여러 개 고르기,"착용감, 반품·교환 조건",없음,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv / docs/research/customer/20261210_painpoint_v3.md 3절
+retailers (판매처),language,홍보물 언어,팀,필수,하나 고르기,한국어,일부,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),is_fictional,지어낸 판매처인지,팀,필수,예/아니오,예,없음,화면 표시,4일차 기획안 2-2절
+pages (상세페이지),id,상세페이지 번호,자동,,번호,,자동,연결,
+pages (상세페이지),product_id,어느 제품인지,자동,,번호,,자동,연결,
+pages (상세페이지),retailer_id,어느 판매처용인지,자동,,번호,,자동,연결,
+pages (상세페이지),version,몇 번째 판인지,자동,,숫자,1,자동,기록,docs/plan/20261209_data_spec_v1.md 1절
+pages (상세페이지),copy,AI가 쓴 문구 (섹션별),자동,,묶음 자료,,자동,상세페이지,docs/plan/20261209_data_spec_v1.md 4절
+pages (상세페이지),recommend_reason,AI가 쓴 추천 이유,자동,,글,가격대가 맞습니다,자동,추천,4일차 기획안 2-1절 3번
+pages (상세페이지),approved_at,사장님이 승인한 때,자동,,날짜·시각,,자동,검수,4일차 기획안 1-3절
+pages (상세페이지),created_at,만든 때,자동,,날짜·시각,,자동,기록,
