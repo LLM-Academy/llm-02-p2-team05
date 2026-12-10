@@ -111,3 +111,4 @@
 | 2026-12-10 | `lovechoi527` | docs/plan: MVP 정의서에 일본어·중국어 판 포함 (A2 확정) | [#108](https://github.com/LLM-Academy/llm-02-p2-team05/pull/108) | [20261209_mvp_definition_v1.md](conversations/20261209_mvp_definition_v1.md) |
 | 2026-12-10 | `lovechoi527` | docs/plan: 4일차 팀 담당과 단계별 제작 일정 v1 | [#109](https://github.com/LLM-Academy/llm-02-p2-team05/pull/109) | 없음 |
 | 2026-12-10 | `lovechoi527` | docs/plan: 4일차 기능 목록 v1 (X1 MVP 포함) | [#110](https://github.com/LLM-Academy/llm-02-p2-team05/pull/110) | 없음 |
+| 2026-12-10 | `lovechoi527` | docs/plan: 2·3일차 기획 변경 이력 v1 (4일차 보완 기획안) | [#112](https://github.com/LLM-Academy/llm-02-p2-team05/pull/112) | 없음 |
