@@ -1668,3 +1668,24 @@
 - 미확인
     - | 4 | VOC가 원문과 맞다 | 진저아이웨어 대표 2023년 인터뷰 1건만 이번에 원문 대조 | 미확인 (나머지는 대부분 조사 도구 요약 기준) |
     - | 5 | Pages에서 흐름도(mermaid)가 보인다 | 배포 전이라 확인 못 함 | 미확인 |
+
+### [#122](https://github.com/LLM-Academy/llm-02-p2-team05/pull/122) docs/조사: 12/10 안경 VOC와 바이어용 카테고리 기준 추가
+
+- `lovechoi527` · `docs/research-20261210` → `dev` · 15:45 병합 · 파일 4개 · +170 −0
+- 대화 기록: [20261210_research_commit.md](conversations/20261210_research_commit.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/10 안경 VOC 원자료(CSV)와 요약(MD), 바이어용 카테고리 분류 기준 초안을 추가합니다.
+
+    **왜 바꿨나**
+    오늘 만든 리서치 산출물을 저장소에 남기고 팀이 함께 볼 수 있게 하려고 합니다.
+
+    - VOC 원자료와 요약은 `docs/research/voc/`에 둡니다.
+    - 카테고리 문서는 `docs/research/reference/`에 둡니다. dev에 같은 이름의 다른 문서(브랜드·판매처 매칭 기준)가 있어, 덮어쓰지 않도록 `20261210_eyewear_category_buyer_v1.md`로 이름을 달리했습니다.
+    - 리서치 참고 보드와 AI 사이트 보드는 게시된 아티팩트라 파일로 넣지 않고 아래 링크로 대신합니다.
+      - 참고 보드: https://claude.ai/artifact/NW6iCSbMw3HP3WBhucnxHw
+      - AI 사이트 보드: https://claude.ai/artifact/DK9grN8EVQMWegBb3WWiUD
+      - 추가 보드: https://claude.ai/artifact/8zgyZautJb1YZZKmpZ1q6N
+- 미확인
+    - | 3 | 마크다운 링크와 표 형식이 깨지지 않는다 | 렌더링 확인 | 미확인 |
