@@ -4,7 +4,7 @@
 - v1과 다른 점: 상세페이지만 다루던 [v1](20261209_agent_spec_v1.md)을 결과물 4종(상세페이지, 영문 책자, 인스타 게시글, 착용 사진)으로 넓히고, **LangGraph + LangChain**으로 구현하는 방식을 정했습니다. 외부 이미지 API 조사를 7절에 붙였습니다.
 - 2026-12-09 수정: 가상 모델 생성 추천을 Gemini 이미지에서 **Cloudflare Workers AI (FLUX.1 [schnell])**로 바꿨습니다. API로 부를 수 있고 매일 무료 한도가 있어서입니다 (7-2절).
 - 구조도: 이 문서 안에 SVG로 넣었습니다. [2-1 전체 구조](#2-1-전체-구조) (`images/agent_architecture_v2.svg`), [4-1 단계 흐름](#4-1-연결-엣지) (`images/agent_graph_v2.svg`). 같은 그림의 이전 HTML: [전체 구조](20261209_agent_architecture_v2.html), [LangGraph 단계 흐름](20261209_agent_graph_v2.html)
-- 함께 볼 문서: [서비스 명세](../plan/spec.md), [상세페이지 구성 규칙](../plan/page_structure.md), [참고 상세페이지 분석](../research/reference/20261209_detail_page_reference_v1.md)
+- 함께 볼 문서: [서비스 명세](../plan/spec.md), [상세페이지 구성 규칙](../plan/page_structure.md), [참고 상세페이지 분석](../../archive/docs_research/reference/20261209_detail_page_reference_v1.md)
 - 표기: `[결정 필요]` 팀이 정할 것, `[확인 필요]` 자료·공식 문서 확인 전, `[팀 기준]` 팀이 정한 값, `[미검증]` 직접 돌려 보지 않은 기술 가정
 - LangGraph·LangChain의 함수 이름은 작성자가 알고 있는 기준입니다. 버전마다 이름이 바뀌므로 구현 전에 공식 문서로 다시 확인합니다 `[확인 필요]`.
 

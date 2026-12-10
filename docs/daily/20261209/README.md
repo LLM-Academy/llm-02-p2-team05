@@ -15,7 +15,7 @@
 | 팀 AI 사용 가이드라인 | [팀 AI 사용 가이드라인 v1](../../plan/20261209_ai_guideline_v1.md) 5절 (권리·정보 체크리스트) | 🟡 (작업별 모델 배정, 검수 기준, AI 표시 문구 `[결정 필요]`) |
 | 에이전트 명세 v1·v2 | [에이전트 명세 v2](../../spec/20261209_agent_spec_v2.md) · [v1](../../spec/20261209_agent_spec_v1.md) | ✅ |
 | 에이전트 구조·흐름도 | [에이전트 구조 v1](../../spec/20261209_agent_structure_v1.html) · [흐름도 v2](../../spec/20261209_agent_graph_v2.html) · [아키텍처 v2](../../spec/20261209_agent_architecture_v2.html) | ✅ |
-| 상세페이지 레퍼런스 | [상세페이지 레퍼런스 v1](../../research/reference/20261209_detail_page_reference_v1.md) | ✅ |
+| 상세페이지 레퍼런스 | [상세페이지 레퍼런스 v1](../../../archive/docs_research/reference/20261209_detail_page_reference_v1.md) | ✅ |
 | 착용 사진 촬영 방법 | [착용 사진 촬영 방법 v1](../../research/reference/20261209_wearing_photo_methods_v1.html) | ✅ |
 | 정리 자료: 서비스 명세 초안 v1 | [서비스 명세 초안 v1](../../spec/20261209_spec_plan_draft_v1.md) (검토용 초안, 2~6절을 확정 명세 `spec.md`에 옮김) | 🟡 (확정 전, 결과물 범위·입력 필드 `[결정 필요]`) |
 
