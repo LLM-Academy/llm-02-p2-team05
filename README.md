@@ -1,45 +1,65 @@
 <div align="center">
 
-# 👓 안경 공장 홍보물 에이전트
+# 👓 EyeOn 아이온
 
-**제품 사진과 공장 이야기만 넣으면, 온라인과 해외 박람회에서 쓸 홍보물 한 세트를 만들어 주는 웹 서비스**
+**안경 브랜드에 맞는 판매처를 찾고, 그곳에 보낼 상세페이지와 책자를 만들어 주는 웹 서비스**
 
 [![contributors](https://img.shields.io/github/contributors/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/graphs/contributors)
 [![issues](https://img.shields.io/github/issues/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/issues)
 [![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
 [![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [서비스 기획](docs/plan/service/20261208_service_plan_v1.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
+[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v4](docs/plan/flow/20261210_userflow_v4.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
-<img src="docs/images/readme_hero.png" alt="지금의 웹페이지: 소개 페이지 한 장 (준비 중)" width="720">
+<img src="docs/images/readme_hero.png" alt="EyeOn 첫 화면: 검은 배경에 안경 사진과 '안경 사진 한 장으로, 손님에게도 바이어에게도'" width="820">
 
-<sub>그림은 이전 소개 페이지 한 장입니다. 지금의 첫 화면은 `apps/web/index.html`(EyeOn 웹사이트 시안, AI 연결 전)이며, 새 그림은 아직 없습니다 `[미확인]`.</sub>
+<sub>EyeOn 첫 화면 (2026-12-10 캡처, #134 기준)</sub>
 
 </div>
 
 ---
 
-**안경 공장 홍보물 에이전트 (가칭)** 는 대구의 작은 안경테 공장이 바이어에게 보낼 홍보물을 에이전트와 대화하며 만드는 웹 서비스입니다. 에이전트가 질문으로 공장의 강점과 제품 사양을 끌어내 **소재 카드**로 정리하고, 같은 카드로 다국어 상세페이지·착용 사진·다국어 브랜드 책자·인스타 게시글을 만듭니다.
+**EyeOn**은 대구의 작은 안경 브랜드가 쓰는 웹 서비스입니다. 브랜드와 제품 정보를 넣으면 에이전트가 **맞는 판매처 3곳을 이유와 함께 추천**하고, 고른 판매처에 맞춰 **상세페이지와 책자**를 만듭니다. 같은 안경이라도 판매처에 따라 먼저 보여 줄 내용이 달라집니다.
 
 - 팀: LLM Academy 2기 프로젝트 2 · 5팀 · 2026-12-07 ~ 2026-12-17 ([일차별 산출물](docs/plan/service/20261208_deliverable_map_v1.md))
-- 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경테 공장 ([페르소나](docs/plan/persona/20261208_persona_profile_v1.md))
-- MVP 범위: **결과물 4종** (다국어 상세페이지, 착용 사진, 다국어 브랜드 책자, 인스타 글). 2026-12-09 팀 결정 ([피드백 분류표 C5](docs/plan/feedback/feedback_triage_v1.md))
+- 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경 업체 ([페르소나](docs/plan/persona/20261208_persona_profile_v1.md))
+- 만드는 것: 판매처 추천, 상세페이지, 책자 ([유저 플로우 v4](docs/plan/flow/20261210_userflow_v4.md)) `[결정 필요]`
+
+## 이용 순서
+
+| 순서 | 대표가 하는 일 | EyeOn이 하는 일 |
+| --- | --- | --- |
+| 1. 정보 입력 | 브랜드 정보와 제품 사진·사양을 적음 | 카드로 정리하고 빠진 것만 질문 |
+| 2. 판매처 매칭 | 추천 3곳 가운데 고름 | 가격대·나이대·스타일·국내외를 비교해 추천 |
+| 3. 홍보물 제작 | 보고 말로 고침 | 판매처에 맞춰 만들고 검수 |
+| 4. 내보내기 | 판매처에 직접 보냄 | 상세페이지 링크·QR, 책자 PDF 준비 |
+
+## 화면
+
+| 1. 정보 확인 | 2. 판매처 추천 |
+| --- | --- |
+| <img src="docs/images/readme_screen_info.png" alt="정보 확인 화면: 제품 사진과 크기, 소재, 무게를 정리한 카드" width="420"> | <img src="docs/images/readme_screen_shop.png" alt="판매처 추천 화면: 추천 3곳과 맞는 이유" width="420"> |
+
+| 3. 홍보물 확인·수정 | 4. 내보내기 |
+| --- | --- |
+| <img src="docs/images/readme_screen_page.png" alt="홍보물 화면: 왼쪽에서 말로 고치고 오른쪽에서 상세페이지와 책자를 확인" width="420"> | <img src="docs/images/readme_screen_share.png" alt="내보내기 화면: 상세페이지 링크와 QR, 책자 PDF" width="420"> |
+
+웹 화면 시안입니다 (2026-12-10 캡처, [#134](https://github.com/LLM-Academy/llm-02-p2-team05/pull/134) 기준, AI 연결 전).
 
 ## 주요 기능
 
-AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면 상태를 바꿉니다. 화면 흐름은 EyeOn 웹사이트 시안(`apps/web/index.html`, AI 연결 전)으로 볼 수 있습니다.
+AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면 상태를 바꿉니다.
 
 | 기능 | 설명 | 상태 |
 | --- | --- | --- |
-| 💬 **소재 입력 대화** | 제품 사진과 사양을 넣으면 에이전트가 되물어 빠진 정보를 채움 | ⚪ |
-| 🗂️ **소재 카드** | 대화 내용을 브랜드 카드와 제품 카드로 정리. 모든 결과물이 이 카드 한 벌에서 나옴 | ⚪ |
-| 🛍️ **다국어 상세페이지** | 자사몰·스마트스토어·바이어 링크용 페이지. 영어 필수, 한국어 대조, 일본어·중국어 추가. 7개 섹션 규칙을 따름 ([구성 규칙](docs/plan/page_structure.md)) | ⚪ |
-| 🧑‍🦱 **착용 사진** | AI로 만든 가상 모델에 업체의 실제 제품 사진을 합성. 안경은 새로 그리지 않음 | ⚪ |
-| 📘 **다국어 브랜드 책자 (PDF)** | 해외 박람회·바이어 상담용. 상세페이지로 가는 QR 포함 | ⚪ |
-| 📱 **인스타 게시글** | 브랜드 인스타그램용 글과 이미지 | ⚪ |
-| ✅ **검수** | 카드에 없는 사실과 과장 표현을 표시하고, 말로 고칠 수 있음 | ⚪ |
+| 📝 **정보 입력과 질문** | 폼으로 먼저 받고, 빠진 항목만 질문 | ⚪ |
+| 🗂️ **정보 카드** | 브랜드 카드와 제품 카드. 매칭과 홍보물이 모두 이 카드를 씀 | ⚪ |
+| 🤝 **판매처 추천** | 맞는 판매처 3곳과 맞는 이유 (시연은 [가상 판매처 5곳](docs/research/data/20261210_demo_retailers_v1.csv)) | ⚪ |
+| 🛍️ **상세페이지** | 고른 판매처에 맞춰 내용과 순서를 바꿈 | ⚪ |
+| 📘 **책자 (PDF)** | 판매처 상담용. 상세페이지로 가는 QR 포함 | ⚪ |
+| ✅ **말로 고치기와 검수** | 카드에 없는 사실과 과장 표현을 표시 | ⚪ |
 
-하지 않는 것: 판로 연결·바이어 매칭·광고 집행, 결제·쇼핑몰 자동 등록. 자세한 흐름은 [서비스 기획 v1](docs/plan/service/20261208_service_plan_v1.md)을 봅니다.
+하지 않는 것: 판매처에 대신 연락하기, 계약 중개, 광고 집행, 결제·쇼핑몰 자동 등록.
 
 ## 기술 스택
 
@@ -63,7 +83,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 성능 수치는 측정 조건(데이터, 설정, 날짜, 커밋)을 함께 적고, 직접 측정하지 않은 수치는 [미확인]으로 씁니다.
 -->
 
-**지금: 결과물 4종 확정 (2026-12-09), 소재 카드와 기술 스택 정하기** (마지막 갱신 2026-12-09)
+**지금: 판매처 추천을 넣은 새 흐름(v4) 확정하기** (마지막 갱신 2026-12-10)
 
 할 일, 담당, 진행 상태는 [이슈](https://github.com/LLM-Academy/llm-02-p2-team05/issues)에서 봅니다. 정하지 않은 것(범위, 기술 스택, 착용 사진 담당, 발표일)도 이슈에 있습니다.
 
