@@ -126,3 +126,4 @@
 | 2026-12-10 | `pmj1124` | docs/조사: 판매처 매칭용 안경 상세페이지 레퍼런스 추가 | [#126](https://github.com/LLM-Academy/llm-02-p2-team05/pull/126) | [20261210_retailer_matching_reference.md](conversations/20261210_retailer_matching_reference.md) |
 | 2026-12-10 | `pmj1124` | docs/조사: 12/10 상세페이지 조사 묶음 추가 (VOC·경쟁사·레퍼런스·카테고리·브랜드 홈페이지) | [#125](https://github.com/LLM-Academy/llm-02-p2-team05/pull/125) | [20261210_detail_page_research.md](conversations/20261210_detail_page_research.md) |
 | 2026-12-10 | `seongjihan-19` | docs/조사: 구매자·판매자·판매처 VOC v3 추가 (작성자 이름 포함) | [#127](https://github.com/LLM-Academy/llm-02-p2-team05/pull/127) | [20261210_eyewear_voc_v3.md](conversations/20261210_eyewear_voc_v3.md) |
+| 2026-12-10 | `seongjihan-19` | docs/조사: 상세페이지 만드는 곳 경쟁사 조사 md 추가 (작성자 이름 포함) | [#128](https://github.com/LLM-Academy/llm-02-p2-team05/pull/128) | [20261210_competitor_detail.md](conversations/20261210_competitor_detail.md) |
