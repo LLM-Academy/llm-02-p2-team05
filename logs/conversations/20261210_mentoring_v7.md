@@ -3,7 +3,7 @@
 - 날짜: 2026-12-10
 - 담당: 한성지
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `docs/presentation-mentoring-v7` / [확인 필요: PR 생성 후 번호]
+- 브랜치 / PR: `docs/presentation-mentoring-v7` / #116
 
 ## 요청
 - 멘토링 뒤 기획이 바뀌어, 멘토링 발표 자료(v6)에 바뀐 기획을 넣어 달라.
