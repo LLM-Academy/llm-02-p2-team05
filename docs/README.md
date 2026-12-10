@@ -18,7 +18,7 @@
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
 | `research/voc/` | VOC 조사. 앞에는 결과만 두고, 합치기 전의 조사 파일 30개는 `research/voc/backup/`에 둠: 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인, 판매처·소상공인 VOC와 서비스가 필요한 이유(`20261210_sales_channel_voc_v1.md`·`.csv`), 안경 도매몰 이용량과 우리 역할(`20261210_wholesale_usage_v1.md`), 안경 페인포인트 104건(`20261210_pain_points_v1.md`·`.csv`), 안경 전 분야 의견 747건(`20261210_eyewear_all_voc_v1.md`·`.csv`), 안경 마케팅 업체 48곳(`20261210_eyewear_marketing_companies_v1.csv`), 안경 회사 459곳의 사업 방식별 목록(`20261210_eyewear_companies_v1.md`·`.csv`), 도매 구조와 업체별 판매 방식 175건(`20261210_eyewear_sales_methods_v1.md`·`.csv`), 중계와 상세페이지 제작에 맞는 의견 168건(`20261210_service_fit_voc_v1.md`·`.csv`)과 도매 업체 160곳(`20261210_eyewear_wholesalers_v1.csv`), 도매상 문제점·직접 연결·상세페이지로 다시 고른 의견 54건(`20261210_direct_connect_voc_v1.md`·`.csv`), 업계 흐름과 주체별 VOC 76건(`20261210_industry_by_actor_v1.md`, `20261210_industry_by_actor_voc_v1.csv`), 상세페이지 VOC 60건과 TOP 5(`20261210_detail_page_voc_summary_v1.md`·`.pdf`, `20261210_detail_page_voc_v1.csv`), 구매자·판매자·판매처 VOC 조사 v3(`20261210_eyewear_voc_v3_seongji.md`·`.csv`, 판로·거래처 근거 포함) |
 | `research/valuechain/` | 산업 전체 밸류체인 맵(`.md`·`.html`), 수출 마케팅 밸류체인 맵, 산업 리서치 원페이지(팬텀옵티칼) |
-| `research/customer/` | 페르소나 조사, 수출 고객 여정 지도(`.md`·`.html`), 페인포인트 정의서(`v1`·`v2`) |
+| `research/customer/` | 페르소나 조사, 수출 고객 여정 지도(`.md`·`.html`), 페인포인트 정의서(`v1`·`v2`, 중계·판매처별 상세페이지 기준 `20261210_painpoint_v3.md`) |
 | `research/category/` | 안경 카테고리 기준 조사: 쇼핑몰별 분류 방식과 우리 기준 제안(`20261210_eyewear_category_v1.md`) |
 | `research/matching/` | 안경 생산 위탁업체(발주처) 매칭 기준과 후보 조사(`20261210_partner_matching_criteria_v1.md`) |
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용) |
