@@ -16,3 +16,4 @@
 | 2026-12-09 | `docs/plan/20261208_opportunity_matrix_v1.csv` | PC판 매트릭스(A01~A10)를 최신본으로 정함 | [AX 기회 매트릭스 v1 (PC판)](../docs/plan/ax/20261209_ax_opportunity_matrix_v1.md) |
 | 2026-12-09 | `docs/spec/images/agent_intake_v1.svg` | 제품 에이전트가 점검 + 대화형으로 바뀌어 설계 문서에서 쓰지 않음 (`archive/docs_spec_images/`) | [제품 에이전트 그림](../docs/spec/images/agent_product_v1.svg) |
 | 2026-12-10 | `docs/research/reference/` 레퍼런스 조사 자료 21개 (상세페이지 경쟁사·보드·VOC·쇼핑몰 필터·구성 분석·통합 문서 v1·v2 등, 파일 목록은 `git log` 이력 참고) | 91곳 상세페이지 레퍼런스 HTML과 착용 사진 비교 HTML로 기준을 모음 | [91곳 상세페이지 레퍼런스](../docs/research/reference/20261210_eyewear_detail_page_reference_v1.html) |
+| 2026-12-10 | `docs/research/reference/20261209_wearing_photo_methods_v1.html` 및 이 HTML이 참조하지 않는 이미지 109개 (`docs/research/reference/images/`) | 현행 상세페이지 레퍼런스 HTML이 쓰지 않는 자료라 옮김 (`archive/docs_research/reference/`) | [91곳 상세페이지 레퍼런스](../docs/research/reference/20261210_eyewear_detail_page_reference_v1.html) |
