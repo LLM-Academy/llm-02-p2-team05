@@ -115,3 +115,4 @@
 | 2026-12-10 | `lovechoi527` | docs/plan: 12/10 현직자 멘토링 피드백 추가 | [#113](https://github.com/LLM-Academy/llm-02-p2-team05/pull/113) | [20261210_mentoring_feedback_pr.md](conversations/20261210_mentoring_feedback_pr.md) |
 | 2026-12-10 | `so-jung0729` | docs/plan: 유저 플로우와 웹페이지 순서도 v4 초안 추가 | [#114](https://github.com/LLM-Academy/llm-02-p2-team05/pull/114) | [20261210_userflow_v4.md](conversations/20261210_userflow_v4.md) |
 | 2026-12-10 | `so-jung0729` | docs/조사: AI 상세페이지 서비스 화면 구조 정리 추가 | [#115](https://github.com/LLM-Academy/llm-02-p2-team05/pull/115) | [20261210_ai_detail_page_screens.md](conversations/20261210_ai_detail_page_screens.md) |
+| 2026-12-10 | `so-jung0729` | docs/발표: presentation 브랜치의 발표 자료를 dev에도 추가 | [#117](https://github.com/LLM-Academy/llm-02-p2-team05/pull/117) | [20261210_presentation_sync_dev.md](conversations/20261210_presentation_sync_dev.md) |

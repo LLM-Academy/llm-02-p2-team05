@@ -1602,3 +1602,17 @@
 - 미확인
     - | 3 | 휴대폰에서 화면이 깨지지 않는다 | - | 미확인 |
     - | 4 | GitHub Pages에서 열린다 | - | 미확인 |
+
+### [#117](https://github.com/LLM-Academy/llm-02-p2-team05/pull/117) docs/발표: presentation 브랜치의 발표 자료를 dev에도 추가
+
+- `so-jung0729` · `docs/presentation-sync-dev` → `dev` · 12:18 병합 · 파일 16개 · +523 −1
+- 대화 기록: [20261210_presentation_sync_dev.md](conversations/20261210_presentation_sync_dev.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation` 브랜치(`d7e92d0`)의 `presentation/` 폴더 파일 14개를 `dev`에도 올리고, 발표 목록에 두 줄을 추가했습니다.
+
+    **왜 바꿨나**
+    지금까지의 발표 자료를 `dev`에서도 볼 수 있게 하려는 요청입니다.
+- 미확인
+    - | 4 | 병합 뒤 Pages가 정상이다 | 병합 전 | 미확인 |
