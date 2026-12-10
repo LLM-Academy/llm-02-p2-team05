@@ -68,7 +68,10 @@ function renderSide(screen) {
   if (innerWidth <= 820) $(".steps [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-/* 내 제품 */
+/* 내 작업실 */
+// 제품을 열기 전에도 순서를 알 수 있게 6단계를 위에 보여 줍니다.
+const FLOW = { form: "사진, 사양, 가격대", info: "빠진 것만 AI가 질문", shop: "맞는 곳 3곳", pick: "상세페이지, 책자", page: "말로 고치고 승인", share: "링크, QR, PDF" };
+const flowHTML = () => `<section class="flow" aria-labelledby="flow-t"><h2 id="flow-t">제품 하나, 이렇게 만듭니다</h2><ol>${STEPS.map(([k, t]) => `<li>${t}<span>${FLOW[k]}</span></li>`).join("")}</ol></section>`;
 function listHTML() {
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
   const brandLeft = BRAND.filter((k) => DB.brand[k] === undefined);
@@ -80,9 +83,11 @@ function listHTML() {
   });
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    const at = STEPS.findIndex(([k]) => k === (step === "page" && p.step === "pick" ? "pick" : step)); // 승인 전이면 홍보물 고르기·확인 중 지금 있는 곳
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">6단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
+    ${flowHTML()}
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
     ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}</div>`;
 }
