@@ -23,7 +23,7 @@
 ## 바꾼 파일
 | 구분 | 경로 | 내용 |
 | --- | --- | --- |
-| 추가 | `docs/research/reference/20261210_competitor_detail_page_v1.md` | 경쟁사 조사 md (1-1 도매몰 4곳, 1-2 대행 후보, 2 AI 제작 사이트, 3 확인 안 된 항목, 4 구성안) |
+| 추가 | `docs/research/reference/20261210_competitor_detail_page_v1_seongji.md` | 경쟁사 조사 md (1-1 도매몰 4곳, 1-2 대행 후보, 2 AI 제작 사이트, 3 확인 안 된 항목, 4 구성안) |
 | 추가 | `docs/research/reference/images/tools_gency_pricing.webp` | 젠시 요금 화면 (사용자 캡처) |
 | 추가 | `docs/research/reference/images/tools_draph_pricing.png` | 드랩아트 요금 화면 (사용자 캡처) |
 | 추가 | `logs/conversations/20261210_competitor_detail.md` | 이 기록 |
