@@ -128,3 +128,4 @@
 | 2026-12-10 | `seongjihan-19` | docs/조사: 구매자·판매자·판매처 VOC v3 추가 (작성자 이름 포함) | [#127](https://github.com/LLM-Academy/llm-02-p2-team05/pull/127) | [20261210_eyewear_voc_v3.md](conversations/20261210_eyewear_voc_v3.md) |
 | 2026-12-10 | `seongjihan-19` | docs/조사: 상세페이지 만드는 곳 경쟁사 조사 md 추가 (작성자 이름 포함) | [#128](https://github.com/LLM-Academy/llm-02-p2-team05/pull/128) | [20261210_competitor_detail.md](conversations/20261210_competitor_detail.md) |
 | 2026-12-10 | `pmj1124` | docs/조사: 안경 카테고리 기준과 생산 위탁업체 매칭 조사 추가 | [#129](https://github.com/LLM-Academy/llm-02-p2-team05/pull/129) | [20261210_eyewear_category_matching.md](conversations/20261210_eyewear_category_matching.md) |
+| 2026-12-10 | `seongjihan-19` | docs/조사: 아이엔샵 운영 여부 표기를 확인 필요로 수정 | [#130](https://github.com/LLM-Academy/llm-02-p2-team05/pull/130) | [20261210_competitor_detail.md](conversations/20261210_competitor_detail.md) |
