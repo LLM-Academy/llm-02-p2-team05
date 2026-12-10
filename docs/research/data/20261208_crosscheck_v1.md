@@ -4,7 +4,7 @@
 - 대상: `dev` 기준(커밋 `c2ec29e`, 업체 인벤토리 제외) `docs/plan/`, `docs/research/`의 md 문서 6개
   - 주제 피드백 `docs/plan/feedback/20261208_feedback_v1.md` (아래 "피드백")
   - 페르소나 프로필 `docs/plan/persona/20261208_persona_profile_v1.md` (아래 "프로필")
-  - VOC 조사 `docs/research/voc/20261208_daegu_eyewear_voc_v1.md` (아래 "VOC")
+  - VOC 조사 `docs/research/voc/backup/20261208_daegu_eyewear_voc_v1.md` (아래 "VOC")
   - 밸류체인 맵 `docs/research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md` (아래 "밸류체인")
   - 페인포인트 `docs/research/customer/20261208_painpoint_v1.md` (아래 "페인포인트")
   - 페르소나 조사 `docs/research/customer/20261208_persona_v1.md` (아래 "페르소나")
@@ -59,7 +59,7 @@
 | 1 | `docs/plan/feedback/20261208_feedback_v1.md` 22행 | 15.7% → 20.6% (2022 → 2024, 진흥원) | OEM은 2022 → 2024, 자체 브랜드는 비교 시작 연도 `[확인 필요]` (기사 부제 2020, 본문 미기재) |
 | 2 | 같은 파일 21행, 151행 | 약 70% … (2024) / 이코노미스트 2026.7.28 | 약 70% (기준 연도 미기재 `[확인 필요]`) / 이코노미스트 2026-08-03 |
 | 3 | 같은 파일 117행 | DIOPS 2026 참가 135곳 | DIOPS 2026 국내외 135개사 (해외 11개사 포함) |
-| 4 | `docs/research/voc/20261208_daegu_eyewear_voc_v1.md` 4행 | 직원 9명 이하 | 10인 이하 (팀이 기준을 정한 뒤) |
+| 4 | `docs/research/voc/backup/20261208_daegu_eyewear_voc_v1.md` 4행 | 직원 9명 이하 | 10인 이하 (팀이 기준을 정한 뒤) |
 | 5 | `docs/research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md` 200행, S9 | 출처 미명시 `[확인 필요]` | 한국무역협회 (한국경제 2025-08-06 인용) |
 | 6 | `docs/plan/feedback/20261208_feedback_v1.md` 153행 | 매일신문 2020.11.16 | 매일신문 2020-11-19 |
 
@@ -91,7 +91,7 @@
 | 파일·위치 | 지금 | 제안 문구 |
 | --- | --- | --- |
 | `docs/plan/feedback/20261208_feedback_v1.md` 22행 | (2022 → 2024, 진흥원) | OEM 판매 업체 비중은 90.1% → 79.8%로 줄고, 자체 브랜드 판매 비중은 15.7% → 20.6%로 늘었다 (2022 → 2024, 한국안광학산업진흥원 통계지표조사, 매일신문 2025-03-11 본문 기준. 같은 기사 부제는 2020 → 2024로 적어 비교 연도 `[확인 필요]`). |
-| `docs/research/voc/20261208_daegu_eyewear_voc_v1.md` 21행 | 비교 시작 연도가 2020년과 2022년으로 다르게 적혀 있고 | 그대로 둠 (설명이 맞음). 끝에 "본문 기준 2022 → 2024를 우선 사용"만 덧붙임 |
+| `docs/research/voc/backup/20261208_daegu_eyewear_voc_v1.md` 21행 | 비교 시작 연도가 2020년과 2022년으로 다르게 적혀 있고 | 그대로 둠 (설명이 맞음). 끝에 "본문 기준 2022 → 2024를 우선 사용"만 덧붙임 |
 | `docs/research/customer/20261208_painpoint_v1.md` F7 (97행) | 비교 연도 `[확인 필요]` | 2022 → 2024 (기사 본문 기준, 부제는 2020) `[확인 필요]` |
 | `docs/research/customer/20261208_persona_v1.md` 33행 | 비교 시작 연도 `[확인 필요]` | 15.7% → 20.6% (2022 → 2024, 기사 본문 기준) `[확인 필요]` |
 

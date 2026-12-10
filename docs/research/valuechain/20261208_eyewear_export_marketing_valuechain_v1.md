@@ -4,7 +4,7 @@
 - 대상: 자체 브랜드를 시작한 대구 소규모 안경테 제조사
 - 범위: **수출 마케팅 구간**. 제품 정보를 정리해 상세페이지·카탈로그를 만들고, 해외 바이어에게 보여 주고, 주문으로 이어지기까지
 - 틀: Day 10 강의 자료 "산업 밸류체인 맵핑"의 네 층(① 활동 ② 이해관계자 ③ 돈 ④ 데이터)과 세 렌즈(병목·비용·기회)
-- 참고 문서: [주제 피드백](../../plan/feedback/20261208_feedback_v1.md), [VOC 조사](../voc/20261208_daegu_eyewear_voc_v1.md)
+- 참고 문서: [주제 피드백](../../plan/feedback/20261208_feedback_v1.md), [VOC 조사](../voc/backup/20261208_daegu_eyewear_voc_v1.md)
 - 산업 전체 개요(원자재·하청 가공·국내 도매 유통 포함): [산업 전체 밸류체인 맵 v0](../../../archive/docs_research/20261208_daegu_eyewear_valuechain_v0.md)
 - 표기
   - `[S숫자]`는 맨 아래 출처 번호입니다.
@@ -231,7 +231,7 @@ flowchart LR
 | S11 | Ben Sherman Eyewear Line Sheets 2021: https://cdn.shopify.com/s/files/1/0479/0406/3650/files/Ben_Sherman_Eyewear_Line_Sheets-_Full_Collection_2021.pdf | 라인시트 항목 예시 |
 | S12 | KOTRA 영문 buyKOREA 소개: https://www.kotra.or.kr/english/subList/41000046004 | buyKOREA는 KOTRA의 온라인 B2B 플랫폼 |
 | 참고 | 대구일보 2025-12-14 (Daum): https://v.daum.net/v/20251214144004955 | 2018 수출 1억2,300만 달러, 이후 30% 넘게 감소 (출처 미명시) |
-| VOC | [docs/research/voc/20261208_daegu_eyewear_voc_v1.md](../voc/20261208_daegu_eyewear_voc_v1.md) | 인력 1~2명 발언, 대행사 가격, 업체 발언 |
+| VOC | [docs/research/voc/backup/20261208_daegu_eyewear_voc_v1.md](../voc/backup/20261208_daegu_eyewear_voc_v1.md) | 인력 1~2명 발언, 대행사 가격, 업체 발언 |
 | 틀 | Day 10 강의 자료 「산업 밸류체인 맵핑」 v3 (2026-11-06, 팀 공유 PDF) | 네 층·세 렌즈·Mermaid 표기 약속 |
 
 번호 S7은 비워 두었습니다 (크몽 가격은 VOC 문서 출처를 그대로 씀).
