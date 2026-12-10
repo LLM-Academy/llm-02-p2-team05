@@ -3,7 +3,7 @@
 - 날짜: 2026-12-10
 - 담당: 박민지
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/research-retail-channel` / PR 생성 전
+- 브랜치 / PR: `docs/research-retail-channel` / #124
 
 ## 요청
 - 서비스 목적(대구 안경 브랜드와 대형 위탁업체 매칭, 매칭 업체에 보여 줄 홍보물 생성)에 맞춰 대형 위탁업체를 조사해 달라
