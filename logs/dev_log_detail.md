@@ -1883,3 +1883,17 @@
 
     **왜 바꿨나**
     README에 예전 가칭과 예전 기획(홍보물 4종), 예전 소개 페이지 그림이 남아 있었습니다.
+
+### [#133](https://github.com/LLM-Academy/llm-02-p2-team05/pull/133) rename/조사: 레퍼런스 조사 자료 정리와 archive 이동
+
+- `lovechoi527` · `claude/project-thread-lj4uab` → `dev` · 17:40 병합 · 파일 138개 · +549 −10
+- 대화 기록: [20261210_reference_archive_pr.md](conversations/20261210_reference_archive_pr.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    레퍼런스 조사 자료를 정리했습니다. 현행 상세페이지 레퍼런스 HTML(`20261210_eyewear_detail_page_reference_v1.html`)만 `docs/research/reference/`에 남기고, 나머지 조사 자료는 `archive/docs_research/reference/`로 옮겼습니다. 착용 사진·상세페이지 레퍼런스에 실제 화면과 추가 조사를 반영했습니다.
+
+    **왜 바꿨나**
+    조사 자료가 `docs/research/reference/`에 여러 판으로 쌓여 현행본을 찾기 어려웠습니다. 폐기·보류 자료는 `archive/`로 옮기는 규칙(CLAUDE.md)에 맞춥니다. 현행 HTML이 참조하는 이미지 273개는 깨지지 않도록 원래 자리에 두었습니다.
+- 미확인
+    - | 3 | 옛 경로 링크가 깨지지 않는다 | md·html에서 옛 경로 검색 | 미확인 |

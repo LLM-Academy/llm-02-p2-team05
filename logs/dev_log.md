@@ -133,3 +133,4 @@
 | 2026-12-10 | `so-jung0729` | docs/조사: VOC 957건을 의견별 사람 수로 정리하고 페인포인트 v3 추가 | [#132](https://github.com/LLM-Academy/llm-02-p2-team05/pull/132) | [20261210_voc_merge.md](conversations/20261210_voc_merge.md) |
 | 2026-12-10 | `pmj1124` | feat/웹: 화면을 10단계 순서도에 맞추고 착용 사진·내 홈페이지·인스타 코드 정리 | [#134](https://github.com/LLM-Academy/llm-02-p2-team05/pull/134) | [20261210_web_flow_cleanup.md](conversations/20261210_web_flow_cleanup.md) |
 | 2026-12-10 | `so-jung0729` | docs/리드미: EyeOn 이름과 새 기획, 웹 화면 캡처 반영 | [#135](https://github.com/LLM-Academy/llm-02-p2-team05/pull/135) | [20261210_readme_eyeon.md](conversations/20261210_readme_eyeon.md) |
+| 2026-12-10 | `lovechoi527` | rename/조사: 레퍼런스 조사 자료 정리와 archive 이동 | [#133](https://github.com/LLM-Academy/llm-02-p2-team05/pull/133) | [20261210_reference_archive_pr.md](conversations/20261210_reference_archive_pr.md) |
