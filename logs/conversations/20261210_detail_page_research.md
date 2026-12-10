@@ -25,7 +25,7 @@
 | 추가 | `docs/research/voc/20261210_detail_page_voc_summary_v1.md` | TOP 5와 대표 원문, 기획 연결, 한계 |
 | 추가 | `docs/research/voc/20261210_detail_page_voc_v1.pdf` | 요약 + 원자료 표 (A4 8쪽) |
 | 추가 | `docs/research/reference/20261210_competitor_detail_page_v1.html` | 안경 도매·위탁 업체와 AI 상세페이지 사이트 비교 |
-| 추가 | `docs/research/reference/20261210_eyewear_detail_page_reference_v1.html` | 판매처별 실제 안경 상세페이지 7곳 |
+| 추가 | `docs/research/reference/20261210_channel_detail_page_reference_v1.html` | 판매처별 실제 안경 상세페이지 7곳 |
 | 추가 | `docs/research/reference/20261210_mall_category_filter_v1.md` | 쇼핑몰 13곳 카테고리·필터와 우리 분류 항목(안) |
 | 추가 | `docs/research/reference/20261210_eyewear_brand_homepage_v1.html` | 안경 브랜드 홈페이지 9곳, 책자 목차(안) |
 | 추가 | `docs/research/reference/20261210_detail_page_research_index_v1.html` | 위 조사 5개 모아 보기 |
