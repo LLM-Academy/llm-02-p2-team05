@@ -38,7 +38,7 @@ async function finishLogin() {
       body: JSON.stringify({ code: q.get("code"), state: q.get("state"), redirect_uri: authBack() }),
     });
     if (!r.ok) throw new Error(String(r.status));
-    look("list");
+    afterLogin();
   } catch {
     fail("로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
   }

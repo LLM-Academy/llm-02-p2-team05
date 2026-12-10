@@ -1,5 +1,5 @@
-// 예시 안경 이미지, 착용 사진, 사진 배경 지우기.
-// 실제 서비스에서는 업체 제품 사진과 AI 가상 모델 이미지가 이 자리를 대신합니다.
+// 예시 안경 이미지, 사진 배경 지우기.
+// 실제 서비스에서는 업체 제품 사진이 이 자리를 대신합니다.
 
 const FRAME_COLORS = { black: "#1b1e20", silver: "#8e999e", brown: "#6d4530", gold: "#b08d48", navy: "#27396b" };
 
@@ -8,14 +8,6 @@ const photo = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=80&au
 // 예시 제품 사진(Unsplash). 업체 이름과 사양은 지어낸 것입니다. 값은 [사진, 확대]
 const SAMPLES = { sample: ["1602703522866-fb486308da5d", 1.15], s2: ["1574258495973-f010dfbb5371", 1.25], s3: ["1646083774155-2a40b675641d", 1.35], s4: ["1646084081219-1090f72a531c", 1.2] };
 const samplePhoto = (k, w = 1400) => `https://images.unsplash.com/photo-${SAMPLES[k][0]}?w=${w}&h=${Math.round(w * 0.64)}&q=80&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.5&fp-z=${SAMPLES[k][1]}`;
-
-// 실제 인물은 쓰지 않습니다(명세 6절). AI 가상 모델이 나올 때까지 마네킹 사진(Unsplash)을 씁니다.
-// eyes는 사진 너비를 1로 봤을 때 눈 위치, w·x·y는 400x480 칸에 놓는 크기와 위치.
-const MODELS = [
-  { id: "a", name: "흰색 마네킹", src: "1560543771-d6be753115cd", ratio: 0.667, px: 2800, w: 1380, x: -740, y: -29, eyes: [[0.652, 0.166], [0.711, 0.166]] },
-  { id: "b", name: "베이지 마네킹", src: "1642980553967-a0d41211b21c", ratio: 1.5, px: 1200, w: 420, x: -4, y: -18, eyes: [[0.367, 0.519], [0.602, 0.519]] },
-  { id: "c", name: "회색 마네킹", src: "1789925941254-2f9eaafa8171", ratio: 1.333, px: 1200, w: 340, x: 18, y: -11, eyes: [[0.383, 0.625], [0.686, 0.614]] },
-];
 
 // 3D 안경 이미지. 아직 못 불러왔거나 3D를 못 쓰는 기기면 선으로 그린 그림을 씁니다.
 let studio3d = null;
@@ -54,25 +46,6 @@ function frameSide(length, color, thick) {
   return `<path d="M0 0H${length * 0.7}Q${length * 0.8} 0 ${length * 0.87} 6L${length * 0.97} 16" fill="none" stroke="${c}" stroke-width="${thick ? 4.4 : 2}" stroke-linecap="round"/>
     <path d="M${length * 0.76} .6Q${length * 0.82} 1.6 ${length * 0.87} 6L${length * 0.97} 16" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
     <rect x="-3" y="-3" width="6" height="6" rx="1" fill="${c}"/>`;
-}
-
-function frameWidth(size) { return size[0] * 2 + size[1] + 12; }
-
-// 눈동자 사이를 63mm로 보고 안경의 크기, 위치, 기울기를 맞춥니다.
-function portrait(m, cut, product) {
-  const [[x1, y1], [x2, y2]] = m.eyes.map(([x, y]) => [m.x + x * m.w, m.y + y * m.w]);
-  let glasses = "";
-  if (cut) {
-    const mm = Math.hypot(x2 - x1, y2 - y1) / 63, s = (mm * (cut.scale || 100)) / 100;
-    const at = `translate(${(x1 + x2) / 2} ${(y1 + y2) / 2 + 2.5 * mm + (cut.y || 0)}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI}) scale(${s})`;
-    const w = frameWidth(product.size);
-    glasses = product.photo
-      ? `<g transform="${at}" style="mix-blend-mode:multiply"><image href="${product.photo}" x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}"/></g>`
-      : `<g transform="${at}" style="filter:drop-shadow(0 1.6px 1.4px rgb(30 12 4 / .45))">${frameFront(product.size, cut.color, product.thick, true)}</g>`;
-  }
-  return `<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${m.name}">
-    <rect width="400" height="480" fill="#fff"/><image href="${photo(m.src, m.px)}" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.w * m.ratio}"/>${glasses}
-  </svg>`;
 }
 
 // 측면·상세 사진은 배경을 그대로 두고 크기만 줄입니다. 다시 그리므로 위치 정보(EXIF)도 빠집니다.
