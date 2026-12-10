@@ -124,3 +124,4 @@
 | 2026-12-10 | `so-jung0729` | docs/조사: 안경 상세페이지 레퍼런스 91곳 추가 | [#119](https://github.com/LLM-Academy/llm-02-p2-team05/pull/119) | [20261210_eyewear_detail_page_reference.md](conversations/20261210_eyewear_detail_page_reference.md) |
 | 2026-12-10 | `pmj1124` | docs/조사: 안경 브랜드가 들어갈 대형 유통업체 조사 추가 | [#124](https://github.com/LLM-Academy/llm-02-p2-team05/pull/124) | [20261210_research_retail_channel.md](conversations/20261210_research_retail_channel.md) |
 | 2026-12-10 | `pmj1124` | docs/조사: 판매처 매칭용 안경 상세페이지 레퍼런스 추가 | [#126](https://github.com/LLM-Academy/llm-02-p2-team05/pull/126) | [20261210_retailer_matching_reference.md](conversations/20261210_retailer_matching_reference.md) |
+| 2026-12-10 | `pmj1124` | docs/조사: 12/10 상세페이지 조사 묶음 추가 (VOC·경쟁사·레퍼런스·카테고리·브랜드 홈페이지) | [#125](https://github.com/LLM-Academy/llm-02-p2-team05/pull/125) | [20261210_detail_page_research.md](conversations/20261210_detail_page_research.md) |
