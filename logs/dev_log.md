@@ -110,3 +110,4 @@
 | 2026-12-09 | `so-jung0729` | docs/README: 로고·파비콘 위치 문장을 실제 위치에 맞춤 | [#107](https://github.com/LLM-Academy/llm-02-p2-team05/pull/107) | [20261209_readme_logo_path.md](conversations/20261209_readme_logo_path.md) |
 | 2026-12-10 | `lovechoi527` | docs/plan: MVP 정의서에 일본어·중국어 판 포함 (A2 확정) | [#108](https://github.com/LLM-Academy/llm-02-p2-team05/pull/108) | [20261209_mvp_definition_v1.md](conversations/20261209_mvp_definition_v1.md) |
 | 2026-12-10 | `lovechoi527` | docs/plan: 4일차 팀 담당과 단계별 제작 일정 v1 | [#109](https://github.com/LLM-Academy/llm-02-p2-team05/pull/109) | 없음 |
+| 2026-12-10 | `lovechoi527` | docs/plan: 4일차 기능 목록 v1 (X1 MVP 포함) | [#110](https://github.com/LLM-Academy/llm-02-p2-team05/pull/110) | 없음 |
