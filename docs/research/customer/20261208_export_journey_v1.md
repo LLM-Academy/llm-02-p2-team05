@@ -80,7 +80,7 @@
 | E8 | 업계 칼럼 | [Independent Strong, 새 안경테 라인 검토](https://independentstrong.reviewob.com/index.php/2024/10/08/is-a-new-frame-line-worth-taking-on/) 2024-10-08 | 안경원에 주는 조언: 가격대, 소재, 최소 구매 조건, 샘플, 지역 독점, 재주문 유연성, 판매 지원 자료 확인 |
 | E9 | 업계 칼럼 | [Independent Strong, 안경테 고르기](https://independentstrong.reviewob.com/index.php/2025/07/08/lines/) 2025-07-08 | 안경원에 주는 조언: 시험 주문과 연장 결제 조건을 제안 |
 | E10 | 업계 칼럼 | [AOP, Jason Kirk 기고](https://www.aop.org.uk/ot/features/2017/01/06/how-do-i-select-the-right-products) 2017-01-06 | 영국 안경원에 주는 조언: 전시회에서 독립 브랜드를 찾고, 부스에서 컬렉션 전체를 보고 주문 |
-| E11 | 가격 조사 | [VOC 조사 v1](../voc/20261208_daegu_eyewear_voc_v1.md) 5절 (크몽 판매 페이지, 2026-12-08) | 카탈로그 디자인 1페이지 45,000~110,000원. 고객의 원고 준비 상태에 따라 견적이 달라짐 |
+| E11 | 가격 조사 | [VOC 조사 v1](../voc/backup/20261208_daegu_eyewear_voc_v1.md) 5절 (크몽 판매 페이지, 2026-12-08) | 카탈로그 디자인 1페이지 45,000~110,000원. 고객의 원고 준비 상태에 따라 견적이 달라짐 |
 | E12 | 대표 발언 | [세계일보, 팬텀옵티칼 장용찬 대표](https://www.segye.com/newsView/20250123512515) 2025-01-23 | 기술력은 뛰어나지만 브랜드 홍보와 시장 진출 전략이 부족했다 |
 | E13 | 대표 발언 | [세계일보, 이호아이티씨 이현호 대표](https://www.segye.com/newsView/20250122510749) 2025-01-22 | 지원사업 전에는 자금과 마케팅 전략이 부족해 한계가 있었다 |
 | E14 | 대표 발언 | [아시아경제(영문), 정스옵티칼 정병재 대표](https://www.asiae.co.kr/en/article/2025012211001460994) 2025-01-22 | 마케팅비 지원이 큰 도움이 됐다. 전시회는 적은 예산으로 성과를 낼 기회였다 |

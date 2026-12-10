@@ -20,7 +20,7 @@
 | 위치 | 대구 북구 검단동 (금호워터폴리스), 신사옥·공장 | [대구일보 2026-01-11](https://www.idaegu.com/news/articleView.html?idxno=655213) |
 | 품목 | 안경테, 선글라스 | DIOPS 2026 참가사 명단 (81번, C35~40) |
 | 브랜드 | Plume (플럼), 플럼 에디터 | 인벤토리 v1, [서울경제TV 2026-04-05](https://www.sentv.co.kr/article/view/sentv202604050014) |
-| 규모 | 2018년 기준 부설 연구소 디자이너 3명, 모델 600여 개, 특허 12개. 현재 직원 수 `[확인 필요]` | 영남일보 2018-03-06 ([VOC 출처확인](../voc/20261208_daegu_eyewear_voc_source_check.md) 2.3) |
+| 규모 | 2018년 기준 부설 연구소 디자이너 3명, 모델 600여 개, 특허 12개. 현재 직원 수 `[확인 필요]` | 영남일보 2018-03-06 ([VOC 출처확인](../voc/backup/20261208_daegu_eyewear_voc_source_check.md) 2.3) |
 | 기사 속 소개 | "안경테 유통과 수출 전문" 기업 | [세계일보 2025-01-23](https://www.segye.com/newsView/20250123512515) |
 | 홈페이지·영문 자료 | `[확인 필요]` (찾아보지 않음) | - |
 | 연락처 | `[확인 필요]`. DIOPS 사무국(053-350-7842~4)을 거치는 경로가 가장 빠름 | 인벤토리 v1 |
@@ -83,5 +83,5 @@
 
 ## 출처
 
-- 팀 문서: [업체 인벤토리 v1](../data/20261208_partner_inventory_v1.md), [VOC v2 CSV](../voc/20261208_daegu_eyewear_voc_v2.csv), [VOC 출처확인](../voc/20261208_daegu_eyewear_voc_source_check.md) 2.1·2.3·3장, [수출 고객 여정 지도 v1](../customer/20261208_export_journey_v1.md), [대구 산업 밸류체인 맵 v1](20261208_daegu_eyewear_valuechain_v1.md)
+- 팀 문서: [업체 인벤토리 v1](../data/20261208_partner_inventory_v1.md), [VOC v2 CSV](../voc/backup/20261208_daegu_eyewear_voc_v2.csv), [VOC 출처확인](../voc/backup/20261208_daegu_eyewear_voc_source_check.md) 2.1·2.3·3장, [수출 고객 여정 지도 v1](../customer/20261208_export_journey_v1.md), [대구 산업 밸류체인 맵 v1](20261208_daegu_eyewear_valuechain_v1.md)
 - 기사 (팀 문서에서 인용, 이번에 다시 열지 않음): 세계일보 2025-01-23, 이넷뉴스 2025-02, 매일신문 2025-03-11, 영남일보 2018-03-06, 대구일보 2026-01-11, 서울경제TV 2026-04-05

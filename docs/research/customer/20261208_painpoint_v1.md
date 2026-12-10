@@ -4,7 +4,7 @@
 - 대상: 자체 브랜드를 시작한 대구 소규모 안경테 제조사 대표
 - 방법: Day 11 강의 자료 「페인포인트 도출」 v3 (2026-11-09, 팀 공유 PDF)의 순서를 따름. VOC 분류(단계·유형·강도) → 여정 지도 → 진술문 → 빈도 × 강도 × 해결 가능성 점수
 - 근거 문서 (모두 `dev` 기준)
-  - [VOC 조사 v1](../voc/20261208_daegu_eyewear_voc_v1.md)
+  - [VOC 조사 v1](../voc/backup/20261208_daegu_eyewear_voc_v1.md)
   - [페르소나 조사 v1](20261208_persona_v1.md)
   - [수출 마케팅 밸류체인 맵 v1](../valuechain/20261208_eyewear_export_marketing_valuechain_v1.md)
   - [주제 발표 피드백 v1](../../plan/feedback/20261208_feedback_v1.md)

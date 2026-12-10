@@ -241,7 +241,7 @@ const PAGE=document.body.dataset.page;
   document.body.insertAdjacentHTML('afterbegin',`<nav class="gnb" aria-label="보드 페이지"><div class="wrap"><a class="logo" href="${PAGES.home.file}">대구 안경 에이전트 <span>기획 보드</span></a>${items}</div></nav>`);
   const f=document.createElement('footer');f.className='pf wrap';
   f.innerHTML=`<nav aria-label="다른 페이지">${Object.entries(PAGES).filter(([k])=>k!==PAGE).map(([k,p])=>`<a href="${p.file}">${p.name} →</a>`).join('')}</nav>
-  <p>표시: <span class="bd dec">결정 필요</span> 팀이 정할 것 · <span class="bd hyp">가설</span> 업체에 확인 전 추측 · <span class="bd chk">확인 필요</span> 원문·출처 미확인 · <span class="bd new">핵심/신규</span>. VOC 발언은 기사 내용을 줄인 것이라 발표에 그대로 옮길 때는 원문을 다시 확인합니다. 원본 데이터: <a href="../../research/voc/20261208_daegu_eyewear_voc_v2.csv">VOC v2 CSV</a></p>`;
+  <p>표시: <span class="bd dec">결정 필요</span> 팀이 정할 것 · <span class="bd hyp">가설</span> 업체에 확인 전 추측 · <span class="bd chk">확인 필요</span> 원문·출처 미확인 · <span class="bd new">핵심/신규</span>. VOC 발언은 기사 내용을 줄인 것이라 발표에 그대로 옮길 때는 원문을 다시 확인합니다. 원본 데이터: <a href="../../research/voc/backup/20261208_daegu_eyewear_voc_v2.csv">VOC v2 CSV</a></p>`;
   document.body.appendChild(f);
 })();
 
