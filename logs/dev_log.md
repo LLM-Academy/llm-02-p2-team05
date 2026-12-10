@@ -116,3 +116,6 @@
 | 2026-12-10 | `so-jung0729` | docs/plan: 유저 플로우와 웹페이지 순서도 v4 초안 추가 | [#114](https://github.com/LLM-Academy/llm-02-p2-team05/pull/114) | [20261210_userflow_v4.md](conversations/20261210_userflow_v4.md) |
 | 2026-12-10 | `so-jung0729` | docs/조사: AI 상세페이지 서비스 화면 구조 정리 추가 | [#115](https://github.com/LLM-Academy/llm-02-p2-team05/pull/115) | [20261210_ai_detail_page_screens.md](conversations/20261210_ai_detail_page_screens.md) |
 | 2026-12-10 | `so-jung0729` | docs/발표: presentation 브랜치의 발표 자료를 dev에도 추가 | [#117](https://github.com/LLM-Academy/llm-02-p2-team05/pull/117) | [20261210_presentation_sync_dev.md](conversations/20261210_presentation_sync_dev.md) |
+| 2026-12-10 | `so-jung0729` | docs/조사: 상세페이지 경쟁사 레퍼런스 추가 | [#118](https://github.com/LLM-Academy/llm-02-p2-team05/pull/118) | [20261210_detail_page_competitors.md](conversations/20261210_detail_page_competitors.md) |
+| 2026-12-10 | `so-jung0729` | docs/조사: 브랜드와 판매처 매칭 기준 추가 | [#120](https://github.com/LLM-Academy/llm-02-p2-team05/pull/120) | [20261210_eyewear_matching_criteria.md](conversations/20261210_eyewear_matching_criteria.md) |
+| 2026-12-10 | `so-jung0729` | docs/조사: 안경 업계 현황과 주체별 VOC 추가 | [#121](https://github.com/LLM-Academy/llm-02-p2-team05/pull/121) | [20261210_eyewear_voc.md](conversations/20261210_eyewear_voc.md) |
