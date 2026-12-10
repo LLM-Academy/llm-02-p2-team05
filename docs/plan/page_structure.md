@@ -232,4 +232,4 @@ ISO 8624:2020 미리보기 본문에서 정의를 확인했습니다 (2026-12-08
 | ISO 12870:1997 미리보기: https://cdn.standards.iteh.ai/samples/2368/4655dc8765fd49e09a78949c9c4891d2/ISO-12870-1997.pdf | 표시된 치수에 허용 오차를 둠(4.4), 표시 방법은 별도 표준(ISO 9456)에 있음 | 2026-12-08. 표시 형식 원문은 못 봄 |
 | CBP, Informed Compliance Publication "Eyewear": https://cbp.gov/sites/default/files/assets/documents/2020-Feb/icp_eyewear_3.pdf | HS 9003 안경테 원산지 표시 위치와 문구 (11쪽) | 2026-12-08 |
 | JETRO, 한국 원산지 표시 제도 (대외무역법 시행령·대외무역관리규정 일본어 번역): https://www.jetro.go.jp/ext_images/jfile/country/kr/trade_02/pdfs/kr2B030_mark_of_origin.pdf | 시행령 제56·61조, 관리규정 제76·85·86조 | 2026-12-08. 비공식 번역이고 번역 시점 모름 |
-| 팀 문서 (위 "근거 문서"), [VOC 출처 확인](../research/voc/20261208_daegu_eyewear_voc_source_check.md) 6절 | 섹션 순서, 바이어 읽는 순서, E17·E18 현황 조사, 시연 입력, 얼굴형 고려 연구 | `dev` 18494a9 |
+| 팀 문서 (위 "근거 문서"), [VOC 출처 확인](../research/voc/backup/20261208_daegu_eyewear_voc_source_check.md) 6절 | 섹션 순서, 바이어 읽는 순서, E17·E18 현황 조사, 시연 입력, 얼굴형 고려 연구 | `dev` 18494a9 |

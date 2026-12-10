@@ -15,7 +15,7 @@
 - 출처의 확인 수준을 세 단계로 표시 (맨 아래 출처 표)
   - **A** 이번 작업에서 원문 텍스트를 직접 추출해 읽음 (PDF)
   - **B** 이번 작업에서 웹 도구가 기사 본문을 읽고 정리함. 짧은 인용은 원문과 조금 다를 수 있음
-  - **C** 팀 문서 [20261208_daegu_eyewear_voc_source_check.md](../voc/20261208_daegu_eyewear_voc_source_check.md)에서 원문 대조를 마침
+  - **C** 팀 문서 [20261208_daegu_eyewear_voc_source_check.md](../voc/backup/20261208_daegu_eyewear_voc_source_check.md)에서 원문 대조를 마침
 - 우선순위 점수처럼 사실이 아니라 **판단**인 것은 `[팀 판단 필요]`로 따로 표시
 - **자료 시점 기준 (2026-12-08 작성일 기준)**: 최근 3년(2024년 이후) 자료를 먼저 쓰고, 없으면 최근 5년(2021-12 이후) 자료를 씀. 5년이 넘은 자료는 대체할 최근 자료를 찾지 못한 칸에만 남기고 `[5년 초과]`로 표시함
 
@@ -252,7 +252,7 @@ flowchart LR
 | S13 | 안경원라이프, 2026-10-29, [링크](https://www.opticallife.co.kr/news/articleView.html?idxno=2308) | C | 브랜드쇼 B2B 수주회, 안경원 원장 발언 |
 | S14 | 한국안경신문, 2021-11-18, [링크](http://www.opticnews.co.kr/news/articleView.html?idxno=35132) `[5년 초과]` | C | 안경원 100곳 설문 45% |
 | S15 | 한국안경신문, 2025-01-16, [링크](http://www.opticnews.co.kr/news/articleView.html?idxno=43421) | C | ROR 2025 안경원 300곳 설문 |
-| S16 | 팀 문서 [20261208_daegu_eyewear_voc_v1.md](../voc/20261208_daegu_eyewear_voc_v1.md) 5장 (크몽 등 대행사 페이지, 2026-12-08 열람) | 팀 v1 (출처확인 문서에서 다시 대조하지 않음) | 대행사 목록·가격, 원고 준비에 따른 견적 |
+| S16 | 팀 문서 [20261208_daegu_eyewear_voc_v1.md](../voc/backup/20261208_daegu_eyewear_voc_v1.md) 5장 (크몽 등 대행사 페이지, 2026-12-08 열람) | 팀 v1 (출처확인 문서에서 다시 대조하지 않음) | 대행사 목록·가격, 원고 준비에 따른 견적 |
 | S17 | The Asia Business Daily, 2025-01-22, [링크](https://www.asiae.co.kr/en/article/2025012211001460994) | C (영문 번역본, 한글 원문 확인 필요) | 정스옵티칼 마케팅비 지원 발언 |
 | S18 | 한국무역협회 보도자료, 「수출 中企, '바이어 발굴·수출마케팅 역량 부족이 최대 애로'」, 2026-09-21, [링크](https://www.kita.net/board/pressData/pressDataDetail.do?no=12205). 「2026년 해외마케팅 지원사업 설문조사」, 무역업계 1,090개사(대기업 1.2%, 중견 5.6%, 중소 93.2%), 2026-08-07~13, 복수응답 | B | 병목 1 (해외마케팅·홍보 역량 부족 56.5%) |
 | S19 | 한국안광학산업진흥원 누리집 게시, 「안광학 관련 품목 수출입 통계(품목별·국가별)」 2024년 11월 기준, [PDF](https://www.koia.or.kr/upload/board_trend/35059_%EC%95%88%EA%B4%91%ED%95%99%20%EA%B4%80%EB%A0%A8%20%ED%92%88%EB%AA%A9%20%EC%88%98%EC%B6%9C%EC%9E%85(%EC%9A%94%EC%95%BD).pdf). 단위 천 달러. 자료 원천은 표에 적혀 있지 않음 | A (PDF 표를 이미지로 확인) | 안경테 수출입액(1쪽), 국가별 순위(2쪽) |
