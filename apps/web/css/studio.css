@@ -222,6 +222,16 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 .what { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .what strong { font-size: 20px; font-weight: 700; line-height: 1.3; }
 .goods small { color: var(--steel); font-size: 14px; }
+.goods small.at { display: block; margin-top: 2px; color: #7a5f2c; font-weight: 600; }
+/* 내 작업실 위 6단계 안내 */
+.flow { margin: 0 0 28px; padding: 22px 24px; background: #fff; border: 1px solid var(--line); }
+.flow h2 { margin: 0 0 14px; font-size: 19px; }
+.flow ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.flow li { counter-increment: s; padding: 12px; border-top: 3px solid #c2a163; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.flow li::before { content: counter(s); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 700; color: #7a5f2c; }
+.flow li span { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--steel); }
+@media (max-width: 1080px) { .flow ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .flow { padding: 16px; } .flow ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .do { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .tip { margin: -12px 0 24px; color: var(--steel); }
 .empty .acts { justify-content: center; }
