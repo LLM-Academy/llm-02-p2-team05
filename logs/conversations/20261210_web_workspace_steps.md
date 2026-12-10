@@ -3,7 +3,7 @@
 - 날짜: 2026-12-10
 - 담당: 박민지
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `feat/web-workspace-steps` / (PR 번호 작성 후 기재)
+- 브랜치 / PR: `feat/web-workspace-steps` / #136
 - 이전 기록: [20261210_web_flow_cleanup.md](20261210_web_flow_cleanup.md) (#134)
 
 ## 요청
