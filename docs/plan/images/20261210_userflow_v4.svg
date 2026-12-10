@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="800" viewBox="0 0 1700 800" role="img"><title>유저 플로우 v4: 안경 브랜드가 판매처 맞춤 홍보물을 만드는 과정</title>
+<rect width="1700" height="800" fill="#FFFFFF"/>
+<text x="40" y="52" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#1F2328" text-anchor="start">유저 플로우: 브랜드 정보 입력부터 판매처에 홍보물 보내기까지</text>
+<text x="40" y="82" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="400" fill="#59616B" text-anchor="start">사용자: 대구 안경 브랜드 대표 · v4 초안 (2026-12-10) · 홍보물: 상세페이지, 책자</text>
+<rect x="120.0" y="108" width="366" height="40" rx="8" fill="#F2F3F5" stroke="none" stroke-width="0"/>
+<text x="303.0" y="134" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">1. 정보 입력</text>
+<rect x="508.0" y="108" width="366" height="40" rx="8" fill="#F2F3F5" stroke="none" stroke-width="0"/>
+<text x="691.0" y="134" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">2. 판매처 매칭</text>
+<rect x="896.0" y="108" width="366" height="40" rx="8" fill="#F2F3F5" stroke="none" stroke-width="0"/>
+<text x="1079.0" y="134" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">3. 홍보물 제작</text>
+<rect x="1284.0" y="108" width="366" height="40" rx="8" fill="#F2F3F5" stroke="none" stroke-width="0"/>
+<text x="1467.0" y="134" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">4. 내보내기</text>
+<rect x="30" y="166" width="1640" height="280" rx="12" fill="#FBFBFF" stroke="#DAD8F3" stroke-width="1.2"/>
+<rect x="30" y="462" width="1640" height="290" rx="12" fill="#F7FCFA" stroke="#CBE8DD" stroke-width="1.2"/>
+<text x="74" y="300" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#534AB7" text-anchor="middle">브랜드</text>
+<text x="74" y="324" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#534AB7" text-anchor="middle">대표</text>
+<text x="74" y="600" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#0F6E56" text-anchor="middle">우리</text>
+<text x="74" y="624" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#0F6E56" text-anchor="middle">서비스</text>
+<path d="M206 358.0 L206 543.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M206 552.0L201 542.0L211 542.0Z" fill="#1F2328"/>
+<path d="M284.0 600 L400 600 L400 377" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M400 368L405 378L395 378Z" fill="#1F2328"/>
+<path d="M400 252 L400 206 L206 206 L206 253.0" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M206 262.0L201 252.0L211 252.0Z" fill="#534AB7"/>
+<text x="303.0" y="198" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#534AB7" text-anchor="middle">아니요, 고칠게요</text>
+<path d="M480 310 L594 310 L594 543.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M594 552.0L589 542.0L599 542.0Z" fill="#1F2328"/>
+<text x="498" y="302" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#1F2328" text-anchor="middle">예</text>
+<path d="M672.0 600 L788 600 L788 367.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M788 358.0L793 368.0L783 368.0Z" fill="#1F2328"/>
+<path d="M866.0 310 L952 310 L952 543.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M952 552.0L947 542.0L957 542.0Z" fill="#1F2328"/>
+<path d="M1096 310 L1012 310 L1012 543.0" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M1012 552.0L1007 542.0L1017 542.0Z" fill="#534AB7"/>
+<text x="1020" y="352" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#534AB7" text-anchor="start">말로 고치기</text>
+<path d="M1060.0 600 L1087 600" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M1096 600L1086 595L1086 605Z" fill="#1F2328"/>
+<path d="M1176 658 L1176 706 L982 706 L982 657.0" fill="none" stroke="#0F6E56" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M982 648.0L987 658.0L977 658.0Z" fill="#0F6E56"/>
+<text x="1079.0" y="728" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#0F6E56" text-anchor="middle">아니요, 다시 만들기 (2번까지)</text>
+<path d="M1176 542 L1176 377" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M1176 368L1181 378L1171 378Z" fill="#1F2328"/>
+<text x="1186" y="500" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#1F2328" text-anchor="start">예</text>
+<path d="M1256 310 L1370 310 L1370 543.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M1370 552.0L1365 542.0L1375 542.0Z" fill="#1F2328"/>
+<text x="1282" y="302" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="14" font-weight="700" fill="#1F2328" text-anchor="middle">승인</text>
+<path d="M1448.0 600 L1564 600 L1564 367.0" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M1564 358.0L1569 368.0L1559 368.0Z" fill="#1F2328"/>
+<path d="M1564 262.0 L1564 206 L788 206 L788 253.0" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M788 262.0L783 252.0L793 252.0Z" fill="#534AB7"/>
+<text x="1273.0" y="198" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="700" fill="#534AB7" text-anchor="middle">다른 판매처용도 만들기</text>
+<rect x="128.0" y="262.0" width="156" height="96" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="206" y="294" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">정보 입력</text>
+<text x="206" y="320" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">브랜드명, 가치, 가격대</text>
+<text x="206" y="340" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">제품 사진, 사양</text>
+<rect x="128.0" y="552.0" width="156" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="206" y="584" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">정보 카드 정리</text>
+<text x="206" y="610" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">AI가 내용을 정리하고</text>
+<text x="206" y="630" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">빠진 것만 질문</text>
+<path d="M400 252L480 310L400 368L320 310Z" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="400" y="308" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">카드 내용이</text>
+<text x="400" y="328" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">맞나요?</text>
+<rect x="516.0" y="552.0" width="156" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="594" y="584" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">판매처 매칭</text>
+<text x="594" y="610" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">가격대·나이대·스타일·</text>
+<text x="594" y="630" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">국내외로 3곳 추천</text>
+<rect x="710.0" y="262.0" width="156" height="96" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="788" y="294" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">판매처 선택</text>
+<text x="788" y="320" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">추천 이유를 보고</text>
+<text x="788" y="340" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">판매처와 홍보물 고름</text>
+<rect x="904.0" y="552.0" width="156" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="982" y="584" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">홍보물 만들기</text>
+<text x="982" y="610" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">상세페이지, 책자</text>
+<text x="982" y="630" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">고른 판매처에 맞춤</text>
+<path d="M1176 542L1256 600L1176 658L1096 600Z" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="1176" y="598" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">자동 검수</text>
+<text x="1176" y="618" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">통과?</text>
+<path d="M1176 252L1256 310L1176 368L1096 310Z" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="1176" y="308" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">홍보물이</text>
+<text x="1176" y="328" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" font-weight="700" fill="#1F2328" text-anchor="middle">마음에 드나요?</text>
+<rect x="1292.0" y="552.0" width="156" height="96" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="1370" y="584" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">파일 만들기</text>
+<text x="1370" y="610" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">상세페이지 링크·QR</text>
+<text x="1370" y="630" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">책자 PDF</text>
+<rect x="1486.0" y="262.0" width="156" height="96" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="1564" y="294" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328" text-anchor="middle">판매처에 보내기</text>
+<text x="1564" y="320" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">링크와 PDF를</text>
+<text x="1564" y="340" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="middle">대표가 직접 보냄</text>
+<path d="M40 778 L75 778" fill="none" stroke="#1F2328" stroke-width="1.6"/>
+<path d="M84 778L74 773L74 783Z" fill="#1F2328"/>
+<text x="94" y="783" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="start">다음 단계</text>
+<path d="M190 778 L225 778" fill="none" stroke="#59616B" stroke-width="1.6" stroke-dasharray="5 4"/>
+<path d="M234 778L224 773L224 783Z" fill="#59616B"/>
+<text x="244" y="783" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" font-weight="400" fill="#59616B" text-anchor="start">되돌아가는 흐름</text>
+</svg>
