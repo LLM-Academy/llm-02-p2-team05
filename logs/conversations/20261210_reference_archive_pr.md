@@ -22,8 +22,8 @@
 | --- | --- | --- |
 | 추가 | `docs/research/reference/20261210_eyewear_detail_page_reference_v1.html` | 상세페이지 레퍼런스 (패치 0001) |
 | 이동 | `docs/research/reference/` 레퍼런스 자료 21개 | `archive/docs_research/reference/`로 이동 (패치 0002) |
-| 이동 | `docs/research/reference/20261209_wearing_photo_methods_v1.html` | `archive/docs_research/reference/`로 이동 |
-| 이동 | `docs/research/reference/images/` 이미지 109개 | `archive/docs_research/reference/images/`로 이동 |
+| 이동 | `docs/research/reference/20261209_wearing_photo_methods_v1.html` | `docs/research/reference/backup/`로 이동 (커밋 3244fd1) |
+| 이동 | `docs/research/reference/images/` 이미지 109개 | `docs/research/reference/backup/images/`로 이동 (커밋 3244fd1) |
 | 수정 | `archive/README.md` | 보관 목록에 이동 내역 추가 |
 
 ## 검증
