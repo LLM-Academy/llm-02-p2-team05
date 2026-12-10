@@ -256,15 +256,15 @@
 
 | 자료 | 위치 | 처리 | 이 문서 위치 |
 | --- | --- | --- | --- |
-| 바이어용 분류 기준 v1 | `docs/research/reference/20261210_eyewear_category_buyer_v1.md` | 기준 문서. 구조와 본문을 바탕으로 함 | 전체 |
-| 쇼핑몰 카테고리·필터 조사 v1 | `docs/research/reference/20261210_mall_category_filter_v1.md` | 합침 (표, 필터 비교, 제품 분류 항목, 판매처 내보내기 예). 원본 유지 | 1-1, 1-2, 1-3, 1-4 |
+| 바이어용 분류 기준 v1 | `archive/docs_research/reference/20261210_eyewear_category_buyer_v1.md` | 기준 문서. 구조와 본문을 바탕으로 함 | 전체 |
+| 쇼핑몰 카테고리·필터 조사 v1 | `archive/docs_research/reference/20261210_mall_category_filter_v1.md` | 합침 (표, 필터 비교, 제품 분류 항목, 판매처 내보내기 예). 원본 유지 | 1-1, 1-2, 1-3, 1-4 |
 | 기준 조사 v1 | `docs/research/category/20261210_eyewear_category_v1.md` | 합침 (형태 목록 값, 표준 4절). 판매처별 확인 상태(3절)는 아직 안 합침 | 1-3, 1-5 |
 | VOC 요약 v1 (+ CSV 원문 23행) | `docs/research/voc/20261210_eyewear_voc_v1.md` (+ `.csv`) | 합침 (TOP 5, 출처, 한계). CSV는 링크만 | 2 |
 | 레퍼런스 보드 v2 (18곳) | 보드 NW6iCSbMw3HP3WBhucnxHw | 요약 (카드 요약, 패턴, 막힌 곳) | 3 |
 | AI 상세페이지 도구 보드 (3곳) | 보드 DK9grN8EVQMWegBb3WWiUD | 요약 | 4 |
 | 안경 카테고리 요약 보드 | 보드 8zgyZautJb1YZZKmpZ1q6N | 기준 문서와 중복. 1절로 대체 | 1 |
-| 참고 상세페이지 분석 v1 (12/9) | `docs/research/reference/20261209_detail_page_reference_v1.md` | 구성 순서만 옮김 | 5-2 |
-| 경쟁사 조사 v1 (seongji) | `docs/research/reference/20261210_competitor_detail_page_v1_seongji.md` | 4절 사용자 구성안만 옮김. 도매 업체, 대행 후보 부분은 제외 (12/9 결정) | 5-1 |
+| 참고 상세페이지 분석 v1 (12/9) | `archive/docs_research/reference/20261209_detail_page_reference_v1.md` | 구성 순서만 옮김 | 5-2 |
+| 경쟁사 조사 v1 (seongji) | `archive/docs_research/reference/20261210_competitor_detail_page_v1_seongji.md` | 4절 사용자 구성안만 옮김. 도매 업체, 대행 후보 부분은 제외 (12/9 결정) | 5-1 |
 | 안경 카테고리와 매칭 기준 v1 (팀 논의용) | `docs/research/reference/20261210_eyewear_category_v1.md` | 합치지 않음. 판매처 매칭 기준은 별도 주제이고 도매 업체를 포함함 | 없음. `[결정 필요]` |
 | 수출 마케팅 밸류체인 v1 (12/8) | `docs/research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md` | 합치지 않음. 수출 마케팅 구간 조사라 레퍼런스와 주제가 다름 | 없음 |
 | 파트너 인벤토리, 파트너 매칭 기준 | `docs/research/data/`, `docs/research/matching/` | 제외 (업체 자료, 12/9 결정) | 없음 |
