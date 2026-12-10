@@ -116,4 +116,4 @@
 
 - 위 1-1 표의 링크 (모두 2026-12-10 확인).
 - 네이버 카테고리 번호 확인법 참고: https://servertrix.com/1657
-- 관련 문서: [경쟁사 조사](20261210_competitor_detail_page_v1.html), [안경 상세페이지 레퍼런스](20261210_channel_detail_page_reference_v1.html), [VOC 요약](../voc/backup/20261210_detail_page_voc_summary_v1.md)
+- 관련 문서: [경쟁사 조사](20261210_competitor_detail_page_v1.html), [안경 상세페이지 레퍼런스](20261210_channel_detail_page_reference_v1.html), [VOC 요약](../../voc/backup/20261210_detail_page_voc_summary_v1.md)

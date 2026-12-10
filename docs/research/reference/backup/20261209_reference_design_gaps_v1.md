@@ -2,8 +2,8 @@
 
 - 작성일: 2026-12-09
 - 비교한 것
-  - 참고: [20261209_detail_page_reference_v1.md](20261209_detail_page_reference_v1.md) (젠틀몬스터 2개 · 블루엘리펀트 1개 상세페이지), [20261209_wearing_photo_methods_v1.html](20261209_wearing_photo_methods_v1.html) (착용 사진 방법 A · B · C)
-  - 설계: [../../spec/20261209_agent_architecture_v1.md](../../spec/20261209_agent_architecture_v1.md) (이하 "설계")
+  - 참고: [20261209_detail_page_reference_v1.md](20261209_detail_page_reference_v1.md) (젠틀몬스터 2개 · 블루엘리펀트 1개 상세페이지), [20261209_wearing_photo_methods_v1.html](../20261209_wearing_photo_methods_v1.html) (착용 사진 방법 A · B · C)
+  - 설계: [../../spec/20261209_agent_architecture_v1.md](../../../spec/20261209_agent_architecture_v1.md) (이하 "설계")
 - 참고 문서는 예전 명세(`docs/plan/spec.md` · `page_structure.md`, 바이어용 상세)를 기준으로 썼습니다. 그 뒤 설계가 바뀐 부분은 아래에서 함께 짚습니다.
 - 이 문서는 **고칠 곳을 찾은 것**이고, 설계 문서는 아직 고치지 않았습니다.
 
