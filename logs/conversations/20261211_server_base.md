@@ -1,9 +1,9 @@
 # 서버 기본 폴더 만들기
 
 - 날짜: 2026-12-11
-- 담당: 이소정
+- 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/server-base`
+- 브랜치 / PR: `feat/server-base` / #141
 
 ## 요청
 - "지금 서버 폴더가 안만들어졌는데?" → "네, 만들어 주세요"
