@@ -18,7 +18,7 @@
   - [서비스 기획 v1](../service/20261208_service_plan_v1.md) 3절
   - [페르소나 상세 프로필 v1](../persona/20261208_persona_profile_v1.md) 1절
   - [수출 고객 여정 지도 v1](../../research/customer/20261208_export_journey_v1.md) 1절
-  - [JTBD 잡 스토리 v1](../persona/20261208_jtbd_v1.md)
+  - [JTBD 잡 스토리 v2](../persona/20261210_jtbd_v2.md)
   - [데이터·자료 목록 v1](../../research/data/20261209_data_sources_v1.md) 2절
 - 재료에 없는 사실은 쓰지 않았습니다. 팀이 정하지 않은 것은 `[결정 필요]`, 근거 없이 팀이 정한 값은 `[팀 기준]`으로 표시했습니다.
 
