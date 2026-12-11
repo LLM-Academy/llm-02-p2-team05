@@ -179,3 +179,4 @@
 | 2026-12-11 | `pmj1124` | feat/웹: 사이트 전체 둥근 모서리를 네모형(4px)으로 통일 | [#179](https://github.com/LLM-Academy/llm-02-p2-team05/pull/179) | [20261211_square_corners.md](conversations/20261211_square_corners.md) |
 | 2026-12-11 | `so-jung0729` | rename/웹: 안경원 화면을 apps/optical로 이동 | [#180](https://github.com/LLM-Academy/llm-02-p2-team05/pull/180) | [20261211_optical_split.md](conversations/20261211_optical_split.md) |
 | 2026-12-11 | `so-jung0729` | refactor/웹: 안경원 화면 분리와 별도 배포 추가 | [#181](https://github.com/LLM-Academy/llm-02-p2-team05/pull/181) | [20261211_optical_split.md](conversations/20261211_optical_split.md) |
+| 2026-12-11 | `pmj1124` | docs/조사: 경쟁 사이트 점검 보고서와 캡처 41장 추가 | [#182](https://github.com/LLM-Academy/llm-02-p2-team05/pull/182) | [20261211_competitor_site_audit.md](conversations/20261211_competitor_site_audit.md) |

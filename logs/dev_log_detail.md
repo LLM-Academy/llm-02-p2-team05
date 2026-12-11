@@ -2587,3 +2587,13 @@
     > **#180(이동 PR)을 먼저 병합한 뒤 바로 이 PR을 병합해 주세요.** 그 전까지는 Files changed에 #180의 이동도 함께 보입니다.
 - 미확인
     - | 3 | 안경원 웹이 Vercel에 배포된다 | 안경원용 Vercel 프로젝트가 아직 없음 | 미확인 |
+
+### [#182](https://github.com/LLM-Academy/llm-02-p2-team05/pull/182) docs/조사: 경쟁 사이트 점검 보고서와 캡처 41장 추가
+
+- `pmj1124` · `docs/research-competitor-site-audit` → `dev` · 17:08 병합 · 파일 43개 · +99 −0
+- 대화 기록: [20261211_competitor_site_audit.md](conversations/20261211_competitor_site_audit.md)
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+- 미확인
+    - | 합친 경쟁사 보고서(`competitor_detail_page_merged_v1.html`)와 겹치는 부분 | 미확인 |
