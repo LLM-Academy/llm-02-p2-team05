@@ -21,7 +21,7 @@
 | --- | --- | --- |
 | 추가 | `docs/plan/feedback/20261210_feedback_triage_v2.md` | 12/10 판 절(확정 주제, 요약, 바뀐 항목, 멘토링 M1~M6, 회의 안건)과 12/08 판 기록 |
 | 유지 | `docs/plan/feedback/feedback_triage_v1.md` | 12/08 판 그대로 (dev 9035da6과 같음) |
-| 추가 | `logs/conversations/20261210_feedback_triage_v2.md` | 이 기록 |
+| 추가 | `logs/conversations/20261211_feedback_triage_v2.md` | 이 기록 |
 
 ## 검증
 | 확인 | 방법 | 결과 |
