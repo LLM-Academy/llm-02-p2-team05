@@ -30,7 +30,7 @@ LMS: 대상 사용자와 문제·근거, 에이전트 역할, 데이터·출처 
 | 데이터·출처 후보 | Day03 `research/data/sources.md`, `crosscheck.md` | 🟡 `research/data/20261208_crosscheck_v1.md` (자료 목록 따로 없음 → 3일차) |
 | 사용 확인 계획 (누구에게 무엇을) | Day15 `market/verify.md` · Day17 `docs/test/plan.md` | 🟡 `research/data/20261208_partner_inventory_v1.md`, 서비스 기획 v1 7절 |
 | 발표 피드백과 확정 주제 | Day18 `docs/pitch/feedback.md` (피드백 시트 형식) | ✅ `plan/feedback/20261208_feedback_v1.md` |
-| 한 장 기획서 (열 항목) | Day07 `onepager.md` (열 항목) | ✅ `plan/service/20261208_onepager_v1.md` |
+| 한 장 기획서 (열 항목) | Day07 `onepager.md` (열 항목) | ✅ `plan/service/20261210_onepager_v2.md` |
 | 산업 리서치 원페이지 (참고 자료, 업체 1곳) | Day09 `onepager.md` · `sources.md` | 🟡 `research/valuechain/20261208_industry_onepager_fantom_v1.md` (공개 기사만, 공시·IR 출처 없음) |
 | AX 기회 매트릭스 (기회 10개, 1~5점) | Day12 `ax/opportunity_matrix.csv` | 🟡 `plan/ax/20261209_ax_opportunity_matrix_v1.csv` (점수는 팀 확인 전 초안) |
 | 리스크 4종 점검 | Day12 `ax/risk_check.md` | 🟡 `plan/ax/20261208_risk_check_v1.md` (법 조항 `[확인 필요]`) |
