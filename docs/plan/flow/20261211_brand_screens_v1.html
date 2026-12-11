@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>브랜드 사장님 웹 화면 기획서 v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root { --ink: #111; --steel: #57544e; --line: #dcd7cc; --mist: #f7f6f4; --gold: #c2a163; --brown: #6b5224; --pale: #fbf6ea; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Pretendard", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 1360px; margin: auto; padding: 48px 32px 80px; }
+h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.3; }
+h2 { margin: 64px 0 8px; font-size: 26px; line-height: 1.35; }
+p { margin: 0; }
+.lead { color: var(--steel); max-width: 62em; }
+
+/* 유저 플로우 */
+.flow { margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.flow svg { display: block; width: 100%; min-width: 1000px; height: auto; }
+.flow text { font-family: inherit; font-size: 15px; fill: var(--ink); text-anchor: middle; }
+.flow .b { font-weight: 700; }
+.flow .s { font-size: 13px; fill: var(--steel); }
+.flow .lane { font-size: 14px; font-weight: 700; fill: var(--brown); text-anchor: start; }
+.flow .box { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.flow .hot { fill: var(--pale); stroke: var(--gold); stroke-width: 2; }
+.flow .end { fill: var(--ink); }
+.flow .w { fill: #fff; }
+.flow .q { fill: var(--mist); stroke: var(--ink); stroke-width: 1.5; }
+.flow .ext { fill: #fff; stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.flow .a { fill: none; stroke: var(--ink); stroke-width: 1.5; marker-end: url(#arr); }
+.flow .a.d { stroke-dasharray: 5 4; }
+
+/* 화면 구도 */
+.unused { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; margin-top: 24px; }
+.shots h3 { margin: 0 0 4px; font-size: 20px; }
+.shots figure { margin: 0; min-width: 0; }
+.shots figcaption { margin-bottom: 12px; color: var(--steel); font-size: 16px; min-height: 3.2em; }
+.win { border: 1px solid #bdb7aa; border-radius: 8px; overflow: hidden; background: #fff; font-size: 14px; line-height: 1.45; }
+.win ul { list-style: none; margin: 0; padding: 0; }
+.bar { display: flex; justify-content: flex-end; gap: 16px; padding: 7px 18px; background: #050505; color: #fff; font-size: 13px; }
+.bar b { color: #e2c98f; }
+.hd { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 18px; }
+.hd img { height: 24px; display: block; }
+.find { justify-self: end; width: 100%; max-width: 180px; padding: 6px 14px; border: 1px solid #111; border-radius: 99px; color: var(--steel); font-size: 13px; }
+.gnb { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 10px 18px; border-block: 1px solid var(--line); font-weight: 600; }
+.pad { padding: 18px; }
+.hero { position: relative; min-height: 170px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #e9e2d6; }
+.hero strong { font-size: 22px; line-height: 1.3; }
+.hero svg { position: absolute; right: 4%; top: 50%; width: 34%; transform: translateY(-50%); }
+.hero > :not(svg) { max-width: 58%; }
+.btn { display: inline-block; align-self: start; padding: 7px 16px; background: var(--gold); border-radius: 4px; font-weight: 700; font-size: 14px; }
+.btn.k { background: #111; color: #fff; }
+.t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 20px 0 10px; }
+.t:first-child { margin-top: 0; }
+.t b { font-size: 17px; }
+.t span, .dim { color: var(--steel); font-size: 13px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ph { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--mist); }
+.ph svg { width: 66%; }
+svg.gl { fill: none; stroke: #3a3732; stroke-width: 3; }
+.g4 b, .g3 b { display: block; margin-top: 6px; }
+.why { margin-top: 4px; color: var(--brown); font-size: 13px; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.brand b { display: block; margin: 0; }
+.logo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; }
+.mine { padding: 18px; background: var(--pale); border-bottom: 1px solid var(--line); }
+.rec { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #fff; border: 1px solid var(--gold); border-radius: 4px; }
+.rec .who { display: flex; align-items: center; gap: 10px; }
+.rec .why { margin: 0; }
+.rec .btn { margin-top: 4px; }
+.new { padding: 2px 9px; border-radius: 99px; background: #111; color: #fff !important; font-size: 13px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--steel); } dd { margin: 0; font-weight: 600; }
+.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tabs span { padding: 8px 0; color: var(--steel); }
+.tabs .on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--gold); }
+.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.box { padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
+
+@media (max-width: 980px) { .unused { grid-template-columns: minmax(0, 1fr); } .shots figcaption { min-height: 0; } }
+@media (max-width: 560px) { main { padding: 28px 16px 56px; } h1 { font-size: 28px; } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3, .split { grid-template-columns: minmax(0, 1fr); } .hd { grid-template-columns: 1fr; } .find { justify-self: start; } .row { grid-template-columns: 40px 1fr; } .hero > :not(svg) { max-width: 70%; } .bar { flex-wrap: wrap; } }
+
+/* 화면 기획서 */
+.unused { }
+h3 { margin: 0; font-size: 22px; line-height: 1.35; }
+a { color: var(--brown); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tw { overflow-x: auto; margin-top: 20px; }
+.tw table { min-width: 760px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--mist); font-weight: 700; white-space: nowrap; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+.todo { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--pale); color: var(--brown); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.rules { margin: 16px 0 0; padding-left: 22px; max-width: 62em; }
+.rules li { margin: 6px 0; }
+.scr { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink); scroll-margin-top: 12px; }
+.scr > p { margin: 4px 0 20px; color: var(--steel); max-width: 62em; }
+.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.spec h4 { margin: 22px 0 6px; font-size: 17px; }
+.spec h4:first-child { margin-top: 0; }
+.spec ul, .spec ol { margin: 0; padding-left: 22px; font-size: 16px; }
+.spec li { margin: 5px 0; }
+.spec ol { list-style: none; padding: 0; }
+.spec ol li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.n, [data-n]::before { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #8c2f1b; color: #fff; font: 700 13px/1 "Pretendard", sans-serif; letter-spacing: 0; }
+.n { margin-top: 2px; }
+[data-n] { position: relative; }
+[data-n]::before { content: attr(data-n); position: absolute; z-index: 2; left: -11px; top: -9px; }
+dl[data-n]::before, .form [data-n]::before { left: -26px; top: 1px; }
+.win { overflow: visible; }
+.bar { border-radius: 7px 7px 0 0; }
+.inp { display: block; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; color: var(--steel); background: #fff; margin: 4px 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.chips span { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; }
+.chips .on { background: var(--pale); border-color: var(--gold); font-weight: 700; }
+.prop { padding: 14px 18px; background: var(--pale); border-bottom: 1px solid var(--line); }
+.form { max-width: 420px; margin: auto; padding: 24px 18px; }
+.form h5 { margin: 0 0 12px; font-size: 20px; }
+.wide { display: block; text-align: center; }
+.full { grid-column: 1 / -1; }
+@media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media print { .scr { break-before: page; } }
+
+/* 작업실 화면 구도 */
+.ws { display: grid; grid-template-columns: 124px minmax(0, 1fr); min-height: 300px; }
+.sd { background: #111; color: #fff; padding: 10px 0; font-size: 13px; }
+.sd span { display: block; padding: 7px 14px; }
+.sd .on { margin-left: 6px; background: #fff; color: #111; font-weight: 700; border-left: 3px solid var(--gold); padding-left: 8px; }
+.st { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--steel); }
+.st .on { color: var(--brown); font-weight: 700; }
+.win h5 { margin: 0 0 12px; font-size: 19px; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 4px; background: #fbefdc; font-size: 13px; }
+.tag.g { background: var(--mist); }
+.sp { margin-top: 12px; }
+.ws .pad { padding-left: 34px; }
+.ws .pad [data-n]::before { left: -13px; top: -13px; }
+.ws .pad .box [data-n]::before { left: -26px; top: 2px; }
+.ws .pad .box [data-n] { padding-left: 0; }
+.ws div[data-n]:not(.box):not([class]):not([style]), .ws .t[data-n] { padding-left: 14px; }
+.ws .sd, .ws { border-radius: 0 0 7px 7px; }
+@media (max-width: 560px) { .ws { grid-template-columns: minmax(0, 1fr); } .sd { display: flex; overflow-x: auto; border-radius: 0; } .sd span { flex: none; } .sd .on { margin: 0; border-left: 0; border-bottom: 3px solid var(--gold); } .ws { border-radius: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>브랜드 사장님 웹 화면 기획서</h1>
+  <p class="lead">2026-12-11 초안, 팀 확인 전. 안경을 만드는 브랜드 사장님이 쓰는 웹(<code>apps/web/</code>)의 화면 15개입니다. <a href="20261211_optical_mall_screens_v1.html">안경원 도매몰 화면 기획서</a>와 짝입니다. 1~10번은 팀 가이드의 번호를 그대로 썼습니다. 그림의 이름과 값은 모두 지어낸 것입니다.</p>
+  <h2>1. 화면 한눈에 보기</h2>
+  <p class="lead">대부분 이미 만들어져 있습니다. 빠져 있던 <b>받은 문의</b>와 <b>안경원에 제안 보내기</b>를 이번에 만들었습니다.</p>
+  <div class="tw"><table><thead><tr><th>화면</th><th>하는 일</th><th>로그인</th><th>지금</th></tr></thead><tbody><tr><td><a href="#s1">1. 첫 화면</a></td><td>처음 온 사장님이 무엇을 해 주는 곳인지 알고 시작하게 합니다.</td><td>없이 봄</td><td>있음</td></tr><tr><td><a href="#s2">2. 로그인과 회원가입</a></td><td>누구의 작업인지 확인하고, 가입할 때 업체 이름과 연락처를 받습니다.</td><td>이 화면에서 함</td><td>있음</td></tr><tr><td><a href="#s3">3. 내 작업실</a></td><td>등록한 안경이 어디까지 됐는지 보고, 다음에 할 일을 한 번에 이어서 합니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s3-1">3-1. 받은 문의</a></td><td>안경원이 보낸 샘플 문의를 놓치지 않고 답장하게 합니다.</td><td>해야 봄</td><td><span class="todo">이번에 만듦</span></td></tr><tr><td><a href="#s4">4. 브랜드 정보</a></td><td>한 번만 적으면 모든 제품에 들어가는 정보를 받습니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s5">5. 제품 정보</a></td><td>안경의 사진과 사양, 가격대, 공급 조건을 받습니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s6">6. 정보 확인</a></td><td>AI가 정리한 내용을 사장님이 보고 맞는지 확인합니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s7">7. 유형 고르기</a></td><td>어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s9">9. 판매처 추천</a></td><td>맞는 판매처를 최대 3곳, 이유와 함께 보여 줍니다.</td><td>해야 봄</td><td>있음 (예시 판매처)</td></tr><tr><td><a href="#s8">8. 홍보물 확인·수정</a></td><td>AI가 만든 상세페이지를 보고 고친 뒤 승인합니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s8-1">8-1. 카탈로그</a></td><td>해외 바이어에게 줄 영문 카탈로그 4쪽을 확인합니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s10">10. 내보내기</a></td><td>승인한 홍보물을 판매처에 보냅니다.</td><td>해야 봄</td><td>있음 + <span class="todo">이번에 만듦</span></td></tr><tr><td><a href="#s10-1">10-1. 판매처 담당자 화면</a></td><td>받은 사람이 링크를 열면 보는 화면입니다.</td><td>없이 봄</td><td>있음</td></tr><tr><td><a href="#s11">11. 착샷 만들기</a></td><td>안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.</td><td>해야 봄</td><td>있음</td></tr><tr><td><a href="#s12">12. 업체 정보</a></td><td>가입할 때 적은 업체 이름과 연락처를 고치고 로그인 방법을 연결합니다.</td><td>해야 봄</td><td>있음</td></tr></tbody></table></div>
+  <h2>2. 유저 플로우</h2>
+  <p class="lead">노란 칸은 이번에 만든 것, 점선 칸은 이 웹 바깥입니다. 실제 웹에서는 판매처(9)를 먼저 고르고 홍보물(8)을 만듭니다.</p>
+  <div class="flow"><svg viewBox="0 0 1220 440" role="img" aria-label="브랜드 사장님 유저 플로우: 로그인해서 내 작업실로 들어가 브랜드와 제품 정보를 적고 확인한 뒤 유형과 판매처를 고르고 홍보물을 승인해 내보낸다. 안경원에 제안을 보내면 샘플 문의가 받은 문의로 돌아온다"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><text class="lane" x="24" y="30">들어오기</text><rect class="box" x="24" y="44" width="132" height="60" rx="6"/><text class="b" x="90.0" y="80">1 첫 화면</text><path class="a " d="M156 74H206"/><rect class="box" x="208" y="44" width="132" height="60" rx="6"/><text class="b" x="274.0" y="80">2 로그인</text><path class="a " d="M340 74H390"/><rect class="box" x="392" y="44" width="132" height="60" rx="6"/><text class="b" x="458.0" y="71">3 내 작업실</text><text class="s" x="458.0" y="91">제품과 문의</text><path class="a " d="M524 74H574"/><text class="s" x="549" y="66">새 제품</text><rect class="box" x="576" y="44" width="132" height="60" rx="6"/><text class="b" x="642.0" y="71">4 브랜드 정보</text><text class="s" x="642.0" y="91">처음 한 번</text><path class="a " d="M708 74H758"/><rect class="box" x="760" y="44" width="132" height="60" rx="6"/><text class="b" x="826.0" y="71">5 제품 정보</text><text class="s" x="826.0" y="91">사진과 사양</text><text class="lane" x="24" y="172">만들고 승인하기</text><path class="a " d="M826 104V150H90V184"/><rect class="box" x="24" y="186" width="132" height="60" rx="6"/><text class="b" x="90.0" y="213">6 정보 확인</text><text class="s" x="90.0" y="233">맞아요를 눌러야</text><path class="a " d="M156 216H206"/><rect class="box" x="208" y="186" width="132" height="60" rx="6"/><text class="b" x="274.0" y="213">7 유형 고르기</text><text class="s" x="274.0" y="233">안경 전문 등</text><path class="a " d="M340 216H390"/><rect class="box" x="392" y="186" width="132" height="60" rx="6"/><text class="b" x="458.0" y="213">9 판매처 추천</text><text class="s" x="458.0" y="233">최대 3곳</text><path class="a " d="M524 216H574"/><rect class="box" x="576" y="186" width="132" height="60" rx="6"/><text class="b" x="642.0" y="213">8 홍보물 고치기</text><text class="s" x="642.0" y="233">승인해야 다음</text><path class="a " d="M708 216H758"/><rect class="box" x="760" y="186" width="132" height="60" rx="6"/><text class="b" x="826.0" y="213">10 내보내기</text><text class="s" x="826.0" y="233">링크, QR, PDF</text><text class="lane" x="24" y="322">안경원과 주고받기</text><path class="a " d="M826 246V318"/><text class="s" x="862" y="286">안경 전문</text><rect class="hot" x="744" y="320" width="164" height="60" rx="6"/><text class="b" x="826.0" y="347">제안 보내기</text><text class="s" x="826.0" y="367">안경원을 고름</text><path class="a " d="M908 350H978"/><rect class="ext" x="980" y="320" width="190" height="60" rx="6"/><text class="b" x="1075.0" y="347">안경원 웹</text><text class="s" x="1075.0" y="367">받은 제안에서 샘플 문의</text><path class="a d" d="M1075 380V416H426V382"/><text class="s" x="680" y="408">문의가 옴</text><rect class="hot" x="360" y="320" width="132" height="60" rx="6"/><text class="b" x="426.0" y="347">3-1 받은 문의</text><text class="s" x="426.0" y="367">연락처로 답장</text><path class="a " d="M892 216H1010"/><rect class="ext" x="1012" y="186" width="180" height="60" rx="6"/><text class="b" x="1102.0" y="213">온라인몰·바이어</text><text class="s" x="1102.0" y="233">사장님이 직접 보냄</text></svg></div>
+  <h2>3. 모든 화면에 똑같이 적용할 것</h2>
+  <ul class="rules">
+    <li><b>승인 두 번:</b> 정보 확인(6)에서 "맞아요", 홍보물(8)에서 "승인하기". 승인한 뒤 고치면 다시 받습니다.</li>
+    <li><b>적는 대로 저장:</b> 저장 버튼을 누르지 않아도 됩니다. 제품은 아직 이 브라우저에만 남아 다른 기기에서는 보이지 않습니다.</li>
+    <li><b>모르는 값:</b> 지어내지 않고 "문의"로 씁니다. 도매가는 어디에도 쓰지 않습니다.</li>
+    <li><b>AI가 꺼지거나 실패함:</b> 막히지 않고 직접 적거나 정해진 틀로 이어 갑니다.</li>
+    <li><b>휴대폰:</b> 왼쪽 메뉴가 위로 올라가 옆으로 넘어갑니다.</li>
+  </ul>
+  <h2>4. 화면별 기획</h2>
+  <p class="lead">그림의 빨간 번호는 옆의 "보이는 것" 번호와 같습니다.</p>
+  <section class="scr" id="s1"><h3>1. 첫 화면</h3><p>처음 온 사장님이 무엇을 해 주는 곳인지 알고 시작하게 합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="hero" data-n="1"><strong>안경은 대표님이,<br>판매처는 EyeOn이</strong><span class="btn ">시작하기</span><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="pad"><div class="g3" data-n="2"><div class="box">판매처 찾기</div><div class="box">홍보물 만들기</div><div class="box">보내기</div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>큰 사진과 "시작하기" 버튼.</span></li><li><span class="n">2</span><span>해 주는 일과 만들어진 홍보물 예시.</span></li></ol>
+<h4>누르면</h4><ul><li>시작하기 → 로그인했으면 <a href="#s3">3 내 작업실</a>, 아니면 <a href="#s2">2 로그인</a></li></ul><h4>이럴 때는</h4><ul><li>이미 로그인한 사람: 윗줄에 "내 작업실"과 "로그아웃"이 보입니다.</li></ul><h4>쓰는 데이터</h4><ul><li>없음</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>로그인하지 않고 볼 수 있다.</li></ul></div></div></section><section class="scr" id="s2"><h3>2. 로그인과 회원가입</h3><p>누구의 작업인지 확인하고, 가입할 때 업체 이름과 연락처를 받습니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="form"><h5 style="text-align:center">로그인</h5><div class="split" style="gap:8px;margin-bottom:14px" data-n="1"><span class="btn wide" style="background:#fee500;align-self:auto">카카오</span><span class="btn wide" style="background:#fff;border:1px solid var(--line);align-self:auto">Google</span></div><div data-n="2">이메일<span class="inp">hello@naver.com</span>비밀번호<span class="inp">········</span><span class="btn wide">로그인</span></div><p style="text-align:center;margin-top:12px" data-n="3">비밀번호 찾기 · 회원가입</p></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>가입한 뒤 연결해 둔 카카오·Google.</span></li><li><span class="n">2</span><span>이메일 로그인.</span></li><li><span class="n">3</span><span>회원가입은 이메일 인증번호를 확인하고 브랜드와 안경원 중 하나를 고릅니다.</span></li></ol>
+<h4>누르면</h4><ul><li>처음이면 → <a href="#s4">4 브랜드 정보</a></li><li>브랜드 정보가 있으면 → <a href="#s3">3 내 작업실</a></li></ul><h4>이럴 때는</h4><ul><li>안경원 계정: 안경원 화면으로 보냅니다.</li><li>로그인 서버에 연결되지 않음: 잠시 뒤 다시 하라고 알려 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>계정(역할, 업체 이름, 연락처)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>가입을 마치면 적은 브랜드 이름이 4번에 채워져 있다.</li></ul></div></div></section><section class="scr" id="s3"><h3>3. 내 작업실</h3><p>등록한 안경이 어디까지 됐는지 보고, 다음에 할 일을 한 번에 이어서 합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span class=on>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="pad"><div class="t"><h5>내 작업실</h5><span data-n="1"><span class="btn ">새 제품 등록</span></span></div><div class="g3" data-n="2"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="tag g">승인함</span><p class="dim">6단계 중 6. 내보내기</p></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="tag">승인 전</span><p class="dim">6단계 중 5. 홍보물</p></div></div><div class="box sp" data-n="3"><div class="t"><b>받은 문의 <span class="new">1</span></b><span>전체 보기</span></div><p class="dim">예시 안경원 A, 예시 모델 A</p></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>새 제품 등록. 브랜드 정보가 없으면 4번부터 합니다.</span></li><li><span class="n">2</span><span>제품 카드. 지금 상태, 몇 번째 단계인지, 다음에 할 일 버튼 하나.</span></li><li><span class="n">3</span><span>받은 문의 최근 3개.</span></li></ol>
+<h4>누르면</h4><ul><li>제품의 버튼 → 멈춘 단계</li><li>전체 보기 → <a href="#s3-1">3-1 받은 문의</a></li></ul><h4>이럴 때는</h4><ul><li>제품이 없음: "새 제품 등록"과 "예시로 해 보기".</li><li>제품 지우기: 되돌릴 수 없다고 한 번 묻습니다.</li></ul><h4>쓰는 데이터</h4><ul><li>제품, 샘플 문의. 제품은 아직 이 브라우저에만 저장됨</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>멈췄던 제품을 누르면 그 단계가 열린다.</li></ul></div></div></section><section class="scr" id="s3-1"><h3>3-1. 받은 문의</h3><p>안경원이 보낸 샘플 문의를 놓치지 않고 답장하게 합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span class=on>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="pad"><h5>받은 문의</h5><div data-n="1"><div class="chips"><span class="on">전체 2</span><span>새 문의 1</span><span>답장 전 0</span><span>답장함 1</span></div></div><ul data-n="2"><li class="row"><span class="logo">예</span><div><b>예시 안경원 A</b> <span class="dim">예시 모델 A</span><p class="dim">샘플 1장을 먼저 보고 싶습니다</p></div><span class="tag">새 문의</span></li><li class="row"><span class="logo">예</span><div><b>예시 안경원 B</b> <span class="dim">예시 모델 B</span><p class="dim">샘플을 보고 싶습니다</p></div><span class="tag g">답장함</span></li></ul><div class="box" data-n="3"><p>답장할 곳: <b>010-0000-0000</b></p><p class="sp"><span class="btn ">답장했어요</span></p></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>나눠 보기와 개수. 왼쪽 메뉴에도 새 문의 수가 나옵니다.</span></li><li><span class="n">2</span><span>문의 한 줄. 안경원, 안경, 남긴 글, 날짜, 상태. 최신순.</span></li><li><span class="n">3</span><span>펼치면 나오는 것: 보고 싶은 색, 연락처(전화나 메일로 바로 연결), 답장 표시.</span></li></ol>
+<h4>누르면</h4><ul><li>문의를 펼침 → "새 문의"가 "답장 전"으로 바뀜</li><li>답장했어요 → "답장함". 다시 누르면 되돌림</li></ul><h4>이럴 때는</h4><ul><li>문의가 없음: 어떻게 하면 문의가 오는지 알려 줍니다.</li><li>불러오지 못함: "다시 시도" 버튼.</li><li>표시를 저장하지 못함: 원래 상태로 되돌리고 알려 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>샘플 문의(안경, 색, 글, 연락처, 본 때, 답장한 때)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>다른 브랜드가 받은 문의는 보이지 않는다.</li><li>답장은 EyeOn 밖에서 한다. 여기서 보내지 않는다.</li></ul></div></div></section><section class="scr" id="s4"><h3>4. 브랜드 정보</h3><p>한 번만 적으면 모든 제품에 들어가는 정보를 받습니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span class=on>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="pad"><h5>브랜드 정보</h5><div data-n="1">브랜드 이름<span class="inp">예시 공장 가</span>한 줄 소개<span class="inp">가볍고 편한 매일의 안경</span>주 손님<div class="chips"><span>20~30대</span><span class="on">40~50대</span><span>60대 이상</span></div>소개 글<span class="inp">쓰고 싶은 안경이 없어서 직접 만들었어요</span></div><div class="box" data-n="2">더 적기: 강점, 대표님 한마디, 시작한 해, 이메일</div><p class="sp" data-n="3"><span class="btn ">저장하고 다음</span></p></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>꼭 받는 네 가지. 적는 대로 바로 저장됩니다.</span></li><li><span class="n">2</span><span>나머지는 접어 둡니다.</span></li><li><span class="n">3</span><span>처음 등록하는 중이면 5번으로, 아니면 3번으로.</span></li></ol>
+<h4>누르면</h4><ul><li>저장하고 다음 → <a href="#s5">5 제품 정보</a></li></ul><h4>이럴 때는</h4><ul><li>형식이 틀림: 그 칸 아래에 무엇이 틀렸는지 씁니다.</li></ul><h4>쓰는 데이터</h4><ul><li>브랜드(이름, 한 줄 소개, 주 손님, 이야기, 강점, 시작한 해, 이메일)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>제품을 새로 등록해도 다시 묻지 않는다.</li></ul></div></div></section><section class="scr" id="s5"><h3>5. 제품 정보</h3><p>안경의 사진과 사양, 가격대, 공급 조건을 받습니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span class=on>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span class=on>1 정보 적기</span><span>2 정보 확인</span><span>3 유형 고르기</span><span>4 판매처 추천</span><span>5 홍보물 확인·수정</span><span>6 내보내기</span></div><div class="pad"><h5>제품 정보</h5><div data-n="1" class="box">파일이나 글을 올리면 AI가 칸을 채워 줍니다</div><div class="split sp"><div data-n="2"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div></div><div data-n="3">모델 이름<span class="inp">예시 모델 A</span>크기<span class="inp">46-18-140</span>소재<div class="chips"><span class="on">티타늄</span><span>아세테이트</span></div></div></div><p class="sp" data-n="4"><span class="btn ">정리해 주세요</span></p></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>카탈로그, 엑셀, 사진, 글을 읽어 채워 주는 AI.</span></li><li><span class="n">2</span><span>정면 사진 한 장은 꼭 필요합니다.</span></li><li><span class="n">3</span><span>사양, 가격대, 최소 주문, 납기, 샘플.</span></li><li><span class="n">4</span><span>다 적지 않아도 넘어갈 수 있습니다. 빠진 것은 6번에서 하나씩 묻습니다.</span></li></ol>
+<h4>누르면</h4><ul><li>정리해 주세요 → <a href="#s6">6 정보 확인</a></li></ul><h4>이럴 때는</h4><ul><li>사진이 없음: 다음 단계가 열리지 않습니다.</li><li>AI가 꺼져 있음: 직접 적습니다.</li></ul><h4>쓰는 데이터</h4><ul><li>제품, 사진, 색상</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>적은 숫자가 뒤 화면에 그대로 나온다.</li></ul></div></div></section><section class="scr" id="s6"><h3>6. 정보 확인</h3><p>AI가 정리한 내용을 사장님이 보고 맞는지 확인합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span class=on>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span>1 정보 적기</span><span class=on>2 정보 확인</span><span>3 유형 고르기</span><span>4 판매처 추천</span><span>5 홍보물 확인·수정</span><span>6 내보내기</span></div><div class="pad"><h5>정보 확인</h5><div class="split"><div data-n="1"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><dl class="sp"><dt>크기</dt><dd>46 / 18 / 140</dd><dt>무게</dt><dd>20g</dd></dl></div><div class="box" data-n="2"><b>강점 3개와 근거</b><p class="dim">가볍습니다 (무게 20g)</p></div></div><div class="box sp" style="background:var(--pale)" data-n="3">빠진 항목: 납기는 며칠인가요?<div class="chips"><span>30일</span><span>60일</span><span>나중에 답할게요</span></div></div><p data-n="4"><span class="btn ">맞아요</span></p></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>적은 정보. 누르면 고칩니다.</span></li><li><span class="n">2</span><span>요약 카드. 강점마다 근거가 붙습니다.</span></li><li><span class="n">3</span><span>빠진 것만 하나씩 묻습니다.</span></li><li><span class="n">4</span><span>맞아요를 눌러야 다음으로 갑니다.</span></li></ol>
+<h4>누르면</h4><ul><li>맞아요 → <a href="#s7">7 유형 고르기</a></li></ul><h4>이럴 때는</h4><ul><li>"절대 안 부러져요"처럼 근거 없는 말: 빼거나 바꿀지 묻습니다.</li><li>서로 안 맞는 정보: 무엇이 안 맞는지 보여 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>제품, 요약 카드, 확인한 때</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>확인한 뒤 내용을 고치면 다시 확인받는다.</li></ul></div></div></section><section class="scr" id="s7"><h3>7. 유형 고르기</h3><p>어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span class=on>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span>1 정보 적기</span><span>2 정보 확인</span><span class=on>3 유형 고르기</span><span>4 판매처 추천</span><span>5 홍보물 확인·수정</span><span>6 내보내기</span></div><div class="pad"><h5>유형 고르기</h5><div class="g3" data-n="1"><div class="box" style="border-color:var(--gold)"><b>안경 전문</b><p class="dim">안경원에 보냄</p></div><div class="box"><b>패션몰</b><p class="dim">신청서 글</p></div><div class="box"><b>종합몰</b><p class="dim">신청서 글</p></div></div><p class="sp" data-n="2"><span class="btn ">안경 전문용으로 만들기</span></p></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>세 가지 유형과 무엇이 달라지는지.</span></li><li><span class="n">2</span><span>하나를 골라야 켜집니다.</span></li></ol>
+<h4>누르면</h4><ul><li>만들기 → <a href="#s9">9 판매처 추천</a></li></ul><h4>이럴 때는</h4><ul><li>팔 곳이 이미 정해짐: 고르지 않고 넘어갈 수 있습니다.</li></ul><h4>쓰는 데이터</h4><ul><li>제품, 상세페이지(입점 유형)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>안경 전문을 고른 것만 안경원에 보낼 수 있다.</li></ul></div></div></section><section class="scr" id="s9"><h3>9. 판매처 추천</h3><p>맞는 판매처를 최대 3곳, 이유와 함께 보여 줍니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span class=on>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span>1 정보 적기</span><span>2 정보 확인</span><span>3 유형 고르기</span><span class=on>4 판매처 추천</span><span>5 홍보물 확인·수정</span><span>6 내보내기</span></div><div class="pad"><h5>판매처 추천</h5><div data-n="1"><div class="chips"><span class="on">20만 원 넘게</span><span class="on">40~50대</span><span class="on">소재</span></div></div><div class="g3" data-n="2"><div class="box"><b>동네 안경원</b><p class="why">가격대에 맞습니다</p></div><div class="box"><b>안경 편집숍</b></div><div class="box"><b>해외 바이어</b></div></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>조건. 바꾸면 추천이 바로 바뀝니다.</span></li><li><span class="n">2</span><span>판매처와 추천 이유. 하나를 고릅니다.</span></li></ol>
+<h4>누르면</h4><ul><li>이 판매처로 선택 → <a href="#s8">8 홍보물</a></li></ul><h4>이럴 때는</h4><ul><li>맞는 곳이 없음: 억지로 채우지 않고 조건을 바꿔 보라고 합니다.</li></ul><h4>쓰는 데이터</h4><ul><li>판매처, 추천(이유)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>목록에 없는 판매처는 나오지 않는다.</li></ul></div></div></section><section class="scr" id="s8"><h3>8. 홍보물 확인·수정</h3><p>AI가 만든 상세페이지를 보고 고친 뒤 승인합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span class=on>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span>1 정보 적기</span><span>2 정보 확인</span><span>3 유형 고르기</span><span>4 판매처 추천</span><span class=on>5 홍보물 확인·수정</span><span>6 내보내기</span></div><div class="pad"><div class="t" data-n="1"><span>상세페이지 · 카탈로그</span><span class="btn ">승인하기</span></div><div style="display:grid;grid-template-columns:44px 1fr 60px;gap:10px"><div class="box dim" style="padding:6px" data-n="2">블록 사진 글자</div><div data-n="3" style="border:1px solid var(--line);padding:12px"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b></div><div class="box" data-n="4" style="padding:6px"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div></div></div><span class="inp sp" data-n="5">말로 고치기: 더 짧게</span></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>상세페이지와 카탈로그를 바꿔 봄.</span></li><li><span class="n">2</span><span>블록, 사진, 글자 넣기.</span></li><li><span class="n">3</span><span>미리보기. 글자와 사진을 바로 고칩니다.</span></li><li><span class="n">4</span><span>블록 순서 바꾸기.</span></li><li><span class="n">5</span><span>말로 고치기.</span></li></ol>
+<h4>누르면</h4><ul><li>승인하기 → <a href="#s10">10 내보내기</a></li></ul><h4>이럴 때는</h4><ul><li>AI가 꺼져 있음: 정해진 틀로 만듭니다.</li><li>사양 숫자가 적은 값과 다름: 확인할 것에 나옵니다.</li></ul><h4>쓰는 데이터</h4><ul><li>상세페이지(글, 디자인, 판, 승인한 때)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>승인하기 전에는 밖으로 나가지 않는다.</li><li>승인한 뒤 고치면 다시 승인받는다.</li></ul></div></div></section><section class="scr" id="s8-1"><h3>8-1. 카탈로그</h3><p>해외 바이어에게 줄 영문 카탈로그 4쪽을 확인합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span class=on>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="pad"><div class="t"><h5>카탈로그</h5><span class="btn ">내보내기로</span></div><div class="g4" data-n="1"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div>표지</div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div>브랜드</div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div>사양</div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div>거래 조건과 QR</div></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>표지, 브랜드 이야기, 사양, 거래 조건. 한국어 뜻을 함께 볼 수 있습니다.</span></li></ol>
+<h4>누르면</h4><ul><li>내보내기로 → <a href="#s10">10 내보내기</a></li></ul><h4>이럴 때는</h4><ul><li>승인 전: QR 대신 "승인하면 QR이 들어갑니다".</li></ul><h4>쓰는 데이터</h4><ul><li>상세페이지와 같은 정보</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>상세페이지를 고치면 카탈로그도 바뀐다.</li></ul></div></div></section><section class="scr" id="s10"><h3>10. 내보내기</h3><p>승인한 홍보물을 판매처에 보냅니다. 안경원에는 여기서 바로 제안을 보냅니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span class=on>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span>업체 정보</span></div><div><div class="st"><span>1 정보 적기</span><span>2 정보 확인</span><span>3 유형 고르기</span><span>4 판매처 추천</span><span>5 홍보물 확인·수정</span><span class=on>6 내보내기</span></div><div class="pad"><h5>내보내기 <span class="tag g">승인했습니다</span></h5><div class="split" data-n="1"><div class="box"><b>링크와 QR</b></div><div class="box"><b>PDF</b></div></div><div class="box sp" style="border-color:var(--gold)"><b>안경원에 제안 보내기</b><ul data-n="2"><li class="row" style="grid-template-columns:1fr auto"><span>☑ 예시 안경원 A <span class="dim">40~50대</span></span></li><li class="row" style="grid-template-columns:1fr auto"><span>☐ 예시 안경원 C</span><span class="tag g">제안을 봄</span></li></ul><div data-n="3">보낼 글<span class="inp">안녕하세요, 사장님. 티타늄 안경테를 소개합니다. 샘플을 보내 드려도 될까요?</span></div><span data-n="4"><span class="btn ">1곳에 보내기</span></span></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>링크, QR, PDF. 온라인몰이나 해외 바이어에게는 직접 보냅니다.</span></li><li><span class="n">2</span><span>제안을 받을 안경원. 보낸 곳은 보냄 → 제안을 봄 → 문의 옴으로 바뀝니다.</span></li><li><span class="n">3</span><span>보낼 글. 확인한 사실로 미리 써 두고 사장님이 고칩니다. 도매가는 넣지 않습니다. 600자까지.</span></li><li><span class="n">4</span><span>보내기 전에 어디에 보내는지 한 번 더 묻습니다.</span></li></ol>
+<h4>누르면</h4><ul><li>보내기 → 안경원 웹의 "받은 제안"에 나타남</li><li>문의가 오면 → <a href="#s3-1">3-1 받은 문의</a></li></ul><h4>이럴 때는</h4><ul><li>승인 전: 보내기 대신 승인 화면이 나옵니다.</li><li>패션몰·종합몰용: 안경원에는 보낼 수 없다고 알려 줍니다.</li><li>일부만 보내짐: 몇 곳이 안 됐는지 알리고 그곳만 다시 보냅니다.</li><li>직접 올린 사진이 있음: 링크 없이 글만 갑니다.</li><li>받을 안경원이 없음: 그렇다고 알려 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>보낸 제안(브랜드, 안경, 글, 링크, 보낸 때, 본 때)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>사장님이 누르지 않으면 아무것도 나가지 않는다.</li><li>같은 안경을 같은 안경원에 두 번 보내지 않는다.</li></ul></div></div></section><section class="scr" id="s10-1"><h3>10-1. 판매처 담당자 화면</h3><p>받은 사람이 링크를 열면 보는 화면입니다. 보내기 전에 미리 볼 수 있습니다.</p><div class="two"><div class="win"><div class="pad" data-n="1"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><strong style="display:block;font-size:20px;margin:10px 0">예시 모델 A</strong><dl><dt>크기</dt><dd>46 / 18 / 140 mm</dd><dt>도매가</dt><dd>문의</dd></dl></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>상세페이지만 보입니다. 메뉴와 로그인이 없습니다.</span></li></ol>
+<h4>누르면</h4><ul><li>연락처 → 메일 쓰기</li></ul><h4>이럴 때는</h4><ul><li>링크가 잘림: 링크를 다시 받으라고 알려 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>링크 안에 담긴 제품 정보</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>로그인하지 않고 열린다.</li></ul></div></div></section><section class="scr" id="s11"><h3>11. 착샷 만들기</h3><p>안경 사진 한 장으로 모델이 쓴 사진을 만듭니다. 홍보물과 따로 쓸 수 있습니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span class=on>착샷 만들기</span><span>업체 정보</span></div><div><div class="pad"><h5>착샷 만들기</h5><div class="split"><div data-n="1">안경 사진<div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div>모델<div class="chips"><span class="on">20대</span><span>30대</span><span>60대</span></div>배경<div class="chips"><span class="on">연회색</span><span>카페</span></div></div><div data-n="2"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><p class="dim">원본과 비슷합니다</p><span class="btn ">상세페이지에 넣기</span></div></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>안경 사진, 모델, 구도, 자세, 배경 고르기.</span></li><li><span class="n">2</span><span>만든 사진과 원본을 견줘 본 결과.</span></li></ol>
+<h4>누르면</h4><ul><li>상세페이지에 넣기 → 그 제품에 들어감</li></ul><h4>이럴 때는</h4><ul><li>원본과 다를 수 있음: 경고하고 사장님이 정합니다.</li><li>AI가 꺼져 있음: 만들기 버튼이 꺼집니다.</li></ul><h4>쓰는 데이터</h4><ul><li>제품 사진</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>만든 사진은 사장님이 골라야 상세페이지에 들어간다.</li></ul></div></div></section><section class="scr" id="s12"><h3>12. 업체 정보</h3><p>가입할 때 적은 업체 이름과 연락처를 고치고 로그인 방법을 연결합니다.</p><div class="two"><div class="win"><div class="bar" style="justify-content:space-between"><b style="color:#fff;letter-spacing:.06em">EYEON</b><span>내 작업실 · 로그아웃</span></div><div class="ws"><div class="sd"><span>내 작업실</span><span>받은 문의 1</span><span>브랜드 정보</span><span>제품 정보</span><span>제품 상세페이지</span><span>카탈로그</span><span>착샷 만들기</span><span class=on>업체 정보</span></div><div><div class="pad"><h5>업체 정보</h5><div data-n="1">상호<span class="inp">예시 공장 가</span>담당자<span class="inp">홍길동</span>연락처<span class="inp">010-0000-0000</span><span class="btn ">저장하기</span></div><div class="box sp" data-n="2">로그인 방법: 카카오, Google</div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>업체 이름, 담당자, 연락처, 지역, 소식 받기.</span></li><li><span class="n">2</span><span>카카오·Google 연결.</span></li></ol>
+<h4>누르면</h4><ul><li>저장하기 → 이 화면에 "저장했습니다"</li></ul><h4>이럴 때는</h4><ul><li>필수 칸이 빔: 무엇을 적어야 하는지 알려 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>계정</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>저장한 뒤 다시 들어와도 값이 남아 있다.</li></ul></div></div></section>
+  <h2>5. 실제로 쓰려면 남은 일</h2>
+  <div class="tw"><table><thead><tr><th>할 일</th><th>이유</th></tr></thead><tbody>
+    <tr><td>Supabase에 표 만들기</td><td><code>apps/server/sql/proposals_v1.sql</code>을 실행해야 제안과 문의가 저장됩니다. 그 전에는 "준비하고 있습니다"가 나옵니다.</td></tr>
+    <tr><td>안경원 웹 잇기</td><td>안경원이 매장 정보를 이 표에 저장해야 제안을 받을 곳이 생기고, 받은 제안과 샘플 문의도 이 표를 써야 합니다.</td></tr>
+    <tr><td>브랜드인지 확인하기</td><td>지금은 로그인한 사람이면 누구나 제안을 보낼 수 있습니다. 계정 표가 생기면 브랜드만 보내게 막아야 합니다.</td></tr>
+  </tbody></table></div>
+  <h2>6. 팀이 정할 것</h2>
+  <div class="tw"><table><thead><tr><th>정할 것</th><th>제안</th><th>이유</th></tr></thead><tbody>
+    <tr><td><span class="todo">결정 필요</span> 판매처와 홍보물의 순서</td><td>지금처럼 판매처 먼저</td><td>팀 가이드는 홍보물이 먼저지만, 판매처를 알아야 글이 맞춰집니다</td></tr>
+    <tr><td><span class="todo">결정 필요</span> 유형에 맞는 판매처만 보여 줄지</td><td>그렇게 함</td><td>US-05의 조건인데 예시 판매처에 유형 칸이 없어 아직 안 됨</td></tr>
+    <tr><td><span class="todo">결정 필요</span> 제안을 다시 보낼 수 있는지</td><td>안경 하나에 한 번만</td><td>같은 제안이 쌓이는 것을 막음</td></tr>
+  </tbody></table></div>
+  <h2>7. 근거</h2>
+  <ul class="rules">
+    <li>지금 화면: <code>apps/web/js/</code>의 <code>screens.js</code>, <code>studio.js</code>, <code>auth.js</code>, <code>ai.js</code>를 읽고 확인했습니다.</li>
+    <li>기획: 정보 구조 v1(<code>docs/plan/flow/20261211_ia_v1.md</code>), 유저 플로우 v5(<code>docs/plan/flow/20261211_userflow_v5.md</code>), 유저 스토리 v2(<code>docs/plan/service/20261211_user_stories_v2.md</code>) US-01~08·US-13, 에이전트 기획 v3(<code>docs/agent/20261210_agent_plan_v3.md</code>) 3-6절</li>
+    <li>데이터 이름: <code>docs/plan/20261210_db_columns_v1.csv</code></li>
+  </ul>
+</main>
+</body>
+</html>
