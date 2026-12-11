@@ -155,10 +155,10 @@ async function saveNewPassword(password) {
   } catch { signupError(authText()); }
 }
 
-// Supabase는 카카오에 이메일(account_email)도 요청하는데, 비즈 앱이 아니면 카카오가 KOE205로 막습니다. 그래서 닉네임만 요청합니다.
+// Supabase는 카카오에 이메일(account_email)도 요청하는데, 비즈 앱이 아니면 카카오가 KOE205로 막습니다. 로그인에는 회원번호만 있으면 되므로 동의 항목을 비워서 요청합니다.
 const socialOptions = (provider) => ({
   redirectTo: location.origin + location.pathname,
-  ...(provider === "kakao" ? { queryParams: { scope: "profile_nickname" } } : {}),
+  ...(provider === "kakao" ? { queryParams: { scope: "" } } : {}),
 });
 // 가입은 이메일로만 하고, 카카오·Google은 연결한 사람만 로그인에 씁니다. 연결하지 않은 채 누르면 Supabase의 가입 전 검사(Before User Created)가 막습니다.
 const EMAIL_FIRST = "EYEON_EMAIL_FIRST"; // docs/spec/20261211_social_hook_v1.sql의 문구와 같아야 함
