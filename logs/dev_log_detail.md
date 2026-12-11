@@ -2245,3 +2245,15 @@
 - 미확인
     - | 7 | 사진을 많이 올려도 저장된다 | - | 미확인 |
     - | 8 | PDF로 내보내기 | - | 미확인 |
+
+### [#159](https://github.com/LLM-Academy/llm-02-p2-team05/pull/159) docs/기획: DB 열 표에 안경원 웹의 계정·추천·제안·문의 추가
+
+- `so-jung0729` · `docs/plan-db-columns-two-webs` → `dev` · 12:46 병합 · 파일 2개 · +72 −13
+- 대화 기록: [20261211_db_columns_two_webs.md](conversations/20261211_db_columns_two_webs.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    DB 열 표에 계정·추천·보낸 제안·샘플 문의 표를 더하고, 상세페이지를 입점 유형마다 한 벌로 바꿨습니다.
+
+    **왜 바꿨나**
+    에이전트 기획 v3에서 안경원 웹이 생겼습니다.
