@@ -1,15 +1,16 @@
-// 안경원 화면 11~14. 값은 지어낸 예시입니다.
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-// 주소의 #11~#14로 화면을 고릅니다
-function show(hash) {
-  const n = (hash || "").replace("#", "") || "11";
+// 안경원 화면 11~14와 화면 고르기. 로그인은 auth.js. 11~14의 값은 지어낸 예시입니다.
+// 주소의 #11~#14, #login으로 화면을 고릅니다. 어느 화면을 보여 줄지는 auth.js의 gate()가 정합니다.
+function show() {
+  const hash = location.hash.slice(1), want = ["11", "12", "13", "14", "login"].includes(hash) ? hash : "";
+  const n = gate(want);
   document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.dataset.screen !== n; });
+  const tab = n === "my" ? "11" : n;
   document.querySelectorAll(".side nav button").forEach((b) => {
-    if (b.dataset.tab === n) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
+  document.getElementById("full").scrollTop = 0;
 }
-window.addEventListener("hashchange", () => show(location.hash));
+window.addEventListener("hashchange", show);
 document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
 
 // 예시 요약 카드에서 제안과 이유를 가져옵니다 (지어낸 값)
@@ -23,4 +24,5 @@ fetch("data/summary_card_example_v1.json").then((r) => r.json()).then((c) => {
   document.getElementById("proposal").textContent = "불러오기 실패: " + e.message;
 });
 
-show(location.hash);
+startAuth();
+show();
