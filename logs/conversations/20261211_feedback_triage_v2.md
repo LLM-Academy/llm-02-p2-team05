@@ -11,7 +11,7 @@
 - 새로 고친 문서는 UPDATE 표기로 기존 버전과 구별하기 (소형님 요청, 12/11).
 
 ## 결정
-- 파일명은 `docs/plan/feedback/20261211_feedback_triage_v2.md`로 정함. 파일명에 UPDATE나 FINAL을 쓰지 않음. `CLAUDE.md` 파일명 규칙이 대문자와 `final`을 막고, 새 버전은 새 파일로 만들라고 함. UPDATE 표기는 제목과 머리말에 넣음.
+- 파일명은 `docs/plan/feedback/20261210_feedback_triage_v2.md`로 정함. 파일명에 UPDATE나 FINAL을 쓰지 않음. `CLAUDE.md` 파일명 규칙이 대문자와 `final`을 막고, 새 버전은 새 파일로 만들라고 함. UPDATE 표기는 제목과 머리말에 넣음.
 - `feedback_triage_v1.md`는 12/08 판 그대로 되돌림 (dev 9035da6 기준). 12/08 기록을 지우지 않으려는 목적.
 - 고려했지만 고르지 않은 것: v1 파일을 제자리에서 고치기. 12/08 판과 12/10 판이 한 파일에 섞여 기록이 흐려져서 뺌.
 - 12/10 판 분류 요약: 반영 완료 6, 수정 필요 10, 보류 10, 확인 필요 4, 질문 3.
@@ -19,9 +19,9 @@
 ## 바꾼 파일
 | 구분 | 경로 | 내용 |
 | --- | --- | --- |
-| 추가 | `docs/plan/feedback/20261211_feedback_triage_v2.md` | 12/10 판 절(확정 주제, 요약, 바뀐 항목, 멘토링 M1~M6, 회의 안건)과 12/08 판 기록 |
+| 추가 | `docs/plan/feedback/20261210_feedback_triage_v2.md` | 12/10 판 절(확정 주제, 요약, 바뀐 항목, 멘토링 M1~M6, 회의 안건)과 12/08 판 기록 |
 | 유지 | `docs/plan/feedback/feedback_triage_v1.md` | 12/08 판 그대로 (dev 9035da6과 같음) |
-| 추가 | `logs/conversations/20261211_feedback_triage_v2.md` | 이 기록 |
+| 추가 | `logs/conversations/20261210_feedback_triage_v2.md` | 이 기록 |
 
 ## 검증
 | 확인 | 방법 | 결과 |
