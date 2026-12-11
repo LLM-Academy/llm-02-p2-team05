@@ -25,6 +25,7 @@ KEEP = (" The eyeglasses must be an exact copy of the product in the reference p
 
 
 def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int) -> dict:
+    glasses = small_jpeg(glasses, 800)  # 올린 사진은 한 번만 풂
     ref = small_jpeg(glasses, 512)
     if mode == "wear":
         face = small_jpeg((MODELS / f"model_{model}.jpg").read_bytes(), 512)
@@ -38,7 +39,7 @@ def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int
     try:
         seen = llm.ask("wearing_check", {"mode": mode}, {
             "diff": ["원본과 달라진 점 한 줄"], "same_frame": bool, "natural": bool,
-        }, parts=[{"text": "원본 안경"}, llm.image_part(small_jpeg(glasses, 800), "image/jpeg"), {"text": "AI가 만든 사진"}, llm.image_part(shot, "image/jpeg")])
+        }, parts=[{"text": "원본 안경"}, llm.image_part(glasses, "image/jpeg"), {"text": "AI가 만든 사진"}, llm.image_part(shot, "image/jpeg")])
         check = {"status": "same" if seen["same_frame"] and seen["natural"] else "different", "diff": seen["diff"][:3]}
     except llm.AIError:
         check = {"status": "unknown", "diff": []}  # 비교하지 못하면 통과로 치지 않음

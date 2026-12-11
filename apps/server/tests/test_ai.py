@@ -179,3 +179,21 @@ def test_design_is_free_but_checked(monkeypatch):
 def test_planner_redesigns(monkeypatch):
     fake(monkeypatch, {"tool": "set_design", "key": "", "value": "남색으로", "why": ""}, {**LOOK, "why": ""}, {"tool": "finish", "key": "", "value": "바꿨습니다", "why": ""})
     assert tasks.chat("남색으로", {}, {}, {}, None)["actions"] == [{"do": "design", "look": LOOK, "why": ""}]
+
+def test_큰_사진은_메모리를_많이_쓰기_전에_막음():
+    import io
+
+    import pytest
+    from PIL import Image
+
+    from src.agent.files import FileError, small_jpeg
+
+    def picture(kind, size):
+        out = io.BytesIO()
+        Image.new("L", size, 255).save(out, kind)
+        return out.getvalue()
+
+    with pytest.raises(FileError):
+        small_jpeg(picture("PNG", (6000, 5000)), 800)
+    got = Image.open(io.BytesIO(small_jpeg(picture("JPEG", (8000, 6000)), 800)))  # 4800만 화소 휴대폰 사진
+    assert max(got.size) == 800

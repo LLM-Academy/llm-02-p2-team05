@@ -61,20 +61,24 @@ def _unzip(ext: str, data: bytes) -> str:
     return _xlsx(pages) if ext == "xlsx" else "\n".join(map(_strip, pages.values()))
 
 
+MAX_PIXELS = 25_000_000  # 압축을 푼 사진 크기
+
+
 def small_jpeg(data: bytes, side: int) -> bytes:
     """크기를 줄이고 위치 정보(EXIF)를 뺍니다."""
     try:
         im = Image.open(io.BytesIO(data))
-        if im.width * im.height > 60_000_000:
+        im.draft(None, (side, side))  # JPEG는 작게 풀어 메모리를 아낌 (휴대폰 큰 사진도 통과)
+        if im.width * im.height > MAX_PIXELS:
             raise FileError("사진이 너무 큽니다.")
         im = im.convert("RGBA")
+        im.thumbnail((side, side))
     except FileError:
         raise
     except Exception:
         raise FileError("사진을 열지 못했습니다. JPG나 PNG를 올려 주세요.") from None
     flat = Image.new("RGB", im.size, "white")
     flat.paste(im, mask=im.getchannel("A"))
-    flat.thumbnail((side, side))
     out = io.BytesIO()
     flat.save(out, "JPEG", quality=92)
     return out.getvalue()
