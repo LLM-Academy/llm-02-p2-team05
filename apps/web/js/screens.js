@@ -484,7 +484,7 @@ function signupHTML() {
       <form id="sform" novalidate>
         <label>이메일<input name="email" type="email" autocomplete="email" spellcheck="false" placeholder="hello@example.com…" value="${esc(sEmail)}"></label>
         <label>비밀번호<input name="pw" type="password" autocomplete="${join ? "new-password" : "current-password"}" placeholder="${join ? "8자 이상…" : ""}"></label>
-        ${join ? `<fieldset class="roles"><legend>하시는 일</legend>${[["maker", "안경 공장·브랜드"], ["shop", "안경원"]].map(([v, t]) => `<label><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}>${t}</label>`).join("")}</fieldset><label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
+        ${join ? `<fieldset class="roles"><legend>하시는 일</legend>${[["maker", "자체 안경 브랜드"], ["shop", "안경원"]].map(([v, t]) => `<label><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}>${t}</label>`).join("")}</fieldset><label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
         ${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}
         <button type="submit" class="main">${join ? "이메일로 가입하기" : "로그인"}</button>
       </form>
@@ -508,11 +508,11 @@ function submitSignup(form) {
 }
 // 카카오·Google로 처음 들어와 역할이 없을 때
 function roleHTML() {
-  return `<div class="wide ask-role"><h1>어떤 일을 하시나요?</h1><p>하시는 일에 맞는 화면을 보여 드립니다.</p><p class="acts"><button type="button" class="main" data-do="role-maker">안경 공장·브랜드</button><button type="button" class="sub" data-do="role-shop">안경원</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
+  return `<div class="wide ask-role"><h1>어떤 일을 하시나요?</h1><p>하시는 일에 맞는 화면을 보여 드립니다.</p><p class="acts"><button type="button" class="main" data-do="role-maker">자체 안경 브랜드</button><button type="button" class="sub" data-do="role-shop">안경원</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
 }
 // 안경원 웹은 아직 없음
 function soonHTML() {
-  return `<div class="wide ask-role"><h1>안경원 화면은 준비 중입니다</h1><p>매장에 맞는 안경을 추천하는 화면을 만들고 있습니다.</p><p class="acts"><button type="button" class="sub" data-do="role-maker">공장·브랜드로 바꾸기</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
+  return `<div class="wide ask-role"><h1>안경원 화면은 준비 중입니다</h1><p>매장에 맞는 안경을 추천하는 화면을 만들고 있습니다.</p><p class="acts"><button type="button" class="sub" data-do="role-maker">자체 브랜드로 바꾸기</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
 function afterLogin() { if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
