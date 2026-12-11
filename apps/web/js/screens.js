@@ -378,8 +378,23 @@ function formHTML() {
     ${readHTML()}
     <div class="bc"><form id="pform" class="bcards" novalidate aria-label="제품 정보">${FORM.map(([t, ks]) => `<h2 class="pf-group">${t}</h2>${ks.map(card).join("")}`).join("")}</form>
       <aside class="bc-peek" aria-label="적은 내용"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>적은 내용</p>
-        <div class="pv-card"><div class="pic">${productImage()}</div><div class="pv-body">${S.a.name ? `<b translate="no">${esc(S.a.name)}</b>` : `<span class="pv-empty">제품 이름</span>`}${rows ? `<ul class="pf-rows">${rows}</ul>` : `<span class="pv-empty">적은 내용이 여기에 모입니다</span>`}</div></div></aside></div>
+        <div class="pv-card"><div class="pic">${productImage()}</div><div class="pv-body">${S.a.name ? `<b translate="no">${esc(S.a.name)}</b>` : `<span class="pv-empty">제품 이름</span>`}${rows ? `<ul class="pf-rows">${rows}</ul>` : `<span class="pv-empty">적은 내용이 여기에 모입니다</span>`}</div></div>
+        ${foundHTML()}</aside></div>
     <p class="acts next"><button type="button" class="main" data-do="tidy">정리해 주세요</button></p></div>`;
+}
+
+// 5번 제품 정보: AI가 사진·올린 파일에서 찾은 정보. 서버(AI)와 이으면 채웁니다. 지금은 비어 있습니다.
+let FOUND = []; // { key: 칸 이름(Q의 키), value: 칸에 넣을 값, text: 보여 줄 글, from: 어디서 찾았는지 }
+function foundHTML() {
+  const groups = [["사진에서", ["shape", "rim", "colors", "type"]], ["크기·소재", ["size", "material", "weight", "lenses"]], ["공급 조건", ["moq", "lead", "sample", "price"]]];
+  const row = (f) => {
+    const same = JSON.stringify(S.a[f.key]) === JSON.stringify(f.value);
+    return `<li><span class="pf-cap">${esc(Q[f.key]?.cap || f.key)}</span><span class="pf-val">${esc(f.text)}<small>${esc(f.from)}</small></span>${same ? `<span class="pf-in" aria-label="넣음">넣음 ✓</span>` : `<button type="button" class="sub" data-fset="${f.key}" data-v="${esc(f.value)}">넣기</button>`}</li>`;
+  };
+  const body = FOUND.length
+    ? groups.map(([t, ks]) => { const got = FOUND.filter((f) => ks.includes(f.key)); return got.length ? `<h3>${t}</h3><ul>${got.map(row).join("")}</ul>` : ""; }).join("") + `<p class="pf-foot">맞는 것만 넣어 주세요. 넣으면 왼쪽 칸에 채워집니다.</p>`
+    : `<div class="pf-none"><b>아직 찾은 정보가 없습니다</b><p>사진이나 파일을 올리면 AI가 모양, 크기, 소재, 공급 조건을 찾아 여기에 보여 드립니다.</p></div>`;
+  return `<section class="pfound" aria-labelledby="pfound-t"><p class="pv-cap" id="pfound-t"><span class="pv-dot" aria-hidden="true"></span>AI가 찾은 정보</p><div class="pf-card">${body}</div></section>`;
 }
 
 /* 6. 정보 확인: AI가 정리한 카드 한 장. 빠진 것은 카드 안 주황 상자에서 하나씩 묻습니다. */
