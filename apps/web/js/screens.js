@@ -572,9 +572,45 @@ function submitSignup(form) {
 function roleHTML() {
   return `<div class="wide ask-role"><h1>어떤 일을 하시나요?</h1><p>하시는 일에 맞는 화면을 보여 드립니다.</p><p class="acts"><button type="button" class="main" data-do="role-maker">자체 안경 브랜드</button><button type="button" class="sub" data-do="role-shop">안경원</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
 }
-// 안경원 웹은 아직 없음
-function soonHTML() {
-  return `<div class="wide ask-role"><h1>안경원 화면은 준비 중입니다</h1><p>매장에 맞는 안경을 추천하는 화면을 만들고 있습니다.</p><p class="acts"><button type="button" class="sub" data-do="role-maker">자체 브랜드로 바꾸기</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
+// 안경원(위탁업체 사장님) 화면 11~14. 값은 지어낸 예시입니다 (가상 안경원 "예시 전문점 D", 가상 브랜드 "무영").
+// 강점·고객 문구는 apps/web/templates/summary_card_example_v1.json과 같습니다. 샘플 문의 제출은 아직 연결하지 않았습니다.
+const RETAIL_MENU = [["11", "매장 정보"], ["12", "받은 제안"], ["13", "맞는 브랜드"], ["14", "제품 보기·샘플 문의"]];
+const RETAIL_STRENGTHS = [
+  ["렌즈를 뺀 무게가 가볍다는 점을 강점으로 봅니다.", "product.weight_g"],
+  ["다리가 잘 휘어 편하게 맞는다고 제품 글에 적혀 있습니다.", "product.materials, brand.fit_note"],
+  ["2005년부터 대구에서 안경테를 만들어 왔다는 점입니다.", "brand.founded_year, brand.story"],
+];
+const RETAIL_CUSTOMER = "안경을 오래 쓰는 사람";
+const retailTab = (screen) => (RETAIL_MENU.find(([k]) => screen === `retail:${k}`) || RETAIL_MENU[0])[0];
+function renderRetailSide(screen) {
+  const at = retailTab(screen);
+  $(".side nav").innerHTML = RETAIL_MENU.map(([k, t]) => `<button type="button" data-look="retail:${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
+}
+function retailHTML(screen) {
+  const at = retailTab(screen);
+  const sec = (k, head, body) => `<section class="wide" data-retail="${k}"${k === at ? "" : " hidden"}><div class="head"><h1>${head}</h1><span class="state">예시 값</span></div>${body}</section>`;
+  const why = RETAIL_STRENGTHS.map(([t]) => `<li>${esc(t)}</li>`).join("");
+  return [
+    sec("11", "매장 정보", `<p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 예시 전문점 D (가상 안경원)입니다.</p>
+      <ul class="designs shops"><li><div><small>매장 이름</small><strong>예시 전문점 D</strong><span>(가상, 시연용)</span></div>
+      <ul><li>지역: 국내</li><li>주 고객: 40대 이상</li><li>가격대: 고가</li><li>매장 성격: 착용감 상담 안경 전문점 (기능)</li></ul></li></ul>
+      <p class="tip" style="margin-top:24px">위치 정보는 아직 없습니다 [확인 필요].</p>`),
+    sec("12", "받은 제안", `<p class="tip">브랜드가 보낸 제안입니다. 내용을 보고 샘플을 문의할 수 있습니다.</p>
+      <ul class="designs shops"><li><div><small>예시 제안</small><strong>무영 (가상 브랜드)</strong><span>맞는 고객: ${esc(RETAIL_CUSTOMER)}</span></div>
+      <ul>${RETAIL_STRENGTHS.map(([t, ev]) => `<li>${esc(t)} <small>(근거: ${esc(ev)})</small></li>`).join("")}</ul>
+      <span>공급 조건과 납기는 브랜드가 정한 뒤 보입니다.</span></li></ul>`),
+    sec("13", "맞는 브랜드", `<p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
+      <ul class="designs shops"><li class="on"><div><small>1위</small><strong>무영 (가상 브랜드)</strong><span>착용감과 무게를 앞세운 안경테</span></div>
+      <ul>${why}</ul><button type="button" class="main" data-look="retail:14">제품 보기</button></li></ul>`),
+    sec("14", "제품 보기와 샘플 문의", `<p class="tip">값은 브랜드가 정한 제품 정보입니다. 색상은 브랜드가 정한 뒤 나옵니다.</p>
+      <ul class="designs shops"><li><div><small>시연용 제품</small><strong>M-07</strong></div>
+      <ul><li>렌즈 폭 / 코 다리 / 다리 길이: 48 / 21 / 145 mm</li><li>무게: 14 g (렌즈 뺀 값)</li>
+      <li>소재: 앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</li><li>색상: 확인 필요 (브랜드 확인 전)</li><li>샘플: 유료</li></ul></li></ul>
+      <div class="wide" style="max-width:520px;padding:32px 0 0"><h2>샘플 문의</h2>
+      <label class="f"><span>담당자 이름</span><input name="contact" placeholder="예: 홍길동"></label>
+      <label class="f" style="margin-top:18px"><span>연락처</span><input name="tel" placeholder="010-0000-0000"></label>
+      <p style="margin-top:24px"><button type="button" class="main" disabled>문의 보내기</button> <span class="note">제출은 아직 연결되지 않았습니다 (서버 연결 전)</span></p></div>`),
+  ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
 function afterLogin() { if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }

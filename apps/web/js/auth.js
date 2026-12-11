@@ -17,7 +17,7 @@ function gate(screen) {
   if (!authOn || shared || demo || PUBLIC.includes(screen)) return null;
   if (!USER) return "signup";
   if (!role()) return "role";
-  return role() === "shop" ? "soon" : null;
+  return role() === "shop" ? "retail" : null;
 }
 
 const AUTH_ERROR = {
