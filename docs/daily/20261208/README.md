@@ -16,7 +16,7 @@
 | 산업 리서치 원페이지 (업체 1곳) | [팬텀옵티칼 원페이지 v1](../../research/valuechain/20261208_industry_onepager_fantom_v1.md) (공개 기사만, 업체 미연락) | 🟡 |
 | 데이터·출처 후보 | [교차검증표 v1](../../research/data/20261208_crosscheck_v1.md) (자료 목록은 3일차에 따로 만듦) | 🟡 |
 | 사용 확인 계획 | [협력 후보 업체 인벤토리 v1](../../research/data/20261208_partner_inventory_v1.md) · [서비스 기획 v1](../../plan/service/20261208_service_plan_v1.md) 7절 | 🟡 |
-| 발표 피드백과 확정 주제 | [피드백 정리 v1](../../plan/feedback/20261208_feedback_v1.md) · [피드백 분류표](../../plan/feedback/backup/feedback_triage_v1.md) | ✅ |
+| 발표 피드백과 확정 주제 | [피드백 정리 v1](../../plan/feedback/20261208_feedback_v1.md) · [발표 피드백 분류표 v2 (12/10 UPDATE)](../../plan/feedback/20261210_feedback_triage_v2.md) | ✅ |
 | 기획 보드 (보조) | [기획 보드 홈](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/board/20261208_board_home_v1.html) | ✅ |
 | 기획 요약 v2 (제출용 8쪽) | [기획 요약 v2](../../plan/service/20261208_plan_brief_v2.html) · [PDF](20261208_plan_brief_v2.pdf) | ✅ |
 
