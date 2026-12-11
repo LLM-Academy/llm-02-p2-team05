@@ -9,7 +9,7 @@
 [![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
 [![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v2](docs/plan/flow/20261210_userflow_v2.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
+[브랜드 웹](https://4sight-eyewear.vercel.app/) · [안경원 웹](https://4sight-optical.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v2](docs/plan/flow/20261210_userflow_v2.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
 <img src="docs/images/readme_hero.png" alt="EyeOn 첫 화면: 검은 배경에 안경 사진과 '안경 사진 한 장으로, 손님에게도 바이어에게도'" width="820">
 
@@ -103,7 +103,8 @@
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, AI 서버도 같은 주소로 배포할 예정이고 지금 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
+| **브랜드 웹** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, AI 서버도 같은 주소로 배포할 예정이고 지금 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
+| **안경원 웹** (Vercel) | 안경원 사장님용 화면 (`apps/optical/`, 예시 값만 있는 시안) | `main`에 들어가면 자동으로 할 예정. 지금은 자동 배포가 실패해 손으로 배포함 (2026-12-11, GitHub Secrets 확인 중) | [4sight-optical.vercel.app](https://4sight-optical.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
@@ -119,7 +120,7 @@
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 한국어 시연 화면: `apps/web/templates/detail_page_ko.html`을 브라우저로 엽니다 (시연용 지어낸 데이터, 명세 v2 기준). 영어판 틀과 따로 둡니다.
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
-- 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (예시 값만 있는 시안). 브랜드 웹과 다른 Vercel 프로젝트로 배포할 예정이고, 아직 배포 전입니다.
+- 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (예시 값만 있는 시안). 배포본: <https://4sight-optical.vercel.app/> (브랜드 웹과 다른 Vercel 프로젝트).
 - 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 로그인 없이 시험하려면 `AI_LOGIN=off`도 넣습니다. 설치·실행·배포: [apps/server/README.md](apps/server/README.md)
 
 ---
