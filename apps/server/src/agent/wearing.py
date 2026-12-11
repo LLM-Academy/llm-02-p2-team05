@@ -163,12 +163,16 @@ def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int
     ref = small_jpeg(glasses, 511)
     if mode == "wear":
         plan = read_note(note, model)
+        llm.tell("draw")
         photos = [ref] if plan.get("person") else [face_photo(model, shot), ref]  # 사람을 직접 적으면 준비된 모델을 쓰지 않음
         out = llm.draw(wear_prompt(model, shot, pose, scene, plan), photos, seed, SHOTS[shot][0])
         if shot == "zoom":
             out = crop(out, .08, .12, .92, .75)  # 그림 AI가 턱까지 그릴 때가 많아 한 번 더 자름
     else:
+        llm.tell("draw")
         text = f"Professional product photograph of the eyeglasses in image 1, no person, {SCENES[scene][0]}. Natural contact shadow, centered." + KEEP
         out = llm.draw(text, [ref], seed, (1024, 768))
     out = small_jpeg(out, 1152)
-    return {"image": "data:image/jpeg;base64," + base64.b64encode(out).decode(), "check": look(glasses, out, mode)}
+    image = "data:image/jpeg;base64," + base64.b64encode(out).decode()
+    llm.tell("image", image=image)  # 원본과 비교하기 전에 먼저 보여 줍니다
+    return {"image": image, "check": look(glasses, out, mode)}

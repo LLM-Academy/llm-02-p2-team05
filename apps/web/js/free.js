@@ -6,8 +6,11 @@ const FREE_TAGS = "section div header figure figcaption h1 h2 h3 p span ul ol li
 const FREE_BAD = /@import|@font-face|url\s*\(|image-set|expression\s*\(|\\|</i;
 const freeOn = (p = S) => !!(p.look?.css && p.look?.html);
 
+const MAKING = "(만드는 중)"; // 실패하면 자리가 빠집니다. prompts/design.md와 같은 말이어야 합니다
+
 /* 1. 빈자리에 들어갈 글과 사진. need: 디자인에 자리가 없으면 맨 아래에라도 꼭 보여 줄 것 */
-function freeParts() {
+// coming: 지금 만들고 있어 아직 없는 사진의 종류. 디자인 AI에게 자리를 알릴 때만 씁니다
+function freeParts(coming = []) {
   const a = S.a, x = pageText(), P = S.page, slots = {}, photos = {};
   const put = (k, en, ko, need) => { if (en) slots[k] = { html: esc(en) + (ko ? `<span class="ko">${esc(ko)}</span>` : ""), say: en, need }; };
   const raw = (k, html, say, need) => { slots[k] = { html, say, need, box: true }; };
@@ -32,7 +35,7 @@ function freeParts() {
   const front = S.photo || sampleOf();
   pic("front", front, "안경 정면. 제품 전체가 보이는 대표 사진", true);
   const kinds = { wear: ["wear", "얼굴에 쓴 사진. 세로로 긺"], mood: ["mood", "분위기 사진"], a45: ["angle", "45도에서 본 안경"], side: ["side", "옆에서 본 안경"], zoom: ["zoom", "가까이 찍은 사진"], color: ["color", "색상별 사진"], case: ["case", "케이스와 구성품"] }, n = {};
-  for (const e of S.extra) { const [k, say] = kinds[e.kind] || ["angle", "안경을 다른 각도에서 본 사진"]; n[k] = (n[k] || 0) + 1; pic(k + n[k], e.src, say, true, e.ai); }
+  for (const e of [...S.extra, ...coming.map((kind) => ({ kind, src: "" }))]) { const [k, say] = kinds[e.kind] || ["angle", "안경을 다른 각도에서 본 사진"]; n[k] = (n[k] || 0) + 1; pic(k + n[k], e.src, e.src ? say : `${say} ${MAKING}`, true, e.ai); }
   autoCrops(3, 0.3).forEach((src, i) => pic("crop" + (i + 1), src, "정면 사진의 한 부분을 크게 자른 것"));
   return { slots, photos };
 }
@@ -81,7 +84,7 @@ function freeRules(list, nested) {
 }
 
 /* 3. HTML: 아는 태그로 새로 만들며 빈자리를 채웁니다 */
-function freeSections(html, parts) {
+function freeSections(html, parts, draft) {
   const { slots, photos } = parts, used = new Set(), aiPics = new Set();
   const make = (from, inside) => {
     let tag = from.tagName.toLowerCase();
@@ -111,6 +114,7 @@ function freeSections(html, parts) {
     }
     if (from.textContent.trim() && !from.querySelector("[data-slot], [data-photo]")) return null; // AI가 지어낸 글이 든 장식은 글과 함께 뺍니다
     for (const c of from.children) { const k = make(c, true); if (k) el.append(k); }
+    if (inside && from.querySelector("[data-slot], [data-photo]") && !el.textContent.trim() && !el.querySelector("img, svg")) return null; // 글과 사진이 다 빠진 상자는 상자도 뺍니다
     return el;
   };
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -121,6 +125,7 @@ function freeSections(html, parts) {
     return el;
   }).filter(Boolean);
   for (const el of out) if ([...aiPics].some((i) => el.contains(i))) { const n = document.createElement("div"); n.className = "ainote"; n.innerHTML = line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다."); el.append(n); }
+  if (draft) return out.map((x) => x.outerHTML).join(""); // 아직 쓰는 중이면 빠진 것을 따지지 않습니다
   // 디자인에 빠진 것과 나중에 더한 사진은 맨 아래에 기본 모양으로 붙입니다
   const rest = (name, inner) => { const el = document.createElement("section"); el.className = `${name} rest`; el.innerHTML = inner; out.push(el); };
   const lost = Object.keys(slots).filter((k) => slots[k].need && !used.has(k)), pics = Object.keys(photos).filter((k) => photos[k].need && photos[k].src && !used.has("@" + k));
@@ -129,9 +134,10 @@ function freeSections(html, parts) {
   lost.filter((k) => slots[k].box).forEach((k, i) => rest("f" + (21 + i), `${slots[k + "_title"] ? `<h3>${slots[k + "_title"].html}</h3>` : ""}<div${k === "contact" ? ' id="contact"' : ""}>${slots[k].html}</div>`));
   return out.map((x) => x.outerHTML).join("");
 }
-function freeHTML(korean) {
+function freeHTML(korean, draft) {
   const css = freeCSS(S.look.css);
-  const body = css ? freeSections(S.look.html, freeParts()) : "";
+  if (draft) freeCssCache.delete(S.look.css);
+  const body = css ? freeSections(S.look.html, freeParts(), draft) : "";
   if (!body) return "";
   return `<article class="fdbox" lang="en"><style>${css}</style><div class="fd ${korean ? "korean" : ""} ${S.page.minimal ? "minimal" : ""} ${S.page.big ? "big" : ""}" style="${lookStyle(lookOf())}">${body}</div></article>`;
 }
@@ -172,6 +178,8 @@ function fitFree(root = document) {
   }
 }
 addEventListener("resize", () => fitFree());
+// 사진은 늦게 열리므로, 열린 뒤 글을 가리는지 다시 봅니다
+document.addEventListener("load", (e) => { if (e.target.matches?.(".fd img")) fitFree(); }, true);
 document.fonts?.addEventListener("loadingdone", () => fitFree());
 
 /* 4. AI에게 보낼 것 */
@@ -179,8 +187,12 @@ async function freeAsk() {
   const of = S;
   for (let i = 0; i < 20 && of === S && !autoCrops(3, 0.3).length && (S.photo || sampleOf()); i++) await new Promise((r) => setTimeout(r, 150)); // 자른 사진이 준비될 때까지 잠깐
   return withProduct(of, () => {
-    const { slots, photos } = freeParts(), say = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.say]));
+    const { slots, photos } = freeParts(AI.busy.shots && AI.coming?.of === of ? AI.coming.kinds.slice(0, MAX_EXTRA - S.extra.length) : []), say = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.say]));
     const s = say(slots);
+    if (AI.busy.copy) { // 글도 쓰는 중이면 늘어날 수 있는 문장의 자리까지 알립니다
+      s.points_title ??= "Design and fit";
+      for (const k of ["point1", "point2", "point3", "point4", "story1", "story2"]) s[k] = `${s[k] || "짧은 문장 하나"} ${MAKING}`;
+    }
     if (s.contact) s.contact = "문의할 이메일 주소";
     return { slots: s, photos: Object.fromEntries(Object.entries(say(photos)).slice(0, 30)) };
   });
@@ -191,8 +203,8 @@ async function frontJpg() {
   if (!src) return "";
   try {
     const img = new Image();
-    img.crossOrigin = "anonymous"; img.src = src;
-    await img.decode();
+    img.crossOrigin = "anonymous";
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; }); // decode()는 다른 탭을 보는 동안 멈춥니다
     const k = Math.min(1, 768 / Math.max(img.width, img.height)), cv = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) }), cx = cv.getContext("2d");
     cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
     return cv.toDataURL("image/jpeg", 0.85).split(",")[1];

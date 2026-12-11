@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from src.agent import files, llm, rules, tasks
+from src.agent import files, llm, rules, tasks, wearing
 from src.main import app
 
 client = TestClient(app)
@@ -198,10 +198,11 @@ def test_planner_redesigns(monkeypatch):
 
 
 def test_design_asks_next_model_until_good(monkeypatch):
-    asked = []
+    asked, waits = [], []
 
-    def gemini(model, body, shape, wait, turns):
+    def gemini(model, body, shape, wait, turns, quiet):
         asked.append(model)
+        waits.append(quiet)
         if len(asked) == 1:
             raise llm.AIError("x")
         return {"a": len(asked)}
@@ -209,7 +210,7 @@ def test_design_asks_next_model_until_good(monkeypatch):
     monkeypatch.delenv("GEMINI_MODEL_DESIGN", raising=False)
     monkeypatch.setattr(llm, "_gemini", gemini)
     assert llm.ask("design", {}, {"a": ""}, good=lambda x: x["a"] == 3) == {"a": 3}
-    assert tuple(asked) == llm.DESIGN_MODELS[:3] and llm.LONG_WAIT * (len(llm.DESIGN_MODELS) + 1) <= 240
+    assert tuple(asked) == llm.DESIGN_MODELS[:3] and waits == [llm.QUIET] * 3 and llm.LONG_WAIT * (len(llm.DESIGN_MODELS) + 1) <= 240
 
 
 def test_design_photo_must_be_base64(monkeypatch):
@@ -286,3 +287,73 @@ def test_teen_models_wear_school_clothes():
     for scene in wearing.SCENES:
         text = wearing.wear_prompt("7", "full", "front", scene)
         assert "school cardigan" in text and "satin" not in text
+
+
+def rows(r):
+    import json
+    return [json.loads(x) for x in r.text.splitlines()]
+
+
+def test_live_answer_shows_steps_then_result(monkeypatch):
+    def copy(*a):
+        llm.tell("text", text="글")
+        return {"copy": 1}
+    monkeypatch.setattr(tasks, "copy", copy)
+    r = client.post("/ai/copy", json={"facts": {}}, headers={"Accept": "application/x-ndjson"})
+    assert r.headers["content-type"].startswith("application/x-ndjson")
+    assert rows(r) == [{"t": "text", "text": "글"}, {"t": "done", "out": {"copy": 1}}]
+    assert client.post("/ai/copy", json={"facts": {}}).json() == {"copy": 1}  # 부탁하지 않으면 예전처럼 한 번에
+
+
+@pytest.mark.parametrize("error, said", [(llm.AIError("쉬운 설명"), "쉬운 설명"), (ValueError("secret"), "AI가 처리하지 못했습니다. 다시 해 주세요.")])
+def test_live_error_hides_details(monkeypatch, error, said):
+    def copy(*a):
+        raise error
+    monkeypatch.setattr(tasks, "copy", copy)
+    r = client.post("/ai/copy", json={"facts": {}}, headers={"Accept": "application/x-ndjson"})
+    assert rows(r) == [{"t": "error", "detail": said}]
+
+
+def test_gemini_live_joins_pieces(monkeypatch):
+    import json
+    import httpx
+    sse = "".join("data: " + json.dumps({"candidates": [{"content": {"parts": [p]}}]}) + "\n\n"
+                  for p in ({"text": "생각", "thought": True}, {"text": '{"a": '}, {"text": '"1"}'})) + 'data: {"usageMetadata": {}}\n\n'
+    real, seen, codes = httpx.Client, [], iter((200, 429))
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: real(transport=httpx.MockTransport(lambda q: httpx.Response(next(codes), text=sse))).stream(*a, **k))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    token = llm.watch.set(seen.append)
+    try:
+        assert llm._gemini("m", {}, {"a": ""}, 5) == {"a": "1"}
+        with pytest.raises(llm.AIError, match="횟수"):
+            llm._gemini("m", {}, {"a": ""}, 5)
+    finally:
+        llm.watch.reset(token)
+    assert [x.get("text") for x in seen if x["t"] == "text"] == ['{"a": ', '"1"}']
+
+
+def test_wear_shows_picture_before_checking(monkeypatch):
+    b, seen = io.BytesIO(), []
+    Image.new("RGB", (40, 30)).save(b, "JPEG")
+    monkeypatch.setattr(llm, "draw", lambda *a: b.getvalue())
+    monkeypatch.setattr(wearing, "look", lambda *a: seen.append({"t": "look"}) or {"status": "same", "diff": []})
+    token = llm.watch.set(seen.append)
+    try:
+        out = wearing.make(b.getvalue(), "wear", "1", "front", "studio", 1)
+    finally:
+        llm.watch.reset(token)
+    assert [x["t"] for x in seen] == ["draw", "image", "look"] and seen[1]["image"] == out["image"]
+
+
+def test_quiet_model_is_given_up(monkeypatch):
+    """생각만 하고 글자를 안 보내면 다음 모델로 넘어갑니다."""
+    import json
+    import httpx
+    thought = "data: " + json.dumps({"candidates": [{"content": {"parts": [{"text": "생각", "thought": True}]}}]}) + "\n\n"
+    real, clock = httpx.Client, iter(range(0, 1000, 6))
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: real(transport=httpx.MockTransport(lambda q: httpx.Response(200, text=thought * 9))).stream(*a, **k))
+    monkeypatch.setattr(llm, "time", type("T", (), {"monotonic": staticmethod(lambda: next(clock))}))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    with pytest.raises(llm.AIError, match="시간"):
+        llm._gemini_live("m", {}, 45, 15)
+    assert next(clock) <= 30

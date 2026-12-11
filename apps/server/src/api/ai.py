@@ -1,9 +1,14 @@
 """웹이 부르는 AI 주소."""
 
 import base64
+import json
+import logging
+import queue
+import threading
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src import supabase
@@ -22,6 +27,37 @@ def run(fn, *args):
         raise HTTPException(400, str(e)) from None
     except llm.AIError as e:
         raise HTTPException(503, str(e)) from None
+
+
+LIVE = "application/x-ndjson"
+log = logging.getLogger("uvicorn.error")
+
+
+def answer(accept: str, fn, *args):
+    """화면이 과정을 보고 싶다고 하면(Accept) 한 줄에 하나씩 JSON으로 흘려보냅니다. 마지막 줄은 done(결과)이나 error입니다."""
+    if LIVE not in accept:
+        return run(fn, *args)
+    q: queue.SimpleQueue = queue.SimpleQueue()
+
+    def work():
+        llm.watch.set(q.put)
+        try:
+            q.put({"t": "done", "out": fn(*args)})
+        except (FileError, llm.AIError) as e:
+            q.put({"t": "error", "detail": str(e)})
+        except Exception:
+            log.exception("AI 작업 실패")
+            q.put({"t": "error", "detail": "AI가 처리하지 못했습니다. 다시 해 주세요."})
+
+    def lines():
+        threading.Thread(target=work, daemon=True).start()
+        while True:
+            x = q.get()
+            yield json.dumps(x, ensure_ascii=False) + "\n"
+            if x["t"] in ("done", "error"):
+                return
+
+    return StreamingResponse(lines(), media_type=LIVE, headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 class FactsIn(BaseModel):
@@ -96,17 +132,17 @@ def shops(q: ShopsIn):
 
 
 @router.post("/copy")
-def copy(q: CopyIn):
-    return run(tasks.copy, q.facts, q.shop)
+def copy(q: CopyIn, accept: str = Header("")):
+    return answer(accept, tasks.copy, q.facts, q.shop)
 
 
 @router.post("/design")
-def design(q: DesignIn):
+def design(q: DesignIn, accept: str = Header("")):
     try:
         photo = base64.b64decode(q.photo, validate=True)
     except ValueError:
         raise HTTPException(400, "사진을 열지 못했습니다.") from None
-    return run(tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo)
+    return answer(accept, tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo)
 
 
 @router.post("/message")
@@ -115,8 +151,8 @@ def message(q: CopyIn):
 
 
 @router.post("/chat")
-def chat(q: ChatIn):
-    return run(tasks.chat, q.text, q.facts, q.shop, q.page, q.now)
+def chat(q: ChatIn, accept: str = Header("")):
+    return answer(accept, tasks.chat, q.text, q.facts, q.shop, q.page, q.now)
 
 
 @router.post("/wear")
@@ -125,9 +161,9 @@ def wear(
     shot: Literal["zoom", "close", "face", "half", "wide", "full"] = Form("face"),
     pose: Literal["front", "tilt", "turn", "temple", "chin", "cup", "pocket", "walk"] = Form("front"),
     scene: Literal["studio", "beige", "sky", "white", "cafe", "street", "office", "dark"] = Form("studio"),
-    seed: int = Form(1, ge=1, le=1_000_000), note: str = Form("", max_length=300),
+    seed: int = Form(1, ge=1, le=1_000_000), note: str = Form("", max_length=300), accept: str = Header(""),
 ):
     data = photo.file.read(MAX_FILE + 1)
     if len(data) > MAX_FILE:
         raise HTTPException(400, "사진이 10MB보다 큽니다.")
-    return run(wearing.make, data, mode, model, pose, scene, seed, shot, note)
+    return answer(accept, wearing.make, data, mode, model, pose, scene, seed, shot, note)

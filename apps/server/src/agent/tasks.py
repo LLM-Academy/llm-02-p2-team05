@@ -103,6 +103,7 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
     result = {"lead": ok(out["lead"]), "sub": ok(out["sub"]),
               "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))]}
     lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"]) if x]
+    llm.tell("rules", dropped=dropped)
     bad, checked = {}, True
     try:
         found = llm.ask("check", {"facts": facts, "lines": [{"n": i, "en": x["en"], "ko": x["ko"]} for i, x in enumerate(lines)]},
