@@ -153,3 +153,4 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 이메일 인증번호와 비밀번호 찾기 추가, 로그인 키를 Vercel에서 읽기 | [#152](https://github.com/LLM-Academy/llm-02-p2-team05/pull/152) | [20261211_login_code.md](conversations/20261211_login_code.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 아래 구역을 사진 벽·기능 01~03 흐름으로 다시 꾸밈 | [#153](https://github.com/LLM-Academy/llm-02-p2-team05/pull/153) | [20261211_home_sections.md](conversations/20261211_home_sections.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 작업실 화면에도 위 메뉴 줄 보이기 | [#154](https://github.com/LLM-Academy/llm-02-p2-team05/pull/154) | [20261211_workspace_topbar.md](conversations/20261211_workspace_topbar.md) |
+| 2026-12-11 | `so-jung0729` | docs/규칙: 발표 자료를 dev에도 두는 규칙 반영, 깨진 링크 수정 | [#155](https://github.com/LLM-Academy/llm-02-p2-team05/pull/155) | [20261211_rules_links.md](conversations/20261211_rules_links.md) |
