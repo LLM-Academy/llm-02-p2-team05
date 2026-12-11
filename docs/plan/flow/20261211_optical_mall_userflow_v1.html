@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안경원 도매몰 유저 플로우와 화면 구도 v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root { --ink: #111; --steel: #57544e; --line: #dcd7cc; --mist: #f7f6f4; --gold: #c2a163; --brown: #6b5224; --pale: #fbf6ea; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Pretendard", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 1360px; margin: auto; padding: 48px 32px 80px; }
+h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.3; }
+h2 { margin: 64px 0 8px; font-size: 26px; line-height: 1.35; }
+p { margin: 0; }
+.lead { color: var(--steel); max-width: 62em; }
+
+/* 유저 플로우 */
+.flow { margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.flow svg { display: block; width: 100%; min-width: 1000px; height: auto; }
+.flow text { font-family: inherit; font-size: 15px; fill: var(--ink); text-anchor: middle; }
+.flow .b { font-weight: 700; }
+.flow .s { font-size: 13px; fill: var(--steel); }
+.flow .lane { font-size: 14px; font-weight: 700; fill: var(--brown); text-anchor: start; }
+.flow .box { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.flow .hot { fill: var(--pale); stroke: var(--gold); stroke-width: 2; }
+.flow .end { fill: var(--ink); }
+.flow .w { fill: #fff; }
+.flow .q { fill: var(--mist); stroke: var(--ink); stroke-width: 1.5; }
+.flow .ext { fill: #fff; stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.flow .a { fill: none; stroke: var(--ink); stroke-width: 1.5; marker-end: url(#arr); }
+.flow .a.d { stroke-dasharray: 5 4; }
+
+/* 화면 구도 */
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; margin-top: 24px; }
+.shots h3 { margin: 0 0 4px; font-size: 20px; }
+.shots figure { margin: 0; min-width: 0; }
+.shots figcaption { margin-bottom: 12px; color: var(--steel); font-size: 16px; min-height: 3.2em; }
+.win { border: 1px solid #bdb7aa; border-radius: 8px; overflow: hidden; background: #fff; font-size: 14px; line-height: 1.45; }
+.win ul { list-style: none; margin: 0; padding: 0; }
+.bar { display: flex; justify-content: flex-end; gap: 16px; padding: 7px 18px; background: #050505; color: #fff; font-size: 13px; }
+.bar b { color: #e2c98f; }
+.hd { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 18px; }
+.hd img { height: 24px; display: block; }
+.find { justify-self: end; width: 100%; max-width: 180px; padding: 6px 14px; border: 1px solid #111; border-radius: 99px; color: var(--steel); font-size: 13px; }
+.gnb { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 10px 18px; border-block: 1px solid var(--line); font-weight: 600; }
+.pad { padding: 18px; }
+.hero { position: relative; min-height: 170px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #e9e2d6; }
+.hero strong { font-size: 22px; line-height: 1.3; }
+.hero svg { position: absolute; right: 4%; top: 50%; width: 34%; transform: translateY(-50%); }
+.hero > :not(svg) { max-width: 58%; }
+.btn { display: inline-block; align-self: start; padding: 7px 16px; background: var(--gold); border-radius: 4px; font-weight: 700; font-size: 14px; }
+.btn.k { background: #111; color: #fff; }
+.t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 20px 0 10px; }
+.t:first-child { margin-top: 0; }
+.t b { font-size: 17px; }
+.t span, .dim { color: var(--steel); font-size: 13px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ph { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--mist); }
+.ph svg { width: 66%; }
+svg.gl { fill: none; stroke: #3a3732; stroke-width: 3; }
+.g4 b, .g3 b { display: block; margin-top: 6px; }
+.why { margin-top: 4px; color: var(--brown); font-size: 13px; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.brand b { display: block; margin: 0; }
+.logo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; }
+.mine { padding: 18px; background: var(--pale); border-bottom: 1px solid var(--line); }
+.rec { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #fff; border: 1px solid var(--gold); border-radius: 4px; }
+.rec .who { display: flex; align-items: center; gap: 10px; }
+.rec .why { margin: 0; }
+.rec .btn { margin-top: 4px; }
+.new { padding: 2px 9px; border-radius: 99px; background: #111; color: #fff !important; font-size: 13px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--steel); } dd { margin: 0; font-weight: 600; }
+.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tabs span { padding: 8px 0; color: var(--steel); }
+.tabs .on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--gold); }
+.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.box { padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
+
+@media (max-width: 980px) { .shots { grid-template-columns: minmax(0, 1fr); } .shots figcaption { min-height: 0; } }
+@media (max-width: 560px) { main { padding: 28px 16px 56px; } h1 { font-size: 28px; } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3, .split { grid-template-columns: minmax(0, 1fr); } .hd { grid-template-columns: 1fr; } .find { justify-self: start; } .row { grid-template-columns: 40px 1fr; } .hero > :not(svg) { max-width: 70%; } .bar { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>안경원 도매몰: 유저 플로우와 화면 구도</h1>
+  <p class="lead">2026-12-11 초안, 팀 확인 전. 안경원 사장님이 브랜드와 안경을 둘러보고, 로그인하면 내 매장에 맞는 브랜드를 추천받고, 받은 제안을 모아 보는 흐름입니다. 브랜드·안경·안경원은 모두 <a href="../../research/data/20261211_demo_data_v3.md">시연 데이터 v3</a>의 지어낸 값입니다.</p>
+
+  <h2>1. 유저 플로우</h2>
+  <p class="lead">번호는 아래 화면 번호와 같습니다. 노란 칸은 로그인해야 보입니다.</p>
+  <div class="flow">
+    <svg viewBox="0 0 1220 520" role="img" aria-label="유저 플로우: 몰 첫 화면에서 브랜드관과 상품 페이지로 이어지고, 로그인하면 맞춤 첫 화면에서 추천 브랜드의 브랜드관으로, 받은 제안에서 상품 페이지로 이어져 샘플을 문의한다">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+
+      <text class="lane" x="24" y="34">둘러보기 (로그인 없이)</text>
+      <rect class="end" x="24" y="90" width="96" height="44" rx="22"/><text class="b w" x="72" y="117">들어옴</text>
+      <path class="a" d="M120 112H166"/>
+      <rect class="box" x="168" y="80" width="150" height="64" rx="6"/><text class="b" x="243" y="107">1 몰 첫 화면</text><text class="s" x="243" y="129">검색, 분류, 배너</text>
+      <path class="a" d="M318 112H398"/><text class="s" x="357" y="104">브랜드</text>
+      <rect class="box" x="400" y="80" width="150" height="64" rx="6"/><text class="b" x="475" y="107">2 브랜드관</text><text class="s" x="475" y="129">소개, 상품, 조건</text>
+      <path class="a" d="M550 112H630"/><text class="s" x="589" y="104">안경</text>
+      <rect class="box" x="632" y="80" width="150" height="64" rx="6"/><text class="b" x="707" y="107">3 상품 페이지</text><text class="s" x="707" y="129">사진, 치수, 조건</text>
+      <path class="a" d="M243 80V52H707V78"/><text class="s" x="475" y="45">안경을 바로 고름</text>
+      <path class="a" d="M782 112H860"/><text class="s" x="819" y="104">샘플 문의</text>
+      <path class="q" d="M862 112L937 70L1012 112L937 154Z"/><text x="937" y="117">로그인했나요?</text>
+      <path class="a" d="M1012 112H1062"/><text class="s" x="1036" y="104">예</text>
+      <rect class="end" x="1064" y="88" width="132" height="48" rx="24"/><text class="b w" x="1130" y="117">문의 보냄</text>
+      <path class="a" d="M937 154V194"/><text class="s" x="965" y="178">아니오</text>
+      <rect class="box" x="862" y="196" width="150" height="40" rx="6"/><text x="937" y="221">로그인 후 이어서</text>
+      <path class="a" d="M1012 216H1100V138"/>
+
+      <text class="lane" x="24" y="316">로그인한 뒤</text>
+      <path class="a" d="M243 144V286"/>
+      <rect class="box" x="168" y="288" width="150" height="48" rx="6"/><text class="b" x="243" y="317">로그인</text>
+      <path class="a" d="M318 312H394"/>
+      <path class="q" d="M396 312L475 268L554 312L475 356Z"/><text x="475" y="309">매장 정보가</text><text x="475" y="327">있나요?</text>
+      <path class="a" d="M554 312H630"/><text class="s" x="590" y="304">예</text>
+      <rect class="hot" x="632" y="280" width="150" height="64" rx="6"/><text class="b" x="707" y="307">4 맞춤 첫 화면</text><text class="s" x="707" y="329">추천 브랜드와 이유</text>
+      <path class="a" d="M680 280V214H475V146"/><text class="s" x="578" y="206">추천 브랜드 고름</text>
+      <path class="a" d="M782 312H860"/><text class="s" x="819" y="304">새 제안</text>
+      <rect class="hot" x="862" y="280" width="150" height="64" rx="6"/><text class="b" x="937" y="307">5 받은 제안</text><text class="s" x="937" y="329">제안한 브랜드 모음</text>
+      <path class="a" d="M937 280V258H730V146"/><text class="s" x="850" y="252">제안한 안경 보기</text>
+      <path class="a" d="M475 356V418"/><text class="s" x="503" y="390">아니오</text>
+      <rect class="hot" x="400" y="420" width="150" height="64" rx="6"/><text class="b" x="475" y="447">6 내 페이지</text><text class="s" x="475" y="469">매장 정보 적기</text>
+      <path class="a" d="M550 452H707V346"/><text class="s" x="628" y="444">저장</text>
+      <rect class="ext" x="862" y="420" width="150" height="64" rx="6"/><text x="937" y="447">브랜드 웹</text><text class="s" x="937" y="469">브랜드가 제안을 보냄</text>
+      <path class="a d" d="M937 420V346"/>
+      <path class="a" d="M1130 136V418"/>
+      <rect class="hot" x="1055" y="420" width="150" height="64" rx="6"/><text class="b" x="1130" y="447">6 내 페이지</text><text class="s" x="1130" y="469">보낸 문의 확인</text>
+    </svg>
+  </div>
+
+  <h2>2. 화면 예시 구도</h2>
+  <p class="lead">무엇을 어디에 둘지 보는 그림입니다. 색과 사진은 실제로 만들 때 다듬습니다. 안경 그림은 사진이 들어갈 자리입니다.</p>
+  <div class="shots">
+
+    <figure>
+      <h3>1 몰 첫 화면 (로그인 전)</h3>
+      <figcaption>온라인몰처럼 큰 배너 아래에 입점 브랜드와 안경을 보여 줍니다.</figcaption>
+      <div class="win"><div data-top="out"></div>
+        <div class="hero"><span>매장에 들일 안경을 찾는다면</span><strong>브랜드를 둘러보고<br>샘플을 문의하세요</strong><span class="btn">안경 보러 가기</span><svg class="gl" data-gl></svg></div>
+        <div class="pad">
+          <div class="t"><b>입점 브랜드</b><span>전체 보기</span></div><div class="g3" data-brands></div>
+          <div class="t"><b>새로 들어온 안경</b><span>전체 보기</span></div><div class="g4" data-items="A B C D"></div>
+        </div></div>
+    </figure>
+
+    <figure>
+      <h3>4 맞춤 첫 화면 (로그인 후)</h3>
+      <figcaption>같은 첫 화면에서 배너 자리가 추천 브랜드로 바뀝니다. 추천한 이유와 그 브랜드의 안경을 함께 보여 줍니다.</figcaption>
+      <div class="win"><div data-top="in"></div>
+        <div class="mine">
+          <div class="t"><b>예시 안경원 A에 맞는 브랜드</b><span>40~50대, 고가, 티타늄을 찾음</span></div>
+          <div class="split">
+            <div class="rec"><div class="who"><span class="logo">가</span><b>예시 공장 가</b></div><p class="why">찾으시는 티타늄 테(20g)가 있습니다</p><p class="dim">도매가와 가격대는 아직 모름</p><div class="g4" style="grid-template-columns:1fr 1fr" data-items="A B"></div><span class="btn">브랜드관 보기</span></div>
+            <div class="rec"><div class="who"><span class="logo">다</span><b>예시 공장 다</b></div><p class="why">찾으시는 티타늄 테(19g)가 있습니다</p><p class="dim">도매가와 가격대는 아직 모름</p><div class="g4" style="grid-template-columns:1fr 1fr" data-items="F E"></div><span class="btn">브랜드관 보기</span></div>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="t"><b>새로 들어온 제안 <span class="new">2</span></b><span>모아 보기</span></div>
+          <div class="brand"><span class="logo">가</span><div><b>예시 공장 가</b><span>예시 모델 A 샘플을 제안했습니다</span></div></div>
+        </div></div>
+    </figure>
+
+    <figure>
+      <h3>2 브랜드관</h3>
+      <figcaption>스마트스토어처럼 브랜드마다 자기 페이지가 있습니다. 소개, 상품, 거래 조건을 봅니다.</figcaption>
+      <div class="win"><div data-top="out"></div>
+        <div class="pad" style="text-align:center"><span class="logo" style="margin:0 auto 8px;width:56px;height:56px;font-size:20px">가</span><strong style="font-size:22px">예시 공장 가</strong><p class="dim">티타늄과 아세테이트 안경테</p></div>
+        <div class="gnb" style="justify-content:center"><span>브랜드 소개</span><span>안경 2</span><span>거래 조건</span></div>
+        <div class="hero" style="min-height:120px"><strong>브랜드가 고른<br>대표 사진과 한 줄 소개</strong><svg class="gl" data-gl></svg></div>
+        <div class="pad split">
+          <div><div class="t"><b>안경</b></div><div class="g4" style="grid-template-columns:1fr 1fr" data-items="A B"></div></div>
+          <div><div class="t"><b>거래 조건</b></div><dl><dt>최소 주문</dt><dd>30장</dd><dt>납기</dt><dd>28~30영업일</dd><dt>샘플</dt><dd>상품마다 다름</dd><dt>도매가</dt><dd>문의</dd></dl></div>
+        </div></div>
+    </figure>
+
+    <figure>
+      <h3>3 상품 페이지</h3>
+      <figcaption>안경원이 궁금해하는 치수와 거래 조건을 첫눈에 보여 주고, 아래에 브랜드가 만든 상세페이지를 잇습니다.</figcaption>
+      <div class="win"><div data-top="out"></div>
+        <div class="pad split">
+          <div class="ph"><svg class="gl" data-gl></svg></div>
+          <div><span class="dim">예시 공장 가</span><strong style="display:block;font-size:20px;margin-bottom:10px">예시 모델 A</strong>
+            <dl><dt>크기</dt><dd>46 / 18 / 140 mm</dd><dt>무게</dt><dd>20g (렌즈 뺀 값)</dd><dt>소재</dt><dd>티타늄</dd><dt>최소 주문</dt><dd>30장</dd><dt>납기</dt><dd>28영업일</dd><dt>샘플</dt><dd>유료 10,000원</dd><dt>도매가</dt><dd>문의</dd></dl>
+            <p style="margin-top:14px"><span class="btn">샘플 문의</span></p></div>
+        </div>
+        <div class="pad" style="background:var(--mist);text-align:center"><b>브랜드가 만든 상세페이지</b><p class="dim">브랜드가 승인한 페이지가 여기에 이어집니다</p></div></div>
+    </figure>
+
+    <figure>
+      <h3>5 받은 제안</h3>
+      <figcaption>나에게 제안한 브랜드를 한곳에 모읍니다. 새 제안이 맨 위에 옵니다.</figcaption>
+      <div class="win"><div data-top="in"></div>
+        <div class="pad"><div class="t"><b style="font-size:20px">받은 제안</b></div>
+          <div class="tabs"><span class="on">전체 3</span><span>새 제안 2</span><span>본 제안 0</span><span>문의한 제안 1</span></div>
+          <ul>
+            <li class="row"><span class="logo">가</span><div><b>예시 공장 가</b> <span class="new">새 제안</span><p>예시 모델 A 샘플을 보여 드리고 싶습니다.</p></div><span class="btn">제안 보기</span></li>
+            <li class="row"><span class="logo">다</span><div><b>예시 공장 다</b> <span class="new">새 제안</span><p>가벼운 티타늄 테를 찾으신다면 예시 모델 F를 권합니다.</p></div><span class="btn">제안 보기</span></li>
+            <li class="row"><span class="logo">나</span><div><b>예시 공장 나</b><p class="dim">예시 모델 D, 샘플을 문의했습니다</p></div><span class="btn k">문의 보기</span></li>
+          </ul></div></div>
+    </figure>
+
+    <figure>
+      <h3>6 내 페이지</h3>
+      <figcaption>지금 첫 화면인 매장 정보를 이곳으로 옮깁니다. 여기 적은 내용으로 4번의 추천 브랜드가 바뀝니다.</figcaption>
+      <div class="win"><div data-top="in"></div>
+        <div class="pad split">
+          <div class="box"><div class="t"><b>내 안경원 정보</b><span>고치기</span></div>
+            <dl><dt>이름</dt><dd>예시 안경원 A</dd><dt>동네</dt><dd>동네 A (가상)</dd><dt>주 손님</dt><dd>40~50대</dd><dt>가격대</dt><dd>고가</dd><dt>찾는 스타일</dt><dd>착용감, 티타늄</dd></dl></div>
+          <div class="box"><div class="t"><b>보낸 샘플 문의 1</b></div><p><b>예시 모델 D</b></p><p class="dim">예시 공장 나, 12월 11일</p></div>
+        </div></div>
+    </figure>
+  </div>
+</main>
+<script>
+// 화면 구도에서 되풀이되는 윗줄, 브랜드, 안경 칸
+const GL = '<rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/>';
+const ITEM = { A: ["예시 모델 A", "티타늄, 20g"], B: ["예시 모델 B", "아세테이트, 31g"], C: ["예시 모델 C", "나일론, 14g"], D: ["예시 모델 D", "메탈, 15g"], E: ["예시 모델 E", "실리콘, 15g"], F: ["예시 모델 F", "티타늄, 19g"] };
+const BRAND = [["가", "티타늄·아세테이트"], ["나", "나일론·메탈"], ["다", "실리콘·티타늄"]];
+const all = (q, f) => document.querySelectorAll(q).forEach(f);
+all("[data-top]", (e) => {
+  const inside = e.dataset.top === "in";
+  e.innerHTML = `<div class="bar">${inside ? "<span>예시 안경원 A님</span><span>받은 제안 <b>2</b></span><span>내 페이지</span><span>로그아웃</span>" : "<span>로그인</span><span>받은 제안</span><span>내 페이지</span>"}</div>
+    <div class="hd"><span></span><b style="font-size:24px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div>
+    <div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div>`;
+});
+all("[data-brands]", (e) => { e.innerHTML = BRAND.map(([n, t]) => `<div class="brand"><span class="logo">${n}</span><div><b>예시 공장 ${n}</b><span class="dim">${t}</span></div></div>`).join(""); });
+all("[data-items]", (e) => {
+  const why = (e.dataset.why || "").split("|");
+  e.innerHTML = e.dataset.items.split(" ").map((k, i) => `<div><div class="ph"><svg class="gl" data-gl></svg></div><b>${ITEM[k][0]}</b><span class="dim">${ITEM[k][1]}</span><div${why[i] ? ` class="why">${why[i]}` : ">도매가 문의"}</div></div>`).join("");
+});
+all("[data-gl]", (s) => { s.setAttribute("viewBox", "-4 4 132 54"); s.setAttribute("aria-hidden", "true"); s.innerHTML = GL; });
+</script>
+</body>
+</html>
