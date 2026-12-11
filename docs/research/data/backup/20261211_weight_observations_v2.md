@@ -1,3 +1,5 @@
+# 이전 버전 (12/11 G01 무게 22g→20g 반영 전). 대체 문서: [20261211_weight_observations_v3.md](../20261211_weight_observations_v3.md)
+
 # 안경테 무게 관측표 v2, 12/11 UPDATE
 
 - 작성일: 2026-12-11 / 작성: 소형
