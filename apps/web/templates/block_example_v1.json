@@ -1,0 +1,157 @@
+{
+  "_fictional": true,
+  "_note": "지어낸 예시입니다. 실제 업체·제품 정보가 아닙니다. 근거: docs/agent/20261210_agent_plan_v3.md 3-2절(요약 카드 예), 5-1절({{이름}} 자리), 7절(블록 목록·순서), 저장 모양. 제품 값은 apps/web/templates/demo_data.js(시연용 M-07)와 summary_card_example_v1.json을 따랐습니다.",
+  "_status": "사장님 확인 전",
+  "_order_type": "안경 전문 (7절 표의 순서)",
+  "_order_note": "제품 성격이 기능이면 fit을 앞으로 한 칸 옮깁니다 (7절). 이 예시는 기본 순서를 따릅니다.",
+  "_fact_source": {
+    "weight_g": "summary_card_example_v1.json 강점 1 (직접 적음)",
+    "materials": "demo_data.js product.materials",
+    "size_mm": "demo_data.js product.size_mm",
+    "founded_year": "summary_card_example_v1.json 강점 3 (브랜드 글)",
+    "craft": "demo_data.js product.craft_steps",
+    "trade_terms": "demo_data.js product.trade_terms (납기는 요약 카드에서 빠진 값이라 비움)"
+  },
+  "blocks": [
+    {
+      "id": "b1",
+      "type": "hero",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "렌즈를 뺀 무게 {{weight_g}}g",
+        "body": "오래 써도 가볍게. 안경을 오래 쓰는 분을 위한 안경테입니다."
+      },
+      "photos": ["p_front_01"],
+      "design": "d_hero_01",
+      "facts": ["weight_g"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b2",
+      "type": "customer",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "이런 분께 맞아요",
+        "body": "안경을 오래 쓰는 사람."
+      },
+      "photos": [],
+      "design": "d_customer_01",
+      "facts": ["customer"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b3",
+      "type": "terms",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "공급 조건",
+        "body": "첫 주문 최소 수량 {{moq}}. 샘플은 {{sample_text}}. 도매가는 문의해 주세요. 납기: {{lead_time_days}}"
+      },
+      "photos": [],
+      "design": "d_terms_01",
+      "facts": ["moq", "sample", "wholesale_price", "lead_time_days"],
+      "check": { "status": "needs_input", "issues": ["lead_time_days: 납기 미정 (요약 카드 빠진 것)"] }
+    },
+    {
+      "id": "b4",
+      "type": "fit",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "오래 써도 편한 착용감",
+        "body": "렌즈를 뺀 무게가 {{weight_g}}g입니다. 앞테는 {{front_material}}, 다리는 {{temple_material}}, 코받침은 {{nose_pad_material}}입니다."
+      },
+      "photos": ["p_side_01"],
+      "design": "d_fit_01",
+      "facts": ["weight_g", "front_material", "temple_material", "nose_pad_material"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b5",
+      "type": "talk",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "손님에게 이렇게 말해 보세요",
+        "body": "무게부터 보여 주세요. 렌즈를 뺀 무게가 {{weight_g}}g이라 오래 쓰기 편합니다."
+      },
+      "photos": [],
+      "design": "d_talk_01",
+      "facts": ["weight_g"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b6",
+      "type": "spec",
+      "visible": true,
+      "edited_by": "code",
+      "text": {
+        "title": "크기와 소재",
+        "body": "렌즈 폭 {{lens_width}}mm · 코 다리 {{bridge}}mm · 다리 길이 {{temple_length}}mm"
+      },
+      "photos": ["p_front_01"],
+      "design": "d_spec_01",
+      "facts": ["lens_width", "bridge", "temple_length", "front_material", "temple_material", "nose_pad_material"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b7",
+      "type": "colors",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "색상",
+        "body": ""
+      },
+      "photos": [],
+      "design": "d_colors_01",
+      "facts": ["colors"],
+      "check": { "status": "hold", "issues": ["색상 확정 필요: 글에는 블랙, 사진은 브라운 (대표님이 정함 전에는 페이지에 쓰지 않음)"] }
+    },
+    {
+      "id": "b8",
+      "type": "design",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "디자인",
+        "body": ""
+      },
+      "photos": [],
+      "design": "d_design_01",
+      "facts": [],
+      "check": { "status": "needs_input", "issues": ["디자인 설명에 쓸 근거 없음 (사진·설명 입력 필요)"] }
+    },
+    {
+      "id": "b9",
+      "type": "brand",
+      "visible": true,
+      "edited_by": "ai",
+      "text": {
+        "title": "만든 곳과 만드는 방법",
+        "body": "{{founded_year}}년부터 대구에서 안경테를 만들어 왔습니다. 마지막 연마는 직접 합니다."
+      },
+      "photos": ["p_brand_01"],
+      "design": "d_brand_01",
+      "facts": ["founded_year", "craft"],
+      "check": { "status": "pass", "issues": [] }
+    },
+    {
+      "id": "b10",
+      "type": "contact",
+      "visible": true,
+      "edited_by": "code",
+      "text": {
+        "title": "샘플과 입점 문의",
+        "body": "샘플 문의를 남겨 주세요."
+      },
+      "photos": [],
+      "design": "d_contact_01",
+      "facts": [],
+      "check": { "status": "pass", "issues": [] }
+    }
+  ]
+}
