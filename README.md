@@ -48,7 +48,7 @@
 
 ## 주요 기능
 
-🟢 내 컴퓨터에서 AI까지 동작 · ⚪ 계획. **배포본에서는 AI가 꺼져 있습니다** (Vercel 배포 코드는 준비됨, 실제 배포 전. [순서](apps/server/README.md#배포-vercel)). AI가 꺼져 있으면 화면 시안으로 동작합니다.
+🟢 내 컴퓨터에서 AI까지 동작 · ⚪ 계획. **배포본에서는 AI가 꺼져 있습니다** (웹과 한 Vercel 프로젝트로 합치는 코드는 준비됨, 운영 배포 전. [순서](apps/server/README.md#배포-vercel)). AI가 꺼져 있으면 화면 시안으로 동작합니다.
 
 | 기능 | 설명 | 상태 |
 | --- | --- | --- |
@@ -103,7 +103,7 @@
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, 서버를 배포하지 않아 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
+| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, AI 서버도 같은 주소로 배포할 예정이고 지금 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
