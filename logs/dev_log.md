@@ -164,3 +164,5 @@
 | 2026-12-11 | `seongjihan-19` | feat/웹: 안경원 화면 11~14와 예시 값 추가 | [#164](https://github.com/LLM-Academy/llm-02-p2-team05/pull/164) | [20261211_summary_block_examples.md](conversations/20261211_summary_block_examples.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 사진 벽에 입력 카드 → 결과물 벽 모션 추가 | [#165](https://github.com/LLM-Academy/llm-02-p2-team05/pull/165) | [20261211_home_wall_motion.md](conversations/20261211_home_wall_motion.md) |
 | 2026-12-11 | `so-jung0729` | feat/서버: AI 서버 Vercel 배포 준비와 로그인·큰 파일 처리 추가 | [#167](https://github.com/LLM-Academy/llm-02-p2-team05/pull/167) | [20261211_vercel_ai_server.md](conversations/20261211_vercel_ai_server.md) |
+| 2026-12-11 | `so-jung0729` | feat/웹: 가입을 이메일로 통일하고 카카오·Google 계정 연결 추가 | [#166](https://github.com/LLM-Academy/llm-02-p2-team05/pull/166) | [20261211_social_signup_finish.md](conversations/20261211_social_signup_finish.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 내 작업실에 받은 문의 칸 추가 | [#168](https://github.com/LLM-Academy/llm-02-p2-team05/pull/168) | [20261211_workspace_asks.md](conversations/20261211_workspace_asks.md) |
