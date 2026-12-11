@@ -12,7 +12,7 @@
 | 한 장 기획서 (열 항목) | [한 장 기획서 v2](../../plan/service/20261210_onepager_v2.md) | ✅ |
 | AX 기회 매트릭스 (기회 10개, 1~5점) | [AX 기회 매트릭스 v1 (PC판)](../../plan/ax/20261209_ax_opportunity_matrix_v1.md) · [CSV](../../plan/ax/20261209_ax_opportunity_matrix_v1.csv) (점수는 팀 확인 전 초안) | 🟡 |
 | AX 아이디어 Top 3 | [AX 아이디어 Top 3 v1](../../plan/ax/20261208_ax_ideas_top3_v1.md) | 🟡 |
-| 리스크 4종 점검 (개인정보·저작권·편향·책임 소재) | [리스크 4종 점검 v1](../../plan/ax/20261208_risk_check_v1.md) | 🟡 |
+| 리스크 4종 점검 (개인정보·저작권·편향·책임 소재) | [리스크 4종 점검 v2](../../plan/ax/20261210_risk_check_v2.md) | 🟡 |
 | 산업 리서치 원페이지 (업체 1곳) | [팬텀옵티칼 원페이지 v1](../../research/valuechain/20261208_industry_onepager_fantom_v1.md) (공개 기사만, 업체 미연락) | 🟡 |
 | 데이터·출처 후보 | [교차검증표 v1](../../research/data/20261208_crosscheck_v1.md) (자료 목록은 3일차에 따로 만듦) | 🟡 |
 | 사용 확인 계획 | [협력 후보 업체 인벤토리 v1](../../research/data/20261208_partner_inventory_v1.md) · [서비스 기획 v1](../../plan/service/20261208_service_plan_v1.md) 7절 | 🟡 |
