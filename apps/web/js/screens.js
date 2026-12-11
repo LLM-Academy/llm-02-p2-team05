@@ -600,7 +600,7 @@ function retailHTML(screen) {
       <ul>${RETAIL_STRENGTHS.map(([t, ev]) => `<li>${esc(t)} <small>(근거: ${esc(ev)})</small></li>`).join("")}</ul>
       <span>공급 조건과 납기는 브랜드가 정한 뒤 보입니다.</span></li></ul>`),
     sec("13", "맞는 브랜드", `<p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
-      <ul class="designs shops"><li class="on"><div><small>1위</small><strong>무영 (가상 브랜드)</strong><span>착용감과 무게를 앞세운 안경테</span></div>
+      <ul class="designs shops"><li class="on"><div><strong>무영 (가상 브랜드)</strong></div>
       <ul>${why}</ul><button type="button" class="main" data-look="retail:14">제품 보기</button></li></ul>`),
     sec("14", "제품 보기와 샘플 문의", `<p class="tip">값은 브랜드가 정한 제품 정보입니다. 색상은 브랜드가 정한 뒤 나옵니다.</p>
       <ul class="designs shops"><li><div><small>시연용 제품</small><strong>M-07</strong></div>
