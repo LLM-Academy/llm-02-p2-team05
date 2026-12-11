@@ -110,7 +110,7 @@ const hasMinimum = () => S.a.photo !== undefined;
 const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => [x.src.length, x.kind])]);
 // 디자인은 내용이 아니라서 바꿔도 다시 승인받지 않습니다.
 // 끝의 []는 착용 사진 칸이 있던 자리입니다. 이미 승인한 제품이 다시 승인 전으로 바뀌지 않도록 둡니다.
-const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
+const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + designKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
 const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["page", "share"].includes(step) || !!S.shop));
@@ -149,7 +149,7 @@ function prompt() {
 function renderChat() {
   const p = prompt();
   $("#log").innerHTML = S.log.map((m) => `<p class="${m.who}">${esc(m.text)}</p>`).join("") +
-    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" && AI.busy.design ? busyHTML("AI가 색과 글꼴, 사진 배치를 정하고 있습니다.") : "") + (S.step === "page" && AI.busy.shots ? busyHTML("안경을 쓴 모델 사진을 만들어 페이지에 넣고 있습니다. 1분쯤 걸립니다.") : "") + (S.step === "page" ? errHTML("copy") + errHTML("shots") : "") +
+    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" && AI.busy.design ? busyHTML("AI가 이 안경만의 상세페이지를 디자인하고 있습니다. 1~2분 걸립니다.") : "") + (S.step === "page" && AI.busy.shots ? busyHTML("안경을 쓴 모델 사진을 만들어 페이지에 넣고 있습니다. 1분쯤 걸립니다.") : "") + (S.step === "page" ? errHTML("copy") + errHTML("shots") : "") +
     `<p class="now">${esc(p.ask)}</p>${p.hint ? `<p class="hint">${esc(p.hint)}</p>` : ""}${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}`;
   $("#chips").innerHTML = p.chips.map(([v, t, kind]) => {
     const cls = ["go", "quiet"].includes(kind) ? kind : "";
@@ -409,6 +409,7 @@ function render() {
     $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
     if (screen === "home") homeMotion(); else wallOff?.();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
+  fitFree();
   save();
 }
 // 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
@@ -538,7 +539,8 @@ $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = "";
 const demoScreen = new URLSearchParams(location.search).get("screen");
 if (location.hash.startsWith("#b=")) {
   shared = true; view = "buyer"; document.documentElement.lang = "en";
-  try { S = unpack(decode(location.hash.slice(3))); document.title = S.a.name || "Eyewear"; render(); }
+  const [link, made] = location.hash.slice(3).split(".");
+  try { S = unpack(decode(link)); if (made) unpackFree(made).then((x) => { if (x) { S.look = { ...(cleanLook(S.look) || LOOK0), ...x }; render(); } }); document.title = S.a.name || "Eyewear"; render(); }
   catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>This link is incomplete</h1><p>Please ask the sender for the link again.</p></div>'; }
 } else if (demoScreen) {
   demo = true;
