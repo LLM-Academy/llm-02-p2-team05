@@ -498,7 +498,7 @@ function submitSignup(form) {
   sError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@example.com"
     : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
-    : sMode === "signup" && !who ? "자체 브랜드 대표님인지 안경원 사장님인지 골라 주세요."
+    : sMode === "signup" && !who ? "하시는 일을 골라 주세요."
     : sMode === "signup" && !f.get("agree") ? "이용약관과 개인정보 처리방침에 동의해 주세요."
     : "";
   if (sError) { look("signup"); document.querySelector("#sform [name=email]")?.focus(); return; }
