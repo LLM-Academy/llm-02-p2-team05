@@ -149,7 +149,7 @@ function prompt() {
 function renderChat() {
   const p = prompt();
   $("#log").innerHTML = S.log.map((m) => `<p class="${m.who}">${esc(m.text)}</p>`).join("") +
-    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" && AI.busy.design ? busyHTML("AI가 색과 글꼴, 사진 배치를 정하고 있습니다.") : "") + (S.step === "page" ? errHTML("copy") : "") +
+    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" && AI.busy.design ? busyHTML("AI가 색과 글꼴, 사진 배치를 정하고 있습니다.") : "") + (S.step === "page" && AI.busy.shots ? busyHTML("안경을 쓴 모델 사진을 만들어 페이지에 넣고 있습니다. 1분쯤 걸립니다.") : "") + (S.step === "page" ? errHTML("copy") + errHTML("shots") : "") +
     `<p class="now">${esc(p.ask)}</p>${p.hint ? `<p class="hint">${esc(p.hint)}</p>` : ""}${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}`;
   $("#chips").innerHTML = p.chips.map(([v, t, kind]) => {
     const cls = ["go", "quiet"].includes(kind) ? kind : "";

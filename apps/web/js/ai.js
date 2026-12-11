@@ -3,7 +3,7 @@
 const AI_SERVER = ""; // 배포한 AI 서버 주소. 여기 적지 않고 Vercel 환경 변수 AI_SERVER_URL에 넣으면 배포할 때 채워집니다
 const AT_HOME = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const AI_URL = AT_HOME ? "http://localhost:8000" : AI_SERVER;
-const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", pose: "front", scene: "studio", item: -1, src: "", shots: [], seed: 1 } };
+const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", shot: "face", pose: "front", scene: "studio", note: "", item: -1, src: "", shots: [], seed: 1 } };
 
 async function callAI(path, body) {
   const form = body instanceof FormData, headers = form || !body ? {} : { "Content-Type": "application/json" };
@@ -215,11 +215,15 @@ function messageHTML() {
 }
 
 /* 착샷 만들기 */
-const MODELS = [["1", "모던 단발", "20대"], ["2", "산뜻한 짧은 머리", "20대"], ["3", "부드러운 긴 머리", "30대"], ["4", "단정한 직장인", "30대"], ["5", "차분한 묶음 머리", "40대"], ["6", "멋진 은발", "60대"]];
-const POSES = [["front", "정면"], ["tilt", "고개 기울이기"], ["turn", "살짝 옆"], ["chin", "턱 괴기"]];
-const SCENES = [["studio", "밝은 스튜디오"], ["white", "흰 배경"], ["cafe", "카페"], ["street", "거리"], ["dark", "어두운 스튜디오"]];
+const MODELS = [["7", "밝은 여학생", "10대"], ["8", "씩씩한 남학생", "10대"], ["1", "도시적인 단발", "20대"], ["2", "산뜻한 짧은 머리", "20대"], ["3", "청순한 긴 머리", "30대"], ["4", "단정한 재킷", "30대"], ["5", "차분한 묶음 머리", "40대"], ["6", "멋진 은발", "60대"]];
+const PAIR = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", 7: "8", 8: "7" }; // 상세페이지에 함께 나오는 다른 성별 모델
+const CUTS = [["zoom", "눈가 확대"], ["close", "얼굴 크게"], ["face", "어깨 위"], ["half", "상반신"], ["wide", "대표 화보"], ["full", "전신"]];
+const POSES = [["front", "정면"], ["tilt", "고개 기울이기"], ["turn", "살짝 옆"], ["temple", "안경 잡기"], ["chin", "턱 괴기"], ["cup", "컵 들기"], ["pocket", "주머니에 손"], ["walk", "걷기"]];
+// 구도마다 어울리는 포즈. 서버(wearing.py)의 FITS와 같아야 합니다.
+const FITS = { zoom: ["front", "turn"], close: ["front", "tilt", "turn"], face: ["front", "tilt", "turn", "temple"], half: ["front", "turn", "temple", "chin", "cup", "pocket"], wide: ["front", "turn", "chin", "cup", "pocket"], full: ["front", "pocket", "walk"] };
+const SCENES = [["studio", "연회색"], ["beige", "베이지"], ["sky", "하늘색"], ["dark", "검정"], ["white", "흰색"], ["cafe", "카페"], ["street", "거리"], ["office", "사무실"]];
 const AI_NOTE = "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.";
-const wearModel = () => AI.wear.model || { young: "1", middle: "5", senior: "6" }[(DB.brand.target || [])[0]] || "3";
+const wearModel = () => AI.wear.model || { young: "1", middle: "5", senior: "6", kids: "7" }[(DB.brand.target || [])[0]] || "3";
 const photoOf = (p) => p.photo || (Object.hasOwn(SAMPLES, p.a.photo || "") ? samplePhoto(p.a.photo, 900) : "");
 function wearSource() {
   const w = AI.wear;
@@ -239,10 +243,11 @@ function wearHTML() {
       <section><h2>1. 안경 사진</h2><div class="wear-src" data-drop-wear>${src ? `<img src="${src}" alt="고른 안경">` : `<p>정면 사진을 올리거나 끌어다 놓으세요</p>`}</div>
         <div class="bf-chips" role="group" aria-label="안경 사진">${have.map(([p, i]) => `<button type="button" data-ai="w-item:${i}" aria-pressed="${w.item === i}">${esc(p.a.name || "이름 없는 제품")}</button>`).join("")}${w.src ? `<button type="button" data-ai="w-item:-2" aria-pressed="${w.item === -2}">방금 올린 사진</button>` : ""}<button type="button" data-ai="w-file">사진 올리기</button></div></section>
       <section><h2>2. 만들 사진</h2>${chips("mode", [["wear", "모델 착용샷"], ["product", "제품만"]])}</section>
-      ${wear ? `<section><h2>3. 모델</h2><div class="wear-models" role="group" aria-label="모델">${MODELS.map(([v, t, age]) => `<button type="button" data-ai="w-model:${v}" aria-pressed="${now === v}"><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!w.model && now === v ? " · 추천" : ""}</small></button>`).join("")}</div></section><section><h2>4. 포즈</h2>${chips("pose", POSES)}</section>` : ""}
-      <section><h2>${wear ? 5 : 3}. 배경</h2>${chips("scene", SCENES)}</section>
+      ${wear ? `<section><h2>3. 모델</h2><div class="wear-models" role="group" aria-label="모델">${MODELS.map(([v, t, age]) => `<button type="button" data-ai="w-model:${v}" aria-pressed="${now === v}"><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!w.model && now === v ? " · 추천" : ""}</small></button>`).join("")}</div></section><section><h2>4. 구도</h2>${chips("shot", CUTS)}</section><section><h2>5. 포즈</h2>${chips("pose", POSES.filter(([v]) => FITS[w.shot].includes(v)))}</section>` : ""}
+      <section><h2>${wear ? "6. 상황" : "3. 배경"}</h2>${wear ? `<p class="tip">단색 배경은 브랜드 화보처럼, 장소는 일상 사진처럼 나옵니다. 옷도 함께 바뀝니다.</p>` : ""}${chips("scene", SCENES)}</section>
+      ${wear ? `<section><h2>7. 직접 적기</h2><p class="tip">원하는 장면을 적으면 고른 것보다 먼저 따릅니다. 안 적어도 됩니다.</p><label class="sr" for="w-note">원하는 장면</label><textarea id="w-note" rows="3" maxlength="300" placeholder="예: 벚꽃 핀 공원 벤치에서 책을 들고 웃는 모습, 하늘색 셔츠">${esc(w.note)}</textarea></section>` : ""}
     </div><div class="wear-out" aria-live="polite">
-      <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button><button type="button" class="sub" data-ai="wear-set"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>상세페이지용 4장 한 번에</button></p>
+      <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button><button type="button" class="sub" data-ai="wear-set"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>상세페이지용 5장 한 번에</button></p>
       ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~60초쯤 걸립니다.") : ""}
       ${w.shots.length ? `<figure class="wear-ref"><img src="${w.from}" alt="원본 안경"><figcaption>원본 안경. 테 모양, 색, 다리가 같은지 비교해 주세요.</figcaption></figure>${target && w.shots.filter((x) => !x.used && x.check.status === "same").length > 1 ? `<p class="acts"><button type="button" class="main" data-ai="w-all">원본과 비슷한 사진 모두 상세페이지에 쓰기</button></p>` : ""}<ul class="wear-shots">${w.shots.map(shot).join("")}</ul><p class="ai-small">${AI_NOTE}</p>` : AI.busy.wear ? "" : `<div class="wear-empty">${wear ? `<img src="assets/models/model_${now}.jpg" alt="고른 모델">` : ""}<p>${src ? "준비됐습니다. 위의 버튼을 누르면 여기에 나옵니다." : "먼저 안경 사진을 골라 주세요."}</p></div>`}
     </div></div>
@@ -254,22 +259,49 @@ async function smaller(src) { // 브라우저에 저장할 수 있게 줄입니�
   cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
   return cv.toDataURL("image/webp", 0.82);
 }
+// jobs: [종류, 포즈, 구도, (다른 모델)]마다 한 장. 하나라도 되면 된 것만 돌려줍니다.
+async function shoot(src, jobs, rest) {
+  let photo;
+  try { photo = await (await fetch(src)).blob(); } catch { throw new Error("안경 사진을 불러오지 못했습니다. 직접 올려 주세요."); }
+  const got = await Promise.allSettled(jobs.map(async ([mode, pose, shot, model]) => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries({ mode, shot, pose, seed: AI.wear.seed++, ...rest, ...(model && { model }) })) body.append(k, v);
+    body.append("photo", photo, "glasses.jpg");
+    return { ...(await callAI("wear", body)), mode, shot };
+  }));
+  const ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
+  if (!ok.length) throw got[0].reason;
+  return ok;
+}
+// 상세페이지에 들어갈 구도. 대표 화보(브랜드 한 줄 뒤), 착용컷 4장(정면, 비스듬히, 얼굴 크게, 다른 성별 모델)
+const pageSet = (model) => [["wear", "chin", "wide"], ["wear", "front", "face"], ["wear", "turn", "face"], ["wear", "tilt", "close"], ["wear", "front", "face", PAIR[model]]];
+const shotKind = (x) => (x.mode === "wear" ? { zoom: "zoom", wide: "mood" }[x.shot] || "wear" : "mood");
 function makeShots(set) {
-  const w = AI.wear, src = wearSource(), mode = w.mode, model = wearModel();
+  const w = AI.wear, src = wearSource(), one = [w.mode, w.pose, w.shot];
   if (!src) return;
   w.shots = [];
   return withAI("wear", async () => {
-    let photo;
-    try { photo = await (await fetch(src)).blob(); } catch { throw new Error("안경 사진을 불러오지 못했습니다. 직접 올려 주세요."); }
-    const one = async ([mode, pose]) => {
-      const body = new FormData();
-      for (const [k, v] of Object.entries({ mode, model, pose, scene: w.scene, seed: w.seed++ })) body.append(k, v);
-      body.append("photo", photo, "glasses.jpg");
-      return { ...(await callAI("wear", body)), mode };
-    };
-    const got = await Promise.allSettled((set ? [["wear", "front"], ["wear", "turn"], ["wear", "chin"], ["product", "front"]] : [[mode, w.pose], [mode, w.pose]]).map(one)), ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
-    if (!ok.length) throw got[0].reason;
+    const ok = await shoot(src, set ? pageSet(wearModel()) : [one, one], { model: wearModel(), scene: w.scene, note: w.mode === "wear" || set ? w.note.trim() : "" });
     w.from = src; w.shots = ok;
+  });
+}
+// 상세페이지를 처음 만들 때 빈 사진 자리를 착샷으로 채웁니다. 배경과 옷 분위기를 하나로 맞춰 페이지가 한 번에 찍은 것처럼 이어집니다.
+function pageShots() {
+  const of = S, src = photoOf(of), has = (k) => of.extra.some((x) => x.kind === k);
+  if (!AI.image || demo || shared || !src || of.shotsDone || AI.busy.shots) return;
+  const scene = { kids: "sky", young: "studio", middle: "beige", senior: "dark" }[(DB.brand.target || [])[0]] || "studio";
+  const jobs = pageSet(wearModel()).filter(([mode, , shot]) => !has(shotKind({ mode, shot }))).slice(0, Math.max(0, MAX_EXTRA - of.extra.length));
+  if (!jobs.length) return;
+  return withAI("shots", async () => {
+    const ok = (await shoot(src, jobs, { model: wearModel(), scene })).filter((x) => x.check.status === "same"); // 원본과 다르거나 손이 어색하면 넣지 않음
+    if (!ok.length) throw new Error("착샷이 원본 안경과 달라서 넣지 않았습니다. 착샷 만들기에서 직접 골라 주세요.");
+    const pics = await Promise.all(ok.map(async (x) => ({ src: await smaller(x.image), kind: shotKind(x), ai: true, cut: x.shot })));
+    while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
+    const was = confirmed(of);
+    if (photoOf(of) !== src) return; // 그사이 안경 사진을 바꿨으면 버림
+    of.extra = [...of.extra, ...pics].slice(0, MAX_EXTRA);
+    of.shotsDone = true;
+    if (was) of.okInfo = infoKey(of);
   });
 }
 async function useShot(x) {
@@ -277,7 +309,7 @@ async function useShot(x) {
   if (!p || x.used) return;
   if (p.extra.length >= MAX_EXTRA) { AI.err.wear = "추가 사진은 10장까지입니다. 제품 정보에서 한 장을 빼 주세요."; return render(); }
   const src = await smaller(x.image), was = confirmed(p);
-  p.extra = [...p.extra, { src, kind: x.mode === "wear" ? "wear" : "mood", ai: true }];
+  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot }];
   if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
   x.used = true; render();
 }
@@ -317,7 +349,7 @@ async function aiClick(what, button) {
     const x = w.shots[v]; x.kept = true; DB.shots = [await smaller(x.image), ...(DB.shots || [])]; return render();
   }
   if (name === "w-drop") { DB.shots.splice(Number(v), 1); return render(); }
-  if (name.startsWith("w-")) { w[name.slice(2)] = v; return render(); }
+  if (name.startsWith("w-")) { w[name.slice(2)] = v; if (!FITS[w.shot].includes(w.pose)) w.pose = "front"; return render(); }
 }
 
 async function startAI() {
@@ -328,7 +360,7 @@ async function startAI() {
     await aiClick(b.dataset.ai, b);
     document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`)?.focus({ preventScroll: true });
   });
-  full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; });
+  full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; if (e.target.id === "w-note") AI.wear.note = e.target.value; });
   for (const type of ["dragover", "drop"]) full.addEventListener(type, (e) => {
     const box = e.target.closest("[data-drop-read], [data-drop-wear]");
     if (!box || !e.dataTransfer?.types.includes("Files")) return;

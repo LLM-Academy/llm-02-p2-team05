@@ -102,10 +102,13 @@ def draw(text: str, images: list[bytes], seed: int, size: tuple[int, int] = (768
     for i, img in enumerate(images):
         form[f"input_image_{i}"] = (f"{i}.jpg", img, "image/jpeg")
     try:
-        r = httpx.post(
-            f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CLOUDFLARE_ACCOUNT_ID']}/ai/run/{model}",
-            headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}, files=form, timeout=120,
-        )
+        for _ in range(2):  # 까닭 없이 400을 줄 때가 있어 한 번 더 해 봄
+            r = httpx.post(
+                f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CLOUDFLARE_ACCOUNT_ID']}/ai/run/{model}",
+                headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}, files=form, timeout=120,
+            )
+            if r.status_code != 400:
+                break
     except httpx.HTTPError:
         raise AIError("착샷 AI가 시간 안에 답하지 못했습니다. 다시 해 주세요.") from None
     if r.status_code == 429:

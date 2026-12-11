@@ -576,7 +576,7 @@ function act(what, button) {
     if (i < 0) return act("new");
     return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "page" : "shop");
   }
-  if (what === "page") { goal = ""; go("page"); aiCopy(); if (!S.look) aiDesign(); return; }
+  if (what === "page") { goal = ""; go("page"); aiCopy(); if (!S.look) aiDesign(); pageShots(); return; }
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");
