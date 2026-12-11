@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -406,11 +406,12 @@ function render() {
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
     if (screen === "home") homeMotion(); else wallOff?.();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
+  if (["list", "asks", "share"].includes(screen)) loadMarket();
 }
 // 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
 function rerender() { if (!["signup", "role", "biz", "link"].includes(view)) render(); }
@@ -543,12 +544,13 @@ if (location.hash.startsWith("#b=")) {
   try { S = unpack(decode(link)); if (made) unpackFree(made).then((x) => { if (x) { S.look = { ...(cleanLook(S.look) || LOOK0), ...x }; render(); } }); document.title = S.a.name || "Eyewear"; render(); }
   catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>This link is incomplete</h1><p>Please ask the sender for the link again.</p></div>'; }
 } else if (demoScreen) {
-  demo = true;
+  demo = true; MK = demoMarket();
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "MUYEONG" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
+startMarket(); // 안경원과 주고받기 (market.js)
 startAuth(); // 로그인 상태 확인
 startAI(); // AI 서버가 켜져 있는지 확인

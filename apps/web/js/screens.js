@@ -163,7 +163,7 @@ function homeHTML() {
 }
 
 /* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
-const MENU = [["list", "내 작업실"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
+const MENU = [["list", "내 작업실"], ["asks", "받은 문의"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
 const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["shop", "판매처 추천"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
@@ -173,10 +173,10 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "shop" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  const making = !["list", "asks", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
   const at = !making ? screen : goal || (["page", "share"].includes(step) ? (screen === "more" ? "book" : tabNow()) : "form");
   const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
-  $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
+  $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${k === "asks" ? asksLabel() : t}</button>`).join("");
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: !!S.shop, page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
@@ -199,23 +199,13 @@ function listHTML() {
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
     const at = STEPS.findIndex(([k]) => k === step);
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">5단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
     ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}
     ${asksHTML()}</div>`;
 }
-// 3번 내 작업실: 안경원이 14번 화면에서 보낸 샘플 문의. 서버와 이으면 여기에 채웁니다. 지금은 비어 있습니다.
-let ASKS = []; // { shop: 매장 이름, where: 지역, item: 제품 이름, want: 문의 내용, when: 날짜 글자, fresh: 답장 전이면 true, mail: 답장 받을 이메일 }
-function asksHTML() {
-  const n = ASKS.filter((x) => x.fresh).length;
-  const row = (x) => `<li class="${x.fresh ? "new" : ""}"><details><summary><span class="ask-av" aria-hidden="true">${esc([...x.shop][0] || "?")}</span><span class="ask-who"><b>${esc(x.shop)}</b><small><span class="ask-where">${esc(x.where)} · </span>${esc(x.item)}</small><span class="ask-peek">${esc(x.want)}</span></span><span class="ask-when">${esc(x.when)}</span><span class="state${x.fresh ? " info" : ""}">${x.fresh ? "새 문의" : "답장함"}</span></summary>
-      <div class="ask-body"><p>${esc(x.want)}</p><p class="ask-mail">답장 받을 곳: <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a></p></div></details></li>`;
-  return `<section class="asks" aria-labelledby="asks-t"><div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2><p>안경원이 상세페이지를 보고 보낸 샘플 문의</p></div>
-    ${ASKS.length ? `<ul class="ask-list">${ASKS.map(row).join("")}</ul>` : `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>아직 받은 문의가 없습니다</b><p>상세페이지를 승인하면 안경원 웹에 보이고, 문의가 오면 여기에 쌓입니다.</p></div>`}</section>`;
-}
-
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)
@@ -559,7 +549,7 @@ function shareHTML() {
         <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
       <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
         <p class="acts"><button type="button" class="main" data-do="pdf-page">상세페이지 PDF</button><button type="button" class="sub" data-do="pdf-book">카탈로그 PDF</button></p></section>
-    </div>${messageHTML()}</div>`;
+    </div>${proposeHTML()}${messageHTML()}</div>`;
 }
 
 /* 바이어 페이지 */

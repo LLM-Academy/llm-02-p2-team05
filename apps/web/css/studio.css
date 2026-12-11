@@ -1612,3 +1612,23 @@ p.kd-why b { font-weight: 700; }
 .kd-bar .acts { margin: 0; flex: none; }
 .kd-bar .acts .link { text-decoration: underline; text-underline-offset: 4px; color: var(--steel); }
 @media (max-width: 900px) { .kinds { grid-template-columns: minmax(0, 1fr); } .kd { padding: 22px 20px; } .kd-bar { flex-direction: column; align-items: stretch; } .kd-bar .acts { display: flex; justify-content: space-between; } }
+/* 안경원에 제안 보내기, 받은 문의 (market.js) */
+.propose { margin-top: 24px; padding: 22px 24px; border: 1px solid var(--line); background: #fff; }
+.propose h2 { margin: 0 0 6px; }
+.propose > p { color: var(--steel); }
+.pr-shops { list-style: none; margin: 16px 0 20px; padding: 0; border-top: 1px solid var(--line); }
+.pr-shops li { border-bottom: 1px solid var(--line); }
+.pr-shops label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 60px; padding: 10px 4px; cursor: pointer; }
+.pr-shops input { width: 22px; height: 22px; accent-color: #6b5224; }
+.pr-shops b, .pr-shops small { display: block; }
+.pr-shops small { font-size: 15px; color: var(--steel); }
+.pr-msg { display: block; font-weight: 600; }
+.propose textarea { display: block; width: 100%; margin: 8px 0 10px; padding: 12px 14px; border: 1px solid #857f81; border-radius: 4px; background: #fff; font: 400 16px/1.6 var(--kr); resize: vertical; }
+.propose .pr-ok { margin-top: 12px; font-weight: 600; color: var(--ink); }
+.propose .error, .asks > .error { margin-top: 12px; color: #a2321c; }
+.asks > .error, .asks > .acts { padding: 0 24px 16px; }
+.propose .acts { margin-top: 16px; }
+.ask-tabs { padding: 14px 24px; margin: 0; border-bottom: 1px solid var(--line); }
+.ask-body .acts { margin-top: 14px; }
+.ask-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: 99px; background: #c2a163; color: #111; font-size: 13px; font-style: normal; font-weight: 700; }
+@media (max-width: 720px) { .propose { padding: 18px 16px; } .ask-tabs { padding: 12px 16px; } }

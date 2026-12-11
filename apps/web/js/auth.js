@@ -254,7 +254,7 @@ function onUser(user) {
   if (before === USER?.id) return;
   if (before) { sBiz = {}; sRole = ""; sCheck = vsb = null; askLink = false; } // 앞사람이 적던 내용이 남지 않게
   if (USER) adoptOldWork();
-  loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
+  clearMarket(); loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
   fillBiz();
   brandThenNew = false; sError = "";
   if (!USER) { afterDemo = false; sMode = "login"; return look("home"); }
