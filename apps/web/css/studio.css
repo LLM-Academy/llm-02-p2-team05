@@ -1552,3 +1552,37 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .sc-miss button:hover { background: #f8f8f6; box-shadow: inset 0 0 0 1px #bca060; }
 .sc-warn { background: #efe9dd; color: var(--ink); box-shadow: inset 3px 0 0 #111; }
 .sc-side .sc-box { background: #f8f8f6; border-color: #f8f8f6; }
+/* 6. 정보 확인: 빠진 항목 질문 상자. 주황 대신 사이트 색, 요약 카드와 같은 모양 */
+.imiss { margin-top: 18px; padding: 18px 20px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #ece8df, inset 3px 0 0 #bca060; }
+.imiss strong { display: block; color: var(--ink); font-size: 17px; font-weight: 700; line-height: 1.45; }
+.imiss strong small { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: #8a826f; }
+.imiss .bf-chips { margin-top: 12px; }
+.imiss .bf-chips button { border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #dddad4; color: var(--ink); }
+.imiss .bf-chips button:hover { box-shadow: inset 0 0 0 1px #bca060; }
+.imiss .bf-chips button[aria-pressed="true"] { background: #111; box-shadow: none; color: #fff; }
+.imiss .bf-chips .pick-done { background: #bca060; box-shadow: none; color: #111; font-weight: 600; }
+.imiss .bf-chips .later { background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 4px; color: var(--steel); }
+.iask { display: flex; gap: 0; max-width: 520px; margin-top: 12px; padding: 0; border: 0; }
+.iask input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 4px 0 0 4px; background: #fff; box-shadow: inset 0 0 0 1px #dddad4; }
+.iask input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #bca060; }
+.iask .sub { min-height: 44px; padding: 6px 20px; border: 0; border-radius: 0 4px 4px 0; background: #111; box-shadow: none; color: #fff; font-weight: 600; }
+.iask .sub:hover { background: #2b2110; }
+.imiss > .bf-hint { margin-top: 10px; color: #8a826f; }
+.imiss .bf-err { margin-top: 10px; }
+
+/* 6. 정보 확인: 사진 | 정보 두 칸을 반반, 질문 상자는 카드 아래 넓게 (사진이 움직이지 않음) */
+.icard { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 32px; align-items: center; }
+.icard > .pic { align-self: center; aspect-ratio: 4 / 3; background: #f8f8f6; }
+.irows { grid-template-columns: 96px minmax(0, 1fr); }
+.irows dt, .irows dd { padding: 11px 0; border-top: 1px solid #f0ece4; font-size: 15px; }
+.irows dt:first-of-type, .irows dt:first-of-type + dd { border-top: 0; }
+.irows dt { color: #8a826f; }
+.irows dd { color: var(--ink); }
+.irows dd button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 0; text-align: left; text-decoration: none; color: inherit; }
+.irows dd button::after { content: "고치기"; flex: none; font-size: 13px; color: #bca060; opacity: 0; transition: opacity .15s; }
+.irows dd button:hover::after, .irows dd button:focus-visible::after { opacity: 1; }
+.irows dd button:hover { color: var(--ink); }
+.wide > .imiss, .wide > .inote { margin-top: 16px; }
+.wide > .imiss { padding: 22px 32px; }
+.wide > .inote { padding: 14px 20px; }
+@media (max-width: 820px) { .icard { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px; } .wide > .imiss { padding: 18px; } .irows dd button::after { opacity: 1; } }

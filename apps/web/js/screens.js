@@ -407,21 +407,21 @@ function infoHTML() {
   let box = "";
   if (S.follow.length) {
     const f = FOLLOW[S.follow[0]];
-    box = `<div class="imiss"><strong>확인할 것: ${esc(f.ask)}</strong><div class="bf-chips">${f.chips.map(([v, t]) => `<button type="button" data-qv="${esc(v)}">${esc(t)}</button>`).join("")}</div>${err}</div>`;
+    box = `<div class="imiss"><strong><small>확인할 것</small>${esc(f.ask)}</strong><div class="bf-chips">${f.chips.map(([v, t]) => `<button type="button" data-qv="${esc(v)}">${esc(t)}</button>`).join("")}</div>${err}</div>`;
   } else if (S.cur) {
     const q = Q[S.cur], after = ORDER.find((k) => k !== S.cur && isOpen(k) && !S.skip.includes(k));
     const chips = q.chips.map(([v, t]) => `<button type="button" data-qv="${esc(v)}"${q.multi ? ` aria-pressed="${picked.includes(v)}"` : ""}>${esc(t)}</button>`).join("")
       + (q.multi && picked.length ? `<button type="button" class="pick-done" data-qv="done">${picked.length}개 선택 완료</button>` : "")
       + (["photo", "name"].includes(S.cur) ? "" : `<button type="button" class="later" data-qv="skip">나중에 답할게요</button>`);
     const typed = !["photo", "origin"].includes(S.cur) ? `<form id="qform" class="iask"><label class="sr" for="qtext">직접 쓰기</label><input id="qtext" type="text" autocomplete="off" placeholder="${esc(q.place || "직접 쓰기")}…"><button type="submit" class="sub">입력</button></form>` : "";
-    box = `<div class="imiss"><strong>빠진 항목 ${left}개: ${esc(q.ask)}</strong>${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}<div class="bf-chips">${chips}</div>${typed}${err}${after ? `<p class="bf-hint">다음 질문: ${esc(Q[after].cap)}</p>` : ""}</div>`;
+    box = `<div class="imiss"><strong><small>빠진 항목 ${left}개</small>${esc(q.ask)}</strong>${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}<div class="bf-chips">${chips}</div>${typed}${err}${after ? `<p class="bf-hint">다음 질문: ${esc(Q[after].cap)}</p>` : ""}</div>`;
   } else if (!ok) {
     box = `<p class="inote">${left ? `답하지 않은 ${left}개는 빼거나 'Ask us'(문의 주세요)로 씁니다.` : "빠진 것이 없습니다."} 값을 누르면 다시 답할 수 있습니다.</p>`;
   }
   if (noKind()) box += `<p class="inote">종류를 고르지 않은 사진이 ${noKind()}장 있습니다. <button type="button" class="link" data-do="form">사진 종류 고르기</button></p>`;
   return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
     <div class="icard"><div class="pic">${productImage()}</div><div>
-      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>${sumCardHTML()}
+      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl></div></div>${box}${sumCardHTML()}
     <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-do="shop">판매처 추천 받기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
 }
 
