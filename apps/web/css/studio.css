@@ -692,6 +692,14 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 .auth form .main { min-height: 54px; margin-top: 8px; border: 0; border-radius: 12px; box-shadow: none; font-size: 17px; }
 .auth .switch { margin: 20px 0 0; text-align: center; color: var(--steel); }
 .auth .switch button { padding: 6px 4px; font-weight: 700; color: #6b5224; text-decoration: underline; text-underline-offset: 3px; }
+.auth .switch + .switch { margin-top: 4px; }
+.auth .tips { margin: 0 0 24px; padding: 16px 18px 16px 34px; border-radius: 10px; background: #faf8f4; font-size: 15px; line-height: 1.6; }
+.auth .tips li + li { margin-top: 6px; }
+.auth .tips.after { margin: 24px 0 0; }
+.auth .f input.code { text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .2em; }
+.auth .f input.code::placeholder { font-size: 16px; font-weight: 400; letter-spacing: 0; }
+.auth .info { margin: 12px 0 0; color: #4d6b2f; }
+.auth .acts { display: grid; margin: 0; }
 .auth .note { margin: 28px 0 0; padding: 12px 14px; border-radius: 10px; background: #faf8f4; font-size: 14px; color: var(--steel); }
 @media (max-width: 820px) {
   .auth { padding: 24px 16px 48px; }

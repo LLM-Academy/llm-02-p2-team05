@@ -435,6 +435,7 @@ function act(what, button) {
   if (what === "brand-next") { if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
   if (what === "logout") return logout();
   if (what === "role-maker" || what === "role-shop") return chooseRole(what.slice(5));
+  if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
   if (what === "confirm") { // 남은 질문은 'Ask us'로 두고 확인합니다
@@ -495,7 +496,7 @@ const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><
 
 /* 가입·로그인 (동작은 auth.js. 비밀번호는 저장하지 않습니다) */
 const KAKAO_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3C6.2 3 1.5 6.6 1.5 11.1c0 2.9 2 5.4 4.9 6.9l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.5.1 1 .1 1.6.1 5.8 0 10.5-3.7 10.5-8.3S17.8 3 12 3z"/></svg>`;
-let sMode = "signup", sError = "", sEmail = "", sRole = "";
+let sMode = "signup", sError = "", sInfo = "", sEmail = "", sRole = "";
 let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴 때만 씀. 아직 어디에도 보내지 않음)
 const GOOGLE_MARK = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
 const ROLES = [["maker", "안경 브랜드", "우리 브랜드 안경을 팔 곳을 찾습니다"], ["shop", "안경원", "우리 매장에 맞는 안경을 찾습니다"]];
@@ -513,8 +514,34 @@ function mailHTML(must) {
     <select name="emailDomain" aria-label="이메일 주소 고르기"><option value=""${pick ? "" : " selected"}>주소 고르기</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}></div>`;
 }
+// 아이디·비밀번호 찾기 (sMode: find 이메일 적기 → sent 인증번호 적기 → newpw 새 비밀번호 → changed 끝)
+// 가입할 때의 인증번호 화면(sMode: code)도 여기서 그립니다.
+// 아이디가 곧 이메일이라 따로 알려 주지 않고, 안내와 재설정 메일로 대신합니다. 가입 여부도 알려 주지 않습니다.
+function findHTML() {
+  const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
+  const card = (title, lead, body) => `<div class="auth"><div class="auth-card login-card"><h1>${title}</h1><p class="lead">${lead}</p>${body}</div></div>`;
+  const toLogin = `<p class="switch"><button type="button" data-smode="login">로그인으로 돌아가기</button></p>`;
+  if (sMode === "sent" || sMode === "code") {
+    const join = sMode === "code", info = sInfo ? `<p class="info" role="status">${esc(sInfo)}</p>` : "";
+    sInfo = "";
+    return card(join ? "이메일 인증" : "인증번호 적기", join ? `<b>${esc(sEmail)}</b>로 인증번호를 보냈습니다.` : `<b>${esc(sEmail)}</b>로 가입한 계정이 있으면 인증번호가 도착합니다.`,
+      `<form id="sform" novalidate><label class="f">인증번호<input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="메일에 적힌 숫자"></label>${info}${err}<button type="submit" class="main">확인</button></form>
+      <ul class="tips after"><li>메일이 없으면 스팸함을 확인해 주세요.</li>${join ? "" : "<li>그래도 없으면 다른 이메일로 가입했을 수 있습니다.</li>"}</ul>
+      <p class="switch"><button type="button" data-do="resend">인증번호 다시 받기</button> <button type="button" data-smode="${join ? "signup" : "find"}">이메일 고치기</button></p>${toLogin}`);
+  }
+  if (sMode === "newpw") return card("새 비밀번호 정하기", "앞으로 쓸 비밀번호를 넣어 주세요.",
+    `<form id="sform" novalidate>
+      <label class="f">새 비밀번호<input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
+      <label class="f">새 비밀번호 확인<input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label>
+      ${err}<button type="submit" class="main">비밀번호 바꾸기</button></form>`);
+  if (sMode === "changed") return card("비밀번호를 바꿨습니다", "다음부터 새 비밀번호로 로그인해 주세요.", `<p class="acts"><button type="button" class="main" data-do="start">작업실로 가기</button></p>`);
+  return card("아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다.",
+    `<ul class="tips"><li>비밀번호를 잊었다면 아래에 이메일을 적어 주세요. 확인에 쓸 인증번호를 보냅니다.</li><li>이메일이 헷갈리면 쓰시는 이메일을 하나씩 넣어 보세요. 가입한 이메일에만 메일이 옵니다.</li><li>카카오나 Google로 가입했다면 비밀번호 없이 로그인 화면의 그 버튼을 누르면 됩니다.</li></ul>
+    <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
+}
 // 로그인과 회원가입은 따로 그립니다 (화면 이름은 둘 다 signup, sMode로 나눔)
 function signupHTML() {
+  if (!["signup", "login"].includes(sMode)) return findHTML();
   const join = sMode === "signup", go = join ? "가입" : "로그인";
   const sns = `<div id="social"${social.length ? "" : " hidden"}><div class="sns"><button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}>${GOOGLE_MARK}Google로 ${go}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>${KAKAO_MARK}카카오로 ${go}</button></div><p class="or"><span>또는 이메일로</span></p></div>`;
   const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
@@ -525,6 +552,7 @@ function signupHTML() {
         <label class="f">비밀번호<input name="pw" type="password" autocomplete="current-password"></label>
         ${err}<button type="submit" class="main">로그인</button>
       </form>
+      <p class="switch"><button type="button" data-smode="find">아이디·비밀번호 찾기</button></p>
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
   const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${t} ${must ? req : ""}</span><input name="${k}" placeholder="${ph}" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
   return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">가입하면 바로 첫 제품을 등록할 수 있습니다.</p>${sns}
@@ -547,6 +575,21 @@ function signupHTML() {
 function submitSignup(form) {
   const f = new FormData(form), pw = String(f.get("pw")), who = String(f.get("role") || "");
   const val = (k) => String(f.get(k) || "").trim();
+  if (sMode === "code" || sMode === "sent") {
+    const code = val("code").replace(/\D/g, "");
+    sError = code.length < 6 ? "메일에 적힌 인증번호를 모두 적어 주세요." : "";
+    if (sError) return look("signup");
+    if (!authOn) { if (sMode === "code") return afterLogin(); sMode = "newpw"; return look("signup"); }
+    form.querySelector("[type=submit]").disabled = true;
+    return checkCode(code);
+  }
+  if (sMode === "newpw") {
+    sError = pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요." : pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요." : "";
+    if (sError) return look("signup");
+    form.querySelector("[type=submit]").disabled = true;
+    if (!authOn) { sMode = "changed"; return look("signup"); }
+    return saveNewPassword(pw);
+  }
   // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
   const id = val("emailId"), pick = val("emailDomain"), dom = pick === "own" ? val("emailOwn").replace(/^@/, "") : pick;
   const email = id.includes("@") ? id : id && dom ? `${id}@${dom}` : id;
@@ -564,8 +607,10 @@ function submitSignup(form) {
     : sMode === "signup" && !(f.get("terms") && f.get("privacy")) ? "이용약관과 개인정보 수집·이용에 동의해 주세요."
     : "";
   if (sError) { look("signup"); document.querySelector("#sform .error")?.scrollIntoView({ block: "center" }); return; }
-  if (!authOn) { sMode = "signup"; return afterLogin(); }
+  if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
+  if (!authOn) { if (sMode === "signup") { sMode = "code"; return look("signup"); } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
+  if (sMode === "find") return sendReset(email);
   emailAuth(sMode, email, pw, who);
 }
 // 카카오·Google로 처음 들어와 역할이 없을 때

@@ -12,6 +12,7 @@ on:
     paths:
       - 'apps/web/**'
       - '.github/workflows/deploy-vercel.yml'
+      - '.github/scripts/set_login_key.py'
   push:
     branches: [main]
     paths:
@@ -57,6 +58,10 @@ jobs:
 
       - name: Vercel 프로젝트 설정 가져오기
         run: vercel pull --yes --environment=${{ steps.target.outputs.env }} --token="$VERCEL_TOKEN"
+
+      # Vercel 환경 변수 SUPABASE_PUBLISHABLE_KEY를 씁니다. 없으면 로그인 없이 시안으로 배포합니다.
+      - name: 로그인 공개 키 넣기
+        run: python3 .github/scripts/set_login_key.py ".vercel/.env.${{ steps.target.outputs.env }}.local"
 
       - name: 빌드
         run: vercel build ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN"
