@@ -8,10 +8,10 @@
 | `git-convention.md` | Git 협업 규칙 |
 | `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더 |
 | `plan/board/` | 기획 보드: `20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 공용 `board_v1.css`·`.js`, 7개 페이지를 합친 PDF `20261208_board_v1.pdf` |
-| `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`) |
+| `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`). 12/11 초안(팀 확인 전): 기능 목록 v2(`service/20261211_feature_list_v2.md`), 유저 스토리 v2(`service/20261211_user_stories_v2.md`), MVP 정의서 v2(`service/20261211_mvp_definition_v2.md`), 제작 계획 v1(`service/20261211_build_plan_v1.md`) |
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
 | `plan/persona/` | 페르소나 상세 프로필(`.md`·`.html`), JTBD |
-| `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v2.md` (12/10 UPDATE, 이전 판 `backup/20261210_userflow_v4.md`), 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`backup/20261209_scenario_v1.md`). 그림은 `plan/images/` |
+| `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v2.md` (12/10 UPDATE, 이전 판 `backup/20261210_userflow_v4.md`), 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`backup/20261209_scenario_v1.md`). 12/11 초안: 유저 플로우 v5(`20261211_userflow_v5.md`), 정보 구조와 스토리-화면 대응표 v1(`20261211_ia_v1.md`). 그림은 `plan/images/` |
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`20261210_feedback_triage_v2.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 로그인(`20261211_login_v1.md`, 이전 안 `20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
@@ -24,7 +24,7 @@
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용) |
 | `research/reference/` | 실제 안경 상세페이지 레퍼런스 91곳(`20261210_eyewear_detail_page_reference_v1.html`, 캡처는 `research/reference/images/eyewear_*`, 추가 조사와 실제 화면 레퍼런스 섹션 포함), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`), 상세페이지를 만드는 곳 경쟁사 통합본(`20261210_competitor_detail_page_merged_v1.html`). 나머지 레퍼런스 조사 자료는 `backup/`(`docs/research/reference/backup/`)로 옮겼습니다 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
-| `agent/` | 에이전트 설계: 전체 아키텍처 한 장(`20261211_architecture_v1.html`), 기획(`20261210_agent_plan_v3.md`), 구조 설계서(`20261211_agent_architecture_v1.md`), 도구와 외부 API(`20261211_agent_tools_v1.md`), 착용샷 모델 기획안(`20261211_model_plan_v1.md`)과 예시안 화면(`20261211_model_gallery_v1.html`), 구성 시안 5개(`20261211_agent_concepts_v1.html`), 실행 순서(`orchestrator.md`). 그림은 `agent/images/` |
+| `agent/` | 에이전트 설계: 전체 아키텍처 한 장(`20261211_architecture_v1.html`), 기획(`20261210_agent_plan_v3.md`), 구조 설계서(`20261211_agent_architecture_v1.md`), 도구와 외부 API(`20261211_agent_tools_v1.md`), 착용샷 모델 기획안(`20261211_model_plan_v1.md`)과 예시안 화면(`20261211_model_gallery_v1.html`), 구성 시안 5개(`20261211_agent_concepts_v1.html`), 실행 순서(`orchestrator.md`). 그림은 `agent/images/`. 12/11 초안: 요약 AI 지시문과 검수 기준 v1(`20261211_prompts_v1.md`) |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
 
