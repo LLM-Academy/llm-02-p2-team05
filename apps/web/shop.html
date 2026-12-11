@@ -1,133 +1,125 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EyeOn 안경원 화면 시안 (예시 값)</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f4f3f0; color: #1b1b1a; font: 400 16px/1.6 "Malgun Gothic", sans-serif; word-break: keep-all; }
-  header { background: #1b1b1a; color: #fff; padding: 14px 20px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-  header b { font-size: 17px; margin-right: auto; }
-  header a { color: #ddd8cd; text-decoration: none; font-size: 15px; padding: 6px 4px; border-bottom: 2px solid transparent; }
-  header a.on { color: #fff; border-color: #c2a163; }
-  main { max-width: 820px; margin: 0 auto; padding: 24px 20px 60px; }
-  h1 { font-size: 24px; margin: 0 0 6px; }
-  .tip { color: #5c5c59; font-size: 14px; margin: 0 0 18px; }
-  .card { background: #fff; border: 1px solid #d9d5cb; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
-  .card h3 { font-size: 16px; margin: 0 0 6px; }
-  dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; margin: 0; }
-  dt { color: #5c5c59; }
-  dd { margin: 0; }
-  .ev { color: #5c5c59; font-size: 14px; }
-  .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: #fff4d6; color: #6b5224; margin-left: 6px; }
-  .ex { font-size: 12px; color: #8a6d3b; }
-  button { font: inherit; padding: 9px 16px; border-radius: 8px; border: 1px solid #1b1b1a; background: #1b1b1a; color: #fff; cursor: pointer; }
-  button.sub { background: #fff; color: #1b1b1a; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  label { display: block; margin: 10px 0 4px; font-size: 14px; color: #5c5c59; }
-  input { width: 100%; padding: 9px 10px; border: 1px solid #cfcabd; border-radius: 8px; font: inherit; }
-  .hide { display: none; }
-  ul { margin: 6px 0 0; padding-left: 20px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EYEON 아이온 · 안경원 화면 (예시 값)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon_32.png">
+  <link rel="apple-touch-icon" href="assets/favicon_180.png">
 </head>
 <body>
-<header>
-  <b>EyeOn 안경원</b>
-  <a href="#11" data-tab="11">11 매장 정보</a>
-  <a href="#12" data-tab="12">12 받은 제안</a>
-  <a href="#13" data-tab="13">13 맞는 브랜드</a>
-  <a href="#14" data-tab="14">14 제품 보기·샘플 문의</a>
-</header>
-
-<main>
-  <p class="tip">예시 값 화면입니다. 지어낸 가상 안경원 "예시 전문점 D"와 가상 브랜드 "무영"을 씁니다 (<code>docs/research/data/20261210_demo_retailers_v1.csv</code> R4, <code>templates/summary_card_example_v1.json</code>). 실제 업체가 아닙니다.</p>
-
-  <!-- 11. 매장 정보 -->
-  <section id="s11" class="screen">
-    <h1>매장 정보</h1>
-    <p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다.</p>
-    <div class="card">
-      <dl>
-        <dt>매장 이름</dt><dd>예시 전문점 D <span class="ex">(가상)</span></dd>
-        <dt>지역</dt><dd>국내</dd>
-        <dt>주 고객</dt><dd>40대 이상</dd>
-        <dt>가격대</dt><dd>고가</dd>
-        <dt>매장 성격</dt><dd>착용감 상담 안경 전문점 <span class="badge">기능</span></dd>
-      </dl>
+  <header class="top">
+    <a class="service" href="index.html"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></a>
+    <div class="tools">
+      <button type="button" id="mine">내 작업실</button>
+      <button type="button" id="join" class="join-btn">로그인</button>
     </div>
-    <p class="ex">확인: 매장 정보 항목은 조사 자료 R4 값입니다. 위치 정보는 아직 없습니다 <span class="badge">[확인 필요]</span></p>
-  </section>
+  </header>
 
-  <!-- 12. 받은 제안 -->
-  <section id="s12" class="screen hide">
-    <h1>받은 제안</h1>
-    <p class="tip">브랜드가 보낸 제안입니다. 내용을 보고 샘플을 문의할 수 있습니다.</p>
-    <div class="card" id="proposal"><span class="ev">불러오는 중</span></div>
-  </section>
+  <aside class="side">
+    <a class="service" href="index.html"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></a>
+    <nav aria-label="안경원 메뉴">
+      <button type="button" data-tab="11" aria-current="page">매장 정보</button>
+      <button type="button" data-tab="12">받은 제안</button>
+      <button type="button" data-tab="13">맞는 브랜드</button>
+      <button type="button" data-tab="14">제품 보기·샘플 문의</button>
+    </nav>
+  </aside>
 
-  <!-- 13. 맞는 브랜드 -->
-  <section id="s13" class="screen hide">
-    <h1>맞는 브랜드</h1>
-    <p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
-    <div class="card">
-      <h3>무영 <span class="ex">(가상 브랜드)</span> <span class="badge">예시 1위</span></h3>
-      <ul id="why"></ul>
-      <p style="margin:12px 0 0"><button type="button" data-go="14">제품 보기</button></p>
-    </div>
-  </section>
+  <div id="full">
+    <!-- 11. 매장 정보 -->
+    <section class="wide screen" data-screen="11">
+      <div class="head"><h1>매장 정보</h1><span class="state">예시 값</span></div>
+      <p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 예시 전문점 D (가상 안경원)입니다.</p>
+      <ul class="designs shops">
+        <li>
+          <div><small>매장 이름</small><strong>예시 전문점 D</strong><span>(가상, 시연용)</span></div>
+          <ul><li>지역: 국내</li><li>주 고객: 40대 이상</li><li>가격대: 고가</li><li>매장 성격: 착용감 상담 안경 전문점 (기능)</li></ul>
+        </li>
+      </ul>
+      <p class="tip" style="margin-top:24px">위치 정보는 아직 없습니다 [확인 필요].</p>
+    </section>
 
-  <!-- 14. 제품 보기와 샘플 문의 -->
-  <section id="s14" class="screen hide">
-    <h1>제품 보기와 샘플 문의</h1>
-    <p class="tip">값은 브랜드가 정한 제품 정보입니다. 색상은 브랜드가 정한 뒤 나옵니다.</p>
-    <div class="card">
-      <h3>M-07 <span class="ex">(시연용)</span></h3>
-      <dl>
-        <dt>렌즈 폭 / 코 다리 / 다리 길이</dt><dd>48 / 21 / 145 mm</dd>
-        <dt>무게</dt><dd>14 g (렌즈 뺀 값)</dd>
-        <dt>소재</dt><dd>앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</dd>
-        <dt>색상</dt><dd>확인 필요 <span class="badge">브랜드 확인 전</span></dd>
-        <dt>샘플</dt><dd>유료</dd>
-      </dl>
-    </div>
-    <div class="card">
-      <h3>샘플 문의</h3>
-      <label for="nm">담당자 이름</label>
-      <input id="nm" placeholder="예: 홍길동">
-      <label for="tel">연락처</label>
-      <input id="tel" placeholder="010-0000-0000">
-      <p style="margin:12px 0 0"><button type="button" disabled>문의 보내기</button> <span class="ex">제출은 아직 연결되지 않았습니다 (서버 연결 전)</span></p>
-    </div>
-  </section>
-</main>
+    <!-- 12. 받은 제안 -->
+    <section class="wide screen" data-screen="12" hidden>
+      <div class="head"><h1>받은 제안</h1><span class="state">예시 값</span></div>
+      <p class="tip">브랜드가 보낸 제안입니다. 내용을 보고 샘플을 문의할 수 있습니다.</p>
+      <ul class="designs shops">
+        <li id="proposal"><div><small>예시 제안</small><strong>무영 (가상 브랜드)</strong><span>불러오는 중</span></div></li>
+      </ul>
+    </section>
 
-<script>
-  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    <!-- 13. 맞는 브랜드 -->
+    <section class="wide screen" data-screen="13" hidden>
+      <div class="head"><h1>맞는 브랜드</h1><span class="state">예시 값</span></div>
+      <p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
+      <ul class="designs shops">
+        <li class="on">
+          <div><small>1위</small><strong>무영 (가상 브랜드)</strong><span>착용감과 무게를 앞세운 안경테</span></div>
+          <ul id="why"></ul>
+          <button type="button" class="main" data-tab="14">제품 보기</button>
+        </li>
+      </ul>
+    </section>
 
-  function show(id) {
-    const n = (id || "11").replace("#", "") || "11";
-    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("hide", s.id !== "s" + n));
-    document.querySelectorAll("header a[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === n));
-  }
-  window.addEventListener("hashchange", () => show(location.hash));
-  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+    <!-- 14. 제품 보기와 샘플 문의 -->
+    <section class="wide screen" data-screen="14" hidden>
+      <div class="head"><h1>제품 보기와 샘플 문의</h1><span class="state">예시 값</span></div>
+      <p class="tip">값은 브랜드가 정한 제품 정보입니다. 색상은 브랜드가 정한 뒤 나옵니다.</p>
+      <ul class="designs shops">
+        <li>
+          <div><small>시연용 제품</small><strong>M-07</strong></div>
+          <ul>
+            <li>렌즈 폭 / 코 다리 / 다리 길이: 48 / 21 / 145 mm</li>
+            <li>무게: 14 g (렌즈 뺀 값)</li>
+            <li>소재: 앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</li>
+            <li>색상: 확인 필요 (브랜드 확인 전)</li>
+            <li>샘플: 유료</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="wide" style="max-width:520px;padding:32px 0 0">
+        <h2>샘플 문의</h2>
+        <label for="nm">담당자 이름</label>
+        <input id="nm" placeholder="예: 홍길동" style="width:100%;height:50px;border:0;border-bottom:2px solid var(--ink);font:inherit">
+        <label for="tel" style="display:block;margin-top:18px">연락처</label>
+        <input id="tel" placeholder="010-0000-0000" style="width:100%;height:50px;border:0;border-bottom:2px solid var(--ink);font:inherit">
+        <p style="margin-top:24px"><button type="button" class="main" disabled>문의 보내기</button> <span class="note" style="color:var(--steel);font-size:14px">제출은 아직 연결되지 않았습니다 (서버 연결 전)</span></p>
+      </div>
+    </section>
+  </div>
 
-  // 예시 요약 카드에서 제안과 이유를 가져옵니다
-  fetch("templates/summary_card_example_v1.json").then((r) => r.json()).then((c) => {
-    document.getElementById("proposal").innerHTML =
-      `<h3>무영 <span class="ex">(가상 브랜드)</span> 제안</h3>` +
-      `<p>맞는 고객: ${esc(c.customer.text)}</p>` +
-      `<ul>${c.strengths.map((s) => `<li>${esc(s.text)} <span class="ev">(근거: ${esc(s.evidence.join(", "))})</span></li>`).join("")}</ul>` +
-      `<p class="ev">공급 조건과 납기는 브랜드가 정한 뒤 보입니다.</p>` +
-      `<p style="margin:12px 0 0"><button type="button" class="sub" data-go="14">제품 보고 샘플 문의</button></p>`;
-    document.getElementById("why").innerHTML = c.strengths.map((s) => `<li>${esc(s.text)}</li>`).join("");
-    document.querySelectorAll("#proposal [data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
-  }).catch((e) => {
-    document.getElementById("proposal").textContent = "불러오기 실패: " + e.message;
-  });
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  show(location.hash);
-</script>
+    // 주소의 #11~#14로 화면을 고릅니다
+    function show(hash) {
+      const n = (hash || "").replace("#", "") || "11";
+      document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.dataset.screen !== n; });
+      document.querySelectorAll(".side nav button").forEach((b) => {
+        if (b.dataset.tab === n) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("hashchange", () => show(location.hash));
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
+
+    // 예시 요약 카드에서 제안과 이유를 가져옵니다 (지어낸 값)
+    fetch("templates/summary_card_example_v1.json").then((r) => r.json()).then((c) => {
+      document.getElementById("proposal").innerHTML =
+        `<div><small>예시 제안</small><strong>무영 (가상 브랜드)</strong><span>맞는 고객: ${esc(c.customer.text)}</span></div>` +
+        `<ul>${c.strengths.map((s) => `<li>${esc(s.text)} <small>(근거: ${esc(s.evidence.join(", "))})</small></li>`).join("")}</ul>` +
+        `<span>공급 조건과 납기는 브랜드가 정한 뒤 보입니다.</span>`;
+      document.getElementById("why").innerHTML = c.strengths.map((s) => `<li>${esc(s.text)}</li>`).join("");
+    }).catch((e) => {
+      document.getElementById("proposal").textContent = "불러오기 실패: " + e.message;
+    });
+
+    show(location.hash);
+  </script>
 </body>
 </html>
