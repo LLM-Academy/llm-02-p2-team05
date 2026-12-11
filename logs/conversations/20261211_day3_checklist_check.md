@@ -28,6 +28,7 @@
 | 이동 | `docs/plan/images/backup/20261210_userflow_v4.svg`, `backup/20261210_screenflow_v2.svg` | 옛 그림 (브랜드 대표 기준) |
 | 추가 | `docs/agent/20261210_orchestrator_v2.md` | 오케스트레이터 v2 (12/10 UPDATE) |
 | 추가 | `docs/plan/flow/20261210_scenario_v2.md` | 시나리오 v2 (12/10 UPDATE, 장면 세부는 다음 판) |
+| 추가 | `apps/web/templates/demo_data_ko.js` | 시연 데이터 한국어판 (명세 v2 모양). 기존 `demo_data.js`는 그대로 둠 |
 | 추가 | `docs/plan/20261210_data_spec_v2.md` | 데이터셋 명세 v2 (12/10 UPDATE): 공장·안경원 입력, 판매처, 문의, 문구 항목 표 |
 | 추가 | `docs/research/data/20261210_metadata_v2.csv` | 12/10 판매처 후보 8행과 가상 판매처 5행 추가 (D41~D53) |
 | 수정 | `README.md`, `docs/README.md`, 옛 링크가 있던 문서 몇 곳 | 옛 파일 링크를 backup 경로 또는 v2로 바꿈 |
