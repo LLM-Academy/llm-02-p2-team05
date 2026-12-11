@@ -36,7 +36,7 @@ window.EYEON_DEMO_KO = {
     ],
     supply: {
       moq: "주문당 30장, 색상 혼합 가능",
-      lead_time_days: 60,
+      lead_time_days: 28,
       sample: "paid",
       wholesale_price: "on_request"       // 도매가는 공개하지 않고 "문의"로 표시
     },
@@ -73,7 +73,7 @@ window.EYEON_DEMO_KO = {
     about: "무영은 2005년부터 대구에서 티타늄 안경테를 만들어 왔습니다.",
     terms: {
       moq: "주문당 30장, 색상 혼합 가능",
-      lead_time: "주문 확정 후 60일",
+      lead_time: "주문 확정 후 28 영업일",
       sample: "유료 샘플 제공",
       wholesale: "문의 시 안내"
     },

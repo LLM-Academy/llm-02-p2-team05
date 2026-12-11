@@ -26,9 +26,9 @@ window.EYEON_DEMO = {
     origin: { status: "unknown", frame_marking: "", imported_parts: [] },
     craft_steps: ["final_polishing_by_hand"],             // "마지막 연마는 제가 직접 합니다". 코드로 적고, 바이어가 읽는 문장은 copy.craft.steps
     founded_year: 2005,                                   // spec.md 5-1과 같은 값. 팀이 이 값으로 정함 (2026-12-09)
-    trade_terms: {                                        // "첫 주문은 색 섞어서 30장, 납기 60일, 샘플은 유료"
+    trade_terms: {                                        // "첫 주문은 색 섞어서 30장, 납기 28 영업일, 샘플은 유료"
       moq: "30 pcs, mixed colors",
-      lead_time_days: 60,
+      lead_time_days: 28,
       sample: "paid",
       wholesale_price: "on_request"                       // "48달러인데 문의 온 사람한테만" → 숨김
     },
@@ -78,7 +78,7 @@ window.EYEON_DEMO = {
     },
     terms: {
       moq: { en: "30 pcs per order, colors can be mixed", ko: "주문당 30장, 색상 혼합 가능" },
-      lead_time: { en: "60 days after order confirmation", ko: "주문 확정 후 60일" },
+      lead_time: { en: "28 business days after order confirmation", ko: "주문 확정 후 28 영업일" },
       sample: { en: "Paid samples available", ko: "유료 샘플 제공" },
       wholesale: { en: "Available on request", ko: "문의 시 안내" },
       retail_range: null,
