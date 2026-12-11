@@ -307,8 +307,20 @@ function brandHTML() {
             ${quote ? part("quote", quote) : ""}
             ${part("year", meta ? `<p class="pv-meta">${meta}</p>` : "", "시작한 해 · 연락처")}
           </div></div>
-        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}</aside></div>
+        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}
+        ${brandAiHTML()}</aside></div>
     <p class="acts next"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 다음" : "저장하고 작업실로"}</button></p></div>`;
+}
+
+// 4번 브랜드 정보: AI가 적은 내용을 이야기·주 고객·말투로 정리한 결과. 서버(AI)와 이으면 채웁니다. 지금은 비어 있습니다.
+let BRAND_AI = null; // { story: 한 줄 이야기, who: 주 고객, tone: 말투, words: [말투 예시 낱말] }
+function brandAiHTML() {
+  const a = BRAND_AI, rows = [["story", "이야기"], ["who", "주 고객"], ["tone", "말투"]];
+  const body = a
+    ? `<dl class="bai-list">${rows.map(([k, t]) => `<div><dt>${t}</dt><dd>${esc(a[k] || "")}${k === "tone" && a.words?.length ? `<span class="bai-words">${a.words.map((w) => `<i>${esc(w)}</i>`).join("")}</span>` : ""}</dd></div>`).join("")}</dl>
+      <p class="bai-foot">상세페이지와 영업 문구를 이 말투로 씁니다. 다르면 왼쪽 내용을 고쳐 주세요.</p>`
+    : `<div class="bai-none"><b>아직 정리한 내용이 없습니다</b><p>왼쪽을 채우면 AI가 이야기, 주 고객, 말투로 정리해 여기에 보여 드립니다.</p><ul>${rows.map(([, t]) => `<li>${t}</li>`).join("")}</ul></div>`;
+  return `<section class="bai" aria-labelledby="bai-t"><p class="pv-cap" id="bai-t"><span class="pv-dot" aria-hidden="true"></span>AI 정리</p><div class="bai-card">${body}</div></section>`;
 }
 
 /* 5. 제품 정보: 폼으로 먼저 받고, 빠진 것은 다음 화면(정보 확인)에서 대화로 묻습니다 */

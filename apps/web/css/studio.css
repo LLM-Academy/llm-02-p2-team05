@@ -1346,3 +1346,19 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .home .hm-col { gap: 22px; }
 @media (max-width: 1000px) { .home .hm-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); inset: 0 -40vw; } }
 @media (max-width: 820px) { .home .hm-cols { inset: 0 -50vw; gap: 12px; } .home .hm-col { gap: 12px; } }@media (max-width: 1000px) { .home .hm-cols .hm-col { display: flex; } }
+
+/* 4. 브랜드 정보: 미리보기 아래 AI 정리 (이야기, 주 고객, 말투) */
+.bai { margin-top: 24px; }
+.bai-card { border: 1px solid #ece8df; border-radius: 16px; background: #fff; overflow: hidden; }
+.bai-list { margin: 0; }
+.bai-list > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 16px 20px; border-bottom: 1px solid #ece8df; }
+.bai-list dt { font-size: 14px; font-weight: 600; color: #736c5d; }
+.bai-list dd { margin: 0; font-size: 16px; line-height: 1.55; }
+.bai-words { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bai-words i { padding: 3px 10px; border-radius: 999px; font-size: 13px; font-style: normal; background: var(--tint); color: #7a5f2c; }
+.bai-foot { margin: 0; padding: 12px 20px; font-size: 13px; color: #736c5d; background: var(--paper); }
+.bai-none { padding: 22px 20px; }
+.bai-none b { font-size: 16px; }
+.bai-none p { margin: 6px 0 12px; font-size: 14px; color: #736c5d; }
+.bai-none ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bai-none li { padding: 3px 10px; border: 1px dashed #d8cfbd; border-radius: 999px; font-size: 13px; color: #736c5d; }
