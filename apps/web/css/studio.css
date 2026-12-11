@@ -117,14 +117,19 @@ form button { padding: 0 10px; font-weight: 600; color: var(--anodised); }
 .page .mood h2 { max-width: none; }
 .page .mood .ko { color: inherit; }
 .page .mood p { margin-top: 14px; }
-.page .mood.over { min-height: 100cqw; padding: 0; color: #fff; }
-.page .mood.over > img { position: absolute; inset: 0; height: 100%; }
-.page .mood.over > .shade { position: absolute; inset: 0; background: rgb(0 0 0 / .42); }
-.page .mood.over > .msay { position: relative; padding: 40cqw 6cqw 10cqw; }
+.page .mood.over { display: flex; align-items: flex-end; min-height: 100cqw; padding: 0; color: #fff; }
+.page .mood.over > img { position: absolute; inset: 0; height: 100%; object-position: 50% 15%; }
+.page .mood.over > .shade { position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .75)); } /* 얼굴은 밝게, 글 뒤만 어둡게 */
+.page .mood.over > .msay { position: relative; width: 100%; padding: 6cqw 6cqw 12cqw; }
 .page .mood.over > .ainote { position: absolute; right: 0; bottom: 0; color: #fff; }
 /* 착용컷 */
 .page .wear:not(.slot) { padding: 0; }
-.page .wear > img { aspect-ratio: 4 / 5; }
+.page .wear > img { aspect-ratio: 4 / 5; object-position: 50% 25%; }
+/* 첫 사진은 크게, 나머지는 두 장씩 나란히 */
+.page .w-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; }
+.page .w-stack > img:not(:first-of-type) { aspect-ratio: 2 / 3; }
+.page .w-stack > img:first-of-type, .page .w-stack > img:last-of-type:nth-of-type(even), .page .w-stack > .ainote { grid-column: 1 / -1; }
+.page .w-stack > img:last-of-type:nth-of-type(even) { aspect-ratio: 4 / 5; }
 .page .w-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; }
 .page .w-grid > img:only-of-type, .page .w-grid > img:first-of-type:nth-last-of-type(odd), .page .w-grid > .ainote { grid-column: 1 / -1; }
 .page .ainote { padding: 12px 6cqw; font-size: 13px; color: var(--ps); text-align: right; }
@@ -175,7 +180,7 @@ form button { padding: 0 10px; font-weight: 600; color: var(--anodised); }
   .page .feat > .ft { padding-top: 14px; }
   .page .feat + .feat { margin-top: 36px; }
   .page .mood.over { min-height: 130cqw; }
-  .page .mood.over > .msay { padding-top: 62cqw; }
+  .page .mood.over > .msay { padding-bottom: 60px; }
   .page dl { grid-template-columns: 110px 1fr; }
 }
 
@@ -1087,12 +1092,13 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .ai-sum ul { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .ai-sum li { padding: 12px 14px; background: var(--tint); } .ai-sum small { display: block; font-size: 14px; color: var(--steel); }
 .wear-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.wear-set section { margin-bottom: 26px; } .wear-set h2 { margin: 0; }
+.wear-set section { margin-bottom: 26px; } .wear-set h2 { margin: 0; } .wear-set .tip { margin: 4px 0 0; }
 .wear-src { margin-top: 12px; height: 200px; display: grid; place-items: center; background: #fff; border: 1.5px dashed #c2a163; color: var(--steel); }
 .wear-src img { width: 100%; height: 196px; object-fit: contain; }
-.wear-models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.wear-models { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .wear-models button { display: flex; flex-direction: column; justify-content: flex-start; padding: 0 0 8px; text-align: left; background: #fff; box-shadow: inset 0 0 0 1px var(--line); line-height: 1.35; }
 .wear-models button[aria-pressed="true"] { box-shadow: 0 0 0 3px #c2a163; }
+.wear-set textarea { width: 100%; margin-top: 12px; padding: 12px 14px; font: inherit; line-height: 1.5; border: 1.5px solid var(--line); background: #fff; resize: vertical; }
 .wear-models img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; margin-bottom: 8px; }
 .wear-models b, .wear-models small { display: block; padding: 0 10px; font-size: 15px; } .wear-models small { font-size: 13px; color: var(--steel); }
 .wear-out { position: sticky; top: 24px; display: grid; gap: 16px; } .wear-out .acts { margin: 0; }

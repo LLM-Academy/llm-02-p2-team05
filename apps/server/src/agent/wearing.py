@@ -1,7 +1,10 @@
-"""착샷 AI: 미리 만든 모델 사진에 안경을 씌우고, 원본 안경과 같은지 비교합니다."""
+"""착샷 AI: 모델 사진을 보고 구도·상황·옷·손동작이 다른 착용 사진을 만들고, 원본 안경과 같은지 비교합니다."""
 
 import base64
+import io
 from pathlib import Path
+
+from PIL import Image
 
 from src.agent import llm
 from src.agent.files import small_jpeg
@@ -9,40 +12,163 @@ from src.agent.files import small_jpeg
 ROOT = Path(__file__).resolve().parents[2]
 # 배포할 때는 web 폴더가 없어, deploy-server.yml이 models/로 복사해 둡니다.
 MODELS = ROOT / "models" if (ROOT / "models").exists() else ROOT.parent / "web" / "assets" / "models"
-POSES = {
-    "front": "Keep the pose of image 1: facing the camera.",
-    "tilt": "Change only the pose: the head is tilted about 10 degrees.",
-    "chin": "Change only the pose: the chin rests lightly on one hand, fingers below the cheekbones, never covering the eyes or glasses.",
-    "turn": "Change only the pose: the face is turned about 25 degrees to the left, near ear visible.",
+WOMEN, TEENS = "1357", "78"  # 모델 1, 3, 5, 7은 여성, 7과 8은 10대
+# 10대는 상황이 바뀌어도 늘 학생다운 옷을 입습니다.
+TEEN_CLOTHES = (("a gray school cardigan over a white collared shirt", "dark straight trousers and white sneakers"),
+                ("a navy hooded sweatshirt over a white T-shirt", "straight jeans and white sneakers"))
+
+# 구도: 그림 크기와 카메라 지시. 프롬프트는 앞에 쓴 말을 더 잘 따라서 맨 앞에 넣습니다.
+SHOTS = {
+    "zoom": ((1024, 768), "Extreme close-up photograph, 100mm macro lens. The frame is filled by the eyes and the eyeglasses, "
+                          "cropped from the eyebrows down to the tip of the nose."),
+    "close": ((768, 1024), "Tight fashion close-up portrait photograph, 100mm lens. The face fills the frame from the hairline to just below the chin, "
+                           "with the eyeglasses large in the middle of the frame."),
+    "face": ((768, 1024), "Head-and-shoulders portrait photograph, 85mm lens. The face fills about half of the frame height."),
+    "half": ((768, 1024), "Waist-up photograph, 50mm lens, taken from two meters away. The head is about one quarter of the frame height; "
+                          "both shoulders, the torso and the arms are in the frame."),
+    "wide": ((1024, 1024), "Square editorial campaign photograph for an eyewear brand, 50mm lens, taken from three meters away. The head is in the upper third of the frame, "
+                           "the body below it down to the waist, with calm, uncluttered space on both sides."),
+    "full": ((768, 1152), "Full-length fashion photograph, 35mm lens, taken from five meters away. The whole body from the hair to the shoes is in the frame, "
+                          "with empty space above the head and below the shoes. The body is seven and a half heads tall, so the head is small."),
 }
+# 상황: (장소와 빛, 여성 (윗옷, 하의와 신발), 남성 (윗옷, 하의와 신발)). 하의는 전신에만 씁니다. 다른 구도에 쓰면 전신으로 멀어집니다.
 SCENES = {
-    "studio": "plain light warm-gray studio background, soft even light",
-    "white": "pure white seamless background, bright even product-photography light",
-    "cafe": "softly blurred quiet cafe background, natural window light",
-    "street": "softly blurred city street background, natural daylight",
-    "dark": "dark charcoal studio background, dramatic soft side light",
+    "studio": ("against a seamless plain light-gray studio backdrop with soft even light", ("a black high-neck knit top", "black tailored trousers and black loafers"), ("a black wool jacket over a black T-shirt", "black trousers and black shoes")),
+    "beige": ("against a seamless plain warm-beige studio backdrop with soft warm light", ("a brown wool tailored jacket over a cream knit", "cream wide trousers and brown loafers"), ("a camel jacket over a brown knit polo shirt", "brown trousers and brown loafers")),
+    "sky": ("against a seamless plain sky-blue studio backdrop with clean bright light", ("a navy knit cardigan over a white collared shirt", "gray trousers and black loafers"), ("a dark-green wool jacket over a blue denim shirt", "gray trousers and black shoes")),
+    "white": ("in front of a pure white seamless background with bright even light", ("a crisp white shirt", "black slacks and black loafers"), ("a plain white T-shirt and a light-gray overshirt", "black trousers and white sneakers")),
+    "cafe": ("in a quiet cafe with wooden tables, warm window light from the left, the room softly blurred behind", ("a sage-green cardigan over a white T-shirt", "light jeans and white sneakers"), ("an oatmeal cotton cardigan over a white T-shirt", "dark jeans and white sneakers")),
+    "street": ("on a Seoul side street in late-afternoon sunlight, storefronts softly blurred behind", ("a beige trench coat over a white shirt", "straight jeans and white sneakers"), ("a gray wool coat over a black turtleneck", "black trousers and leather shoes")),
+    "office": ("in a bright modern office with large windows, softly blurred behind", ("a charcoal blazer over a light-blue shirt", "charcoal trousers and black loafers"), ("a navy blazer over a white shirt", "navy trousers and leather shoes")),
+    "dark": ("in a dark charcoal studio with one dramatic soft side light", ("an elegant black satin blouse", "black trousers and black heels"), ("a black suit jacket over a black shirt", "black trousers and black shoes")),
 }
+# 단색 배경은 안경 브랜드 화보처럼 차분한 표정, 생활 장면과 10대는 자연스러운 웃음.
+BACKDROPS = ("studio", "beige", "sky", "white", "dark")
+# 손은 크기·손목·팔이 어디서 나오는지까지 적어야 덜 망가집니다. 쓰지 않는 손이 어디 있는지도 적습니다.
+HAND = (" Each hand is life-size, as long from wrist to fingertip as the face from chin to mid-forehead, with four slim fingers and one thumb, "
+        "even knuckles and short natural nails.")
+# {They} {their}는 모델에 맞춰 바꿉니다.
+POSES = {
+    "front": "{They} faces the camera.",
+    "tilt": "{They} tilts the head about 10 degrees.",
+    "turn": "{Their} face is turned only slightly, about 20 degrees to the left, with the eyes still looking into the camera, so one temple of the eyeglasses is visible.",
+    "temple": "{They} lightly holds both temples of the eyeglasses beside the hinges, one hand on each side, mirroring each other. Each hand pinches with the thumb and index finger "
+              "while the other three fingers curl loosely toward the palm. Each wrist is at cheek height, and each forearm comes up from its own side of the frame." + HAND,
+    "chin": "{They} sits at a table and rests the chin on one loose fist. {Their} right hand is closed, four fingers curled in and seen from the knuckle side, the thumb tucked at the side. "
+            "The single wrist is straight under the fist and the forearm goes down to the elbow on the table. The left arm lies flat on the table." + HAND,
+    "cup": "{They} holds one white ceramic mug by its handle at chest height, well below the chin. The fingers of {their} right hand are closed together around the handle. "
+           "The right elbow is bent and the forearm comes from the lower left. The left arm rests below the frame." + HAND,
+    "pocket": "{They} stands with the weight on one leg, both hands resting inside the trouser pockets so that only the wrists show.",
+    "walk": "{They} walks toward the camera in a relaxed mid-step, the left hand in the pocket and the right arm hanging naturally with softly curled fingers.",
+}
+# 구도마다 어울리는 포즈. 맞지 않으면 정면으로 만듭니다. 화면(ai.js)의 FITS와 같아야 합니다.
+FITS = {"zoom": ("front", "turn"), "close": ("front", "tilt", "turn"), "face": ("front", "tilt", "turn", "temple"), "half": ("front", "turn", "temple", "chin", "cup", "pocket"), "wide": ("front", "turn", "chin", "cup", "pocket"), "full": ("front", "pocket", "walk")}
+GLASSES = ("{They} wears the eyeglasses from image {n}: the same frame shape, brow line, rim thickness, colors and metal parts. The bridge rests on the nose, "
+           "the temples run back over the ears, the lenses are clear and both eyes are visible. Photorealistic, natural skin texture, correct human proportions.")
 KEEP = (" The eyeglasses must be an exact copy of the product in the reference photo: same frame outline, rim thickness, color, bridge,"
         " hinges and temples. Clear lenses stay clear. Do not add logos or text. Photorealistic, sharp focus on the eyeglasses.")
 
 
-def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int) -> dict:
-    glasses = small_jpeg(glasses, 800)  # 올린 사진은 한 번만 풂
-    ref = small_jpeg(glasses, 512)
-    if mode == "wear":
-        face = small_jpeg((MODELS / f"model_{model}.jpg").read_bytes(), 512)
-        text = (f"Put the eyeglasses from image 2 onto the person in image 1. Same person: identical face, hair and clothes. {POSES[pose]} "
-                f"Background: {SCENES[scene]}. The glasses sit naturally on the nose and ears, both eyes visible. Vertical portrait." + KEEP)
-        shot = llm.draw(text, [face, ref], seed)
-    else:
-        text = f"Professional product photograph of the eyeglasses in image 1, no person. Background: {SCENES[scene]}. Natural contact shadow, centered." + KEEP
-        shot = llm.draw(text, [ref], seed, (1024, 768))
-    shot = small_jpeg(shot, 1000)
+def wear_prompt(model: str, shot: str, pose: str, scene: str, plan: dict | None = None) -> str:
+    """plan: 대표님이 직접 적은 글에서 뽑은 것 (read_note). 적은 것만 바꾸고 나머지는 고른 대로 둡니다."""
+    plan = plan or {}
+    woman = model in WOMEN
+    who, they, their = ("Korean woman", "She", "her") if woman else ("Korean man", "He", "his")
+    if model in TEENS:
+        who = "17-year-old Korean high-school " + ("girl" if woman else "boy")
+    place, *clothes = SCENES[scene]
+    top, bottom = (TEEN_CLOTHES if model in TEENS else clothes)[0 if woman else 1]
+    place = plan.get("place") or place
+    if pose not in FITS[shot]:
+        pose = "front"
+    person = plan.get("person")
+    if person:
+        they, their = "This person", "their"
+    mood = "a soft natural smile" if scene not in BACKDROPS or model in TEENS else "a calm, composed fashion-editorial expression and relaxed closed lips"
+    feet = " Both feet and the ground under them are visible near the bottom of the frame." if shot == "full" else ""
+    text = [SHOTS[shot][1] + feet, f"A new photo of {person}, {place}." if person else f"A new photo of the {who} from image 1, {place}. Exactly the same face, age and hairstyle as image 1."]
+    if not plan.get("action"):
+        text.append(f"The model has {mood}.")
+    if plan.get("clothes"):
+        text.append(f"{they} is wearing {plan['clothes']}.")
+    elif shot not in ("zoom", "close") and not person:
+        text.append(f"{they} is wearing {top}{f', {bottom}' if shot == 'full' else ''}.")
+    if plan.get("action"):
+        text.append(plan["action"] + HAND)
+    elif shot != "zoom" or pose == "turn":
+        text.append(POSES[pose].format(They=they, their=their, Their=their.capitalize()))
+    if shot == "full" and pose == "front" and not plan.get("action"):
+        text.append(f"Both arms hang relaxed straight down at {their} sides.")
+    if shot in ("half", "wide") and pose in ("front", "turn") and not plan.get("action"):
+        text.append("Both arms hang relaxed, cropped by the bottom edge of the frame.")
+    return " ".join([*text, GLASSES.format(They=they, n=1 if person else 2)])
+
+
+NOTE_KEYS = ("person", "place", "clothes", "action")
+
+
+def read_note(note: str, model: str) -> dict:
+    """직접 적은 글을 그림 AI가 잘 알아듣는 영어로 바꿉니다. 만들면 안 되는 사진이면 멈춥니다."""
+    if not note.strip():
+        return {}
+    got = llm.ask("wearing_plan", {"note": note, "model": "10대 학생" if model in TEENS else "어른"}, {
+        "ok": bool, "reason": "만들 수 없으면 그 까닭 한 문장", **{k: f"{k} (영어)" for k in NOTE_KEYS},
+    })
+    if not got["ok"]:
+        raise llm.AIError(str(got["reason"])[:120] or "이 내용으로는 사진을 만들 수 없습니다. 다르게 적어 주세요.")
+    return {k: str(got[k]).strip()[:300] for k in NOTE_KEYS}
+
+
+def jpeg(im: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=95)
+    return buf.getvalue()
+
+
+def crop(data: bytes, *box: float) -> bytes:
+    """왼쪽·위·오른쪽·아래를 0~1로 받아 자릅니다."""
+    im = Image.open(io.BytesIO(data)).convert("RGB")
+    w, h = im.size
+    return jpeg(im.crop((int(w * box[0]), int(h * box[1]), int(w * box[2]), int(h * box[3]))))
+
+
+def face_photo(model: str, shot: str) -> bytes:
+    """모델 사진. 눈가 확대는 얼굴을 잘라 주고, 멀리서 찍는 구도는 얼굴을 작게 넣어야 구도가 따라옵니다."""
+    data = (MODELS / f"model_{model}.jpg").read_bytes()
+    if shot == "zoom":
+        data = crop(data, .17, .2, .83, .54)
+    elif shot in ("half", "wide", "full"):
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        k = 2 if shot == "full" else 1.4
+        wide = Image.new("RGB", (int(im.width * k), int(im.height * k)), im.getpixel((5, 5)))
+        wide.paste(im, (int(im.width * (k - 1) / 2), int(im.height * (k - 1) / 4)))
+        data = jpeg(wide)
+    return small_jpeg(data, 511)  # 그림 AI는 512px보다 작은 사진만 받음
+
+
+def look(glasses: bytes, shot: bytes, mode: str) -> dict:
+    """원본과 비교합니다. 비교하지 못하면 통과로 치지 않습니다."""
     try:
         seen = llm.ask("wearing_check", {"mode": mode}, {
-            "diff": ["원본과 달라진 점 한 줄"], "same_frame": bool, "natural": bool,
+            "hands": "보이는 손 개수", "wrists": "보이는 손목 개수", "hand_ok": bool, "diff": ["원본과 달라진 점 한 줄"], "same_frame": bool, "natural": bool,
         }, parts=[{"text": "원본 안경"}, llm.image_part(glasses, "image/jpeg"), {"text": "AI가 만든 사진"}, llm.image_part(shot, "image/jpeg")])
-        check = {"status": "same" if seen["same_frame"] and seen["natural"] else "different", "diff": seen["diff"][:3]}
     except llm.AIError:
-        check = {"status": "unknown", "diff": []}  # 비교하지 못하면 통과로 치지 않음
-    return {"image": "data:image/jpeg;base64," + base64.b64encode(shot).decode(), "check": check}
+        return {"status": "unknown", "diff": []}
+    diff = seen["diff"][:3] + ([] if seen["hand_ok"] else ["손 모양이 어색할 수 있습니다."])
+    return {"status": "same" if seen["same_frame"] and seen["natural"] and seen["hand_ok"] else "different", "diff": diff}
+
+
+def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int, shot: str = "face", note: str = "") -> dict:
+    glasses = small_jpeg(glasses, 800)  # 올린 사진은 한 번만 풂
+    ref = small_jpeg(glasses, 511)
+    if mode == "wear":
+        plan = read_note(note, model)
+        photos = [ref] if plan.get("person") else [face_photo(model, shot), ref]  # 사람을 직접 적으면 준비된 모델을 쓰지 않음
+        out = llm.draw(wear_prompt(model, shot, pose, scene, plan), photos, seed, SHOTS[shot][0])
+        if shot == "zoom":
+            out = crop(out, .08, .12, .92, .75)  # 그림 AI가 턱까지 그릴 때가 많아 한 번 더 자름
+    else:
+        text = f"Professional product photograph of the eyeglasses in image 1, no person, {SCENES[scene][0]}. Natural contact shadow, centered." + KEEP
+        out = llm.draw(text, [ref], seed, (1024, 768))
+    out = small_jpeg(out, 1152)
+    return {"image": "data:image/jpeg;base64," + base64.b64encode(out).decode(), "check": look(glasses, out, mode)}

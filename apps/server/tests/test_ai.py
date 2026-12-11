@@ -197,3 +197,55 @@ def test_큰_사진은_메모리를_많이_쓰기_전에_막음():
         small_jpeg(picture("PNG", (6000, 5000)), 800)
     got = Image.open(io.BytesIO(small_jpeg(picture("JPEG", (8000, 6000)), 800)))  # 4800만 화소 휴대폰 사진
     assert max(got.size) == 800
+
+
+def test_wear_prompt_follows_shot_scene_and_model():
+    from src.agent import wearing
+
+    texts = [wearing.wear_prompt(m, s, p, c) for m in "12345678" for s in wearing.SHOTS for p in wearing.POSES for c in wearing.SCENES]
+    assert not any("{" in t for t in texts)
+    woman, man = (wearing.wear_prompt(m, "full", "walk", "street") for m in "12")
+    assert "trench coat" in woman and "wool coat" in man and "his" not in woman.split()
+    assert "mug" not in wearing.wear_prompt("1", "full", "cup", "cafe")  # 구도에 안 맞는 포즈는 정면으로
+    assert "jeans" not in wearing.wear_prompt("1", "half", "front", "street")  # 하의를 쓰면 전신으로 멀어짐
+    assert "is wearing" not in wearing.wear_prompt("1", "zoom", "front", "cafe")
+
+
+def test_wear_backdrops_look_like_brand_photos():
+    from src.agent import wearing
+
+    for scene in wearing.BACKDROPS:
+        assert "fashion-editorial" in wearing.wear_prompt("1", "face", "front", scene)
+        assert "fashion-editorial" not in wearing.wear_prompt("7", "face", "front", scene)
+    assert "natural smile" in wearing.wear_prompt("1", "face", "front", "cafe")
+    assert "The model has" not in wearing.wear_prompt("1", "face", "front", "studio", {"action": "She laughs."})
+    assert "chin on one loose fist" in wearing.wear_prompt("1", "wide", "chin", "studio")
+
+
+def test_wear_marks_bad_hands(monkeypatch):
+    from src.agent import wearing
+
+    fake(monkeypatch, {"hands": "2", "wrists": "1", "hand_ok": False, "diff": [], "same_frame": True, "natural": True})
+    assert wearing.look(b"x", b"y", "wear")["status"] == "different"
+
+
+def test_wear_note_changes_only_what_was_written(monkeypatch):
+    from src.agent import wearing
+
+    fake(monkeypatch, {"ok": True, "reason": "", "person": "", "place": "in a park {x}", "clothes": "", "action": ""})
+    text = wearing.wear_prompt("1", "half", "front", "cafe", wearing.read_note("공원에서", "1"))
+    assert "in a park {x}" in text and "cardigan" in text and "from image 1" in text
+    text = wearing.wear_prompt("1", "half", "front", "cafe", {"person": "a man with curly hair"})
+    assert "a man with curly hair" in text and "eyeglasses from image 1" in text
+    assert wearing.read_note("  ", "1") == {}
+    fake(monkeypatch, {"ok": False, "reason": "실제 사람은 만들 수 없습니다.", "person": "", "place": "", "clothes": "", "action": ""})
+    with pytest.raises(llm.AIError, match="실제 사람"):
+        wearing.read_note("연예인처럼", "1")
+
+
+def test_teen_models_wear_school_clothes():
+    from src.agent import wearing
+
+    for scene in wearing.SCENES:
+        text = wearing.wear_prompt("7", "full", "front", scene)
+        assert "school cardigan" in text and "satin" not in text
