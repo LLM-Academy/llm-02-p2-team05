@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "shop", "pick", "more", "share", "buyer", "about", "signup"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "form", "info", "shop", "pick", "more", "share", "buyer", "about", "signup", "role", "soon"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -85,14 +85,19 @@ let DB = { items: [S], at: 0, brand: {}, site: {} }; // site.name: 브랜드 이
 let view = "home"; // 제품과 상관없는 화면(home, list). null이면 S.step을 보여 줍니다.
 let shared = false; // 바이어가 링크로 연 화면
 let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않습니다.
-try {
-  const old = JSON.parse(localStorage.getItem(OLD));
-  const db = JSON.parse(localStorage.getItem(SAVE)) || (old && { items: [old], at: 0 });
-  if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {} };
+function loadDB() {
+  DB = { items: [fresh()], at: 0, brand: {}, site: {} };
+  const key = saveKey(); // 로그인 전이면 null
+  if (key) try {
+    const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
+    const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {} };
+  } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
-} catch { /* 저장된 내용이 깨짐 */ }
+}
+loadDB();
 
-const save = () => { if (demo || shared) return; DB.items[DB.at] = S; try { localStorage.setItem(SAVE, JSON.stringify(DB)); } catch { $(".note").textContent = "사진이 커서 이 브라우저에 저장하지 못했습니다. 창을 닫으면 방금 바꾼 내용이 사라집니다."; } };
+const save = () => { if (demo || shared || !saveKey()) return; DB.items[DB.at] = S; try { localStorage.setItem(saveKey(), JSON.stringify(DB)); } catch { $(".note").textContent = "사진이 커서 이 브라우저에 저장하지 못했습니다. 창을 닫으면 방금 바꾼 내용이 사라집니다."; } };
 const say = (text) => S.log.push({ who: "agent", text });
 const me = (text) => S.log.push({ who: "me", text });
 const size = () => (S.a.size || "48-21-145").split("-").map(Number);
@@ -418,14 +423,17 @@ function pageHTML(korean, style = S.page.design || "basic") {
 }
 
 function render() {
+  const stop = gate(view || S.step);
+  if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, full = FULL.includes(screen);
   document.body.dataset.screen = screen;
-  const inside = !shared && screen !== "home" && screen !== "about" && screen !== "signup"; // 왼쪽 메뉴가 있는 작업실 화면
+  const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
+    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }
@@ -490,7 +498,7 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.bset) { const k = b.dataset.bset, v = b.dataset.v; setBrandField(k, bGet(k) === v ? "" : v); document.querySelector(`[data-bset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.btog) { const k = b.dataset.btog, v = b.dataset.v, cur = Array.isArray(DB.brand[k]) ? DB.brand[k] : []; setBrandField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-btog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.smode) { sMode = b.dataset.smode; sError = ""; look("signup"); }
-  if (b.dataset.sns && !startLogin(b.dataset.sns)) { sMode = "signup"; sError = ""; afterLogin(); } // 키가 없으면 시안 동작
+  if (b.dataset.sns) authOn ? socialAuth(b.dataset.sns) : afterLogin(); // 설정이 비어 있으면 시안 동작
   if (b.dataset.qv) choose(b.dataset.qv);
   if (b.dataset.fset) { const k = b.dataset.fset, v = b.dataset.v; setField(k, S.a[k] === v ? "" : v); document.querySelector(`[data-fset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
@@ -531,7 +539,7 @@ document.addEventListener("click", (e) => {
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => look("home"));
 $("#mine").addEventListener("click", () => look("list"));
-$("#join").addEventListener("click", () => { sMode = "login"; sError = ""; look("signup"); });
+$("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
 
 /* 처음 열 때: 바이어 링크, 전체 화면 보기용 예시, 보통 */
 const demoScreen = new URLSearchParams(location.search).get("screen");
@@ -547,4 +555,4 @@ if (location.hash.startsWith("#b=")) {
   if (["home", "list", "brand", "about", "signup"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "shop", "pick", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
-finishLogin(); // 간편 로그인에서 돌아왔으면 마무리
+startAuth(); // 로그인 상태 확인

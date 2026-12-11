@@ -1,5 +1,7 @@
 # 간편 로그인 연동 준비 v1
 
+> 대체됨: [로그인 v1 (Supabase)](20261211_login_v1.md)
+
 - 날짜: 2026-12-09
 - 상태: 웹 쪽 준비만 끝남. 서버와 각 회사 앱 등록은 아직 없음 `[결정 필요]`
 - 관련 코드: `apps/web/js/auth_config.js`(설정), `apps/web/js/auth.js`(흐름), `apps/web/js/screens.js`의 `signupHTML`(가입 화면)

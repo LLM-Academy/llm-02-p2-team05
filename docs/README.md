@@ -14,7 +14,7 @@
 | `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v4.md` 초안, 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`20261209_scenario_v1.md`). 그림은 `plan/images/` |
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`20261210_feedback_triage_v2.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
-| `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 간편 로그인 연동 준비(`20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
+| `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 로그인(`20261211_login_v1.md`, 이전 안 `20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
 | `research/voc/` | VOC 조사. 앞에는 결과만 두고, 합치기 전의 조사 파일 30개는 `research/voc/backup/`에 둠: 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인, 판매처·소상공인 VOC와 서비스가 필요한 이유(`20261210_sales_channel_voc_v1.md`·`.csv`), 안경 도매몰 이용량과 우리 역할(`20261210_wholesale_usage_v1.md`), 안경 페인포인트 104건(`20261210_pain_points_v1.md`·`.csv`), 안경 전 분야 의견 747건(`20261210_eyewear_all_voc_v1.md`·`.csv`), 안경 마케팅 업체 48곳(`20261210_eyewear_marketing_companies_v1.csv`), 안경 회사 459곳의 사업 방식별 목록(`20261210_eyewear_companies_v1.md`·`.csv`), 도매 구조와 업체별 판매 방식 175건(`20261210_eyewear_sales_methods_v1.md`·`.csv`), 중계와 상세페이지 제작에 맞는 의견 168건(`20261210_service_fit_voc_v1.md`·`.csv`)과 도매 업체 160곳(`20261210_eyewear_wholesalers_v1.csv`), 도매상 문제점·직접 연결·상세페이지로 다시 고른 의견 54건(`20261210_direct_connect_voc_v1.md`·`.csv`), 업계 흐름과 주체별 VOC 76건(`20261210_industry_by_actor_v1.md`, `20261210_industry_by_actor_voc_v1.csv`), 상세페이지 VOC 60건과 TOP 5(`20261210_detail_page_voc_summary_v1.md`·`.pdf`, `20261210_detail_page_voc_v1.csv`), 구매자·판매자·판매처 VOC 조사 v3(`20261210_eyewear_voc_v3_seongji.md`·`.csv`, 판로·거래처 근거 포함) |
 | `research/valuechain/` | 산업 전체 밸류체인 맵(`.md`·`.html`), 수출 마케팅 밸류체인 맵, 산업 리서치 원페이지(팬텀옵티칼) |
@@ -24,7 +24,7 @@
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용) |
 | `research/reference/` | 실제 안경 상세페이지 레퍼런스 91곳(`20261210_eyewear_detail_page_reference_v1.html`, 캡처는 `research/reference/images/eyewear_*`, 추가 조사와 실제 화면 레퍼런스 섹션 포함), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`), 상세페이지를 만드는 곳 경쟁사 통합본(`20261210_competitor_detail_page_merged_v1.html`). 나머지 레퍼런스 조사 자료는 `backup/`(`docs/research/reference/backup/`)로 옮겼습니다 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
-| `agent/` | 에이전트 설계: 역할, 대화 흐름, 도구 목록, 프롬프트 변경 이유 (생기면 추가) |
+| `agent/` | 에이전트 설계: 전체 아키텍처 한 장(`20261211_architecture_v1.html`), 기획(`20261210_agent_plan_v3.md`), 구조 설계서(`20261211_agent_architecture_v1.md`), 도구와 외부 API(`20261211_agent_tools_v1.md`), 착용샷 모델 기획안(`20261211_model_plan_v1.md`)과 예시안 화면(`20261211_model_gallery_v1.html`), 구성 시안 5개(`20261211_agent_concepts_v1.html`), 실행 순서(`orchestrator.md`). 그림은 `agent/images/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
 

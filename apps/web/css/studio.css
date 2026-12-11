@@ -1058,3 +1058,14 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
   .ed-map { display: none; }
   .ed-zoom { right: 22px; }
 }
+
+/* 로그인: 역할 고르기, 로그아웃 */
+.join .roles { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
+.join .roles legend { margin-bottom: 6px; padding: 0; font-weight: 600; font-size: 15px; }
+.join .roles label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.join .roles input { width: 20px; height: 20px; margin: 0; accent-color: #c2a163; }
+.ask-role .error { color: #a2321c; }
+.side .logout { display: block; width: 100%; min-height: 44px; margin-top: 16px; padding: 8px 14px; text-align: left; font-size: 16px; color: #cfc9bd; }
+.side .logout:hover { background: rgb(255 255 255 / .12); }
+.side .logout[hidden] { display: none; }
+@media (max-width: 820px) { .side:not([hidden]) { display: flex; align-items: center; justify-content: space-between; } .side .logout { width: auto; margin: 0; padding: 6px 10px; } }

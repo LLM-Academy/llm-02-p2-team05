@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1130" width="1180" height="1130" role="img" aria-labelledby="agent-system-v3-title agent-system-v3-desc">
+<title id="agent-system-v3-title">에이전트 전체 구조 v3</title>
+<desc id="agent-system-v3-desc">대표님이 보는 6단계 아래에서 기획 AI가 계획, 도구 실행, 결과 확인, 다음 결정을 반복한다. 기획 AI는 툴 콜링으로 도구 11개 가운데 고르고, 조립과 검수는 코드가 자동으로 한다. 페이지를 승인하면 영업 문구를 만들고, 대표님이 보내기를 누르면 안경원 웹에 보이고, 안경원의 샘플 문의가 브랜드 웹에 돌아온다. 온라인몰에는 대표님이 직접 보낸다.</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:15px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:13px;fill:#5F5E5A}
+.tl{font-size:12px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.tp{font-size:16px;font-weight:700;fill:#2C2C2A}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:1.2}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.2}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.panel{fill:#FAFAF8;stroke:#B4B2A9;stroke-width:1}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1180" height="1130" fill="#FFFFFF"/>
+<g class="c-coral"><rect x="30" y="62" width="170" height="90" rx="8"/><text class="th" x="115.0" y="86.0" text-anchor="middle" dominant-baseline="central">1 정보 받기</text><text class="ts" x="115.0" y="108.0" text-anchor="middle" dominant-baseline="central">제품 AI · 브랜드 AI</text><text class="ts" x="115.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 적기</text></g>
+<path class="arr" d="M200 107 H220" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="222" y="62" width="170" height="90" rx="8"/><text class="th" x="307.0" y="86.0" text-anchor="middle" dominant-baseline="central">2 요약</text><text class="ts" x="307.0" y="108.0" text-anchor="middle" dominant-baseline="central">안경 요약 카드</text><text class="ts" x="307.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 확인</text></g>
+<path class="arr" d="M392 107 H412" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="414" y="62" width="170" height="90" rx="8"/><text class="th" x="499.0" y="86.0" text-anchor="middle" dominant-baseline="central">3 입점 유형</text><text class="ts" x="499.0" y="108.0" text-anchor="middle" dominant-baseline="central">셋 가운데 추천</text><text class="ts" x="499.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 하나 고름</text></g>
+<path class="arr" d="M584 107 H604" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="606" y="62" width="170" height="90" rx="8"/><text class="th" x="691.0" y="86.0" text-anchor="middle" dominant-baseline="central">4 제작</text><text class="ts" x="691.0" y="108.0" text-anchor="middle" dominant-baseline="central">상세페이지 · 카탈로그</text><text class="ts" x="691.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 고치고 승인</text></g>
+<path class="arr" d="M776 107 H796" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="798" y="62" width="170" height="90" rx="8"/><text class="th" x="883.0" y="86.0" text-anchor="middle" dominant-baseline="central">5 판매처 추천</text><text class="ts" x="883.0" y="108.0" text-anchor="middle" dominant-baseline="central">최대 3곳과 이유</text><text class="ts" x="883.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 고름</text></g>
+<path class="arr" d="M968 107 H988" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="990" y="62" width="170" height="90" rx="8"/><text class="th" x="1075.0" y="86.0" text-anchor="middle" dominant-baseline="central">6 영업</text><text class="ts" x="1075.0" y="108.0" text-anchor="middle" dominant-baseline="central">판매처마다 영업 문구</text><text class="ts" x="1075.0" y="128.0" text-anchor="middle" dominant-baseline="central">대표님: 확인 · 보내기</text></g>
+<rect class="zone" x="14" y="8" width="1152" height="156" rx="10"/>
+<text class="tz" x="30" y="30" text-anchor="start">자체 브랜드 대표님 웹</text>
+<path class="arr" d="M307 62 V38 H676 V60" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path class="arr" d="M706 62 V38 H1075 V60" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text class="tl" x="491" y="28" text-anchor="middle">정해 둔 판매처가 있으면 건너뜀</text>
+<text class="tl" x="890" y="28" text-anchor="middle">정해 둔 판매처가 있으면 건너뜀</text>
+<rect class="zone" x="30" y="192" width="840" height="692" rx="10"/>
+<text class="tz" x="44" y="212" text-anchor="start">LangGraph</text>
+<path class="arr" d="M240 164 V228" marker-end="url(#arrow)"/>
+<text class="tl" x="252" y="184" text-anchor="start">목표 · 답 · 채팅</text>
+<path class="arr" d="M660 230 V166" marker-end="url(#arrow)"/>
+<text class="tl" x="672" y="184" text-anchor="start">질문 · 실행 기록 · 결과</text>
+<g class="c-amber"><rect x="40" y="230" width="820" height="226" rx="8"/><text class="th" x="450" y="258" text-anchor="middle">기획 AI (에이전트)</text>
+<text class="ts" x="450" y="280" text-anchor="middle">목표를 이룰 때까지 스스로 반복</text>
+</g>
+<rect x="64" y="302" width="164" height="78" rx="8" fill="#FFFFFF" stroke="#854F0B"/>
+<text class="th" x="146" y="333" text-anchor="middle">1 계획</text>
+<text class="ts" x="146" y="357" text-anchor="middle">할 일 목록 만들기</text>
+<path class="arr" d="M228 341 H266" marker-end="url(#arrow)"/>
+<rect x="268" y="302" width="164" height="78" rx="8" fill="#FFFFFF" stroke="#854F0B"/>
+<text class="th" x="350" y="333" text-anchor="middle">2 도구 실행</text>
+<text class="ts" x="350" y="357" text-anchor="middle">필요한 것만 고르기</text>
+<path class="arr" d="M432 341 H470" marker-end="url(#arrow)"/>
+<rect x="472" y="302" width="164" height="78" rx="8" fill="#FFFFFF" stroke="#854F0B"/>
+<text class="th" x="554" y="333" text-anchor="middle">3 결과 확인</text>
+<text class="ts" x="554" y="357" text-anchor="middle">잘됐는지 보기</text>
+<path class="arr" d="M636 341 H674" marker-end="url(#arrow)"/>
+<rect x="676" y="302" width="164" height="78" rx="8" fill="#FFFFFF" stroke="#854F0B"/>
+<text class="th" x="758" y="333" text-anchor="middle">4 다음 결정</text>
+<text class="ts" x="758" y="357" text-anchor="middle">계속 · 변경 · 완료</text>
+<path class="arr" d="M758 380 V420 H146"/>
+<path class="arr" d="M146 420 V382" marker-end="url(#arrow)"/>
+<path class="arr" d="M350 420 V382" marker-end="url(#arrow)"/>
+<text class="ts" x="554" y="440" text-anchor="middle">아직이면 반복: 다른 도구를 쓰거나 계획을 바꿈</text>
+<path class="arr" d="M350 456 V512" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text class="tl" x="362" y="488" text-anchor="start">골라서 부름 · 결과를 받음</text>
+<rect class="zone" x="40" y="514" width="820" height="250" rx="10"/>
+<text class="tz" x="56" y="536" text-anchor="start">도구 11개 (툴 콜링)</text>
+<text class="tz" x="84" y="584" text-anchor="middle">판단</text>
+<g class="c-teal"><rect x="130.0" y="548" width="136.8" height="62" rx="8"/><text class="th" x="198.4" y="568.0" text-anchor="middle" dominant-baseline="central">계획 세우기</text><text class="ts" x="198.4" y="590.0" text-anchor="middle" dominant-baseline="central">할 일과 이유</text></g>
+<g class="c-teal"><rect x="274.8" y="548" width="136.8" height="62" rx="8"/><text class="th" x="343.20000000000005" y="568.0" text-anchor="middle" dominant-baseline="central">대표님께 묻기</text><text class="ts" x="343.20000000000005" y="590.0" text-anchor="middle" dominant-baseline="central">답을 기다림</text></g>
+<g class="c-blue"><rect x="419.6" y="548" width="136.8" height="62" rx="8"/><text class="th" x="488.0" y="568.0" text-anchor="middle" dominant-baseline="central">판매처 조사</text><text class="ts" x="488.0" y="590.0" text-anchor="middle" dominant-baseline="central">웹 검색</text></g>
+<g class="c-teal"><rect x="564.4000000000001" y="548" width="136.8" height="62" rx="8"/><text class="th" x="632.8000000000001" y="568.0" text-anchor="middle" dominant-baseline="central">시장 흐름</text><text class="ts" x="632.8000000000001" y="590.0" text-anchor="middle" dominant-baseline="central">쇼핑인사이트</text></g>
+<g class="c-blue"><rect x="709.2" y="548" width="136.8" height="62" rx="8"/><text class="th" x="777.6" y="568.0" text-anchor="middle" dominant-baseline="central">유형 추천</text><text class="ts" x="777.6" y="590.0" text-anchor="middle" dominant-baseline="central">3단계</text></g>
+<text class="tz" x="84" y="654" text-anchor="middle">제작</text>
+<g class="c-blue"><rect x="130.0" y="618" width="173.0" height="62" rx="8"/><text class="th" x="216.5" y="638.0" text-anchor="middle" dominant-baseline="central">문구 쓰기</text><text class="ts" x="216.5" y="660.0" text-anchor="middle" dominant-baseline="central">블록별 글</text></g>
+<g class="c-blue"><rect x="311.0" y="618" width="173.0" height="62" rx="8"/><text class="th" x="397.5" y="638.0" text-anchor="middle" dominant-baseline="central">디자인 만들기</text><text class="ts" x="397.5" y="660.0" text-anchor="middle" dominant-baseline="central">분위기 · HTML</text></g>
+<g class="c-blue"><rect x="492.0" y="618" width="173.0" height="62" rx="8"/><text class="th" x="578.5" y="638.0" text-anchor="middle" dominant-baseline="central">착용샷 만들기</text><text class="ts" x="578.5" y="660.0" text-anchor="middle" dominant-baseline="central">모델 · 포즈 · 안경</text></g>
+<g class="c-teal"><rect x="673.0" y="618" width="173.0" height="62" rx="8"/><text class="th" x="759.5" y="638.0" text-anchor="middle" dominant-baseline="central">블록 바꾸기</text><text class="ts" x="759.5" y="660.0" text-anchor="middle" dominant-baseline="central">순서 · 숨기기</text></g>
+<text class="tz" x="84" y="724" text-anchor="middle">영업</text>
+<g class="c-blue"><rect x="130.0" y="688" width="354.0" height="62" rx="8"/><text class="th" x="307.0" y="708.0" text-anchor="middle" dominant-baseline="central">판매처 추천</text><text class="ts" x="307.0" y="730.0" text-anchor="middle" dominant-baseline="central">5단계 · 최대 3곳</text></g>
+<g class="c-blue"><rect x="492.0" y="688" width="354.0" height="62" rx="8"/><text class="th" x="669.0" y="708.0" text-anchor="middle" dominant-baseline="central">영업 문구</text><text class="ts" x="669.0" y="730.0" text-anchor="middle" dominant-baseline="central">6단계 · 판매처마다</text></g>
+<path class="arr" d="M450 764 V808" marker-end="url(#arrow)"/>
+<text class="tl" x="462" y="790" text-anchor="start">블록 조립과 검수는 코드가 자동으로 · 완료 조건을 채우면</text>
+<g class="c-teal"><rect x="40" y="810" width="820" height="62" rx="8"/><text class="th" x="450.0" y="830.0" text-anchor="middle" dominant-baseline="central">완료 조건 확인 (코드)</text><text class="ts" x="450.0" y="852.0" text-anchor="middle" dominant-baseline="central">페이지: 블록 · 숫자 · 근거 · 사진 · 화면   /   영업 문구: 판매처 · 사실 · 숫자 · 과장</text></g>
+<path class="arr" d="M171 872 V938" marker-end="url(#arrow)"/>
+<path class="arr" d="M450 872 V938" marker-end="url(#arrow)"/>
+<rect x="182" y="896" width="44" height="20" rx="4" fill="#993C1D"/><text x="204" y="910" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">멈춤</text>
+<text class="tl" x="234" y="911" text-anchor="start">대표님: 페이지 승인</text>
+<path class="arr" d="M729 872 V938" marker-end="url(#arrow)"/>
+<rect x="740" y="896" width="44" height="20" rx="4" fill="#993C1D"/><text x="762" y="910" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">멈춤</text>
+<text class="tl" x="792" y="911" text-anchor="start">대표님: 확인</text>
+<g class="c-purple"><rect x="40" y="940" width="262" height="58" rx="8"/><text class="th" x="171.0" y="958.0" text-anchor="middle" dominant-baseline="central">상세페이지</text><text class="ts" x="171.0" y="980.0" text-anchor="middle" dominant-baseline="central">고른 유형에 맞춤</text></g>
+<g class="c-purple"><rect x="319" y="940" width="262" height="58" rx="8"/><text class="th" x="450.0" y="958.0" text-anchor="middle" dominant-baseline="central">카탈로그</text><text class="ts" x="450.0" y="980.0" text-anchor="middle" dominant-baseline="central">같은 블록을 책자 모양으로</text></g>
+<g class="c-purple"><rect x="598" y="940" width="262" height="58" rx="8"/><text class="th" x="729.0" y="958.0" text-anchor="middle" dominant-baseline="central">영업 문구</text><text class="ts" x="729.0" y="980.0" text-anchor="middle" dominant-baseline="central">페이지를 승인한 뒤에 만듦</text></g>
+<path class="arr" d="M171 998 V1018 H729 V998"/>
+<path class="arr" d="M450 998 V1018"/>
+<path class="arr" d="M240 1018 V1052" marker-end="url(#arrow)"/>
+<path class="arr" d="M660 1018 V1052" marker-end="url(#arrow)"/>
+<text class="tl" x="450" y="1042" text-anchor="middle">보내기는 대표님이 누름</text>
+<g class="c-coral"><rect x="40" y="1054" width="400" height="56" rx="8"/><text class="th" x="240.0" y="1071.0" text-anchor="middle" dominant-baseline="central">안경원 웹: 제품 보기와 샘플 문의</text><text class="ts" x="240.0" y="1093.0" text-anchor="middle" dominant-baseline="central">샘플 제안 메시지와 함께 보임 · 문의는 브랜드 웹에 보임</text></g>
+<g class="c-coral"><rect x="460" y="1054" width="400" height="56" rx="8"/><text class="th" x="660.0" y="1071.0" text-anchor="middle" dominant-baseline="central">온라인몰: 대표님이 직접 보냄</text><text class="ts" x="660.0" y="1093.0" text-anchor="middle" dominant-baseline="central">입점 신청서용 소개 글</text></g>
+<rect class="panel" x="898" y="230" width="252" height="120" rx="8"/><text class="th" x="914" y="258" text-anchor="start">AI가 정하는 것</text>
+<text class="ts" x="914" y="284" text-anchor="start">다음에 쓸 도구, 건너뛸 단계</text>
+<text class="ts" x="914" y="306" text-anchor="start">블록 순서와 먼저 말할 강점</text>
+<text class="ts" x="914" y="328" text-anchor="start">대표님께 물을지</text>
+<rect class="panel" x="898" y="366" width="252" height="142" rx="8"/><text class="th" x="914" y="394" text-anchor="start">코드가 막는 것</text>
+<text class="ts" x="914" y="420" text-anchor="start">최대 실행 횟수</text>
+<text class="ts" x="914" y="442" text-anchor="start">사양 숫자는 AI가 못 바꿈</text>
+<text class="ts" x="914" y="464" text-anchor="start">확인 없이 다음 단계 못 감</text>
+<text class="ts" x="914" y="486" text-anchor="start">승인 전에는 영업 문구 못 씀</text>
+<rect class="panel" x="898" y="524" width="252" height="120" rx="8"/><text class="th" x="914" y="552" text-anchor="start">함께 보는 기록 (State)</text>
+<text class="ts" x="914" y="578" text-anchor="start">목표 · 계획 · 요약 카드 · 블록</text>
+<text class="ts" x="914" y="600" text-anchor="start">도구 실행 기록과 이유</text>
+<text class="ts" x="914" y="622" text-anchor="start">승인 상태와 실행 횟수</text>
+<rect class="panel" x="898" y="660" width="252" height="98" rx="8"/><text class="th" x="914" y="688" text-anchor="start">블록 직접 고치기</text>
+<text class="ts" x="914" y="714" text-anchor="start">AI 없이 바로 저장하고</text>
+<text class="ts" x="914" y="736" text-anchor="start">그 블록만 다시 검수</text>
+<rect class="panel" x="898" y="774" width="252" height="98" rx="8"/><text class="th" x="914" y="802" text-anchor="start">하지 않는 것</text>
+<text class="ts" x="914" y="828" text-anchor="start">AI가 스스로 보내기</text>
+<text class="ts" x="914" y="850" text-anchor="start">답장 관리</text>
+<rect class="panel" x="898" y="888" width="252" height="120" rx="8"/><text class="th" x="914" y="916" text-anchor="start">사진 스튜디오 (따로 둔 메뉴)</text>
+<text class="ts" x="914" y="942" text-anchor="start">안경 사진 → AI 착용샷</text>
+<text class="ts" x="914" y="964" text-anchor="start">사진함에 저장</text>
+<text class="ts" x="914" y="986" text-anchor="start">상세페이지 · 카탈로그에 같이 씀</text>
+<rect x="904" y="1028" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#854F0B"/>
+<text class="ts" x="930" y="1042" text-anchor="start">에이전트</text>
+<rect x="1028" y="1028" width="18" height="18" rx="4" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="1054" y="1042" text-anchor="start">AI 도구</text>
+<rect x="904" y="1060" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text class="ts" x="930" y="1074" text-anchor="start">코드</text>
+<rect x="1028" y="1060" width="18" height="18" rx="4" fill="#FAECE7" stroke="#993C1D"/>
+<text class="ts" x="1054" y="1074" text-anchor="start">사람이 하는 일</text>
+<rect x="904" y="1092" width="18" height="18" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text class="ts" x="930" y="1106" text-anchor="start">결과물</text>
+</svg>

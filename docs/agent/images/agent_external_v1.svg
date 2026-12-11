@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 939 815" width="939" height="815" role="img" aria-labelledby="agent-external-v1-title agent-external-v1-desc">
+<title id="agent-external-v1-title">밖에서 가져오는 정보: 외부 API 3개</title>
+<desc id="agent-external-v1-desc">모두 실패해도 나머지는 그대로 움직입니다</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:15px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:13px;fill:#5F5E5A}
+.tl{font-size:12px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.tp{font-size:16px;font-weight:700;fill:#2C2C2A}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:1.2}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.2}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.panel{fill:#FAFAF8;stroke:#B4B2A9;stroke-width:1}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="939" height="815" fill="#FFFFFF"/>
+<text class="tp" x="24" y="34" text-anchor="start">밖에서 가져오는 정보: 외부 API 3개</text>
+<text class="ts" x="24" y="58" text-anchor="start">모두 실패해도 나머지는 그대로 움직입니다</text>
+<rect class="zone" x="27.0" y="86.0" width="276.0" height="659.0" rx="10"/>
+<text class="tz" x="41.0" y="106.0" text-anchor="start">① 판매처 조사</text>
+<rect class="zone" x="337.0" y="86.0" width="276.0" height="485.0" rx="10"/>
+<text class="tz" x="351.0" y="106.0" text-anchor="start">② 시장 흐름</text>
+<rect class="zone" x="647.0" y="86.0" width="276.0" height="581.0" rx="10"/>
+<text class="tz" x="661.0" y="106.0" text-anchor="start">③ 안경원 목록</text>
+<path class="arr" d="M165 174 L165 212" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 270 L165 308" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 366 L165 404" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 462 L165 500" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 558 L165 596" marker-end="url(#arrow)"/>
+<path class="arr" d="M165 654 L165 692" marker-end="url(#arrow)"/>
+<path class="arr" d="M475 174 L475 212" marker-end="url(#arrow)"/>
+<path class="arr" d="M475 270 L475 308" marker-end="url(#arrow)"/>
+<path class="arr" d="M475 366 L475 404" marker-end="url(#arrow)"/>
+<path class="arr" d="M475 462 L475 500" marker-end="url(#arrow)"/>
+<path class="arr" d="M785 174 L785 308" marker-end="url(#arrow)"/>
+<path class="arr" d="M785 366 L785 404" marker-end="url(#arrow)"/>
+<path class="arr" d="M785 462 L785 509" marker-end="url(#arrow)"/>
+<path class="arr" d="M785 549 L785 596" marker-end="url(#arrow)"/>
+<g class="c-amber"><rect x="40.0" y="118.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="135.0" text-anchor="middle" dominant-baseline="central">판매처 조사 도구</text><text class="ts" x="165.0" y="157.0" text-anchor="middle" dominant-baseline="central">우리 목록에 없는 곳일 때</text></g>
+<g class="c-teal"><rect x="40.0" y="214.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="231.0" text-anchor="middle" dominant-baseline="central">검색어 만들기</text><text class="ts" x="165.0" y="253.0" text-anchor="middle" dominant-baseline="central">대표님 이름 · 가격은 빼고</text></g>
+<g class="c-gray"><rect x="40.0" y="310.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="327.0" text-anchor="middle" dominant-baseline="central">Tavily 웹 검색</text><text class="ts" x="165.0" y="349.0" text-anchor="middle" dominant-baseline="central">실패: 대표님께 물음</text></g>
+<g class="c-blue"><rect x="40.0" y="406.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="423.0" text-anchor="middle" dominant-baseline="central">판매처 조사 AI</text><text class="ts" x="165.0" y="445.0" text-anchor="middle" dominant-baseline="central">입점 조건 + 찾은 문장</text></g>
+<g class="c-teal"><rect x="40.0" y="502.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="519.0" text-anchor="middle" dominant-baseline="central">찾은 문장 비교</text><text class="ts" x="165.0" y="541.0" text-anchor="middle" dominant-baseline="central">글에 없으면 버림</text></g>
+<g class="c-coral"><rect x="40.0" y="598.0" width="250" height="56" rx="8"/><text class="th" x="165.0" y="615.0" text-anchor="middle" dominant-baseline="central">멈춤: 대표님 "맞아요"</text><text class="ts" x="165.0" y="637.0" text-anchor="middle" dominant-baseline="central">출처 주소와 함께</text></g>
+<g class="c-gray"><rect x="40.0" y="694.0" width="250" height="38" rx="8"/><text class="th" x="165.0" y="713.0" text-anchor="middle" dominant-baseline="central">판매처 정보로 저장</text></g>
+<g class="c-amber"><rect x="350.0" y="118.0" width="250" height="56" rx="8"/><text class="th" x="475.0" y="135.0" text-anchor="middle" dominant-baseline="central">시장 흐름 보기 도구</text><text class="ts" x="475.0" y="157.0" text-anchor="middle" dominant-baseline="central">맞는 고객을 정하기 어려울 때</text></g>
+<g class="c-teal"><rect x="350.0" y="214.0" width="250" height="56" rx="8"/><text class="th" x="475.0" y="231.0" text-anchor="middle" dominant-baseline="central">검색어 확인</text><text class="ts" x="475.0" y="253.0" text-anchor="middle" dominant-baseline="central">예: 둥근안경</text></g>
+<g class="c-gray"><rect x="350.0" y="310.0" width="250" height="56" rx="8"/><text class="th" x="475.0" y="327.0" text-anchor="middle" dominant-baseline="central">네이버 쇼핑인사이트</text><text class="ts" x="475.0" y="349.0" text-anchor="middle" dominant-baseline="central">실패: 없이 진행</text></g>
+<g class="c-teal"><rect x="350.0" y="406.0" width="250" height="56" rx="8"/><text class="th" x="475.0" y="423.0" text-anchor="middle" dominant-baseline="central">그래프 만들기</text><text class="ts" x="475.0" y="445.0" text-anchor="middle" dominant-baseline="central">나이대 · 성별 클릭 비율</text></g>
+<g class="c-coral"><rect x="350.0" y="502.0" width="250" height="56" rx="8"/><text class="th" x="475.0" y="519.0" text-anchor="middle" dominant-baseline="central">대표님이 참고로 봄</text><text class="ts" x="475.0" y="541.0" text-anchor="middle" dominant-baseline="central">판매량이 아님</text></g>
+<g class="c-teal"><rect x="660.0" y="118.0" width="250" height="56" rx="8"/><text class="th" x="785.0" y="135.0" text-anchor="middle" dominant-baseline="central">하루 한 번 자동</text><text class="ts" x="785.0" y="157.0" text-anchor="middle" dominant-baseline="central">기획 AI와 상관없음</text></g>
+<g class="c-gray"><rect x="660.0" y="310.0" width="250" height="56" rx="8"/><text class="th" x="785.0" y="327.0" text-anchor="middle" dominant-baseline="central">안경업 조회 (행안부)</text><text class="ts" x="785.0" y="349.0" text-anchor="middle" dominant-baseline="central">실패: 저장해 둔 목록</text></g>
+<g class="c-teal"><rect x="660.0" y="406.0" width="250" height="56" rx="8"/><text class="th" x="785.0" y="423.0" text-anchor="middle" dominant-baseline="central">고르기</text><text class="ts" x="785.0" y="445.0" text-anchor="middle" dominant-baseline="central">영업 중인 곳 · 이름과 주소만</text></g>
+<g class="c-gray"><rect x="660.0" y="511.0" width="250" height="38" rx="8"/><text class="th" x="785.0" y="530.0" text-anchor="middle" dominant-baseline="central">판매처 DB</text></g>
+<g class="c-blue"><rect x="660.0" y="598.0" width="250" height="56" rx="8"/><text class="th" x="785.0" y="615.0" text-anchor="middle" dominant-baseline="central">판매처 추천 AI</text><text class="ts" x="785.0" y="637.0" text-anchor="middle" dominant-baseline="central">가까운 안경원 후보로</text></g>
+<rect x="24" y="781" width="18" height="18" rx="4" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="50" y="795" text-anchor="start">AI</text>
+<rect x="84.56" y="781" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text class="ts" x="110.56" y="795" text-anchor="start">코드</text>
+<rect x="156.56" y="781" width="18" height="18" rx="4" fill="#FAECE7" stroke="#993C1D"/>
+<text class="ts" x="182.56" y="795" text-anchor="start">사람</text>
+<rect x="228.56" y="781" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#854F0B"/>
+<text class="ts" x="254.56" y="795" text-anchor="start">기획 AI · 도구</text>
+<rect x="370.24" y="781" width="18" height="18" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text class="ts" x="396.24" y="795" text-anchor="start">결과물</text>
+<rect x="455.24" y="781" width="18" height="18" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text class="ts" x="481.24" y="795" text-anchor="start">시작 · 저장 · 대신 쓰는 것</text>
+</svg>

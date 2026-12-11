@@ -1,0 +1,21 @@
+"""EyeOn 서버 시작 파일. 실행: uvicorn src.main:app --reload (apps/server에서)"""
+
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from src import config
+from src.api import health
+
+app = FastAPI(title="EyeOn API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.WEB_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+app.include_router(health.router)
+
+if missing := config.missing_keys():
+    logging.getLogger("uvicorn.error").warning(".env에 비어 있는 키: %s", ", ".join(missing))

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 716" width="1180" height="716" role="img" aria-labelledby="photo-studio-v1-title photo-studio-v1-desc">
+<title id="photo-studio-v1-title">사진 스튜디오 화면 시안</title>
+<desc id="photo-studio-v1-desc">안경 사진을 올리고 분위기를 고르면 AI가 모델과 포즈를 만들어 안경을 씌운 착용샷 2장을 보여 준다. 사진함에 저장한 사진은 상세페이지와 카탈로그에 같이 쓴다.</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:15px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:13px;fill:#5F5E5A}
+.tl{font-size:12px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.tp{font-size:16px;font-weight:700;fill:#2C2C2A}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:1.2}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.2}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.panel{fill:#FAFAF8;stroke:#B4B2A9;stroke-width:1}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1180" height="716" fill="#FFFFFF"/>
+<text class="tp" x="30" y="38" text-anchor="start">사진 스튜디오</text>
+<text class="ts" x="150" y="38" text-anchor="start">(지어낸 예)</text>
+<rect x="30" y="62" width="150" height="42" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text x="105" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#5F5E5A">내 작업실</text>
+<rect x="30" y="112" width="150" height="42" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text x="105" y="138" text-anchor="middle" font-size="14" font-weight="700" fill="#5F5E5A">브랜드 정보</text>
+<rect x="30" y="162" width="150" height="42" rx="6" fill="#444441" stroke="#B4B2A9"/>
+<text x="105" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">사진 스튜디오</text>
+<rect x="200" y="56" width="290" height="484" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text class="th" x="220" y="88" text-anchor="start">1 제품 사진</text>
+<text class="ts" x="220" y="112" text-anchor="start">실제 사진이 원본입니다</text>
+<rect x="220" y="126" width="250" height="130" rx="6" fill="#fff" stroke="#185FA5" stroke-width="2"/><g transform="translate(345 184) scale(1.35)" fill="none" stroke="#2C2C2A" stroke-width="3"><rect x="-58" y="-19" width="46" height="38" rx="17"/><rect x="12" y="-19" width="46" height="38" rx="17"/><path d="M-12 -5 Q0 -13 12 -5 M-58 -8 H-66 M58 -8 H66"/></g>
+<text class="ts" x="345" y="244" text-anchor="middle">정면</text>
+<rect x="366" y="134" width="96" height="22" rx="4" fill="#E1F5EE"/><text x="414" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#085041">이걸로 만듦</text>
+<rect x="220" y="268" width="78" height="58" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="259" y="302" text-anchor="middle">옆모습</text>
+<rect x="306" y="268" width="78" height="58" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="345" y="302" text-anchor="middle">45도</text>
+<rect x="392" y="268" width="78" height="58" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="431" y="302" text-anchor="middle">확대</text>
+<text class="ts" x="220" y="358" text-anchor="start">안경 크기</text>
+<rect x="220" y="368" width="250" height="38" rx="6" fill="#FFFFFF" stroke="#B4B2A9"/>
+<text class="ts" x="236" y="392" text-anchor="start">48 - 21 - 145</text>
+<text class="ts" x="220" y="438" text-anchor="start">45도와 옆모습이 있으면</text>
+<text class="ts" x="220" y="458" text-anchor="start">포즈를 더 다양하게 만들 수 있어요</text>
+<rect x="220" y="478" width="250" height="42" rx="6" fill="#FFFFFF" stroke="#444441"/>
+<text x="345.0" y="504.0" text-anchor="middle" font-size="14" font-weight="700" fill="#444441">사진 더 올리기</text>
+<path class="arr" d="M490 298 H508" marker-end="url(#arrow)"/>
+<rect x="510" y="56" width="220" height="484" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text class="th" x="530" y="88" text-anchor="start">2 모델 고르기</text>
+<text class="ts" x="530" y="112" text-anchor="start">AI가 어울리는 것을 추천해요</text>
+<text class="th" x="530" y="146" text-anchor="start">모델</text>
+<rect x="530" y="156" width="180" height="38" rx="6" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="546" y="180" text-anchor="start">부드러운 긴 머리</text>
+<text class="th" x="530" y="220" text-anchor="start">포즈</text>
+<rect x="530" y="230" width="180" height="38" rx="6" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="546" y="254" text-anchor="start">턱 괴기</text>
+<text class="th" x="530" y="294" text-anchor="start">배경</text>
+<rect x="530" y="304" width="180" height="38" rx="6" fill="#fff" stroke="#B4B2A9"/>
+<text class="ts" x="546" y="328" text-anchor="start">밝은 스튜디오</text>
+<text class="th" x="530" y="368" text-anchor="start">옷</text>
+<rect x="530" y="378" width="180" height="38" rx="6" fill="#fff" stroke="#B4B2A9"/>
+<text class="ts" x="546" y="402" text-anchor="start">베이지 니트</text>
+<rect x="530" y="478" width="180" height="42" rx="6" fill="#444441" stroke="#444441"/>
+<text x="620.0" y="504.0" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">착용샷 만들기</text>
+<path class="arr" d="M730 298 H748" marker-end="url(#arrow)"/>
+<rect x="750" y="56" width="400" height="484" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text class="th" x="770" y="88" text-anchor="start">3 AI 착용샷: 2장 가운데 고르기</text>
+<clipPath id="ps0"><rect x="770" y="104" width="176" height="206" rx="6"/></clipPath><rect x="770" y="104" width="176" height="206" rx="6" fill="#F1EFE8" stroke="#185FA5" stroke-width="4"/><g clip-path="url(#ps0)"><g transform="rotate(6 858 198)"><g transform="translate(858 198) scale(0.98)"><path d="M-70 110 Q-64 66 0 66 Q64 66 70 110 Z" fill="#D8D6CE"/><rect x="-15" y="40" width="30" height="38" fill="#EBD9CB"/><ellipse cx="0" cy="0" rx="42" ry="54" fill="#F3E4D8"/><path d="M-46 40 Q-58 -64 0 -64 Q58 -64 46 40 Q42 -34 4 -40 Q-36 -36 -46 40Z" fill="#633806"/><circle cx="-17" cy="-2" r="3" fill="#5F5E5A"/><circle cx="17" cy="-2" r="3" fill="#5F5E5A"/><path d="M-12 28 Q0 36 12 28" fill="none" stroke="#993C1D" stroke-width="2"/></g>
+<g transform="translate(858 196.04) scale(0.6076)" fill="none" stroke="#2C2C2A" stroke-width="3"><rect x="-58" y="-19" width="46" height="38" rx="17"/><rect x="12" y="-19" width="46" height="38" rx="17"/><path d="M-12 -5 Q0 -13 12 -5 M-58 -8 H-66 M58 -8 H66"/></g>
+</g><g transform="translate(858 198) scale(0.98)"><path d="M-64 112 L-36 58" stroke="#D8D6CE" stroke-width="26" stroke-linecap="round"/><path d="M-36 58 L-22 42" stroke="#EBD9CB" stroke-width="20" stroke-linecap="round"/></g></g><clipPath id="ps1"><rect x="954" y="104" width="176" height="206" rx="6"/></clipPath><rect x="954" y="104" width="176" height="206" rx="6" fill="#F1EFE8" stroke="#B4B2A9" stroke-width="1"/><g clip-path="url(#ps1)"><g transform="rotate(6 1042 198)"><g transform="translate(1042 198) scale(0.98)"><path d="M-70 110 Q-64 66 0 66 Q64 66 70 110 Z" fill="#D8D6CE"/><rect x="-15" y="40" width="30" height="38" fill="#EBD9CB"/><ellipse cx="0" cy="0" rx="42" ry="54" fill="#F3E4D8"/><path d="M-46 40 Q-58 -64 0 -64 Q58 -64 46 40 Q42 -34 4 -40 Q-36 -36 -46 40Z" fill="#633806"/><circle cx="-17" cy="-2" r="3" fill="#5F5E5A"/><circle cx="17" cy="-2" r="3" fill="#5F5E5A"/><path d="M-12 28 Q0 36 12 28" fill="none" stroke="#993C1D" stroke-width="2"/></g>
+<g transform="translate(1042 196.04) scale(0.6076)" fill="none" stroke="#2C2C2A" stroke-width="3"><rect x="-58" y="-19" width="46" height="38" rx="17"/><rect x="12" y="-19" width="46" height="38" rx="17"/><path d="M-12 -5 Q0 -13 12 -5 M-58 -8 H-66 M58 -8 H66"/></g>
+</g><g transform="translate(1042 198) scale(0.98)"><path d="M-64 112 L-36 58" stroke="#D8D6CE" stroke-width="26" stroke-linecap="round"/><path d="M-36 58 L-22 42" stroke="#EBD9CB" stroke-width="20" stroke-linecap="round"/></g></g><rect x="842" y="112" width="96" height="22" rx="4" fill="#E1F5EE"/><text x="890" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#085041">고름</text>
+<text class="ts" x="858" y="330" text-anchor="middle">나노바나나</text>
+<text class="ts" x="1042" y="330" text-anchor="middle">FASHN</text>
+<text class="th" x="770" y="366" text-anchor="start">원본 안경과 비교</text>
+<text class="ts" x="770" y="390" text-anchor="start">✓ 테 모양 같음   ✓ 색 같음   ✓ 손과 얼굴 자연스러움</text>
+<text class="ts" x="770" y="420" text-anchor="start">AI로 만든 착용 이미지입니다. 실제 제품과 다를 수 있습니다.</text>
+<rect x="770" y="436" width="175" height="42" rx="6" fill="#FFFFFF" stroke="#444441"/>
+<text x="857.5" y="462.0" text-anchor="middle" font-size="14" font-weight="700" fill="#444441">다시 만들기</text>
+<rect x="955" y="436" width="175" height="42" rx="6" fill="#444441" stroke="#444441"/>
+<text x="1042.5" y="462.0" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">사진함에 저장</text>
+<text class="ts" x="770" y="508" text-anchor="start">원본 사진을 바꾸면 다시 확인합니다</text>
+<path class="arr" d="M950 540 V560" marker-end="url(#arrow)"/>
+<rect x="200" y="562" width="950" height="128" rx="6" fill="#FAFAF8" stroke="#B4B2A9"/>
+<text class="th" x="220" y="594" text-anchor="start">사진함</text>
+<text class="ts" x="220" y="616" text-anchor="start">이 안경의 사진을</text>
+<text class="ts" x="220" y="636" text-anchor="start">한곳에 모읍니다</text>
+<rect x="340" y="582" width="78" height="88" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="379" y="630" text-anchor="middle">정면</text>
+<rect x="428" y="582" width="78" height="88" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="467" y="630" text-anchor="middle">옆모습</text>
+<rect x="516" y="582" width="78" height="88" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="555" y="630" text-anchor="middle">45도</text>
+<rect x="604" y="582" width="78" height="88" rx="6" fill="#F1EFE8" stroke="#B4B2A9"/>
+<text class="ts" x="643" y="630" text-anchor="middle">확대</text>
+<rect x="692" y="582" width="78" height="88" rx="6" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="731" y="630" text-anchor="middle">착용샷</text>
+<path class="arr" d="M780 626 H810" marker-end="url(#arrow)"/>
+<g class="c-purple"><rect x="814" y="596" width="104" height="60" rx="8"/><text class="th" x="866.0" y="626.0" text-anchor="middle" dominant-baseline="central">상세페이지</text></g>
+<g class="c-purple"><rect x="928" y="596" width="104" height="60" rx="8"/><text class="th" x="980.0" y="626.0" text-anchor="middle" dominant-baseline="central">카탈로그</text></g>
+<text class="ts" x="1046" y="620" text-anchor="start">같은 사진을</text>
+<text class="ts" x="1046" y="640" text-anchor="start">함께 씁니다</text>
+</svg>
