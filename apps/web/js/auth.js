@@ -1,46 +1,123 @@
-// 간편 로그인 흐름 (OAuth 2.0 인가 코드 방식). 세 회사 모두 같은 순서입니다.
-// 1. 버튼을 누르면 그 회사 로그인 화면으로 이동 (state 값을 만들어 이 탭에 잠깐 보관)
-// 2. 로그인 뒤 이 페이지로 ?code=...&state=... 를 붙여 돌아옴
-// 3. state가 맞으면 code를 우리 서버(AUTH_CONFIG.server)로 보냄. 토큰 교환과 판매자 계정 처리는 서버가 함
-// 브라우저는 토큰이나 비밀 값을 다루지 않습니다.
+// 로그인 (Supabase Auth). 비밀번호와 계정은 Supabase가 맡고, 이 코드는 저장하지 않습니다.
+// 여기의 화면 막기와 역할 구분은 안내용입니다. 서버·DB를 붙일 때는 그쪽에서 다시 확인해야 합니다.
+const authOn = !!(AUTH_CONFIG.url && AUTH_CONFIG.key);
+const PUBLIC = ["home", "about", "signup"]; // 로그인 없이 보는 화면
+const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+const returned = back.has("code") || back.has("error"); // 카카오·Google이나 확인 메일에서 돌아왔는지
+let sb = null, USER = null, afterDemo = false;
+const SOCIAL = ["google", "kakao"];
+let social = authOn ? [] : SOCIAL; // 보여 줄 간편 로그인 버튼. 시안에서는 모두
 
-const AUTH_URL = {
-  google: (c, back, state) => `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({ client_id: c.clientId, redirect_uri: back, response_type: "code", scope: "openid email profile", state })}`,
-  kakao: (c, back, state) => `https://kauth.kakao.com/oauth/authorize?${new URLSearchParams({ client_id: c.restKey, redirect_uri: back, response_type: "code", state })}`,
-  naver: (c, back, state) => `https://nid.naver.com/oauth2.0/authorize?${new URLSearchParams({ client_id: c.clientId, redirect_uri: back, response_type: "code", state })}`,
-};
-const authBack = () => location.origin + location.pathname; // 각 회사에 Redirect URI로 등록할 주소
-const authReady = (who) => Object.values(AUTH_CONFIG[who] || {}).every(Boolean);
+const role = () => USER?.user_metadata?.role;
+const saveKey = () => !authOn ? SAVE : USER ? `${SAVE}:${USER.id}` : null; // 계정마다 따로 저장. 로그인 전에는 저장하지 않음
+const wantsLogin = () => authOn && !USER;
 
-// 버튼을 눌렀을 때. 키가 없으면 false를 돌려주고, 부른 쪽이 시안 동작(작업실로 이동)을 합니다.
-function startLogin(who) {
-  if (!AUTH_URL[who] || !authReady(who)) return false;
-  const state = crypto.getRandomValues(new Uint32Array(4)).join("-");
-  sessionStorage.setItem("eyeon-auth", JSON.stringify({ who, state }));
-  location.assign(AUTH_URL[who](AUTH_CONFIG[who], authBack(), state));
-  return true;
+// 보려는 화면 대신 보여 줄 화면. 그대로 봐도 되면 null
+function gate(screen) {
+  if (!authOn || shared || demo || PUBLIC.includes(screen)) return null;
+  if (!USER) return "signup";
+  if (!role()) return "role";
+  return role() === "shop" ? "soon" : null;
 }
 
-// 회사 로그인 화면에서 돌아왔을 때 (페이지를 열 때 한 번 부름). 처리했으면 true.
-async function finishLogin() {
-  const q = new URLSearchParams(location.search);
-  if (!q.has("code") && !q.has("error")) return false;
-  const saved = JSON.parse(sessionStorage.getItem("eyeon-auth") || "null");
-  sessionStorage.removeItem("eyeon-auth");
-  history.replaceState(null, "", authBack()); // 주소창에서 code를 지움
-  const fail = (msg) => { sMode = "signup"; sError = msg; look("signup"); return true; };
-  if (q.has("error")) return fail("로그인을 취소했거나 실패했습니다. 다시 시도해 주세요.");
-  if (!saved || saved.state !== q.get("state")) return fail("로그인 확인 값이 맞지 않습니다. 처음부터 다시 시도해 주세요.");
-  if (!AUTH_CONFIG.server) return fail("로그인 서버가 아직 연결되지 않아 로그인을 마칠 수 없습니다.");
+const AUTH_ERROR = {
+  invalid_credentials: "이메일이나 비밀번호가 맞지 않습니다.",
+  user_already_exists: "이미 가입된 이메일입니다. 로그인해 주세요.",
+  email_exists: "이미 가입된 이메일입니다. 로그인해 주세요.",
+  email_not_confirmed: "메일로 보낸 확인 링크를 먼저 눌러 주세요.",
+  weak_password: "더 안전한 비밀번호를 정해 주세요.",
+  email_address_invalid: "사용할 수 없는 이메일 주소입니다.",
+  email_address_not_authorized: "지금은 이 주소로 확인 메일을 보낼 수 없습니다. 팀에 알려 주세요.",
+  over_email_send_rate_limit: "확인 메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주세요.",
+  over_request_rate_limit: "너무 여러 번 시도했습니다. 잠시 뒤 다시 시도해 주세요.",
+};
+const authText = (e) => AUTH_ERROR[e?.code] || "로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+function signupError(text) { sError = text; look("signup"); }
+
+// 이메일 가입·로그인. 성공하면 onUser()가 다음 화면으로 보냅니다.
+async function emailAuth(mode, email, password, userRole) {
+  if (!sb) return signupError(authText());
   try {
-    const r = await fetch(`${AUTH_CONFIG.server}/auth/${saved.who}`, {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: q.get("code"), state: q.get("state"), redirect_uri: authBack() }),
-    });
-    if (!r.ok) throw new Error(String(r.status));
-    afterLogin();
-  } catch {
-    fail("로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-  }
-  return true;
+    const { data, error } = mode === "signup"
+      ? await sb.auth.signUp({ email, password, options: { data: { role: userRole }, emailRedirectTo: location.origin + location.pathname } })
+      : await sb.auth.signInWithPassword({ email, password });
+    if (error) return signupError(authText(error));
+    if (data.session) return;
+    // 확인 메일이 켜져 있으면 이미 있는 이메일도 오류 없이 빈 identities로 옵니다.
+    if (data.user?.identities?.length === 0) return signupError(AUTH_ERROR.user_already_exists);
+    sMode = "login"; signupError("확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.");
+  } catch { signupError(authText()); }
+}
+
+async function socialAuth(provider) {
+  if (!sb || !SOCIAL.includes(provider)) return signupError(authText());
+  const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
+  if (error) signupError(authText(error));
+}
+
+async function chooseRole(value) {
+  if (!USER) return look("signup");
+  const { data, error } = await sb.auth.updateUser({ data: { role: value } });
+  if (error) { sError = "역할을 저장하지 못했습니다. 다시 눌러 주세요."; return look("role"); }
+  USER = data.user; sError = "";
+  afterLogin();
+}
+
+async function logout() {
+  if (sb) await sb.auth.signOut({ scope: "local" }); // 이 기기에서만 로그아웃
+  onUser(null);
+}
+
+// 로그인한 사람이 바뀔 때마다 부릅니다. 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
+function onUser(user) {
+  const before = USER?.id;
+  USER = user || null;
+  if (before === USER?.id) return;
+  if (USER) adoptOldWork();
+  loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
+  brandThenNew = false; sError = "";
+  if (!USER) { afterDemo = false; sMode = "login"; return look("home"); }
+  if (afterDemo) { afterDemo = false; return fillExample(); }
+  if (before || view === "signup" || returned) return afterLogin();
+  render();
+}
+
+// 로그인이 생기기 전에 이 브라우저에서 하던 작업은 처음 로그인한 계정으로 옮깁니다.
+function adoptOldWork() {
+  try {
+    const old = localStorage.getItem(SAVE) || null;
+    if (!old || localStorage.getItem(saveKey())) return;
+    localStorage.setItem(saveKey(), old);
+    localStorage.removeItem(SAVE);
+  } catch { /* 저장 공간이 모자라면 원래 것을 그대로 둠 */ }
+}
+
+// Supabase에서 켜 둔 간편 로그인을 알아봅니다. 실패하면 버튼 없이 이메일만 씁니다.
+async function loadSocial() {
+  try {
+    const r = await fetch(`${AUTH_CONFIG.url}/auth/v1/settings`, { headers: { apikey: AUTH_CONFIG.key } });
+    const on = (await r.json()).external || {};
+    social = SOCIAL.filter((k) => on[k]);
+    showSocial(); // 이미 가입 화면을 보고 있으면 적던 내용은 두고 버튼만 보여 줌
+  } catch { /* 이메일만 */ }
+}
+function showSocial() {
+  document.querySelectorAll("[data-sns]").forEach((b) => { b.hidden = !social.includes(b.dataset.sns); });
+  const box = document.querySelector("#social");
+  if (box) box.hidden = !social.length;
+}
+
+// 페이지를 열 때 한 번 부름
+function startAuth() {
+  if (!authOn || shared || demo) return;
+  if (!window.supabase) return;
+  sb = window.supabase.createClient(AUTH_CONFIG.url, AUTH_CONFIG.key, { auth: { flowType: "pkce" } });
+  loadSocial();
+  // 이 안에서는 다른 sb.auth 함수를 기다리면 안 됩니다 (Supabase 안내: 서로 기다리다 멈춤).
+  sb.auth.onAuthStateChange((event, session) => {
+    onUser(session?.user);
+    if (event !== "INITIAL_SESSION" || !returned) return;
+    history.replaceState(null, "", location.pathname);
+    if (!USER) { sMode = "login"; signupError("로그인을 마치지 못했습니다. 다시 시도해 주세요."); }
+  });
 }
