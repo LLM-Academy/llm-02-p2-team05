@@ -171,3 +171,4 @@
 | 2026-12-11 | `so-jung0729` | feat/서버: AI 서버를 웹과 같은 Vercel 프로젝트로 배포 | [#171](https://github.com/LLM-Academy/llm-02-p2-team05/pull/171) | [20261211_server_merge_into_web.md](conversations/20261211_server_merge_into_web.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: AI가 상세페이지 배치를 HTML로 직접 짜도록 변경 | [#172](https://github.com/LLM-Academy/llm-02-p2-team05/pull/172) | [20261211_html_design.md](conversations/20261211_html_design.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 제품 정보에 AI가 찾은 정보 칸 추가, 브랜드·제품 정보 폼을 설정 화면형으로 정리 | [#173](https://github.com/LLM-Academy/llm-02-p2-team05/pull/173) | [20261211_product_ai_form.md](conversations/20261211_product_ai_form.md) |
+| 2026-12-11 | `lovechoi527` | docs/데이터: 시연 데이터 빠진 칸과 온라인몰 보완 | [#174](https://github.com/LLM-Academy/llm-02-p2-team05/pull/174) | [20261211_demo_data_gaps.md](conversations/20261211_demo_data_gaps.md) |
