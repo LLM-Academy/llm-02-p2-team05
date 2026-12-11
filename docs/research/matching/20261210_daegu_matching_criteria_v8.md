@@ -395,7 +395,7 @@
 - 상태: 제안. 팀 확인 전입니다 `[결정 필요]`
 - 표기: **확인** = 2026-12-10에 해당 페이지를 열어 읽음, `[미검증]` = 막혀서 열지 못했거나 검색 요약만 봄. 필터 구성은 바뀔 수 있습니다.
 
-- 같은 주제의 팀원 문서: [쇼핑몰 카테고리·필터](../reference/20261210_mall_category_filter_v1.md), [바이어용 분류 기준](../reference/20261210_eyewear_category_buyer_v1.md). 합칠지는 팀이 정합니다 `[결정 필요]`
+- 같은 주제의 팀원 문서: [쇼핑몰 카테고리·필터](../reference/backup/20261210_mall_category_filter_v1.md), [바이어용 분류 기준](../reference/backup/20261210_eyewear_category_buyer_v1.md). 합칠지는 팀이 정합니다 `[결정 필요]`
 
 ## 1. 결론
 

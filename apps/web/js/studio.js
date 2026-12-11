@@ -400,7 +400,7 @@ function render() {
   const screen = view || S.step, full = FULL.includes(screen);
   document.body.dataset.screen = screen;
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면
-  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
+  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (inside) renderSide(screen); else $(".steps").hidden = true;

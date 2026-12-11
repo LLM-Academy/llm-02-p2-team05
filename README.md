@@ -115,7 +115,7 @@
 
 - 배포본: <https://4sight-eyewear.vercel.app/> (`apps/web/index.html`과 같은 화면)
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
-- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 화면(첫 화면부터 내보내기까지. 왼쪽 메뉴는 내 작업실 · 브랜드 정보 · 제품 정보 · 제품 상세페이지 · 카탈로그 · 착샷 만들기; 첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 디자인을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). 입력 내용은 브라우저에만 저장됩니다. AI 기능은 아래 서버를 함께 켜야 동작합니다 (웹 주소는 <http://localhost:5173/> 또는 8797). 로그인은 코드만 있고 Supabase 연결 전이라 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원), 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 한 화면에서 받습니다. 업체 정보와 약관 동의는 화면에서 확인만 하고 아직 어디에도 저장하지 않습니다.
+- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 화면(첫 화면부터 내보내기까지. 왼쪽 메뉴는 내 작업실 · 브랜드 정보 · 제품 정보 · 제품 상세페이지 · 카탈로그 · 착샷 만들기; 첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 디자인을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). 입력 내용은 브라우저에만 저장됩니다. AI 기능은 아래 서버를 함께 켜야 동작합니다 (웹 주소는 <http://localhost:5173/> 또는 8797). 로그인은 Supabase를 쓰고, Vercel 환경 변수에 공개 키를 넣기 전까지는 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 이메일 가입과 비밀번호 찾기는 메일로 받은 인증번호로 확인하고, 로그인 화면에서 아이디·비밀번호 찾기로 갈 수 있습니다. 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원), 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 한 화면에서 받습니다. 업체 정보와 약관 동의는 화면에서 확인만 하고 아직 어디에도 저장하지 않습니다.
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 한국어 시연 화면: `apps/web/templates/detail_page_ko.html`을 브라우저로 엽니다 (시연용 지어낸 데이터, 명세 v2 기준). 영어판 틀과 따로 둡니다.
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
@@ -140,7 +140,7 @@
 │   ├── dev_log.md           개발 로그, 날짜별 (PR 병합 때 자동 기록)
 │   ├── dev_log_detail.md    개발 로그, PR별 (자동 기록)
 │   └── conversations/       작업별 대화 기록
-├── presentation/YYYYMMDD/ 발표 자료 (presentation 브랜치에만 올림)
+├── presentation/YYYYMMDD/ 발표 자료 (presentation 브랜치에 먼저 올리고 dev에도 둠)
 ├── archive/              폐기·보류한 문서
 ├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록
 └── .claude/skills/       Claude 스킬 (git-task-commit)
@@ -153,7 +153,7 @@
 <details>
 <summary><b>협업 규칙</b></summary>
 
-- 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다. 발표 자료는 `presentation` 브랜치로 PR합니다. `dev`·`main`·`presentation`은 삭제·강제 푸시가 막혀 있습니다.
+- 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다. 발표 자료는 `presentation` 브랜치로 PR한 뒤 `dev`에도 넣습니다. `dev`·`main`·`presentation`은 삭제·강제 푸시가 막혀 있습니다.
 - PR 알림: Slack 채널의 "오늘 PR 스레드" ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드))
 - 자세한 규칙: [CLAUDE.md](CLAUDE.md), [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)

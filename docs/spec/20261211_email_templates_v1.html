@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EyeOn 인증번호 메일 문구 v1</title>
+<style>
+  body { margin: 0; background: #f6f3ec; color: #2b2110; font: 16px/1.6 Pretendard, "Malgun Gothic", sans-serif; word-break: keep-all; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  section { margin-top: 28px; padding: 24px; border-radius: 14px; background: #fff; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 6px; }
+  textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #d9d0bd; border-radius: 8px; background: #faf8f4; color: inherit; font: 14px/1.5 Consolas, monospace; resize: vertical; }
+  button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #2b2110; color: #fff; font: inherit; cursor: pointer; white-space: nowrap; }
+  iframe { width: 100%; height: 400px; border: 1px solid #d9d0bd; border-radius: 8px; background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EyeOn 인증번호 메일 문구</h1>
+  <p>Supabase 왼쪽 <b>Authentication</b> → <b>Emails</b> → <b>Templates</b>를 열고, 아래 이름과 같은 항목을 눌러 제목과 본문을 바꾼 뒤 저장합니다. 본문에 원래 있던 글은 모두 지우고 붙여 넣습니다.</p>
+  <p><code>{{ .Token }}</code> 자리에 인증번호가 자동으로 들어가니 지우지 마세요. 문구는 팀 확인 전 초안입니다.</p>
+  <div id="list"></div>
+</main>
+<script>
+const mail = (title, lead, last) => `<div style="max-width:480px;margin:0 auto;padding:32px 24px;font-family:'Malgun Gothic',Arial,sans-serif;color:#2b2110;line-height:1.6;">
+  <p style="margin:0 0 24px;font-size:20px;font-weight:bold;">EyeOn</p>
+  <h2 style="margin:0 0 12px;font-size:22px;">${title}</h2>
+  <p style="margin:0 0 20px;font-size:16px;">${lead}</p>
+  <p style="margin:0 0 20px;padding:20px;background:#f6f3ec;border-radius:10px;text-align:center;font-size:30px;font-weight:bold;letter-spacing:6px;">{{ .Token }}</p>
+  <p style="margin:0;font-size:14px;color:#6b6355;">인증번호는 한 번만 쓸 수 있고 시간이 지나면 만료됩니다. 다른 사람에게 알려 주지 마세요.<br>${last}</p>
+</div>`;
+const LIST = [
+  ["Confirm sign up", "가입할 때", "[EyeOn] 이메일 인증번호", mail("이메일 인증번호", "EyeOn 가입을 마치려면 화면에 아래 번호를 적어 주세요.", "직접 가입하지 않았다면 이 메일을 무시해 주세요.")],
+  ["Reset password", "비밀번호를 찾을 때", "[EyeOn] 비밀번호 찾기 인증번호", mail("비밀번호 찾기 인증번호", "새 비밀번호를 정하려면 화면에 아래 번호를 적어 주세요.", "직접 요청하지 않았다면 이 메일을 무시해 주세요. 비밀번호는 바뀌지 않습니다.")],
+];
+const list = document.querySelector("#list");
+LIST.forEach(([name, when, subject, body], i) => {
+  const s = document.createElement("section");
+  s.innerHTML = `<h2>${i + 1}. ${name} (${when})</h2>
+    <div class="row"><b>제목 (Subject)</b><button type="button">제목 복사</button></div><textarea rows="1" readonly aria-label="${name} 제목"></textarea>
+    <div class="row"><b>본문 (Body의 Source)</b><button type="button">본문 복사</button></div><textarea rows="8" readonly aria-label="${name} 본문"></textarea>
+    <div class="row"><b>받는 사람이 보는 모습</b></div><iframe title="${name} 미리보기"></iframe>`;
+  const areas = s.querySelectorAll("textarea");
+  areas[0].value = subject; areas[1].value = body;
+  s.querySelector("iframe").srcdoc = body.replace("{{ .Token }}", "123456");
+  s.querySelectorAll("button").forEach((b, n) => b.addEventListener("click", async () => {
+    const t = areas[n], label = b.textContent;
+    t.select();
+    let ok = true;
+    try { await navigator.clipboard.writeText(t.value); } catch { ok = document.execCommand("copy"); }
+    b.textContent = ok ? "복사했습니다" : "Ctrl+C를 눌러 주세요";
+    setTimeout(() => { b.textContent = label; }, 1500);
+  }));
+  list.append(s);
+});
+</script>
+</body>
+</html>

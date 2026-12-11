@@ -2,7 +2,7 @@
 
 발표 자료를 발표일 단위로 둡니다.
 
-**발표 자료는 `presentation` 브랜치에만 올립니다.** 최신 `presentation`에서 작업 브랜치를 만들고 `presentation`으로 PR합니다. 병합되면 GitHub Pages 첫 화면의 "발표 자료" 탭에 바로 나옵니다 (`dev → main` 승격을 기다리지 않음). `dev`·`main`의 이 폴더에는 이 README만 둡니다. 자세한 규칙: [docs/git-convention.md "발표 자료"](../docs/git-convention.md#발표-자료-presentation-브랜치)
+**발표 자료는 `presentation` 브랜치에 먼저 올리고, `dev`에도 같은 파일을 둡니다.** 최신 `presentation`에서 작업 브랜치를 만들고 `presentation`으로 PR합니다. 병합되면 GitHub Pages 첫 화면의 "발표 자료" 탭에 바로 나옵니다 (`dev → main` 승격을 기다리지 않음). 병합한 뒤 같은 파일을 `dev`에도 PR로 넣습니다. `dev`에만 올리면 사이트에 나오지 않습니다. 자세한 규칙: [docs/git-convention.md "발표 자료"](../docs/git-convention.md#발표-자료-presentation-브랜치)
 
 ## 구조
 ```
