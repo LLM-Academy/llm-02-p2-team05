@@ -5,6 +5,8 @@
   --steel: #57544e;
   --ink: #111111;
   --deep: #111111;
+  --sky: #efede8;
+  --line: #dddad4;
   --anodised: #7a5f2c;
   --gold: #c2a163;
   --kr: "Pretendard", "Malgun Gothic", sans-serif;
@@ -13,7 +15,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / 220px minmax(0, 1fr); background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--kr); word-break: keep-all; overflow-wrap: anywhere; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }
 p { margin: 0; }
 :focus-visible { outline: 3px solid var(--anodised); outline-offset: 2px; }
@@ -64,6 +66,90 @@ p { margin: 0; }
 .ask input { width: 100%; height: 50px; border: 0; border-bottom: 2px solid var(--ink); }
 .ask input + label { display: block; margin-top: 18px; }
 .ask p { margin-top: 24px; }
+
+/* 로그인과 내 페이지. apps/web/css/studio.css의 가입·로그인 부분에서 가져왔습니다. */
+.auth { display: grid; place-items: center; min-height: calc(100dvh - 68px); padding: 48px 24px 80px; background: var(--sky); color: var(--ink); }
+.auth :focus-visible { outline-color: #c2a163; }
+.auth-card { width: 100%; padding: 48px 56px 44px; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 1px rgb(43 33 16 / .06), 0 2px 4px rgb(43 33 16 / .04), 0 12px 32px rgb(43 33 16 / .06); }
+.login-card { max-width: 520px; margin-top: 4vh; }
+.join-card { max-width: 920px; }
+.auth h1 { margin: 0 0 6px; font: 800 30px/1.3 var(--kr); letter-spacing: -.02em; text-align: center; }
+.auth .lead { margin: 0 0 28px; color: var(--steel); text-align: center; }
+.login-card h1, .login-card .lead { text-align: center; }
+.auth .sns { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.auth .sns button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 4px; font-weight: 600; transition-property: filter, scale; transition-duration: .15s; }
+.auth .sns button:active { scale: .98; }
+.auth .google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #dadce0; }
+.auth .kakao { background: #fee500; color: #191919; }
+@media (hover: hover) { .auth .sns button:hover { filter: brightness(.96); } }
+.auth .or { display: flex; align-items: center; gap: 12px; margin: 24px 0 28px; font-size: 14px; color: var(--steel); }
+.auth .or::before, .auth .or::after { content: ""; flex: 1; height: 1px; background: #e7e3dc; }
+.auth form { display: grid; gap: 16px; border: 0; }
+.auth .sec { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+.auth .sec legend { display: flex; align-items: baseline; gap: 10px; width: 100%; margin: 0 0 14px; padding: 0 0 10px; border-bottom: 1px solid #e7e3dc; font-weight: 700; font-size: 17px; }
+.auth .sec legend small { font-weight: 400; font-size: 14px; color: var(--steel); }
+.auth .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
+.auth .grid .full { grid-column: 1 / -1; }
+.auth .f { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 15px; }
+.auth .req { color: #6b5224; }
+.auth .f :is(input, textarea) { min-width: 0; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 4px; background: #faf8f4; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); }
+.auth .check { display: grid; gap: 10px; margin-top: 2px; }
+.auth .check .info, .auth .check .error { margin: 0; font-size: 15px; font-weight: 400; }
+.auth .check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.auth .check-row input.code { margin: 0; }
+.auth .check button { min-height: 48px; padding: 8px 18px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #c2a163; font-weight: 600; }
+.auth .check button:disabled { opacity: .5; }
+.auth .check .plain { justify-self: start; min-height: 44px; padding: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 400; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; }
+.auth .check-acts { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; }
+.auth .f input::placeholder { color: #8f897e; }
+.auth .f :is(input, textarea):focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #c2a163; }
+/* 약관 동의: 카드 폭 전체. 위에 전체 동의, 아래 세 항목을 한 줄로 나란히 (가운데 정렬) */
+.auth .agree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 6px; border-radius: 4px; background: #faf8f4; box-shadow: inset 0 0 0 1px var(--line); }
+.auth .agree label { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 14px; font-size: 15px; text-align: left; cursor: pointer; }
+.auth .agree label:first-child { grid-column: 1 / -1; min-height: 56px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.auth .agree input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2a163; }
+.auth .f input[readonly] { color: var(--steel); background: #f1eee8; }
+/* 업체 정보: 로그인 방법 연결 */
+.auth .links { margin: 36px 0 0; padding: 28px 0 0; border-top: 1px solid #e7e3dc; }
+.auth .links h2 { margin: 0 0 4px; font: 700 17px/1.4 var(--kr); }
+.auth .links p { margin: 0; font-size: 15px; color: var(--steel); }
+.auth .links p.error { margin-top: 14px; color: #a2321c; }
+.auth .links p.info { margin-top: 14px; color: #4d6b2f; }
+.auth .links ul { margin: 14px 0 0; padding: 0; list-style: none; border-radius: 4px; background: #faf8f4; box-shadow: inset 0 0 0 1px var(--line); }
+.auth .links li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 18px; }
+.auth .links li:not(:last-child) { border-bottom: 1px solid var(--line); }
+.auth .links li svg { flex: none; }
+.auth .links li b { flex: none; }
+.auth .links li > :last-child { margin-left: auto; }
+.auth .links .on { min-width: 0; font-size: 15px; color: #4d6b2f; overflow-wrap: anywhere; }
+.auth .links button { min-height: 44px; padding: 6px 16px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+.auth .one { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.auth .one input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2a163; }
+.auth .error { margin: 0; color: #a2321c; font-size: 15px; }
+.auth form .main { min-height: 54px; margin-top: 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 17px; }
+.auth .switch { margin: 20px 0 0; text-align: center; color: var(--steel); }
+.auth .switch button { padding: 6px 4px; font-weight: 700; color: #6b5224; text-decoration: underline; text-underline-offset: 3px; }
+.auth .switch + .switch { margin-top: 4px; }
+.auth .tips { margin: 0 0 24px; padding: 16px 18px 16px 34px; border-radius: 4px; background: #faf8f4; font-size: 15px; line-height: 1.6; }
+.auth .tips li + li { margin-top: 6px; }
+.auth .f input.code { text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .2em; }
+.auth .f input.code::placeholder { font-size: 16px; font-weight: 400; letter-spacing: 0; }
+.auth .info { margin: 12px 0 0; color: #4d6b2f; }
+.auth .acts { display: grid; margin: 0; }
+.auth .note { margin: 28px 0 0; padding: 12px 14px; border-radius: 4px; background: #faf8f4; font-size: 14px; color: var(--steel); }
+.auth .join-card { max-width: 720px; }
+.auth textarea { min-height: 120px; resize: vertical; }
+.auth .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.auth .chips label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 4px; background: #faf8f4; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; cursor: pointer; }
+.auth .chips input { position: absolute; opacity: 0; }
+.auth .chips label:has(input:checked) { background: #f6efdf; box-shadow: inset 0 0 0 2px #c2a163; font-weight: 600; }
+.auth .chips label:has(input:focus-visible) { outline: 2px solid #c2a163; outline-offset: 2px; }
+@media (max-width: 820px) {
+  .auth { padding: 24px 16px 48px; }
+  .auth-card { padding: 32px 20px; }
+  .auth .grid, .auth .agree { grid-template-columns: minmax(0, 1fr); }
+  .auth .agree label:not(:first-child) { justify-content: flex-start; min-height: 44px; }
+}
 
 @media (max-width: 1080px) { .top { gap: 0 16px; padding: 0 20px; } }
 @media (max-width: 820px) {

@@ -14,14 +14,14 @@
   <header class="top">
     <a class="service" href="index.html"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></a>
     <div class="tools">
-      <button type="button" id="mine">내 작업실</button>
-      <button type="button" id="join" class="join-btn">로그인</button>
+      <button type="button" data-tab="11" id="mine">내 페이지</button>
+      <button type="button" id="join">로그인</button>
     </div>
   </header>
 
   <aside class="side">
     <nav aria-label="안경원 메뉴">
-      <button type="button" data-tab="11" aria-current="page">매장 정보</button>
+      <button type="button" data-tab="11">내 페이지</button>
       <button type="button" data-tab="12">받은 제안</button>
       <button type="button" data-tab="13">맞는 브랜드</button>
       <button type="button" data-tab="14">제품 보기·샘플 문의</button>
@@ -29,8 +29,12 @@
   </aside>
 
   <div id="full">
-    <!-- 11. 매장 정보 -->
-    <section class="wide screen" data-screen="11">
+    <!-- 로그인·회원가입 (js/auth.js가 채움) -->
+    <section class="screen" data-screen="login" hidden></section>
+
+    <!-- 11. 내 페이지. 로그인하면 js/auth.js가 #my를 채우고, 아니면 예시를 보여 줌 -->
+    <section class="screen" id="my" data-screen="my" hidden></section>
+    <section class="wide screen" data-screen="11" hidden>
       <div class="head"><h1>매장 정보</h1><span class="state">예시 값</span></div>
       <p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 예시 전문점 D (가상 안경원)입니다.</p>
       <ul class="designs shops">
@@ -91,6 +95,9 @@
     </section>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+  <script src="js/auth_config.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/optical.js"></script>
 </body>
 </html>

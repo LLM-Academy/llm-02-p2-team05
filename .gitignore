@@ -20,6 +20,7 @@ coverage/
 /apps/optical/assets/
 /apps/optical/data/
 /apps/optical/favicon.ico
+/apps/optical/js/auth_config.js
 
 # 파이썬 (서버를 파이썬으로 만들 경우)
 __pycache__/

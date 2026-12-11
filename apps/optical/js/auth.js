@@ -1,0 +1,363 @@
+// 안경원 웹의 로그인과 내 페이지 (Supabase Auth). 브랜드 웹(apps/web/js/auth.js)과 계정을 같이 씁니다.
+// 비밀번호와 계정은 Supabase가 맡습니다. 여기의 화면 막기는 안내용이라, DB를 붙일 때는 그쪽에서 다시 확인해야 합니다.
+const CONFIG = typeof AUTH_CONFIG === "undefined" ? { url: "", key: "" } : AUTH_CONFIG;
+const authOn = !!(CONFIG.url && CONFIG.key); // 꺼져 있으면(공개 키 없음) 예시 화면만 보여 줌
+const BRAND_WEB = "https://4sight-eyewear.vercel.app/";
+const NEED_LOGIN = ["11", "12", "13"]; // 로그인해야 보는 화면
+const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
+const returned = back.has("code") || back.has("error"); // 카카오·Google에서 돌아왔는지
+const $ = (q) => document.querySelector(q);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let sb = null, USER = null, ready = !authOn; // ready: 로그인한 상태인지 알아봤는지
+let mode = "login"; // login, join(가입), find(비밀번호 찾기), code(인증번호), newpw(새 비밀번호)
+let email = "", error = "", info = "", after = ""; // after: 로그인한 뒤 갈 화면
+let check = null; // 가입할 때의 이메일 인증. step: "sent"(번호 보냄) | "done"(확인함)
+let draft = {}; // 가입 화면에 적던 내용
+let social = []; // Supabase에서 켜 둔 간편 로그인
+let vsb = null; // 가입할 때만 쓰는 연결. 인증만 하고 그만둬도 로그인된 채 남지 않게 저장하지 않음
+
+const meta = () => USER?.user_metadata || {};
+const joined = () => meta().role === "shop" && !!meta().joined;
+
+/* 칸 이름과 고르는 값은 브랜드 웹(BIZ, TARGETS, PRICES, STYLES)과 같습니다 */
+const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]];
+const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "제안 소식 받기 (선택)"]];
+const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
+const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
+const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
+const SNS = { kakao: "카카오", google: "Google" };
+
+const AUTH_ERROR = {
+  invalid_credentials: "이메일이나 비밀번호가 맞지 않습니다.",
+  email_not_confirmed: "이메일 인증을 마치지 않은 계정입니다. 회원가입에서 같은 이메일로 인증해 주세요.",
+  otp_expired: "인증번호가 맞지 않거나 시간이 지났습니다. 다시 확인해 주세요.",
+  weak_password: "더 안전한 비밀번호를 정해 주세요.",
+  email_address_invalid: "사용할 수 없는 이메일 주소입니다.",
+  email_address_not_authorized: "지금은 이 주소로 확인 메일을 보낼 수 없습니다. 팀에 알려 주세요.",
+  same_password: "지금 쓰는 비밀번호와 같습니다. 다른 비밀번호를 정해 주세요.",
+  over_email_send_rate_limit: "메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주세요.",
+  over_request_rate_limit: "너무 여러 번 시도했습니다. 잠시 뒤 다시 시도해 주세요.",
+  identity_already_exists: "이미 다른 EyeOn 계정에서 쓰고 있는 계정입니다.",
+  manual_linking_disabled: "계정 연결 기능이 아직 꺼져 있습니다. 팀에 알려 주세요.",
+  access_denied: "연결을 취소했습니다.",
+  session_not_found: "로그인이 끝났습니다. 로그아웃한 뒤 다시 로그인해 주세요.",
+};
+const ALREADY = "이미 가입된 이메일입니다. 로그인해 주세요.";
+const EMAIL_FIRST = "EYEON_EMAIL_FIRST"; // docs/spec/20261211_social_hook_v1.sql의 문구와 같아야 함
+const NOT_LINKED = "아직 연결하지 않은 계정입니다. 이메일로 로그인한 뒤 내 페이지에서 연결해 주세요. 처음이라면 이메일로 회원가입해 주세요.";
+function errorText(e) {
+  if (AUTH_ERROR[e?.code]) return AUTH_ERROR[e.code];
+  if (e?.name === "AuthSessionMissingError") return AUTH_ERROR.session_not_found;
+  if (/sending .*email/i.test(e?.message || "")) return "인증 메일을 보내지 못했습니다. 팀에 알려 주세요.";
+  return "로그인 서버에서 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+}
+// Supabase를 부르고, 실패하면 안내 문구를 error에 담고 null을 돌려줍니다.
+async function ask(fn) {
+  try {
+    const { data, error: e } = await fn();
+    if (e) throw e;
+    return data || {};
+  } catch (e) { error = errorText(e); return null; }
+}
+
+/* 어느 화면을 보여 줄지 */
+function gate(want) {
+  if (!ready) return want === "14" ? "14" : ""; // 로그인 확인 중: 잠깐 비워 둠
+  if (!USER) {
+    const at = want || (authOn ? "14" : "11");
+    if (authOn && NEED_LOGIN.includes(at)) { after = at; drawLogin(); return "login"; }
+    if (at === "login") drawLogin();
+    return at;
+  }
+  if (["code", "newpw"].includes(mode)) { drawLogin(); return "login"; } // 새 비밀번호를 정하는 중
+  if (!joined() && want !== "14") { drawFinish(); return "login"; }
+  const at = !want || want === "login" ? after || "11" : want;
+  after = "";
+  if (at !== "11") return at;
+  if (!dirty) drawMy(); // 저장하지 않은 내용이 있으면 그대로 둠
+  return "my";
+}
+const toMy = () => history.replaceState(null, "", "#11"); // 가입하면 어디서 왔든 내 페이지부터
+function go(screen) { if (location.hash === `#${screen}`) show(); else location.hash = screen; }
+
+/* 화면 조각 */
+const req = `<span class="req" aria-hidden="true">*</span>`;
+const msgHTML = () => (error ? `<p class="error" role="alert">${esc(error)}</p>` : info ? `<p class="info" role="status">${esc(info)}</p>` : "");
+const card = (kind, title, lead, body) => `<div class="auth"><div class="auth-card ${kind}"><h1>${title}</h1><p class="lead">${lead}</p>${body}</div></div>`;
+const pwHTML = (name, label, ac) => `<label class="f"><span>${label} ${req}</span><input name="${name}" type="password" autocomplete="${ac}"${ac === "new-password" ? ' placeholder="8자 이상"' : ""}></label>`;
+const mailHTML = (off) => `<label class="f"><span>이메일 ${req}</span><input name="email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="예: hello@naver.com" value="${esc(email)}"${off ? " readonly" : ""}></label>`;
+const bizHTML = (v) => `<div class="grid">${BIZ.map(([k, t, ph, must, ac]) => `<label class="f"><span>${t} ${must ? req : ""}</span><input name="${k}" placeholder="${ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel"' : ""} value="${esc(v[k])}"></label>`).join("")}</div>`;
+const agreeHTML = (v) => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => v[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${v[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
+const chipsHTML = (name, type, list, on) => `<div class="chips">${list.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${on.includes(v) ? " checked" : ""}>${t}</label>`).join("")}</div>`;
+const to = (m, text) => `<button type="button" data-mode="${m}">${text}</button>`;
+
+function drawLogin() {
+  const box = $('[data-screen="login"]');
+  if (mode === "join") return drawJoin(box);
+  if (mode === "find") box.innerHTML = card("login-card", "비밀번호 찾기", "가입한 이메일로 인증번호를 보냅니다.",
+    `<form id="find" novalidate>${mailHTML()}${msgHTML()}<button type="submit" class="main">인증번호 받기</button></form><p class="switch">${to("login", "로그인으로 돌아가기")}</p>`);
+  else if (mode === "code") box.innerHTML = card("login-card", "인증번호 적기", `<b>${esc(email)}</b>로 가입한 계정이 있으면 인증번호가 도착합니다.`,
+    `<form id="code" novalidate><label class="f">인증번호<input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>${msgHTML()}<button type="submit" class="main">확인</button></form><p class="switch">${to("find", "인증번호 다시 받기")} ${to("login", "로그인으로 돌아가기")}</p>`);
+  else if (mode === "newpw") box.innerHTML = card("login-card", "새 비밀번호 정하기", "앞으로 쓸 비밀번호를 넣어 주세요.",
+    `<form id="newpw" novalidate>${pwHTML("pw", "새 비밀번호", "new-password")}${pwHTML("pw2", "새 비밀번호 확인", "new-password")}${msgHTML()}<button type="submit" class="main">비밀번호 바꾸기</button></form>`);
+  else box.innerHTML = card("login-card", "로그인", "이메일이나 연결해 둔 카카오·Google로 로그인해 주세요.",
+    `${social.length ? `<div class="sns">${social.map((k) => `<button type="button" class="${k}" data-sns="${k}">${SNS[k]}로 로그인</button>`).join("")}</div><p class="or"><span>또는 이메일로</span></p>` : ""}
+    <form id="login" novalidate>${mailHTML()}${pwHTML("pw", "비밀번호", "current-password")}${msgHTML()}<button type="submit" class="main">로그인</button></form>
+    <p class="switch">${to("find", "비밀번호 찾기")}</p><p class="switch">아직 계정이 없나요? ${to("join", "회원가입")}</p>${authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버에 연결하기 전이라 로그인되지 않습니다.</p>`}`);
+}
+function drawJoin(box) {
+  const step = check?.step, m = check?.msg ? `<p class="${check.bad ? "error" : "info"}" role="status">${esc(check.msg)}</p>` : "";
+  const mail = step === "done" ? `${m}<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button>`
+    : step === "sent" ? `<div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"><button type="button" data-do="mail-check">확인</button></div>${m}<p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p>`
+    : `<button type="button" data-do="mail-send">이메일 인증하기</button>${m}`;
+  box.innerHTML = card("join-card", "안경원 회원가입", "이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.",
+    `<form id="join-form" novalidate><fieldset class="sec"><legend>계정 정보</legend><div class="grid"><div class="full">${mailHTML(!!step)}<div class="check">${mail}</div></div>${pwHTML("pw", "비밀번호", "new-password")}${pwHTML("pw2", "비밀번호 확인", "new-password")}</div></fieldset>
+    <fieldset class="sec"><legend>매장 정보</legend>${bizHTML(draft)}</fieldset>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입하기</button></form>
+    <p class="switch">이미 계정이 있나요? ${to("login", "로그인")}</p>`);
+  for (const k of ["pw", "pw2"]) box.querySelector(`[name="${k}"]`).value = draft[k] || ""; // 다시 그려도 적던 비밀번호를 이어 씀
+}
+// 로그인했지만 안경원으로 가입을 마치지 않은 계정
+function drawFinish() {
+  const out = `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>`;
+  $('[data-screen="login"]').innerHTML = meta().role === "maker"
+    ? card("login-card", "브랜드 계정입니다", "이 웹은 안경원 사장님용입니다.", `<p class="switch"><a href="${BRAND_WEB}">브랜드 웹으로 가기</a></p>${out}`)
+    : card("join-card", "가입 마무리", "아래만 채우면 가입이 끝납니다.", `<form id="finish" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML({ ...meta().biz, ...draft })}</fieldset>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
+}
+function drawMy() {
+  const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
+  const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
+  $("#my").innerHTML = card("join-card", "내 페이지", "여기 적은 내용은 맞는 브랜드를 추천받을 때 씁니다.",
+    `<form id="my-form" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML(biz)}</fieldset>
+    <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
+    <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
+    <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
+    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea></label>
+    <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
+    ${msgHTML()}<button type="submit" class="main">저장하기</button></form>
+    <section class="links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section>`);
+}
+
+/* 입력 읽기와 확인 */
+const readBiz = (f) => Object.fromEntries(BIZ.map(([k]) => [k, String(f.get(k) || "").trim()]));
+const missBiz = (b) => (!b.shopName ? "안경원 이름을 적어 주세요." : !b.person ? "담당자 이름을 적어 주세요." : b.phone.replace(/\D/g, "").length < 8 ? "연락처를 확인해 주세요. 예: 010-1234-5678" : "");
+const missAgree = (f) => (f.get("terms") && f.get("privacy") ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.");
+const missPw = (pw, pw2) => (pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요." : pw !== pw2 ? "비밀번호 확인이 맞지 않습니다." : "");
+const missMail = (m) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? "" : "이메일 주소를 확인해 주세요. 예: hello@naver.com");
+const joinData = (f) => ({ role: "shop", biz: readBiz(f), news: !!f.get("news"), joined: new Date().toISOString() });
+function keepDraft() {
+  const form = $("#join-form") || $("#finish");
+  if (!form) return;
+  const f = new FormData(form);
+  draft = { ...Object.fromEntries(f), ...Object.fromEntries(AGREE.map(([k]) => [k, !!f.get(k)])) };
+  if (draft.email && !check?.step) email = draft.email.trim();
+}
+function fail(text) { error = text; info = ""; show(); $(".auth .error")?.scrollIntoView({ block: "center" }); }
+const offline = () => (sb ? "" : authOn ? "로그인 서버에 연결하지 못했습니다. 새로 고친 뒤 다시 시도해 주세요." : "화면 시안이라 아직 로그인할 수 없습니다.");
+
+/* 버튼과 양식이 하는 일 */
+const SUBMIT = {
+  async login(f) {
+    const pw = String(f.get("pw"));
+    email = String(f.get("email")).trim();
+    const bad = missMail(email) || (pw ? "" : "비밀번호를 입력해 주세요.") || offline();
+    if (bad) return fail(bad);
+    if (!await ask(() => sb.auth.signInWithPassword({ email, password: pw }))) fail(error);
+  },
+  async find(f) {
+    email = String(f.get("email")).trim();
+    const bad = missMail(email) || offline();
+    if (bad) return fail(bad);
+    if (!await ask(() => sb.auth.resetPasswordForEmail(email))) return fail(error);
+    mode = "code"; show();
+  },
+  async code(f) {
+    const token = String(f.get("code")).replace(/\D/g, "");
+    if (token.length < 6) return fail("메일에 적힌 인증번호를 모두 적어 주세요.");
+    if (!await ask(() => sb.auth.verifyOtp({ email, token, type: "recovery" }))) return fail(error);
+    mode = "newpw"; show();
+  },
+  async newpw(f) {
+    const pw = String(f.get("pw")), bad = missPw(pw, String(f.get("pw2")));
+    if (bad) return fail(bad);
+    if (!await ask(() => sb.auth.updateUser({ password: pw }))) return fail(error);
+    await ask(() => sb.auth.signOut({ scope: "others" })); // 다른 기기에 남아 있는 로그인을 끊음
+    mode = "login"; error = ""; after = "11"; info = "비밀번호를 바꿨습니다."; go("11");
+  },
+  async "join-form"(f) {
+    const pw = String(f.get("pw"));
+    const bad = (check?.step === "done" ? "" : "이메일 인증을 먼저 마쳐 주세요.") || missPw(pw, String(f.get("pw2"))) || missBiz(readBiz(f)) || missAgree(f);
+    if (bad) return fail(bad);
+    const data = joinData(f);
+    const done = await ask(async () => {
+      const r = await vsb.auth.updateUser({ password: pw, data });
+      return r.error?.code === "same_password" ? vsb.auth.updateUser({ data }) : r; // 예전 계정이 같은 비밀번호를 적음
+    });
+    if (!done) return fail(error);
+    const got = await ask(() => vsb.auth.getSession());
+    check = vsb = null; draft = {}; mode = "login"; toMy(); info = "가입이 끝났습니다. 매장 정보를 더 적어 주세요.";
+    const s = got?.session;
+    if (!s || !await ask(() => sb.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token }))) { error = ""; info = "가입이 끝났습니다. 로그인해 주세요."; show(); }
+  },
+  async finish(f) {
+    const bad = missBiz(readBiz(f)) || missAgree(f);
+    if (bad) return fail(bad);
+    const id = USER.id, d = await ask(() => sb.auth.updateUser({ data: joinData(f) }));
+    if (USER?.id !== id) return;
+    if (!d) return fail(error);
+    USER = d.user; draft = {}; info = "가입이 끝났습니다. 매장 정보를 더 적어 주세요."; toMy(); paintUser(); show();
+  },
+  async "my-form"(f, form) {
+    const biz = readBiz(f), bad = missBiz(biz);
+    if (bad) return note(form, bad, true);
+    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim() };
+    const id = USER.id, d = await ask(() => sb.auth.updateUser({ data: { biz, shop, news: !!f.get("news") } }));
+    if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
+    if (d) { USER = d.user; dirty = false; paintUser(); }
+    note(form, d ? "저장했습니다." : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
+  },
+};
+function note(form, text, bad) {
+  error = info = "";
+  form.querySelectorAll(":scope > .error, :scope > .info").forEach((x) => x.remove());
+  form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(text)}</p>`);
+}
+const ACT = {
+  async "mail-send"() {
+    const mail = check?.step ? email : String(new FormData($("#join-form")).get("email")).trim();
+    const step = check?.step || "", bad = missMail(mail) || offline();
+    email = mail;
+    const back = (text) => { check = { step, msg: text, bad: true }; show(); };
+    if (bad) return back(bad);
+    vsb = window.supabase.createClient(CONFIG.url, CONFIG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "eyeon-verify" } });
+    const ok = await ask(() => vsb.auth.signInWithOtp({ email }));
+    keepDraft();
+    if (!ok) { const t = error; error = ""; return back(t); }
+    check = { step: "sent", msg: "메일로 보낸 인증번호를 적어 주세요. 안 보이면 스팸함을 확인해 주세요." }; show();
+  },
+  async "mail-check"() {
+    const token = $('[name="mailCode"]').value.replace(/\D/g, "");
+    const d = token.length < 6 ? null : await ask(() => vsb.auth.verifyOtp({ email, token, type: "email" }));
+    keepDraft();
+    if (!d) { check = { step: "sent", msg: error || "메일에 적힌 인증번호를 모두 적어 주세요.", bad: true }; error = ""; return show(); }
+    if (d.user?.user_metadata?.joined) { // 이미 가입한 사람
+      await ask(() => vsb.auth.signOut({ scope: "local" }));
+      check = { step: "", msg: ALREADY, bad: true };
+    } else check = { step: "done", msg: "인증했습니다." };
+    show();
+  },
+  "mail-edit"() { check = null; show(); },
+  async logout() { if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
+};
+// Supabase 기본값은 카카오에 이메일까지 요청해 막히므로(KOE205) 동의 항목을 비워 요청합니다. 설명: docs/spec/20261211_login_v1.md
+const socialOptions = (provider) => ({ redirectTo: location.origin + location.pathname, ...(provider === "kakao" ? { queryParams: { scope: "" } } : {}) });
+const LINK_KEY = "eyeon-link"; // 연결하러 나갔다는 표시
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "join") { if (USER) return ACT.logout(); mode = "login"; error = info = ""; return go("login"); }
+  if (b.dataset.tab) error = info = "";
+  if (b.dataset.mode) {
+    if (["code", "newpw"].includes(mode) && USER) return ACT.logout();
+    mode = b.dataset.mode; error = info = ""; check = null; draft = {}; return show();
+  }
+  if (b.dataset.do) { keepDraft(); error = info = ""; b.disabled = true; await ACT[b.dataset.do](); b.disabled = false; return; }
+  if (b.dataset.sns) {
+    const bad = offline();
+    if (bad) return fail(bad);
+    if (!await ask(() => sb.auth.signInWithOAuth({ provider: b.dataset.sns, options: socialOptions(b.dataset.sns) }))) fail(error);
+  }
+  if (b.dataset.link) {
+    if (dirty && !confirm("저장하지 않은 매장 정보가 사라집니다. 계속할까요?")) return;
+    try { sessionStorage.setItem(LINK_KEY, b.dataset.link); } catch { /* 안내만 못 함 */ }
+    if (!await ask(() => sb.auth.linkIdentity({ provider: b.dataset.link, options: socialOptions(b.dataset.link) }))) { takeLink(); dirty = false; fail(error); }
+  }
+});
+document.addEventListener("submit", async (e) => {
+  if (!SUBMIT[e.target.id]) return;
+  e.preventDefault();
+  const form = e.target, button = form.querySelector("[type=submit]");
+  if (button.disabled) return;
+  keepDraft(); error = info = "";
+  button.disabled = true; // 두 번 눌리지 않게
+  await SUBMIT[form.id](new FormData(form), form);
+  button.disabled = false;
+});
+document.addEventListener("keydown", (e) => { // 인증번호 칸의 Enter는 가입이 아니라 확인
+  if (e.target.name === "mailCode" && e.key === "Enter") { e.preventDefault(); $('[data-do="mail-check"]').click(); }
+});
+let dirty = false; // 내 페이지에 저장하지 않은 내용이 있는지
+document.addEventListener("input", (e) => {
+  if (e.target.form?.id === "my-form") dirty = true;
+  const box = e.target.closest(".agree");
+  if (!box) return;
+  const all = box.querySelector("[data-all]"), each = [...box.querySelectorAll("[name]")];
+  if (e.target === all) each.forEach((x) => { x.checked = all.checked; }); else all.checked = each.every((x) => x.checked);
+});
+
+/* 로그인 상태 */
+function paintUser() { // 위쪽 버튼과 샘플 문의 칸
+  $("#join").textContent = USER ? "로그아웃" : "로그인";
+  const { biz = {} } = joined() ? meta() : {};
+  $("#nm").value = biz.person || ""; $("#tel").value = biz.phone || "";
+}
+// 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
+function onUser(user) {
+  const before = USER?.id, first = !ready;
+  ready = true;
+  if (!first && before === user?.id) return; // 적던 내용이 지워지지 않게
+  USER = user || null;
+  if (before) { draft = {}; check = vsb = null; error = info = ""; mode = "login"; email = ""; after = ""; $("#my").innerHTML = ""; } // 앞사람의 내용이 남지 않게
+  dirty = false;
+  paintUser();
+  if (before && !USER) return go("14");
+  show();
+}
+function takeLink() {
+  try { const p = sessionStorage.getItem(LINK_KEY); sessionStorage.removeItem(LINK_KEY); return SNS[p] ? p : ""; } catch { return ""; }
+}
+async function afterLink(provider) {
+  const code = back.get("error_code") || back.get("error"), d = code ? null : await ask(() => sb.auth.getUser());
+  if (d?.user && d.user.id === USER?.id) USER = d.user;
+  if (!USER) return;
+  const ok = (USER.identities || []).some((x) => x.provider === provider);
+  error = ok && !code ? "" : AUTH_ERROR[code] || "연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+  info = `${SNS[provider]} 계정을 연결했습니다.`;
+  go("11");
+}
+async function loadSocial() { // 실패하면 버튼 없이 이메일만
+  try {
+    const r = await fetch(`${CONFIG.url}/auth/v1/settings`, { headers: { apikey: CONFIG.key } });
+    const on = (await r.json()).external || {};
+    social = ["kakao", "google"].filter((k) => on[k]);
+    keepDraft();
+    if (!$("#login")?.querySelector('[name="email"]').value && !dirty) show(); // 적던 내용이 있으면 그대로 둠
+  } catch { /* 이메일만 */ }
+}
+function startAuth() {
+  if (!authOn) return;
+  if (!window.supabase) { ready = true; return; }
+  sb = window.supabase.createClient(CONFIG.url, CONFIG.key, { auth: { flowType: "pkce" } });
+  // 이 안에서는 다른 sb.auth 함수를 기다리면 안 됩니다 (Supabase 안내: 서로 기다리다 멈춤).
+  sb.auth.onAuthStateChange((event, session) => {
+    const a = session?.user?.app_metadata || {}, by = a.providers || [a.provider];
+    if (session && !by.includes("email") && by.some((x) => SNS[x])) { // 연결하지 않은 채 카카오·Google로 만든 계정
+      takeLink(); ready = true; error = NOT_LINKED; mode = "login";
+      if (returned) history.replaceState(null, "", location.pathname);
+      setTimeout(() => sb.auth.signOut({ scope: "local" }));
+      return go("login");
+    }
+    const first = event === "INITIAL_SESSION";
+    if (first && returned) history.replaceState(null, "", location.pathname);
+    if (first && returned && !session) {
+      ready = true; takeLink();
+      error = (back.get("error_description") || "").includes(EMAIL_FIRST) ? NOT_LINKED : "로그인을 마치지 못했습니다. 다시 시도해 주세요.";
+      return go("login");
+    }
+    onUser(session?.user);
+    const link = first ? takeLink() : "";
+    if (link && returned && USER) setTimeout(() => afterLink(link)); // 이 함수가 끝난 뒤에 확인
+  });
+  loadSocial();
+}
