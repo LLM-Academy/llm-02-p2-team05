@@ -142,3 +142,4 @@
 | 2026-12-11 | `so-jung0729` | feat/서버: FastAPI 기본 폴더와 상태 확인 주소 추가 | [#141](https://github.com/LLM-Academy/llm-02-p2-team05/pull/141) | [20261211_server_base.md](conversations/20261211_server_base.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 이메일·카카오·Google 로그인 추가 | [#142](https://github.com/LLM-Academy/llm-02-p2-team05/pull/142) | [20261211_web_login.md](conversations/20261211_web_login.md) |
 | 2026-12-11 | `so-jung0729` | docs/에이전트: 에이전트 기획 v3와 구조 설계서 추가 | [#143](https://github.com/LLM-Academy/llm-02-p2-team05/pull/143) | [20261211_agent_architecture_plan.md](conversations/20261211_agent_architecture_plan.md) |
+| 2026-12-11 | `lovechoi527` | docs/기획: 12/10 기획 변경을 반영한 v2 문서와 파일 정리 | [#145](https://github.com/LLM-Academy/llm-02-p2-team05/pull/145) | [20261211_feedback_triage_v2.md](conversations/20261211_feedback_triage_v2.md) |

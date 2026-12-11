@@ -12,7 +12,7 @@
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
 | `plan/persona/` | 페르소나 상세 프로필(`.md`·`.html`), JTBD |
 | `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v2.md` (12/10 UPDATE, 이전 판 `backup/20261210_userflow_v4.md`), 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`backup/20261209_scenario_v1.md`). 그림은 `plan/images/` |
-| `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`feedback_triage_v1.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
+| `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`20261210_feedback_triage_v2.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 로그인(`20261211_login_v1.md`, 이전 안 `20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
@@ -42,7 +42,7 @@
 | [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) · [데이터셋 명세 v2 (부분 수정)](plan/20261210_data_spec_v2.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙, 상세페이지가 받는 JSON 항목 |
 | [데일리 산출물 분류표 v1](plan/service/20261208_deliverable_map_v1.md) | 1일차~최종 산출물마다 다시 쓸 강의 산출물과 지금 있는 문서 |
 | [주제 발표 피드백 정리 v1](plan/feedback/20261208_feedback_v1.md) | 12/8 발표 피드백과 처음 정한 주제 |
-| [발표 피드백 분류표 v1](plan/feedback/feedback_triage_v1.md) | 피드백 항목을 반영 완료·보류·질문으로 나누고 근거 파일과 다음 행동을 적은 표 |
+| [발표 피드백 분류표 v2 (12/10 UPDATE)](plan/feedback/20261210_feedback_triage_v2.md) | 피드백 항목을 반영 완료·보류·질문으로 나누고 근거 파일과 다음 행동을 적은 표 |
 | [페르소나 상세 프로필 v1](plan/persona/20261208_persona_profile_v1.md) | 대표 사용자 3명 설정 (지어낸 인물) |
 | [`research/`](research/) | VOC, 밸류체인, 고객 여정, 페인포인트, 협업 후보 업체 조사 |
 
