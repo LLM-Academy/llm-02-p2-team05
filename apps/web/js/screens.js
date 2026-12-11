@@ -17,6 +17,14 @@ function withProduct(p, draw) {
 }
 
 /* 첫 화면 */
+// 첫 화면과 작업실에서 바로 누르는 기능: 이름, 설명, 버튼이 하는 일
+const FEATURES = [
+  ["파일로 정보 채우기", "카탈로그 PDF나 엑셀, 사진을 올리면 AI가 읽어서 칸을 채웁니다.", 'data-do="new"', "파일 올리기", "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"],
+  ["착샷 만들기", "안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.", 'data-look="wear"', "착샷 만들기", "M2 10h4a4 4 0 0 1 4 4 4 4 0 0 1-8 0zM14 14a4 4 0 0 1 4-4h4v4a4 4 0 0 1-8 0zM10 13q2-2 4 0"],
+  ["판매처 추천", "안경과 가격대, 손님에 맞는 판매처를 이유와 함께 골라 줍니다.", 'data-do="feat-shop"', "추천 받기", "M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16M10 20v-6h4v6"],
+  ["상세페이지·책자", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
+];
+const featuresHTML = () => `<ul class="feats">${FEATURES.map(([t, x, at, go, d]) => `<li><button type="button" ${at}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><strong>${t}</strong><span>${x}</span><em>${go}</em></button></li>`).join("")}</ul>`;
 // 누르면 새 탭에서 예시가 열립니다 (?screen= 예시 화면, 저장하지 않음).
 const MODEL = "1513673054901-2b5f51551112"; // 안경 쓴 모델 (Unsplash 무료 사진)
 const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["영문 책자", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 책자 예시"]];
@@ -93,19 +101,20 @@ function homeHTML() {
     <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
       <div class="words"><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
     </section>
+    <section class="home-feats" aria-labelledby="h-feats"><h2 id="h-feats">무엇을 만들까요?</h2>${featuresHTML()}</section>
     <section class="results" id="h-results" aria-labelledby="h-results-t"><div class="results-copy"><h2 id="h-results-t">사진 한 장이,<br>이렇게 달라집니다</h2><span class="results-rule" aria-hidden="true"></span></div>
       ${RESULTS.map(([t, s, img, w, h, alt]) => `<a class="result" href="?screen=${s}" target="_blank" rel="noopener"><span class="result-img"><img src="assets/${img}" width="${w}" height="${h}" alt="${alt}" loading="lazy"></span><h3>${t}</h3></a>`).join("")}
     </section>
     ${homeLowerHTML(start)}
-    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 화면 시안이며 AI는 연결 전입니다. 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
+    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
   </div>`;
 }
 
 /* 메뉴: 왼쪽은 작업실 전체, 위쪽은 지금 만드는 제품의 순서 */
-const MENU = [["list", "내 작업실"], ["brand", "브랜드 정보"]];
+const MENU = [["list", "내 작업실"], ["wear", "착샷 만들기"], ["brand", "브랜드 정보"]];
 const STEPS = [["form", "제품 정보"], ["info", "정보 확인"], ["shop", "판매처 추천"], ["pick", "홍보물 고르기"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
 function renderSide(screen) {
-  const making = !["list", "brand"].includes(screen);
+  const making = !["list", "brand", "wear"].includes(screen);
   const at = making ? "list" : screen, step = screen === "buyer" ? "share" : screen;
   const name = esc(S.a.name || "새 제품"), at6 = STEPS.findIndex(([k]) => k === step);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
@@ -123,9 +132,6 @@ function renderSide(screen) {
 }
 
 /* 내 작업실 */
-// 제품을 열기 전에도 순서를 알 수 있게 6단계를 위에 보여 줍니다.
-const FLOW = { form: "사진, 사양, 가격대", info: "빠진 것만 AI가 질문", shop: "맞는 곳 3곳", pick: "상세페이지, 책자", page: "말로 고치고 승인", share: "링크, QR, PDF" };
-const flowHTML = () => `<section class="flow" aria-labelledby="flow-t"><h2 id="flow-t">제품 하나, 이렇게 만듭니다</h2><ol>${STEPS.map(([k, t]) => `<li>${t}<span>${FLOW[k]}</span></li>`).join("")}</ol></section>`;
 function listHTML() {
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
   const brandLeft = BRAND.filter((k) => DB.brand[k] === undefined);
@@ -141,7 +147,7 @@ function listHTML() {
     return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">6단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
-    ${flowHTML()}
+    <h2 class="sr">기능</h2>${featuresHTML()}
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
     ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}</div>`;
 }
@@ -224,6 +230,7 @@ function brandHTML() {
 
   return `<div class="wide brandchat"><div class="bc-head"><div><h1>브랜드 정보</h1><p>처음 한 번만 적으면 모든 제품에 들어갑니다. 비워 두어도 다음으로 갈 수 있습니다.</p></div>
       <p class="bc-saved" role="status">${bSaved ? "자동 저장됨 · " : ""}${total}개 중 ${answered}개 채움</p></div>
+    ${readHTML()}
     <div class="bc"><form id="bcards" class="bcards" novalidate aria-label="브랜드 정보">${BQ().filter(([k]) => BMAIN.includes(k)).map(card).join("")}
         <details class="bmore" id="bmore"${bMore ? " open" : ""}><summary>더 적기 (선택)</summary><p class="bf-hint">우리만의 강점, 대표님 한마디, 시작한 해, 연락받을 이메일. 비워 두면 AI가 필요할 때 여쭤봅니다.</p>${BQ().filter(([k]) => !BMAIN.includes(k)).map(card).join("")}</details></form>
       <aside class="bc-peek" aria-label="브랜드 소개 미리보기"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>브랜드 소개 미리보기</p>
@@ -292,6 +299,7 @@ function formHTML() {
   const rows = keys.filter((k) => k !== "photo" && S.a[k] !== undefined).map((k) => `<li><span>${esc(Q[k].cap)}</span>${esc(show(k))}</li>`).join("");
   return `<div class="wide brandchat"><div class="bc-head"><div><h1>제품 정보</h1><p>아는 것만 적어 주세요. 빠진 것은 다음 단계에서 AI가 여쭤봅니다.</p></div>
       <p class="bc-saved" role="status">${keys.length}개 중 ${filled}개 채움</p></div>
+    ${readHTML()}
     <div class="bc"><form id="pform" class="bcards" novalidate aria-label="제품 정보">${FORM.map(([t, ks]) => `<h2 class="pf-group">${t}</h2>${ks.map(card).join("")}`).join("")}</form>
       <aside class="bc-peek" aria-label="적은 내용"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>적은 내용</p>
         <div class="pv-card"><div class="pic">${productImage()}</div><div class="pv-body">${S.a.name ? `<b translate="no">${esc(S.a.name)}</b>` : `<span class="pv-empty">제품 이름</span>`}${rows ? `<ul class="pf-rows">${rows}</ul>` : `<span class="pv-empty">적은 내용이 여기에 모입니다</span>`}</div></div></aside></div>
@@ -322,7 +330,7 @@ function infoHTML() {
   if (noKind()) box += `<p class="inote">종류를 고르지 않은 사진이 ${noKind()}장 있습니다. <button type="button" class="link" data-do="form">사진 종류 고르기</button></p>`;
   return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
     <div class="icard"><div class="pic">${productImage()}</div><div>
-      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>
+      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>${summaryHTML()}
     <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-do="shop">판매처 추천 받기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
 }
 
@@ -354,9 +362,12 @@ function shopPicks() {
   }).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, 3);
 }
 function shopHTML() {
-  const w = wants(), picks = shopPicks();
+  const w = wants(), ai = aiShops(), base = shopPicks();
+  // AI가 고른 곳이 있으면 그 순서와 이유로, 없으면 규칙으로 고른 곳을 보여 줍니다.
+  const picks = ai?.picks.length ? ai.picks.map((p) => ({ ...SHOPS.find((x) => x.id === p.id), why: [p.reason, p.unknown && `확인할 것: ${p.unknown}`].filter(Boolean) })) : base;
+  const tip = ai?.wait ? busyHTML("AI가 판매처를 고르고 있습니다.") : ai?.picks.length ? "AI가 안경 정보를 읽고 골랐습니다. 예시 판매처이며 실제 업체가 아닙니다." : "적은 정보로 맞는 판매처를 골랐습니다. 예시 판매처이며 실제 업체가 아닙니다.";
   const pick = (k, list) => `<div class="bf-chips" role="group" aria-label="${{ price: "가격대", age: "나이대", where: "국내·해외" }[k]}">${list.map(([v, t]) => `<button type="button" data-want="${k}" data-v="${esc(v)}" aria-pressed="${w[k] === v}">${esc(t)}</button>`).join("")}</div>`;
-  return `<div class="wide"><div class="head"><h1>판매처 추천</h1></div><p class="tip">적은 정보로 맞는 판매처를 골랐습니다. 스타일은 브랜드 강점에서 먼저 골라 두었습니다. 예시 판매처이며, AI를 연결하면 실제 판매처를 찾습니다.</p>
+  return `<div class="wide"><div class="head"><h1>판매처 추천</h1></div><div class="tip">${tip}</div>
     <div class="want"><div><h2>가격대</h2>${pick("price", PRICES)}</div><div><h2>나이대</h2>${pick("age", TARGETS)}</div><div><h2>스타일</h2><div class="bf-chips" role="group" aria-label="스타일">${STYLES.map(([v, t]) => `<button type="button" data-wtog="style" data-v="${v}" aria-pressed="${w.style.includes(v)}">${t}</button>`).join("")}</div></div><div><h2>국내·해외</h2>${pick("where", WHERE)}</div></div>
     ${picks.length ? `<ul class="designs shops">${picks.map((x, i) => `<li${S.shop === x.id ? ' class="on"' : ""}><div><small>${i + 1}위 · ${x.where}</small><strong>${esc(x.name)}</strong><span>${esc(x.does)}</span></div><ul>${x.why.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="${S.shop === x.id ? "main" : "sub"}" data-shop="${x.id}">${S.shop === x.id ? "고른 판매처 (다시 고르기)" : "이 판매처로 선택"}</button></li>`).join("")}</ul>`
       : `<div class="empty"><h2>맞는 판매처가 없습니다</h2><p>위의 조건을 바꿔 보세요.</p></div>`}
@@ -407,7 +418,14 @@ const moreHTML = () => `<div class="wide ${S.korean ? "korean" : ""}">
 // QR이 촘촘해지지 않도록 이름표 없이 값만, 바이어에게 필요한 것만 담습니다.
 const SENT = "name size material weight lenses colors craft pride origin year moq lead sample email story type shape rim".split(" ");
 // 두 번째 칸([])은 착용 사진이 있던 자리입니다. 이미 보낸 링크와 모양을 맞추려고 둡니다.
-const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), DESIGNS.findIndex((d) => d[0] === p.page.design), Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...packEdit(p)];
+const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), DESIGNS.findIndex((d) => d[0] === p.page.design), Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...(p.copy && withProduct(p, copyNow) ? [packEdit(p)[0] || 0, packCopy(p.copy)] : packEdit(p))];
+// 링크에는 영어 글만 담습니다 (QR이 촘촘해지지 않게)
+const packCopy = (c) => [c.lead?.en || 0, c.sub?.en || 0, (c.points || []).map((x) => x.en), (c.brand || []).map((x) => x.en)];
+function unpackCopy(d) {
+  if (!Array.isArray(d)) return null;
+  const one = (x) => (typeof x === "string" && x ? { en: x.slice(0, 240), ko: "" } : null), list = (x) => (Array.isArray(x) ? x.slice(0, 5).map(one).filter(Boolean) : []);
+  return { lead: one(d[0]), sub: one(d[1]), points: list(d[2]), brand: list(d[3]) };
+}
 const encode = (d) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const decode = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
 const shareLink = () => location.origin + location.pathname + "#b=" + encode(pack(S));
@@ -428,11 +446,11 @@ function shareHTML() {
   return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">다른 판매처용도 만들기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
     <div class="ways">
       <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
-        ${S.photo ? "<p>직접 올린 사진은 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 책자나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
+        ${S.photo ? "<p>직접 올린 사진은 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 책자나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
         <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
       <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
         <p class="acts"><button type="button" class="main" data-do="${book ? "pdf-book" : "pdf-page"}">PDF 내려받기${book ? " (책자)" : ""}</button>${book ? `<button type="button" class="sub" data-do="pdf-page">상세페이지 PDF</button>` : ""}</p></section>
-    </div></div>`;
+    </div>${messageHTML()}</div>`;
 }
 
 /* 바이어 페이지 */
@@ -449,7 +467,7 @@ function unpack(d) {
   }
   if (typeof d[3] === "string" && Object.hasOwn(SAMPLES, d[3])) a.photo = d[3];
   const p = Array.isArray(d[2]) ? d[2] : [];
-  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2], design: (DESIGNS[p[3]] || DESIGNS[0])[0] }, edit: unpackEdit(d[4]) };
+  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2], design: (DESIGNS[p[3]] || DESIGNS[0])[0] }, edit: unpackEdit(d[4]), copy: unpackCopy(d[5]) };
 }
 
 async function copy(text, button) {
@@ -488,10 +506,18 @@ function act(what, button) {
     next();
     const left = ORDER.filter(isOpen).length;
     say(left ? `정리했습니다. 빠진 ${left}개만 여쭤보겠습니다.` : "정리했습니다. 빠진 것은 없습니다.");
-    return go("info");
+    go("info");
+    if (AI.text && S.sum?.key !== copyKey()) aiSummary();
+    return;
   }
   if (what === "demo") { if (wantsLogin()) { afterDemo = true; sMode = "login"; sError = ""; return look("signup"); } return fillExample(); }
   if (["list", "brand"].includes(what)) return look(what);
+  if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
+    const i = DB.items.findIndex((p) => started(p));
+    if (i < 0) return act("new");
+    return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "pick" : "shop");
+  }
+  if (what === "page") { go("page"); return aiCopy(); }
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");

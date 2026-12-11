@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src import config
-from src.api import health
+from src.api import ai, health
 
 app = FastAPI(title="EyeOn API")
 app.add_middleware(
@@ -16,6 +16,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(health.router)
+app.include_router(ai.router)
 
 if missing := config.missing_keys():
     logging.getLogger("uvicorn.error").warning(".env에 비어 있는 키: %s", ", ".join(missing))
