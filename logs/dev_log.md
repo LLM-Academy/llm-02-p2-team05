@@ -173,3 +173,4 @@
 | 2026-12-11 | `pmj1124` | feat/웹: 제품 정보에 AI가 찾은 정보 칸 추가, 브랜드·제품 정보 폼을 설정 화면형으로 정리 | [#173](https://github.com/LLM-Academy/llm-02-p2-team05/pull/173) | [20261211_product_ai_form.md](conversations/20261211_product_ai_form.md) |
 | 2026-12-11 | `lovechoi527` | docs/데이터: 시연 데이터 빠진 칸과 온라인몰 보완 | [#174](https://github.com/LLM-Academy/llm-02-p2-team05/pull/174) | [20261211_demo_data_gaps.md](conversations/20261211_demo_data_gaps.md) |
 | 2026-12-11 | `so-jung0729` | fix/배포: 빌드 전에 uv를 설치해 Vercel 배포 실패 수정 | [#177](https://github.com/LLM-Academy/llm-02-p2-team05/pull/177) | [20261211_deploy_uv_install.md](conversations/20261211_deploy_uv_install.md) |
+| 2026-12-11 | `pmj1124` | fix/웹: 브랜드 이름 한글·영어 안내, 브랜드·제품 정보 질문 배치와 네모 모양 정리 | [#175](https://github.com/LLM-Academy/llm-02-p2-team05/pull/175) | 없음 |
