@@ -8,7 +8,7 @@ from PIL import Image
 from pypdf import PdfReader
 
 MAX_TEXT = 40_000
-MAX_UNZIP = 30_000_000
+MAX_UNZIP = 10_000_000
 # 압축 형식 문서에서 글이 들어 있는 곳
 INSIDE = {
     "docx": r"word/document\.xml", "pptx": r"ppt/slides/slide\d+\.xml", "hwpx": r"Contents/section\d+\.xml",
@@ -23,22 +23,30 @@ class FileError(Exception):
 def _strip(xml: str) -> str:
     xml = re.sub(r"</(?:w:p|a:p|hp:p|w:tr|a:tr)>", "\n", xml)
     xml = re.sub(r"</(?:w:tc|a:tc|hp:tc)>", " | ", xml)
-    text = re.sub(r"<[^>]+>", "", xml)
+    text = re.sub(r"<[^<>]+>", "", xml)
     for a, b in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'"), ("&amp;", "&")):
         text = text.replace(a, b)
     return re.sub(r"\n\s*\n+", "\n", text).strip()
 
 
+def _parts(xml: str, tag: str) -> list[str]:
+    """<tag ...>...</tag>의 속성과 속. 닫는 짝이 없는 파일에도 느려지지 않게 정규식 대신 잘라서 찾습니다."""
+    return [x.split(f"</{tag}>", 1)[0] for x in re.split(rf"<{tag}(?=[\s>])", xml)[1:]]
+
+
 def _xlsx(pages: dict[str, str]) -> str:
-    strings = [_strip(s) for s in re.findall(r"<si\b.*?</si>", pages.get("xl/sharedStrings.xml", ""), re.S)]
+    strings = [_strip("<si" + s) for s in _parts(pages.get("xl/sharedStrings.xml", ""), "si")]
     rows = []
     for name in sorted(n for n in pages if "worksheets" in n):
-        for r in re.findall(r"<row\b.*?</row>", pages[name], re.S):
+        for row in _parts(pages[name], "row"):
             cells = []
-            for attrs, body in re.findall(r"<c\b([^>]*?)(?:/>|>(.*?)</c>)", r, re.S):
-                v = re.search(r"<v>(.*?)</v>", body, re.S)
-                shared = 't="s"' in attrs and v and v[1].isdigit() and int(v[1]) < len(strings)
-                cells.append(strings[int(v[1])] if shared else _strip(v[1] if v else body))
+            for cell in _parts(row, "c"):
+                attrs, _, body = cell.partition(">")
+                if attrs.endswith("/"):
+                    body = ""  # 빈 칸
+                value = (_parts(body, "v") or [""])[0].partition(">")[2]
+                shared = 't="s"' in attrs and value.isdigit() and int(value) < len(strings)
+                cells.append(strings[int(value)] if shared else _strip(value or body))
             rows.append(" | ".join(cells))
     return "\n".join(rows)
 

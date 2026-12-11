@@ -135,3 +135,47 @@ def test_busy_big_model_falls_back(monkeypatch):
     for _ in range(2):
         assert llm.ask("summary", {}, {"a": ""}, smart=True) == {"a": "1"}
     assert used == ["big", "small", "small"]
+
+
+def zipped(parts):
+    import io
+    import zipfile
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in parts.items():
+            z.writestr(name, text)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("piece", ["<row>", "<row><c>", "<row><c><v>", "<si>", "<"])
+def test_unclosed_xml_is_not_slow(piece):
+    """닫지 않은 태그를 잔뜩 넣은 파일이 서버를 붙잡지 못하게."""
+    import time
+    xml = piece * (1_000_000 // len(piece))
+    start = time.monotonic()
+    files.read("a.xlsx", zipped({"xl/sharedStrings.xml": xml, "xl/worksheets/sheet1.xml": xml}))
+    files.read("a.docx", zipped({"word/document.xml": xml}))
+    assert time.monotonic() - start < 5
+
+
+def test_xlsx_cells():
+    x = zipped({"xl/sharedStrings.xml": '<sst><si><t>무게</t></si><si><r><t>순</t></r><r><t>티타늄</t></r></si></sst>',
+                "xl/worksheets/sheet1.xml": '<row r="1"><c t="s"><v>0</v></c><c r="B1"/><c t="s" r="C1"><v>1</v></c><c t="inlineStr"><is><t>A&amp;B</t></is></c></row>'})
+    assert files.read("a.xlsx", x)[1] == "무게 |  | 순티타늄 | A&B"
+
+
+LOOK = {"bg": "#ffffff", "tint": "#f0f0f0", "ink": "#101010", "accent": "#335577", "dark": "#112233", "font": "sans", "air": "wide", "hero": "split", "feat": "cards", "wear": "grid"}
+
+
+def test_design_is_free_but_checked(monkeypatch):
+    fake(monkeypatch, {**LOOK, "why": "차분하게"})
+    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "why": "차분하게"}
+    for bad in ({"bg": "red"}, {"ink": "#fff;x:1"}, {"hero": "basic"}):
+        fake(monkeypatch, {**LOOK, **bad, "why": ""})
+        with pytest.raises(llm.AIError):
+            tasks.design({}, {})
+
+
+def test_planner_redesigns(monkeypatch):
+    fake(monkeypatch, {"tool": "set_design", "key": "", "value": "남색으로", "why": ""}, {**LOOK, "why": ""}, {"tool": "finish", "key": "", "value": "바꿨습니다", "why": ""})
+    assert tasks.chat("남색으로", {}, {}, {}, None)["actions"] == [{"do": "design", "look": LOOK, "why": ""}]
