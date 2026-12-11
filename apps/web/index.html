@@ -22,7 +22,7 @@
       <button type="button" id="join" class="join-btn">로그인</button>
     </div>
   </header>
-  <aside class="side" hidden><button type="button" class="service" data-look="home"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></button><nav aria-label="작업실 메뉴"></nav></aside>
+  <aside class="side" hidden><button type="button" class="service" data-look="home"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></button><nav aria-label="작업실 메뉴"></nav><button type="button" class="logout" data-do="logout" hidden>로그아웃</button></aside>
   <nav class="steps" aria-label="제품 만드는 순서" hidden></nav>
 
   <main id="app" data-step="info">
@@ -44,6 +44,7 @@
 
   <input id="file" type="file" accept="image/*" multiple hidden>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="js/drawing.js"></script>
   <script src="js/auth_config.js"></script>
   <script src="js/auth.js"></script>

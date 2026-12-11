@@ -421,7 +421,9 @@ function newItem() {
 function act(what, button) {
   if (what === "new") { if (hasBrand()) return newItem(); brandThenNew = true; return look("brand"); }
   if (what === "brand-next") { if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
-  if (what === "start") { sMode = "signup"; sError = ""; return look("signup"); }
+  if (what === "logout") return logout();
+  if (what === "role-maker" || what === "role-shop") return chooseRole(what.slice(5));
+  if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
   if (what === "confirm") { // 남은 질문은 'Ask us'로 두고 확인합니다
     if (S.follow.length) return;
@@ -434,7 +436,7 @@ function act(what, button) {
     say(left ? `정리했습니다. 빠진 ${left}개만 여쭤보겠습니다.` : "정리했습니다. 빠진 것은 없습니다.");
     return go("info");
   }
-  if (what === "demo") return fillExample();
+  if (what === "demo") { if (wantsLogin()) { afterDemo = true; sMode = "login"; sError = ""; return look("signup"); } return fillExample(); }
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
@@ -471,34 +473,46 @@ function aboutParts() {
 const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><img src="${samplePhoto("s3", 2000)}" alt=""><h1>EyeOn 소개</h1><p>손님도 바이어도 눈여겨보는 안경을 위해 만들었습니다.</p></section>${aboutParts()}
   <section class="last"><h2>안경 사진 한 장으로 시작해 보세요</h2><p class="acts"><button type="button" class="main" data-do="new">제품 등록하기</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></section></div>`;
 
-/* 가입·로그인 (화면 시안: 서버가 없어 실제로 가입되지 않고, 비밀번호는 어디에도 저장하지 않습니다) */
-let sMode = "signup", sError = "";
+/* 가입·로그인 (동작은 auth.js. 비밀번호는 저장하지 않습니다) */
+let sMode = "signup", sError = "", sEmail = "", sRole = "";
 function signupHTML() {
   const join = sMode === "signup";
   return `<div class="join"><div class="join-art"><img src="${photo(MODEL, 1400)}" alt=""><p>안경 사진 한 장으로,<br>손님에게도 바이어에게도</p></div>
     <div class="join-box"><h1>${join ? "EyeOn 시작하기" : "다시 오신 걸 환영합니다"}</h1><p class="lead">${join ? "가입하면 바로 첫 제품을 등록할 수 있습니다." : "가입한 방법으로 로그인해 주세요."}</p>
-      <div class="sns"><button type="button" class="google" data-sns="google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="kakao" data-sns="kakao">카카오로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="naver" data-sns="naver">네이버로 ${join ? "시작하기" : "로그인"}</button></div>
-      <p class="or"><span>또는 이메일로</span></p>
+      <div id="social"${social.length ? "" : " hidden"}><div class="sns"><button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>카카오로 ${join ? "시작하기" : "로그인"}</button></div>
+      <p class="or"><span>또는 이메일로</span></p></div>
       <form id="sform" novalidate>
-        <label>이메일<input name="email" type="email" autocomplete="email" spellcheck="false" placeholder="hello@example.com…"></label>
+        <label>이메일<input name="email" type="email" autocomplete="email" spellcheck="false" placeholder="hello@example.com…" value="${esc(sEmail)}"></label>
         <label>비밀번호<input name="pw" type="password" autocomplete="${join ? "new-password" : "current-password"}" placeholder="${join ? "8자 이상…" : ""}"></label>
-        ${join ? `<label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
+        ${join ? `<fieldset class="roles"><legend>하시는 일</legend>${[["maker", "안경 공장·브랜드"], ["shop", "안경원"]].map(([v, t]) => `<label><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}>${t}</label>`).join("")}</fieldset><label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
         ${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}
         <button type="submit" class="main">${join ? "이메일로 가입하기" : "로그인"}</button>
       </form>
       <p class="switch">${join ? "이미 계정이 있나요?" : "아직 계정이 없나요?"} <button type="button" data-smode="${join ? "login" : "signup"}">${join ? "로그인" : "가입하기"}</button></p>
-      ${AUTH_CONFIG.server ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`}
+      ${authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`}
     </div></div>`;
 }
 function submitSignup(form) {
-  const f = new FormData(form), email = String(f.get("email")).trim(), pw = String(f.get("pw"));
+  const f = new FormData(form), email = String(f.get("email")).trim(), pw = String(f.get("pw")), who = String(f.get("role") || "");
+  sEmail = email; sRole = who || sRole;
   sError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@example.com"
     : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
+    : sMode === "signup" && !who ? "자체 브랜드 대표님인지 안경원 사장님인지 골라 주세요."
     : sMode === "signup" && !f.get("agree") ? "이용약관과 개인정보 처리방침에 동의해 주세요."
     : "";
-  if (sError) { look("signup"); document.querySelector("#sform input")?.focus(); return; }
-  sMode = "signup"; afterLogin();
+  if (sError) { look("signup"); document.querySelector("#sform [name=email]")?.focus(); return; }
+  if (!authOn) { sMode = "signup"; return afterLogin(); }
+  form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
+  emailAuth(sMode, email, pw, who);
+}
+// 카카오·Google로 처음 들어와 역할이 없을 때
+function roleHTML() {
+  return `<div class="wide ask-role"><h1>어떤 일을 하시나요?</h1><p>하시는 일에 맞는 화면을 보여 드립니다.</p><p class="acts"><button type="button" class="main" data-do="role-maker">안경 공장·브랜드</button><button type="button" class="sub" data-do="role-shop">안경원</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
+}
+// 안경원 웹은 아직 없음
+function soonHTML() {
+  return `<div class="wide ask-role"><h1>안경원 화면은 준비 중입니다</h1><p>매장에 맞는 안경을 추천하는 화면을 만들고 있습니다.</p><p class="acts"><button type="button" class="sub" data-do="role-maker">공장·브랜드로 바꾸기</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
 function afterLogin() { if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
