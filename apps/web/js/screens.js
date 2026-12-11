@@ -421,10 +421,25 @@ function infoHTML() {
   if (noKind()) box += `<p class="inote">종류를 고르지 않은 사진이 ${noKind()}장 있습니다. <button type="button" class="link" data-do="form">사진 종류 고르기</button></p>`;
   return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
     <div class="icard"><div class="pic">${productImage()}</div><div>
-      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>${summaryHTML()}
+      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl>${box}</div></div>${sumCardHTML()}
     <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-do="shop">판매처 추천 받기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
 }
 
+/* 6. 요약 카드: 강점 3개와 근거, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
+function sumCardHTML() {
+  const x = S.sum, old = x && x.key !== copyKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
+  const ev = (n) => `<li><span>${esc(n)}</span>${facts[n] ? `<b>${esc(facts[n])}</b>` : ""}</li>`;
+  let strong;
+  if (AI.busy.summary) strong = busyHTML("AI가 강점을 정리하고 있습니다.");
+  else if (x && x.strengths.length) strong = `<ol class="sc-str">${x.strengths.slice(0, 3).map((s) => `<li><h3>${esc(s.name)}</h3><p class="sc-ev">근거</p><ul>${s.evidence.map(ev).join("")}</ul></li>`).join("")}</ol>`;
+  else strong = `<div class="sc-none"><b>${x ? "근거가 있는 강점을 아직 찾지 못했습니다" : "아직 정리한 강점이 없습니다"}</b><p>${x ? "정보를 더 적으면 다시 찾아 드립니다." : "AI가 적은 내용에서 판매처에 내세울 강점 3개와 그 근거를 찾아 여기에 보여 드립니다."}</p><ol class="sc-str sc-ghost" aria-hidden="true"><li></li><li></li><li></li></ol></div>`;
+  const redo = AI.text && !AI.busy.summary ? `<button type="button" class="sub" data-ai="summary">${x ? "다시 정리" : "강점 정리하기"}</button>` : "";
+  return `<section class="sc" aria-labelledby="sc-t"><div class="sc-top"><h2 id="sc-t">요약 카드</h2>${redo}</div>${errHTML("summary")}${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}
+    ${x?.conflicts?.length ? `<p class="sc-warn" role="alert"><b>서로 안 맞는 정보</b>${x.conflicts.map(esc).join(" / ")}</p>` : ""}
+    <div class="sc-grid"><div class="sc-box sc-main"><h3 class="sc-cap">강점 3개</h3>${strong}</div>
+      <div class="sc-side"><div class="sc-box"><h3 class="sc-cap">맞는 고객</h3>${x?.customer ? `<p class="sc-who">${esc(x.customer)}</p>` : `<p class="sc-empty">${x ? "고객 정보가 없어 비워 두었습니다." : "AI가 정리하면 한 줄로 나옵니다."}</p>`}</div>
+      <div class="sc-box"><h3 class="sc-cap">빠진 것 <em>${left.length}</em></h3>${left.length ? `<ul class="sc-miss">${left.map((k) => `<li><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 답하기">${esc(Q[k].cap)}<span aria-hidden="true">+</span></button></li>`).join("")}</ul><p class="sc-empty">비워 두면 상세페이지에서 빼거나 'Ask us'(문의 주세요)로 씁니다.</p>` : `<p class="sc-empty">빠진 것이 없습니다.</p>`}</div></div></div></section>`;
+}
 /* 7. 판매처 추천: 가격대·나이대·스타일·국내외로 3곳. 예시 판매처이며 실제 업체가 아닙니다. */
 const SHOPS = [
   { id: "mall", name: "국내 온라인 쇼핑몰", where: "국내", price: ["low", "mid"], age: ["young", "middle", "kids"], style: ["design", "price"], does: "손님이 상세페이지를 보고 바로 삽니다." },
