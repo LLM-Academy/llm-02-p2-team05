@@ -17,14 +17,76 @@ function withProduct(p, draw) {
 }
 
 /* 첫 화면 */
-const HOW = [
-  ["정보를 적습니다", "브랜드 정보는 처음 한 번, 제품 정보는 제품마다 적습니다. 빠진 것은 AI가 여쭤봅니다."],
-  ["판매처를 고릅니다", "가격대, 나이대, 스타일, 국내·해외를 보고 맞는 판매처 3곳을 추천합니다."],
-  ["만들고 보냅니다", "상세페이지와 책자를 만들고, 말로 고친 뒤 승인하면 링크와 PDF로 보냅니다."],
-];
 // 누르면 새 탭에서 예시가 열립니다 (?screen= 예시 화면, 저장하지 않음).
 const MODEL = "1513673054901-2b5f51551112"; // 안경 쓴 모델 (Unsplash 무료 사진)
 const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["영문 책자", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 책자 예시"]];
+// 첫 화면 아래: 사진 벽 → 기능 01 찾기·만들기, 02 고치기, 03 보내기 → 마지막 권유
+// 안경 사진은 Unsplash 무료 사진입니다. 업체·제품 이름과 문구는 모두 지어낸 예시입니다.
+const unsplash = (id, w = 640, h) => `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}&fit=crop` : ""}&q=80&auto=format`;
+const EYE = {
+  silver: "1614715838608-dd527c46231d", lot: "1534078477103-9f6a18b3a5e2", wood: "1760446032123-f66e0c7a005b",
+  three: "1722303165074-acba5cd2f3cd", black: "1556306510-31ca015374b0", cup: "1761896883591-0f3e5c9bfba7",
+  tort: "1608539733377-5557e02926b5", table: "1591076482161-42ce6da69f67", dark3: "1758552322632-ba288778c770",
+  brown: "1603578119639-798b8413d8d7", shelf: "1486250944723-86bca2b15b06", clear: "1574258495973-f010dfbb5371",
+};
+const checkList = (items) => `<ul class="hm-check">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+
+// 사진 벽: 상세페이지 한 토막씩 (사진 / 큰 문구 / 결과물 그림)
+const WALL = [
+  [["p", EYE.silver, 520, "MUYEONG M-07", "0.9mm 티타늄,<br>하루 종일 가볍게"], ["t", "다리가 잘 휘어서<br>안 부러져요", "손님이 걱정하는 것부터 먼저 말합니다."], ["i", "assets/result_instagram.png", "인스타 게시물"]],
+  [["i", "assets/result_detail.png", "상세페이지"], ["p", EYE.tort, 600, "대모 아세테이트", "따뜻한 갈색,<br>어떤 옷에도"], ["p", EYE.cup, 420, "", ""]],
+  [["p", EYE.dark3, 440, "COLLECTION 01", "세 가지 색,<br>같은 편안함"], ["i", "assets/result_catalog.png", "영문 책자"], ["t", "Flexible temples,<br>made in Daegu", "해외 바이어에게는 영어로 씁니다."]],
+  [["t", "코받침 자국이<br>덜 남아요", "실리콘 코받침을 크게 보여 줍니다."], ["p", EYE.wood, 560, "", ""], ["p", EYE.shelf, 480, "판매처 맞춤", "편집숍에는 감도 있게,<br>안경원에는 꼼꼼하게"]],
+];
+const wallTile = ([kind, a, b, c, d]) => {
+  if (kind === "p") return `<figure class="hm-tile hm-p" style="--h:${b}px"><img src="${unsplash(a, 600)}" alt="" loading="lazy">${d ? `<figcaption><small>${c}</small><b>${d}</b></figcaption>` : ""}</figure>`;
+  if (kind === "t") return `<figure class="hm-tile hm-t"><b>${a}</b><small>${b}</small></figure>`;
+  return `<figure class="hm-tile hm-i"><img src="${a}" alt="" loading="lazy"><figcaption>${b}</figcaption></figure>`;
+};
+
+function homeLowerHTML(start) {
+  return `
+  <section class="hm-wall" aria-labelledby="hm-wall-t">
+    <h2 id="hm-wall-t">안경 사진만 올리면</h2><p class="hm-sub">제품 이름과 사진 한 장, 대표님 말씀 몇 마디면 됩니다.</p>
+    <div class="hm-cols" aria-hidden="true">${WALL.map((col) => `<div class="hm-col">${col.map(wallTile).join("")}${col.map(wallTile).join("")}</div>`).join("")}</div>
+    <h2 class="hm-ta">짠, 이렇게 나와요.</h2><p class="hm-sub">위 그림은 예시 업체로 만든 예시입니다.</p>
+  </section>
+
+  <section class="hm-feat hm-gray" aria-labelledby="hm-f1">
+    <p class="hm-no">기능 01 · 찾기와 만들기</p><h2 id="hm-f1">판매처 찾기부터 상세페이지까지, 한 번에.</h2><p class="hm-sub">어디에 팔지 정하고, 그곳에 맞는 소개 자료를 바로 만듭니다.</p>
+    <div class="hm-row"><div class="hm-txt"><h3>맞는 판매처 3곳 추천</h3><p>안경의 가격대·나이대·스타일을 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["국내 편집숍부터 해외 바이어까지", "왜 맞는지 이유를 한 줄로", "마음에 안 들면 다시 추천"])}</div>
+      <div class="hm-vis hm-match"><img class="hm-bg" src="${unsplash(EYE.table, 900, 700)}" alt="" loading="lazy">
+        <div class="hm-card"><p class="hm-card-h">MUYEONG M-07에 맞는 판매처</p>
+          ${[["서울 성수 편집숍", "30~40대 · 미니멀", "94"], ["부산 안경원 체인", "40~60대 · 가벼운 테", "88"], ["일본 도쿄 바이어", "해외 · 수제 아세테이트", "81"]].map(([n, t, s]) => `<div class="hm-m"><span><b>${n}</b><small>${t}</small></span><em>${s}<small>점</small></em></div>`).join("")}
+          <p class="hm-note">예시 판매처입니다</p></div></div></div>
+    <div class="hm-row hm-rev"><div class="hm-txt"><h3>판매처에 맞춘 상세페이지</h3><p>같은 안경이라도 편집숍과 안경원에 보여 줄 말은 다릅니다. 판매처마다 문구와 순서를 바꿉니다.</p>${checkList(["사진 한 장으로 여러 장면", "손님이 궁금한 것부터 먼저", "PC·휴대폰 화면 모두"])}</div>
+      <div class="hm-vis hm-beige"><img class="hm-shot" src="assets/result_detail.png" alt="안경 상세페이지 예시" loading="lazy"></div></div>
+    <div class="hm-row"><div class="hm-txt"><h3>해외 바이어용 영문 책자</h3><p>대표님이 한국말로 말씀하시면 바이어가 읽는 영어로 정리합니다.</p>${checkList(["제품 사양을 표로 정리", "브랜드 소개 한 쪽", "PDF로 바로 첨부"])}</div>
+      <div class="hm-vis hm-dark"><img class="hm-bg" src="${unsplash(EYE.dark3, 900, 700)}" alt="" loading="lazy"><img class="hm-shot hm-book" src="assets/result_catalog.png" alt="영문 안경 책자 예시" loading="lazy"></div></div>
+  </section>
+
+  <section class="hm-feat" aria-labelledby="hm-f2">
+    <p class="hm-no">기능 02 · 고치기</p><h2 id="hm-f2">말 한마디로 고쳐집니다</h2><p class="hm-sub">디자이너에게 다시 부탁할 필요 없이, 고칠 곳을 말하면 그 부분만 바뀝니다.</p>
+    <div class="hm-row"><div class="hm-txt"><h3>평소 말투 그대로</h3><p>전문 용어를 몰라도 됩니다. 대표님 말씀을 손님 문장과 바이어 문장으로 바꿔 드립니다.</p>${checkList(["‘글씨 더 크게’ ‘사진 바꿔’처럼 말로", "고친 곳만 바뀌고 나머지는 그대로", "마음에 안 들면 이전으로"])}</div>
+      <div class="hm-vis hm-chat"><img class="hm-bg" src="${unsplash(EYE.clear, 900, 700)}" alt="" loading="lazy">
+        <div class="hm-card hm-talk"><p class="hm-me">다리가 잘 휘어서 안 부러져요</p><p class="hm-ai"><small>손님이 읽는 문장</small>다리 탄성이 좋아 편하게 휘어집니다</p><p class="hm-ai" lang="en"><small>바이어가 읽는 문장</small>Flexible temples that bend, not break</p></div></div></div>
+  </section>
+
+  <section class="hm-feat hm-gray" aria-labelledby="hm-f3">
+    <p class="hm-no">기능 03 · 보내기</p><h2 id="hm-f3">만든 그대로 바로 보냅니다</h2><p class="hm-sub">판매처마다 다시 만들 필요 없이, 승인하면 링크와 PDF로 나갑니다.</p>
+    <div class="hm-two">
+      <article><div class="hm-vis hm-beige hm-sizes">${[["assets/result_detail.png", "상세페이지"], ["assets/result_instagram.png", "인스타 1:1"], ["assets/result_catalog.png", "책자 A4"]].map(([s, t]) => `<figure><img src="${s}" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("")}</div>
+        <h3>판매처마다 맞는 모양으로</h3><p>같은 정보에서 상세페이지, 인스타 게시물, 책자가 함께 나옵니다.</p></article>
+      <article><div class="hm-vis hm-white"><div class="hm-card hm-send"><p class="hm-card-h">보낼 곳</p>
+          ${[["서울 성수 편집숍", "링크"], ["부산 안경원 체인", "링크 + PDF"], ["일본 도쿄 바이어", "영문 PDF"]].map(([n, k]) => `<div class="hm-m"><b>${n}</b><span class="hm-tag">${k}</span></div>`).join("")}
+          <button type="button" class="hm-ok" tabindex="-1">확인했어요, 보내 주세요</button></div></div>
+        <h3>승인해야 나갑니다</h3><p>대표님이 확인하기 전에는 아무것도 밖으로 나가지 않습니다.</p></article>
+    </div>
+  </section>
+
+  <section class="hm-end"><img src="${unsplash(EYE.black, 1800)}" alt="" loading="lazy"><div><h2>손님도 바이어도<br>눈여겨보는 안경으로</h2><p>안경 사진 한 장으로 지금 시작해 보세요.</p><p class="acts">${start}</p></div></section>`;
+}
+
 function homeHTML() {
   const start = `<button type="button" class="main" data-do="start">시작하기</button>`;
   return `<div class="home">
@@ -34,15 +96,7 @@ function homeHTML() {
     <section class="results" id="h-results" aria-labelledby="h-results-t"><div class="results-copy"><h2 id="h-results-t">사진 한 장이,<br>이렇게 달라집니다</h2><span class="results-rule" aria-hidden="true"></span></div>
       ${RESULTS.map(([t, s, img, w, h, alt]) => `<a class="result" href="?screen=${s}" target="_blank" rel="noopener"><span class="result-img"><img src="assets/${img}" width="${w}" height="${h}" alt="${alt}" loading="lazy"></span><h3>${t}</h3></a>`).join("")}
     </section>
-    <section class="hm-about" id="h-about" aria-labelledby="h-about-t"><p class="hm-tag">EyeOn 소개</p>
-      <div class="hm-about-top"><div><p class="eq" aria-label="Eye 더하기 On"><span>Eye</span><i>+</i><span>On</span></p><p>‘눈여겨본다’는 뜻의 <span lang="en">keep an eye on</span>에서 따온 이름입니다.</p></div>
-        <div><h2 id="h-about-t">좋은 안경을, 눈여겨보게</h2><p>좋은 안경을 만들어도 그 좋은 점을 글과 사진으로 보여 주기는 쉽지 않습니다. 상세페이지를 쓰고, 인스타에 올리고, 바이어에게 영어로 설명하는 일은 안경을 만드는 일과는 또 다른 일이니까요.</p><p>EyeOn은 그 일을 덜어 드리려고 시작했습니다. 사진 한 장과 대표님의 말씀이면 충분합니다.</p></div></div>
-      <ul class="hm-goods">${GOODS.map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join("")}</ul>
-    </section>
-    <section class="how" id="h-how"><h2>안경 하나, 세 단계면 됩니다</h2><ol>${HOW.map(([t, x]) => `<li><h3>${t}</h3><p>${x}</p></li>`).join("")}</ol></section>
-    <section class="say"><img src="${samplePhoto("s2")}" alt="" loading="lazy"><div><h2>대표님은<br>평소처럼 말씀하세요</h2>
-      <dl><dt>대표님 말씀</dt><dd>다리가 잘 휘어서 안 부러져요</dd><dt>손님이 읽는 문장</dt><dd>다리 탄성이 좋아 편하게 휘어집니다</dd><dt>바이어가 읽는 문장</dt><dd lang="en">Flexible temples</dd></dl></div></section>
-    <section class="last"><h2>손님도 바이어도 눈여겨보는 안경으로</h2><p>EyeOn(아이온)은 '눈여겨본다'는 뜻의 keep an eye on에서 따온 이름입니다.</p><p class="acts">${start}</p></section>
+    ${homeLowerHTML(start)}
     <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 화면 시안이며 AI는 연결 전입니다. 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
   </div>`;
 }
