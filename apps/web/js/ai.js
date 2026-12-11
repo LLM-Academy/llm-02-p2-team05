@@ -1,0 +1,311 @@
+// AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착샷.
+// 키는 서버에만 있습니다. 서버가 꺼져 있으면 AI 없이 기존 화면 그대로 동작합니다.
+const AI_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8000" : ""; // 서버를 배포하면 여기에 주소를 넣습니다
+const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", pose: "front", scene: "studio", item: -1, src: "", shots: [], seed: 1 } };
+
+async function callAI(path, body) {
+  const form = body instanceof FormData;
+  let r;
+  try {
+    r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers: form ? {} : { "Content-Type": "application/json" }, signal: AbortSignal.timeout(240000) } : { signal: AbortSignal.timeout(5000) });
+  } catch { throw new Error("AI 서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인해 주세요."); }
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof out.detail === "string" ? out.detail : "AI가 처리하지 못했습니다. 다시 해 주세요.");
+  return out;
+}
+// 한 번에 하나씩. 끝나면 화면을 다시 그립니다.
+async function withAI(name, job) {
+  if (AI.busy[name]) return;
+  AI.busy[name] = true; AI.err[name] = ""; render();
+  try { return await job(); } catch (e) { AI.err[name] = e.message; } finally { AI.busy[name] = false; render(); }
+}
+const busyHTML = (text) => `<p class="ai-busy" role="status"><span aria-hidden="true"></span>${text}</p>`;
+const errHTML = (name) => (AI.err[name] ? `<p class="bf-err" role="alert">${esc(AI.err[name])}</p>` : "");
+const offHTML = (kind) => (AI[kind] ? "" : `<p class="inote">지금은 AI 서버에 연결되어 있지 않습니다. 서버를 켠 뒤 새로 고침해 주세요.</p>`);
+
+// AI에 보내는 사실. 연락처는 보내지 않습니다.
+function aiFacts(p = S) {
+  return withProduct(p, () => {
+    const out = {}, put = (k, v) => { if (v) out[k] = String(v); };
+    for (const k of ORDER) {
+      if (["photo", "email", "lenses", "pride", "origin", "year", "story"].includes(k) || S.a[k] === undefined || S.a[k] === "ask") continue;
+      put(Q[k].cap, show(k));
+    }
+    put("자랑할 점", (S.a.pride || []).filter((x) => ["light", "flex"].includes(x)).map((x) => label(PRIDES, x)).join(", "));
+    if (S.a.origin === "ok") put("원산지", "Made in Korea");
+    put("브랜드 이름", DB.site.name);
+    for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k], q.show(v)); }
+    return out;
+  });
+}
+const shopFacts = () => { const x = SHOPS.find((y) => y.id === S.shop); return x ? { 이름: x.name, 지역: x.where, 설명: x.does, 중요하게보는것: labels(STYLES, x.style) } : {}; };
+const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.shop]));
+// 정보가 바뀌면 예전 글은 쓰지 않습니다 (틀린 숫자가 남지 않게).
+const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : null);
+
+/* 파일에서 정보 채우기 */
+const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv,.jpg,.jpeg,.png,.webp";
+const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해" };
+const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
+function readHTML() {
+  const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
+  if (AI.busy.read) return `<section class="ai-read">${busyHTML("파일을 읽고 있습니다. 10~30초쯤 걸립니다.")}</section>`;
+  if (mine) return reviewHTML(mine);
+  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">가진 파일을 올리면 AI가 채워 드립니다</h2>
+      <p>카탈로그 PDF, 엑셀 단가표, 소개서, 안경 사진을 대강 올려 주세요. 여기에 끌어다 놓아도 됩니다.</p>
+      <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
+      <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 제품 설명을 붙여 넣으세요…">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
+      ${errHTML("read")}${offHTML("text")}<p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 사진. 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요.</p></div></section>`;
+}
+function reviewHTML(r) {
+  const form = view !== "brand", p = r.products[r.at];
+  const row = (f, brand) => {
+    const now = brand ? bGet(f.key) : S.a[f.key], same = JSON.stringify(now) === JSON.stringify(f.value), old = now && !same ? showAs(f.key, now, brand) : "";
+    if (same) return "";
+    return `<li><label><input type="checkbox" data-take="${brand ? "b" : "p"}:${f.key}"${old ? "" : " checked"}><b>${esc(brand ? BCAP[f.key] : Q[f.key].cap)}</b><span>${esc(showAs(f.key, f.value, brand))}${f.sure ? "" : ' <em>확인 필요</em>'}${old ? `<small>지금 적힌 값: ${esc(old)}. 바꾸려면 체크하세요.</small>` : f.quote ? `<small>“${esc(f.quote)}”</small>` : "<small>사진에서 보고 적었습니다. 맞는지 봐 주세요.</small>"}</span></label></li>`;
+  };
+  const prod = form && p ? p.map((f) => row(f)).join("") : "", brand = r.brand.map((f) => row(f, true)).join("");
+  const nameOf = (x, i) => esc(x.find((f) => f.key === "name")?.value || `제품 ${i + 1}`);
+  const others = r.products.map((x, i) => [x, i]).filter(([, i]) => !form || i !== r.at);
+  const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
+  const none = !prod && !brand && !others.length && !r.photos.length;
+  return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}
+    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}
+    ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
+    ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
+    ${brand ? `<h3>브랜드 정보</h3><ul class="ai-take">${brand}</ul>` : ""}
+    ${form && r.photos.length ? `<h3>안경 사진</h3><ul class="ai-take"><li><label><input type="checkbox" data-take="photos"${S.a.photo === undefined ? " checked" : ""}><b>사진</b><span>안경 사진 ${r.photos.length}장을 넣습니다${S.a.photo === undefined ? "" : "<small>지금 사진이 바뀝니다.</small>"}</span></label></li></ul>` : ""}
+    ${others.length ? `<h3>다른 제품</h3><ul class="ai-take">${others.map(([x, i]) => `<li><label><input type="checkbox" data-take="n:${i}"${DB.items.some((p) => p.a.name && p.a.name.toLowerCase().endsWith(String(x.find((f) => f.key === "name")?.value || "?").toLowerCase())) ? "" : " checked"}><b>${nameOf(x, i)}</b><span>작업실에 새 제품으로 넣기 (${x.length}칸)</span></label></li>`).join("")}</ul>` : ""}
+    <p class="acts">${none ? "" : `<button type="button" class="main" data-ai="take">고른 것 채우기</button>`}<button type="button" class="sub" data-ai="read-close">${none ? "다시 올리기" : "그만두기"}</button></p></section>`;
+}
+function readFiles(files) {
+  const of = S, list = [...files].slice(0, 6), body = new FormData();
+  list.forEach((f) => body.append("files", f));
+  if (AI.note.trim()) body.append("note", AI.note);
+  return withAI("read", async () => {
+    const out = await callAI("read", body);
+    const order = [...out.glasses].sort((a, b) => (b.view === "front") - (a.view === "front"));
+    AI.read = { ...out, of, at: 0, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
+  });
+}
+async function takeRead() {
+  const r = AI.read, on = new Set([...document.querySelectorAll("[data-take]")].filter((x) => x.checked).map((x) => x.dataset.take));
+  const put = (a, f) => { a[f.key] = f.key === "name" ? withBrand(f.value).slice(0, 40) : f.value; };
+  for (const f of r.brand) if (on.has("b:" + f.key)) {
+    if (f.key === "site") DB.site.name = f.value; else if (BRAND.includes(f.key)) setBrand(f.key, f.value); else DB.brand[f.key] = f.value;
+    bSaved = true;
+  }
+  (r.products[r.at] || []).forEach((f) => { if (on.has("p:" + f.key)) { put(S.a, f); delete fErr[f.key]; } });
+  r.products.forEach((x, i) => { if (on.has("n:" + i)) { const p = newProduct(); x.forEach((f) => put(p.a, f)); p.a.name ||= withBrand(`제품 ${i + 1}`); DB.items.push(p); } });
+  AI.read = null; AI.note = "";
+  if (on.has("photos")) try {
+    const [first, ...rest] = r.photos;
+    S.photo = await preparePhoto(first.file); S.a.photo = "upload";
+    S.extra = await Promise.all(rest.slice(0, 3).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
+  } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
+  render();
+}
+
+/* 요약 */
+function aiSummary() {
+  const of = S, key = copyKey();
+  return withAI("summary", async () => { of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) }; });
+}
+function summaryHTML() {
+  if (!AI.text && !S.sum) return "";
+  if (AI.busy.summary) return `<section class="ai-sum">${busyHTML("AI가 강점을 정리하고 있습니다.")}</section>`;
+  const x = S.sum, old = x && x.key !== copyKey();
+  return `<section class="ai-sum"><div class="ai-sum-top"><h2>AI 요약</h2>${AI.text ? `<button type="button" class="sub" data-ai="summary">${x ? "다시 정리" : "강점 정리하기"}</button>` : ""}</div>${errHTML("summary")}
+    ${x ? `${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}${x.strengths.length ? `<ul>${x.strengths.map((s) => `<li><b>${esc(s.name)}</b><small>근거: ${esc(s.evidence.join(", "))}</small></li>`).join("")}</ul>` : `<p>근거가 있는 강점을 아직 찾지 못했습니다. 정보를 더 적어 주세요.</p>`}${x.customer ? `<p>맞는 고객: ${esc(x.customer)}</p>` : ""}${x.conflicts.length ? `<p class="bf-err">확인해 주세요: ${esc(x.conflicts.join(" / "))}</p>` : ""}` : ""}</section>`;
+}
+
+/* 판매처 추천: 조건을 바꾸고 1초 쉬면 다시 묻습니다 */
+let shopWait = 0;
+function aiShops() {
+  if (!AI.text || demo) return null;
+  const w = wants(), list = SHOPS.filter((x) => w.where === "all" || x.where === w.where);
+  const key = JSON.stringify([aiFacts(), w]), got = AI.shops[key];
+  if (got) return got;
+  clearTimeout(shopWait);
+  shopWait = setTimeout(async () => {
+    if (view || S.step !== "shop" || AI.shops[key]) return;
+    const body = {
+      facts: aiFacts(), wants: { 가격대: label(PRICES, w.price), 나이대: label(TARGETS, w.age), 스타일: labels(STYLES, w.style), 지역: label(WHERE, w.where) },
+      shops: list.map((x) => ({ id: x.id, 이름: x.name, 지역: x.where, 가격대: labels(PRICES, x.price), 나이대: labels(TARGETS, x.age), 중요하게보는것: labels(STYLES, x.style), 설명: x.does })),
+    };
+    try { AI.shops[key] = await callAI("shops", body); } catch { AI.shops[key] = { picks: [], failed: true }; }
+    if (!view && S.step === "shop") render();
+  }, 1000);
+  return { wait: true, picks: [] };
+}
+
+/* 홍보물 글과 말로 고치기 */
+const droppedText = (r) => (r.dropped.length ? ` 근거를 확인하지 못한 문장 ${r.dropped.length}개는 뺐습니다.` : "") + (r.checked ? "" : " 다만 AI 검수를 하지 못했으니 글을 한 번 더 봐 주세요.");
+function aiCopy() {
+  if (!AI.text || demo || copyNow()) return;
+  const of = S, key = copyKey(), was = confirmed();
+  return withAI("copy", async () => {
+    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() });
+    of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"];
+    if (was) of.okInfo = infoKey(of);
+    of.log.push({ who: "agent", text: `${withProduct(of, () => shopName())}에 맞춰 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
+  });
+}
+function aiRevise(text) {
+  const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, all: true };
+  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { design: S.page.design, big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
+  me(text);
+  return withAI("chat", async () => {
+    let r;
+    try { r = await callAI("chat", body); } catch (e) { of.log.push({ who: "agent", text: e.message }); return; }
+    let fact = false;
+    for (const x of r.actions) {
+      if (x.do === "copy") of.copy = x.copy;
+      if (x.do === "design") of.page.design = of.page.bookDesign = x.value;
+      if (x.do === "toggle") of.page[x.value] = x.on;
+      if (x.do === "fact") { of.a[x.key] = x.value; fact = true; }
+    }
+    if (r.actions.length) {
+      if (r.actions.some((x) => x.do === "copy")) of.copyKey = copyKey(of);
+      if (was) of.okInfo = infoKey(of);
+      of.undo = [...of.undo, before].slice(-10);
+      of.history = [...of.history, { what: r.reply || "AI가 고침", text }];
+      of.changed = fact ? ["specs", "terms"] : ["hero", "design"];
+    }
+    of.log.push({ who: "agent", text: (r.reply || (r.actions.length ? "고쳤습니다." : "이 요청은 처리하지 못했습니다. 다르게 말씀해 주세요.")) + droppedText(r) });
+    if (fact && of === S) setTimeout(aiCopy); // 숫자가 바뀌면 글도 다시 씁니다
+  });
+}
+
+/* 판매처에 보낼 글 */
+function messageHTML() {
+  const x = S.msg, ok = x && x.key === copyKey();
+  if (!AI.text && !ok) return "";
+  return `<section class="ai-msg"><h2>보낼 글</h2>${AI.busy.msg ? busyHTML("보낼 글을 쓰고 있습니다.") : `<p>AI가 ${esc(shopName())}에 보낼 글을 씁니다. 보내는 것은 대표님이 직접 하십니다.</p>${errHTML("msg")}${ok ? `<label class="sr" for="ai-msg">보낼 글</label><textarea id="ai-msg" rows="9">${esc(`${x.subject}\n\n${x.body}`)}</textarea>` : ""}<p class="acts"><button type="button" class="${ok ? "sub" : "main"}" data-ai="msg">${ok ? "다시 쓰기" : "보낼 글 쓰기"}</button>${ok ? `<button type="button" class="main" data-ai="msg-copy">글 복사하기</button>` : ""}</p>`}</section>`;
+}
+
+/* 착샷 만들기 */
+const MODELS = [["1", "모던 단발", "20대"], ["2", "산뜻한 짧은 머리", "20대"], ["3", "부드러운 긴 머리", "30대"], ["4", "단정한 직장인", "30대"], ["5", "차분한 묶음 머리", "40대"], ["6", "멋진 은발", "60대"]];
+const POSES = [["front", "정면"], ["tilt", "고개 기울이기"], ["turn", "살짝 옆"], ["chin", "턱 괴기"]];
+const SCENES = [["studio", "밝은 스튜디오"], ["white", "흰 배경"], ["cafe", "카페"], ["street", "거리"], ["dark", "어두운 스튜디오"]];
+const AI_NOTE = "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.";
+const wearModel = () => AI.wear.model || { young: "1", middle: "5", senior: "6" }[(DB.brand.target || [])[0]] || "3";
+const photoOf = (p) => p.photo || (Object.hasOwn(SAMPLES, p.a.photo || "") ? samplePhoto(p.a.photo, 900) : "");
+function wearSource() {
+  const w = AI.wear;
+  if (w.item === -2) return w.src;
+  if (!photoOf(DB.items[w.item] || fresh())) w.item = photoOf(S) ? DB.items.indexOf(S) : DB.items.findIndex(photoOf);
+  return w.item >= 0 ? photoOf(DB.items[w.item]) : "";
+}
+function wearHTML() {
+  const w = AI.wear, src = wearSource(), wear = w.mode === "wear", now = wearModel();
+  const chips = (k, list) => `<div class="bf-chips" role="group">${list.map(([v, t]) => `<button type="button" data-ai="w-${k}:${v}" aria-pressed="${w[k] === v}">${t}</button>`).join("")}</div>`;
+  const have = DB.items.map((p, i) => [p, i]).filter(([p]) => photoOf(p));
+  const badge = (c) => ({ same: `<em class="ok">원본과 비슷합니다</em>`, different: `<em class="warn">원본과 다를 수 있습니다</em>`, unknown: `<em class="warn">비교하지 못했습니다</em>` })[c.status];
+  const target = w.item >= 0 ? DB.items[w.item] : null, gallery = DB.shots || [];
+  const shot = (x, i) => `<li><img src="${x.image}" alt="AI ${x.mode === "wear" ? "착샷" : "제품컷"} ${i + 1}"><div>${badge(x.check)}${x.check.diff.length ? `<small>${esc(x.check.diff.join(" / "))}</small>` : ""}<p class="acts">${target ? `<button type="button" class="main" data-ai="w-use:${i}"${x.used ? " disabled" : ""}>${x.used ? "넣었습니다" : "상세페이지에 쓰기"}</button>` : ""}<button type="button" class="sub" data-ai="w-keep:${i}"${x.kept ? " disabled" : ""}>${x.kept ? "담았습니다" : "사진함에 담기"}</button><a class="sub" href="${x.image}" download="eyeon_shot_${i + 1}.jpg">내려받기</a></p></div></li>`;
+  return `<div class="wide wear"><div class="head"><h1>착샷 만들기</h1></div><p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
+    <div class="wear-grid"><div class="wear-set">
+      <section><h2>1. 안경 사진</h2><div class="wear-src" data-drop-wear>${src ? `<img src="${src}" alt="고른 안경">` : `<p>정면 사진을 올리거나 끌어다 놓으세요</p>`}</div>
+        <div class="bf-chips" role="group" aria-label="안경 사진">${have.map(([p, i]) => `<button type="button" data-ai="w-item:${i}" aria-pressed="${w.item === i}">${esc(p.a.name || "이름 없는 제품")}</button>`).join("")}${w.src ? `<button type="button" data-ai="w-item:-2" aria-pressed="${w.item === -2}">방금 올린 사진</button>` : ""}<button type="button" data-ai="w-file">사진 올리기</button></div></section>
+      <section><h2>2. 만들 사진</h2>${chips("mode", [["wear", "모델 착용샷"], ["product", "제품만"]])}</section>
+      ${wear ? `<section><h2>3. 모델</h2><div class="wear-models" role="group" aria-label="모델">${MODELS.map(([v, t, age]) => `<button type="button" data-ai="w-model:${v}" aria-pressed="${now === v}"><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!w.model && now === v ? " · 추천" : ""}</small></button>`).join("")}</div></section><section><h2>4. 포즈</h2>${chips("pose", POSES)}</section>` : ""}
+      <section><h2>${wear ? 5 : 3}. 배경</h2>${chips("scene", SCENES)}</section>
+    </div><div class="wear-out" aria-live="polite">
+      <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button></p>
+      ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~40초쯤 걸립니다.") : ""}
+      ${w.shots.length ? `<figure class="wear-ref"><img src="${w.from}" alt="원본 안경"><figcaption>원본 안경. 테 모양, 색, 다리가 같은지 비교해 주세요.</figcaption></figure><ul class="wear-shots">${w.shots.map(shot).join("")}</ul><p class="ai-small">${AI_NOTE}</p>` : AI.busy.wear ? "" : `<div class="wear-empty">${wear ? `<img src="assets/models/model_${now}.jpg" alt="고른 모델">` : ""}<p>${src ? "준비됐습니다. 위의 버튼을 누르면 여기에 나옵니다." : "먼저 안경 사진을 골라 주세요."}</p></div>`}
+    </div></div>
+    ${gallery.length ? `<section class="wear-box"><h2>사진함 ${gallery.length}/8</h2><ul>${gallery.map((x, i) => `<li><img src="${x}" alt="담아 둔 사진 ${i + 1}" loading="lazy"><a href="${x}" download="eyeon_box_${i + 1}.webp">내려받기</a><button type="button" class="link" data-ai="w-drop:${i}">빼기</button></li>`).join("")}</ul></section>` : ""}</div>`;
+}
+async function smaller(src) { // 브라우저에 저장할 수 있게 줄입니다
+  const bmp = await createImageBitmap(await (await fetch(src)).blob()), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+  const cv = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/webp", 0.82);
+}
+function makeShots() {
+  const w = AI.wear, src = wearSource(), mode = w.mode, model = wearModel();
+  if (!src) return;
+  w.shots = [];
+  return withAI("wear", async () => {
+    let photo;
+    try { photo = await (await fetch(src)).blob(); } catch { throw new Error("안경 사진을 불러오지 못했습니다. 직접 올려 주세요."); }
+    const one = async () => {
+      const body = new FormData();
+      for (const [k, v] of Object.entries({ mode, model, pose: w.pose, scene: w.scene, seed: w.seed++ })) body.append(k, v);
+      body.append("photo", photo, "glasses.jpg");
+      return { ...(await callAI("wear", body)), mode };
+    };
+    const got = await Promise.allSettled([one(), one()]), ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
+    if (!ok.length) throw got[0].reason;
+    w.from = src; w.shots = ok;
+  });
+}
+async function useShot(x) {
+  const p = DB.items[AI.wear.item];
+  if (!p || x.used) return;
+  if (p.extra.length >= 3) { AI.err.wear = "추가 사진은 3장까지입니다. 제품 정보에서 한 장을 빼 주세요."; return render(); }
+  const src = await smaller(x.image), was = confirmed(p);
+  p.extra = [...p.extra, { src, kind: x.mode === "wear" ? "wear" : "zoom", ai: true }];
+  if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
+  x.used = true; render();
+}
+async function wearFile(file) {
+  if (!file) return;
+  try { AI.wear.src = await shrinkPhoto(file); AI.wear.item = -2; AI.wear.shots = []; AI.err.wear = ""; } catch { AI.err.wear = "사진을 열지 못했습니다. JPG나 PNG를 올려 주세요."; }
+  render();
+}
+
+/* 누르기 */
+function pickAny(accept, multiple, then) {
+  const f = Object.assign(document.createElement("input"), { type: "file", accept, multiple });
+  f.onchange = () => f.files.length && then(f.files);
+  f.click();
+}
+async function aiClick(what, button) {
+  const i = what.indexOf(":"), name = i < 0 ? what : what.slice(0, i), v = i < 0 ? "" : what.slice(i + 1), w = AI.wear;
+  if (name === "pick-files") return pickAny(READ_TYPES, true, readFiles);
+  if (name === "read-note") { if (AI.note.trim()) return readFiles([]); AI.err.read = "글을 먼저 붙여 넣어 주세요."; return render(); }
+  if (name === "read-at") { AI.read.at = Number(v); return render(); }
+  if (name === "read-close") { AI.read = null; return render(); }
+  if (name === "take") return takeRead();
+  if (name === "summary") return aiSummary();
+  if (name === "msg") {
+    const of = S, key = copyKey(), lang = SHOPS.find((x) => x.id === S.shop)?.where === "해외" ? "영어" : "한국어";
+    return withAI("msg", async () => { of.msg = { key, ...(await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), 언어: lang } })) }; if (!S.photo && of === S) of.msg.body += "\n\n" + shareLink(); });
+  }
+  if (name === "msg-copy") return copy($("#ai-msg").value, button);
+  if (name === "wear") return makeShots();
+  if (name === "w-file") return pickAny("image/*", false, (f) => wearFile(f[0]));
+  if (name === "w-item") { w.item = Number(v); w.shots = []; return render(); }
+  if (name === "w-use") return useShot(w.shots[v]);
+  if (name === "w-keep") {
+    if ((DB.shots || []).length >= 8) { AI.err.wear = "사진함은 8장까지입니다. 아래에서 한 장을 빼 주세요."; return render(); }
+    const x = w.shots[v]; x.kept = true; DB.shots = [await smaller(x.image), ...(DB.shots || [])]; return render();
+  }
+  if (name === "w-drop") { DB.shots.splice(Number(v), 1); return render(); }
+  if (name.startsWith("w-")) { w[name.slice(2)] = v; return render(); }
+}
+
+async function startAI() {
+  const full = $("#full");
+  full.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-ai]");
+    if (!b || b.disabled) return;
+    await aiClick(b.dataset.ai, b);
+    document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`)?.focus({ preventScroll: true });
+  });
+  full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; });
+  for (const type of ["dragover", "drop"]) full.addEventListener(type, (e) => {
+    const box = e.target.closest("[data-drop-read], [data-drop-wear]");
+    if (!box || !e.dataTransfer?.types.includes("Files")) return;
+    e.preventDefault();
+    if (type === "dragover" || !e.dataTransfer.files.length) return;
+    if (box.dataset.dropWear !== undefined) wearFile(e.dataTransfer.files[0]); else if (AI.text) readFiles(e.dataTransfer.files);
+  });
+  if (!AI_URL || shared || demo) return;
+  try { Object.assign(AI, await callAI("status")); } catch { return; /* 서버가 꺼져 있으면 AI 없이 씁니다 */ }
+  if (AI.text) $(".note").textContent = "AI가 쓴 글은 틀릴 수 있습니다. 승인하기 전에 확인해 주세요.";
+  render();
+}

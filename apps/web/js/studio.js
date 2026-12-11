@@ -1,9 +1,9 @@
-// 화면 시안. 질문 순서와 답은 정해져 있고, 나중에 submit()과 revise()를 에이전트 API로 바꿉니다.
+// 화면 시안. 질문 순서와 답은 정해져 있고, AI 연결은 ai.js에 있습니다.
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "shop", "pick", "more", "share", "buyer", "about", "signup", "role", "soon"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "form", "info", "shop", "pick", "more", "share", "buyer", "wear", "about", "signup", "role", "soon"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -91,7 +91,7 @@ function loadDB() {
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {} };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -111,7 +111,7 @@ const hasMinimum = () => S.a.photo !== undefined;
 const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => [x.src.length, x.kind])]);
 // 디자인은 내용이 아니라서 바꿔도 다시 승인받지 않습니다.
 // 끝의 []는 착용 사진 칸이 있던 자리입니다. 이미 승인한 제품이 다시 승인 전으로 바뀌지 않도록 둡니다.
-const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p);
+const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
 const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["pick", "page", "share"].includes(step) || !!S.shop));
@@ -150,6 +150,7 @@ function prompt() {
 function renderChat() {
   const p = prompt();
   $("#log").innerHTML = S.log.map((m) => `<p class="${m.who}">${esc(m.text)}</p>`).join("") +
+    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" ? errHTML("copy") : "") +
     `<p class="now">${esc(p.ask)}</p>${p.hint ? `<p class="hint">${esc(p.hint)}</p>` : ""}${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}`;
   $("#chips").innerHTML = p.chips.map(([v, t, kind]) => {
     const cls = ["go", "quiet"].includes(kind) ? kind : "";
@@ -217,11 +218,12 @@ function choose(v) {
   }
   if (v === "approve") return approvePage();
   revise(v);
+  if (S.copy) aiCopy(); // 숫자를 바꿨으면 글도 다시 씁니다
 }
 
 function submit(text) {
   error = "";
-  if (S.step === "page") return revise(text);
+  if (S.step === "page") return AI.busy.chat ? undefined : AI.text ? aiRevise(text) : revise(text);
   if (S.follow.length || !S.cur) { error = "위 버튼 중에 골라 주세요."; return render(); }
   const q = Q[S.cur];
   const exact = !q.multi && !["photo", "name"].includes(S.cur) && q.chips.find((c) => c[1] === text);
@@ -273,12 +275,12 @@ function fillExample() {
 function revise(text) {
   if (text === "undo") {
     const u = S.undo.pop(), was = confirmed();
-    Object.assign(S, { a: { ...u.a, ...DB.brand }, page: { ...u.page, design: S.page.design }, history: u.history, changed: [] });
+    Object.assign(S, { a: { ...u.a, ...DB.brand }, page: u.all ? u.page : { ...u.page, design: S.page.design }, history: u.history, changed: [] }, "copy" in u ? { copy: u.copy, copyKey: u.copyKey } : {});
     if (was) S.okInfo = infoKey();
     me("방금 수정 되돌리기"); say("되돌렸습니다.");
     return render();
   }
-  const was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history] };
+  const was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey };
   const n = (text.match(/\d+/g) || []).pop();
   const dims = size();
   let what = "", secs = [];
@@ -355,7 +357,7 @@ const row = (en, ko, v, vko) => `<dt>${en}<span class="ko">${ko}</span></dt><dd>
 function checks() {
   const a = S.a, out = ORDER.filter((k) => isOpen(k)).map((k) => [k, `${Q[k].cap}: 아직 답하지 않았습니다`]);
   if (a.material && !MATERIALS.some((m) => m[0] === a.material)) out.push(["material", "소재: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
-  if (a.story && !STORIES.some((x) => x[0] === a.story)) out.push(["story", "브랜드 이야기: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
+  if (a.story && !STORIES.some((x) => x[0] === a.story) && !copyNow()?.brand?.length) out.push(["story", "브랜드 이야기: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
   if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 Made in Korea를 넣습니다"]);
   if (a.origin === "no") out.push(["origin", "원산지: 업체와 표기를 정할 때까지 문구를 뺐습니다"]);
   if (noKind()) out.push(["photo", `사진: 종류를 고르지 않은 사진이 ${noKind()}장 있습니다`]);
@@ -387,20 +389,21 @@ function pageText() {
       ${row("Lead time", "납기", ...(a.lead && a.lead !== "ask" ? [`${a.lead} days after order confirmation`, `주문 확정 뒤 ${a.lead}일`] : ask))}
       ${row("Samples", "샘플", ...({ paid: ["Available, paid", "유료"], free: ["Available, free of charge", "무료"] }[a.sample] || ask))}
       ${row("Wholesale price", "도매가", "Available on request", "문의한 바이어에게만 안내")}`;
-  const tale = STORIES.find((x) => x[0] === a.story);
+  const tale = STORIES.find((x) => x[0] === a.story), ai = copyNow(), two = (x) => [x.en, x.ko];
   const maker = [a.year && [`Making eyewear since ${a.year}.`, `${a.year}년부터 안경을 만들고 있습니다.`], tale && [tale[2], tale[1]]].filter(Boolean);
-  return { mat, w, colors, maker, lead, short, sub, subKo, specs, terms };
+  const made = ai?.sub ? two(ai.sub) : [sub, subKo];
+  return { mat, w, colors, maker: ai?.brand?.length ? ai.brand.map(two) : maker, lead: ai?.lead ? two(ai.lead) : lead, short, sub: made[0], subKo: made[1], points: ai?.points?.length ? ai.points.map(two) : null, specs, terms };
 }
 
 function pageHTML(korean, style = S.page.design || "basic") {
   const a = S.a, P = S.page, x = pageText(), [l, b] = size(), pride = a.pride || [];
   const mark = (s) => (S.step === "page" && S.changed.includes(s) ? " changed" : "");
-  const points = [
+  const points = x.points || [
     pride.includes("light") && x.w && [`Light to wear: ${x.w[0]}`, `가벼운 착용감: ${x.w[1]}`],
     pride.includes("flex") && ["Flexible temples", "탄성이 좋은 다리"],
     a.size && [`${b} mm bridge, ${l} mm lens width`, `브릿지 ${b}mm, 렌즈폭 ${l}mm`],
   ].filter(Boolean);
-  const design = `<section class="design${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}<ul class="points">${points.map((p) => line(p[0], p[1], "li")).join("")}</ul>${S.extra.length ? `<div class="cuts">${S.extra.map((x) => `<img src="${x.src}" alt="${enOf(PHOTO_KINDS, x.kind) || "Product detail"}">`).join("")}</div>` : ""}</section>`;
+  const design = `<section class="design${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}<ul class="points">${points.map((p) => line(p[0], p[1], "li")).join("")}</ul>${S.extra.length ? `<div class="cuts">${S.extra.map((x) => `<img src="${x.src}" alt="${enOf(PHOTO_KINDS, x.kind) || "Product detail"}">`).join("")}</div>${S.extra.some((x) => x.ai) ? line("Some images were created with AI. The actual product may differ.", "AI로 만든 이미지가 있습니다. 실제 제품과 다를 수 있습니다.") : ""}` : ""}</section>`;
   const made = a.origin === "ok" ? `<section class="craft${mark("craft")}">${line("Origin", "원산지", "h3")}<ul class="points">${a.origin === "ok" ? line("Country of Origin: Korea", "원산지: 한국", "li") : ""}</ul></section>` : "";
   return `<article class="page d-${style} ${korean ? "korean" : ""} ${P.minimal ? "minimal" : ""} ${P.big ? "big" : ""}" lang="en">
     <section class="hero${mark("hero")}">
@@ -433,7 +436,7 @@ function render() {
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
+    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }
@@ -563,7 +566,8 @@ if (location.hash.startsWith("#b=")) {
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "MUYEONG" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "brand", "about", "signup"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "brand", "about", "signup", "wear"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "shop", "pick", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startAuth(); // 로그인 상태 확인
+startAI(); // AI 서버가 켜져 있는지 확인
