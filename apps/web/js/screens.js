@@ -622,7 +622,7 @@ function act(what, button) {
     if (i < 0) return act("new");
     return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "page" : "shop");
   }
-  if (what === "page") { goal = ""; go("page"); aiCopy(); const of = S; Promise.resolve(pageShots()).then(() => { if (of === S && !of.look) aiDesign(); }); return; /* 착샷까지 넣고 디자인합니다 */ }
+  if (what === "page") { goal = ""; go("page"); aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");

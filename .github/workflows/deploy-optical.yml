@@ -3,7 +3,7 @@ name: 안경원 웹 배포 (Vercel)
 # apps/optical(안경원 화면)을 브랜드 웹과 다른 Vercel 프로젝트에 올립니다. 순서: apps/optical/README.md "배포"
 # - dev로 가는 PR: 미리보기 배포 (주소는 실행 요약에 남김)
 # - main: 운영 배포 (자동 승격은 병합 뒤 이 워크플로를 직접 실행)
-# 필요한 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID (브랜드 웹과 같음), VERCEL_OPTICAL_PROJECT_ID
+# 필요한 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID (브랜드 웹과 같음), VERCEL_OPTICAL_PROJECT_ID, VERCEL_PROJECT_ID(로그인 공개 키를 브랜드 웹 프로젝트에서 읽음)
 on:
   pull_request:
     branches: [dev]
@@ -13,6 +13,8 @@ on:
       - 'apps/web/assets/favicon_*.png'
       - 'apps/web/favicon.ico'
       - 'apps/web/templates/summary_card_example_v1.json'
+      - 'apps/web/js/auth_config.js'
+      - '.github/scripts/set_login_key.py'
       - '.github/scripts/add_shared_to_optical.py'
       - '.github/workflows/deploy-optical.yml'
   push:
@@ -23,6 +25,8 @@ on:
       - 'apps/web/assets/favicon_*.png'
       - 'apps/web/favicon.ico'
       - 'apps/web/templates/summary_card_example_v1.json'
+      - 'apps/web/js/auth_config.js'
+      - '.github/scripts/set_login_key.py'
       - '.github/scripts/add_shared_to_optical.py'
       - '.github/workflows/deploy-optical.yml'
   workflow_dispatch:
@@ -47,7 +51,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 공용 파일 복사 (로고, 파비콘, 예시 값)
+      - name: Vercel CLI 설치
+        run: npm install --global vercel@latest
+
+      # 두 웹이 같은 Supabase를 쓰므로 브랜드 웹 Vercel 프로젝트의 SUPABASE_PUBLISHABLE_KEY를 씁니다.
+      - name: 로그인 공개 키 넣기
+        env:
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          target=preview
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then target=production; fi
+          vercel pull --yes --environment="$target" --token="$VERCEL_TOKEN"
+          python3 .github/scripts/set_login_key.py ".vercel/.env.${target}.local"
+
+      - name: 공용 파일 복사 (로고, 파비콘, 로그인 설정, 예시 값)
         run: python3 .github/scripts/add_shared_to_optical.py
 
       - name: 배포 (main이면 운영, 그 밖은 미리보기)
@@ -56,7 +73,6 @@ jobs:
             echo "::warning::VERCEL_OPTICAL_PROJECT_ID가 없어 안경원 웹을 배포하지 않았습니다."
             exit 0
           fi
-          npm install --global vercel@latest
           flag=""
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then flag="--prod"; fi
           url=$(vercel deploy --cwd apps/optical $flag --yes --token="$VERCEL_TOKEN")

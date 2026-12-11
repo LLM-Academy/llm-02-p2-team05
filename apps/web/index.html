@@ -40,6 +40,19 @@
       </div>
     </section>
     <section class="stage" id="stage" aria-label="미리보기"></section>
+    <section class="live" id="live" aria-label="AI가 만드는 과정" hidden>
+      <div class="lv-head"><div><h2 class="lv-title"></h2><p class="lv-now" role="status"></p></div><span class="lv-sec"></span><button type="button" class="lv-close sub">편집 화면 보기</button></div>
+      <ol class="lv-steps"></ol>
+      <div class="lv-body">
+        <div class="lv-view" tabindex="0" aria-label="만들어지는 상세페이지"><div class="lv-paper" inert></div></div>
+        <div class="lv-side">
+          <section class="lv-design" hidden><h3>디자인</h3><p class="lv-plan"></p><div class="lv-colors"></div><pre class="lv-code" tabindex="0" aria-label="AI가 쓰는 코드"></pre></section>
+          <section class="lv-shots" hidden><h3>사진</h3><ul class="lv-tiles"></ul></section>
+          <section class="lv-words" hidden><h3>글</h3><ul></ul></section>
+        </div>
+      </div>
+    </section>
+    <button type="button" class="main" id="live-open" hidden>만드는 과정 보기</button>
   </main>
   <div id="full" hidden></div>
 
@@ -53,6 +66,7 @@
   <script src="js/blocks.js"></script>
   <script src="js/detail.js"></script>
   <script src="js/free.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/screens.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/market.js"></script>

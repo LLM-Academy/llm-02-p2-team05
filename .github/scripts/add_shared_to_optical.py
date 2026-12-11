@@ -13,6 +13,7 @@ SHARED = {  # apps/web의 원본 → apps/optical에 놓을 곳
     "assets/favicon_32.png": "assets/favicon_32.png",
     "assets/favicon_180.png": "assets/favicon_180.png",
     "favicon.ico": "favicon.ico",
+    "js/auth_config.js": "js/auth_config.js",  # 로그인 설정. 공개 키는 배포할 때 set_login_key.py가 먼저 채움
     "templates/summary_card_example_v1.json": "data/summary_card_example_v1.json",
 }
 

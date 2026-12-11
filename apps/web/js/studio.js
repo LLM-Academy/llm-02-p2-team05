@@ -402,6 +402,7 @@ function render() {
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
+  liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
@@ -552,5 +553,6 @@ if (location.hash.startsWith("#b=")) {
   else go(["form", "info", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startMarket(); // 안경원과 주고받기 (market.js)
+startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인
 startAI(); // AI 서버가 켜져 있는지 확인

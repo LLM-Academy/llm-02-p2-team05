@@ -188,3 +188,5 @@
 | 2026-12-11 | `so-jung0729` | fix/웹: 카카오 연결 때 동의 항목을 요청하지 않도록 수정 | [#189](https://github.com/LLM-Academy/llm-02-p2-team05/pull/189) | [20261211_kakao_scope.md](conversations/20261211_kakao_scope.md) |
 | 2026-12-11 | `so-jung0729` | docs/데일리: 5일차 1차 시제품과 시연 피드백 PDF 추가 | [#190](https://github.com/LLM-Academy/llm-02-p2-team05/pull/190) | [20261211_daily_prototype.md](conversations/20261211_daily_prototype.md) |
 | 2026-12-11 | `so-jung0729` | docs/기획: 안경원 도매몰 화면 10개 기획서 추가 | [#191](https://github.com/LLM-Academy/llm-02-p2-team05/pull/191) | [20261211_optical_mall_screens.md](conversations/20261211_optical_mall_screens.md) |
+| 2026-12-11 | `so-jung0729` | feat/안경원: 로그인과 내 페이지 추가 | [#192](https://github.com/LLM-Academy/llm-02-p2-team05/pull/192) | [20261211_optical_login.md](conversations/20261211_optical_login.md) |
+| 2026-12-11 | `so-jung0729` | feat/웹: 상세페이지를 만드는 과정 실시간으로 보기 | [#193](https://github.com/LLM-Academy/llm-02-p2-team05/pull/193) | [20261211_make_live.md](conversations/20261211_make_live.md) |
