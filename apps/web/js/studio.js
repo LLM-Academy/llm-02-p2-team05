@@ -430,7 +430,7 @@ function render() {
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
     $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML }[screen]();
@@ -517,6 +517,16 @@ $("#full").addEventListener("click", (e) => {
 });
 $("#full").addEventListener("change", (e) => {
   if (e.target.name === "rights") $("#approve").disabled = !e.target.checked;
+  if (e.target.name === "emailDomain") { // "직접 입력"을 고르면 주소 칸을 보여 줌
+    const own = e.target.form.elements.emailOwn;
+    own.hidden = e.target.value !== "own";
+    if (!own.hidden) own.focus();
+  }
+  if (e.target.closest(".agree")) { // 가입 약관: 전체 동의와 낱개 동의를 서로 맞춤
+    const box = e.target.closest(".agree"), each = [...box.querySelectorAll("input:not([data-all])")];
+    if (e.target.dataset.all !== undefined) each.forEach((c) => { c.checked = e.target.checked; });
+    box.querySelector("[data-all]").checked = each.every((c) => c.checked);
+  }
   if (e.target.id !== "korean") return;
   S.korean = e.target.checked;
   $(".wide").classList.toggle("korean", S.korean);
@@ -540,6 +550,7 @@ $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.targ
 $("#home").addEventListener("click", () => look("home"));
 $("#mine").addEventListener("click", () => look("list"));
 $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
+$("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
 
 /* 처음 열 때: 바이어 링크, 전체 화면 보기용 예시, 보통 */
 const demoScreen = new URLSearchParams(location.search).get("screen");
