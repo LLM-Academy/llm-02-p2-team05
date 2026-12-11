@@ -155,3 +155,4 @@
 | 2026-12-11 | `pmj1124` | feat/웹: 작업실 화면에도 위 메뉴 줄 보이기 | [#154](https://github.com/LLM-Academy/llm-02-p2-team05/pull/154) | [20261211_workspace_topbar.md](conversations/20261211_workspace_topbar.md) |
 | 2026-12-11 | `so-jung0729` | docs/규칙: 발표 자료를 dev에도 두는 규칙 반영, 깨진 링크 수정 | [#155](https://github.com/LLM-Academy/llm-02-p2-team05/pull/155) | [20261211_rules_links.md](conversations/20261211_rules_links.md) |
 | 2026-12-11 | `so-jung0729` | chore/서버: 환경 변수와 LLM별 모델 정리, 키 목록 문서 추가 | [#156](https://github.com/LLM-Academy/llm-02-p2-team05/pull/156) | [20261211_server_env_models.md](conversations/20261211_server_env_models.md) |
+| 2026-12-11 | `so-jung0729` | docs/기획: 팀 안내 문서와 화면 캡처 추가 | [#160](https://github.com/LLM-Academy/llm-02-p2-team05/pull/160) | [20261211_team_guide.md](conversations/20261211_team_guide.md) |
