@@ -170,3 +170,4 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 착샷 모델·구도·배경을 화보 방식으로 바꾸고 상세페이지에 자동 삽입 | [#169](https://github.com/LLM-Academy/llm-02-p2-team05/pull/169) | [20261211_wear_shot_prompts.md](conversations/20261211_wear_shot_prompts.md) |
 | 2026-12-11 | `so-jung0729` | feat/서버: AI 서버를 웹과 같은 Vercel 프로젝트로 배포 | [#171](https://github.com/LLM-Academy/llm-02-p2-team05/pull/171) | [20261211_server_merge_into_web.md](conversations/20261211_server_merge_into_web.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: AI가 상세페이지 배치를 HTML로 직접 짜도록 변경 | [#172](https://github.com/LLM-Academy/llm-02-p2-team05/pull/172) | [20261211_html_design.md](conversations/20261211_html_design.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 제품 정보에 AI가 찾은 정보 칸 추가, 브랜드·제품 정보 폼을 설정 화면형으로 정리 | [#173](https://github.com/LLM-Academy/llm-02-p2-team05/pull/173) | [20261211_product_ai_form.md](conversations/20261211_product_ai_form.md) |
