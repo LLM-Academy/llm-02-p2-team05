@@ -229,6 +229,8 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
   - `VERCEL_PROJECT_ID`: Vercel 프로젝트 Settings > General의 Project ID (`prj_…`)
 - 조직 소유자가 Vercel GitHub 앱을 승인하면 Git 연동으로 바꿀 수 있습니다. 그때는 이 워크플로를 지워 배포가 두 번 되지 않게 합니다.
 
+- AI 서버(`apps/server/`)는 다른 Vercel 프로젝트에 `.github/workflows/deploy-server.yml`로 따로 올립니다. `main`만 배포하고 Secret `VERCEL_SERVER_PROJECT_ID`가 더 필요합니다. 순서: [apps/server/README.md](../apps/server/README.md#배포-vercel)
+
 ## 이슈
 
 - 이슈는 자동으로 만들지 않습니다. 필요할 때만 사람이 [이슈 템플릿](../.github/ISSUE_TEMPLATE/task.md)으로 직접 만듭니다.

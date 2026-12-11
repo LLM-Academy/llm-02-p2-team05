@@ -16,6 +16,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(health.router)
+app.include_router(ai.open_router)
 app.include_router(ai.router)
 
 if missing := config.missing_keys():
