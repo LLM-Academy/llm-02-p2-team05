@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "soon"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "form", "info", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "soon", "biz"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -399,16 +399,18 @@ function render() {
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, full = FULL.includes(screen);
   document.body.dataset.screen = screen;
-  const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면
+  const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen) && !(screen === "biz" && role() === "shop"); // 왼쪽 메뉴가 있는 작업실 화면
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (inside) renderSide(screen); else $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }
+// 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
+function rerender() { if (!["signup", "role", "biz"].includes(view)) render(); }
 
 /* 누르고 입력하기 */
 $("#chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) choose(b.dataset.v); });
@@ -475,7 +477,14 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.bset) { const k = b.dataset.bset, v = b.dataset.v; setBrandField(k, bGet(k) === v ? "" : v); document.querySelector(`[data-bset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.btog) { const k = b.dataset.btog, v = b.dataset.v, cur = Array.isArray(DB.brand[k]) ? DB.brand[k] : []; setBrandField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-btog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.smode) { sMode = b.dataset.smode; sError = ""; look("signup"); }
-  if (b.dataset.sns) authOn ? socialAuth(b.dataset.sns) : afterLogin(); // 설정이 비어 있으면 시안 동작
+  if (b.dataset.link) linkSocial(b);
+  if (b.dataset.way || (b.dataset.sns && sMode === "signup")) { // 가입은 하시는 일부터 고르고
+    sRole = document.querySelector('#sform [name="role"]:checked')?.value || sRole;
+    sError = sRole ? "" : "하시는 일을 먼저 골라 주세요.";
+    if (sError) return showError("signup");
+    if (b.dataset.way && sWay !== b.dataset.way) { sWay = b.dataset.way; look("signup"); $('#sform [name="emailId"]').focus(); }
+  }
+  if (b.dataset.sns) authOn ? socialAuth(b.dataset.sns) : mockSocial(b.dataset.sns); // 설정이 비어 있으면 시안 동작
   if (b.dataset.qv) choose(b.dataset.qv);
   if (b.dataset.fset) { const k = b.dataset.fset, v = b.dataset.v; setField(k, S.a[k] === v ? "" : v); document.querySelector(`[data-fset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
@@ -490,6 +499,7 @@ $("#full").addEventListener("click", (e) => {
   }
 });
 $("#full").addEventListener("change", (e) => {
+  if (e.target.name === "role") { sRole = e.target.value; sError = ""; $("#full .error")?.remove(); paintBiz(sRole); }
   if (e.target.name === "rights") $("#approve").disabled = !e.target.checked;
   if (e.target.name === "emailDomain") { // "직접 입력"을 고르면 주소 칸을 보여 줌
     const own = e.target.form.elements.emailOwn;
@@ -512,6 +522,8 @@ $("#full").addEventListener("toggle", (e) => { if (e.target.id === "bmore") bMor
 $("#full").addEventListener("submit", (e) => {
   e.preventDefault();
   if (e.target.id === "sform") submitSignup(e.target);
+  if (e.target.id === "jform") submitJoin(e.target);
+  if (e.target.id === "bizform") submitBiz(e.target);
   if (e.target.id === "qform") { const t = $("#qtext").value.trim(); if (t) submit(t); }
 });
 document.addEventListener("click", (e) => {
@@ -524,7 +536,7 @@ $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.targ
 $("#home").addEventListener("click", () => look("home"));
 $("#mine").addEventListener("click", () => look("list"));
 $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
-$("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
+$("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; sWay = ""; look("signup"); });
 
 /* 처음 열 때: 바이어 링크, 전체 화면 보기용 예시, 보통 */
 const demoScreen = new URLSearchParams(location.search).get("screen");
@@ -537,7 +549,7 @@ if (location.hash.startsWith("#b=")) {
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "MUYEONG" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "brand", "about", "signup", "wear"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "brand", "about", "signup", "role", "biz", "wear"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startAuth(); // 로그인 상태 확인

@@ -319,5 +319,5 @@ async function startAI() {
   if (!AI_URL || shared || demo) return;
   try { Object.assign(AI, await callAI("status")); } catch { return; /* 서버가 꺼져 있으면 AI 없이 씁니다 */ }
   if (AI.text) $(".note").textContent = "AI가 쓴 글은 틀릴 수 있습니다. 승인하기 전에 확인해 주세요.";
-  render();
+  rerender();
 }
