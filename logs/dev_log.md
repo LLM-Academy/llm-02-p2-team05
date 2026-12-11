@@ -162,3 +162,5 @@
 | 2026-12-11 | `lovechoi527` | docs/기획: 결정 기록 v1, 스펙 v2, 범위 정리 (12/11 팀 가이드 기준) | [#162](https://github.com/LLM-Academy/llm-02-p2-team05/pull/162) | [20261211_day4_docs.md](conversations/20261211_day4_docs.md) |
 | 2026-12-11 | `lovechoi527` | docs/research: G01 무게 22g→20g 반영 | [#163](https://github.com/LLM-Academy/llm-02-p2-team05/pull/163) | [20261211_g01_weight_20g.md](conversations/20261211_g01_weight_20g.md) |
 | 2026-12-11 | `seongjihan-19` | feat/웹: 안경원 화면 11~14와 예시 값 추가 | [#164](https://github.com/LLM-Academy/llm-02-p2-team05/pull/164) | [20261211_summary_block_examples.md](conversations/20261211_summary_block_examples.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 사진 벽에 입력 카드 → 결과물 벽 모션 추가 | [#165](https://github.com/LLM-Academy/llm-02-p2-team05/pull/165) | [20261211_home_wall_motion.md](conversations/20261211_home_wall_motion.md) |
+| 2026-12-11 | `so-jung0729` | feat/서버: AI 서버 Vercel 배포 준비와 로그인·큰 파일 처리 추가 | [#167](https://github.com/LLM-Academy/llm-02-p2-team05/pull/167) | [20261211_vercel_ai_server.md](conversations/20261211_vercel_ai_server.md) |

@@ -6,7 +6,9 @@ from pathlib import Path
 from src.agent import llm
 from src.agent.files import small_jpeg
 
-MODELS = Path(__file__).resolve().parents[3] / "web" / "assets" / "models"
+ROOT = Path(__file__).resolve().parents[2]
+# 배포할 때는 web 폴더가 없어, deploy-server.yml이 models/로 복사해 둡니다.
+MODELS = ROOT / "models" if (ROOT / "models").exists() else ROOT.parent / "web" / "assets" / "models"
 POSES = {
     "front": "Keep the pose of image 1: facing the camera.",
     "tilt": "Change only the pose: the head is tilted about 10 degrees.",

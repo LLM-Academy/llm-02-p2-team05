@@ -1,0 +1,53 @@
+name: AI 서버 배포 (Vercel)
+
+# apps/server를 웹과 다른 Vercel 프로젝트에 올립니다. 순서와 환경 변수: apps/server/README.md "배포"
+# main에서만 운영 배포합니다 (미리보기 없음). 자동 승격은 병합 뒤 이 워크플로를 직접 실행합니다.
+# 필요한 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID (웹과 같음), VERCEL_SERVER_PROJECT_ID
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/server/**'
+      - '.github/workflows/deploy-server.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: true
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_SERVER_PROJECT_ID }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 테스트
+        working-directory: apps/server
+        run: |
+          pip install -q -r requirements-dev.txt
+          python -m pytest -q
+
+      - name: 착샷 모델 사진 복사
+        run: cp -r apps/web/assets/models apps/server/models
+
+      - name: 배포
+        run: |
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::VERCEL_SERVER_PROJECT_ID가 없어 AI 서버를 배포하지 않았습니다."
+            exit 0
+          fi
+          npm install --global vercel@latest
+          vercel deploy --cwd apps/server --prod --yes --token="$VERCEL_TOKEN"

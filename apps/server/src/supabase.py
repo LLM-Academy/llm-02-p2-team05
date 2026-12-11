@@ -1,0 +1,64 @@
+"""Supabase에 묻는 일: 로그인과 AI 사용 횟수 확인, 큰 파일 가져오기.
+
+비밀 키를 쓰지 않습니다. 사용자의 로그인 토큰을 그대로 넘겨, 본인 것만 다루는지는 Supabase가 판단합니다 (sql/ai_server_v1.sql).
+"""
+
+import logging
+import os
+import re
+
+import httpx
+from fastapi import Header, HTTPException
+
+from src.agent.files import FileError
+
+BUCKET = "ai-uploads"
+PATH = re.compile(r"[0-9a-f-]{36}/[0-9a-f-]{36}")  # 사용자 id/파일 id
+log = logging.getLogger("uvicorn.error")
+
+
+def _call(method: str, path: str, token: str, **more) -> httpx.Response:
+    url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    if not (url and key):
+        raise HTTPException(503, "AI 서버에 로그인 설정이 없습니다. 팀에 알려 주세요.")
+    try:
+        return httpx.request(method, url + path, headers={"apikey": key, "Authorization": f"Bearer {token}"}, timeout=30, **more)
+    except httpx.HTTPError:
+        raise HTTPException(503, "로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.") from None
+
+
+def login(authorization: str = Header("")) -> str:
+    """로그인한 사람인지 확인하고 오늘 쓴 횟수를 1 올립니다. 로그인 토큰을 돌려줍니다."""
+    if os.getenv("AI_LOGIN") == "off" and not os.getenv("VERCEL"):  # 내 컴퓨터에서만
+        return ""
+    kind, _, token = authorization.partition(" ")
+    if kind.lower() != "bearer" or not token:
+        raise HTTPException(401, "로그인한 뒤 AI를 쓸 수 있습니다.")
+    r = _call("POST", "/rest/v1/rpc/use_ai", token, json={})
+    if r.status_code in (401, 403):
+        raise HTTPException(401, "로그인이 끝났습니다. 다시 로그인해 주세요.")
+    answer = r.text.strip('"') if r.status_code == 200 else None
+    if answer == "user":
+        raise HTTPException(429, "오늘 쓸 수 있는 AI 횟수를 다 썼습니다. 내일 다시 해 주세요.")
+    if answer == "all":
+        raise HTTPException(429, "오늘은 이용자가 많아 AI를 더 쓸 수 없습니다. 내일 다시 해 주세요.")
+    if answer != "ok":  # 확인하지 못하면 막음
+        log.error("use_ai 실패 (%s). sql/ai_server_v1.sql을 실행했는지 확인하세요.", r.status_code)
+        raise HTTPException(503, "AI를 쓸 수 있는지 확인하지 못했습니다. 잠시 뒤 다시 해 주세요.")
+    return token
+
+
+def take_file(token: str, path: str) -> bytes:
+    """웹이 Supabase에 올려 둔 파일을 가져오고, 저장소에서는 지웁니다."""
+    if not token or not PATH.fullmatch(path):
+        raise FileError("파일 위치가 맞지 않습니다. 다시 올려 주세요.")
+    r = _call("GET", f"/storage/v1/object/authenticated/{BUCKET}/{path}", token)
+    if r.status_code != 200:
+        raise FileError("올린 파일을 찾지 못했습니다. 다시 올려 주세요.")
+    try:
+        gone = _call("DELETE", f"/storage/v1/object/{BUCKET}/{path}", token).status_code == 200
+    except HTTPException:
+        gone = False
+    if not gone:
+        log.warning("올린 파일을 지우지 못했습니다.")  # 웹도 끝나면 한 번 더 지움
+    return r.content
