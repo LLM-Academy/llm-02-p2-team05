@@ -28,7 +28,7 @@ p { margin: 0; }
 .service .logo { height: 1em; width: auto; flex: none; display: block; }
 [hidden] { display: none !important; }
 .tools { display: flex; justify-content: flex-end; gap: 4px; }
-.tools button { padding: 10px 12px; font-size: 15px; color: var(--steel); border-radius: 22px; }
+.tools button { padding: 10px 12px; font-size: 15px; white-space: nowrap; color: var(--steel); border-radius: 22px; }
 .tools button:hover { background: var(--tint); color: var(--anodised); }
 
 /* 두 칸 */
@@ -639,45 +639,68 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 .brandchat #bform.bot-input { border-bottom: 0; }
 .bot header .step { display: none; }
 
-/* 가입·로그인 */
+/* 가입·로그인: 로그인과 회원가입을 따로, 검정 바탕 가운데 카드 */
 .tools { align-items: center; }
-.join { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100dvh - 68px); }
-.join-art { position: relative; overflow: hidden; background: #f4f1ea; }
-.join-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 25%; }
-.join-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(43 33 16 / .6), transparent 45%); }
-.join-art p { position: absolute; left: 48px; right: 48px; bottom: 48px; z-index: 1; margin: 0; color: #fff; font: 700 30px/1.35 var(--kr); text-wrap: balance; }
-.join-box { width: 100%; max-width: 420px; margin: auto; padding: 56px 24px; }
-.join-box h1 { margin: 0 0 8px; font: 800 30px/1.3 var(--kr); }
-.join-box .lead { margin: 0 0 28px; color: #5f5a50; }
-.join .sns { display: grid; gap: 10px; }
-.join .sns button { min-height: 50px; border-radius: 12px; font-weight: 600; transition-property: filter, scale; transition-duration: .15s; }
-.join .sns button:active { scale: .98; }
-.join .kakao { background: #fee500; color: #191919; }
-.join .naver { background: #03c75a; color: #0f1a12; }
-@media (hover: hover) { .join .sns button:hover { filter: brightness(.96); } }
-.join .or { display: flex; align-items: center; gap: 12px; margin: 24px 0; font-size: 14px; color: #736c5d; }
-.join .or::before, .join .or::after { content: ""; flex: 1; height: 1px; background: #ece8df; }
-.join form { display: grid; gap: 16px; }
-.join form > label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
-.join form input[type="email"], .join form input[type="password"] { min-height: 48px; padding: 10px 14px; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px #e4dfd4; font: 400 16px var(--kr); }
-.join form input::placeholder { color: #8a8378; }
-.join form input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #6b5224; }
-.join .agree { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px; font-weight: 400 !important; cursor: pointer; }
-.join .agree input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #c2a163; }
-.join .error { margin: 0; color: #a2321c; font-size: 15px; }
-.join form .main { min-height: 50px; border-radius: 12px; }
-.join .switch { margin: 20px 0 0; text-align: center; color: #5f5a50; }
-.join .switch button { padding: 6px 4px; font-weight: 600; color: #6b5224; text-decoration: underline; text-underline-offset: 3px; }
-.join .note { margin: 28px 0 0; padding: 12px 14px; border-radius: 10px; background: #faf8f4; font-size: 13px; color: #736c5d; }
+.auth { display: grid; place-items: center; min-height: calc(100dvh - 68px); padding: 48px 24px 80px; background: var(--sky); color: var(--ink); }
+.auth :focus-visible { outline-color: #c2a163; }
+.auth-card { width: 100%; padding: 48px 56px 44px; border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px rgb(43 33 16 / .06), 0 2px 4px rgb(43 33 16 / .04), 0 12px 32px rgb(43 33 16 / .06); }
+.login-card { max-width: 520px; margin-top: 4vh; }
+.join-card { max-width: 920px; }
+.auth h1 { margin: 0 0 6px; font: 800 30px/1.3 var(--kr); letter-spacing: -.02em; text-align: center; }
+.auth .lead { margin: 0 0 28px; color: var(--steel); text-align: center; }
+.login-card h1, .login-card .lead { text-align: center; }
+.auth .sns { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.auth .sns button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 10px; font-weight: 600; transition-property: filter, scale; transition-duration: .15s; }
+.auth .sns button:active { scale: .98; }
+.auth .google { background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #dadce0; }
+.auth .kakao { background: #fee500; color: #191919; }
+@media (hover: hover) { .auth .sns button:hover { filter: brightness(.96); } }
+.auth .or { display: flex; align-items: center; gap: 12px; margin: 24px 0 28px; font-size: 14px; color: var(--steel); }
+.auth .or::before, .auth .or::after { content: ""; flex: 1; height: 1px; background: #e7e3dc; }
+.auth form { display: grid; gap: 16px; border: 0; }
+.auth .sec { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+.auth .sec legend { display: flex; align-items: baseline; gap: 10px; width: 100%; margin: 0 0 14px; padding: 0 0 10px; border-bottom: 1px solid #e7e3dc; font-weight: 700; font-size: 17px; }
+.auth .sec legend small { font-weight: 400; font-size: 14px; color: var(--steel); }
+.auth .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; }
+.auth .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
+.auth .grid .full { grid-column: 1 / -1; }
+.auth .f { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 15px; }
+.auth .req { color: #6b5224; }
+.auth .f input { min-width: 0; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 10px; background: #faf8f4; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); }
+/* 이메일: 아이디 @ 주소 고르기 */
+.auth .mail { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.auth .mail .at { font-weight: 400; color: var(--steel); }
+.auth .mail select { min-width: 0; min-height: 48px; padding: 10px 40px 10px 14px; border: 0; border-radius: 10px; background: #faf8f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2357544e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 12px 8px no-repeat; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); appearance: none; cursor: pointer; }
+.auth .mail select:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #c2a163; }
+.auth .mail-f > input[name="emailOwn"] { margin-top: 2px; }
+.auth .f input::placeholder { color: #8f897e; }
+.auth .f input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #c2a163; }
+.auth .roles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.auth .role { position: relative; display: grid; gap: 4px; padding: 18px 20px; border-radius: 12px; background: #faf8f4; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.auth .role input { position: absolute; opacity: 0; }
+.auth .role b { font-size: 17px; }
+.auth .role span { font-size: 14px; color: var(--steel); }
+.auth .role:has(input:checked) { background: #f6efdf; box-shadow: inset 0 0 0 2px #c2a163; }
+.auth .role:has(input:checked)::after { content: "✓"; position: absolute; top: 14px; right: 16px; color: #6b5224; font-weight: 700; }
+.auth .role:has(input:focus-visible) { outline: 2px solid #c2a163; outline-offset: 2px; }
+/* 약관 동의: 카드 폭 전체. 위에 전체 동의, 아래 세 항목을 한 줄로 나란히 (가운데 정렬) */
+.auth .agree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 6px; border-radius: 12px; background: #faf8f4; box-shadow: inset 0 0 0 1px var(--line); }
+.auth .agree label { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 14px; font-size: 15px; text-align: left; cursor: pointer; }
+.auth .agree label:first-child { grid-column: 1 / -1; min-height: 56px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.auth .agree input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #c2a163; }
+.auth .error { margin: 0; color: #a2321c; font-size: 15px; }
+.auth form .main { min-height: 54px; margin-top: 8px; border: 0; border-radius: 12px; box-shadow: none; font-size: 17px; }
+.auth .switch { margin: 20px 0 0; text-align: center; color: var(--steel); }
+.auth .switch button { padding: 6px 4px; font-weight: 700; color: #6b5224; text-decoration: underline; text-underline-offset: 3px; }
+.auth .note { margin: 28px 0 0; padding: 12px 14px; border-radius: 10px; background: #faf8f4; font-size: 14px; color: var(--steel); }
 @media (max-width: 820px) {
-  .join { grid-template-columns: minmax(0, 1fr); }
-  .join-art { min-height: 200px; }
-  .join-art p { left: 24px; right: 24px; bottom: 20px; font-size: 22px; }
-  .join-box { padding: 32px 20px 48px; }
+  .auth { padding: 24px 16px 48px; }
+  .auth-card { padding: 32px 20px; }
+  .auth .cols, .auth .grid, .auth .roles { grid-template-columns: minmax(0, 1fr); }
+  .auth .agree { grid-template-columns: minmax(0, 1fr); }
+  .auth .agree label:not(:first-child) { justify-content: flex-start; min-height: 44px; }
+  .tools button { padding: 8px 6px; white-space: nowrap; font-size: 14px; }
 }
-.join { background: #fff; }
-.join form .main { border: 0; box-shadow: none; }
-.join form#sform { border: 0; }
 
 /* 브랜드 정보: 한 화면 카드형 */
 .bcards { display: grid; gap: 12px; }
@@ -697,7 +720,6 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 .bf :focus-visible { outline-color: #6b5224; }
 .bf-err { margin: 8px 0 0; font-size: 14px; color: #a2321c; }
 .brandchat .bc { align-items: start; }
-.join .google { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; box-shadow: inset 0 0 0 1px #dadce0; }
 
 /* 첫 화면: 검정 배경 안경 사진 + 왼쪽 글자 */
 .home .intro { position: relative; isolation: isolate; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 0; min-height: 620px; height: calc(100svh - 68px); margin: 0; padding: 0 4.8%; border-radius: 0; overflow: hidden; color: #fff; background: #050505; }
@@ -728,12 +750,14 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 }
 @media (max-width: 375px) { .home .intro { padding-left: 20px; padding-right: 20px; } .home .intro h1 { font-size: 26px; } .home .intro .acts { gap: 20px; } }
 @media (max-width: 820px) and (max-height: 700px) { .home .intro { padding-top: 36px; } .home .intro h1 { font-size: 26px; margin-bottom: 14px; } .home .intro .words > p:not(.acts) { font-size: 14px; margin-bottom: 20px; } .home .hero-photo { left: -55%; width: 155%; bottom: 38px; } }
-/* 첫 화면에서는 위쪽 메뉴 띠도 검정으로 (사진과 이어지게) */
-body[data-screen="home"] .top { background: #050505; color: #fff; box-shadow: none; border-bottom: 0; }
-body[data-screen="home"] .top .logo { filter: brightness(0) invert(1); }
-body[data-screen="home"] .top #mine, body[data-screen="home"] .top #join { color: #fff; }
-body[data-screen="home"] .top #mine:hover, body[data-screen="home"] .top #join:hover { color: #d9c08a; }
-body[data-screen="home"] .top :focus-visible { outline-color: #bca060; }
+/* 첫 화면과 가입·로그인 화면에서는 위쪽 메뉴 띠도 검정으로 (사진과 이어지게) */
+/* 위쪽 메뉴 줄은 모든 화면에서 검정 (로고 색이 화면마다 바뀌지 않게) */
+body .top { background: #050505; color: #fff; box-shadow: none; border-bottom: 0; }
+body .top .logo { filter: brightness(0) invert(1); }
+body .top :is(#mine, #signup-go, #join) { color: #fff; }
+body .top :is(#mine, #signup-go, #join):hover { background: rgb(255 255 255 / .1); color: #d9c08a; }
+body .top :focus-visible { outline-color: #bca060; }
+body[data-screen="signup"] #full { background: var(--sky); }
 /* 위 메뉴를 없앤 대신 첫 화면 아래에 EyeOn 소개 */
 .top { grid-template-columns: 1fr auto; }
 .hm-about { padding: 88px 4.8%; background: #fff; }
@@ -1060,10 +1084,6 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 }
 
 /* 로그인: 역할 고르기, 로그아웃 */
-.join .roles { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
-.join .roles legend { margin-bottom: 6px; padding: 0; font-weight: 600; font-size: 15px; }
-.join .roles label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.join .roles input { width: 20px; height: 20px; margin: 0; accent-color: #c2a163; }
 .ask-role .error { color: #a2321c; }
 .side .logout { display: block; width: 100%; min-height: 44px; margin-top: 16px; padding: 8px 14px; text-align: left; font-size: 16px; color: #cfc9bd; }
 .side .logout:hover { background: rgb(255 255 255 / .12); }

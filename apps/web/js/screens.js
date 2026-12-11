@@ -474,34 +474,76 @@ const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><
   <section class="last"><h2>안경 사진 한 장으로 시작해 보세요</h2><p class="acts"><button type="button" class="main" data-do="new">제품 등록하기</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></section></div>`;
 
 /* 가입·로그인 (동작은 auth.js. 비밀번호는 저장하지 않습니다) */
+const KAKAO_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3C6.2 3 1.5 6.6 1.5 11.1c0 2.9 2 5.4 4.9 6.9l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.5.1 1 .1 1.6.1 5.8 0 10.5-3.7 10.5-8.3S17.8 3 12 3z"/></svg>`;
 let sMode = "signup", sError = "", sEmail = "", sRole = "";
+let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴 때만 씀. 아직 어디에도 보내지 않음)
+const GOOGLE_MARK = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+const ROLES = [["maker", "안경 브랜드", "우리 브랜드 안경을 팔 곳을 찾습니다"], ["shop", "안경원", "우리 매장에 맞는 안경을 찾습니다"]];
+const BIZ = [["shopName", "상호 (브랜드·매장 이름)", "예: 무영안경", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]];
+const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "새 판매처·제안 소식 받기 (선택)"]];
+const req = `<span class="req" aria-hidden="true">*</span>`;
+// 이메일은 "아이디 @ 주소 고르기"로 나눠 받습니다. 목록에 없는 주소는 "직접 입력"
+const MAIL_DOMAINS = ["naver.com", "gmail.com", "daum.net", "hanmail.net", "kakao.com", "nate.com"];
+let sDomain = ""; // 고른 주소 (다시 그릴 때 유지)
+function mailHTML(must) {
+  const at = sEmail.indexOf("@"), id = at < 0 ? sEmail : sEmail.slice(0, at), dom = at < 0 ? "" : sEmail.slice(at + 1);
+  const pick = MAIL_DOMAINS.includes(dom) ? dom : dom ? "own" : sDomain;
+  return `<div class="f full mail-f"><span>이메일 ${must ? req : ""}</span>
+    <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"><span class="at" aria-hidden="true">@</span>
+    <select name="emailDomain" aria-label="이메일 주소 고르기"><option value=""${pick ? "" : " selected"}>주소 고르기</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
+    <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}></div>`;
+}
+// 로그인과 회원가입은 따로 그립니다 (화면 이름은 둘 다 signup, sMode로 나눔)
 function signupHTML() {
-  const join = sMode === "signup";
-  return `<div class="join"><div class="join-art"><img src="${photo(MODEL, 1400)}" alt=""><p>안경 사진 한 장으로,<br>손님에게도 바이어에게도</p></div>
-    <div class="join-box"><h1>${join ? "EyeOn 시작하기" : "다시 오신 걸 환영합니다"}</h1><p class="lead">${join ? "가입하면 바로 첫 제품을 등록할 수 있습니다." : "가입한 방법으로 로그인해 주세요."}</p>
-      <div id="social"${social.length ? "" : " hidden"}><div class="sns"><button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google로 ${join ? "시작하기" : "로그인"}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>카카오로 ${join ? "시작하기" : "로그인"}</button></div>
-      <p class="or"><span>또는 이메일로</span></p></div>
+  const join = sMode === "signup", go = join ? "가입" : "로그인";
+  const sns = `<div id="social"${social.length ? "" : " hidden"}><div class="sns"><button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}>${GOOGLE_MARK}Google로 ${go}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>${KAKAO_MARK}카카오로 ${go}</button></div><p class="or"><span>또는 이메일로</span></p></div>`;
+  const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
+  const note = authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`;
+  if (!join) return `<div class="auth"><div class="auth-card login-card"><h1>로그인</h1><p class="lead">가입한 방법으로 로그인해 주세요.</p>${sns}
       <form id="sform" novalidate>
-        <label>이메일<input name="email" type="email" autocomplete="email" spellcheck="false" placeholder="hello@example.com…" value="${esc(sEmail)}"></label>
-        <label>비밀번호<input name="pw" type="password" autocomplete="${join ? "new-password" : "current-password"}" placeholder="${join ? "8자 이상…" : ""}"></label>
-        ${join ? `<fieldset class="roles"><legend>하시는 일</legend>${[["maker", "자체 안경 브랜드"], ["shop", "안경원"]].map(([v, t]) => `<label><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}>${t}</label>`).join("")}</fieldset><label class="agree"><input type="checkbox" name="agree"><span>이용약관과 개인정보 처리방침에 동의합니다 (필수)</span></label>` : ""}
-        ${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}
-        <button type="submit" class="main">${join ? "이메일로 가입하기" : "로그인"}</button>
+        ${mailHTML(false)}
+        <label class="f">비밀번호<input name="pw" type="password" autocomplete="current-password"></label>
+        ${err}<button type="submit" class="main">로그인</button>
       </form>
-      <p class="switch">${join ? "이미 계정이 있나요?" : "아직 계정이 없나요?"} <button type="button" data-smode="${join ? "login" : "signup"}">${join ? "로그인" : "가입하기"}</button></p>
-      ${authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`}
-    </div></div>`;
+      <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
+  const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${t} ${must ? req : ""}</span><input name="${k}" placeholder="${ph}" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
+  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">가입하면 바로 첫 제품을 등록할 수 있습니다.</p>${sns}
+    <form id="sform" novalidate>
+      <fieldset class="sec"><legend>어떤 일을 하시나요? ${req}</legend><div class="roles">${ROLES.map(([v, t, x]) => `<label class="role"><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}><b>${t}</b><span>${x}</span></label>`).join("")}</div></fieldset>
+      <div class="cols"><div>
+        <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
+          ${mailHTML(true)}
+          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
+          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label>
+        </div></fieldset>
+      </div><div>
+        <fieldset class="sec"><legend>업체 정보 <small>판매처 추천과 안경원 연결에 씁니다</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>
+      </div></div>
+      <fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>
+      ${err}<button type="submit" class="main">가입하기</button>
+    </form>
+    <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${note}</div></div>`;
 }
 function submitSignup(form) {
-  const f = new FormData(form), email = String(f.get("email")).trim(), pw = String(f.get("pw")), who = String(f.get("role") || "");
-  sEmail = email; sRole = who || sRole;
-  sError = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@example.com"
+  const f = new FormData(form), pw = String(f.get("pw")), who = String(f.get("role") || "");
+  const val = (k) => String(f.get(k) || "").trim();
+  // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
+  const id = val("emailId"), pick = val("emailDomain"), dom = pick === "own" ? val("emailOwn").replace(/^@/, "") : pick;
+  const email = id.includes("@") ? id : id && dom ? `${id}@${dom}` : id;
+  sEmail = email; sDomain = pick; sRole = who || sRole;
+  if (sMode === "signup") sBiz = Object.fromEntries([...BIZ.map(([k]) => [k, val(k)]), ...AGREE.map(([k]) => [k, !!f.get(k)])]);
+  const miss = sMode === "signup" && BIZ.find(([k, , , must]) => must && !val(k));
+  sError = sMode === "signup" && !who ? "하시는 일을 골라 주세요."
+    : !id ? "이메일 아이디를 적어 주세요."
+    : !id.includes("@") && !pick ? "이메일 주소를 골라 주세요. 목록에 없으면 \"직접 입력\"을 고르세요."
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@naver.com"
     : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
+    : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
-    : sMode === "signup" && !who ? "하시는 일을 골라 주세요."
-    : sMode === "signup" && !f.get("agree") ? "이용약관과 개인정보 처리방침에 동의해 주세요."
+    : miss ? { shopName: "상호를", person: "담당자 이름을", phone: "연락처를" }[miss[0]] + " 적어 주세요."
+    : sMode === "signup" && !(f.get("terms") && f.get("privacy")) ? "이용약관과 개인정보 수집·이용에 동의해 주세요."
     : "";
-  if (sError) { look("signup"); document.querySelector("#sform [name=email]")?.focus(); return; }
+  if (sError) { look("signup"); document.querySelector("#sform .error")?.scrollIntoView({ block: "center" }); return; }
   if (!authOn) { sMode = "signup"; return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   emailAuth(sMode, email, pw, who);
