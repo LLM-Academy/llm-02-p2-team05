@@ -52,12 +52,64 @@ const wallTile = ([kind, a, b, c, d]) => {
   return `<figure class="hm-tile hm-i"><img src="${a}" alt="" loading="lazy"><figcaption>${b}</figcaption></figure>`;
 };
 
+// 사진 벽 모션: 화면에 들어오면 사진이 채워지고 이름이 쳐진 뒤 "AI로 내용 채우기"가 눌립니다.
+// 그다음 스크롤하는 만큼 입력 카드가 사라지고 결과물 벽이 커지며 위로 흘러갑니다.
+let wallOff = null;
+function homeMotion() {
+  wallOff?.();
+  const sec = document.querySelector(".hm-wall");
+  if (!sec) return;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const run = sec.querySelector(".hm-run"), ask = sec.querySelector(".hm-ask"), cols = sec.querySelector(".hm-cols"), stage = sec.querySelector(".hm-stage"), typed = sec.querySelector(".hm-typed");
+  const timers = [];
+  const play = () => {
+    if (sec.classList.contains("played")) return;
+    sec.classList.add("played");
+    if (still) { typed.textContent = typed.dataset.text; sec.classList.add("filled"); return; }
+    const text = typed.dataset.text;
+    [...text].forEach((_, i) => timers.push(setTimeout(() => { typed.textContent = text.slice(0, i + 1); }, 900 + i * 70)));
+    timers.push(setTimeout(() => sec.classList.add("filled"), 900 + text.length * 70 + 300));
+  };
+  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { play(); seen.disconnect(); } }, { threshold: 0.35 });
+  seen.observe(ask);
+  const ease = (a, b, p) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const move = () => {
+    if (still) return;
+    const r = run.getBoundingClientRect(), room = run.offsetHeight - stage.offsetHeight;
+    const p = room > 0 ? Math.min(1, Math.max(0, -r.top / room)) : 0;
+    const out = ease(0.18, 0.4, p), grow = ease(0.2, 0.48, p), flow = ease(0.3, 1, p);
+    ask.style.opacity = 1 - out;
+    ask.style.transform = `translateY(${-40 * out}px) scale(${1 - 0.06 * out})`;
+    cols.style.opacity = grow;
+    cols.style.transform = `scale(${1.3 - 0.22 * grow})`;
+    const span = Math.max(0, cols.scrollHeight / 2 - stage.offsetHeight * 0.4);
+    cols.querySelectorAll(".hm-col").forEach((c, i) => { c.style.transform = `translateY(${-span * flow * (i % 2 ? 0.72 : 1)}px)`; });
+  };
+  const box = document.querySelector("#full");
+  let ticking = false;
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; move(); }); } };
+  box.addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  move();
+  wallOff = () => { timers.forEach(clearTimeout); seen.disconnect(); box.removeEventListener("scroll", onScroll); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); wallOff = null; };
+}
+
 function homeLowerHTML(start) {
   return `
   <section class="hm-wall" aria-labelledby="hm-wall-t">
-    <h2 id="hm-wall-t">안경 사진만 올리면</h2><p class="hm-sub">제품 이름과 사진 한 장, 대표님 말씀 몇 마디면 됩니다.</p>
-    <div class="hm-cols" aria-hidden="true">${WALL.map((col) => `<div class="hm-col">${col.map(wallTile).join("")}${col.map(wallTile).join("")}</div>`).join("")}</div>
-    <h2 class="hm-ta">짠, 이렇게 나와요.</h2><p class="hm-sub">위 그림은 예시 업체로 만든 예시입니다.</p>
+    <div class="hm-run"><div class="hm-stage">
+      <div class="hm-ask"><h2 id="hm-wall-t">안경 사진만 올리면</h2>
+        <div class="hm-form" aria-hidden="true">
+          <p class="hm-lab">제품 이름 <i>*</i></p>
+          <div class="hm-name"><span class="hm-field"><span class="hm-typed" data-text="MUYEONG M-07 티타늄 하금테"></span><span class="hm-caret"></span></span><span class="hm-fill"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI로 내용 채우기</span></div>
+          <p class="hm-lab">안경 사진 <i>*</i></p>
+          <div class="hm-shots">${[EYE.silver, EYE.black, EYE.brown, EYE.clear].map((id, i) => `<span>${i ? "" : "<b>대표</b>"}<img src="${unsplash(id, 240, 240)}" alt="" loading="lazy"></span>`).join("")}<span class="hm-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+        </div>
+      </div>
+      <div class="hm-cols" aria-hidden="true">${WALL.map((col) => `<div class="hm-col">${col.map(wallTile).join("")}${col.map(wallTile).join("")}</div>`).join("")}</div>
+    </div></div>
+    <div class="hm-done"><h2 class="hm-ta">짠, 이렇게 나와요.</h2><p class="hm-sub">위 그림은 예시 업체로 만든 예시입니다.</p></div>
   </section>
 
   <section class="hm-feat hm-gray" aria-labelledby="hm-f1">
