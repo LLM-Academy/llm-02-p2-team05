@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>B Cobalt Pop 4면 틀</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#8a8a8a;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#111}
+.sheet{width:1200px;height:849px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;margin:0 auto 16px}
+.p{display:flex;flex-direction:column;gap:14px;padding:26px;overflow:hidden}
+.blue{background:#1f3fd1;color:#fff}
+.pink{background:#ff5fa2;color:#fff}
+.white{background:#fff;color:#1f3fd1}
+.impact{font-family:Impact,"Arial Black",sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.tag{align-self:flex-start;background:#fff;color:#1f3fd1;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:700}
+.card{border:2px dashed #1f3fd1;border-radius:26px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#1f3fd1;padding:8px;height:150px}
+.blob{border:2px dashed #fff;border-radius:40px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:1;text-align:center}
+.num{width:34px;height:34px;border-radius:50%;background:#fff;color:#1f3fd1;display:flex;align-items:center;justify-content:center;font-family:Impact,sans-serif;font-size:18px;flex:none}
+.item{display:flex;align-items:center;gap:12px;background:#fff;color:#1f3fd1;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700}
+.sm{font-size:12px;line-height:1.5}
+</style></head><body>
+<section class="sheet">
+  <div class="p blue">
+    <div class="impact" style="font-size:72px;line-height:.95;color:#ff5fa2">BRAND</div>
+    <div class="tag">[시리즈명]</div>
+    <div class="blob" style="margin-top:auto;min-height:330px;border-color:#ff5fa2;border-radius:200px 200px 40px 40px">[대표 제품 사진]</div>
+    <div class="sm">[컬렉션 한 줄 소개]</div>
+  </div>
+  <div class="p white">
+    <div class="impact" style="font-size:60px;line-height:1">01</div>
+    <div style="font-weight:700;font-size:15px">[컬렉션명]</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><div class="card">[제품 사진]</div><div class="sm" style="font-weight:700">[모델명] · [컬러]</div></div>
+      <div><div class="card">[제품 사진]</div><div class="sm" style="font-weight:700">[모델명] · [컬러]</div></div>
+      <div><div class="card">[제품 사진]</div><div class="sm" style="font-weight:700">[모델명] · [컬러]</div></div>
+      <div><div class="card">[제품 사진]</div><div class="sm" style="font-weight:700">[모델명] · [컬러]</div></div>
+    </div>
+  </div>
+  <div class="p pink">
+    <div class="tag">[착용 장면]</div>
+    <div class="blob" style="min-height:520px;border-color:#fff;border-radius:40px">[모델 착용 사진]</div>
+    <div class="sm" style="font-weight:700">[착용 설명 — 입력]</div>
+  </div>
+  <div class="p blue">
+    <div class="impact" style="font-size:44px;line-height:1">[사양]</div>
+    <div class="item"><span class="num">1</span>[컬러 칩] [컬러명]</div>
+    <div class="item"><span class="num">2</span>[컬러 칩] [컬러명]</div>
+    <div class="item"><span class="num">3</span>[컬러 칩] [컬러명]</div>
+    <div class="item"><span class="num">4</span>[컬러 칩] [컬러명]</div>
+    <div class="sm" style="margin-top:auto">FRAME [입력] · WEIGHT [입력] g<br>SIZE [입력] mm</div>
+  </div>
+</section>
+</body></html>

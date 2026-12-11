@@ -12,6 +12,24 @@
 | `demo_data_ko.js` | 시연용 데이터 한국어판 (12/10 명세 v2 모양: 공장 1곳, 안경원 5곳, 판매처 4곳). 틀은 아직 이 파일을 읽지 않음 |
 | `detail_page_ko.html` · `detail_page_ko.js` | 한국어 시연 화면. 명세 v2 데이터를 한국어로 그림 (영어판 틀과 따로 둠) |
 | `mockups/` | 상세페이지 디자인 시안 3종 (웹 화면 기준, 한글·영어). 아래 "디자인 시안" |
+| `catalog/` | 카탈로그 레이아웃 틀 5종 × 4면·8면 (내용 없는 빈 칸, 이미지 없음). 아래 "카탈로그 틀" |
+
+## 카탈로그 틀 (`catalog/`)
+
+안경 제품 카탈로그의 빈 레이아웃입니다. 디자인 5종마다 면 수에 따라 두 파일을 둡니다. 글씨체와 칸 구조가 서로 달라야 하며, 색만 바꾼 것이 아닙니다.
+
+| 파일 | 디자인 | 글씨체 · 구조 |
+| --- | --- | --- |
+| `a_swiss_mono_4p.html` · `a_swiss_mono_8p.html` | A Swiss Mono | Arial·Arial Black, 얇은 프레임 칸과 세로 라벨 |
+| `b_cobalt_pop_4p.html` · `b_cobalt_pop_8p.html` | B Cobalt Pop | Impact·맑은 고딕, 둥근 카드와 알약형 번호 목록 |
+| `c_night_spec_4p.html` · `c_night_spec_8p.html` | C Night Spec | 바탕체·가는 금선, 치수선과 모서리 표시 프레임 |
+| `d_wear_story_4p.html` · `d_wear_story_8p.html` | D Wear Story | Georgia 이탤릭·맑은 고딕, 아치형·원형 프레임과 점선 사양표 |
+| `e_terra_index_4p.html` · `e_terra_index_8p.html` | E Terracotta Index | Consolas 라벨·Arial Black, 3×3 인덱스 타일 |
+
+- 4면 파일은 앞면 한 장(1200×849), 8면 파일은 앞·뒷면 두 장(1200×849 × 2)입니다.
+- 칸에는 `[제품 사진]`, `[입력]`처럼 값이 들어갈 자리만 적혀 있습니다. 제품 사진, 모델 사진, 실제 제품 값은 넣지 않았습니다.
+- 보는 법: 파일을 브라우저로 엽니다. 사진이 없어 회색·점선 칸으로 보입니다.
+- 이 틀은 아직 데이터(`EYEON_DATA`)를 읽지 않습니다. 틀 구조가 정해지면 값을 채우는 방식을 정합니다. `[결정 필요]`
 
 ## 디자인 시안 (`mockups/`)
 
