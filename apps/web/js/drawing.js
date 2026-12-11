@@ -18,7 +18,7 @@ function shot(name, ...args) {
   if (!shots.has(key)) try { shots.set(key, studio3d[name](...args)); } catch { shots.set(key, ""); }
   return shots.get(key);
 }
-import("./eyewear3d.js").then((m) => { studio3d = m; render(); }).catch(() => {});
+import("./eyewear3d.js").then((m) => { studio3d = m; rerender(); }).catch(() => {});
 
 // 단위 mm, 가운데(브릿지)가 0,0
 function frameFront(size, color, thick, worn) {
