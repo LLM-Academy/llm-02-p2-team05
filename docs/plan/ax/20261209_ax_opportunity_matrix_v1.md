@@ -5,7 +5,7 @@
 - 데이터: [20261209_ax_opportunity_matrix_v1.csv](20261209_ax_opportunity_matrix_v1.csv) (한 줄 = 기회 하나, 점수 이유와 근거 포함)
 - 입력
   - 단계와 병목·비용·기회 마커(B·C·O): [수출 마케팅 밸류체인 맵 v1](../../research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md)
-  - 페인포인트 P1~P3: [페인포인트 정의서 v2](../../research/customer/20261208_painpoint_v2.md)
+  - 페인포인트 P1~P3: [페인포인트 정의서 v2](../../research/customer/backup/20261208_painpoint_v2.md)
   - 잡 J1~J3: [JTBD 잡 스토리 v1](../persona/20261208_jtbd_v1.md)
   - 여정 근거 E번호: [수출 고객 여정 지도 v1](../../research/customer/20261208_export_journey_v1.md)
   - 우리 서비스 구성: [서비스 기획 v1](../service/20261208_service_plan_v1.md)

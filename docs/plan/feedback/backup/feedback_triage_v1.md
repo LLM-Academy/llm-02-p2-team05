@@ -1,9 +1,11 @@
 # 발표 피드백 분류: 반영·보류·질문 (v1)
 
+> 이 문서는 12/08 판입니다. 현재 판은 [발표 피드백 분류표 v2 (12/10 UPDATE)](../20261210_feedback_triage_v2.md)입니다.
+
 - 작성일: 2026-12-08
-- 기준 문서: [주제 발표 피드백 정리 v1](20261208_feedback_v1.md) 1~5장
-- 반영 여부 확인 기준: `dev` 7f32445 (2026-12-08). 근거 파일은 모두 이 커밋에서 열어 본 것입니다. 처음 판(47a7b05 기준) 뒤에 들어온 [기획 요약 v2](../service/20261208_plan_brief_v2.html)(#35), 루트 `README.md`(#33), 이슈 #28을 반영해 C5·D6·E1을 고쳤습니다.
-- 함께 볼 문서: [서비스 명세 v1](../spec.md), [서비스 기획 v1](../service/20261208_service_plan_v1.md), [업체 인벤토리 v1 (자료용)](../../research/data/20261208_partner_inventory_v1.md), [VOC 조사 v1](../../research/voc/backup/20261208_daegu_eyewear_voc_v1.md)
+- 기준 문서: [주제 발표 피드백 정리 v1](../20261208_feedback_v1.md) 1~5장
+- 반영 여부 확인 기준: `dev` 7f32445 (2026-12-08). 근거 파일은 모두 이 커밋에서 열어 본 것입니다. 처음 판(47a7b05 기준) 뒤에 들어온 [기획 요약 v2](../../service/20261208_plan_brief_v2.html)(#35), 루트 `README.md`(#33), 이슈 #28을 반영해 C5·D6·E1을 고쳤습니다.
+- 함께 볼 문서: [서비스 명세 v1](../../spec.md), [서비스 기획 v1](../../service/20261208_service_plan_v1.md), [업체 인벤토리 v1 (자료용)](../../../research/data/20261208_partner_inventory_v1.md), [VOC 조사 v1](../../../research/voc/backup/20261208_daegu_eyewear_voc_v1.md)
 
 ## 분류 기준
 
