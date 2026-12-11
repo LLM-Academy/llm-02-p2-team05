@@ -24,11 +24,13 @@ const AUTH_ERROR = {
   invalid_credentials: "이메일이나 비밀번호가 맞지 않습니다.",
   user_already_exists: "이미 가입된 이메일입니다. 로그인해 주세요.",
   email_exists: "이미 가입된 이메일입니다. 로그인해 주세요.",
-  email_not_confirmed: "메일로 보낸 확인 링크를 먼저 눌러 주세요.",
+  otp_expired: "인증번호가 맞지 않거나 시간이 지났습니다. 다시 확인해 주세요.",
   weak_password: "더 안전한 비밀번호를 정해 주세요.",
   email_address_invalid: "사용할 수 없는 이메일 주소입니다.",
   email_address_not_authorized: "지금은 이 주소로 확인 메일을 보낼 수 없습니다. 팀에 알려 주세요.",
-  over_email_send_rate_limit: "확인 메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주세요.",
+  same_password: "지금 쓰는 비밀번호와 같습니다. 다른 비밀번호를 정해 주세요.",
+  session_not_found: "시간이 지나 다시 확인해야 합니다. 비밀번호 찾기에서 인증번호를 다시 받아 주세요.",
+  over_email_send_rate_limit: "메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주세요.",
   over_request_rate_limit: "너무 여러 번 시도했습니다. 잠시 뒤 다시 시도해 주세요.",
 };
 const authText = (e) => AUTH_ERROR[e?.code] || "로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
@@ -41,11 +43,53 @@ async function emailAuth(mode, email, password, userRole) {
     const { data, error } = mode === "signup"
       ? await sb.auth.signUp({ email, password, options: { data: { role: userRole }, emailRedirectTo: location.origin + location.pathname } })
       : await sb.auth.signInWithPassword({ email, password });
+    if (error?.code === "email_not_confirmed") { sMode = "code"; return resendCode(); } // 인증을 안 끝낸 계정이면 번호를 새로 보냄
     if (error) return signupError(authText(error));
     if (data.session) return;
     // 확인 메일이 켜져 있으면 이미 있는 이메일도 오류 없이 빈 identities로 옵니다.
     if (data.user?.identities?.length === 0) return signupError(AUTH_ERROR.user_already_exists);
-    sMode = "login"; signupError("확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.");
+    sMode = "code"; signupError("");
+  } catch { signupError(authText()); }
+}
+
+// 메일로 받은 인증번호를 확인합니다. 맞으면 로그인되고 onAuthStateChange가 다음 화면으로 보냅니다.
+// (가입은 작업실, 비밀번호 찾기는 PASSWORD_RECOVERY를 받아 새 비밀번호 화면)
+async function checkCode(token) {
+  if (!sb) return signupError(authText());
+  try {
+    const { error } = await sb.auth.verifyOtp({ email: sEmail, token, type: sMode === "sent" ? "recovery" : "email" });
+    if (error) signupError(authText(error));
+  } catch { signupError(authText()); }
+}
+
+async function resendCode() {
+  if (!sb) return signupError(authText());
+  try {
+    const { error } = sMode === "sent" ? await sb.auth.resetPasswordForEmail(sEmail)
+      : await sb.auth.resend({ type: "signup", email: sEmail });
+    if (error) return signupError(authText(error));
+    sInfo = "인증번호를 새로 보냈습니다. 가장 최근 메일의 번호를 적어 주세요."; signupError("");
+  } catch { signupError(authText()); }
+}
+
+// 비밀번호 찾기: 인증번호 메일을 보냅니다. 가입하지 않은 이메일이어도 Supabase는 똑같이 답합니다.
+async function sendReset(email) {
+  if (!sb) return signupError(authText());
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+    if (error) return signupError(authText(error));
+    sMode = "sent"; signupError("");
+  } catch { signupError(authText()); }
+}
+
+// 인증번호를 확인한 뒤 새 비밀번호를 저장합니다.
+async function saveNewPassword(password) {
+  if (!sb || !USER) return signupError(AUTH_ERROR.session_not_found);
+  try {
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return signupError(authText(error));
+    await sb.auth.signOut({ scope: "others" }); // 다른 기기에 남아 있는 로그인을 끊음
+    sMode = "changed"; signupError("");
   } catch { signupError(authText()); }
 }
 
@@ -116,8 +160,14 @@ function startAuth() {
   // 이 안에서는 다른 sb.auth 함수를 기다리면 안 됩니다 (Supabase 안내: 서로 기다리다 멈춤).
   sb.auth.onAuthStateChange((event, session) => {
     onUser(session?.user);
+    if (event === "PASSWORD_RECOVERY") { sMode = "newpw"; signupError(""); } // 비밀번호 찾기의 인증번호가 맞음
     if (event !== "INITIAL_SESSION" || !returned) return;
     history.replaceState(null, "", location.pathname);
-    if (!USER) { sMode = "login"; signupError("로그인을 마치지 못했습니다. 다시 시도해 주세요."); }
+    if (!USER) {
+      sMode = "login";
+      signupError(back.get("error_code") === "otp_expired"
+        ? "메일 링크가 만료됐거나 이미 쓴 링크입니다. 메일을 다시 받아 주세요."
+        : "로그인을 마치지 못했습니다. 다시 시도해 주세요. 메일 링크는 메일을 요청한 브라우저에서 열어야 합니다.");
+    }
   });
 }

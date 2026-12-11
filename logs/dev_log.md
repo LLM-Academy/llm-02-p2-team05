@@ -150,3 +150,13 @@
 | 2026-12-11 | `seongjihan-19` | docs/리서치: 대구 매칭 기준 v1 추가 | [#149](https://github.com/LLM-Academy/llm-02-p2-team05/pull/149) | [20261211_daegu_matching_criteria.md](conversations/20261211_daegu_matching_criteria.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 문구·배치 다시 잡기, 결과물 구역 3칸 | [#150](https://github.com/LLM-Academy/llm-02-p2-team05/pull/150) | [20261211_home_hero.md](conversations/20261211_home_hero.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 파일로 정보 채우기, 착샷 페이지, AI 기능 연결 | [#151](https://github.com/LLM-Academy/llm-02-p2-team05/pull/151) | [20261211_ai_features.md](conversations/20261211_ai_features.md) |
+| 2026-12-11 | `so-jung0729` | feat/웹: 이메일 인증번호와 비밀번호 찾기 추가, 로그인 키를 Vercel에서 읽기 | [#152](https://github.com/LLM-Academy/llm-02-p2-team05/pull/152) | [20261211_login_code.md](conversations/20261211_login_code.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 아래 구역을 사진 벽·기능 01~03 흐름으로 다시 꾸밈 | [#153](https://github.com/LLM-Academy/llm-02-p2-team05/pull/153) | [20261211_home_sections.md](conversations/20261211_home_sections.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 작업실 화면에도 위 메뉴 줄 보이기 | [#154](https://github.com/LLM-Academy/llm-02-p2-team05/pull/154) | [20261211_workspace_topbar.md](conversations/20261211_workspace_topbar.md) |
+| 2026-12-11 | `so-jung0729` | docs/규칙: 발표 자료를 dev에도 두는 규칙 반영, 깨진 링크 수정 | [#155](https://github.com/LLM-Academy/llm-02-p2-team05/pull/155) | [20261211_rules_links.md](conversations/20261211_rules_links.md) |
+| 2026-12-11 | `so-jung0729` | chore/서버: 환경 변수와 LLM별 모델 정리, 키 목록 문서 추가 | [#156](https://github.com/LLM-Academy/llm-02-p2-team05/pull/156) | [20261211_server_env_models.md](conversations/20261211_server_env_models.md) |
+| 2026-12-11 | `so-jung0729` | docs/기획: 팀 안내 문서와 화면 캡처 추가 | [#160](https://github.com/LLM-Academy/llm-02-p2-team05/pull/160) | [20261211_team_guide.md](conversations/20261211_team_guide.md) |
+| 2026-12-11 | `so-jung0729` | feat/웹: 긴 상세페이지와 자유 디자인, 왼쪽 메뉴 6개 | [#158](https://github.com/LLM-Academy/llm-02-p2-team05/pull/158) | [20261211_long_detail_page.md](conversations/20261211_long_detail_page.md) |
+| 2026-12-11 | `so-jung0729` | docs/기획: DB 열 표에 안경원 웹의 계정·추천·제안·문의 추가 | [#159](https://github.com/LLM-Academy/llm-02-p2-team05/pull/159) | [20261211_db_columns_two_webs.md](conversations/20261211_db_columns_two_webs.md) |
+| 2026-12-11 | `lovechoi527` | docs: 소형 몫 요약 지시문 v2, 시연 데이터, 무게·납기 관측표 (12/11) | [#161](https://github.com/LLM-Academy/llm-02-p2-team05/pull/161) | 없음 |
+| 2026-12-11 | `lovechoi527` | docs/기획: 결정 기록 v1, 스펙 v2, 범위 정리 (12/11 팀 가이드 기준) | [#162](https://github.com/LLM-Academy/llm-02-p2-team05/pull/162) | [20261211_day4_docs.md](conversations/20261211_day4_docs.md) |

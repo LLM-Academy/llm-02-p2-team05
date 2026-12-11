@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "shop", "pick", "more", "share", "buyer", "wear", "about", "signup", "role"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "form", "info", "shop", "more", "share", "buyer", "wear", "about", "signup", "role"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -17,7 +17,7 @@ const TYPES = [["optical", "안경테", "Optical frame"], ["sun", "선글라스"
 // 테 모양·림 형태 값: docs/research/category/20261210_eyewear_category_v1.md 1절
 const SHAPES = [["round", "라운드", "Round"], ["oval", "오벌", "Oval"], ["square", "스퀘어", "Square"], ["rect", "직사각", "Rectangle"], ["cat", "캣아이", "Cat-eye"], ["poly", "다각", "Geometric"], ["aviator", "보잉", "Aviator"], ["browline", "하금테", "Browline"], ["other", "기타", ""]];
 const RIMS = [["full", "풀림", "Full rim"], ["half", "반무테", "Semi-rimless"], ["rimless", "무테", "Rimless"]]; // 직접 쓴 글은 앞에서부터 찾으므로 반무테를 무테보다 먼저 둡니다
-const PHOTO_KINDS = [["a45", "45도", "45-degree view"], ["side", "측면", "Side view"], ["zoom", "확대", "Close-up"], ["wear", "착용", "Worn"]]; // 첫 사진은 늘 정면
+const PHOTO_KINDS = [["a45", "45도", "45-degree view"], ["side", "측면", "Side view"], ["zoom", "확대", "Close-up"], ["wear", "착용", "Worn"], ["color", "색상", "Color option"], ["case", "구성품·케이스", "What's included"], ["mood", "분위기", "Lifestyle"]]; // 첫 사진은 늘 정면
 const PRIDES = [["light", "가벼워요", ""], ["flex", "탄성이 좋아요", "Flexible temples"], ["skin", "피부에도 좋아요", ""], ["unbreak", "절대 안 부러져요", ""]];
 const ORIGINS = [["ok", "Made in Korea, 기준도 확인했어요"], ["unsure", "Made in Korea인데 기준은 몰라요"], ["no", "안 찍혀 있거나 다른 나라예요"]];
 const STORIES = [
@@ -26,7 +26,6 @@ const STORIES = [
   ["wear", "한국인 얼굴에 잘 맞는 안경을 만들고 싶었어요", "We set out to make frames that truly fit Korean faces."],
 ];
 const BRAND = ["story", "year", "email"]; // 한 번 답하면 모든 제품에 들어가는 브랜드 정보
-const DESIGNS = [["basic", "쇼룸", "큰 제품 사진이 화면을 채웁니다."], ["catalog", "도록", "사진과 사양을 나란히 놓아 찾기 쉽습니다."], ["color", "컬러", "짙은 바탕이 제품을 돋보이게 합니다."]];
 const ASK = ["ask", "문의 오면 알려 줄래요"];
 const PRICES = [["low", "10만 원 아래", "Under 100,000 KRW"], ["mid", "10만~20만 원", "100,000 to 200,000 KRW"], ["high", "20만 원 넘게", "Over 200,000 KRW"]];
 
@@ -76,7 +75,7 @@ const EXAMPLES = [
 ];
 const EDITS = ["더 짧게", "더 미니멀하게", "글자를 더 크게", "다리 길이 148로 변경"];
 
-const fresh = () => ({ step: "form", shop: "", want: null, kinds: ["page", "book"], tab: "page", a: {}, skip: [], cur: "photo", follow: [], log: [], photo: null, extra: [], okInfo: "", okPage: "", page: { craftFirst: false, short: false, minimal: false, big: false, design: "basic" }, changed: [], history: [], undo: [], korean: true });
+const fresh = () => ({ step: "form", shop: "", want: null, kinds: ["page", "book"], tab: "page", a: {}, skip: [], cur: "photo", follow: [], log: [], photo: null, extra: [], okInfo: "", okPage: "", page: { craftFirst: false, short: false, minimal: false, big: false }, changed: [], history: [], undo: [], korean: true });
 let S = fresh();
 let picked = [];
 let error = "";
@@ -91,7 +90,7 @@ function loadDB() {
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -114,7 +113,7 @@ const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.phot
 const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
-const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["pick", "page", "share"].includes(step) || !!S.shop));
+const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["page", "share"].includes(step) || !!S.shop));
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
 const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
@@ -150,7 +149,7 @@ function prompt() {
 function renderChat() {
   const p = prompt();
   $("#log").innerHTML = S.log.map((m) => `<p class="${m.who}">${esc(m.text)}</p>`).join("") +
-    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" ? errHTML("copy") : "") +
+    (S.step === "page" && (AI.busy.copy || AI.busy.chat) ? busyHTML(AI.busy.copy ? "AI가 판매처에 맞춰 글을 쓰고 검수하고 있습니다." : "AI가 고치고 있습니다.") : "") + (S.step === "page" && AI.busy.design ? busyHTML("AI가 색과 글꼴, 사진 배치를 정하고 있습니다.") : "") + (S.step === "page" ? errHTML("copy") : "") +
     `<p class="now">${esc(p.ask)}</p>${p.hint ? `<p class="hint">${esc(p.hint)}</p>` : ""}${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}`;
   $("#chips").innerHTML = p.chips.map(([v, t, kind]) => {
     const cls = ["go", "quiet"].includes(kind) ? kind : "";
@@ -275,12 +274,12 @@ function fillExample() {
 function revise(text) {
   if (text === "undo") {
     const u = S.undo.pop(), was = confirmed();
-    Object.assign(S, { a: { ...u.a, ...DB.brand }, page: u.all ? u.page : { ...u.page, design: S.page.design }, history: u.history, changed: [] }, "copy" in u ? { copy: u.copy, copyKey: u.copyKey } : {});
+    Object.assign(S, { a: { ...u.a, ...DB.brand }, page: u.page, history: u.history, changed: [] }, "copy" in u ? { copy: u.copy, copyKey: u.copyKey, look: u.look } : {});
     if (was) S.okInfo = infoKey();
     me("방금 수정 되돌리기"); say("되돌렸습니다.");
     return render();
   }
-  const was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey };
+  const was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
   const n = (text.match(/\d+/g) || []).pop();
   const dims = size();
   let what = "", secs = [];
@@ -346,7 +345,7 @@ function renderInfo() {
       ${Object.entries(SPOTS).map(([q, s]) => caption(q, s)).join("")}
     </div>
     <div class="rest">${["year", "story", "price", "moq", "lead", "sample", "email"].map((q) => caption(q)).join("")}</div>
-    ${S.photo ? `<div class="extra"><p>측면·상세 사진 ${S.extra.length}/3</p>${S.extra.map((x, i) => `<button type="button" data-drop="${i}" aria-label="${i + 1}번째 사진 빼기"><img src="${x.src}" alt="">빼기</button>`).join("")}${S.extra.length < 3 ? `<button type="button" class="sub" data-more>사진 더 올리기</button>` : ""}</div>` : ""}
+    ${S.photo ? `<div class="extra"><p>추가 사진 ${S.extra.length}/${MAX_EXTRA}</p>${S.extra.map((x, i) => `<button type="button" data-drop="${i}" aria-label="${i + 1}번째 사진 빼기"><img src="${x.src}" alt="">빼기</button>`).join("")}${S.extra.length < MAX_EXTRA ? `<button type="button" class="sub" data-more>사진 더 올리기</button>` : ""}</div>` : ""}
   </div>`;
 }
 
@@ -366,7 +365,7 @@ function checks() {
   return out;
 }
 
-// 상세페이지와 책자가 함께 쓰는 문구
+// 상세페이지와 카탈로그가 함께 쓰는 문구
 function pageText() {
   const a = S.a, P = S.page, [l, b, t] = size();
   const mat = MATERIALS.find((m) => m[0] === a.material);
@@ -378,7 +377,7 @@ function pageText() {
   const sub = [a.size && `Size ${a.size}.`, colors.length && `${colors.length} color${colors.length > 1 ? "s" : ""}.`, a.origin === "ok" && "Made in Korea."].filter(Boolean).join(" ");
   const subKo = [a.size && `크기 ${a.size}.`, colors.length && `색상 ${colors.length}가지.`, a.origin === "ok" && "한국산."].filter(Boolean).join(" ");
   const ask = ["Ask us", "문의 주세요"];
-  // 종류, 테 모양, 림 형태는 한 줄로 (책자 한 쪽을 넘지 않게). 답한 것만 씁니다.
+  // 종류, 테 모양, 림 형태는 한 줄로 (카탈로그 한 쪽을 넘지 않게). 답한 것만 씁니다.
   const frame = [[TYPES, a.type], [SHAPES, a.shape], [RIMS, a.rim]].map(([list, v]) => list.find((x) => x[0] === v)).filter((x) => x && x[2]);
   const specs = `${frame.length ? row("Frame", "테", frame.map((x) => x[2]).join(", "), frame.map((x) => x[1]).join(", ")) : ""}
       ${a.size ? row("Size", "크기", `${a.size} mm`) + row("Lens width", "렌즈폭", `${l} mm`) + row("Bridge", "브릿지", `${b} mm`) + row("Temple length", "다리 길이", `${t} mm`) : row("Size", "크기", ...ask)}
@@ -395,49 +394,19 @@ function pageText() {
   return { mat, w, colors, maker: ai?.brand?.length ? ai.brand.map(two) : maker, lead: ai?.lead ? two(ai.lead) : lead, short, sub: made[0], subKo: made[1], points: ai?.points?.length ? ai.points.map(two) : null, specs, terms };
 }
 
-function pageHTML(korean, style = S.page.design || "basic") {
-  const a = S.a, P = S.page, x = pageText(), [l, b] = size(), pride = a.pride || [];
-  const mark = (s) => (S.step === "page" && S.changed.includes(s) ? " changed" : "");
-  const points = x.points || [
-    pride.includes("light") && x.w && [`Light to wear: ${x.w[0]}`, `가벼운 착용감: ${x.w[1]}`],
-    pride.includes("flex") && ["Flexible temples", "탄성이 좋은 다리"],
-    a.size && [`${b} mm bridge, ${l} mm lens width`, `브릿지 ${b}mm, 렌즈폭 ${l}mm`],
-  ].filter(Boolean);
-  const design = `<section class="design${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}<ul class="points">${points.map((p) => line(p[0], p[1], "li")).join("")}</ul>${S.extra.length ? `<div class="cuts">${S.extra.map((x) => `<img src="${x.src}" alt="${enOf(PHOTO_KINDS, x.kind) || "Product detail"}">`).join("")}</div>${S.extra.some((x) => x.ai) ? line("Some images were created with AI. The actual product may differ.", "AI로 만든 이미지가 있습니다. 실제 제품과 다를 수 있습니다.") : ""}` : ""}</section>`;
-  const made = a.origin === "ok" ? `<section class="craft${mark("craft")}">${line("Origin", "원산지", "h3")}<ul class="points">${a.origin === "ok" ? line("Country of Origin: Korea", "원산지: 한국", "li") : ""}</ul></section>` : "";
-  return `<article class="page d-${style} ${korean ? "korean" : ""} ${P.minimal ? "minimal" : ""} ${P.big ? "big" : ""}" lang="en">
-    <section class="hero${mark("hero")}">
-      <p>${esc(a.name || "Brand and model")}</p>
-      ${productImage("Product photo")}
-      ${line(...(P.short ? x.short : x.lead), "h2")}
-      ${x.sub && !P.short ? line(x.sub, x.subKo) : ""}
-      <a class="cta" href="#contact">Request a sample</a>
-    </section>
-    <section class="specs${mark("specs")}">${line("Key specs", "핵심 사양", "h3")}<dl>
-      ${x.specs}
-    </dl></section>
-    ${points.length || S.extra.length ? design + made : made}
-    ${x.maker.length ? `<section>${line("About the brand", "브랜드 이야기", "h3")}${x.maker.map((m) => line(m[0], m[1])).join("")}</section>` : ""}
-    <section class="terms${mark("terms")}">${line("Wholesale terms", "거래 조건", "h3")}<dl>
-      ${x.terms}
-    </dl></section>
-    <section class="contact">${line("Request a sample", "샘플 문의", "h3")}<p>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "Email address needed"}</p></section>
-  </article>`;
-}
-
 function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   document.body.dataset.screen = screen;
   const inside = !shared && screen !== "home" && !["about", "signup", "role"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
-  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared || inside; $(".side").hidden = !inside;
+  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (rt) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt) $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, pick: pickHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }
@@ -451,21 +420,26 @@ $("#form").addEventListener("submit", (e) => {
   submit(t);
   if (!error) $("#text").value = "";
 });
+$(".steps").addEventListener("change", (e) => {
+  const back = !goal && ["page", "share"].includes(S.step);
+  goal = "";
+  openItem(Number(e.target.value), "form");
+  if (back) goMake(S.tab);
+});
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
 $(".side").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.look) look(b.dataset.look);
   if (b.dataset.do) act(b.dataset.do, b);
-  if (b.dataset.step) go(b.dataset.step);
+  if (b.dataset.step) { goal = ""; go(b.dataset.step); }
+  if (b.dataset.make) goMake(b.dataset.make);
 });
 startEditor(); // 홍보물 직접 편집 (editor.js)
 $("#stage").addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]");
   if (o) open(o.dataset.open);
   if (e.target.closest("[data-more]")) { adding = true; $("#file").click(); }
-  const tb = e.target.closest("[data-tab]");
-  if (tb) { S.tab = tb.dataset.tab; render(); }
   const x = e.target.closest("[data-drop]");
   if (x) { S.extra = S.extra.filter((_, i) => i !== Number(x.dataset.drop)); render(); }
 });
@@ -485,7 +459,7 @@ $("#file").addEventListener("change", async (e) => {
     const front = more ? null : await preparePhoto(files.shift());
     const rest = await Promise.all(files.map(shrinkPhoto));
     if (front) { S.photo = front; S.extra = []; }
-    S.extra = [...S.extra, ...rest.map((src) => ({ src, kind: "" }))].slice(0, 3);
+    S.extra = [...S.extra, ...rest.map((src) => ({ src, kind: "" }))].slice(0, MAX_EXTRA);
   } catch { error = "이 사진은 쓰지 못했습니다. 흰 종이 위에서 찍은 JPG나 PNG 사진을 올려 주세요."; return render(); }
   if (more) render(); else if (!view && S.step === "form") { S.a.photo = "upload"; render(); } else answer("photo", "upload");
 });
@@ -508,10 +482,7 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.wtog) { const k = b.dataset.wtog, v = b.dataset.v, cur = wants()[k]; S.want = { ...wants(), [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; render(); document.querySelector(`[data-wtog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.want) { S.want = { ...wants(), [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
-  if (b.dataset.shop) { S.shop = b.dataset.shop; S.korean = SHOPS.find((x) => x.id === S.shop).where === "국내"; say(`${shopName()}용으로 만들기로 했습니다.`); go("pick"); }
-  if (b.dataset.kind) { const k = b.dataset.kind; S.kinds = S.kinds.includes(k) ? S.kinds.filter((x) => x !== k) : KINDS.map((x) => x[0]).filter((x) => x === k || S.kinds.includes(x)); render(); document.querySelector(`[data-kind="${k}"]`)?.focus(); }
-  if (b.dataset.bstyle) { S.page.bookDesign = b.dataset.bstyle; render(); document.querySelector(`[data-bstyle="${b.dataset.bstyle}"]`)?.focus(); }
-  if (b.dataset.style) { S.page.design = b.dataset.style; render(); document.querySelector(`[data-style="${b.dataset.style}"]`)?.focus(); }
+  if (b.dataset.shop) { S.shop = b.dataset.shop; S.korean = SHOPS.find((x) => x.id === S.shop).where === "국내"; say(`${shopName()}용으로 만들기로 했습니다.`); act("page"); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
   if (b.dataset.remove && confirm("이 제품을 지울까요? 되돌릴 수 없습니다.")) {
     DB.items.splice(Number(b.dataset.remove), 1);
@@ -568,7 +539,7 @@ if (location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.okPage = pageKey();
   if (["home", "list", "brand", "about", "signup", "wear"].includes(demoScreen)) look(demoScreen);
-  else go(["form", "info", "shop", "pick", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
+  else go(["form", "info", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startAuth(); // 로그인 상태 확인
 startAI(); // AI 서버가 켜져 있는지 확인

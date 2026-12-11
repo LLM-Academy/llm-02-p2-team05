@@ -2,7 +2,7 @@
 
 도구
 - write_copy: 글을 다시 씀. value에 어떻게 고칠지 적음 (말투, 길이, 강조할 것)
-- set_design: 디자인을 바꿈. value는 basic(쇼룸, 큰 사진) catalog(도록, 사진과 사양을 나란히) color(컬러, 짙은 바탕)
+- set_design: 색, 글꼴, 여백, 사진 배치를 바꿈. value에 원하는 느낌을 적음 (예: 짙은 남색, 여백 넓게)
 - toggle: value는 big(글자 크게) minimal(여백 넓게) short(첫 설명 짧게). page에 지금 켜졌는지 있음
 - set_fact: 숫자 바꾸기. key는 size weight moq lead, value는 새 값. 대표님이 숫자를 말했을 때만. size는 48-21-145처럼 셋 모두
 - ask_owner: 정말 모를 때만 질문 하나. value에 질문

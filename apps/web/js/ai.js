@@ -101,7 +101,7 @@ async function takeRead() {
   if (on.has("photos")) try {
     const [first, ...rest] = r.photos;
     S.photo = await preparePhoto(first.file); S.a.photo = "upload";
-    S.extra = await Promise.all(rest.slice(0, 3).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
+    S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
   } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
   render();
 }
@@ -151,9 +151,19 @@ function aiCopy() {
     of.log.push({ who: "agent", text: `${withProduct(of, () => shopName())}에 맞춰 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   });
 }
+// 디자인 AI: 색, 글꼴, 여백, 사진 배치를 정합니다. 실패하면 지금 디자인 그대로 둡니다.
+function aiDesign(note = "") {
+  if (!AI.text || demo || shared) return;
+  const of = S, first = !of.look;
+  return withAI("design", async () => {
+    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now: of.look || {} });
+    if (of === S && !first) keepUndo();
+    of.look = cleanLook(r.look); of.lookWhy = r.why;
+  });
+}
 function aiRevise(text) {
-  const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, all: true };
-  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { design: S.page.design, big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
+  const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
+  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: S.look, big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
   me(text);
   return withAI("chat", async () => {
     let r;
@@ -161,7 +171,7 @@ function aiRevise(text) {
     let fact = false;
     for (const x of r.actions) {
       if (x.do === "copy") of.copy = x.copy;
-      if (x.do === "design") of.page.design = of.page.bookDesign = x.value;
+      if (x.do === "design") { of.look = cleanLook(x.look); of.lookWhy = x.why; }
       if (x.do === "toggle") of.page[x.value] = x.on;
       if (x.do === "fact") { of.a[x.key] = x.value; fact = true; }
     }
@@ -212,32 +222,32 @@ function wearHTML() {
       ${wear ? `<section><h2>3. 모델</h2><div class="wear-models" role="group" aria-label="모델">${MODELS.map(([v, t, age]) => `<button type="button" data-ai="w-model:${v}" aria-pressed="${now === v}"><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!w.model && now === v ? " · 추천" : ""}</small></button>`).join("")}</div></section><section><h2>4. 포즈</h2>${chips("pose", POSES)}</section>` : ""}
       <section><h2>${wear ? 5 : 3}. 배경</h2>${chips("scene", SCENES)}</section>
     </div><div class="wear-out" aria-live="polite">
-      <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button></p>
-      ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~40초쯤 걸립니다.") : ""}
-      ${w.shots.length ? `<figure class="wear-ref"><img src="${w.from}" alt="원본 안경"><figcaption>원본 안경. 테 모양, 색, 다리가 같은지 비교해 주세요.</figcaption></figure><ul class="wear-shots">${w.shots.map(shot).join("")}</ul><p class="ai-small">${AI_NOTE}</p>` : AI.busy.wear ? "" : `<div class="wear-empty">${wear ? `<img src="assets/models/model_${now}.jpg" alt="고른 모델">` : ""}<p>${src ? "준비됐습니다. 위의 버튼을 누르면 여기에 나옵니다." : "먼저 안경 사진을 골라 주세요."}</p></div>`}
+      <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button><button type="button" class="sub" data-ai="wear-set"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>상세페이지용 4장 한 번에</button></p>
+      ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~60초쯤 걸립니다.") : ""}
+      ${w.shots.length ? `<figure class="wear-ref"><img src="${w.from}" alt="원본 안경"><figcaption>원본 안경. 테 모양, 색, 다리가 같은지 비교해 주세요.</figcaption></figure>${target && w.shots.filter((x) => !x.used && x.check.status === "same").length > 1 ? `<p class="acts"><button type="button" class="main" data-ai="w-all">원본과 비슷한 사진 모두 상세페이지에 쓰기</button></p>` : ""}<ul class="wear-shots">${w.shots.map(shot).join("")}</ul><p class="ai-small">${AI_NOTE}</p>` : AI.busy.wear ? "" : `<div class="wear-empty">${wear ? `<img src="assets/models/model_${now}.jpg" alt="고른 모델">` : ""}<p>${src ? "준비됐습니다. 위의 버튼을 누르면 여기에 나옵니다." : "먼저 안경 사진을 골라 주세요."}</p></div>`}
     </div></div>
     ${gallery.length ? `<section class="wear-box"><h2>사진함 ${gallery.length}/8</h2><ul>${gallery.map((x, i) => `<li><img src="${x}" alt="담아 둔 사진 ${i + 1}" loading="lazy"><a href="${x}" download="eyeon_box_${i + 1}.webp">내려받기</a><button type="button" class="link" data-ai="w-drop:${i}">빼기</button></li>`).join("")}</ul></section>` : ""}</div>`;
 }
 async function smaller(src) { // 브라우저에 저장할 수 있게 줄입니다
-  const bmp = await createImageBitmap(await (await fetch(src)).blob()), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(await (await fetch(src)).blob()), k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
   const cv = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
   cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
   return cv.toDataURL("image/webp", 0.82);
 }
-function makeShots() {
+function makeShots(set) {
   const w = AI.wear, src = wearSource(), mode = w.mode, model = wearModel();
   if (!src) return;
   w.shots = [];
   return withAI("wear", async () => {
     let photo;
     try { photo = await (await fetch(src)).blob(); } catch { throw new Error("안경 사진을 불러오지 못했습니다. 직접 올려 주세요."); }
-    const one = async () => {
+    const one = async ([mode, pose]) => {
       const body = new FormData();
-      for (const [k, v] of Object.entries({ mode, model, pose: w.pose, scene: w.scene, seed: w.seed++ })) body.append(k, v);
+      for (const [k, v] of Object.entries({ mode, model, pose, scene: w.scene, seed: w.seed++ })) body.append(k, v);
       body.append("photo", photo, "glasses.jpg");
       return { ...(await callAI("wear", body)), mode };
     };
-    const got = await Promise.allSettled([one(), one()]), ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
+    const got = await Promise.allSettled((set ? [["wear", "front"], ["wear", "turn"], ["wear", "chin"], ["product", "front"]] : [[mode, w.pose], [mode, w.pose]]).map(one)), ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
     if (!ok.length) throw got[0].reason;
     w.from = src; w.shots = ok;
   });
@@ -245,9 +255,9 @@ function makeShots() {
 async function useShot(x) {
   const p = DB.items[AI.wear.item];
   if (!p || x.used) return;
-  if (p.extra.length >= 3) { AI.err.wear = "추가 사진은 3장까지입니다. 제품 정보에서 한 장을 빼 주세요."; return render(); }
+  if (p.extra.length >= MAX_EXTRA) { AI.err.wear = "추가 사진은 10장까지입니다. 제품 정보에서 한 장을 빼 주세요."; return render(); }
   const src = await smaller(x.image), was = confirmed(p);
-  p.extra = [...p.extra, { src, kind: x.mode === "wear" ? "wear" : "zoom", ai: true }];
+  p.extra = [...p.extra, { src, kind: x.mode === "wear" ? "wear" : "mood", ai: true }];
   if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
   x.used = true; render();
 }
@@ -277,6 +287,8 @@ async function aiClick(what, button) {
   }
   if (name === "msg-copy") return copy($("#ai-msg").value, button);
   if (name === "wear") return makeShots();
+  if (name === "wear-set") return makeShots(true);
+  if (name === "w-all") { for (const x of w.shots) if (!x.used && x.check.status === "same") await useShot(x); return; }
   if (name === "w-file") return pickAny("image/*", false, (f) => wearFile(f[0]));
   if (name === "w-item") { w.item = Number(v); w.shots = []; return render(); }
   if (name === "w-use") return useShot(w.shots[v]);
