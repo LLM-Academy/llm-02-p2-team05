@@ -44,20 +44,23 @@
 | --- | --- |
 | <img src="docs/images/readme_screen_page.png" alt="홍보물 화면: 왼쪽에서 말로 고치고 오른쪽에서 상세페이지와 책자를 확인" width="420"> | <img src="docs/images/readme_screen_share.png" alt="내보내기 화면: 상세페이지 링크와 QR, 책자 PDF" width="420"> |
 
-웹 화면 시안입니다 (2026-12-10 캡처, [#134](https://github.com/LLM-Academy/llm-02-p2-team05/pull/134) 기준, AI 연결 전).
+웹 화면 시안입니다 (2026-12-10 캡처, [#134](https://github.com/LLM-Academy/llm-02-p2-team05/pull/134) 기준, AI를 붙이기 전 모습).
 
 ## 주요 기능
 
-AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면 상태를 바꿉니다.
+🟢 내 컴퓨터에서 AI까지 동작 · ⚪ 계획. **배포본에서는 AI가 꺼져 있습니다** (서버를 아직 배포하지 않음). AI가 꺼져 있으면 화면 시안으로 동작합니다.
 
 | 기능 | 설명 | 상태 |
 | --- | --- | --- |
+| 📎 **파일로 정보 채우기** | 카탈로그 PDF·워드·엑셀·PPT·HWPX·사진을 올리면 읽어서 제품·브랜드 칸을 채움. 근거 문장을 보여 주고 대표가 고른 것만 넣음 (HWP는 못 읽음) | 🟢 |
 | 📝 **정보 입력과 질문** | 폼으로 먼저 받고, 빠진 항목만 질문 | ⚪ |
-| 🗂️ **정보 카드** | 브랜드 카드와 제품 카드. 매칭과 홍보물이 모두 이 카드를 씀 | ⚪ |
-| 🤝 **판매처 추천** | 맞는 판매처 3곳과 맞는 이유 (시연은 [가상 판매처 5곳](docs/research/data/20261210_demo_retailers_v1.csv)) | ⚪ |
-| 🛍️ **상세페이지** | 고른 판매처에 맞춰 내용과 순서를 바꿈 | ⚪ |
+| 🗂️ **정보 카드** | 브랜드 카드와 제품 카드. 매칭과 홍보물이 모두 이 카드를 씀. 확인 화면에서 AI가 요약 | 🟢 |
+| 🤝 **판매처 추천** | 맞는 판매처 3곳과 맞는 이유 (시연은 [가상 판매처 5곳](docs/research/data/20261210_demo_retailers_v1.csv)) | 🟢 |
+| 📷 **착샷 만들기** | 안경 사진 한 장으로 가상 모델 착용샷과 제품컷을 만듦. 원본과 비교해 보고 상세페이지에 넣음 | 🟢 |
+| 🛍️ **상세페이지** | 고른 판매처에 맞춰 글을 씀 | 🟢 |
 | 📘 **책자 (PDF)** | 판매처 상담용. 상세페이지로 가는 QR 포함 | ⚪ |
-| ✅ **말로 고치기와 검수** | 카드에 없는 사실과 과장 표현을 표시 | ⚪ |
+| ✅ **말로 고치기와 검수** | 글·디자인·숫자를 말로 고침. 정보에 없는 숫자와 과장 표현은 뺌 | 🟢 |
+| ✉️ **보낼 글** | 판매처에 보낼 글 초안. 보내는 것은 대표가 직접 | 🟢 |
 
 하지 않는 것: 판매처에 대신 연락하기, 계약 중개, 광고 집행, 결제·쇼핑몰 자동 등록.
 
@@ -66,7 +69,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 | 영역 | 스택 |
 | --- | --- |
 | 웹 | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) 프레임워크 `[결정 필요]` |
-| 서버·에이전트 | Python + FastAPI `[팀 확인 전]`, LLM `[결정 필요]` |
+| 서버·에이전트 | Python + FastAPI `[팀 확인 전]`, 글은 Gemini, 착샷은 Cloudflare Workers AI (FLUX.2 klein). 모두 무료 범위 `[팀 확인 전]` |
 | 배포 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) |
 | 협업·도구 | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Slack](https://img.shields.io/badge/Slack%20PR%20알림-4A154B?style=flat-square&logo=slack&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) |
 
@@ -91,14 +94,15 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 
 | 지표 | 값 | 측정 조건 (기기·모델·날짜·커밋) |
 | --- | --- | --- |
-| 상세페이지 1개 생성 시간 | - | 아직 없음 |
+| 홍보물 글 쓰기+검수 | 4.6~4.7초 (2회) | 지어낸 제품 1개, 큰 모델이 붐벼 `gemini-3.5-flash-lite`로 넘어간 상태, 2026-12-11, 커밋 전. 큰 모델(`gemini-4-hydrogen`)을 먼저 기다리면 최대 20초 더 걸림 |
+| 착샷 2장 만들기+비교 | 10초 (1회) | 예시 안경 사진 1장, `flux-2-klein-4b` 768×1024, 2026-12-11, 커밋 전 |
 | 업체 평가 ("이걸로 팔 수 있겠다", 5점) | - | 아직 없음 |
 
 ## 볼 수 있는 곳
 
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
-| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고 AI 연결 전) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
+| **우리 웹페이지** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, 서버를 배포하지 않아 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
@@ -110,12 +114,11 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 
 - 배포본: <https://4sight-eyewear.vercel.app/> (`apps/web/index.html`과 같은 화면)
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
-- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 10단계 화면(첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 고르기 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 스킨을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). AI는 연결되지 않았고 입력 내용은 브라우저에만 저장됩니다. 로그인은 Supabase를 쓰고, Vercel 환경 변수에 공개 키를 넣기 전까지는 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 이메일 가입과 비밀번호 찾기는 메일로 받은 인증번호로 확인하고, 로그인 화면에서 아이디·비밀번호 찾기로 갈 수 있습니다. 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원), 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 한 화면에서 받습니다. 업체 정보와 약관 동의는 화면에서 확인만 하고 아직 어디에도 저장하지 않습니다.
+- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 10단계 화면(첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 고르기 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 스킨을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). 입력 내용은 브라우저에만 저장됩니다. AI 기능은 아래 서버를 함께 켜야 동작합니다 (웹 주소는 <http://localhost:5173/> 또는 8797). 로그인은 Supabase를 쓰고, Vercel 환경 변수에 공개 키를 넣기 전까지는 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 이메일 가입과 비밀번호 찾기는 메일로 받은 인증번호로 확인하고, 로그인 화면에서 아이디·비밀번호 찾기로 갈 수 있습니다. 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원), 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 한 화면에서 받습니다. 업체 정보와 약관 동의는 화면에서 확인만 하고 아직 어디에도 저장하지 않습니다.
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 한국어 시연 화면: `apps/web/templates/detail_page_ko.html`을 브라우저로 엽니다 (시연용 지어낸 데이터, 명세 v2 기준). 영어판 틀과 따로 둡니다.
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
-- 서버: `apps/server`에서 실행합니다. 지금은 켜졌는지 확인하는 `/health`만 있습니다. 설명: [apps/server/README.md](apps/server/README.md)
-- 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
+- 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 설치·실행 명령: [apps/server/README.md](apps/server/README.md)
 
 ---
 
@@ -129,7 +132,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 ├── apps/
 │   ├── web/              웹페이지 (화면, 에이전트 대화 화면)   [결정 필요]
 │   │   └── templates/    홍보물 틀 (상세페이지 v0, 시연 데이터 영어판·한국어판, 한국어 화면 detail_page_ko, mockups/ 디자인 시안 3종)
-│   └── server/           API 서버 (FastAPI, 팀 확인 전). AI 에이전트는 다음 단계
+│   └── server/           API 서버와 AI 에이전트 (FastAPI, 팀 확인 전)
 ├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
 │   └── daily/            일차별 산출물 목록 (날짜 폴더 YYYYMMDD마다 README 하나)
 ├── logs/

@@ -1,0 +1,102 @@
+"""대표님이 올린 파일을 글로 바꿉니다."""
+
+import io
+import re
+import zipfile
+
+from PIL import Image
+from pypdf import PdfReader
+
+MAX_TEXT = 40_000
+MAX_UNZIP = 30_000_000
+# 압축 형식 문서에서 글이 들어 있는 곳
+INSIDE = {
+    "docx": r"word/document\.xml", "pptx": r"ppt/slides/slide\d+\.xml", "hwpx": r"Contents/section\d+\.xml",
+    "xlsx": r"xl/(sharedStrings|worksheets/sheet\d+)\.xml",
+}
+
+
+class FileError(Exception):
+    pass
+
+
+def _strip(xml: str) -> str:
+    xml = re.sub(r"</(?:w:p|a:p|hp:p|w:tr|a:tr)>", "\n", xml)
+    xml = re.sub(r"</(?:w:tc|a:tc|hp:tc)>", " | ", xml)
+    text = re.sub(r"<[^>]+>", "", xml)
+    for a, b in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'"), ("&amp;", "&")):
+        text = text.replace(a, b)
+    return re.sub(r"\n\s*\n+", "\n", text).strip()
+
+
+def _xlsx(pages: dict[str, str]) -> str:
+    strings = [_strip(s) for s in re.findall(r"<si\b.*?</si>", pages.get("xl/sharedStrings.xml", ""), re.S)]
+    rows = []
+    for name in sorted(n for n in pages if "worksheets" in n):
+        for r in re.findall(r"<row\b.*?</row>", pages[name], re.S):
+            cells = []
+            for attrs, body in re.findall(r"<c\b([^>]*?)(?:/>|>(.*?)</c>)", r, re.S):
+                v = re.search(r"<v>(.*?)</v>", body, re.S)
+                shared = 't="s"' in attrs and v and v[1].isdigit() and int(v[1]) < len(strings)
+                cells.append(strings[int(v[1])] if shared else _strip(v[1] if v else body))
+            rows.append(" | ".join(cells))
+    return "\n".join(rows)
+
+
+def _unzip(ext: str, data: bytes) -> str:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        wanted = [i for i in z.infolist() if re.fullmatch(INSIDE[ext], i.filename)]
+        if sum(i.file_size for i in wanted) > MAX_UNZIP:
+            raise FileError("파일 안의 글이 너무 많습니다.")
+        wanted.sort(key=lambda i: (len(i.filename), i.filename))
+        pages = {i.filename: z.read(i).decode("utf-8", "replace") for i in wanted}
+    return _xlsx(pages) if ext == "xlsx" else "\n".join(map(_strip, pages.values()))
+
+
+def small_jpeg(data: bytes, side: int) -> bytes:
+    """크기를 줄이고 위치 정보(EXIF)를 뺍니다."""
+    try:
+        im = Image.open(io.BytesIO(data))
+        if im.width * im.height > 60_000_000:
+            raise FileError("사진이 너무 큽니다.")
+        im = im.convert("RGBA")
+    except FileError:
+        raise
+    except Exception:
+        raise FileError("사진을 열지 못했습니다. JPG나 PNG를 올려 주세요.") from None
+    flat = Image.new("RGB", im.size, "white")
+    flat.paste(im, mask=im.getchannel("A"))
+    flat.thumbnail((side, side))
+    out = io.BytesIO()
+    flat.save(out, "JPEG", quality=92)
+    return out.getvalue()
+
+
+def read(name: str, data: bytes) -> tuple[str, str, bytes | None]:
+    """(종류, 글, AI에 그림으로 보여 줄 원본). 종류는 photo, scan, doc."""
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext in ("jpg", "jpeg", "png", "webp"):
+        return "photo", "", small_jpeg(data, 1400)
+    try:
+        if ext == "pdf":
+            reader = PdfReader(io.BytesIO(data))
+            text = "\n".join((p.extract_text() or "") for p in reader.pages[:40])
+            if len(text.strip()) >= 40:
+                return "doc", text[:MAX_TEXT], None
+            if len(reader.pages) > 20:
+                raise FileError("스캔한 PDF는 20쪽까지 읽을 수 있습니다.")
+            return "scan", "", data
+        if ext in INSIDE:
+            return "doc", _unzip(ext, data)[:MAX_TEXT], None
+        if ext in ("txt", "md", "csv"):
+            try:
+                return "doc", data.decode("utf-8-sig")[:MAX_TEXT], None
+            except UnicodeDecodeError:
+                return "doc", data.decode("cp949")[:MAX_TEXT], None
+    except FileError:
+        raise
+    except Exception:
+        raise FileError("파일을 열지 못했습니다. 암호가 걸렸거나 깨진 파일일 수 있습니다.") from None
+    if ext == "hwp":
+        raise FileError("HWP는 아직 읽지 못합니다. 한글에서 PDF나 HWPX로 저장해 올려 주세요.")
+    raise FileError("읽을 수 없는 종류입니다. PDF, 워드, 엑셀, PPT, HWPX, 사진, 텍스트 파일을 올려 주세요.")

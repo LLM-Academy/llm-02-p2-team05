@@ -1,0 +1,100 @@
+"""웹이 부르는 AI 주소."""
+
+from typing import Literal
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+
+from src.agent import llm, tasks, wearing
+from src.agent.files import FileError
+
+router = APIRouter(prefix="/ai")
+MAX_FILE, MAX_ALL, MAX_FILES = 10_000_000, 14_000_000, 6
+
+
+def run(fn, *args):
+    try:
+        return fn(*args)
+    except FileError as e:
+        raise HTTPException(400, str(e)) from None
+    except llm.AIError as e:
+        raise HTTPException(503, str(e)) from None
+
+
+class FactsIn(BaseModel):
+    facts: dict[str, str] = Field(max_length=40)
+
+
+class ShopsIn(FactsIn):
+    wants: dict = {}
+    shops: list[dict] = Field(max_length=50)
+
+
+class CopyIn(FactsIn):
+    shop: dict = {}
+
+
+class ChatIn(CopyIn):
+    text: str = Field(min_length=1, max_length=500)
+    page: dict = {}
+    now: dict | None = None
+
+
+@router.get("/status")
+def status():
+    """어떤 AI를 쓸 수 있는지. 키 값은 돌려주지 않습니다."""
+    return {"text": llm.has_text(), "image": llm.has_image()}
+
+
+@router.post("/read")
+def read(files: list[UploadFile] = File(default=[]), note: str = Form(default="", max_length=20_000)):
+    if not files and not note.strip():
+        raise HTTPException(400, "파일이나 글을 넣어 주세요.")
+    if len(files) > MAX_FILES:
+        raise HTTPException(400, f"파일은 한 번에 {MAX_FILES}개까지 올릴 수 있습니다.")
+    uploads = []
+    for f in files:
+        data = f.file.read(MAX_FILE + 1)
+        if len(data) > MAX_FILE:
+            raise HTTPException(400, f"{f.filename}: 10MB보다 큽니다.")
+        uploads.append((f.filename or "", data))
+    if sum(len(d) for _, d in uploads) > MAX_ALL:
+        raise HTTPException(400, "파일을 모두 더해 14MB까지 올릴 수 있습니다.")
+    return run(tasks.read_files, uploads, note)
+
+
+@router.post("/summary")
+def summary(q: FactsIn):
+    return run(tasks.summary, q.facts)
+
+
+@router.post("/shops")
+def shops(q: ShopsIn):
+    return run(tasks.shops, q.facts, q.wants, q.shops)
+
+
+@router.post("/copy")
+def copy(q: CopyIn):
+    return run(tasks.copy, q.facts, q.shop)
+
+
+@router.post("/message")
+def message(q: CopyIn):
+    return run(tasks.message, q.facts, q.shop)
+
+
+@router.post("/chat")
+def chat(q: ChatIn):
+    return run(tasks.chat, q.text, q.facts, q.shop, q.page, q.now)
+
+
+@router.post("/wear")
+def wear(
+    photo: UploadFile = File(), mode: Literal["wear", "product"] = Form("wear"), model: Literal["1", "2", "3", "4", "5", "6"] = Form("1"),
+    pose: Literal["front", "tilt", "chin", "turn"] = Form("front"), scene: Literal["studio", "white", "cafe", "street", "dark"] = Form("studio"),
+    seed: int = Form(1, ge=1, le=1_000_000),
+):
+    data = photo.file.read(MAX_FILE + 1)
+    if len(data) > MAX_FILE:
+        raise HTTPException(400, "사진이 10MB보다 큽니다.")
+    return run(wearing.make, data, mode, model, pose, scene, seed)
