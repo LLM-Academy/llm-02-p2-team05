@@ -13,6 +13,7 @@
 - 이후 요청: 커밋만 (푸시와 PR은 아직 아님).
 
 ## 결정
+- 12/11 점검 뒤 수정: 사진은 시연 단계에서 선택 칸으로 바꿈 (`[결정 필요]`). 금지어 판정은 코드가 맡고 AI는 목록 밖 과장만 봄. R5는 해외 영어 유통에서 국내 가상 종합몰로 바꿈. 안경원에 가상 권역 열 추가. 시험 경로용 G03(빈 칸), G04(인증) 추가, G02를 충돌 경로로 지정.
 - 지시문 파일명은 `20261211_prompts_v2.md`. 파일명은 소문자만 쓰고 "UPDATE"는 제목에만 넣음 (CLAUDE.md 파일명 규칙).
 - 조원 v1 `20261211_prompts_v1.md`는 `docs/agent/backup/`으로 `git mv`. 내용은 바꾸지 않음.
 - 판매처 v1 CSV(`20261210_demo_retailers_v1.csv`)는 옮기지 않음. README와 메타데이터가 이 경로를 가리키고 있어서 링크를 같이 고쳐야 하기 때문. v2 파일을 새로 만듦.
@@ -33,6 +34,7 @@
 | 추가 | `docs/research/data/20261211_demo_data_v2.md` | 시연 데이터 설명, 칸 설명, 남은 일 |
 | 수정 | `docs/README.md` | agent 줄의 v1 링크를 v2와 backup 위치로 고침 |
 | 추가 | `logs/conversations/20261211_sohyeong_prompts_data.md` | 이 기록 |
+| 수정 | `docs/research/data/20261211_demo_factories_v1.csv`, `20261211_demo_retailers_v2.csv`, `20261211_demo_optical_shops_v1.csv`, `20261211_demo_data_v2.md`, `20261211_prompts_v2.md` | 12/11 점검 수정 (위 결정 참고) |
 
 ## 검증
 | 확인 | 방법 | 결과 |
