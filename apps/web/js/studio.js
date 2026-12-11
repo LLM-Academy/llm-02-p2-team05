@@ -514,7 +514,7 @@ $("#full").addEventListener("change", (e) => {
   save();
 });
 $("#full").addEventListener("change", (e) => { const f = e.target; if (f.form?.id === "bcards" && f.name) setBrandField(f.name, f.value); if (f.form?.id === "pform" && f.name) setField(f.name, f.value); });
-$("#full").addEventListener("keydown", (e) => { if (["bcards", "pform"].includes(e.target.form?.id) && e.target.tagName === "INPUT" && e.key === "Enter") { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) e.target.blur(); } });
+$("#full").addEventListener("keydown", (e) => { if (e.target.name === "mailCode" && e.key === "Enter") { e.preventDefault(); return mailCheck("mail-check", document.querySelector('#sform [data-do="mail-check"]')); } if (["bcards", "pform"].includes(e.target.form?.id) && e.target.tagName === "INPUT" && e.key === "Enter") { e.preventDefault(); if (!e.isComposing && e.keyCode !== 229) e.target.blur(); } });
 $("#full").addEventListener("toggle", (e) => { if (e.target.id === "bmore") bMore = e.target.open; }, true);
 $("#full").addEventListener("submit", (e) => {
   e.preventDefault();

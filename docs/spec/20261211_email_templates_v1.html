@@ -33,6 +33,7 @@ const mail = (title, lead, last) => `<div style="max-width:480px;margin:0 auto;p
 </div>`;
 const LIST = [
   ["Confirm sign up", "가입할 때", "[EyeOn] 이메일 인증번호", mail("이메일 인증번호", "EyeOn 가입을 마치려면 화면에 아래 번호를 적어 주세요.", "직접 가입하지 않았다면 이 메일을 무시해 주세요.")],
+  ["Magic link or OTP", "이미 있는 이메일로 가입하려 할 때", "[EyeOn] 이메일 인증번호", mail("이메일 인증번호", "이메일을 확인하려면 화면에 아래 번호를 적어 주세요.", "직접 요청하지 않았다면 이 메일을 무시해 주세요.")],
   ["Reset password", "비밀번호를 찾을 때", "[EyeOn] 비밀번호 찾기 인증번호", mail("비밀번호 찾기 인증번호", "새 비밀번호를 정하려면 화면에 아래 번호를 적어 주세요.", "직접 요청하지 않았다면 이 메일을 무시해 주세요. 비밀번호는 바뀌지 않습니다.")],
 ];
 const list = document.querySelector("#list");

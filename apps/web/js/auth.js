@@ -44,58 +44,86 @@ const AUTH_ERROR = {
   over_email_send_rate_limit: "메일을 너무 많이 보냈습니다. 잠시 뒤 다시 시도해 주세요.",
   over_request_rate_limit: "너무 여러 번 시도했습니다. 잠시 뒤 다시 시도해 주세요.",
 };
-const authText = (e) => AUTH_ERROR[e?.code] || "로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+// 서버 안에서 난 오류(500번대)는 supabase-js가 code 없이 상태와 문구만 줍니다. 그래서 메일을 못 보낸 것인지는 문구로 알아봅니다.
+function authText(e) {
+  if (AUTH_ERROR[e?.code]) return AUTH_ERROR[e.code];
+  if (/sending .*email/i.test(e?.message || "")) return "인증 메일을 보내지 못했습니다. 메일 보내기 설정에 문제가 있을 수 있으니 팀에 알려 주세요.";
+  if (e?.status >= 500) return `로그인 서버에서 처리하지 못했습니다. 잠시 뒤 다시 시도하고, 계속되면 팀에 알려 주세요. (오류 ${e.status})`;
+  return "로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+}
 function signupError(text) { sError = text; look("signup"); }
 
-// 이메일 가입·로그인. 성공하면 onUser()가 다음 화면으로 보냅니다.
-let newJoin = null; // 인증번호를 적을 때까지 들고 있는 가입 내용. 저장하지 않음
-async function emailAuth(mode, email, password, userRole) {
-  const fail = (text) => { signupError(text); if (mode === "signup") refillPw(password, password); };
-  if (!sb) return fail(authText());
-  newJoin = mode === "signup" ? { email, password, data: joinData(userRole) } : null;
+// 이메일 로그인. 성공하면 onUser()가 다음 화면으로 보냅니다.
+async function emailLogin(email, password) {
+  if (!sb) return signupError(authText());
   try {
-    const { data, error } = mode === "signup"
-      ? await sb.auth.signUp({ email, password, options: { data: newJoin.data, emailRedirectTo: location.origin + location.pathname } })
-      : await sb.auth.signInWithPassword({ email, password });
+    const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error?.code === "email_not_confirmed") { sMode = "code"; return resendCode(); } // 인증을 안 끝낸 계정이면 번호를 새로 보냄
-    if (error) return fail(authText(error));
-    if (data.session) return;
-    // 확인 메일이 켜져 있으면 이미 있는 이메일도 오류 없이 빈 identities로 옵니다.
-    if (data.user?.identities?.length === 0) return fail(AUTH_ERROR.user_already_exists);
-    sMode = "code"; signupError("");
-  } catch { fail(authText()); }
+    if (error) signupError(authText(error));
+  } catch { signupError(authText()); }
+}
+
+// 이메일 가입: 이메일 인증 → 인증번호 확인 → 가입하기
+// 인증만 하고 그만둬도 로그인된 채 남지 않게, 저장하지 않는 로그인 연결(vsb)을 따로 씁니다.
+// 비밀번호와 업체 정보는 인증을 마친 사람이 "가입하기"를 누를 때 저장합니다.
+let sCheck = null; // 가입 화면의 이메일 인증. { email, step: ""(아직) | "sent"(번호 보냄) | "done"(확인함), msg, bad }
+let vsb = null;
+function setCheck(email, step, msg = "", bad = false) { sCheck = { email, step, msg, bad }; paintCheck(); }
+async function sendMailCode(email) {
+  const before = sCheck?.step || "";
+  const fail = (e) => setCheck(email, before, authText(e), true);
+  if (!authOn) return setCheck(email, "sent", "화면 시안이라 메일은 가지 않습니다. 아무 숫자나 6자리 적어 주세요.");
+  if (!sb) return fail();
+  try {
+    vsb = window.supabase.createClient(AUTH_CONFIG.url, AUTH_CONFIG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "eyeon-verify" } });
+    const { error } = await vsb.auth.signInWithOtp({ email });
+    if (error) return fail(error);
+    setCheck(email, "sent", before === "sent" ? "인증번호를 새로 보냈습니다. 가장 최근 메일의 번호를 적어 주세요." : "메일로 보낸 인증번호를 적어 주세요. 안 보이면 스팸함을 확인해 주세요.");
+  } catch { fail(); }
+}
+async function checkMailCode(token) {
+  const { email } = sCheck;
+  if (!authOn) return setCheck(email, "done", "인증했습니다.");
+  try {
+    const { data, error } = await vsb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) return setCheck(email, "sent", authText(error), true);
+    if (data.user?.user_metadata?.joined) { // 이미 가입한 사람
+      await vsb.auth.signOut({ scope: "local" });
+      return setCheck(email, "", AUTH_ERROR.user_already_exists, true);
+    }
+    setCheck(email, "done", "인증했습니다.");
+  } catch { setCheck(email, "sent", authText(), true); }
+}
+async function finishSignup(password, userRole) {
+  const fail = (e) => { signupError(authText(e)); refillPw(password, password); };
+  const data = joinData(userRole);
+  try {
+    let { error } = await vsb.auth.updateUser({ password, data });
+    if (error?.code === "same_password") ({ error } = await vsb.auth.updateUser({ data })); // 예전 계정이 같은 비밀번호를 적음
+    if (error?.name === "AuthSessionMissingError" || error?.code === "session_expired" || error?.code === "bad_jwt") { // 인증한 지 오래됨
+      setCheck(sCheck.email, "", "시간이 지나 이메일 인증을 다시 해야 합니다.", true);
+      sError = ""; showError("signup"); return refillPw(password, password);
+    }
+    if (error) return fail(error);
+    const { data: { session } } = await vsb.auth.getSession();
+    askLink = !!social.length; // 가입이 끝나면 카카오·Google 연결부터 보여 줌
+    sCheck = vsb = null;
+    const r = await sb.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token }); // 로그인. onAuthStateChange가 다음 화면으로 보냄
+    if (!r.error) return;
+  } catch (e) { if (sCheck) return fail(e); }
+  askLink = false; sMode = "login"; signupError("가입이 끝났습니다. 이메일과 비밀번호로 로그인해 주세요.");
 }
 
 // 메일로 받은 인증번호를 확인합니다. 맞으면 로그인되고 onAuthStateChange가 다음 화면으로 보냅니다.
-// (가입은 작업실, 비밀번호 찾기는 PASSWORD_RECOVERY를 받아 새 비밀번호 화면)
+// (인증을 안 끝낸 예전 계정은 작업실, 비밀번호 찾기는 PASSWORD_RECOVERY를 받아 새 비밀번호 화면)
 async function checkCode(token) {
   if (!sb) return signupError(authText());
   try {
-    const join = sMode === "code" && newJoin?.email === sEmail ? newJoin : null;
     askLink = sMode === "code" && !!social.length; // 가입이 끝나면 카카오·Google 연결부터 보여 줌
-    const { data, error } = await sb.auth.verifyOtp({ email: sEmail, token, type: sMode === "sent" ? "recovery" : "email" });
-    if (error) return signupError(authText(error));
-    newJoin = null;
-    if (join && data.user && data.user.user_metadata?.joined !== join.data.joined) await useNewJoin(join);
+    const { error } = await sb.auth.verifyOtp({ email: sEmail, token, type: sMode === "sent" ? "recovery" : "email" });
+    if (error) signupError(authText(error));
   } catch { signupError(authText()); }
 }
-// 인증을 안 끝낸 이메일로 다시 가입하면 Supabase는 처음 적은 비밀번호와 업체 정보를 그대로 둡니다.
-// 남이 먼저 적어 둔 것일 수도 있으므로, 인증번호로 본인이 확인되면 방금 적은 내용으로 바꿉니다.
-async function useNewJoin({ password, data }) {
-  const id = USER?.id, retry = () => { sMode = "newpw"; signupError("가입은 됐지만 비밀번호를 저장하지 못했습니다. 다시 정해 주세요."); };
-  try {
-    const pw = await sb.auth.updateUser({ password });
-    if (pw.error && pw.error.code !== "same_password") return retry();
-    await sb.auth.signOut({ scope: "others" });
-  } catch { return retry(); }
-  const { data: saved, error } = await sb.auth.updateUser({ data });
-  if (USER?.id !== id) return;
-  if (error) { sError = "업체 정보를 저장하지 못했습니다. 한 번 더 확인해 주세요."; sBiz = { ...data.biz, news: data.news, terms: true, privacy: true }; sRole = data.role; return look("role"); }
-  USER = saved.user;
-  if (DB.site.auto) DB.site.name = "";
-  fillBiz(); afterLogin();
-}
-
 async function resendCode() {
   if (!sb) return signupError(authText());
   try {
@@ -224,7 +252,7 @@ function onUser(user) {
   const before = USER?.id;
   USER = user || null;
   if (before === USER?.id) return;
-  if (before) { sBiz = {}; sRole = ""; newJoin = null; askLink = false; } // 앞사람이 적던 내용이 남지 않게
+  if (before) { sBiz = {}; sRole = ""; sCheck = vsb = null; askLink = false; } // 앞사람이 적던 내용이 남지 않게
   if (USER) adoptOldWork();
   loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
   fillBiz();
