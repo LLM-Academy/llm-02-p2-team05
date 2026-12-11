@@ -567,6 +567,7 @@ function act(what, button) {
   if (what === "brand-next") { delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
+  if (what.startsWith("mail-")) return mailCheck(what, document.querySelector(`#sform [data-do="${what}"]`));
   if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
@@ -653,10 +654,54 @@ let sDomain = ""; // 고른 주소 (다시 그릴 때 유지)
 function mailHTML(must) {
   const at = sEmail.indexOf("@"), id = at < 0 ? sEmail : sEmail.slice(0, at), dom = at < 0 ? "" : sEmail.slice(at + 1);
   const pick = MAIL_DOMAINS.includes(dom) ? dom : dom ? "own" : sDomain;
+  const off = must && sCheck?.step; // 인증하는 동안에는 이메일을 바꾸지 못하게 함
   return `<div class="f full mail-f"><span>이메일 ${must ? req : ""}</span>
-    <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"><span class="at" aria-hidden="true">@</span>
-    <select name="emailDomain" aria-label="이메일 주소 고르기"><option value=""${pick ? "" : " selected"}>주소 고르기</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
-    <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}></div>`;
+    <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"${off ? " readonly" : ""}><span class="at" aria-hidden="true">@</span>
+    <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>주소 고르기</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
+    <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
+}
+// 가입 화면의 이메일 인증 칸
+function checkHTML() {
+  const { step = "", msg = "", bad } = sCheck || {};
+  const text = msg ? `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(msg)}</p>` : "";
+  if (step === "done") return `<div class="check">${text}<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></div>`;
+  if (step === "sent") return `<div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"><button type="button" data-do="mail-check">확인</button></div>${text}
+    <p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p></div>`;
+  return `<div class="check"><button type="button" class="wide-btn" data-do="mail-send">이메일 인증하기</button>${text}</div>`;
+}
+// 다른 칸에 적던 내용은 두고 인증 칸만 바꿈
+function paintCheck() {
+  const box = document.querySelector("#sform .check"), form = document.querySelector("#sform"), off = !!sCheck?.step;
+  if (!box) return;
+  box.outerHTML = checkHTML();
+  for (const k of ["emailId", "emailOwn"]) form.elements[k].readOnly = off;
+  form.elements.emailDomain.disabled = off;
+  if (sCheck?.step === "sent") form.elements.mailCode.focus();
+}
+// 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
+function readMail(form) {
+  const val = (k) => form.elements[k].value.trim();
+  const id = val("emailId"), pick = val("emailDomain"), dom = pick === "own" ? val("emailOwn").replace(/^@/, "") : pick;
+  const email = id.includes("@") ? id : id && dom ? `${id}@${dom}` : id;
+  const err = !id ? "이메일 아이디를 적어 주세요."
+    : !id.includes("@") && !pick ? "이메일 주소를 골라 주세요. 목록에 없으면 \"직접 입력\"을 고르세요."
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@naver.com" : "";
+  return { email, pick, err };
+}
+function mailCheck(what, button) {
+  const form = document.querySelector("#sform");
+  $("#full form > .error")?.remove(); sError = "";
+  if (what === "mail-edit") { sCheck = null; paintCheck(); return form.elements.emailId.focus(); }
+  if (what === "mail-send") {
+    const { email, err } = sCheck?.step ? sCheck : readMail(form);
+    if (err) return setCheck("", "", err, true);
+    button.disabled = true;
+    return sendMailCode(email);
+  }
+  const code = form.elements.mailCode.value.replace(/\D/g, "");
+  if (code.length < 6) return setCheck(sCheck.email, "sent", "메일에 적힌 인증번호를 모두 적어 주세요.", true);
+  button.disabled = true;
+  checkMailCode(code);
 }
 // 아이디·비밀번호 찾기 (sMode: find 이메일 적기 → sent 인증번호 적기 → newpw 새 비밀번호 → changed 끝)
 // 가입할 때의 인증번호 화면(sMode: code)도 여기서 그립니다.
@@ -750,25 +795,23 @@ function submitSignup(form) {
     if (!authOn) { sMode = "changed"; return look("signup"); }
     return saveNewPassword(pw);
   }
-  // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
-  const id = val("emailId"), pick = val("emailDomain"), dom = pick === "own" ? val("emailOwn").replace(/^@/, "") : pick;
-  const email = id.includes("@") ? id : id && dom ? `${id}@${dom}` : id;
-  sEmail = email; sDomain = pick; sRole = who || sRole;
+  const mail = readMail(form), email = sMode === "signup" && sCheck?.step ? sCheck.email : mail.email;
+  sEmail = email; sDomain = mail.pick; sRole = who || sRole;
   if (sMode === "signup") sBiz = readBiz(f);
   sError = sMode === "signup" && !who ? "하시는 일을 골라 주세요."
-    : !id ? "이메일 아이디를 적어 주세요."
-    : !id.includes("@") && !pick ? "이메일 주소를 골라 주세요. 목록에 없으면 \"직접 입력\"을 고르세요."
-    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "이메일 주소를 확인해 주세요. 예: hello@naver.com"
+    : mail.err ? mail.err
+    : sMode === "signup" && sCheck?.step !== "done" ? (sCheck?.step === "sent" ? "인증번호를 적고 \"확인\"을 눌러 주세요." : "\"이메일 인증하기\"를 눌러 이메일을 먼저 확인해 주세요.")
     : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
     : sMode === "signup" ? missBiz() : "";
   if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
-  if (!authOn) { if (sMode === "signup") { sMode = "code"; return look("signup"); } return afterLogin(); }
+  if (!authOn) { if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
-  emailAuth(sMode, email, pw, who);
+  if (sMode === "signup") return finishSignup(pw, who);
+  emailLogin(email, pw);
 }
 // 가입 마무리: 역할과 약관 동의가 없는 예전 계정이 한 번 거침
 function roleHTML() {
