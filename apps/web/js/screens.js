@@ -478,6 +478,7 @@ function act(what, button) {
   if (what === "brand-next") { delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
+  if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
@@ -540,7 +541,7 @@ const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><
 /* 가입·로그인 (동작은 auth.js. 비밀번호는 저장하지 않습니다) */
 const KAKAO_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3C6.2 3 1.5 6.6 1.5 11.1c0 2.9 2 5.4 4.9 6.9l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.5.1 1 .1 1.6.1 5.8 0 10.5-3.7 10.5-8.3S17.8 3 12 3z"/></svg>`;
 let sMode = "signup", sError = "", sInfo = "", sEmail = "", sRole = "";
-let sWay = "", sVia = ""; // 회원가입에서 고른 방법("email"이면 입력 칸이 펼쳐짐), 시안에서 누른 간편 로그인
+let askLink = false; // 이메일 인증을 막 마쳐서 카카오·Google 연결을 보여 줄 차례인지
 let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴 때 쓰고, 가입을 마치면 계정에 저장)
 const GOOGLE_MARK = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
 const MAIL_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
@@ -590,7 +591,7 @@ function findHTML() {
       ${err}<button type="submit" class="main">비밀번호 바꾸기</button></form>`);
   if (sMode === "changed") return card("비밀번호를 바꿨습니다", "다음부터 새 비밀번호로 로그인해 주세요.", `<p class="acts"><button type="button" class="main" data-do="start">작업실로 가기</button></p>`);
   return card("아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다.",
-    `<ul class="tips"><li>비밀번호를 잊었다면 아래에 이메일을 적어 주세요. 확인에 쓸 인증번호를 보냅니다.</li><li>이메일이 헷갈리면 쓰시는 이메일을 하나씩 넣어 보세요. 가입한 이메일에만 메일이 옵니다.</li><li>카카오나 Google로 가입했다면 로그인 화면의 그 버튼을 누르면 됩니다. 여기서 비밀번호를 정하면 이메일로도 로그인할 수 있습니다.</li></ul>
+    `<ul class="tips"><li>비밀번호를 잊었다면 아래에 이메일을 적어 주세요. 확인에 쓸 인증번호를 보냅니다.</li><li>이메일이 헷갈리면 쓰시는 이메일을 하나씩 넣어 보세요. 가입한 이메일에만 메일이 옵니다.</li><li>카카오나 Google을 연결했다면 로그인 화면의 그 버튼을 눌러도 됩니다.</li></ul>
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
@@ -617,7 +618,7 @@ function signupHTML() {
   const sns = `<div id="social"${social.length ? "" : " hidden"}><div class="sns">${snsHTML(go)}</div><p class="or"><span>또는 이메일로</span></p></div>`;
   const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
   const note = authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`;
-  if (!join) return `<div class="auth"><div class="auth-card login-card"><h1>로그인</h1><p class="lead">가입한 방법으로 로그인해 주세요.</p>${sns}
+  if (!join) return `<div class="auth"><div class="auth-card login-card"><h1>로그인</h1><p class="lead">이메일이나 연결해 둔 카카오·Google로 로그인해 주세요.</p>${sns}
       <form id="sform" novalidate>
         ${mailHTML(false)}
         <label class="f">비밀번호<input name="pw" type="password" autocomplete="current-password"></label>
@@ -625,11 +626,10 @@ function signupHTML() {
       </form>
       <p class="switch"><button type="button" data-smode="find">아이디·비밀번호 찾기</button></p>
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
-  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">가입하면 바로 첫 제품을 등록할 수 있습니다.</p>
+  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
       ${rolesHTML(sRole)}
-      <fieldset class="sec"><legend>가입 방법 ${req}</legend><div class="ways"><button type="button" class="mail-way" data-way="email" aria-pressed="${sWay === "email"}">${MAIL_MARK}이메일로 가입</button>${snsHTML("가입")}</div></fieldset>
-      ${sWay === "email" ? `<div class="cols"><div>
+      <div class="cols"><div>
         <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
           ${mailHTML(true)}
           <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
@@ -639,19 +639,18 @@ function signupHTML() {
         ${bizHTML(sRole)}
       </div></div>
       ${agreeHTML()}
-      ` : ""}${err}${sWay === "email" ? `<button type="submit" class="main">가입하기</button>` : ""}
+      ${err}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${note}</div></div>`;
 }
 function submitSignup(form) {
-  if (sMode === "signup" && !sWay) return; // 가입 방법을 아직 안 고름
   const f = new FormData(form), pw = String(f.get("pw")), who = String(f.get("role") || "");
   const val = (k) => String(f.get(k) || "").trim();
   if (sMode === "code" || sMode === "sent") {
     const code = val("code").replace(/\D/g, "");
     sError = code.length < 6 ? "메일에 적힌 인증번호를 모두 적어 주세요." : "";
     if (sError) return look("signup");
-    if (!authOn) { if (sMode === "code") return afterLogin(); sMode = "newpw"; return look("signup"); }
+    if (!authOn) { if (sMode === "code") { askLink = true; return afterLogin(); } sMode = "newpw"; return look("signup"); }
     form.querySelector("[type=submit]").disabled = true;
     return checkCode(code);
   }
@@ -675,63 +674,40 @@ function submitSignup(form) {
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
     : sMode === "signup" ? missBiz() : "";
-  if (sError) return showError("signup");
+  if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
   if (!authOn) { if (sMode === "signup") { sMode = "code"; return look("signup"); } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
   emailAuth(sMode, email, pw, who);
 }
-// 가입 마무리: 카카오·Google로 처음 들어와 역할과 약관 동의가 없을 때
+// 가입 마무리: 역할과 약관 동의가 없는 예전 계정이 한 번 거침
 function roleHTML() {
   const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
-  const now = sRole || keptRole() || role(), via = USER ? USER.app_metadata?.provider : sVia || "google";
-  const [mark, name] = { kakao: [KAKAO_MARK, "카카오"], google: [GOOGLE_MARK, "Google"] }[via] || [MAIL_MARK, "이메일"];
+  const now = sRole || role();
   return `<div class="auth"><div class="auth-card join-card"><h1>가입 마무리</h1><p class="lead">아래만 채우면 가입이 끝납니다.</p>
-    <p class="via">${mark}<span><b>${name} 계정</b>으로 로그인했습니다${USER?.email ? ` · ${esc(USER.email)}` : ""}</span></p>
+    ${USER?.email ? `<p class="via">${MAIL_MARK}<span>${esc(USER.email)}</span></p>` : ""}
     <form id="jform" novalidate>
       ${rolesHTML(now)}
-      ${mailLoginHTML(via, name)}
       ${bizHTML(now)}
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입 마치기</button>
     </form>
     ${USER ? `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>` : `<p class="note">화면 시안입니다. 실제로 가입되지 않습니다.</p>`}</div></div>`;
 }
-// Google·카카오로 들어온 사람이 이메일로도 로그인할 수 있게 비밀번호를 정하는 칸. 카카오에서 이메일을 안 받았으면 없음
-function mailLoginHTML(via, name) {
-  const email = USER ? USER.email : "hello@example.com";
-  if (!SOCIAL.includes(via) || !email) return "";
-  return `<fieldset class="sec"><legend>이메일 로그인 <small>선택 · 비밀번호를 정하면 ${name} 없이 이메일로도 로그인할 수 있습니다</small></legend><div class="grid">
-    <label class="f full">이메일<input value="${esc(email)}" autocomplete="username" readonly></label>
-    <label class="f">비밀번호<input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
-    <label class="f">비밀번호 확인<input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label></div></fieldset>`;
-}
 // 화면을 다시 그려도 적던 비밀번호를 이어 씀 (빈칸이 된 줄 모르고 비밀번호 없이 가입하지 않게)
 function refillPw(pw, pw2) {
-  const el = document.querySelector("#jform")?.elements;
-  if (el?.pw) { el.pw.value = pw || ""; el.pw2.value = pw2 || ""; }
-}
-// 시안: 가입은 마무리 화면으로, 로그인은 작업실로
-function mockSocial(provider) {
-  sVia = provider;
-  if (sMode !== "signup") return afterLogin();
-  sRole = document.querySelector('#sform [name="role"]:checked')?.value || sRole; sError = "";
-  look("role");
+  const el = document.querySelector("#sform")?.elements;
+  if (el?.pw && el.pw2) { el.pw.value = pw || ""; el.pw2.value = pw2 || ""; }
 }
 function submitJoin(form) {
   const f = new FormData(form), who = String(f.get("role") || "");
   sRole = who; sBiz = readBiz(f);
-  const pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
-  sError = !who ? "하시는 일을 골라 주세요."
-    : !pw && !pw2 ? missBiz()
-    : pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요. 쓰지 않으려면 두 칸을 모두 비워 두세요."
-    : pw !== pw2 ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
-    : missBiz();
-  if (sError) { showError("role"); return refillPw(pw, pw2); }
+  sError = who ? missBiz() : "하시는 일을 골라 주세요.";
+  if (sError) return showError("role");
   if (!USER) return who === "shop" ? look("retail") : afterLogin(); // 시안
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
-  finishJoin(who, pw);
+  finishJoin(who);
 }
 // 업체 정보 고치기
 function openBiz() {
@@ -751,8 +727,10 @@ function bizPageHTML() {
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌
 function showLink(text, bad) {
-  if (view !== "biz") openBiz();
-  linkMsg = { text, bad }; look("biz");
+  const at = view === "link" || linkFrom === "link" ? "link" : "biz";
+  linkFrom = "";
+  if (at === "biz" && view !== "biz") openBiz();
+  linkMsg = { text, bad }; look(at);
   document.querySelector("#full .links")?.scrollIntoView({ block: "center" });
 }
 function linksHTML() {
@@ -763,10 +741,15 @@ function linksHTML() {
     <ul>${on.includes("email") ? `<li>${MAIL_MARK}<b>이메일</b><span class="on">${USER?.email ? esc(USER.email) : "연결됨"}</span></li>` : ""}${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
     ${msg ? `<p class="${msg.bad ? "error" : "info"}" role="${msg.bad ? "alert" : "status"}">${esc(msg.text)}</p>` : ""}</section>`;
 }
+// 이메일 가입을 마친 직후: 카카오·Google 연결 (건너뛰어도 됨)
+function linkPageHTML() {
+  return `<div class="auth"><div class="auth-card login-card"><h1>가입이 끝났습니다</h1><p class="lead">카카오나 Google을 연결해 두면 다음부터 바로 로그인할 수 있습니다.</p>${linksHTML()}
+    <p class="acts"><button type="button" class="main" data-do="link-done">계속하기</button></p><p class="note">나중에 "업체 정보"에서 연결해도 됩니다.</p></div></div>`;
+}
 function linkSocial(button) {
   if (!USER) return showLink("화면 시안이라 연결되지 않습니다.");
-  const now = readBiz(new FormData(document.querySelector("#bizform")));
-  const same = now.news === !!sBiz.news && BIZ.every(([k]) => now[k] === (sBiz[k] || ""));
+  const form = document.querySelector("#bizform"), now = form && readBiz(new FormData(form));
+  const same = !form || (now.news === !!sBiz.news && BIZ.every(([k]) => now[k] === (sBiz[k] || "")));
   if (!same && !confirm("저장하지 않은 업체 정보가 사라집니다. 계속할까요?")) return;
   button.disabled = true;
   socialLink(button.dataset.link);
@@ -821,4 +804,4 @@ function retailHTML(screen) {
   ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
-function afterLogin() { if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
+function afterLogin() { if (askLink) return look("link"); if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
