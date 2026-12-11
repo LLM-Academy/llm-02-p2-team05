@@ -28,14 +28,16 @@ python -m venv .venv
 
 ## 환경 변수
 
-`EYEON_ENV_FILE`에 적은 파일 → `apps/server/.env` → 저장소 맨 위 `.env` 순서로 찾아 읽습니다. 키가 비어 있어도 서버는 켜지고, 비어 있는 이름을 알려 줍니다.
+`EYEON_ENV_FILE`에 적은 파일 → `apps/server/.env` → 저장소 맨 위 `.env` 순서로 찾아 읽습니다. 이름과 발급하는 곳은 [.env.example](.env.example)에 있습니다. 키가 비어 있어도 서버는 켜지고, 비어 있는 이름을 알려 줍니다.
 
 | 이름 | 쓰는 곳 |
 | --- | --- |
 | `GEMINI_API_KEY` | 글 AI 전부 (필수) |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | 착샷 (없으면 착샷만 꺼짐) |
 | `GEMINI_MODEL_SMART`, `GEMINI_MODEL_FAST`, `CLOUDFLARE_IMAGE_MODEL` | 모델을 바꿀 때만 |
-| `ANTHROPIC_API_KEY` | 아직 안 씀 |
+| `LLM_PROVIDERS`, `GEMINI_API_KEY_2`…, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_*` | LLM 고르기. 설정(`src/config.py`)만 있고 AI 코드와 연결 전 |
+| `SUPABASE_*`, `KAKAO_*`, `GOOGLE_*` | 로그인 키 보관용. 실제 설정은 Supabase에서 함 |
+| `GEMINI_IMAGE_*`, `FASHN_*`, `PHOTTA_API_KEY`, `TAVILY_API_KEY`, `NAVER_*`, `DATA_GO_KR_SERVICE_KEY` | 나중에 쓸 키. 아직 안 씀 |
 
 무료 Gemini에는 **지어낸 자료만** 넣습니다. 실제 업체 자료와 연락처는 넣지 않습니다.
 
