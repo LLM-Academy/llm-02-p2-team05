@@ -181,3 +181,4 @@
 | 2026-12-11 | `so-jung0729` | refactor/웹: 안경원 화면 분리와 별도 배포 추가 | [#181](https://github.com/LLM-Academy/llm-02-p2-team05/pull/181) | [20261211_optical_split.md](conversations/20261211_optical_split.md) |
 | 2026-12-11 | `pmj1124` | docs/조사: 경쟁 사이트 점검 보고서와 캡처 41장 추가 | [#182](https://github.com/LLM-Academy/llm-02-p2-team05/pull/182) | [20261211_competitor_site_audit.md](conversations/20261211_competitor_site_audit.md) |
 | 2026-12-11 | `lovechoi527` | docs/기획: 데이터 명세 v2 착용샷을 12/11 기획안 기준으로 맞춤 | [#184](https://github.com/LLM-Academy/llm-02-p2-team05/pull/184) | [20261211_data_spec_wearing_shot.md](conversations/20261211_data_spec_wearing_shot.md) |
+| 2026-12-11 | `so-jung0729` | docs/문서: README에 안경원 웹 배포 주소 추가 | [#185](https://github.com/LLM-Academy/llm-02-p2-team05/pull/185) | [20261211_optical_deploy.md](conversations/20261211_optical_deploy.md) |
