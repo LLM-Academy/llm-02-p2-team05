@@ -1586,3 +1586,29 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .wide > .imiss { padding: 22px 32px; }
 .wide > .inote { padding: 14px 20px; }
 @media (max-width: 820px) { .icard { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px; } .wide > .imiss { padding: 18px; } .irows dd button::after { opacity: 1; } }
+
+/* 7. 유형 고르기: 세 카드를 같은 구성(이름, 어떤 곳, 4줄)으로 두고 글자는 가운데 */
+.kpage { max-width: 1120px; }
+.kpage .tip { font-size: 17px; }
+p.kd-why { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 24px 0 0; padding: 14px 18px; border-radius: 4px; background: #efe9dd; font-size: 16px; line-height: 1.5; }
+p.kd-why b { font-weight: 700; }
+.kinds { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kinds > li { display: flex; }
+.kd { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; min-height: 100%; padding: 28px 24px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #ece8df; text-align: center; color: var(--ink); }
+.kd:hover { box-shadow: inset 0 0 0 1px #bca060; }
+.kd.on { box-shadow: inset 0 0 0 2px #111; }
+.kd-top { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.kd-top strong { font-size: 23px; }
+.kd-check { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #cfc9bd; }
+.kd.on .kd-check { background: #111 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E") center / 13px no-repeat; box-shadow: none; }
+.kd-ai { position: absolute; top: 14px; right: 14px; padding: 4px 9px; border-radius: 4px; background: #bca060; color: #111; font-size: 13px; font-weight: 700; }
+.kd-where { margin-top: 8px; font-size: 16px; color: #8a826f; }
+.kd dl { display: grid; gap: 14px; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #f0ece4; }
+.kd dl div { display: grid; gap: 2px; justify-items: center; }
+.kd dt { margin: 0; font-size: 14px; color: #8a826f; }
+.kd dd { margin: 0; font-size: 17px; line-height: 1.45; }
+.kd-bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #ece8df; }
+.kd-bar > p:first-child { margin: 0; font-size: 15px; color: #8a826f; }
+.kd-bar .acts { margin: 0; flex: none; }
+.kd-bar .acts .link { text-decoration: underline; text-underline-offset: 4px; color: var(--steel); }
+@media (max-width: 900px) { .kinds { grid-template-columns: minmax(0, 1fr); } .kd { padding: 22px 20px; } .kd-bar { flex-direction: column; align-items: stretch; } .kd-bar .acts { display: flex; justify-content: space-between; } }

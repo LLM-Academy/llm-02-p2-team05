@@ -164,7 +164,7 @@ function homeHTML() {
 
 /* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
 const MENU = [["list", "내 작업실"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
-const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["shop", "판매처 추천"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
+const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["shop", "판매처 추천"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
   if (!started(S)) { const i = DB.items.findIndex(started); if (i >= 0) { DB.at = i; S = DB.items[i]; } }
@@ -178,7 +178,7 @@ function renderSide(screen) {
   const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
   $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
-  const done = { form: confirmed() || hasMinimum(), info: confirmed(), shop: !!S.shop, page: approved(), share: false };
+  const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: !!S.shop, page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
   const which = items.length > 1 ? `<select aria-label="제품 고르기">${items.map(([p, i]) => `<option value="${i}"${p === S ? " selected" : ""}>${name(p)}</option>`).join("")}</select>` : `<b>${name(S)}</b>`;
   $(".steps").hidden = !making;
@@ -422,7 +422,7 @@ function infoHTML() {
   return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
     <div class="icard"><div class="pic">${productImage()}</div><div>
       <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl></div></div>${box}${sumCardHTML()}
-    <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-do="shop">판매처 추천 받기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
+    <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-step="type">유형 고르기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
 }
 
 /* 6. 요약 카드: 강점 3개와 근거, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
@@ -439,6 +439,28 @@ function sumCardHTML() {
     <div class="sc-grid"><div class="sc-box sc-main"><h3 class="sc-cap">강점 3개</h3>${strong}</div>
       <div class="sc-side"><div class="sc-box"><h3 class="sc-cap">맞는 고객</h3>${x?.customer ? `<p class="sc-who">${esc(x.customer)}</p>` : `<p class="sc-empty">${x ? "고객 정보가 없어 비워 두었습니다." : "AI가 정리하면 한 줄로 나옵니다."}</p>`}</div>
       <div class="sc-box"><h3 class="sc-cap">빠진 것 <em>${left.length}</em></h3>${left.length ? `<ul class="sc-miss">${left.map((k) => `<li><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 답하기">${esc(Q[k].cap)}<span aria-hidden="true">+</span></button></li>`).join("")}</ul><p class="sc-empty">비워 두면 상세페이지에서 빼거나 'Ask us'(문의 주세요)로 씁니다.</p>` : `<p class="sc-empty">빠진 것이 없습니다.</p>`}</div></div></div></section>`;
+}
+/* 7. 유형 고르기: 안경 전문 / 패션몰 / 종합몰. AI가 하나를 추천하고 대표님이 고릅니다 (docs/agent/20261210_agent_plan_v3.md 3-3절, 4절 표). */
+const KINDS = [
+  ["optician", "안경 전문", "안경원, 안경 전문 멀티브랜드", "맞는 손님 → 공급 조건 → 착용감", "근거를 들어 쉽게", "샘플 제안 메시지", "승인하면 맞는 브랜드에 나옵니다"],
+  ["fashion", "패션몰", "패션 플랫폼, 셀렉트숍, 편집숍", "디자인 → 색상 → 브랜드", "짧고 감각적으로, 사진을 크게", "입점 신청서용 소개 글", "나오지 않습니다"],
+  ["general", "종합몰", "종합 대형몰, 펀딩 연계 스토어", "크기·소재 → 색상 → 공급 조건", "간결하게, 표 중심으로", "입점 신청서용 소개 글", "나오지 않습니다"],
+];
+let TYPE_AI = null; // { pick: "optician" | "fashion" | "general", why: 한 줄 이유 }. AI(유형 추천)가 채웁니다.
+let kindPick = "";
+function typeHTML() {
+  const ai = TYPE_AI, pick = kindPick || S.kind || "";
+  const card = ([k, name, where, order, tone, send, note]) => `<li><button type="button" class="kd${pick === k ? " on" : ""}" data-do="kind-${k}" aria-pressed="${pick === k}">
+      <span class="kd-top"><span class="kd-check" aria-hidden="true"></span><strong>${name}</strong>${ai?.pick === k ? `<span class="kd-ai">AI 추천</span>` : ""}</span>
+      <span class="kd-where">${where}</span>
+            <dl><div><dt>앞에 오는 내용</dt><dd>${order}</dd></div><div><dt>글</dt><dd>${tone}</dd></div><div><dt>보내는 글</dt><dd>${send}</dd></div><div><dt>안경원 웹</dt><dd>${note}</dd></div></dl></button></li>`;
+  const chosen = KINDS.find(([k]) => k === pick);
+  return `<div class="wide kpage"><div class="head"><h1>유형 고르기</h1></div>
+    <p class="tip">어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다. ${ai ? "AI가 요약 카드를 보고 하나를 추천했습니다. 다른 것을 골라도 됩니다." : "AI 추천이 아직 없습니다. 세 유형을 보고 직접 골라도 됩니다."}</p>
+    ${ai ? `<p class="kd-why"><b>AI 추천: ${esc(KINDS.find(([k]) => k === ai.pick)?.[1] || "")}</b>${esc(ai.why)}</p>` : ""}
+    <ul class="kinds">${KINDS.map(card).join("")}</ul>
+    <div class="kd-bar"><p>한 번에 한 유형만 만듭니다. 다른 유형도 원하면 나중에 같은 요약 카드로 다시 고를 수 있습니다.</p>
+      <p class="acts"><button type="button" class="link" data-do="kind-skip">팔 곳이 이미 정해져 있어요</button><button type="button" class="main" data-do="kind-go"${chosen ? "" : " disabled"}>${chosen ? `${chosen[1]}용으로 만들기` : "유형을 골라 주세요"}</button></p></div></div>`;
 }
 /* 7. 판매처 추천: 가격대·나이대·스타일·국내외로 3곳. 예시 판매처이며 실제 업체가 아닙니다. */
 const SHOPS = [
@@ -587,10 +609,13 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
+  if (what === "kind-go") { S.kind = kindPick; return go("shop"); }
+  if (what === "kind-skip") { S.kind = "set"; return go("shop"); }
+  if (what.startsWith("kind-")) { kindPick = what.slice(5); return render(); }
   if (what === "confirm") { // 남은 질문은 'Ask us'로 두고 확인합니다
     if (S.follow.length) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.okInfo = infoKey();
-    say("제품 정보를 확인했습니다."); return go("shop");
+    say("제품 정보를 확인했습니다."); return go("type");
   }
   if (what === "tidy") {
     next();
