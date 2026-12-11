@@ -2505,3 +2505,11 @@
     #171에서 AI 서버(Python)를 웹과 함께 빌드하게 된 뒤 `vercel build`가 `uv`를 찾지 못해 배포가 모두 실패하고 있습니다 (`[UV_ERROR] uv is required but was not found in PATH`).
 - 미확인
     - | 3 | Vercel 빌드와 배포가 된다 | 이 PR의 "웹 배포 (Vercel)" 검사 | 미확인 (PR을 올린 시점) |
+
+### [#175](https://github.com/LLM-Academy/llm-02-p2-team05/pull/175) fix/웹: 브랜드 이름 한글·영어 안내, 브랜드·제품 정보 질문 배치와 네모 모양 정리
+
+- `pmj1124` · `fix/web-brand-name-hint` → `dev` · 16:28 병합 · 파일 3개 · +39 −2
+- 대화 기록: 없음
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)

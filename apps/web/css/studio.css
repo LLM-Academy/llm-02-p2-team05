@@ -1468,4 +1468,37 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 #pform .pf-brand { border-radius: 4px; box-shadow: inset 0 0 0 1px #e4dfd4; background: #fff; overflow: hidden; }
 #pform .pf-brand:focus-within { box-shadow: inset 0 0 0 2px #6b5224; }
 #pform .pf-brand > span { margin: 1px 0 1px 1px; border: 0; border-right: 1px solid #e4dfd4; border-radius: 4px 0 0 4px; background: #f6f3ee; color: #4a443a; }
-#pform .pf-brand > input, #pform .pf-brand > input:focus-visible { margin: 0; border-radius: 0 4px 4px 0; box-shadow: none; background: transparent; }
+#pform .pf-brand > input, #pform .pf-brand > input:focus-visible { margin: 0; border-radius: 0 4px 4px 0; box-shadow: none; background: transparent; }/* 질문 설명: 왼쪽 좁은 칸 대신 질문과 답 아래에 가로로 길게 */
+.bc .bcards .bf > .bf-hint { grid-column: 1 / -1; grid-row: auto; order: 99; margin-top: 12px; }
+.bc .bcards .bf > .pf-brand + .bf-hint { grid-column: 2; order: 0; margin-top: 8px; }
+/* 배치 다시 잡기: 묶음 상자는 그대로, 한 질문 안에서는 질문 → 답 → 설명을 위에서 아래로 */
+:is(#bcards, #pform) .bf { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0; padding: 22px 24px 22px; }
+:is(#bcards, #pform) .bf > * { grid-column: 1 !important; grid-row: auto !important; order: 0; }
+:is(#bcards, #pform) .bf > :not(.bf-top) { margin-left: 32px; }
+:is(#bcards, #pform) .bf > .bf-chips { margin-top: 14px; justify-self: start; }
+:is(#bcards, #pform) .bf > .bf-chips + input, :is(#bcards, #pform) .bf > .bf-chips + textarea, :is(#bcards, #pform) .bf > .bf-chips + .pf-brand, :is(#bcards, #pform) .bf > .bf-chips + .shots { margin-top: 10px; }
+:is(#bcards, #pform) .bf > .bf-top + input, :is(#bcards, #pform) .bf > .bf-top + textarea, :is(#bcards, #pform) .bf > .bf-top + .bf-hint + input { margin-top: 14px; }
+:is(#bcards, #pform) .bf > input, :is(#bcards, #pform) .bf > textarea, :is(#bcards, #pform) .bf > .pf-brand { width: auto; max-width: 420px; }
+:is(#bcards, #pform) .bf > .bf-hint { order: 99; margin-top: 10px; padding-left: 0; }
+:is(#bcards, #pform) .bf > .pf-brand + .bf-hint { order: 0; margin-top: 8px; }
+:is(#bcards, #pform) .bf-top label { font-size: 16px; }
+/* 사진 칸 단추는 한 줄 묶음 대신 둥근 단추 */
+#pform .bf-chips:has([data-do="upload"]) { padding: 0; gap: 8px; background: none; }
+#pform .bf-chips:has([data-do="upload"]) button { background: #fff; box-shadow: inset 0 0 0 1px #e4dfd4; color: #4a443a; font-weight: 400; }
+#pform .bf-chips:has([data-do="upload"]) button[data-do="upload"] { background: #2b2110; box-shadow: none; color: #fff; }
+@media (max-width: 720px) {
+  :is(#bcards, #pform) .bf { padding: 18px 16px; }
+  :is(#bcards, #pform) .bf > :not(.bf-top) { margin-left: 0; }
+  :is(#bcards, #pform) .bf > input, :is(#bcards, #pform) .bf > textarea, :is(#bcards, #pform) .bf > .pf-brand { max-width: none; }
+}
+/* 둥근 단추 대신 네모난 모양 (사이트의 다른 단추처럼 각지게, 모서리만 살짝) */
+:is(#bcards, #pform) .bf-chips button { border-radius: 4px !important; }
+:is(#bcards, #pform) .bf-chips:not(:has(> button:nth-child(4))):not(:has(+ input)):not(:has(+ .pf-brand)):not(:has([data-do="upload"])) { border-radius: 4px; }
+:is(#bcards, #pform) .bf input, :is(#bcards, #pform) .bf textarea { border-radius: 4px; }
+#pform .pf-brand { border-radius: 4px; }
+#pform .pf-brand > span { border-radius: 4px 0 0 4px; }
+#pform .pf-brand > input, #pform .pf-brand > input:focus-visible { border-radius: 0 4px 4px 0; }
+.bc .bcards > .bf:first-child, .bc .bcards .pf-group + .bf, .bc .bcards .bmore > .bf-hint + .bf { border-radius: 4px 4px 0 0; }
+.bc .bcards .bf:has(+ .pf-group), .bc .bcards .bf:has(+ .bmore), .bc .bcards .bf:last-child, .bc .bcards .bf:has(+ :not(.bf)) { border-radius: 0 0 4px 4px; }
+.bc .bcards > .bf:first-child:has(+ .pf-group), .bc .bcards .pf-group + .bf:has(+ .pf-group), .bc .bcards .pf-group + .bf:last-child { border-radius: 4px; }
+.bc-peek > .pv-card, .bai-card, .pf-card { border-radius: 4px; }
