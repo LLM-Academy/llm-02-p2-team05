@@ -62,16 +62,12 @@ python -m venv .venv
 
 ## 배포 (Vercel)
 
-웹과 다른 Vercel 프로젝트에 올립니다. `main`에 들어가면 `.github/workflows/deploy-server.yml`이 배포합니다. 아래는 사람이 한 번만 합니다.
+웹과 **같은 Vercel 프로젝트(`4sight`), 같은 주소**에 올립니다. `main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 `.github/scripts/add_server_to_web.py`로 이 폴더를 웹의 `api/`에 복사해 함께 배포합니다 (복사본은 git에 올리지 않음). 아래는 사람이 한 번만 합니다.
 
 1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다.
-2. 웹과 같은 Vercel 팀에 빈 프로젝트를 하나 만듭니다 (예: `4sight-ai`). Root Directory는 비워 둡니다.
-3. 그 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`을 넣습니다. 비밀 키는 **웹 프로젝트에 넣지 않습니다.**
-4. GitHub Secrets에 `VERCEL_SERVER_PROJECT_ID`(새 프로젝트의 Project ID)를 넣습니다.
-5. Actions → "AI 서버 배포 (Vercel)" → Run workflow(`main`). 끝나면 `<서버 주소>/health`가 열리는지 봅니다. 로그인 화면이 나오면 Deployment Protection을 확인합니다.
-6. **웹** Vercel 프로젝트의 환경 변수에 `AI_SERVER_URL`(`https://...vercel.app`, Sensitive 끔, Production만)을 넣고 "웹 배포 (Vercel)"을 다시 실행합니다.
+2. Vercel `4sight` 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 있는지 봅니다. 값을 바꾸면 다시 배포해야 적용됩니다.
 
-PR 미리보기 주소에서는 AI가 꺼져 있습니다 (서버가 운영 주소와 localhost만 허용).
+배포 뒤 <https://4sight-eyewear.vercel.app/ai/status>에서 `text`와 `image`가 `true`인지 봅니다. PR 미리보기에는 키가 없어 AI가 꺼져 있습니다.
 
 ## 폴더
 

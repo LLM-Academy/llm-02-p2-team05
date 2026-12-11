@@ -9,7 +9,7 @@
 | 폴더 | 내용 | 상태 |
 | --- | --- | --- |
 | `web/` | 웹페이지 (화면). 사용자가 브라우저에서 보는 부분과 에이전트 대화 화면 | `css/`·`js/`(첫 화면 스타일·스크립트), `assets/`(로고·파비콘, 첫 화면 안경 사진 `hero_eyewear.jpg`, 결과물 예시 그림 `result_*.png`. `favicon.ico`만 바로 아래), `templates/`(상세페이지 틀 v0, 시연 데이터, `mockups/` 디자인 시안 3종), 첫 화면 `index.html`은 EyeOn 웹사이트 시안(검정 안경 사진 첫 화면과 결과물 예시·EyeOn 소개 구역, EyeOn 소개, 가입·로그인, 관리자, 브랜드 정보 카드 입력, 브랜드 홈페이지, 이전 `studio.html`)이고, 긴 상세페이지와 디자인 `js/detail.js`, AI 연결 `js/ai.js`(파일 읽기, 추천, 글, 착샷. 서버가 꺼져 있으면 시안으로 동작), 착샷용 가상 모델 사진 `assets/models/`, 로그인 `js/auth.js`·`js/auth_config.js`(Supabase 방식. 주소·키가 비어 있어 아직 시안으로 동작), 한눈에 보기 `screens.html`. 이전 소개 한 장은 `archive/apps_web/index.html`. Vercel 배포 시험용. 프레임워크는 [결정 필요] |
-| `server/` | API 서버와 AI 에이전트. LLM 호출, 도구(tool) 실행, 키 관리 | FastAPI. `/health`와 AI 기능 `/ai/*` (파일 읽기, 요약, 판매처 추천, 글, 디자인, 말로 고치기, 보낼 글, 착샷. 로그인해야 쓸 수 있음). Vercel 배포 준비됨, 실제 배포 전. 서버 언어는 팀 확인 전 `[결정 필요]` |
+| `server/` | API 서버와 AI 에이전트. LLM 호출, 도구(tool) 실행, 키 관리 | FastAPI. `/health`와 AI 기능 `/ai/*` (파일 읽기, 요약, 판매처 추천, 글, 디자인, 말로 고치기, 보낼 글, 착샷. 로그인해야 쓸 수 있음). 웹과 같은 Vercel 프로젝트로 배포 준비됨, 운영 배포 전. 서버 언어는 팀 확인 전 `[결정 필요]` |
 
 ## 앱 안의 구조 (권장)
 
