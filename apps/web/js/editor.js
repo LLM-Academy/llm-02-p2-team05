@@ -15,7 +15,7 @@ const PATHS = { // 100×100 칸에 그린 모양
   bubble: "M12 4H88Q98 4 98 16V60Q98 72 88 72H46L24 96V72H12Q2 72 2 60V16Q2 4 12 4Z",
 };
 const SWATCHES = ["#111111", "#ffffff", "#c2a163", "#7a5f2c", "#efede8", "#27396b", "#8a4b00", "#2f6b4f"];
-const tabNow = () => { const kinds = S.kinds.length ? S.kinds : ["page"]; return kinds.includes(S.tab) ? S.tab : kinds[0]; };
+const tabNow = () => (S.tab === "book" ? "book" : "page"); // 왼쪽 메뉴에서 고른 것
 const blankEdit = () => ({ set: {}, del: [], add: [], hide: [], ord: [], blk: [], bh: {}, skin: "" });
 const editOf = (kind, p = S) => p.edit?.[kind] && { ...blankEdit(), ...p.edit[kind] };
 const hasEdit = (e) => !!e && !!(Object.keys(e.set).length || e.del.length || e.add.length || e.hide.length || e.ord.length || e.blk.length || Object.keys(e.bh).length || e.skin);
@@ -32,7 +32,7 @@ function editKey(p) {
 const baseCache = new Map();
 const clear = (c) => c === "transparent" || /, ?0\)$/.test(c);
 function baseOf(kind) {
-  const html = kind === "book" ? bookHTML() : pageHTML(false);
+  const html = kind === "book" ? bookHTML() : pageHTML(false, true);
   const old = baseCache.get(kind);
   if (old && old.html === html) return old.pages;
   const host = document.createElement("div");
@@ -41,9 +41,10 @@ function baseOf(kind) {
   const root = host.firstElementChild, pages = [], front = S.photo || sampleOf();
   [...root.children].filter((x) => x.tagName === "SECTION").forEach((sec, i) => {
     const name = kind === "book" ? (i ? `p${i}` : "cover") : sec.className.split(" ")[0] || "brand";
-    if (kind === "book" || !i) { const o = (kind === "book" ? sec : root).getBoundingClientRect(); pages.push({ w: o.width, h: o.height, els: [], secs: {}, hot: [], o }); }
+    if (kind === "book" || !i) { const o = (kind === "book" ? sec : root).getBoundingClientRect(); pages.push({ w: o.width, h: o.height, els: [], secs: {}, hot: [], slots: [], o }); }
     const page = pages[pages.length - 1], r = sec.getBoundingClientRect(), top = r.top - page.o.top, bg = getComputedStyle(sec).backgroundColor;
     page.secs[name] = top;
+    if (sec.classList.contains("slot")) page.slots.push(name);
     if (sec.classList.contains("changed")) page.hot.push([name, r.height]);
     page.els.push({ id: name + "/bg", t: "shape", k: "rect", x: 0, y: top, w: page.w, h: r.height, fill: clear(bg) ? "#ffffff" : bg, lock: 1 });
     const count = {}, id = (tag) => `${name}/${tag}${(count[tag] = (count[tag] ?? -1) + 1)}`;
@@ -57,6 +58,7 @@ function baseOf(kind) {
       const filled = !clear(cs.backgroundColor);
       if (el !== sec && tag !== "dd") for (const side of ["Top", "Bottom"]) if (n(`border${side}Width`)) // 가로줄
         page.els.push({ id: tag === "dt" ? `${name}/line:${text}` : id("line"), t: "shape", k: "rect", x, y: side === "Top" ? y : y + b.height - 1, w: tag === "dt" ? el.parentElement.clientWidth : b.width, h: n(`border${side}Width`), fill: cs[`border${side}Color`] });
+      if (tag === "i") { if (filled) page.els.push({ id: id("shade"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor }); return; } // 사진 위의 어두운 막
       if (tag === "img" || tag === "svg") {
         if (filled) page.els.push({ id: id("photobg"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor });
         const xi = S.extra.findIndex((e) => e.src === el.src);
@@ -71,9 +73,10 @@ function baseOf(kind) {
         if (filled) Object.assign(e, { fill: cs.backgroundColor, py: pad[0], px: pad[3] });
         else Object.assign(e, { x: x + pad[3], y: e.y + pad[0], w: b.width - pad[1] - pad[3] + 1 });
         if (tag === "h2") e.bal = 1;
+        if (/^h[23]$/.test(tag)) e.font = lookOf().font;
         const href = (tag === "a" ? el : el.querySelector("a"))?.getAttribute("href");
         if (href) e.href = href;
-        if (el.closest(".wait")) e.np = 1;
+        if (el.closest(".wait, .slot")) e.np = 1;
         page.els.push(e);
         return;
       }
@@ -87,7 +90,7 @@ function baseOf(kind) {
   return pages;
 }
 
-// 블록의 순서와 위치. 상세페이지만 블록을 옮기고, 책자는 한 쪽이 한 블록입니다.
+// 블록의 순서와 위치. 상세페이지만 블록을 옮기고, 카탈로그는 한 쪽이 한 블록입니다.
 function blocksOf(p, e, kind) {
   const tops = Object.entries(p.secs).sort((x, y) => x[1] - y[1]);
   const base = tops.map(([id, from], i) => ({ id, from, h: (tops[i + 1]?.[1] ?? p.h) - from }));
@@ -103,8 +106,10 @@ function blocksOf(p, e, kind) {
   return ids.map((id) => { const b = all.find((x) => x.id === id), out = { ...b, top, h: Math.max(40, b.h + numOr(e.bh[id])) }; top += out.h; return out; });
 }
 // 원본에 사람이 바꾼 것을 덧씌운 지금 모습
-function docOf(kind) {
+// final: 판매처가 보는 화면. 아직 사진을 넣지 않은 "사진 넣기" 칸을 뺍니다.
+function docOf(kind, final) {
   const e = editOf(kind) || blankEdit(), gone = new Set(e.del), base = baseOf(kind);
+  if (final) e.hide = [...e.hide, ...base[0].slots.filter((s) => !e.add.some((x) => x.sec === s))];
   return base.map((p, i) => {
     const blocks = blocksOf(p, e, kind), at = new Map(blocks.map((b) => [b.id, b])), els = [];
     for (const b of p.els) {
@@ -134,7 +139,7 @@ const col = (v, d = "transparent") => (/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s/%]+\)|tr
 function srcOf(v) {
   v = String(v || "");
   if (v === "@front") return S.photo || sampleOf();
-  if (/^@x\d$/.test(v)) return S.extra[v[2]]?.src || "";
+  if (/^@x\d+$/.test(v)) return S.extra[v.slice(2)]?.src || "";
   return /^(data:image\/(png|jpeg|webp|svg\+xml)[;,]|https:\/\/images\.unsplash\.com\/)/.test(v) ? v : "";
 }
 function elHTML(el, page, edit) {
@@ -179,10 +184,10 @@ function elHTML(el, page, edit) {
 }
 const pageBox = (p, i, edit) => `<div class="cv-page"${edit ? ` data-pg="${i}"` : ""} style="aspect-ratio:${p.w}/${p.h}"><div class="cv-in">${p.els.map((x) => elHTML(x, p, edit)).join("")}</div>${edit ? `${p.hot.map(([y, h]) => `<div class="changed ed-hot" style="top:${(y / p.h) * 100}%;height:${(h / p.h) * 100}%"></div>`).join("")}<div class="ed-sel"></div>` : ""}</div>`;
 
-// 완성된 홍보물 보기 (판매처 담당자 화면, 책자, 승인 화면). 직접 고친 것이 없으면 원래 화면을 그대로 씁니다.
+// 완성된 홍보물 보기 (판매처 담당자 화면, 카탈로그, 승인 화면). 직접 고친 것이 없으면 원래 화면을 그대로 씁니다.
 function viewHTML(kind) {
   if (!edited(kind)) return kind === "book" ? bookHTML() : pageHTML(false);
-  const pages = docOf(kind), p = pages[0];
+  const pages = docOf(kind, true), p = pages[0];
   const size = kind === "book" ? `148mm ${((148 * p.h) / p.w + 0.5).toFixed(2)}mm` : `${Math.round(p.w)}px ${Math.ceil(p.h) + 2}px`;
   return `<style>@media print { @page { size: ${size}; margin: 0; } }</style><article class="cv cv-${kind}" lang="en">${pages.map((x, i) => pageBox(x, i, false)).join("")}</article>`;
 }
@@ -202,7 +207,7 @@ function boxOf(id) {
   return { x: f.el.x, y: f.el.y, w: f.el.w, h: n.offsetHeight / scaleOf(f.pg), r: numOr(f.el.r), pg: f.pg };
 }
 
-const snap1 = () => JSON.stringify([S.edit || {}, S.page.design, S.page.bookDesign]);
+const snap1 = () => JSON.stringify([S.edit || {}, S.look || null]);
 function keepUndo() { ED.undo = [...ED.undo, snap1()].slice(-60); ED.redo = []; }
 // light: 쓰던 도구 칸이 사라지지 않게 홍보물만 다시 그립니다
 function change(fn, light) {
@@ -271,8 +276,8 @@ function stepEdit(back) {
   const from = back ? ED.undo : ED.redo, to = back ? ED.redo : ED.undo;
   if (!from.length) return;
   to.push(snap1());
-  const [edit, design, bookDesign] = JSON.parse(from.pop());
-  S.edit = edit; S.page = { ...S.page, design: design ?? undefined, bookDesign: bookDesign ?? undefined }; S.changed = [];
+  const [edit, design] = JSON.parse(from.pop());
+  S.edit = edit; S.look = design; S.changed = [];
   render();
 }
 
@@ -365,14 +370,6 @@ function insertMini(it) {
   });
 }
 function useSkin(v) { change(() => { myEdit().skin = v; }); }
-function useTemplate(v) {
-  change(() => {
-    const e = myEdit();
-    for (const id of Object.keys(e.set)) { const { dx, dy, w, h, fs, z, ...rest } = e.set[id]; e.set[id] = rest; }
-    e.bh = Object.fromEntries(Object.entries(e.bh).filter(([id]) => /^b\d+$/.test(id)));
-    S.page = { ...S.page, [tabNow() === "book" ? "bookDesign" : "design"]: v };
-  });
-}
 function mapHTML() { // 오른쪽 작은 화면
   const pages = curDoc(), book = tabNow() === "book";
   return pages.map((p, i) => `<div class="ed-mini">${pageBox(p, i, false)}${(book ? [{ id: "", top: 0, h: p.h }] : p.blocks).map((b) => `<button type="button" ${book ? `data-go="${i}"` : `data-blk="${esc(b.id)}"`} style="top:${(b.top / p.h) * 100}%;height:${(b.h / p.h) * 100}%" aria-label="${book ? i + 1 + "쪽으로" : "블록으로 가기. 끌면 순서가 바뀝니다"}"></button>`).join("")}</div>`).join("");
@@ -403,15 +400,14 @@ function resizeBlock(e) {
 
 function renderPage() {
   if (ED.of !== S) Object.assign(ED, { of: S, sel: [], undo: [], redo: [], top: 0 });
-  const tab = tabNow(), kinds = S.kinds.length ? S.kinds : ["page"], list = checks();
+  const tab = tabNow(), list = checks();
   if (ED.tab !== tab) Object.assign(ED, { tab, sel: [], top: 0 });
   ED.text = null;
   const ids = new Set(curDoc().flatMap((p) => p.els.map((x) => x.id)));
   ED.sel = ED.sel.filter((id) => ids.has(id));
-  const tabs = kinds.length > 1 ? `<span class="tabs" role="group" aria-label="홍보물">${kinds.map((k) => `<button type="button" class="${k === tab ? "main" : "sub"}" data-tab="${k}" aria-pressed="${k === tab}">${KINDS.find((x) => x[0] === k)[1]}</button>`).join("")}</span>` : "";
-  const rail = [["skin", "스킨", "M4 4h16v16H4zM4 10h16M10 10v10"], ["block", "블록", "M4 4h16v6H4zM4 14h16v6H4z"], ["mini", "미니블록", "M4 3h16M4 21h16M4 7h16v10H4zM12 9.500v5M9.500 12h5"], ["photo", "이미지", "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8.500h.01"], ["el", "요소", "M8 3a4 4 0 1 0 .01 0M17 3l4.500 8h-9zM4 14h8v7H4zM17.500 14l3.500 2v3.500l-3.500 2-3.500-2V16z"], ["text", "텍스트", "M4 4h16v16H4zM8 8.500h8M12 8.500V16"]];
+  const rail = [["skin", "디자인", "M4 4h16v16H4zM4 10h16M10 10v10"], ["block", "블록", "M4 4h16v6H4zM4 14h16v6H4z"], ["mini", "미니블록", "M4 3h16M4 21h16M4 7h16v10H4zM12 9.500v5M9.500 12h5"], ["photo", "이미지", "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8.500h.01"], ["el", "요소", "M8 3a4 4 0 1 0 .01 0M17 3l4.500 8h-9zM4 14h8v7H4zM17.500 14l3.500 2v3.500l-3.500 2-3.500-2V16z"], ["text", "텍스트", "M4 4h16v16H4zM8 8.500h8M12 8.500V16"]];
   $("#stage").innerHTML = `<div class="ed">
-    <div class="bar">${tabs}<span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}>↶</button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}>↷</button></span>
+    <div class="bar"><span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}>↶</button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}>↷</button></span>
       ${list.length ? `<details class="ed-pop"><summary>확인할 것 ${list.length}</summary><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></details>` : ""}
       ${S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
       <label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
@@ -488,15 +484,15 @@ function drawCtx() {
 }
 function panelHTML() {
   const el = ED.sel.length === 1 ? findEl(ED.sel[0])?.el : null;
-  const name = { skin: "스킨", block: "블록 넣기", mini: "미니블록 넣기", photo: "이미지 넣기", el: "요소 넣기", text: "텍스트 넣기", data: el?.t === "table" ? "표 내용" : "차트 숫자" }[ED.panel];
+  const name = { skin: "디자인", block: "블록 넣기", mini: "미니블록 넣기", photo: "이미지 넣기", el: "요소 넣기", text: "텍스트 넣기", data: el?.t === "table" ? "표 내용" : "차트 숫자" }[ED.panel];
   const top = `<div class="ed-ptop"><strong>${name}</strong><button type="button" data-panel="${ED.panel}" aria-label="닫기">✕</button></div>`;
   if (ED.panel === "skin") return top + skinHTML();
   if (ED.panel === "data") return top + (el && ["table", "chart"].includes(el.t) ? `<p>${el.t === "table" ? "한 줄이 표의 한 줄입니다. 칸은 | 로 나눕니다." : "한 줄에 하나씩, 이름과 숫자를 쉼표로 나눠 적습니다."}</p><textarea data-k="rows" rows="10" aria-label="${name}">${esc(el.rows || "")}</textarea><button type="button" class="main">바꾸기</button>` : "<p>표나 차트를 먼저 골라 주세요.</p>");
   if (ED.panel === "photo") {
     const mine = [["@front", srcOf("@front")], ...S.extra.map((x, i) => ["@x" + i, x.src])].filter((x) => x[1]);
-    return top + `<button type="button" class="main" data-add="file">내 사진 올리기</button>${mine.length ? `<p>이 제품의 사진</p><div class="ed-grid two">${mine.map(([k, src]) => `<button type="button" data-add="i:${k}"><img src="${esc(src)}" alt="제품 사진"></button>`).join("")}</div>` : ""}<p>사진을 홍보물 위로 끌어다 놓아도 됩니다. 사진 위에 놓으면 그 사진이 바뀝니다.</p>`;
+    return top + (tabNow() === "page" ? photoKindsHTML() : "") + `<button type="button" class="sub" data-add="file">자유롭게 놓을 사진 올리기</button>${mine.length ? `<p>이 제품의 사진</p><div class="ed-grid two">${mine.map(([k, src]) => `<button type="button" data-add="i:${k}"><img src="${esc(src)}" alt="제품 사진"></button>`).join("")}</div>` : ""}<p>사진을 홍보물 위로 끌어다 놓아도 됩니다. 사진 위에 놓으면 그 사진이 바뀝니다.</p>`;
   }
-  if (ED.panel === "block" && tabNow() === "book") return top + "<p>책자는 한 쪽이 정해진 크기라 블록을 넣지 않습니다. 미니블록이나 요소를 넣어 주세요.</p>";
+  if (ED.panel === "block" && tabNow() === "book") return top + "<p>카탈로그는 한 쪽이 정해진 크기라 블록을 넣지 않습니다. 미니블록이나 요소를 넣어 주세요.</p>";
   return top + libHTML(ED.panel);
 }
 
@@ -715,11 +711,14 @@ function startEditor() {
     if (el.t === "table" || el.t === "chart") { ED.sel = [id]; ED.panel = "data"; return renderPage(); }
     if (!el.lock) select([id]); });
   stage.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
+    const b = e.target.closest("button"), slot = e.target.closest(".ed-view [data-el]");
+    if (!b && slot && onEditor() && slotClick(slot.dataset.el)) return;
     if (!b || !onEditor()) return;
     if (b.dataset.ed) edAct(b.dataset.ed);
     if (b.dataset.skin !== undefined) useSkin(b.dataset.skin);
-    if (b.dataset.tpl) useTemplate(b.dataset.tpl);
+    if (b.dataset.slot) addPhotos(b.dataset.slot);
+    if (b.dataset.lookai !== undefined) aiDesign(AI.lookNote || "");
+    if (b.dataset.lookreset !== undefined) change(() => { S.look = null; });
     if (b.dataset.go) pageNode(b.dataset.go).scrollIntoView({ block: "start" });
     if (b.dataset.cat) { const p = $(".ed-panel"); p.scrollTop += p.querySelector(`[data-sec="${b.dataset.cat}"]`).getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }
     if (b.dataset.panel) { ED.panel = ED.panel === b.dataset.panel ? "" : b.dataset.panel; renderPage(); }
@@ -732,6 +731,7 @@ function startEditor() {
   });
   stage.addEventListener("input", (e) => {
     const f = e.target;
+    if (f.id === "ai-look") { AI.lookNote = f.value; return; }
     if (f.classList.contains("ed-find")) {
       const q = f.value.trim();
       document.querySelectorAll(".ed-panel [data-sec]").forEach((x) => { let any = false; x.querySelectorAll("[data-name]").forEach((y) => { y.hidden = !y.dataset.name.includes(q); any ||= !y.hidden; }); x.hidden = !any; });

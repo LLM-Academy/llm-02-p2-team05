@@ -3,7 +3,6 @@
 // 그림은 모두 이 파일에서 직접 그린 것입니다 (다른 서비스의 그림을 쓰지 않습니다).
 
 /* 1. 스킨: 색과 글꼴 묶음 */
-const PLAIN = { bg: "#ffffff", ink: "#111111", sub: "#66625a", tint: "#f4f2ed", line: "#d9d5cb", accent: "#c2a163", dark: "#111111", on: "#ffffff" };
 const pal = (bg, ink, sub, tint, line, accent, dark, on) => ({ bg, ink, sub, tint, line, accent, dark, on });
 const SKINS = [ // [값, 이름, 색, 글꼴, 어두운 바탕]
   ["clean", "클린 블루", pal("#ffffff", "#1d2530", "#5f6a78", "#eef3f8", "#d8e0e8", "#2f6fde", "#17365f", "#ffffff"), "sans"],
@@ -25,12 +24,12 @@ function token(c, p) {
 }
 // AI가 만든 요소의 색을 밝기로 나눠 스킨 색으로 바꿉니다. mine: 사람이 직접 고른 값 (그대로 둡니다)
 function dress(el, e, mine, made) {
-  const skin = skinOf(e), p = skin?.[2] || PLAIN, out = { ...el };
+  const skin = skinOf(e), p = skin?.[2] || lookPal(), out = { ...el };
   for (const k of ["fill", "c", "sc"]) if (out[k]?.[0] === "@") out[k] = token(out[k], p);
   if (!skin) return out;
-  if (el.t === "text" || el.t === "table") if (!el.font && (skin[3] !== "black" || el.fs >= 26)) out.font = skin[3];
+  if (el.t === "text" || el.t === "table") if ((made ? mine.font === undefined : !el.font) && (skin[3] !== "black" || el.fs >= 26)) out.font = skin[3];
   if (!made) return out;
-  if (el.fill && mine.fill === undefined && !String(el.fill).startsWith("@")) {
+  if (el.fill && mine.fill === undefined && !/^rgba/.test(el.fill) && !String(el.fill).startsWith("@")) {
     const l = lumOf(el.fill), s = satOf(el.fill);
     out.fill = el.h <= 3 && el.t === "shape" ? p.line : l > 0.97 ? p.bg : s > 0.35 && l > 0.3 && l < 0.8 ? p.accent : l < 0.3 ? p.dark : p.tint;
   }
@@ -247,9 +246,11 @@ function libHTML(name) {
   }).join("")}</div></section>`).join("");
 }
 function skinHTML() {
-  const book = tabNow() === "book", list = book ? BOOKS : DESIGNS, now = (book ? S.page.bookDesign : S.page.design) || "basic", skin = editOf(tabNow())?.skin || "";
-  const sw = (p) => ["bg", "tint", "accent", "dark", "ink"].map((k) => `<i style="background:${p[k]}"></i>`).join("");
-  return `<h3>모양</h3><p>글자와 색은 그대로 두고 배치를 바꿉니다. 옮기거나 크기를 바꾼 것은 처음 자리로 돌아갑니다.</p><div class="ed-tpl">${list.map(([v, n, t]) => `<button type="button" data-tpl="${v}" aria-pressed="${now === v}"><b>${n}</b><small>${t}</small></button>`).join("")}</div>
-    <h3>색과 글꼴</h3><div class="ed-skins"><button type="button" data-skin="" aria-pressed="${!skin}"><span>${sw(PLAIN)}</span>원래 색</button>${SKINS.map(([v, n, p]) => `<button type="button" data-skin="${v}" aria-pressed="${skin === v}"><span>${sw(p)}</span>${n}</button>`).join("")}</div>
+  const skin = editOf(tabNow())?.skin || "", sw = (p) => ["bg", "tint", "accent", "dark", "ink"].map((k) => `<i style="background:${p[k]}"></i>`).join("");
+  return `<p>원하는 느낌을 적으면 AI가 색, 글꼴, 여백, 사진 배치를 새로 잡습니다. 비워 두면 AI가 알아서 정합니다.</p>
+    <textarea id="ai-look" rows="3" maxlength="200" aria-label="원하는 느낌" placeholder="예: 차분하고 고급스럽게, 여백 넓게">${esc(AI.lookNote || "")}</textarea>
+    ${AI.busy.design ? busyHTML("디자인하고 있습니다.") : `<button type="button" class="main" data-lookai${AI.text ? "" : " disabled"}>AI로 새로 디자인</button>`}${errHTML("design")}${offHTML("text")}
+    ${S.look ? `${S.lookWhy ? `<p>${esc(S.lookWhy)}</p>` : ""}<button type="button" class="sub" data-lookreset>처음 디자인으로</button>` : ""}
+    <h3>색만 바꾸기</h3><div class="ed-skins"><button type="button" data-skin="" aria-pressed="${!skin}"><span>${sw(lookPal())}</span>지금 디자인</button>${SKINS.map(([v, n, p]) => `<button type="button" data-skin="${v}" aria-pressed="${skin === v}"><span>${sw(p)}</span>${n}</button>`).join("")}</div>
     <h3>배경색</h3><p>바꿀 블록의 빈 곳을 누른 뒤 고르세요.</p><div class="ed-grid sw">${SWATCHES.map((c) => `<button type="button" data-bg="${c}" style="background:${c}" aria-label="배경색 ${c}"></button>`).join("")}</div>`;
 }

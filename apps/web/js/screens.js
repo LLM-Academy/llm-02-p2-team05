@@ -1,4 +1,4 @@
-// 대화 없이 넓게 쓰는 화면: 첫 화면, 내 작업실, 브랜드·제품 정보, 판매처, 책자, 내보내기, 판매처 담당자 화면.
+// 대화 없이 넓게 쓰는 화면: 첫 화면, 내 작업실, 브랜드·제품 정보, 판매처, 카탈로그, 내보내기, 판매처 담당자 화면.
 // 상태(S)와 공통 함수는 studio.js에 있습니다.
 
 const sampleOf = () => (!S.photo && Object.hasOwn(SAMPLES, S.a.photo || "") ? samplePhoto(S.a.photo) : "");
@@ -22,17 +22,17 @@ const FEATURES = [
   ["파일로 정보 채우기", "카탈로그 PDF나 엑셀, 사진을 올리면 AI가 읽어서 칸을 채웁니다.", 'data-do="new"', "파일 올리기", "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"],
   ["착샷 만들기", "안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.", 'data-look="wear"', "착샷 만들기", "M2 10h4a4 4 0 0 1 4 4 4 4 0 0 1-8 0zM14 14a4 4 0 0 1 4-4h4v4a4 4 0 0 1-8 0zM10 13q2-2 4 0"],
   ["판매처 추천", "안경과 가격대, 손님에 맞는 판매처를 이유와 함께 골라 줍니다.", 'data-do="feat-shop"', "추천 받기", "M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16M10 20v-6h4v6"],
-  ["상세페이지·책자", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
+  ["상세페이지·카탈로그", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
 ];
 const featuresHTML = () => `<ul class="feats">${FEATURES.map(([t, x, at, go, d]) => `<li><button type="button" ${at}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><strong>${t}</strong><span>${x}</span><em>${go}</em></button></li>`).join("")}</ul>`;
 const HOW = [
   ["정보를 적습니다", "가진 파일을 올리면 AI가 채우고, 빠진 것만 여쭤봅니다."],
   ["판매처를 고릅니다", "가격대, 나이대, 스타일, 국내·해외를 보고 맞는 판매처 3곳을 추천합니다."],
-  ["만들고 보냅니다", "상세페이지와 책자를 만들고, 말로 고친 뒤 승인하면 링크와 PDF로 보냅니다."],
+  ["만들고 보냅니다", "상세페이지와 카탈로그를 만들고, 말로 고친 뒤 승인하면 링크와 PDF로 보냅니다."],
 ];
 // 누르면 새 탭에서 예시가 열립니다 (?screen= 예시 화면, 저장하지 않음).
 const MODEL = "1513673054901-2b5f51551112"; // 안경 쓴 모델 (Unsplash 무료 사진)
-const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["영문 책자", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 책자 예시"]];
+const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["영문 카탈로그", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 카탈로그 예시"]];
 function homeHTML() {
   const start = `<button type="button" class="main" data-do="start">시작하기</button>`;
   return `<div class="home">
@@ -50,25 +50,28 @@ function homeHTML() {
   </div>`;
 }
 
-/* 메뉴: 왼쪽은 작업실 전체, 위쪽은 지금 만드는 제품의 순서 */
-const MENU = [["list", "내 작업실"], ["wear", "착샷 만들기"], ["brand", "브랜드 정보"]];
-const STEPS = [["form", "제품 정보"], ["info", "정보 확인"], ["shop", "판매처 추천"], ["pick", "홍보물 고르기"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
+/* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
+const MENU = [["list", "내 작업실"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
+const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["shop", "판매처 추천"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
+let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
+function goMake(kind) {
+  if (!started(S)) { const i = DB.items.findIndex(started); if (i >= 0) { DB.at = i; S = DB.items[i]; } }
+  S.tab = kind; goal = canOpen("page") ? "" : kind;
+  if (!goal) return act("page");
+  go(confirmed() && hasMinimum() ? "shop" : started(S) && S.step !== "form" ? "info" : "form");
+}
 function renderSide(screen) {
-  const making = !["list", "brand", "wear"].includes(screen);
-  const at = making ? "list" : screen, step = screen === "buyer" ? "share" : screen;
-  const name = esc(S.a.name || "새 제품"), at6 = STEPS.findIndex(([k]) => k === step);
+  const making = !["list", "brand", "wear"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  const at = !making ? screen : goal || (["page", "share"].includes(step) ? (screen === "more" ? "book" : tabNow()) : "form");
+  const to = { form: "data-step", page: "data-make", book: "data-make" };
+  $(".side nav").innerHTML = MENU.map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
-  const done = { form: confirmed() || hasMinimum(), info: confirmed(), shop: !!S.shop, pick: !!S.shop && S.kinds.length > 0 && (approved() || at6 > 3), page: approved(), share: false };
-  const steps = (cls) => `<ol class="${cls}">${STEPS.map(([k, t]) => `<li><button type="button" data-step="${k}"${k === step ? ' aria-current="step"' : ""}${done[k] && k !== step ? ' class="done"' : ""}${canOpen(k) ? "" : " disabled"}>${t}${done[k] && k !== step ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`).join("")}</ol>`;
-  // 왼쪽 메뉴: 제품을 만드는 동안에는 '내 작업실' 아래에 그 제품과 6단계를 펼칩니다.
-  $(".side nav").innerHTML = MENU.map(([k, t]) => {
-    const item = `<button type="button" data-look="${k}"${k === at && !making ? ' aria-current="page"' : ""}${k === "list" && making ? ' class="soft"' : ""}>${t}</button>`;
-    return k === "list" && making ? item + `<div class="making"><small>만드는 중</small><strong>${name}</strong></div>${steps("side-steps")}` : item;
-  }).join("");
-  // 위쪽은 한 줄 안내만 (휴대폰에서는 왼쪽 메뉴가 좁아 단계 표시줄로 보여 줍니다)
+  const done = { form: confirmed() || hasMinimum(), info: confirmed(), shop: !!S.shop, page: approved(), share: false };
+  const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
+  const which = items.length > 1 ? `<select aria-label="제품 고르기">${items.map(([p, i]) => `<option value="${i}"${p === S ? " selected" : ""}>${name(p)}</option>`).join("")}</select>` : `<b>${name(S)}</b>`;
   $(".steps").hidden = !making;
-  $(".steps").innerHTML = `<p class="crumb">${name} · <b>6단계 중 ${at6 + 1}. ${STEPS[at6] ? STEPS[at6][1] : ""}</b></p>${steps("top-steps")}`;
-  if (innerWidth <= 820) $(".steps [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  $(".steps").innerHTML = `<p class="crumb">${which}</p><ol class="top-steps">${STEPS.map(([k, t]) => `<li><button type="button" data-step="${k}"${k === step ? ' aria-current="step"' : ""}${done[k] && k !== step ? ' class="done"' : ""}${canOpen(k) ? "" : " disabled"}>${t}${done[k] && k !== step ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`).join("")}</ol>${goal ? `<p class="goal">${goal === "book" ? "카탈로그를" : "상세페이지를"} 만들려면 이 단계를 먼저 해 주세요.</p>` : ""}`;
+  if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 /* 내 작업실 */
@@ -83,11 +86,10 @@ function listHTML() {
   });
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
-    const at = STEPS.findIndex(([k]) => k === (step === "page" && p.step === "pick" ? "pick" : step)); // 승인 전이면 홍보물 고르기·확인 중 지금 있는 곳
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">6단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    const at = STEPS.findIndex(([k]) => k === step);
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">5단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
-    <h2 class="sr">기능</h2>${featuresHTML()}
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
     ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}</div>`;
 }
@@ -110,7 +112,7 @@ const STRENGTHS = [
 const TARGETS = [["young", "20~30대", "For people in their 20s and 30s"], ["middle", "40~50대", "For people in their 40s and 50s"], ["senior", "60대 이상", "For people 60 and over"], ["kids", "어린이·학생", "For kids and students"]];
 const enOf = (list, v) => (list.find((x) => x[0] === v) || [])[2];
 const BQ = () => [
-  ["site", { ask: "브랜드 이름을 영어로 알려 주세요.", hint: "제품 이름 앞에 붙고, 상세페이지와 책자에 들어갑니다.", chips: [["MUYEONG", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "영어 이름을 적어 주세요. 예: MUYEONG", place: "예: MUYEONG", show: (v) => v }],
+  ["site", { ask: "브랜드 이름을 영어로 알려 주세요.", hint: "제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["MUYEONG", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "영어 이름을 적어 주세요. 예: MUYEONG", place: "예: MUYEONG", show: (v) => v }],
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요. (소개 글)", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
@@ -211,7 +213,7 @@ function shotsHTML() {
   if (!S.photo) return "";
   const one = (src, name, body) => `<li><img src="${src}" alt="${name}"><div><b>${name}</b>${body}</div></li>`;
   return `<ul class="shots">${one(S.photo, "정면 사진", "")}${S.extra.map((x, i) => one(x.src, `추가 사진 ${i + 1}`, `<div class="bf-chips" role="group" aria-label="추가 사진 ${i + 1} 종류">${PHOTO_KINDS.map(([v, t]) => `<button type="button" data-xkind="${i}:${v}" aria-pressed="${x.kind === v}">${t}</button>`).join("")}</div>${x.kind ? "" : `<p class="bf-err">사진 종류를 골라 주세요.</p>`}<button type="button" class="link" data-drop="${i}" aria-label="추가 사진 ${i + 1} 빼기">빼기</button>`)).join("")}</ul>
-    ${S.extra.length < 3 ? `<button type="button" class="sub" data-more="1">사진 더 올리기 (${S.extra.length}/3)</button>` : ""}`;
+    ${S.extra.length < MAX_EXTRA ? `<button type="button" class="sub" data-more="1">사진 더 올리기 (${S.extra.length}/${MAX_EXTRA})</button>` : ""}`;
 }
 function formHTML() {
   const keys = FORM.flatMap((g) => g[1]).filter(needed), filled = keys.filter((k) => S.a[k] !== undefined).length;
@@ -277,17 +279,16 @@ function infoHTML() {
 /* 7. 판매처 추천: 가격대·나이대·스타일·국내외로 3곳. 예시 판매처이며 실제 업체가 아닙니다. */
 const SHOPS = [
   { id: "mall", name: "국내 온라인 쇼핑몰", where: "국내", price: ["low", "mid"], age: ["young", "middle", "kids"], style: ["design", "price"], does: "손님이 상세페이지를 보고 바로 삽니다." },
-  { id: "optician", name: "동네 안경원 (도매 납품)", where: "국내", price: ["mid", "high"], age: ["middle", "senior"], style: ["fit", "material"], does: "안경원 주인이 책자를 보고 샘플을 주문합니다." },
+  { id: "optician", name: "동네 안경원 (도매 납품)", where: "국내", price: ["mid", "high"], age: ["middle", "senior"], style: ["fit", "material"], does: "안경원 주인이 카탈로그를 보고 샘플을 주문합니다." },
   { id: "select", name: "안경 편집숍", where: "국내", price: ["mid", "high"], age: ["young"], style: ["design", "few"], does: "브랜드 이야기와 디자인을 중요하게 봅니다." },
   { id: "kids", name: "어린이·학생 안경점", where: "국내", price: ["low", "mid"], age: ["kids"], style: ["fit", "price"], does: "튼튼함과 편한 착용감을 먼저 봅니다." },
-  { id: "us", name: "해외 바이어 (미국)", where: "해외", price: ["mid", "high"], age: ["young", "middle"], style: ["design", "material"], does: "영문 책자와 거래 조건을 보고 연락합니다." },
+  { id: "us", name: "해외 바이어 (미국)", where: "해외", price: ["mid", "high"], age: ["young", "middle"], style: ["design", "material"], does: "영문 카탈로그와 거래 조건을 보고 연락합니다." },
   { id: "jp", name: "해외 바이어 (일본)", where: "해외", price: ["high"], age: ["middle", "senior"], style: ["material", "fit"], does: "가벼운 소재와 마감을 꼼꼼히 봅니다." },
 ];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
 const WHERE = [["all", "국내·해외 모두"], ["국내", "국내"], ["해외", "해외"]];
-const KINDS = [["page", "상세페이지"], ["book", "책자"]];
 const shopName = (p = S) => (SHOPS.find((x) => x.id === p.shop) || { name: "" }).name;
-const madeText = () => `${S.kinds.map((k) => label(KINDS, k)).join("·") || "홍보물"} · ${shopName()}용`;
+const madeText = () => `${shopName()}용`;
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
 const wants = () => ({ price: S.a.price || "mid", age: (DB.brand.target || ["young"])[0], style: myStyle(), where: "all", ...S.want });
 function shopPicks() {
@@ -314,31 +315,8 @@ function shopHTML() {
     <p class="tip below">맞는 곳이 없으면 위의 조건을 바꾸거나, <button type="button" class="link" data-do="form">제품 정보</button>를 고쳐 보세요.</p></div>`;
 }
 
-/* 8. 홍보물 고르기 */
-// 8. 홍보물 고르기: 위에서 종류를 고르면, 아래에 고른 종류마다 디자인 묶음이 생깁니다.
-const KIND_INFO = { page: "쇼핑몰과 링크로 보는 긴 한 장", book: "4쪽 PDF. 메일·인쇄·박람회용" };
-function pickHTML() {
-  const img = productImage("");
-  const thumb = { page: `<span class="kthumb kpage"><span>${img}</span><i></i></span>`, book: `<span class="kthumb kbook"><span>${img}</span><i></i><i></i><i></i></span>` };
-  const kinds = KINDS.map(([k, t]) => `<button type="button" class="kind" data-kind="${k}" aria-pressed="${S.kinds.includes(k)}">${thumb[k]}<span><strong>${t}</strong><small>${KIND_INFO[k]}</small></span><span class="kcheck" aria-hidden="true">✓</span></button>`).join("");
-  const group = (k) => {
-    const [list, now, attr, draw] = k === "page"
-      ? [DESIGNS, S.page.design || "basic", "data-style", (v) => pageHTML(false, v)]
-      : [BOOKS, S.page.bookDesign || "basic", "data-bstyle", (v) => bookHTML(v)];
-    return `<section class="dgroup${k === "book" ? " dbook" : ""}"><div class="dg-top"><h3>${label(KINDS, k)}</h3><span>${k === "book" ? "4쪽 · " : ""}디자인 ${list.length}가지</span><em>고른 것: ${label(list, now)}</em></div>
-      <ul class="designs">${list.map(([v, name, text]) => `<li><div class="mini" inert aria-hidden="true"><div>${draw(v)}</div></div><div><strong>${name}</strong><span>${text}</span></div><button type="button" class="${now === v ? "main" : "sub"}" ${attr}="${v}" aria-pressed="${now === v}" aria-label="${label(KINDS, k)} ${name} 디자인">${now === v ? "고른 디자인" : `${name} 고르기`}</button></li>`).join("")}</ul></section>`;
-  };
-  const made = S.kinds.map((k) => label(KINDS, k));
-  return `<div class="wide"><div class="head"><h1>홍보물 고르기</h1><button type="button" class="sub" data-do="shop">판매처 바꾸기</button></div><p class="tip">${esc(shopName())}용으로 만듭니다.</p>
-    <h2>1. 만들 홍보물</h2><div class="kinds" role="group" aria-label="만들 홍보물">${kinds}</div>
-    <h2>2. 종류별 디자인</h2>${S.kinds.length ? S.kinds.map(group).join("") : `<p class="inote">위에서 만들 홍보물을 하나 이상 골라 주세요.</p>`}
-    <p class="acts next">${made.length ? `<span>${made.join(" · ")} ${made.length}가지를 만듭니다</span>` : ""}<button type="button" class="main" data-do="page"${made.length ? "" : " disabled"}>홍보물 만들기</button></p></div>`;
-}
-
-/* 책자 */
-// 책자 디자인 3가지: 상세페이지와 같은 이름 (쇼룸, 도록, 컬러). 내용은 같고 표지 모양만 다릅니다.
-const BOOKS = [["basic", "쇼룸", "표지 사진을 크게 씁니다."], ["catalog", "도록", "사진 옆에 이름을 두어 목록처럼 봅니다."], ["color", "컬러", "짙은 표지로 눈에 띕니다."]];
-function bookHTML(style = S.page.bookDesign || "basic") {
+/* 카탈로그 */
+function bookHTML() {
   const t = pageText(), a = S.a;
   const qr = approved() ? qrSVG() : "";
   const pages = [
@@ -347,18 +325,23 @@ function bookHTML(style = S.page.bookDesign || "basic") {
     `<section>${line("Key specs", "핵심 사양", "h3")}<dl>${t.specs}</dl></section>`,
     `<section>${line("Wholesale terms", "거래 조건", "h3")}<dl>${t.terms}</dl>${qr ? `<div class="code">${qr}${line("Scan for the full product page", "찍으면 상세페이지가 열립니다")}</div>` : `<p class="code wait">${S.photo ? "직접 올린 사진은 서버를 만든 뒤에 QR로 열 수 있습니다." : "승인하면 여기에 상세페이지 QR이 들어갑니다."}</p>`}<p class="mail">${a.email ? esc(a.email) : "Email address needed"}</p></section>`,
   ];
-  return `<div class="book page b-${style}" lang="en">${pages.join("")}</div>`;
+  return `<div class="book page" lang="en" style="${lookStyle(lookOf())}">${pages.join("")}</div>`;
 }
 const moreHTML = () => `<div class="wide ${S.korean ? "korean" : ""}">
-    <div class="head"><h1>책자</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="share">내보내기로</button></div>
-    <div class="more"><div class="book-box"><h2>영문 책자 4쪽</h2>${viewHTML("book")}</div></div>
+    <div class="head"><h1>카탈로그</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="share">내보내기로</button></div>
+    <div class="more"><div class="book-box"><h2>영문 카탈로그 4쪽</h2>${viewHTML("book")}</div></div>
   </div>`;
 
 /* 저장·공유 */
 // QR이 촘촘해지지 않도록 이름표 없이 값만, 바이어에게 필요한 것만 담습니다.
 const SENT = "name size material weight lenses colors craft pride origin year moq lead sample email story type shape rim".split(" ");
 // 두 번째 칸([])은 착용 사진이 있던 자리입니다. 이미 보낸 링크와 모양을 맞추려고 둡니다.
-const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), DESIGNS.findIndex((d) => d[0] === p.page.design), Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...(p.copy && withProduct(p, copyNow) ? [packEdit(p)[0] || 0, packCopy(p.copy)] : packEdit(p))];
+const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), 0, Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...packTail(p)];
+function packTail(p) { // 없는 값은 빼서 링크를 짧게
+  const tail = [packEdit(p)[0] || 0, p.copy && withProduct(p, copyNow) ? packCopy(p.copy) : 0, packLook(p)];
+  while (tail.length && !tail[tail.length - 1]) tail.pop();
+  return tail;
+}
 // 링크에는 영어 글만 담습니다 (QR이 촘촘해지지 않게)
 const packCopy = (c) => [c.lead?.en || 0, c.sub?.en || 0, (c.points || []).map((x) => x.en), (c.brand || []).map((x) => x.en)];
 function unpackCopy(d) {
@@ -378,7 +361,7 @@ function qrSVG() {
 function shareHTML() {
   const list = checks(), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
   const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></div>` : "";
-  const book = S.kinds.includes("book"), to = shopName() ? `${esc(shopName())} 담당자` : "판매처 담당자";
+  const to = shopName() ? `${esc(shopName())} 담당자` : "판매처 담당자";
   if (!approved()) return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn}
     <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
       ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
@@ -386,10 +369,10 @@ function shareHTML() {
   return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">다른 판매처용도 만들기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
     <div class="ways">
       <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
-        ${S.photo ? "<p>직접 올린 사진은 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 책자나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
+        ${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 카탈로그나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
         <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
       <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
-        <p class="acts"><button type="button" class="main" data-do="${book ? "pdf-book" : "pdf-page"}">PDF 내려받기${book ? " (책자)" : ""}</button>${book ? `<button type="button" class="sub" data-do="pdf-page">상세페이지 PDF</button>` : ""}</p></section>
+        <p class="acts"><button type="button" class="main" data-do="pdf-page">상세페이지 PDF</button><button type="button" class="sub" data-do="pdf-book">카탈로그 PDF</button></p></section>
     </div>${messageHTML()}</div>`;
 }
 
@@ -407,7 +390,7 @@ function unpack(d) {
   }
   if (typeof d[3] === "string" && Object.hasOwn(SAMPLES, d[3])) a.photo = d[3];
   const p = Array.isArray(d[2]) ? d[2] : [];
-  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2], design: (DESIGNS[p[3]] || DESIGNS[0])[0] }, edit: unpackEdit(d[4]), copy: unpackCopy(d[5]) };
+  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2] }, edit: unpackEdit(d[4]), copy: unpackCopy(d[5]), look: unpackLook(d[6]) };
 }
 
 async function copy(text, button) {
@@ -455,9 +438,9 @@ function act(what, button) {
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
     const i = DB.items.findIndex((p) => started(p));
     if (i < 0) return act("new");
-    return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "pick" : "shop");
+    return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "page" : "shop");
   }
-  if (what === "page") { go("page"); return aiCopy(); }
+  if (what === "page") { goal = ""; go("page"); aiCopy(); if (!S.look) aiDesign(); return; }
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");
@@ -475,7 +458,7 @@ const JOURNEY = [
 const GOODS = [
   ["사진 한 장으로 시작", "휴대폰으로 찍은 안경 사진이면 됩니다."],
   ["말로 고칩니다", "‘글씨를 더 크게’처럼 말하면 그 부분만 바뀝니다."],
-  ["판매처에 맞게", "판매처마다 맞는 상세페이지와 책자가 같은 정보에서 나옵니다."],
+  ["판매처에 맞게", "판매처마다 맞는 상세페이지와 카탈로그가 같은 정보에서 나옵니다."],
   ["승인해야 나갑니다", "대표님이 확인하기 전에는 아무것도 밖으로 나가지 않습니다."],
 ];
 function aboutParts() {
