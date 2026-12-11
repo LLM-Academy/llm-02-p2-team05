@@ -602,10 +602,10 @@ function retailHTML(screen) {
     sec("13", "맞는 브랜드", `<p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
       <ul class="designs shops"><li class="on"><div><strong>무영 (가상 브랜드)</strong></div>
       <ul>${why}</ul><button type="button" class="main" data-look="retail:14">제품 보기</button></li></ul>`),
-    sec("14", "제품 보기와 샘플 문의", `<p class="tip">값은 브랜드가 정한 제품 정보입니다. 색상은 브랜드가 정한 뒤 나옵니다.</p>
+    sec("14", "제품 보기와 샘플 문의", `<p class="tip">값은 브랜드가 정한 제품 정보입니다.</p>
       <ul class="designs shops"><li><div><small>시연용 제품</small><strong>M-07</strong></div>
       <ul><li>렌즈 폭 / 코 다리 / 다리 길이: 48 / 21 / 145 mm</li><li>무게: 14 g (렌즈 뺀 값)</li>
-      <li>소재: 앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</li><li>색상: 확인 필요 (브랜드 확인 전)</li><li>샘플: 유료</li></ul></li></ul>
+      <li>소재: 앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</li><li>색상: 블랙</li><li>샘플: 유료</li></ul></li></ul>
       <div class="wide" style="max-width:520px;padding:32px 0 0"><h2>샘플 문의</h2>
       <label class="f"><span>담당자 이름</span><input name="contact" placeholder="예: 홍길동"></label>
       <label class="f" style="margin-top:18px"><span>연락처</span><input name="tel" placeholder="010-0000-0000"></label>

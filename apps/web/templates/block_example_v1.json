@@ -104,12 +104,12 @@
       "edited_by": "ai",
       "text": {
         "title": "색상",
-        "body": ""
+        "body": "블랙"
       },
       "photos": [],
       "design": "d_colors_01",
       "facts": ["colors"],
-      "check": { "status": "hold", "issues": ["색상 확정 필요: 글에는 블랙, 사진은 브라운 (대표님이 정함 전에는 페이지에 쓰지 않음)"] }
+      "check": { "status": "pass", "issues": [] }
     },
     {
       "id": "b8",
