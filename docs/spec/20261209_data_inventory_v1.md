@@ -10,7 +10,7 @@
   - **업체 제공**: 그 값을 **받는 칸·화면**이 웹에 있나. 실제 값은 업체가 쓸 때 들어오고, 저장소에는 시연용 값(A-24)만 둡니다. `받는 곳 있음` / `일부만` / `없음`
   - **팀 작성·팀 설정**: 팀이 만들 **파일**이 있나. `있음` / `시안 값만`(웹 시안의 고정 값) / `문서에만` / `없음`
   - **AI 생성·코드 생성**: 그것을 **만드는 코드**가 있나. `시안에서 흉내만`(웹 시안이 고정 값으로 비슷하게 보여 줌) / `문서에만` / `없음`
-- 번호: 이 문서의 데이터 번호는 `A-01`처럼 **A**로 시작합니다. 기획 근거 자료 목록 [메타데이터](../research/data/20261209_metadata_v1.csv)의 `D01`~`D40`과 겹치지 않게 하려는 것입니다. 데이터 목록의 기준 원본은 메타데이터와 같은 칸으로 적은 [20261209_data_inventory_v1.csv](20261209_data_inventory_v1.csv)이고, 1절 표와 HTML은 이 CSV에서 만듭니다.
+- 번호: 이 문서의 데이터 번호는 `A-01`처럼 **A**로 시작합니다. 기획 근거 자료 목록 [메타데이터](../research/data/20261210_metadata_v2.csv)의 `D01`~`D40`과 겹치지 않게 하려는 것입니다. 데이터 목록의 기준 원본은 메타데이터와 같은 칸으로 적은 [20261209_data_inventory_v1.csv](20261209_data_inventory_v1.csv)이고, 1절 표와 HTML은 이 CSV에서 만듭니다.
 - 예시 값은 모두 지어낸 값입니다 (시연용 업체 "무영광학" `MUYEONG`). 실제 업체 데이터·키·개인정보는 적지 않았습니다.
 - 근거 파일 이름은 줄였습니다: `arch` = 에이전트 구조 설계 v1(작업본), `data_spec` = docs/plan/backup/20261209_data_spec_v1.md, `vision.csv` = docs/plan/20261209_products_vision_v1.csv, `page_structure` = docs/plan/page_structure.md, `demo_data` = apps/web/templates/demo_data.js, `detail_page` = apps/web/templates/detail_page.js, `studio`·`screens`·`drawing` = apps/web/js/ 아래 같은 이름.
 
@@ -26,7 +26,7 @@
 
 ## 1. 데이터 목록
 
-- 기준 원본은 [20261209_data_inventory_v1.csv](20261209_data_inventory_v1.csv)입니다. 칸은 팀 [메타데이터](../research/data/20261209_metadata_v1.csv)와 같고, 아래 표는 CSV에서 만든 것입니다.
+- 기준 원본은 [20261209_data_inventory_v1.csv](20261209_data_inventory_v1.csv)입니다. 칸은 팀 [메타데이터](../research/data/20261210_metadata_v2.csv)와 같고, 아래 표는 CSV에서 만든 것입니다.
 - 묶음은 메타데이터의 `grade`처럼 **누가 만든 값인가**로 나눴습니다. 등급은 이 문서에서 정한 것이고 팀 확인 전입니다 `[결정 필요]`.
 - 칸 뜻: 만드는 곳 = `creator`, 공개 범위 = `license`, 권리자 = `rights_holder`, 저장 위치 = `identifier`(계획 경로나 2절 DB 표, 아직 없음), 쓰는 단계 = `relation`(구조 설계의 노드·도구 이름).
 

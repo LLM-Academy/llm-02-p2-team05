@@ -19,8 +19,8 @@
 
 | # | 기능 | 한 줄 설명 | 근거 문서 | 담당 후보 |
 | --- | --- | --- | --- | --- |
-| H1 | 입력 받기 | 제품 사진 1장 이상(정면·측면·상세로 각도 분류), 사양 폼, 메모를 받음. 빠진 필수 항목을 한 번에 하나씩 질문 | [spec.md](spec.md) 2-1절, [orchestrator.md](../agent/orchestrator.md) 노드 1·2번, [usage_flow_v1](flow/20261209_usage_flow_v1.md) US1 | 민지 (입력 화면) |
-| H2 | 소재 카드 정리와 업체 확인 | 답변을 제품·브랜드 카드로 정리. 업체가 "맞습니다"를 누르기 전에는 다음 단계로 가지 않음. 확인받은 키만 결과물에 씀 | [spec.md](spec.md) 4-1절·5-1절, [orchestrator.md](../agent/orchestrator.md) 노드 3번 | 소형 (질문·카드 항목), 소정 (소재 에이전트) |
+| H1 | 입력 받기 | 제품 사진 1장 이상(정면·측면·상세로 각도 분류), 사양 폼, 메모를 받음. 빠진 필수 항목을 한 번에 하나씩 질문 | [spec.md](spec.md) 2-1절, [orchestrator.md](../agent/20261210_orchestrator_v2.md) 노드 1·2번, [usage_flow_v1](flow/20261209_usage_flow_v1.md) US1 | 민지 (입력 화면) |
+| H2 | 소재 카드 정리와 업체 확인 | 답변을 제품·브랜드 카드로 정리. 업체가 "맞습니다"를 누르기 전에는 다음 단계로 가지 않음. 확인받은 키만 결과물에 씀 | [spec.md](spec.md) 4-1절·5-1절, [orchestrator.md](../agent/20261210_orchestrator_v2.md) 노드 3번 | 소형 (질문·카드 항목), 소정 (소재 에이전트) |
 | H3 | 상세페이지 생성과 공유 | 7개 섹션의 영문 문구와 문장별 한국어 대조문을 만듦. 거래 조건 칸은 값이 없으면 "Ask us"와 문의 버튼. 375px 화면에서 가로 스크롤 없음. 업체가 "보내도 되겠다"를 누른 버전만 웹 링크와 QR을 만듦 | [page_structure.md](page_structure.md), [usage_flow_v1](flow/20261209_usage_flow_v1.md) US2·US4·US5, [데이터 명세 v1](backup/20261209_data_spec_v1.md) 1절 | 성지 (틀, QR 연결), 소정 (영문 작성) |
 | H4 | 검수 | 6절 검수 기준표의 점검을 실행. 카드에 없는 사실은 "업체 확인 필요"로 표시 | [spec.md](spec.md) 5-4절, [usage_flow_v1](flow/20261209_usage_flow_v1.md) 6절 | 소정 (검수 에이전트). 기준 값은 6절 `[팀 기준]` |
 | H5 | 말로 고치기와 수정 기록 | 업체의 말을 섹션과 바꿀 것으로 바꿔 그 섹션만 다시 만듦. 버전·섹션·바꾼 내용·이유·요청 원문을 기록하고 다시 검수 | [spec.md](spec.md) 4절·5-2절, [usage_flow_v1](flow/20261209_usage_flow_v1.md) US3 | 소정 (수정 반영) |
