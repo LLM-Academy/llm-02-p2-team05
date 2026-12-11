@@ -173,10 +173,10 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "shop" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "brand", "wear"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  const making = !["list", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
   const at = !making ? screen : goal || (["page", "share"].includes(step) ? (screen === "more" ? "book" : tabNow()) : "form");
-  const to = { form: "data-step", page: "data-make", book: "data-make" };
-  $(".side nav").innerHTML = MENU.map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
+  const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
+  $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), shop: !!S.shop, page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
@@ -203,7 +203,17 @@ function listHTML() {
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
-    ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}</div>`;
+    ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}
+    ${asksHTML()}</div>`;
+}
+// 3번 내 작업실: 안경원이 14번 화면에서 보낸 샘플 문의. 서버와 이으면 여기에 채웁니다. 지금은 비어 있습니다.
+let ASKS = []; // { shop: 매장 이름, where: 지역, item: 제품 이름, want: 문의 내용, when: 날짜 글자, fresh: 답장 전이면 true, mail: 답장 받을 이메일 }
+function asksHTML() {
+  const n = ASKS.filter((x) => x.fresh).length;
+  const row = (x) => `<li class="${x.fresh ? "new" : ""}"><details><summary><span class="ask-av" aria-hidden="true">${esc([...x.shop][0] || "?")}</span><span class="ask-who"><b>${esc(x.shop)}</b><small><span class="ask-where">${esc(x.where)} · </span>${esc(x.item)}</small><span class="ask-peek">${esc(x.want)}</span></span><span class="ask-when">${esc(x.when)}</span><span class="state${x.fresh ? " info" : ""}">${x.fresh ? "새 문의" : "답장함"}</span></summary>
+      <div class="ask-body"><p>${esc(x.want)}</p><p class="ask-mail">답장 받을 곳: <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a></p></div></details></li>`;
+  return `<section class="asks" aria-labelledby="asks-t"><div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2><p>안경원이 상세페이지를 보고 보낸 샘플 문의</p></div>
+    ${ASKS.length ? `<ul class="ask-list">${ASKS.map(row).join("")}</ul>` : `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>아직 받은 문의가 없습니다</b><p>상세페이지를 승인하면 안경원 웹에 보이고, 문의가 오면 여기에 쌓입니다.</p></div>`}</section>`;
 }
 
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
@@ -245,7 +255,7 @@ function setBrandField(k, raw) {
   const v = empty ? null : Array.isArray(raw) || q.chips.some(([c]) => c === raw) ? raw : q.parse(String(raw).trim());
   if (!empty && !v) { bErr[k] = q.retry || "다시 적어 주세요."; return look("brand"); }
   delete bErr[k];
-  if (k === "site") DB.site.name = v || "";
+  if (k === "site") { DB.site.name = v || ""; delete DB.site.auto; }
   else if (!v) { delete DB.brand[k]; if (BRAND.includes(k)) DB.items.forEach((p) => delete p.a[k]); }
   else if (BRAND.includes(k)) setBrand(k, v); else DB.brand[k] = v;
   bLast = k; bSaved = true; save(); look("brand");
@@ -297,8 +307,20 @@ function brandHTML() {
             ${quote ? part("quote", quote) : ""}
             ${part("year", meta ? `<p class="pv-meta">${meta}</p>` : "", "시작한 해 · 연락처")}
           </div></div>
-        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}</aside></div>
+        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}
+        ${brandAiHTML()}</aside></div>
     <p class="acts next"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 다음" : "저장하고 작업실로"}</button></p></div>`;
+}
+
+// 4번 브랜드 정보: AI가 적은 내용을 이야기·주 고객·말투로 정리한 결과. 서버(AI)와 이으면 채웁니다. 지금은 비어 있습니다.
+let BRAND_AI = null; // { story: 한 줄 이야기, who: 주 고객, tone: 말투, words: [말투 예시 낱말] }
+function brandAiHTML() {
+  const a = BRAND_AI, rows = [["story", "이야기"], ["who", "주 고객"], ["tone", "말투"]];
+  const body = a
+    ? `<dl class="bai-list">${rows.map(([k, t]) => `<div><dt>${t}</dt><dd>${esc(a[k] || "")}${k === "tone" && a.words?.length ? `<span class="bai-words">${a.words.map((w) => `<i>${esc(w)}</i>`).join("")}</span>` : ""}</dd></div>`).join("")}</dl>
+      <p class="bai-foot">상세페이지와 영업 문구를 이 말투로 씁니다. 다르면 왼쪽 내용을 고쳐 주세요.</p>`
+    : `<div class="bai-none"><b>아직 정리한 내용이 없습니다</b><p>왼쪽을 채우면 AI가 이야기, 주 고객, 말투로 정리해 여기에 보여 드립니다.</p><ul>${rows.map(([, t]) => `<li>${t}</li>`).join("")}</ul></div>`;
+  return `<section class="bai" aria-labelledby="bai-t"><p class="pv-cap" id="bai-t"><span class="pv-dot" aria-hidden="true"></span>AI 정리</p><div class="bai-card">${body}</div></section>`;
 }
 
 /* 5. 제품 정보: 폼으로 먼저 받고, 빠진 것은 다음 화면(정보 확인)에서 대화로 묻습니다 */
@@ -520,16 +542,17 @@ function printView(screen) {
 }
 
 let brandThenNew = false; // 새 제품 등록을 눌렀는데 브랜드 정보가 없어 먼저 받는 중
-const hasBrand = () => !!DB.site.name || Object.keys(DB.brand).length > 0;
+const hasBrand = () => (!!DB.site.name && !DB.site.auto) || Object.keys(DB.brand).length > 0;
 function newItem() {
   const i = DB.items.findIndex((p) => !started(p)); // 비어 있는 제품이 있으면 그것부터 씁니다.
   openItem(i < 0 ? DB.items.push(newProduct()) - 1 : i, "form");
 }
 function act(what, button) {
   if (what === "new") { if (hasBrand()) return newItem(); brandThenNew = true; return look("brand"); }
-  if (what === "brand-next") { if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
+  if (what === "brand-next") { delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
+  if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
-  if (what === "role-maker" || what === "role-shop") return chooseRole(what.slice(5));
+  if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
@@ -553,7 +576,7 @@ function act(what, button) {
     if (i < 0) return act("new");
     return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "page" : "shop");
   }
-  if (what === "page") { goal = ""; go("page"); aiCopy(); if (!S.look) aiDesign(); return; }
+  if (what === "page") { goal = ""; go("page"); aiCopy(); const of = S; Promise.resolve(pageShots()).then(() => { if (of === S && !of.look) aiDesign(); }); return; /* 착샷까지 넣고 디자인합니다 */ }
   if (what === "approve") { S.okPage = pageKey(); return go("share"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");
@@ -592,11 +615,22 @@ const aboutHTML = () => `<div class="home about-page"><section class="ab-hero"><
 /* 가입·로그인 (동작은 auth.js. 비밀번호는 저장하지 않습니다) */
 const KAKAO_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3C6.2 3 1.5 6.6 1.5 11.1c0 2.9 2 5.4 4.9 6.9l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.5.1 1 .1 1.6.1 5.8 0 10.5-3.7 10.5-8.3S17.8 3 12 3z"/></svg>`;
 let sMode = "signup", sError = "", sInfo = "", sEmail = "", sRole = "";
-let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴 때만 씀. 아직 어디에도 보내지 않음)
+let askLink = false; // 이메일 인증을 막 마쳐서 카카오·Google 연결을 보여 줄 차례인지
+let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴 때 쓰고, 가입을 마치면 계정에 저장)
 const GOOGLE_MARK = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+const MAIL_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
+const snsHTML = (go) => `<button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}>${GOOGLE_MARK}Google로 ${go}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>${KAKAO_MARK}카카오로 ${go}</button>`;
 const ROLES = [["maker", "안경 브랜드", "우리 브랜드 안경을 팔 곳을 찾습니다"], ["shop", "안경원", "우리 매장에 맞는 안경을 찾습니다"]];
 const BIZ = [["shopName", "상호 (브랜드·매장 이름)", "예: 무영안경", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]];
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "새 판매처·제안 소식 받기 (선택)"]];
+// 하시는 일에 따라 달라지는 글: 상호 칸 이름, 예시, 쓰는 곳
+const BIZ_TEXT = { maker: ["브랜드 이름", "예: 무영안경", "판매처 추천에 씁니다"], shop: ["안경원 이름", "예: 밝은안경원", "매장에 맞는 안경 추천에 씁니다"] };
+const bizText = (who) => BIZ_TEXT[who] || ["상호 (브랜드·매장 이름)", "예: 무영안경", "판매처 추천과 안경원 연결에 씁니다"];
+function paintBiz(who) { // 적던 내용은 두고 글만 바꿈
+  const box = document.querySelector("#full .biz"), [name, ph, why] = bizText(who);
+  if (!box) return;
+  box.querySelector("[data-name]").textContent = name; box.querySelector('[name="shopName"]').placeholder = ph; box.querySelector("small").textContent = why;
+}
 const req = `<span class="req" aria-hidden="true">*</span>`;
 // 이메일은 "아이디 @ 주소 고르기"로 나눠 받습니다. 목록에 없는 주소는 "직접 입력"
 const MAIL_DOMAINS = ["naver.com", "gmail.com", "daum.net", "hanmail.net", "kakao.com", "nate.com"];
@@ -631,17 +665,34 @@ function findHTML() {
       ${err}<button type="submit" class="main">비밀번호 바꾸기</button></form>`);
   if (sMode === "changed") return card("비밀번호를 바꿨습니다", "다음부터 새 비밀번호로 로그인해 주세요.", `<p class="acts"><button type="button" class="main" data-do="start">작업실로 가기</button></p>`);
   return card("아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다.",
-    `<ul class="tips"><li>비밀번호를 잊었다면 아래에 이메일을 적어 주세요. 확인에 쓸 인증번호를 보냅니다.</li><li>이메일이 헷갈리면 쓰시는 이메일을 하나씩 넣어 보세요. 가입한 이메일에만 메일이 옵니다.</li><li>카카오나 Google로 가입했다면 비밀번호 없이 로그인 화면의 그 버튼을 누르면 됩니다.</li></ul>
+    `<ul class="tips"><li>비밀번호를 잊었다면 아래에 이메일을 적어 주세요. 확인에 쓸 인증번호를 보냅니다.</li><li>이메일이 헷갈리면 쓰시는 이메일을 하나씩 넣어 보세요. 가입한 이메일에만 메일이 옵니다.</li><li>카카오나 Google을 연결했다면 로그인 화면의 그 버튼을 눌러도 됩니다.</li></ul>
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
+// 회원가입과 가입 마무리가 같이 쓰는 칸
+const rolesHTML = (now) => `<fieldset class="sec"><legend>어떤 일을 하시나요? ${req}</legend><div class="roles">${ROLES.map(([v, t, x]) => `<label class="role"><input type="radio" name="role" value="${v}"${now === v ? " checked" : ""}><b>${t}</b><span>${x}</span></label>`).join("")}</div></fieldset>`;
+function bizHTML(who) {
+  const [name, ex, why] = bizText(who);
+  const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? `<span data-name>${name}</span>` : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
+  return `<fieldset class="sec biz"><legend>업체 정보 <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
+}
+const agreeHTML = () => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
+// 업체 정보와 약관에서 빠진 것을 알려 주는 문구. 다 채웠으면 ""
+function missBiz() {
+  const miss = BIZ.find(([k, , , must]) => must && !sBiz[k]);
+  return miss ? { shopName: `${sRole ? bizText(sRole)[0] : "상호"}을`.replace("상호을", "상호를"), person: "담당자 이름을", phone: "연락처를" }[miss[0]] + " 적어 주세요."
+    : sBiz.phone.replace(/\D/g, "").length < 8 ? "연락처를 확인해 주세요. 예: 010-1234-5678"
+    : sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
+}
+const readBiz = (f) => Object.fromEntries([...BIZ.map(([k]) => [k, String(f.get(k) || "").trim()]), ...AGREE.map(([k]) => [k, !!f.get(k)])]);
+const showError = (screen) => { look(screen); document.querySelector("#full form .error")?.scrollIntoView({ block: "center" }); };
 // 로그인과 회원가입은 따로 그립니다 (화면 이름은 둘 다 signup, sMode로 나눔)
 function signupHTML() {
   if (!["signup", "login"].includes(sMode)) return findHTML();
-  const join = sMode === "signup", go = join ? "가입" : "로그인";
-  const sns = `<div id="social"${social.length ? "" : " hidden"}><div class="sns"><button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}>${GOOGLE_MARK}Google로 ${go}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>${KAKAO_MARK}카카오로 ${go}</button></div><p class="or"><span>또는 이메일로</span></p></div>`;
+  const join = sMode === "signup", go = "로그인";
+  const sns = `<div id="social"${social.length ? "" : " hidden"}><div class="sns">${snsHTML(go)}</div><p class="or"><span>또는 이메일로</span></p></div>`;
   const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
   const note = authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버를 연결하기 전이라 실제로 가입되지 않고 작업실로 들어갑니다.</p>`;
-  if (!join) return `<div class="auth"><div class="auth-card login-card"><h1>로그인</h1><p class="lead">가입한 방법으로 로그인해 주세요.</p>${sns}
+  if (!join) return `<div class="auth"><div class="auth-card login-card"><h1>로그인</h1><p class="lead">이메일이나 연결해 둔 카카오·Google로 로그인해 주세요.</p>${sns}
       <form id="sform" novalidate>
         ${mailHTML(false)}
         <label class="f">비밀번호<input name="pw" type="password" autocomplete="current-password"></label>
@@ -649,10 +700,9 @@ function signupHTML() {
       </form>
       <p class="switch"><button type="button" data-smode="find">아이디·비밀번호 찾기</button></p>
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
-  const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${t} ${must ? req : ""}</span><input name="${k}" placeholder="${ph}" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
-  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">가입하면 바로 첫 제품을 등록할 수 있습니다.</p>${sns}
+  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
-      <fieldset class="sec"><legend>어떤 일을 하시나요? ${req}</legend><div class="roles">${ROLES.map(([v, t, x]) => `<label class="role"><input type="radio" name="role" value="${v}"${sRole === v ? " checked" : ""}><b>${t}</b><span>${x}</span></label>`).join("")}</div></fieldset>
+      ${rolesHTML(sRole)}
       <div class="cols"><div>
         <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
           ${mailHTML(true)}
@@ -660,9 +710,9 @@ function signupHTML() {
           <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label>
         </div></fieldset>
       </div><div>
-        <fieldset class="sec"><legend>업체 정보 <small>판매처 추천과 안경원 연결에 씁니다</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>
+        ${bizHTML(sRole)}
       </div></div>
-      <fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>
+      ${agreeHTML()}
       ${err}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${note}</div></div>`;
@@ -674,7 +724,7 @@ function submitSignup(form) {
     const code = val("code").replace(/\D/g, "");
     sError = code.length < 6 ? "메일에 적힌 인증번호를 모두 적어 주세요." : "";
     if (sError) return look("signup");
-    if (!authOn) { if (sMode === "code") return afterLogin(); sMode = "newpw"; return look("signup"); }
+    if (!authOn) { if (sMode === "code") { askLink = true; return afterLogin(); } sMode = "newpw"; return look("signup"); }
     form.querySelector("[type=submit]").disabled = true;
     return checkCode(code);
   }
@@ -689,8 +739,7 @@ function submitSignup(form) {
   const id = val("emailId"), pick = val("emailDomain"), dom = pick === "own" ? val("emailOwn").replace(/^@/, "") : pick;
   const email = id.includes("@") ? id : id && dom ? `${id}@${dom}` : id;
   sEmail = email; sDomain = pick; sRole = who || sRole;
-  if (sMode === "signup") sBiz = Object.fromEntries([...BIZ.map(([k]) => [k, val(k)]), ...AGREE.map(([k]) => [k, !!f.get(k)])]);
-  const miss = sMode === "signup" && BIZ.find(([k, , , must]) => must && !val(k));
+  if (sMode === "signup") sBiz = readBiz(f);
   sError = sMode === "signup" && !who ? "하시는 일을 골라 주세요."
     : !id ? "이메일 아이디를 적어 주세요."
     : !id.includes("@") && !pick ? "이메일 주소를 골라 주세요. 목록에 없으면 \"직접 입력\"을 고르세요."
@@ -698,19 +747,94 @@ function submitSignup(form) {
     : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
-    : miss ? { shopName: "상호를", person: "담당자 이름을", phone: "연락처를" }[miss[0]] + " 적어 주세요."
-    : sMode === "signup" && !(f.get("terms") && f.get("privacy")) ? "이용약관과 개인정보 수집·이용에 동의해 주세요."
-    : "";
-  if (sError) { look("signup"); document.querySelector("#sform .error")?.scrollIntoView({ block: "center" }); return; }
+    : sMode === "signup" ? missBiz() : "";
+  if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
   if (!authOn) { if (sMode === "signup") { sMode = "code"; return look("signup"); } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
   emailAuth(sMode, email, pw, who);
 }
-// 카카오·Google로 처음 들어와 역할이 없을 때
+// 가입 마무리: 역할과 약관 동의가 없는 예전 계정이 한 번 거침
 function roleHTML() {
-  return `<div class="wide ask-role"><h1>어떤 일을 하시나요?</h1><p>하시는 일에 맞는 화면을 보여 드립니다.</p><p class="acts"><button type="button" class="main" data-do="role-maker">자체 안경 브랜드</button><button type="button" class="sub" data-do="role-shop">안경원</button></p>${sError ? `<p class="error" role="alert">${esc(sError)}</p>` : ""}</div>`;
+  const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
+  const now = sRole || role();
+  return `<div class="auth"><div class="auth-card join-card"><h1>가입 마무리</h1><p class="lead">아래만 채우면 가입이 끝납니다.</p>
+    ${USER?.email ? `<p class="via">${MAIL_MARK}<span>${esc(USER.email)}</span></p>` : ""}
+    <form id="jform" novalidate>
+      ${rolesHTML(now)}
+      ${bizHTML(now)}
+      ${agreeHTML()}
+      ${err}<button type="submit" class="main">가입 마치기</button>
+    </form>
+    ${USER ? `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>` : `<p class="note">화면 시안입니다. 실제로 가입되지 않습니다.</p>`}</div></div>`;
+}
+// 화면을 다시 그려도 적던 비밀번호를 이어 씀 (빈칸이 된 줄 모르고 비밀번호 없이 가입하지 않게)
+function refillPw(pw, pw2) {
+  const el = document.querySelector("#sform")?.elements;
+  if (el?.pw && el.pw2) { el.pw.value = pw || ""; el.pw2.value = pw2 || ""; }
+}
+function submitJoin(form) {
+  const f = new FormData(form), who = String(f.get("role") || "");
+  sRole = who; sBiz = readBiz(f);
+  sError = who ? missBiz() : "하시는 일을 골라 주세요.";
+  if (sError) return showError("role");
+  if (!USER) return who === "shop" ? look("retail") : afterLogin(); // 시안
+  form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
+  finishJoin(who);
+}
+// 업체 정보 고치기
+function openBiz() {
+  const m = USER?.user_metadata || {};
+  sBiz = { ...m.biz, news: !!m.news }; sRole = role() || ""; sError = sInfo = "";
+}
+function bizPageHTML() {
+  const msg = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : sInfo ? `<p class="info" role="status">${esc(sInfo)}</p>` : "";
+  sInfo = "";
+  return `<div class="auth"><div class="auth-card join-card"><h1>업체 정보</h1><p class="lead">가입할 때 적은 내용과 로그인 방법을 고칠 수 있습니다.</p>
+    <form id="bizform" novalidate>
+      ${bizHTML(sRole)}
+      <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
+      ${msg}<button type="submit" class="main">저장하기</button>
+    </form>${linksHTML()}</div></div>`;
+}
+// 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
+let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌
+function showLink(text, bad) {
+  const at = view === "link" || linkFrom === "link" ? "link" : "biz";
+  linkFrom = "";
+  if (at === "biz" && view !== "biz") openBiz();
+  linkMsg = { text, bad }; look(at);
+  document.querySelector("#full .links")?.scrollIntoView({ block: "center" });
+}
+function linksHTML() {
+  const on = USER ? linked() : ["email"], msg = linkMsg;
+  linkMsg = null;
+  const row = (k, mark, name, hide) => `<li data-link-row="${k}"${hide ? " hidden" : ""}>${mark}<b>${name}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${name} 연결하기">연결하기</button>`}</li>`;
+  return `<section class="sec links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 작업실이 열립니다.</p>
+    <ul>${on.includes("email") ? `<li>${MAIL_MARK}<b>이메일</b><span class="on">${USER?.email ? esc(USER.email) : "연결됨"}</span></li>` : ""}${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
+    ${msg ? `<p class="${msg.bad ? "error" : "info"}" role="${msg.bad ? "alert" : "status"}">${esc(msg.text)}</p>` : ""}</section>`;
+}
+// 이메일 가입을 마친 직후: 카카오·Google 연결 (건너뛰어도 됨)
+function linkPageHTML() {
+  return `<div class="auth"><div class="auth-card login-card"><h1>가입이 끝났습니다</h1><p class="lead">카카오나 Google을 연결해 두면 다음부터 바로 로그인할 수 있습니다.</p>${linksHTML()}
+    <p class="acts"><button type="button" class="main" data-do="link-done">계속하기</button></p><p class="note">나중에 "업체 정보"에서 연결해도 됩니다.</p></div></div>`;
+}
+function linkSocial(button) {
+  if (!USER) return showLink("화면 시안이라 연결되지 않습니다.");
+  const form = document.querySelector("#bizform"), now = form && readBiz(new FormData(form));
+  const same = !form || (now.news === !!sBiz.news && BIZ.every(([k]) => now[k] === (sBiz[k] || "")));
+  if (!same && !confirm("저장하지 않은 업체 정보가 사라집니다. 계속할까요?")) return;
+  button.disabled = true;
+  socialLink(button.dataset.link);
+}
+function submitBiz(form) {
+  sBiz = { ...readBiz(new FormData(form)), terms: true, privacy: true }; // 약관은 가입할 때 이미 동의함
+  sError = missBiz(); sInfo = "";
+  if (sError) return showError("biz");
+  if (!USER) { sInfo = "화면 시안이라 저장되지 않습니다."; return look("biz"); }
+  form.querySelector("[type=submit]").disabled = true;
+  saveBiz();
 }
 // 안경원(위탁업체 사장님) 화면 11~14. 값은 지어낸 예시입니다 (가상 안경원 "예시 전문점 D", 가상 브랜드 "무영").
 // 강점·고객 문구는 apps/web/templates/summary_card_example_v1.json과 같습니다. 샘플 문의 제출은 아직 연결하지 않았습니다.
@@ -723,8 +847,9 @@ const RETAIL_STRENGTHS = [
 const RETAIL_CUSTOMER = "안경을 오래 쓰는 사람";
 const retailTab = (screen) => (RETAIL_MENU.find(([k]) => screen === `retail:${k}`) || RETAIL_MENU[0])[0];
 function renderRetailSide(screen) {
-  const at = retailTab(screen);
-  $(".side nav").innerHTML = RETAIL_MENU.map(([k, t]) => `<button type="button" data-look="retail:${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("");
+  const at = screen === "biz" ? "" : retailTab(screen);
+  $(".side nav").innerHTML = RETAIL_MENU.map(([k, t]) => `<button type="button" data-look="retail:${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")
+    + (USER ? `<button type="button" data-do="biz"${screen === "biz" ? ' aria-current="page"' : ""}>업체 정보</button>` : "");
 }
 function retailHTML(screen) {
   const at = retailTab(screen);
@@ -753,4 +878,4 @@ function retailHTML(screen) {
   ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
-function afterLogin() { if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
+function afterLogin() { if (askLink) return look("link"); if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }

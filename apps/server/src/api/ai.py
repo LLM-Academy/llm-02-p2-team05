@@ -121,11 +121,13 @@ def chat(q: ChatIn):
 
 @router.post("/wear")
 def wear(
-    photo: UploadFile = File(), mode: Literal["wear", "product"] = Form("wear"), model: Literal["1", "2", "3", "4", "5", "6"] = Form("1"),
-    pose: Literal["front", "tilt", "chin", "turn"] = Form("front"), scene: Literal["studio", "white", "cafe", "street", "dark"] = Form("studio"),
-    seed: int = Form(1, ge=1, le=1_000_000),
+    photo: UploadFile = File(), mode: Literal["wear", "product"] = Form("wear"), model: Literal["1", "2", "3", "4", "5", "6", "7", "8"] = Form("1"),
+    shot: Literal["zoom", "close", "face", "half", "wide", "full"] = Form("face"),
+    pose: Literal["front", "tilt", "turn", "temple", "chin", "cup", "pocket", "walk"] = Form("front"),
+    scene: Literal["studio", "beige", "sky", "white", "cafe", "street", "office", "dark"] = Form("studio"),
+    seed: int = Form(1, ge=1, le=1_000_000), note: str = Form("", max_length=300),
 ):
     data = photo.file.read(MAX_FILE + 1)
     if len(data) > MAX_FILE:
         raise HTTPException(400, "사진이 10MB보다 큽니다.")
-    return run(wearing.make, data, mode, model, pose, scene, seed)
+    return run(wearing.make, data, mode, model, pose, scene, seed, shot, note)

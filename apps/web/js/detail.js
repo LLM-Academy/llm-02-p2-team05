@@ -135,7 +135,7 @@ function pageHTML(korean, slots) {
   const gap = (name) => (slots ? slotHTML(name) : "");
   const aiNote = (kind) => (S.extra.some((e) => e.ai && e.kind === kind) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : "");
 
-  const wears = picsOf("wear"), moods = picsOf("mood"), colorPics = picsOf("color"), cases = picsOf("case");
+  const wears = S.extra.filter((x) => x.kind === "wear").sort((p, q) => (q.cut === "half") - (p.cut === "half")).map((x) => x.src), moods = picsOf("mood"), colorPics = picsOf("color"), cases = picsOf("case");
   const mood = moods[0] || (wears.length >= 3 ? wears.pop() : ""), moodNote = aiNote(moods[0] ? "mood" : "wear");
   const points = pointsOf(x);
   // 특징 사진: 올린 45도·측면 사진부터, 모자라면 정면 사진을 잘라 씁니다. 남은 사진은 확대 구역으로 보냅니다.
@@ -151,7 +151,7 @@ function pageHTML(korean, slots) {
     ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "Worn")).join("")}${aiNote("wear")}`) : gap("wear")}
     ${points.length ? `<section class="design f-${l.feat}${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}${points.map((p, i) => `<div class="feat">${shown[i] ? img(shown[i], "Product detail") : ""}<div class="ft"><p class="no">0${i + 1}</p><div class="pt">${line(p[0], p[1])}</div></div></div>`).join("")}</section>` : ""}
     ${colorPics.length ? sec("colors", `${line("Colors", "색상", "h3")}${x.colors.length ? line(x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")) : ""}<div class="two">${colorPics.map((s) => img(s, "Color option")).join("")}</div>`) : x.colors.length > 1 ? gap("colors") : ""}
-    ${close.length ? sec("zoom", `${line("Up close", "자세히 보기", "h3")}<div class="two first">${close.map((s) => img(s, "Close-up")).join("")}</div>`) : ""}
+    ${close.length ? sec("zoom", `${line("Up close", "자세히 보기", "h3")}<div class="two first">${close.map((s) => img(s, "Close-up")).join("")}</div>${aiNote("zoom")}`) : ""}
     ${a.size ? sec("size", `${line("Size", "치수", "h3")}<div class="dims">${sizeSVG()}</div>${line("Drawing shows measurements only.", "크기를 보여 주는 그림이며 실제 테 모양과 다를 수 있습니다.")}`) : ""}
     ${cases.length ? sec("pack", `${line("What's included", "구성품", "h3")}<div class="two">${cases.map((s) => img(s, "What's included")).join("")}</div>`) : gap("pack")}
     ${sec("specs", `${line("Key specs", "핵심 사양", "h3")}<dl>${x.specs}${a.origin === "ok" ? row("Country of origin", "원산지", "Korea", "한국") : ""}</dl>`)}

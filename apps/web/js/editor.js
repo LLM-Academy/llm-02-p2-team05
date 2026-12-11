@@ -73,12 +73,12 @@ function baseOf(kind) {
       const filled = !clear(cs.backgroundColor);
       if (el !== sec && tag !== "dd") for (const side of ["Top", "Bottom"]) if (n(`border${side}Width`)) // 가로줄
         page.els.push({ id: tag === "dt" ? `${name}/line:${text}` : id("line"), t: "shape", k: "rect", x, y: side === "Top" ? y : y + b.height - 1, w: tag === "dt" ? el.parentElement.clientWidth : b.width, h: n(`border${side}Width`), fill: cs[`border${side}Color`] });
-      if (tag === "i") { if (filled) page.els.push({ id: id("shade"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor }); return; } // 사진 위의 어두운 막
+      if (tag === "i") { if (cs.backgroundImage !== "none") page.els.push({ id: id("shade"), t: "shape", k: "gv", x, y, w: b.width, h: b.height, fill: "transparent", sc: "rgba(0, 0, 0, .75)" }); else if (filled) page.els.push({ id: id("shade"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor }); return; } // 사진 위의 어두운 막
       if (tag === "img" || tag === "svg") {
         if (filled) page.els.push({ id: id("photobg"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor });
         const xi = S.extra.findIndex((e) => e.src === el.src);
         const src = tag === "svg" ? "data:image/svg+xml," + encodeURIComponent((el.style.color = cs.color, new XMLSerializer()).serializeToString(el)) : el.src === front ? "@front" : xi >= 0 ? "@x" + xi : el.src;
-        page.els.push({ id: id("img"), t: "img", src, x: x + pad[3], y: y + pad[0], w: b.width - pad[1] - pad[3], h: b.height - pad[0] - pad[2], fit: cs.objectFit === "cover" ? "cover" : "contain", blend: cs.mixBlendMode === "multiply" ? 1 : 0 });
+        page.els.push({ id: id("img"), t: "img", src, x: x + pad[3], y: y + pad[0], w: b.width - pad[1] - pad[3], h: b.height - pad[0] - pad[2], fit: cs.objectFit === "cover" ? "cover" : "contain", at: cs.objectPosition, blend: cs.mixBlendMode === "multiply" ? 1 : 0 });
         return spin();
       }
       if (text && own.some((c) => c.nodeType === 3 && c.textContent.trim())) {
@@ -183,7 +183,7 @@ function elHTML(el, page, edit) {
       const src = srcOf(el.src);
       if (el.blend) st.push("mix-blend-mode:multiply");
       const cut = { circle: "border-radius:50%", arch: "border-radius:999px 999px 0 0", hexa: "clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)" }[el.mk] || `border-radius:${u(el.rad)}`;
-      inner = src ? `<img src="${esc(src)}" alt="" draggable="false" style="object-fit:${el.fit === "contain" ? "contain" : "cover"};${cut}">` : edit !== false || el.id[0] === "t" ? `<span class="ed-empty" style="${cut};font-size:${u(Math.min(numOr(el.w), numOr(el.h)) * 0.1)}">${el.mk === "mark" ? "받은 인증마크" : "사진 넣기"}</span>` : "";
+      inner = src ? `<img src="${esc(src)}" alt="" draggable="false" style="object-fit:${el.fit === "contain" ? "contain" : "cover"};${/^[\d.]+% [\d.]+%$/.test(el.at || "") ? `object-position:${el.at};` : ""}${cut}">` : edit !== false || el.id[0] === "t" ? `<span class="ed-empty" style="${cut};font-size:${u(Math.min(numOr(el.w), numOr(el.h)) * 0.1)}">${el.mk === "mark" ? "받은 인증마크" : "사진 넣기"}</span>` : "";
     } else if (el.t === "chart") inner = chartSVG(el);
     else if (/^i:/.test(el.k) && Object.hasOwn(ICONS, el.k.slice(2))) {
       inner = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[el.k.slice(2)][1]}" fill="none" stroke="${col(el.fill)}" stroke-width="${el.sw ? (numOr(el.sw) * 24) / numOr(el.w, 24) : 1.5}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
