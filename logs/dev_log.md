@@ -151,3 +151,4 @@
 | 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 문구·배치 다시 잡기, 결과물 구역 3칸 | [#150](https://github.com/LLM-Academy/llm-02-p2-team05/pull/150) | [20261211_home_hero.md](conversations/20261211_home_hero.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 파일로 정보 채우기, 착샷 페이지, AI 기능 연결 | [#151](https://github.com/LLM-Academy/llm-02-p2-team05/pull/151) | [20261211_ai_features.md](conversations/20261211_ai_features.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 이메일 인증번호와 비밀번호 찾기 추가, 로그인 키를 Vercel에서 읽기 | [#152](https://github.com/LLM-Academy/llm-02-p2-team05/pull/152) | [20261211_login_code.md](conversations/20261211_login_code.md) |
+| 2026-12-11 | `pmj1124` | feat/웹: 첫 화면 아래 구역을 사진 벽·기능 01~03 흐름으로 다시 꾸밈 | [#153](https://github.com/LLM-Academy/llm-02-p2-team05/pull/153) | [20261211_home_sections.md](conversations/20261211_home_sections.md) |
