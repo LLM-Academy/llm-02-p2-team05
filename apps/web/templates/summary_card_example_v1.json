@@ -1,0 +1,17 @@
+{
+  "_fictional": true,
+  "_note": "지어낸 예시 요약 카드입니다. 실제 업체 값이 아닙니다. 형식은 docs/agent/20261211_prompts_v1.md 1-3절과 docs/agent/20261210_agent_plan_v3.md 3-2절을 따릅니다. 숫자는 코드가 넣으므로 강점 문장에 숫자를 쓰지 않습니다.",
+  "strengths": [
+    { "name": "가벼움", "text": "렌즈를 뺀 무게가 가볍다는 점을 강점으로 봅니다.", "evidence": ["product.weight_g"] },
+    { "name": "편한 착용감", "text": "다리가 잘 휘어 편하게 맞는다고 제품 글에 적혀 있습니다.", "evidence": ["product.materials", "brand.fit_note"] },
+    { "name": "오래 만든 솜씨", "text": "2005년부터 대구에서 안경테를 만들어 왔다는 점입니다.", "evidence": ["brand.founded_year", "brand.story"] }
+  ],
+  "customer": { "text": "안경을 오래 쓰는 사람", "evidence": ["brand.customer"] },
+  "nature": "기능",
+  "_nature_note": "nature 값은 기능, 디자인, 가격 가운데 하나입니다. 분류표는 팀이 정하기 전까지 [결정 필요]입니다.",
+  "missing": ["lead_time_days"],
+  "conflicts": [
+    { "field": "color", "values": { "text": "블랙", "photo": "브라운" }, "_note": "서로 안 맞는 정보는 사장님이 고르기 전까지 페이지에 쓰지 않습니다." }
+  ],
+  "_status": "사장님 확인 전 (맞아요 버튼을 누르기 전)"
+}

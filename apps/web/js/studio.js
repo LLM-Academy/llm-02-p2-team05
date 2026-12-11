@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "brand", "form", "info", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "soon"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "brand", "form", "info", "shop", "more", "share", "buyer", "wear", "about", "signup", "role"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -397,15 +397,16 @@ function pageText() {
 function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
-  const screen = view || S.step, full = FULL.includes(screen);
+  const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   document.body.dataset.screen = screen;
-  const inside = !shared && screen !== "home" && !["about", "signup", "role", "soon"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면
+  const inside = !shared && screen !== "home" && !["about", "signup", "role"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
-  if (inside) renderSide(screen); else $(".steps").hidden = true;
+  if (rt) renderRetailSide(screen); else if (inside) renderSide(screen);
+  if (!inside || rt) $(".steps").hidden = true;
   if (full) {
-    $("#full").innerHTML = { about: aboutHTML, signup: signupHTML, role: roleHTML, soon: soonHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }
