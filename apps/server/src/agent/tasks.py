@@ -1,5 +1,7 @@
 """AI마다 하는 일. 기획: docs/agent/20261211_agent_architecture_v1.md"""
 
+import re
+
 from src.agent import files as docs
 from src.agent import llm, rules
 
@@ -131,6 +133,22 @@ def message(facts: dict[str, str], shop: dict) -> dict:
     return {"subject": subject, "body": "\n".join(lines)}
 
 
+LOOK = {
+    **{k: f"{k} #rrggbb" for k in ("bg", "tint", "ink", "accent", "dark")},
+    "font": ("sans", "serif", "dodum", "batang"), "air": ("tight", "normal", "wide"),
+    "hero": ("full", "title", "split"), "feat": ("rows", "cards"), "wear": ("stack", "grid"),
+}
+
+
+def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None) -> dict:
+    """디자인 AI: 색, 글꼴, 여백, 사진 배치. 글자가 안 보이는 색은 화면(detail.js)에서 고칩니다."""
+    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "now": now or None}, {**LOOK, "why": "이유 한 문장"}, smart=True)
+    for k, v in LOOK.items():
+        if out[k] not in v if isinstance(v, tuple) else not re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k])):
+            raise llm.AIError("디자인을 만들지 못했습니다. 다시 해 주세요.")
+    return {"look": {k: out[k] for k in LOOK}, "why": str(out["why"])[:80]}
+
+
 TOOLS = ("write_copy", "set_design", "toggle", "set_fact", "ask_owner", "finish")
 MAX_STEPS = 5
 FACT_NAMES = {"size": "크기", "weight": "무게", "moq": "최소 주문", "lead": "납기"}  # 화면(ai.js)의 facts 이름
@@ -157,8 +175,13 @@ def chat(text: str, facts: dict[str, str], shop: dict, page: dict, now: dict | N
             now = {k: r["copy"][k] or (now or {}).get(k) for k in r["copy"]}
             checked, dropped = checked and r["checked"], dropped + r["dropped"]
             actions.append({"do": "copy", "copy": now})
-        elif tool == "set_design" and value in ("basic", "catalog", "color"):
-            actions.append({"do": "design", "value": value})
+        elif tool == "set_design":
+            try:
+                got = design(facts, shop, value or text, page.get("look"))
+                page = {**page, "look": got["look"]}
+                actions.append({"do": "design", **got})
+            except llm.AIError:
+                note = "할 수 없는 일"
         elif tool == "toggle" and value in ("big", "minimal", "short"):
             actions.append({"do": "toggle", "value": value, "on": not page.get(value)})
         elif tool == "set_fact" and fact and set(rules.NUMBER.findall(fact)) <= said:  # 대표님이 말한 숫자만

@@ -34,6 +34,11 @@ class CopyIn(FactsIn):
     shop: dict = {}
 
 
+class DesignIn(CopyIn):
+    note: str = Field(default="", max_length=200)
+    now: dict = {}
+
+
 class ChatIn(CopyIn):
     text: str = Field(min_length=1, max_length=500)
     page: dict = {}
@@ -76,6 +81,11 @@ def shops(q: ShopsIn):
 @router.post("/copy")
 def copy(q: CopyIn):
     return run(tasks.copy, q.facts, q.shop)
+
+
+@router.post("/design")
+def design(q: DesignIn):
+    return run(tasks.design, q.facts, q.shop, q.note, q.now)
 
 
 @router.post("/message")

@@ -50,17 +50,17 @@ function frameSide(length, color, thick) {
 
 // 측면·상세 사진은 배경을 그대로 두고 크기만 줄입니다. 다시 그리므로 위치 정보(EXIF)도 빠집니다.
 async function shrinkPhoto(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
   const cv = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
   const cx = cv.getContext("2d");
   cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
-  return cv.toDataURL("image/jpeg", 0.8);
+  return cv.toDataURL("image/webp", 0.78);
 }
 
 // 사진을 줄이고, 가장자리와 비슷한 색의 배경을 지운 뒤 제품만 남깁니다.
 async function preparePhoto(file) {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 900 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
   const cv = Object.assign(document.createElement("canvas"), { width: w, height: h });
   const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -90,5 +90,5 @@ async function preparePhoto(file) {
   cx.putImageData(img, 0, 0);
   const out = Object.assign(document.createElement("canvas"), { width: x1 - x0 + 1, height: y1 - y0 + 1 });
   out.getContext("2d").drawImage(cv, -x0, -y0);
-  return out.toDataURL("image/png");
+  return out.toDataURL("image/webp", 0.88);
 }

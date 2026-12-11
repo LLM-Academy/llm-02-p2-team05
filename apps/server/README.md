@@ -50,6 +50,7 @@ python -m venv .venv
 | `POST /ai/summary` | 정보 요약 |
 | `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
+| `POST /ai/design` | 디자인 정하기 (색, 글꼴, 여백, 사진 배치) |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
