@@ -2571,3 +2571,19 @@
 
     **왜 바꿨나**
     안경원 화면을 브랜드 웹과 따로 배포하기 위해서입니다.
+
+### [#181](https://github.com/LLM-Academy/llm-02-p2-team05/pull/181) refactor/웹: 안경원 화면 분리와 별도 배포 추가
+
+- `so-jung0729` · `refactor/web-optical-split` → `dev` · 16:40 병합 · 파일 15개 · +300 −43
+- 대화 기록: [20261211_optical_split.md](conversations/20261211_optical_split.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 화면(`apps/optical/`)이 쓰는 스타일과 스크립트를 브랜드 웹에서 분리하고, 별도 Vercel 프로젝트로 배포하는 작업을 추가했습니다.
+
+    **왜 바꿨나**
+    안경원 화면이 브랜드 웹의 스타일 파일(`studio.css`)을 통째로 쓰고 같은 Vercel 프로젝트에 묶여 있어 따로 배포할 수 없었습니다.
+
+    > **#180(이동 PR)을 먼저 병합한 뒤 바로 이 PR을 병합해 주세요.** 그 전까지는 Files changed에 #180의 이동도 함께 보입니다.
+- 미확인
+    - | 3 | 안경원 웹이 Vercel에 배포된다 | 안경원용 Vercel 프로젝트가 아직 없음 | 미확인 |
