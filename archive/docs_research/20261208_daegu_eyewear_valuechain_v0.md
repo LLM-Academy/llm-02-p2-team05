@@ -3,7 +3,7 @@
 # 대구 안경테 산업 전체 밸류체인 맵 v0 (초안)
 
 - 작성일: 2026-12-08
-- 관계: 이 문서는 원자재부터 국내 안경원·해외 바이어까지 **산업 전체 개요**입니다. 수출 마케팅 구간(소재 정리 → 콘텐츠 제작 → 노출 → 상담 → 주문)의 세부 맵은 [수출 마케팅 밸류체인 맵 v1](20261208_eyewear_export_marketing_valuechain_v1.md)을 봅니다
+- 관계: 이 문서는 원자재부터 국내 안경원·해외 바이어까지 **산업 전체 개요**입니다. 수출 마케팅 구간(소재 정리 → 콘텐츠 제작 → 노출 → 상담 → 주문)의 세부 맵은 [수출 마케팅 밸류체인 맵 v1](../../docs/research/valuechain/20261208_eyewear_export_marketing_valuechain_v1.md)을 봅니다
 - 프레임: Day10 강의 「산업 밸류체인 맵핑」의 네 층 맵(① 활동 ② 이해관계자 ③ 돈 흐름 ④ 데이터 흐름)과 세 렌즈(병목·비용·기회)
 - 대상: 대구 안경테 제조사가 원자재에서 국내 안경원·해외 바이어까지 가는 한 줄기. 우리 서비스(수출용 다국어 상세페이지 생성 에이전트, [20261208_feedback_v1.md](../../docs/plan/feedback/20261208_feedback_v1.md))가 들어가는 자리를 표시
 - 상태: **v0, 팀 검증 전.** 강의의 검증 절차(원페이지 대조 → 팀 토론 → v1)를 거치지 않았음
@@ -15,7 +15,7 @@
 - 출처의 확인 수준을 세 단계로 표시 (맨 아래 출처 표)
   - **A** 이번 작업에서 원문 텍스트를 직접 추출해 읽음 (PDF)
   - **B** 이번 작업에서 웹 도구가 기사 본문을 읽고 정리함. 짧은 인용은 원문과 조금 다를 수 있음
-  - **C** 팀 문서 [20261208_daegu_eyewear_voc_source_check.md](20261208_daegu_eyewear_voc_source_check.md)에서 원문 대조를 마침 (이 문서는 별도 브랜치 `docs/research-voc-source-check`에 있음. 그 PR이 병합되기 전에는 링크가 열리지 않음)
+  - **C** 팀 문서 [20261208_daegu_eyewear_voc_source_check.md](../../docs/research/voc/backup/20261208_daegu_eyewear_voc_source_check.md)에서 원문 대조를 마침 (이 문서는 별도 브랜치 `docs/research-voc-source-check`에 있음. 그 PR이 병합되기 전에는 링크가 열리지 않음)
 - 우선순위 점수처럼 사실이 아니라 **판단**인 것은 `[팀 판단 필요]`로 따로 표시
 
 ---
@@ -214,7 +214,7 @@ flowchart LR
 | S13 | 안경원라이프, 2026-10-29, [링크](https://www.opticallife.co.kr/news/articleView.html?idxno=2308) | C | 브랜드쇼 B2B 수주회, 안경원 원장 발언 |
 | S14 | 한국안경신문, 2021-11-18, [링크](http://www.opticnews.co.kr/news/articleView.html?idxno=35132) | C | 안경원 100곳 설문 45% |
 | S15 | 한국안경신문, 2025-01-16, [링크](http://www.opticnews.co.kr/news/articleView.html?idxno=43421) | C | ROR 2025 안경원 300곳 설문 |
-| S16 | 팀 문서 [20261208_daegu_eyewear_voc_v1.md](20261208_daegu_eyewear_voc_v1.md) 5장 (크몽 등 대행사 페이지, 2026-12-08 열람) | 팀 v1 (출처확인 문서에서 다시 대조하지 않음) | 대행사 목록·가격, 원고 준비에 따른 견적 |
+| S16 | 팀 문서 [20261208_daegu_eyewear_voc_v1.md](../../docs/research/voc/backup/20261208_daegu_eyewear_voc_v1.md) 5장 (크몽 등 대행사 페이지, 2026-12-08 열람) | 팀 v1 (출처확인 문서에서 다시 대조하지 않음) | 대행사 목록·가격, 원고 준비에 따른 견적 |
 | S17 | The Asia Business Daily, 2025-01-22, [링크](https://www.asiae.co.kr/en/article/2025012211001460994) | C (영문 번역본, 한글 원문 확인 필요) | 정스옵티칼 마케팅비 지원 발언 |
 
 - 업계 설문 S14·S15는 같은 업계지(한국안경신문) 자료라 안경사 쪽으로 기울 수 있음 (팀 출처확인 문서 2.4)

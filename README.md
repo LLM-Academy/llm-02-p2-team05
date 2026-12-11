@@ -139,7 +139,7 @@
 │   ├── dev_log.md           개발 로그, 날짜별 (PR 병합 때 자동 기록)
 │   ├── dev_log_detail.md    개발 로그, PR별 (자동 기록)
 │   └── conversations/       작업별 대화 기록
-├── presentation/YYYYMMDD/ 발표 자료 (presentation 브랜치에만 올림)
+├── presentation/YYYYMMDD/ 발표 자료 (presentation 브랜치에 먼저 올리고 dev에도 둠)
 ├── archive/              폐기·보류한 문서
 ├── .github/              PR·이슈 템플릿, 자동 승격, 로그 자동 기록
 └── .claude/skills/       Claude 스킬 (git-task-commit)
@@ -152,7 +152,7 @@
 <details>
 <summary><b>협업 규칙</b></summary>
 
-- 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다. 발표 자료는 `presentation` 브랜치로 PR합니다. `dev`·`main`·`presentation`은 삭제·강제 푸시가 막혀 있습니다.
+- 브랜치: 최신 `dev`에서 작업 브랜치 → `dev`로 PR (README 갱신 + 대화 기록 포함) → 리뷰 1명 → 병합. `dev → main`은 하루 3번(09·12·18시 무렵, 한국 시간) 자동입니다. 발표 자료는 `presentation` 브랜치로 PR한 뒤 `dev`에도 넣습니다. `dev`·`main`·`presentation`은 삭제·강제 푸시가 막혀 있습니다.
 - PR 알림: Slack 채널의 "오늘 PR 스레드" ([설정](docs/git-convention.md#slack-pr-알림-하루-스레드))
 - 자세한 규칙: [CLAUDE.md](CLAUDE.md), [docs/git-convention.md](docs/git-convention.md)
 - 개발 로그: [logs/dev_log.md](logs/dev_log.md) · 대화 기록: [logs/conversations/](logs/conversations/)

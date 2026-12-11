@@ -3,7 +3,7 @@
 TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장소에 맞게 바꾼 규칙입니다.
 
 - TREAGENT와 다른 점
-  - 장수 브랜치는 3개(`dev`, `main`, `presentation`)입니다. 발표 자료는 `dev`를 거치지 않고 `presentation` 브랜치에 바로 올려 Pages에 따로 보입니다 (2026-12-08 다시 나눔).
+  - 장수 브랜치는 3개(`dev`, `main`, `presentation`)입니다. 발표 자료는 `presentation` 브랜치에 먼저 올려 Pages에 따로 보이고, 같은 파일을 `dev`에도 둡니다 (2026-12-10 바꿈).
   - `dev → main` 자동 승격을 하루 3번(09:00, 12:00, 18:00 무렵, 한국 시간) 합니다.
   - 기능·성능이 바뀌면 같은 PR에서 `README.md`를 바로 고칩니다.
   - 작업마다 대화 기록(`logs/conversations/`)을 같은 PR에 남깁니다.
@@ -14,7 +14,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 | 브랜치 | 역할 | 들어오는 길 |
 | --- | --- | --- |
-| `dev` | 지금 개발 중인 것. 코드(`apps/`), 문서(`docs/`) 등 발표 자료를 뺀 모든 작업이 모이는 곳 | 작업 브랜치 → `dev` PR |
+| `dev` | 지금 개발 중인 것. 코드(`apps/`), 문서(`docs/`) 등 모든 작업이 모이는 곳. 발표 자료도 같은 파일을 둠 | 작업 브랜치 → `dev` PR |
 | `main` | 최종. 시연·제출에 쓰는 확인된 상태 | `dev → main` 자동 승격, `hotfix` PR |
 | `presentation` | 발표 자료(`presentation/`). Pages 첫 화면의 "발표 자료" 탭에 따로 나옴 | 발표 작업 브랜치 → `presentation` PR |
 
@@ -27,7 +27,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 발표 작업은 최신 `presentation`에서 브랜치를 만듭니다 (`git fetch origin` → `git switch -c docs/presentation-<설명> origin/presentation`). PR 대상도 `presentation`입니다. 병합은 `Squash and merge`입니다.
 - `presentation`에 병합되면 `.github/workflows/deploy-pages-presentation.yml`이 Pages를 바로 다시 배포합니다. `dev → main` 승격을 기다리지 않습니다.
   - HTML 배포(Pages)는 `dev` 기준으로 돕니다. `presentation/` 폴더만 `presentation` 브랜치에서 가져옵니다 (`deploy-pages.yml`). `github-pages` 환경에 `dev` 배포를 허용해 두어야 합니다.
-- `dev`·`main`의 `presentation/`에는 `README.md`만 둡니다. 발표 파일을 `dev`로 올리면 사이트에 나오지 않습니다.
+- `presentation`에 병합한 발표 파일은 `dev`에도 PR로 넣어 두 브랜치의 `presentation/`을 같게 둡니다 (`main`에는 자동 승격으로 들어감). 사이트에는 `presentation` 브랜치 것만 나오므로, `dev`에만 올리면 나오지 않습니다.
 - `presentation`은 가끔 `main`을 합쳐 최신 설정(워크플로, 스크립트, 규칙 문서)을 받습니다: `main → presentation` PR을 `Create a merge commit`으로 병합합니다. 특히 `deploy-pages-presentation.yml`은 이 동기화로 `presentation`에 들어간 뒤부터 동작합니다.
 
 ## 흐름
