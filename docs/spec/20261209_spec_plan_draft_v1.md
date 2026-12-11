@@ -162,6 +162,6 @@ flowchart TD
 
 ## 9. 확인한 자료
 
-- `dev` (05f56de): `docs/plan/spec.md`, `docs/plan/service/20261208_service_plan_v1.md`, `docs/plan/feedback/feedback_triage_v1.md`, `docs/plan/feedback/20261208_feedback_v1.md`, `docs/plan/page_structure.md`, `docs/plan/service/20261208_deliverable_map_v1.md`, `docs/daily/20261208/README.md`, `README.md`, `apps/web/templates/` 파일 목록
+- `dev` (05f56de): `docs/plan/spec.md`, `docs/plan/service/20261208_service_plan_v1.md`, `docs/plan/feedback/backup/feedback_triage_v1.md`, `docs/plan/feedback/20261208_feedback_v1.md`, `docs/plan/page_structure.md`, `docs/plan/service/20261208_deliverable_map_v1.md`, `docs/daily/20261208/README.md`, `README.md`, `apps/web/templates/` 파일 목록
 - 로컬 미커밋: `docs/plan/spec.md` (결과물 4종 판). 이 문서는 그 변경을 읽고 씀
 - 아직 열지 않은 것: `apps/web/templates/detail_page.html` 본문, `docs/plan/service/20261208_plan_brief_v2.html` 본문, `docs/plan/persona/20261208_persona_profile_v1.md` 본문 (이 문서가 인용하는 수치는 각 원문 대신 서비스 기획 v1과 분류표를 거친 값입니다)
