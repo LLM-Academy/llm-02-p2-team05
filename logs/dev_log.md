@@ -146,3 +146,4 @@
 | 2026-12-11 | `lovechoi527` | docs/기획: 3일차 체크리스트 기준 12/10 UPDATE (v2) | [#144](https://github.com/LLM-Academy/llm-02-p2-team05/pull/144) | [20261211_day3_checklist_check.md](conversations/20261211_day3_checklist_check.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 로그인·회원가입 화면 분리, PC 회원가입 화면 | [#146](https://github.com/LLM-Academy/llm-02-p2-team05/pull/146) | [20261211_login_signup_pages.md](conversations/20261211_login_signup_pages.md) |
 | 2026-12-11 | `lovechoi527` | docs/기획: 4일차 기획 초안 v2 (팀 가이드 기준) | [#147](https://github.com/LLM-Academy/llm-02-p2-team05/pull/147) | [20261211_day4_docs.md](conversations/20261211_day4_docs.md) |
+| 2026-12-11 | `lovechoi527` | docs/기획: 2~3일차 작업물 보완 (팀 가이드 절 번호, 옛 판 폴더·README 반영) | [#148](https://github.com/LLM-Academy/llm-02-p2-team05/pull/148) | 없음 |
