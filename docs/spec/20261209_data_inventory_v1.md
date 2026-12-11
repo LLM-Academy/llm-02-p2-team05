@@ -12,7 +12,7 @@
   - **AI 생성·코드 생성**: 그것을 **만드는 코드**가 있나. `시안에서 흉내만`(웹 시안이 고정 값으로 비슷하게 보여 줌) / `문서에만` / `없음`
 - 번호: 이 문서의 데이터 번호는 `A-01`처럼 **A**로 시작합니다. 기획 근거 자료 목록 [메타데이터](../research/data/20261209_metadata_v1.csv)의 `D01`~`D40`과 겹치지 않게 하려는 것입니다. 데이터 목록의 기준 원본은 메타데이터와 같은 칸으로 적은 [20261209_data_inventory_v1.csv](20261209_data_inventory_v1.csv)이고, 1절 표와 HTML은 이 CSV에서 만듭니다.
 - 예시 값은 모두 지어낸 값입니다 (시연용 업체 "무영광학" `MUYEONG`). 실제 업체 데이터·키·개인정보는 적지 않았습니다.
-- 근거 파일 이름은 줄였습니다: `arch` = 에이전트 구조 설계 v1(작업본), `data_spec` = docs/plan/20261209_data_spec_v1.md, `vision.csv` = docs/plan/20261209_products_vision_v1.csv, `page_structure` = docs/plan/page_structure.md, `demo_data` = apps/web/templates/demo_data.js, `detail_page` = apps/web/templates/detail_page.js, `studio`·`screens`·`drawing` = apps/web/js/ 아래 같은 이름.
+- 근거 파일 이름은 줄였습니다: `arch` = 에이전트 구조 설계 v1(작업본), `data_spec` = docs/plan/backup/20261209_data_spec_v1.md, `vision.csv` = docs/plan/20261209_products_vision_v1.csv, `page_structure` = docs/plan/page_structure.md, `demo_data` = apps/web/templates/demo_data.js, `detail_page` = apps/web/templates/detail_page.js, `studio`·`screens`·`drawing` = apps/web/js/ 아래 같은 이름.
 
 ## 요약
 

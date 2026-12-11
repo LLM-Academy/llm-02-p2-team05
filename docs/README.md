@@ -6,12 +6,12 @@
 | 경로 | 내용 |
 | --- | --- |
 | `git-convention.md` | Git 협업 규칙 |
-| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더 |
+| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더 |
 | `plan/board/` | 기획 보드: `20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 공용 `board_v1.css`·`.js`, 7개 페이지를 합친 PDF `20261208_board_v1.pdf` |
 | `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`) |
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
 | `plan/persona/` | 페르소나 상세 프로필(`.md`·`.html`), JTBD |
-| `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v4.md` 초안, 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`20261209_scenario_v1.md`). 그림은 `plan/images/` |
+| `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v2.md` (12/10 UPDATE, 이전 판 `backup/20261210_userflow_v4.md`), 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`backup/20261209_scenario_v1.md`). 그림은 `plan/images/` |
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`feedback_triage_v1.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 로그인(`20261211_login_v1.md`, 이전 안 `20261209_social_login_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
@@ -39,7 +39,7 @@
 | [기획 보드](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/board/20261208_board_home_v1.html) ([원본](plan/board/20261208_board_home_v1.html)) | VOC·페르소나·여정 지도·가치사슬·페인포인트를 한 곳에서 넘겨 보는 페이지 |
 | [기획 요약 v2](https://llm-academy.github.io/llm-02-p2-team05/docs/plan/service/20261208_plan_brief_v2.html) ([PDF](daily/20261208/20261208_plan_brief_v2.pdf)) | 제출용 8쪽 요약. 무엇을 만드는지(서비스 흐름도, 상세페이지 예시)를 먼저, 근거(VOC·여정·가치사슬·페인포인트 그래프)를 뒤에 |
 | [서비스 기획 v1](plan/service/20261208_service_plan_v1.md) | 누구를 위해, 무엇을, 어떻게. MVP 범위 기준 |
-| [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) · [데이터셋 명세 v1](plan/20261209_data_spec_v1.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙, 상세페이지가 받는 JSON 항목 |
+| [서비스 명세 v1](plan/spec.md) · [상세페이지 구성 규칙 v1](plan/page_structure.md) · [데이터셋 명세 v2 (부분 수정)](plan/20261210_data_spec_v2.md) | 입력·출력·흐름, 상세페이지 7개 섹션 규칙, 상세페이지가 받는 JSON 항목 |
 | [데일리 산출물 분류표 v1](plan/service/20261208_deliverable_map_v1.md) | 1일차~최종 산출물마다 다시 쓸 강의 산출물과 지금 있는 문서 |
 | [주제 발표 피드백 정리 v1](plan/feedback/20261208_feedback_v1.md) | 12/8 발표 피드백과 처음 정한 주제 |
 | [발표 피드백 분류표 v1](plan/feedback/feedback_triage_v1.md) | 피드백 항목을 반영 완료·보류·질문으로 나누고 근거 파일과 다음 행동을 적은 표 |

@@ -9,7 +9,7 @@
 [![pull requests](https://img.shields.io/github/issues-pr/LLM-Academy/llm-02-p2-team05?style=flat-square)](https://github.com/LLM-Academy/llm-02-p2-team05/pulls)
 [![last commit](https://img.shields.io/github/last-commit/LLM-Academy/llm-02-p2-team05/dev?style=flat-square&label=last%20commit%20(dev))](https://github.com/LLM-Academy/llm-02-p2-team05/commits/dev)
 
-[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v4](docs/plan/flow/20261210_userflow_v4.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
+[웹 페이지 (Vercel)](https://4sight-eyewear.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v2](docs/plan/flow/20261210_userflow_v2.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
 <img src="docs/images/readme_hero.png" alt="EyeOn 첫 화면: 검은 배경에 안경 사진과 '안경 사진 한 장으로, 손님에게도 바이어에게도'" width="820">
 
@@ -23,7 +23,7 @@
 
 - 팀: LLM Academy 2기 프로젝트 2 · 5팀 · 2026-12-07 ~ 2026-12-17 ([일차별 산출물](docs/plan/service/20261208_deliverable_map_v1.md))
 - 대상: OEM으로 만들어 오다가 자기 브랜드를 시작한 대구의 안경 업체 ([페르소나](docs/plan/persona/20261208_persona_profile_v1.md))
-- 만드는 것: 판매처 추천, 상세페이지, 책자 ([유저 플로우 v4](docs/plan/flow/20261210_userflow_v4.md)) `[결정 필요]`
+- 만드는 것: 판매처 추천, 상세페이지, 책자 ([유저 플로우 v2](docs/plan/flow/20261210_userflow_v2.md)) `[결정 필요]`
 
 ## 이용 순서
 
