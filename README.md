@@ -66,7 +66,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 | 영역 | 스택 |
 | --- | --- |
 | 웹 | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) 프레임워크 `[결정 필요]` |
-| 서버·에이전트 | `[결정 필요]` (서버를 따로 둘지, 언어, LLM) |
+| 서버·에이전트 | Python + FastAPI `[팀 확인 전]`, LLM `[결정 필요]` |
 | 배포 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) |
 | 협업·도구 | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Slack](https://img.shields.io/badge/Slack%20PR%20알림-4A154B?style=flat-square&logo=slack&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) |
 
@@ -113,6 +113,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 - 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 10단계 화면(첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 고르기 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 스킨을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). AI는 연결되지 않았고 입력 내용은 브라우저에만 저장됩니다. 로그인은 코드만 있고 Supabase 연결 전이라 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)).
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
+- 서버: `apps/server`에서 실행합니다. 지금은 켜졌는지 확인하는 `/health`만 있습니다. 설명: [apps/server/README.md](apps/server/README.md)
 - 에이전트 코드가 들어오면 설치·실행 명령과 환경 변수(`.env.example`)를 여기에 적습니다.
 
 ---
@@ -127,7 +128,7 @@ AI가 붙은 기능은 아직 없고 모두 계획 단계입니다. 구현되면
 ├── apps/
 │   ├── web/              웹페이지 (화면, 에이전트 대화 화면)   [결정 필요]
 │   │   └── templates/    홍보물 틀 (상세페이지 v0, 시연 데이터, mockups/ 디자인 시안 3종)
-│   └── server/           API 서버, AI 에이전트 (prompts, tools) [결정 필요]
+│   └── server/           API 서버 (FastAPI, 팀 확인 전). AI 에이전트는 다음 단계
 ├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
 │   └── daily/            일차별 산출물 목록 (날짜 폴더 YYYYMMDD마다 README 하나)
 ├── logs/
