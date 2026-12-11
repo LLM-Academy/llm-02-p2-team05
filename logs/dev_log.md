@@ -175,3 +175,4 @@
 | 2026-12-11 | `so-jung0729` | fix/배포: 빌드 전에 uv를 설치해 Vercel 배포 실패 수정 | [#177](https://github.com/LLM-Academy/llm-02-p2-team05/pull/177) | [20261211_deploy_uv_install.md](conversations/20261211_deploy_uv_install.md) |
 | 2026-12-11 | `pmj1124` | fix/웹: 브랜드 이름 한글·영어 안내, 브랜드·제품 정보 질문 배치와 네모 모양 정리 | [#175](https://github.com/LLM-Academy/llm-02-p2-team05/pull/175) | 없음 |
 | 2026-12-11 | `so-jung0729` | feat/웹: 이메일 인증을 마쳐야 가입되게 변경 | [#176](https://github.com/LLM-Academy/llm-02-p2-team05/pull/176) | [20261211_signup_email_check.md](conversations/20261211_signup_email_check.md) |
+| 2026-12-11 | `lovechoi527` | docs/plan: 12/11 발표 피드백 요약 추가 | [#178](https://github.com/LLM-Academy/llm-02-p2-team05/pull/178) | [20261211_presentation_feedback.md](conversations/20261211_presentation_feedback.md) |
