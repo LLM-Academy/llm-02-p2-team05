@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" role="img" aria-labelledby="category-tree-v1-title category-tree-v1-desc">
+<title id="category-tree-v1-title">입점 유형과 제품 분류</title>
+<desc id="category-tree-v1-desc">요약 카드의 제품 성격과 세부 분류를 보고 안경 전문, 패션몰, 종합몰 가운데 하나를 고른다. 안경원에는 샘플 제안 메시지, 온라인몰에는 입점 신청서용 소개 글을 쓴다.</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:15px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:13px;fill:#5F5E5A}
+.tl{font-size:12px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.tp{font-size:16px;font-weight:700;fill:#2C2C2A}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:1.2}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.2}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.panel{fill:#FAFAF8;stroke:#B4B2A9;stroke-width:1}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="1180" height="620" fill="#FFFFFF"/>
+<text class="th" x="24" y="76" text-anchor="start">요약 카드</text>
+<text class="ts" x="24" y="98" text-anchor="start">강점 · 꼭 넣을 내용</text>
+<text class="th" x="24" y="296" text-anchor="start">입점 유형</text>
+<text class="ts" x="24" y="318" text-anchor="start">순서 · 말투 · 디자인</text>
+<text class="th" x="24" y="526" text-anchor="start">영업 문구</text>
+<path class="arr" d="M385 122 V152"/>
+<path class="arr" d="M957 122 V152"/>
+<path class="arr" d="M345 152 H997"/>
+<path class="arr" d="M345 152 V188" marker-end="url(#arrow)"/>
+<path class="arr" d="M671 152 V188" marker-end="url(#arrow)"/>
+<path class="arr" d="M997 152 V188" marker-end="url(#arrow)"/>
+<text class="tl" x="683" y="178" text-anchor="start">AI가 유형을 추천 → 대표님이 하나 고름</text>
+<path class="arr" d="M345 416 V488" marker-end="url(#arrow)"/>
+<path class="arr" d="M671 416 V444 H997 V416"/>
+<path class="arr" d="M834 444 V488" marker-end="url(#arrow)"/>
+<g class="c-gray"><rect x="190" y="40" width="471" height="82" rx="8"/><text class="th" x="425.5" y="71.0" text-anchor="middle" dominant-baseline="central">제품 성격</text><text class="ts" x="425.5" y="93.0" text-anchor="middle" dominant-baseline="central">패션 / 기능 / 둘 다</text></g>
+<g class="c-gray"><rect x="681" y="40" width="471" height="82" rx="8"/><text class="th" x="916.5" y="71.0" text-anchor="middle" dominant-baseline="central">제품 세부 분류</text><text class="ts" x="916.5" y="93.0" text-anchor="middle" dominant-baseline="central">소재 · 림 · 테 모양 · 착용감 조절</text></g>
+<g class="c-teal"><rect x="190" y="190" width="310" height="226" rx="8"/><text class="th" x="345.0" y="253.0" text-anchor="middle" dominant-baseline="central">안경 전문</text><text class="ts" x="345.0" y="275.0" text-anchor="middle" dominant-baseline="central">안경원 · 안경 전문 멀티브랜드</text><text class="ts" x="345.0" y="315.0" text-anchor="middle" dominant-baseline="central">맞는 손님 → 공급 조건 → 착용감</text><text class="ts" x="345.0" y="335.0" text-anchor="middle" dominant-baseline="central">근거를 들어 쉬운 말</text><text class="ts" x="345.0" y="355.0" text-anchor="middle" dominant-baseline="central">글과 그림을 나란히</text></g>
+<g class="c-coral"><rect x="516" y="190" width="310" height="226" rx="8"/><text class="th" x="671.0" y="253.0" text-anchor="middle" dominant-baseline="central">패션몰</text><text class="ts" x="671.0" y="275.0" text-anchor="middle" dominant-baseline="central">패션 플랫폼 · 셀렉트숍 · 하이엔드</text><text class="ts" x="671.0" y="315.0" text-anchor="middle" dominant-baseline="central">디자인 → 색상 → 브랜드</text><text class="ts" x="671.0" y="335.0" text-anchor="middle" dominant-baseline="central">짧고 감각적인 말</text><text class="ts" x="671.0" y="355.0" text-anchor="middle" dominant-baseline="central">사진을 크게</text></g>
+<g class="c-blue"><rect x="842" y="190" width="310" height="226" rx="8"/><text class="th" x="997.0" y="253.0" text-anchor="middle" dominant-baseline="central">종합몰</text><text class="ts" x="997.0" y="275.0" text-anchor="middle" dominant-baseline="central">종합 대형몰 · 펀딩 연계 스토어</text><text class="ts" x="997.0" y="315.0" text-anchor="middle" dominant-baseline="central">크기·소재 → 색상 → 공급 조건</text><text class="ts" x="997.0" y="335.0" text-anchor="middle" dominant-baseline="central">간결한 정보 중심</text><text class="ts" x="997.0" y="355.0" text-anchor="middle" dominant-baseline="central">표와 아이콘</text></g>
+<g class="c-purple"><rect x="190" y="490" width="310" height="72" rx="8"/><text class="th" x="345.0" y="516.0" text-anchor="middle" dominant-baseline="central">샘플 제안 메시지</text><text class="ts" x="345.0" y="538.0" text-anchor="middle" dominant-baseline="central">대표님이 안경원에 직접 보냄</text></g>
+<g class="c-purple"><rect x="516" y="490" width="636" height="72" rx="8"/><text class="th" x="834.0" y="516.0" text-anchor="middle" dominant-baseline="central">입점 신청서용 소개 글</text><text class="ts" x="834.0" y="538.0" text-anchor="middle" dominant-baseline="central">대표님이 온라인몰 입점 신청서에 직접 붙여 넣음</text></g>
+<text class="ts" x="190" y="600" text-anchor="start">나중으로 미룸: 스포츠·아웃도어 전문(수입 브랜드 대리점), 가성비 안경 전문몰(자체 소싱·OEM)</text>
+<text class="tl" x="357" y="472" text-anchor="start">페이지 승인 → 판매처 추천</text>
+<text class="tl" x="846" y="472" text-anchor="start">페이지 승인 → 판매처 추천</text>
+</svg>
