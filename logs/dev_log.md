@@ -192,3 +192,4 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 상세페이지를 만드는 과정 실시간으로 보기 | [#193](https://github.com/LLM-Academy/llm-02-p2-team05/pull/193) | [20261211_make_live.md](conversations/20261211_make_live.md) |
 | 2026-12-11 | `so-jung0729` | docs/기획: 브랜드 사장님 웹 화면 15개 기획서 추가 | [#194](https://github.com/LLM-Academy/llm-02-p2-team05/pull/194) | [20261211_brand_screens.md](conversations/20261211_brand_screens.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 안경원에 제안 보내기와 받은 문의 추가 | [#195](https://github.com/LLM-Academy/llm-02-p2-team05/pull/195) | [20261211_web_proposals.md](conversations/20261211_web_proposals.md) |
+| 2026-12-11 | `seongjihan-19` | feat/웹: 카탈로그 레이아웃 틀 10종 추가 | [#196](https://github.com/LLM-Academy/llm-02-p2-team05/pull/196) | [20261211_catalog_layout_templates.md](conversations/20261211_catalog_layout_templates.md) |
