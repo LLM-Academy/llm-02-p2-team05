@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EYEON 아이온 · 안경원 화면 (예시 값)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon_32.png">
+  <link rel="apple-touch-icon" href="assets/favicon_180.png">
+</head>
+<body>
+  <header class="top">
+    <a class="service" href="index.html"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></a>
+    <div class="tools">
+      <button type="button" id="mine">내 작업실</button>
+      <button type="button" id="join" class="join-btn">로그인</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <a class="service" href="index.html"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></a>
+    <nav aria-label="안경원 메뉴">
+      <button type="button" data-tab="11" aria-current="page">매장 정보</button>
+      <button type="button" data-tab="12">받은 제안</button>
+      <button type="button" data-tab="13">맞는 브랜드</button>
+      <button type="button" data-tab="14">제품 보기·샘플 문의</button>
+    </nav>
+  </aside>
+
+  <div id="full">
+    <!-- 11. 매장 정보 -->
+    <section class="wide screen" data-screen="11">
+      <div class="head"><h1>매장 정보</h1><span class="state">예시 값</span></div>
+      <p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 예시 전문점 D (가상 안경원)입니다.</p>
+      <ul class="designs shops">
+        <li>
+          <div><small>매장 이름</small><strong>예시 전문점 D</strong><span>(가상, 시연용)</span></div>
+          <ul><li>지역: 국내</li><li>주 고객: 40대 이상</li><li>가격대: 고가</li><li>매장 성격: 착용감 상담 안경 전문점 (기능)</li></ul>
+        </li>
+      </ul>
+      <p class="tip" style="margin-top:24px">위치 정보는 아직 없습니다 [확인 필요].</p>
+    </section>
+
+    <!-- 12. 받은 제안 -->
+    <section class="wide screen" data-screen="12" hidden>
+      <div class="head"><h1>받은 제안</h1><span class="state">예시 값</span></div>
+      <p class="tip">브랜드가 보낸 제안입니다. 내용을 보고 샘플을 문의할 수 있습니다.</p>
+      <ul class="designs shops">
+        <li id="proposal"><div><small>예시 제안</small><strong>무영 (가상 브랜드)</strong><span>불러오는 중</span></div></li>
+      </ul>
+    </section>
+
+    <!-- 13. 맞는 브랜드 -->
+    <section class="wide screen" data-screen="13" hidden>
+      <div class="head"><h1>맞는 브랜드</h1><span class="state">예시 값</span></div>
+      <p class="tip">매장 성격(기능, 40대 이상)에 맞춰 골랐습니다. 이유를 함께 보여 줍니다.</p>
+      <ul class="designs shops">
+        <li class="on">
+          <div><strong>무영 (가상 브랜드)</strong></div>
+          <ul id="why"></ul>
+          <button type="button" class="main" data-tab="14">제품 보기</button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 14. 제품 보기와 샘플 문의 -->
+    <section class="wide screen" data-screen="14" hidden>
+      <div class="head"><h1>제품 보기와 샘플 문의</h1><span class="state">예시 값</span></div>
+      <p class="tip">값은 브랜드가 정한 제품 정보입니다.</p>
+      <ul class="designs shops">
+        <li>
+          <div><small>시연용 제품</small><strong>M-07</strong></div>
+          <ul>
+            <li>렌즈 폭 / 코 다리 / 다리 길이: 48 / 21 / 145 mm</li>
+            <li>무게: 14 g (렌즈 뺀 값)</li>
+            <li>소재: 앞테 순티타늄, 다리 베타티타늄, 코받침 실리콘</li>
+            <li>색상: 블랙</li>
+            <li>샘플: 유료</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="wide" style="max-width:520px;padding:32px 0 0">
+        <h2>샘플 문의</h2>
+        <label for="nm">담당자 이름</label>
+        <input id="nm" placeholder="예: 홍길동" style="width:100%;height:50px;border:0;border-bottom:2px solid var(--ink);font:inherit">
+        <label for="tel" style="display:block;margin-top:18px">연락처</label>
+        <input id="tel" placeholder="010-0000-0000" style="width:100%;height:50px;border:0;border-bottom:2px solid var(--ink);font:inherit">
+        <p style="margin-top:24px"><button type="button" class="main" disabled>문의 보내기</button> <span class="note" style="color:var(--steel);font-size:14px">제출은 아직 연결되지 않았습니다 (서버 연결 전)</span></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    // 주소의 #11~#14로 화면을 고릅니다
+    function show(hash) {
+      const n = (hash || "").replace("#", "") || "11";
+      document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.dataset.screen !== n; });
+      document.querySelectorAll(".side nav button").forEach((b) => {
+        if (b.dataset.tab === n) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("hashchange", () => show(location.hash));
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.tab; }));
+
+    // 예시 요약 카드에서 제안과 이유를 가져옵니다 (지어낸 값)
+    fetch("templates/summary_card_example_v1.json").then((r) => r.json()).then((c) => {
+      document.getElementById("proposal").innerHTML =
+        `<div><small>예시 제안</small><strong>무영 (가상 브랜드)</strong><span>맞는 고객: ${esc(c.customer.text)}</span></div>` +
+        `<ul>${c.strengths.map((s) => `<li>${esc(s.text)} <small>(근거: ${esc(s.evidence.join(", "))})</small></li>`).join("")}</ul>` +
+        `<span>공급 조건과 납기는 브랜드가 정한 뒤 보입니다.</span>`;
+      document.getElementById("why").innerHTML = c.strengths.map((s) => `<li>${esc(s.text)}</li>`).join("");
+    }).catch((e) => {
+      document.getElementById("proposal").textContent = "불러오기 실패: " + e.message;
+    });
+
+    show(location.hash);
+  </script>
+</body>
+</html>

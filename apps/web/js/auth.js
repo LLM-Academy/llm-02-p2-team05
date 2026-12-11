@@ -34,7 +34,7 @@ function gate(screen) {
   if (!authOn || shared || demo || PUBLIC.includes(screen)) return null;
   if (!USER) return "signup";
   if (!joined()) return "role";
-  return role() === "shop" && screen !== "biz" ? "soon" : null;
+  return role() === "shop" && screen !== "biz" && !screen.startsWith("retail") ? "retail" : null; // 안경원은 안경원 화면과 업체 정보만
 }
 
 const AUTH_ERROR = {
@@ -159,14 +159,6 @@ async function afterLink(provider) {
   if (USER?.id !== id) return;
   if (failed || !linked().includes(provider)) showLink(linkError(failed), true);
   else showLink(`${SNS_NAME[provider]}을 연결했습니다. 다음부터 ${SNS_NAME[provider]}로도 로그인할 수 있습니다.`.replace("카카오을", "카카오를"));
-}
-
-async function chooseRole(value) {
-  if (!USER) return look("signup");
-  const { data, error } = await sb.auth.updateUser({ data: { role: value } });
-  if (error) { sError = "역할을 저장하지 못했습니다. 다시 눌러 주세요."; return look("role"); }
-  USER = data.user; sError = "";
-  afterLogin();
 }
 
 // 카카오·Google로 처음 들어온 사람의 가입을 마칩니다.

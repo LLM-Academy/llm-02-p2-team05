@@ -159,3 +159,6 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 긴 상세페이지와 자유 디자인, 왼쪽 메뉴 6개 | [#158](https://github.com/LLM-Academy/llm-02-p2-team05/pull/158) | [20261211_long_detail_page.md](conversations/20261211_long_detail_page.md) |
 | 2026-12-11 | `so-jung0729` | docs/기획: DB 열 표에 안경원 웹의 계정·추천·제안·문의 추가 | [#159](https://github.com/LLM-Academy/llm-02-p2-team05/pull/159) | [20261211_db_columns_two_webs.md](conversations/20261211_db_columns_two_webs.md) |
 | 2026-12-11 | `lovechoi527` | docs: 소형 몫 요약 지시문 v2, 시연 데이터, 무게·납기 관측표 (12/11) | [#161](https://github.com/LLM-Academy/llm-02-p2-team05/pull/161) | 없음 |
+| 2026-12-11 | `lovechoi527` | docs/기획: 결정 기록 v1, 스펙 v2, 범위 정리 (12/11 팀 가이드 기준) | [#162](https://github.com/LLM-Academy/llm-02-p2-team05/pull/162) | [20261211_day4_docs.md](conversations/20261211_day4_docs.md) |
+| 2026-12-11 | `lovechoi527` | docs/research: G01 무게 22g→20g 반영 | [#163](https://github.com/LLM-Academy/llm-02-p2-team05/pull/163) | [20261211_g01_weight_20g.md](conversations/20261211_g01_weight_20g.md) |
+| 2026-12-11 | `seongjihan-19` | feat/웹: 안경원 화면 11~14와 예시 값 추가 | [#164](https://github.com/LLM-Academy/llm-02-p2-team05/pull/164) | [20261211_summary_block_examples.md](conversations/20261211_summary_block_examples.md) |

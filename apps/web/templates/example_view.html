@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>예시 값 확인 (지어낸 값)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f3f0; color: #1b1b1a; font: 400 16px/1.6 "Malgun Gothic", sans-serif; word-break: keep-all; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 36px 0 12px; border-bottom: 1px solid #d9d5cb; padding-bottom: 6px; }
+  .note { color: #5c5c59; font-size: 14px; margin: 0 0 20px; }
+  .card { background: #fff; border: 1px solid #d9d5cb; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
+  .card h3 { font-size: 17px; margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: #eef3f8; color: #17365f; margin-left: 6px; }
+  .badge.hold { background: #fbe9e9; color: #8a1f1f; }
+  .badge.needs { background: #fff4d6; color: #6b5224; }
+  .badge.pass { background: #e9f5ea; color: #2c4a37; }
+  .ev { color: #5c5c59; font-size: 14px; }
+  .ph { background: #f1efe9; color: #8a6d3b; padding: 0 4px; border-radius: 4px; }
+  .issue { color: #8a1f1f; font-size: 14px; margin: 6px 0 0; }
+  .hidden-note { color: #5c5c59; font-size: 13px; }
+  pre { background: #fff; border: 1px solid #d9d5cb; border-radius: 8px; padding: 12px; font-size: 13px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>예시 값 확인</h1>
+  <p class="note">지어낸 값입니다. 실제 업체 정보가 아닙니다. 파일: <code>summary_card_example_v1.json</code>, <code>block_example_v1.json</code>. 색상 블록과 디자인 블록은 확인 전이라 비워 둡니다. <span class="ph">{{이름}}</span>은 코드가 실제 값으로 바꿀 자리입니다.</p>
+
+  <h2>요약 카드</h2>
+  <div id="summary"></div>
+
+  <h2>블록 10개 (안경 전문 순서)</h2>
+  <div id="blocks"></div>
+</main>
+
+<script>
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // {{이름}}은 노란 표시로 바꿔 보여 줍니다 (실제 값으로 바꾸는 일은 나중에 코드가 합니다)
+  const ph = (s) => esc(s).replace(/\{\{([^}]+)\}\}/g, '<span class="ph">{{$1}}</span>');
+  const statusLabel = { pass: ["pass", "통과"], needs_input: ["needs", "입력 필요"], hold: ["hold", "보류"] };
+
+  function renderSummary(c) {
+    const parts = [];
+    parts.push(`<div class="card"><h3>강점 ${c.strengths.length}개 (근거 있음)</h3><ol>` +
+      c.strengths.map((s) => `<li><b>${esc(s.text)}</b><div class="ev">근거: ${esc((s.evidence || []).join(", "))}</div></li>`).join("") +
+      `</ol></div>`);
+    parts.push(`<div class="card"><h3>맞는 고객</h3><div>${esc(c.customer.text)}</div><div class="ev">근거: ${esc(c.customer.evidence.join(", "))}</div></div>`);
+    parts.push(`<div class="card"><h3>제품 성격</h3><div>${esc(c.nature)} <span class="badge needs">결정 필요</span></div></div>`);
+    parts.push(`<div class="card"><h3>빠진 것</h3><div>${esc(c.missing.join(", "))}</div></div>`);
+    parts.push(`<div class="card"><h3>서로 안 맞는 정보</h3>` +
+      c.conflicts.map((x) => `<div>${esc(x.field)}: 글에는 ${esc(x.values.text)}, 사진은 ${esc(x.values.photo)} <span class="badge hold">정하기 전 쓰지 않음</span></div>`).join("") +
+      `</div>`);
+    document.getElementById("summary").innerHTML = parts.join("");
+  }
+
+  function renderBlocks(data) {
+    document.getElementById("blocks").innerHTML = data.blocks.map((b, i) => {
+      const [cls, label] = statusLabel[b.check.status] || ["needs", b.check.status];
+      const title = b.text.title ? ph(b.text.title) : '<span class="ev">(비어 있음)</span>';
+      const body = b.text.body ? ph(b.text.body) : '<span class="ev">(비어 있음)</span>';
+      const issues = (b.check.issues || []).map((x) => `<div class="issue">· ${esc(x)}</div>`).join("");
+      return `<div class="card"><h3>${i + 1}. ${esc(b.type)} <span class="badge ${cls}">${label}</span></h3>` +
+        `<div><b>${title}</b></div><div>${body}</div>${issues}</div>`;
+    }).join("");
+  }
+
+  Promise.all([
+    fetch("summary_card_example_v1.json").then((r) => r.json()),
+    fetch("block_example_v1.json").then((r) => r.json()),
+  ]).then(([summary, blocks]) => {
+    renderSummary(summary);
+    renderBlocks(blocks);
+  }).catch((e) => {
+    document.getElementById("summary").innerHTML = `<pre>불러오기 실패: ${esc(e.message)}</pre>`;
+  });
+</script>
+</body>
+</html>
