@@ -24,6 +24,8 @@
 | 이동 | `docs/plan/flow/backup/20261209_scenario_v1.md` | 옛 시나리오 (수출 바이어) |
 | 이동 | `docs/research/data/backup/20261209_metadata_v1.csv` | 옛 메타데이터 |
 | 추가 | `docs/plan/flow/20261210_userflow_v2.md` | 유저 플로우 v2 (12/10 UPDATE) |
+| 추가 | `docs/plan/images/20261210_userflow_v2.svg`, `20261210_screenflow_v3.svg` | 12/10 기준으로 새로 그린 그림 (화면 14개) |
+| 이동 | `docs/plan/images/backup/20261210_userflow_v4.svg`, `backup/20261210_screenflow_v2.svg` | 옛 그림 (브랜드 대표 기준) |
 | 추가 | `docs/agent/20261210_orchestrator_v2.md` | 오케스트레이터 v2 (12/10 UPDATE) |
 | 추가 | `docs/plan/flow/20261210_scenario_v2.md` | 시나리오 v2 (12/10 UPDATE, 장면 세부는 다음 판) |
 | 추가 | `docs/plan/20261210_data_spec_v2.md` | 데이터셋 명세 v2 (부분 수정, 항목 표와 JSON 예시는 다음 판) |
@@ -35,11 +37,10 @@
 | --- | --- | --- |
 | 새 문서 내부 링크 | 새 문서 4개의 상대 링크 존재 확인 | 통과 |
 | 메타데이터 열 수 | 새 행의 필드 수 15 확인 | 통과 (기존 36행 한 줄은 원래 형식 그대로라 건드리지 않음) |
-| 유저 플로우 그림 | `docs/plan/images/20261210_userflow_v4.svg` 다시 그리기 | 미확인 (옛 기준 그림이 그대로 남음) |
+| 유저 플로우 그림 | XML 파싱 (python minidom) | 통과. 브라우저에서 그린 모습은 미확인 |
 | 옛 링크 전수 확인 | 역사 기록(`logs/`)은 고치지 않음 | 미확인 |
 
 ## 남은 일
-- 유저 플로우 그림과 화면 순서도(`20261210_screenflow_v2.svg`) 새로 그리기.
 - 데이터셋 명세 v2의 항목 표와 시연 JSON 예시 다시 쓰기.
 - 안경원용 데이터 칸 이름 정하기 (`[결정 필요]`).
 - 오케스트레이터의 기획 AI 판매처 추천 순서 `[결정 필요]`.
