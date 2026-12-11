@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | 소정 | 서버, DB, AI 연결, 두 웹 잇기 | `apps/server/` (새로 만듦) | F03~F07의 AI, F13 |
 | 민지 | 공장 웹 화면 1~10번, 블록 편집, 6단계 순서 | `apps/web/js/screens.js`, `studio.js`, `editor.js` (소정이 올릴 예정), `css/studio.css` | F01~F08 화면 |
-| 성지 | 안경원 웹 11~14번, 블록 10개 틀, 카탈로그 PDF | `apps/web/shop.html` (새로, 이름 제안), `apps/web/templates/` | F09~F12 화면 |
+| 성지 | 안경원 웹 11~14번, 블록 10개 틀, 카탈로그 PDF | `apps/optical/`, `apps/web/templates/` | F09~F12 화면 |
 | 소형 | 시연 데이터, AI 지시문과 검수 기준, 팀 밖 사용 확인, 발표 | `docs/research/data/`, `apps/server/src/agent/prompts/` | D01~D05 |
 
 - 공장 웹과 안경원 웹은 파일을 따로 둡니다. 남의 파일을 고쳐야 하면 먼저 말합니다 (가이드 규칙).

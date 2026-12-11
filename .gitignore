@@ -16,6 +16,11 @@ out/
 .turbo/
 coverage/
 
+# 안경원 웹이 apps/web에서 복사해 오는 파일 (.github/scripts/add_shared_to_optical.py)
+/apps/optical/assets/
+/apps/optical/data/
+/apps/optical/favicon.ico
+
 # 파이썬 (서버를 파이썬으로 만들 경우)
 __pycache__/
 *.py[cod]

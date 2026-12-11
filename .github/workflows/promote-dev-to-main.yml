@@ -77,4 +77,6 @@ jobs:
       # 같은 이유로 Vercel 운영 배포도 직접 실행합니다.
       - name: Vercel 운영 배포
         if: steps.diff.outputs.ahead != '0'
-        run: gh workflow run deploy-vercel.yml --ref main
+        run: |
+          gh workflow run deploy-vercel.yml --ref main
+          gh workflow run deploy-optical.yml --ref main

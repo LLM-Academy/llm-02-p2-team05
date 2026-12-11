@@ -15,7 +15,8 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 
 | 폴더 | 넣는 것 |
 | --- | --- |
-| `apps/web/` | 웹페이지 (화면, 에이전트 대화 화면). 정적 파일은 `public/` |
+| `apps/web/` | 브랜드(공장)용 웹페이지 (화면, 에이전트 대화 화면). 정적 파일은 `public/` |
+| `apps/optical/` | 안경원용 웹페이지. `apps/web/`과 다른 Vercel 프로젝트로 배포 |
 | `apps/server/` | API 서버와 AI 에이전트 (`src/agent/prompts/`, `src/agent/tools/`). 웹 프레임워크 하나로 처리하면 만들지 않음 |
 | `docs/` | 고쳐 쓰는 문서: `plan/`(기획·명세), `research/`(조사), `agent/`(에이전트 설계), `git-convention.md` |
 | `logs/` | 덧붙이기만 하는 기록: `dev_log.md`·`dev_log_detail.md`(개발 로그, 자동), `conversations/`(대화 기록) |
@@ -126,7 +127,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 ## 개인정보
 
 - 실제 사용자 데이터, 키, 토큰, 개인 메모는 저장소에 올리지 않습니다. 비밀 값은 `.env`에 두고 `.env.example`만 올립니다.
-- LLM API 키는 서버 쪽 환경 변수에만 둡니다. 브라우저로 내려가는 웹 코드(`apps/web/`)에 키를 넣지 않습니다.
+- LLM API 키는 서버 쪽 환경 변수에만 둡니다. 브라우저로 내려가는 웹 코드(`apps/web/`, `apps/optical/`)에 키를 넣지 않습니다.
 - 에이전트와 나눈 실제 사용자 대화는 저장소에 올리지 않습니다. 예시가 필요하면 지어낸 대화로 씁니다.
 
 ## 출처
