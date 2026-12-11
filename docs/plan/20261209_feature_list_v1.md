@@ -107,7 +107,7 @@
 - [page_structure.md](page_structure.md)
 - [backup/20261209_data_spec_v1.md](backup/20261209_data_spec_v1.md)
 - [20261209_products_vision_v1.csv](20261209_products_vision_v1.csv) (사양 항목별 사진 판별 가능 여부, H1 입력의 기준)
-- [agent/orchestrator.md](../agent/orchestrator.md)
+- [agent/20261210_orchestrator_v2.md](../agent/20261210_orchestrator_v2.md)
 - [service/20261208_service_plan_v1.md](service/20261208_service_plan_v1.md)
 - [service/20261208_onepager_v1.md](service/20261208_onepager_v1.md)
 - [service/20261208_deliverable_map_v1.md](service/20261208_deliverable_map_v1.md)
