@@ -424,41 +424,23 @@ function renderPage() {
   const ids = new Set(curDoc().flatMap((p) => p.els.map((x) => x.id)));
   ED.sel = ED.sel.filter((id) => ids.has(id));
   const rail = [["skin", "디자인", "M4 4h16v16H4zM4 10h16M10 10v10"], ["block", "블록", "M4 4h16v6H4zM4 14h16v6H4z"], ["mini", "미니블록", "M4 3h16M4 21h16M4 7h16v10H4zM12 9.500v5M9.500 12h5"], ["photo", "이미지", "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8.500h.01"], ["el", "요소", "M8 3a4 4 0 1 0 .01 0M17 3l4.500 8h-9zM4 14h8v7H4zM17.500 14l3.500 2v3.500l-3.500 2-3.500-2V16z"], ["text", "텍스트", "M4 4h16v16H4zM8 8.500h8M12 8.500V16"]];
-  const kind = (typeof KINDS !== "undefined" && KINDS.find(([k]) => k === S.kind)?.[1]) || "", front = srcOf("@front");
-  const step = (n, t, sub = "") => `<h3 class="ed-h"><i>${n}</i>${t}${sub ? `<small>${sub}</small>` : ""}</h3>`;
-  parkChat();
-  $("#stage").innerHTML = `<div class="ed ed2${CHAT_LEFT ? " chat-left" : ""}">
-    <aside class="ed-left">
-      <div class="ed-seg" role="group" aria-label="만들 것"><button type="button" data-make="page" aria-pressed="${tab === "page"}">상세페이지</button><button type="button" data-make="book" aria-pressed="${tab === "book"}">카탈로그</button></div>
-      <p class="ed-lt">무엇을 만들까요?</p>
-      <div class="ed-what">${front ? `<img src="${esc(front)}" alt="">` : "<span></span>"}<span><small>${kind ? `${kind}용` : "유형 고르기 전"}</small><b>${esc(S.a.name || "새 제품")}</b></span><button type="button" class="link" data-gostep="type">변경 →</button></div>
-      ${tab === "page" && !freeView() ? step(1, "블록 순서", "누르면 그 블록으로") + `<div class="ed-list" aria-label="블록 목록">${blockListHTML()}</div>` : step(1, tab === "book" ? "쪽" : "블록", "") + `<p class="ed-note">${tab === "book" ? "카탈로그는 미리보기에서 쪽마다 고칩니다." : "AI가 만든 디자인입니다. 고칠 곳은 채팅으로 알려 주세요."}</p>`}
-      ${step(2, "분위기")}<button type="button" class="ed-row" data-panel="skin">디자인 고르기<span>›</span></button>
-      ${CHAT_LEFT ? step(3, "AI에게 부탁하기") + `<div class="ed-chatslot"></div>` : ""}
-      <div class="ed-go">
-        ${list.length ? `<details class="ed-pop up"><summary>검수 ${list.length}건 확인하기</summary><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></details>` : `<p class="ed-ok">검수에 걸린 곳이 없습니다</p>`}
-        <button type="button" class="main ed-big" data-ed="approve">승인하기</button>
-      </div>
-    </aside>
-    ${ED.panel ? `<div class="ed-panel" data-of="${ED.panel}">${panelHTML()}</div>` : ""}
-    <div class="ed-main">
-      <div class="ed-top">
-        <div class="ed-rail" role="group" aria-label="넣을 것">${rail.map(([k, t, i]) => `<button type="button" data-panel="${k}" aria-pressed="${ED.panel === k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join("")}</div>
-        <span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}>↶</button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}>↷</button></span>
-        ${S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
-        <label class="ed-ko-t"><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
-      </div>
-      <div class="ed-hint" id="eguide"></div>
-      <div class="ed-ctx"></div>
-      <div class="ed-body">
-        <div class="ed-view"><div class="ed-pages cv" lang="en"></div></div>
-        <div class="ed-map" aria-label="전체 보기"></div>
-        <div class="ed-zoom" role="group" aria-label="화면 크기"><button type="button" data-ed="out" aria-label="작게 보기">−</button><button type="button" data-ed="fit" title="화면에 맞추기"></button><button type="button" data-ed="in" aria-label="크게 보기">+</button></div>
-      </div>
+  $("#stage").innerHTML = `<div class="ed">
+    <div class="bar"><span class="ed-tabs" role="group" aria-label="만들 것"><button type="button" data-make="page" aria-pressed="${tab === "page"}">상세페이지</button><button type="button" data-make="book" aria-pressed="${tab === "book"}">카탈로그</button></span><span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}>↶</button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}>↷</button></span>
+      ${list.length ? `<details class="ed-pop"><summary>검수 ${list.length}건</summary><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></details>` : ""}
+      ${S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
+      <label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
+      <button type="button" class="main" data-ed="approve">승인하기</button></div>
+    <div class="ed-ctx"></div>
+    <div class="ed-body">
+      ${tab === "page" && !freeView() ? `<div class="ed-list" aria-label="블록 목록">${blockListHTML()}</div>` : ""}
+      <div class="ed-rail" role="group" aria-label="넣을 것">${rail.map(([k, t, i]) => `<button type="button" data-panel="${k}" aria-pressed="${ED.panel === k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join("")}</div>
+      ${ED.panel ? `<div class="ed-panel" data-of="${ED.panel}">${panelHTML()}</div>` : ""}
+      <div class="ed-view"><div class="ed-pages cv" lang="en"></div></div>
+      <div class="ed-map" aria-label="전체 보기"></div>
+      <div class="ed-zoom" role="group" aria-label="화면 크기"><button type="button" data-ed="out" aria-label="작게 보기">−</button><button type="button" data-ed="fit" title="화면에 맞추기"></button><button type="button" data-ed="in" aria-label="크게 보기">+</button></div>
     </div>
   </div>`;
-  if (CHAT_LEFT && matchMedia("(min-width: 901px)").matches) $(".ed-chatslot").append($(".chat")); // 휴대폰은 채팅을 아래에 그대로 둡니다
-  markList();  const view = $(".ed-view"), top = ED.top;
+  const view = $(".ed-view"), top = ED.top;
   drawPages();
   view.scrollTop = top;
   view.addEventListener("scroll", () => { ED.top = view.scrollTop; });
@@ -869,13 +851,6 @@ function editChecks() {
   return [...(left ? [["", `새로 넣은 블록에 안내 글이 ${left}곳 남아 있습니다. 실제 내용으로 바꿔 주세요`]] : []), ...[...keys].map((k) => [k, `${Q[k].cap}: 홍보물에서 직접 고친 글이 제품 정보와 같은지 확인해 주세요`])];
 }
 
-/* 8번 시안 B안: 주소 뒤에 ?b를 붙이면 채팅이 왼쪽 칸 "3 AI에게 부탁하기"로 들어갑니다. 아니면 A안(채팅 오른쪽). */
-const CHAT_LEFT = new URLSearchParams(location.search).has("b");
-document.body.classList.toggle("chat-left", CHAT_LEFT);
-// 채팅을 왼쪽 칸에 넣었으면, 다른 화면으로 가기 전에 제자리(#app)로 돌려 놓습니다.
-function parkChat() { const ch = document.querySelector(".chat"); if (ch && ch.parentElement !== $("#app")) $("#app").prepend(ch); }
-if (CHAT_LEFT) addEventListener("load", () => { const render0 = render; render = function () { parkChat(); return render0.apply(this, arguments); }; }); // studio.js가 뒤에 읽혀서 다 읽은 뒤에 감쌉니다
-
 /* 8번 시안: 왼쪽 블록 목록 + 오른쪽 채팅 도우미 (docs/agent/20261210_agent_plan_v3.md 6절) */
 const BLOCK_NAMES = { hero: "첫 화면", mood: "브랜드 한 줄", moodslot: "분위기 사진", wear: "착용 사진", design: "디자인", colors: "색상", zoom: "자세히 보기", size: "크기", pack: "구성품", specs: "크기·소재", terms: "공급 조건", contact: "샘플·입점 문의", customer: "맞는 손님", fit: "착용감", talk: "손님에게 할 말", brand: "브랜드·만듦새" };
 const FIXED = ["specs", "terms", "contact"]; // 숨길 수 없는 블록
@@ -895,19 +870,18 @@ function markList() {
 }
 // 블록을 고르면 채팅이 할 만한 일을 단추로 권합니다. 누르면 채팅에 그 말을 보냅니다.
 function helperHint(id) {
-  const box = $("#eguide");
-  if (!box) return;
-  if (!id || tabNow() !== "page") { box.innerHTML = `<div><strong>블록을 눌러 고치세요</strong><p>왼쪽 목록이나 미리보기에서 블록을 누르면 할 만한 일을 알려 드립니다. 글자는 두 번 누르면 바로 고칩니다.</p></div>`; return; }
+  let box = $("#bhint");
+  if (!box) { box = document.createElement("div"); box.id = "bhint"; $(".chat .answer")?.prepend(box); }
+  if (!id || tabNow() !== "page") { box.innerHTML = `<p>왼쪽 목록이나 미리보기에서 블록을 누르면, 그 블록에 할 만한 일을 알려 드립니다.</p>`; return; }
   const n = blockName(id), fixed = FIXED.includes(id);
-  const tips = fixed ? [] : [["글을 더 짧게", `${n} 글을 더 짧게 해줘`], ["맨 앞으로", `${n} 블록을 맨 앞으로`], ["빼기", `${n} 블록은 빼줘`]];
-  box.innerHTML = `<div><strong>${n}</strong><p>${fixed ? "숫자가 든 블록이라 여기서는 고칠 수 없습니다. 제품 정보에서 고치면 모든 홍보물에 반영됩니다." : "이 블록에 할 만한 일입니다. 누르면 채팅으로 부탁합니다."}</p>${tips.length ? `<span>${tips.map(([t, q]) => `<button type="button" data-qv="${esc(q)}">${t}</button>`).join("")}</span>` : ""}</div>${fixed ? `<button type="button" class="main" data-gostep="form">제품 정보에서 고치기</button>` : ""}`;
-}document.addEventListener("click", (e) => {
-  const t = e.target.closest(".ed-seg [data-make]");
+  const tips = fixed ? [["제품 정보에서 고치기", "", "form"]] : [["글을 더 짧게", `${n} 글을 더 짧게 해줘`], ["맨 앞으로", `${n} 블록을 맨 앞으로`], ["빼기", `${n} 블록은 빼줘`]];
+  box.innerHTML = `<p>고른 블록: <b>${n}</b>${fixed ? "<br>숫자는 여기서 고칠 수 없습니다." : ""}</p><div>${tips.map(([t, q, step]) => step ? `<button type="button" data-hstep="${step}">${t}</button>` : `<button type="button" data-hq="${esc(q)}">${t}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest(".ed-tabs [data-make]");
   if (t) return goMake(t.dataset.make);
-  const g = e.target.closest("[data-gostep]");
-  if (g) return go(g.dataset.gostep);
-  const q = e.target.closest("#eguide [data-qv]");
-  if (q) return choose(q.dataset.qv);
+  const h = e.target.closest("#bhint button");
+  if (h) return h.dataset.hstep ? go(h.dataset.hstep) : choose(h.dataset.hq);
   const b = e.target.closest("[data-bsel],[data-bmv],[data-bhide],[data-bshow]");
   if (!b) return;
   if (b.dataset.bsel) { select([b.dataset.bsel + "/bg"]); nodeOf(b.dataset.bsel + "/bg")?.scrollIntoView({ block: "start" }); }
