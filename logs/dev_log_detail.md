@@ -2491,3 +2491,17 @@
 - 미확인
     - | 6 | 사진이 있다 (D01) | 사진 상태 확인 | 미확인 (촬영 예정) |
     - | 7 | 앱 템플릿 화면에서 납기 문구가 맞게 보인다 | 화면 실행 | 미확인 |
+
+### [#177](https://github.com/LLM-Academy/llm-02-p2-team05/pull/177) fix/배포: 빌드 전에 uv를 설치해 Vercel 배포 실패 수정
+
+- `so-jung0729` · `fix/deploy-uv-install` → `dev` · 16:22 병합 · 파일 2개 · +38 −0
+- 대화 기록: [20261211_deploy_uv_install.md](conversations/20261211_deploy_uv_install.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    웹 배포 워크플로에서 빌드 전에 `uv`를 설치합니다.
+
+    **왜 바꿨나**
+    #171에서 AI 서버(Python)를 웹과 함께 빌드하게 된 뒤 `vercel build`가 `uv`를 찾지 못해 배포가 모두 실패하고 있습니다 (`[UV_ERROR] uv is required but was not found in PATH`).
+- 미확인
+    - | 3 | Vercel 빌드와 배포가 된다 | 이 PR의 "웹 배포 (Vercel)" 검사 | 미확인 (PR을 올린 시점) |
