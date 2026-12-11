@@ -37,7 +37,7 @@ function homeHTML() {
   const start = `<button type="button" class="main" data-do="start">시작하기</button>`;
   return `<div class="home">
     <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
-      <div class="words"><h1>안경 사진 한 장으로,<br>손님에게도 바이어에게도</h1><p>가진 파일을 올리면 정보를 채우고, 착샷과 상세페이지를 만들고, 맞는 판매처까지 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
+      <div class="words"><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
     </section>
     <section class="home-feats" aria-labelledby="h-feats"><h2 id="h-feats">무엇을 만들까요?</h2>${featuresHTML()}</section>
     <section class="results" id="h-results" aria-labelledby="h-results-t"><div class="results-copy"><h2 id="h-results-t">사진 한 장이,<br>이렇게 달라집니다</h2><span class="results-rule" aria-hidden="true"></span></div>
