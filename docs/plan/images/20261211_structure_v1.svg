@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1070" role="img" aria-labelledby="st sd" font-family="Pretendard, 'Malgun Gothic', sans-serif"><title id="st">EyeOn 전체 구조도</title><desc id="sd">공장 사장님 웹의 화면 10개와 안경원 사장님 웹의 화면 4개가 이어진다. 안경원의 매장 정보는 공장의 판매처 추천에, 공장이 승인한 안경은 안경원의 맞는 공장에, 공장이 보낸 제안은 안경원의 받은 제안에, 안경원의 샘플 문의는 공장의 받은 문의에 나타난다. 두 웹은 서버 하나를 쓰고, 서버는 AI와 DB를 쓴다.</desc><defs>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#565b66"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16181d"/></marker>
+</defs><rect width="1400" height="1070" fill="#fff"/>
+<rect x="40" y="20" width="1320" height="370" rx="18" fill="#fbe8ec" stroke="none" stroke-width="0"/>
+<text x="75" y="57" font-size="22" fill="#b3344f" text-anchor="start" font-weight="700">공장 사장님 웹</text>
+<text x="235" y="57" font-size="17" fill="#b3344f" text-anchor="start">민지</text>
+<rect x="75" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="162.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">1 첫 화면</text>
+<text x="162.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">서비스 소개</text>
+<rect x="290" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="377.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">2 로그인</text>
+<text x="377.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">체험 계정</text>
+<path d="M250 120H287" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="505" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="592.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">3 내 작업실</text>
+<text x="592.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">내 안경 목록</text>
+<path d="M465 120H502" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="720" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="807.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">4 브랜드 정보</text>
+<text x="807.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">이야기, 주 고객</text>
+<path d="M680 120H717" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="935" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="1022.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">5 제품 정보</text>
+<text x="1022.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">사진, 크기, 소재</text>
+<path d="M895 120H932" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="1150" y="78" width="175" height="84" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="1237.5" y="115.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">6 요약 카드</text>
+<text x="1237.5" y="139.0" font-size="15" fill="#454a55" text-anchor="middle">AI가 정리, 확인</text>
+<path d="M1110 120H1147" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<path d="M1237 162V205H180V252" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="75" y="255" width="210" height="100" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="180.0" y="300.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">7 유형 고르기</text>
+<text x="180.0" y="324.0" font-size="15" fill="#454a55" text-anchor="middle">어떤 곳에 팔지 선택</text>
+<rect x="235" y="243" width="46" height="24" rx="6" fill="#16181d" stroke="#16181d" stroke-width="1.5"/>
+<text x="258" y="260" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">새로</text>
+<rect x="335" y="255" width="210" height="100" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="440.0" y="300.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">8 만들고 고치기</text>
+<text x="440.0" y="324.0" font-size="15" fill="#454a55" text-anchor="middle">상세페이지 제작, 승인</text>
+<path d="M285 305H332" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="595" y="255" width="210" height="100" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="700.0" y="300.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">9 판매처 고르기</text>
+<text x="700.0" y="324.0" font-size="15" fill="#454a55" text-anchor="middle">AI가 최대 3곳 추천</text>
+<path d="M545 305H592" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="855" y="255" width="210" height="100" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="960.0" y="300.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">10 영업 문구</text>
+<text x="960.0" y="324.0" font-size="15" fill="#454a55" text-anchor="middle">확인하고 보내기</text>
+<path d="M805 305H852" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<rect x="1115" y="255" width="210" height="100" rx="12" fill="#fff" stroke="#b3344f" stroke-width="1.5"/>
+<text x="1220.0" y="300.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">3 내 작업실</text>
+<text x="1220.0" y="324.0" font-size="15" fill="#454a55" text-anchor="middle">받은 문의 확인</text>
+<rect x="310" y="545" width="1050" height="230" rx="18" fill="#e2f3ec" stroke="none" stroke-width="0"/>
+<text x="335" y="755" font-size="22" fill="#1c6e54" text-anchor="start" font-weight="700">안경원 사장님 웹</text>
+<text x="518" y="755" font-size="17" fill="#1c6e54" text-anchor="start">성지</text>
+<rect x="335" y="580" width="210" height="100" rx="12" fill="#fff" stroke="#1c6e54" stroke-width="1.5"/>
+<text x="440.0" y="625.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">13 맞는 공장</text>
+<text x="440.0" y="649.0" font-size="15" fill="#454a55" text-anchor="middle">AI가 최대 3곳 추천</text>
+<rect x="495" y="568" width="46" height="24" rx="6" fill="#16181d" stroke="#16181d" stroke-width="1.5"/>
+<text x="518" y="585" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">새로</text>
+<rect x="595" y="580" width="210" height="100" rx="12" fill="#fff" stroke="#1c6e54" stroke-width="1.5"/>
+<text x="700.0" y="625.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">11 매장 정보</text>
+<text x="700.0" y="649.0" font-size="15" fill="#454a55" text-anchor="middle">동네, 손님, 가격대</text>
+<rect x="755" y="568" width="46" height="24" rx="6" fill="#16181d" stroke="#16181d" stroke-width="1.5"/>
+<text x="778" y="585" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">새로</text>
+<rect x="855" y="580" width="210" height="100" rx="12" fill="#fff" stroke="#1c6e54" stroke-width="1.5"/>
+<text x="960.0" y="625.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">12 받은 제안</text>
+<text x="960.0" y="649.0" font-size="15" fill="#454a55" text-anchor="middle">영업 문구 모아 보기</text>
+<rect x="1015" y="568" width="46" height="24" rx="6" fill="#16181d" stroke="#16181d" stroke-width="1.5"/>
+<text x="1038" y="585" font-size="14" fill="#fff" text-anchor="middle" font-weight="700">새로</text>
+<rect x="1115" y="580" width="210" height="100" rx="12" fill="#fff" stroke="#1c6e54" stroke-width="1.5"/>
+<text x="1220.0" y="625.0" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">14 샘플 문의</text>
+<text x="1220.0" y="649.0" font-size="15" fill="#454a55" text-anchor="middle">제품 보고 문의하기</text>
+<path d="M595 630H548" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<path d="M1065 630H1112" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<path d="M440 680V715H1220V683" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<path d="M440 355V577" fill="none" stroke="#16181d" stroke-width="3" marker-end="url(#r)"/>
+<rect x="367.0" y="448" width="146" height="38" rx="19" fill="#fff" stroke="#16181d" stroke-width="1.5"/>
+<text x="440" y="473" font-size="17" fill="#16181d" text-anchor="middle" font-weight="700">승인한 안경</text>
+<path d="M700 580V358" fill="none" stroke="#16181d" stroke-width="3" marker-end="url(#r)"/>
+<rect x="635.5" y="448" width="129" height="38" rx="19" fill="#fff" stroke="#16181d" stroke-width="1.5"/>
+<text x="700" y="473" font-size="17" fill="#16181d" text-anchor="middle" font-weight="700">매장 정보</text>
+<path d="M960 355V577" fill="none" stroke="#16181d" stroke-width="3" marker-end="url(#r)"/>
+<rect x="895.5" y="448" width="129" height="38" rx="19" fill="#fff" stroke="#16181d" stroke-width="1.5"/>
+<text x="960" y="473" font-size="17" fill="#16181d" text-anchor="middle" font-weight="700">보낸 제안</text>
+<path d="M1220 580V358" fill="none" stroke="#16181d" stroke-width="3" marker-end="url(#r)"/>
+<rect x="1155.5" y="448" width="129" height="38" rx="19" fill="#fff" stroke="#16181d" stroke-width="1.5"/>
+<text x="1220" y="473" font-size="17" fill="#16181d" text-anchor="middle" font-weight="700">샘플 문의</text>
+<text x="75" y="440" font-size="20" fill="#16181d" text-anchor="start" font-weight="700">두 웹은 4군데에서</text>
+<text x="75" y="468" font-size="20" fill="#16181d" text-anchor="start" font-weight="700">이어집니다</text>
+<text x="75" y="505" font-size="16" fill="#454a55" text-anchor="start">굵은 화살표는 다른 웹으로</text>
+<text x="75" y="531" font-size="16" fill="#454a55" text-anchor="start">넘어가는 정보입니다.</text>
+<text x="75" y="557" font-size="16" fill="#454a55" text-anchor="start"></text>
+<text x="75" y="583" font-size="16" fill="#454a55" text-anchor="start">가는 화살표는 사장님이</text>
+<text x="75" y="609" font-size="16" fill="#454a55" text-anchor="start">가는 순서입니다.</text>
+<text x="75" y="635" font-size="16" fill="#454a55" text-anchor="start"></text>
+<text x="75" y="661" font-size="16" fill="#454a55" text-anchor="start">"새로"는 시안도 아직</text>
+<text x="75" y="687" font-size="16" fill="#454a55" text-anchor="start">없는 화면입니다.</text>
+<rect x="40" y="815" width="1320" height="235" rx="18" fill="#f5f6f8" stroke="none" stroke-width="0"/>
+<path d="M56 392V793H500V840" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)" marker-start="url(#g)"/>
+<path d="M640 777V840" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)" marker-start="url(#g)"/>
+<rect x="75" y="843" width="290" height="78" rx="12" fill="#e9ebfa" stroke="#3949ab" stroke-width="1.5"/>
+<text x="220.0" y="875" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">기획 AI와 도구 · 소정</text>
+<text x="220.0" y="900" font-size="15" fill="#454a55" text-anchor="middle">정리, 문구, 검수, 추천</text>
+<rect x="435" y="843" width="290" height="78" rx="12" fill="#e9ebfa" stroke="#3949ab" stroke-width="1.5"/>
+<text x="580.0" y="875" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">서버 · 소정</text>
+<text x="580.0" y="900" font-size="15" fill="#454a55" text-anchor="middle">두 웹의 요청을 받음</text>
+<rect x="795" y="843" width="290" height="78" rx="12" fill="#e9ebfa" stroke="#3949ab" stroke-width="1.5"/>
+<text x="940.0" y="875" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">DB · 소정</text>
+<text x="940.0" y="900" font-size="15" fill="#454a55" text-anchor="middle">안경, 매장, 페이지, 문의 저장</text>
+<path d="M368 882H432" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)" marker-start="url(#g)"/>
+<path d="M728 882H792" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)" marker-start="url(#g)"/>
+<rect x="75" y="960" width="1010" height="66" rx="12" fill="#fbefd9" stroke="#8a5200" stroke-width="1.5"/>
+<text x="580" y="999" font-size="18" fill="#16181d" text-anchor="middle" font-weight="700">AI 지시문과 검수 기준, 시연용 데이터 · 소형</text>
+<path d="M220 960V924" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<path d="M940 960V924" fill="none" stroke="#565b66" stroke-width="2" marker-end="url(#g)"/>
+<text x="1120" y="868" font-size="20" fill="#16181d" text-anchor="start" font-weight="700">뒤에서 도는 것</text>
+<text x="1120" y="898" font-size="16" fill="#454a55" text-anchor="start">사용자에게는</text>
+<text x="1120" y="920" font-size="16" fill="#454a55" text-anchor="start">보이지 않습니다.</text>
+</svg>
