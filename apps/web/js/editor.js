@@ -28,6 +28,14 @@ function editKey(p) {
   return "|" + h;
 }
 
+// AI가 만든 디자인도 바뀌면 승인을 다시 받습니다 (만드는 데 오래 걸려 승인 뒤에 끝날 수 있어서)
+function designKey(p) {
+  if (!freeOn(p)) return "";
+  let h = 5381;
+  for (const c of p.look.css + p.look.html) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return "|d" + h;
+}
+
 /* 1. AI가 만든 홍보물을 낱개 요소로 풀기 */
 const baseCache = new Map();
 const clear = (c) => c === "transparent" || /, ?0\)$/.test(c);
@@ -37,8 +45,8 @@ function baseOf(kind) {
   if (old && old.html === html) return old.pages;
   const host = document.createElement("div");
   host.className = "ed-src"; host.innerHTML = html;
-  document.body.append(host);
-  const root = host.firstElementChild, pages = [], front = S.photo || sampleOf();
+  document.body.append(host); fitFree(host);
+  const root = host.querySelector(".fd") || host.firstElementChild, pages = [], front = S.photo || sampleOf();
   [...root.children].filter((x) => x.tagName === "SECTION").forEach((sec, i) => {
     const name = kind === "book" ? (i ? `p${i}` : "cover") : sec.className.split(" ")[0] || "brand";
     if (kind === "book" || !i) { const o = (kind === "book" ? sec : root).getBoundingClientRect(); pages.push({ w: o.width, h: o.height, els: [], secs: {}, hot: [], slots: [], o }); }
@@ -48,10 +56,17 @@ function baseOf(kind) {
     if (sec.classList.contains("changed")) page.hot.push([name, r.height]);
     page.els.push({ id: name + "/bg", t: "shape", k: "rect", x: 0, y: top, w: page.w, h: r.height, fill: clear(bg) ? "#ffffff" : bg, lock: 1 });
     const count = {}, id = (tag) => `${name}/${tag}${(count[tag] = (count[tag] ?? -1) + 1)}`;
-    const walk = (el) => {
+    const walk = (el, turn = 0) => {
       const cs = getComputedStyle(el), tag = el.tagName.toLowerCase();
       if (cs.display === "none") return;
-      const b = el.getBoundingClientRect(), n = (k) => parseFloat(cs[k]) || 0;
+      const b = { ...el.getBoundingClientRect().toJSON() }, n = (k) => parseFloat(cs[k]) || 0;
+      const m = /^matrix\(([^)]+)\)/.exec(cs.transform)?.[1].split(",").map(Number);
+      if (m) turn += (Math.atan2(m[1], m[0]) * 180) / Math.PI;
+      if (turn && el.offsetWidth) { // 기울어진 것은 세워서 잰 크기로
+        const mx = b.left + b.width / 2, my = b.top + b.height / 2;
+        Object.assign(b, { left: mx - el.offsetWidth / 2, top: my - el.offsetHeight / 2, width: el.offsetWidth, height: el.offsetHeight });
+      }
+      const from = page.els.length, spin = () => { if (turn) page.els.slice(from).forEach((e) => { e.r = Math.round(turn); }); };
       const x = b.left - page.o.left, y = b.top - page.o.top, pad = ["Top", "Right", "Bottom", "Left"].map((k) => n("padding" + k));
       const own = [...el.childNodes].filter((c) => !(c.nodeType === 1 && c.classList.contains("ko")));
       const text = own.map((c) => c.textContent).join("").replace(/\s+/g, " ").trim();
@@ -62,9 +77,9 @@ function baseOf(kind) {
       if (tag === "img" || tag === "svg") {
         if (filled) page.els.push({ id: id("photobg"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor });
         const xi = S.extra.findIndex((e) => e.src === el.src);
-        const src = tag === "svg" ? "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(el)) : el.src === front ? "@front" : xi >= 0 ? "@x" + xi : el.src;
+        const src = tag === "svg" ? "data:image/svg+xml," + encodeURIComponent((el.style.color = cs.color, new XMLSerializer()).serializeToString(el)) : el.src === front ? "@front" : xi >= 0 ? "@x" + xi : el.src;
         page.els.push({ id: id("img"), t: "img", src, x: x + pad[3], y: y + pad[0], w: b.width - pad[1] - pad[3], h: b.height - pad[0] - pad[2], fit: cs.objectFit === "cover" ? "cover" : "contain", blend: cs.mixBlendMode === "multiply" ? 1 : 0 });
-        return;
+        return spin();
       }
       if (text && own.some((c) => c.nodeType === 3 && c.textContent.trim())) {
         const key = tag === "dt" ? `${name}/dt:${text}` : tag === "dd" ? `${name}/dd:${el.previousElementSibling.firstChild.textContent}` : id(tag);
@@ -74,15 +89,18 @@ function baseOf(kind) {
         else Object.assign(e, { x: x + pad[3], y: e.y + pad[0], w: b.width - pad[1] - pad[3] + 1 });
         if (tag === "h2") e.bal = 1;
         if (/^h[23]$/.test(tag)) e.font = lookOf().font;
+        if (root.className.includes("fd")) { const f = FONTS.find((y) => y[2].startsWith("'") && cs.fontFamily.replace(/["']/g, "").startsWith(y[2].split(",")[0].replace(/'/g, ""))); if (f) e.font = f[0]; else delete e.font; if (n("letterSpacing")) e.ls = n("letterSpacing"); }
         const href = (tag === "a" ? el : el.querySelector("a"))?.getAttribute("href");
         if (href) e.href = href;
         if (el.closest(".wait, .slot")) e.np = 1;
         page.els.push(e);
-        return;
+        return spin();
       }
-      [...el.children].forEach(walk);
+      if (filled && el !== sec && root.className.includes("fd")) { page.els.push({ id: id("box"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor, rad: n("borderTopLeftRadius") }); spin(); }
+      [...el.children].forEach((c) => walk(c, turn));
     };
     walk(sec);
+    if (root.className.includes("fd")) { const at = page.els.findIndex((e) => e.id === name + "/bg"), own = page.els.splice(at); page.els.push(...own.filter((e) => e.t !== "text"), ...own.filter((e) => e.t === "text")); } // 글이 사진에 가리지 않게
   });
   host.remove();
   pages.forEach((p) => { delete p.o; });
@@ -434,7 +452,15 @@ function drawPages() {
   $('[data-ed="fit"]').textContent = Math.round((box.clientWidth / w) * 100) + "%";
   paint(); drawCtx();
 }
-function paint() { $(".ed-pages").innerHTML = curDoc().map((p, i) => pageBox(p, i, true)).join(""); $(".ed-map").innerHTML = mapHTML(); drawSel(); }
+function paint() {
+  if (freeView()) { // AI 디자인은 그대로 보여 줍니다
+    const box = $(".ed-pages"), w = baseOf("page")[0].w;
+    box.innerHTML = `<div class="ed-free" inert style="width:${w}px;zoom:${box.clientWidth / w}">${pageHTML(S.korean)}</div>`;
+    $(".ed-map").innerHTML = ""; fitFree();
+    return;
+  }
+  $(".ed-pages").innerHTML = curDoc().map((p, i) => pageBox(p, i, true)).join(""); $(".ed-map").innerHTML = mapHTML(); drawSel();
+}
 const BLOCK_TOOLS = [["b-up", "↑ 위로"], ["b-down", "↓ 아래로"], ["b-dup", "복제"], ["b-add", "＋ 빈 블록"], ["b-del", "삭제"]];
 const CORNERS = { nw: [-1, -1], ne: [1, -1], se: [1, 1], sw: [-1, 1] }, SIDES = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
 function drawSel() {
@@ -459,6 +485,7 @@ const hex = (c) => {
 // 고른 요소를 고치는 도구 줄
 function drawCtx() {
   const box = $(".ed-ctx"), els = ED.sel.map((id) => findEl(id)?.el).filter(Boolean);
+  if (freeView()) { box.innerHTML = `<p>AI가 만든 디자인입니다. 고칠 곳은 왼쪽에서 말로 알려 주세요.</p><button type="button" data-ed="loose">요소별로 직접 고치기</button>`; return; }
   if (!els.length) { box.innerHTML = `<p>누르면 옮기고, 글자는 두 번 누르면 고칩니다.</p>${edited(tabNow()) ? `<button type="button" data-ed="reset">처음 상태로</button>` : ""}`; return; }
   const el = els[0], all = (t) => els.every((x) => x.t === t);
   const color = (k, name) => `<label class="ed-color" title="${name}"><input type="color" data-k="${k}" value="${hex(el[k])}" aria-label="${name}"><span>${name}</span></label>`;
@@ -490,6 +517,7 @@ function panelHTML() {
   if (ED.panel === "data") return top + (el && ["table", "chart"].includes(el.t) ? `<p>${el.t === "table" ? "한 줄이 표의 한 줄입니다. 칸은 | 로 나눕니다." : "한 줄에 하나씩, 이름과 숫자를 쉼표로 나눠 적습니다."}</p><textarea data-k="rows" rows="10" aria-label="${name}">${esc(el.rows || "")}</textarea><button type="button" class="main">바꾸기</button>` : "<p>표나 차트를 먼저 골라 주세요.</p>");
   if (ED.panel === "photo") {
     const mine = [["@front", srcOf("@front")], ...S.extra.map((x, i) => ["@x" + i, x.src])].filter((x) => x[1]);
+    if (freeView()) return top + photoKindsHTML() + "<p>새 사진은 맨 아래에 붙습니다. 다시 디자인하면 어울리는 자리로 들어갑니다.</p>";
     return top + (tabNow() === "page" ? photoKindsHTML() : "") + `<button type="button" class="sub" data-add="file">자유롭게 놓을 사진 올리기</button>${mine.length ? `<p>이 제품의 사진</p><div class="ed-grid two">${mine.map(([k, src]) => `<button type="button" data-add="i:${k}"><img src="${esc(src)}" alt="제품 사진"></button>`).join("")}</div>` : ""}<p>사진을 홍보물 위로 끌어다 놓아도 됩니다. 사진 위에 놓으면 그 사진이 바뀝니다.</p>`;
   }
   if (ED.panel === "block" && tabNow() === "book") return top + "<p>카탈로그는 한 쪽이 정해진 크기라 블록을 넣지 않습니다. 미니블록이나 요소를 넣어 주세요.</p>";
@@ -535,6 +563,7 @@ function edAct(what) {
   if (what === "undo") return stepEdit(true);
   if (what === "redo") return stepEdit(false);
   if (what === "approve") return approvePage();
+  if (what === "loose") return loosen();
   if (what === "reset") { if (confirm("직접 고친 것을 모두 지우고 AI가 만든 처음 상태로 돌릴까요?")) change(() => { S.edit[tabNow()] = blankEdit(); }); return; }
   if (["in", "out", "fit"].includes(what)) {
     const now = $(".ed-pages").clientWidth / curDoc()[0].w;
@@ -592,6 +621,7 @@ const onEditor = () => !view && !shared && S.step === "page" && !!$(".ed-view");
 function edPointer(e) {
   const strip = e.target.closest(".ed-map [data-blk]");
   if (strip && onEditor() && !e.button) { document.activeElement?.blur(); return dragBlock(e, strip); }
+  if (freeView()) return;
   if (!onEditor() || e.button || !e.target.closest(".ed-view") || e.target.closest("button")) return;
   const v = $(".ed-view"), vr = v.getBoundingClientRect();
   if (e.clientX > vr.left + v.clientWidth || e.clientY > vr.top + v.clientHeight) return; // 스크롤 막대
@@ -721,6 +751,7 @@ function startEditor() {
     if (b.dataset.lookreset !== undefined) change(() => { S.look = null; });
     if (b.dataset.go) pageNode(b.dataset.go).scrollIntoView({ block: "start" });
     if (b.dataset.cat) { const p = $(".ed-panel"); p.scrollTop += p.querySelector(`[data-sec="${b.dataset.cat}"]`).getBoundingClientRect().top - p.getBoundingClientRect().top - 8; }
+    if (b.dataset.panel && freeView() && !["skin", "photo"].includes(b.dataset.panel)) return loosen();
     if (b.dataset.panel) { ED.panel = ED.panel === b.dataset.panel ? "" : b.dataset.panel; renderPage(); }
     if (b.dataset.add) addKind(b.dataset.add);
     if (b.dataset.bg) {
@@ -743,12 +774,12 @@ function startEditor() {
     paint();
   });
   stage.addEventListener("change", (e) => {
-    if (e.target.id === "korean" && onEditor()) drawSel();
+    if (e.target.id === "korean" && onEditor()) { if (freeView()) paint(); else drawSel(); }
     if (e.target.dataset.k) { const v = fieldValue(e.target), id = ED.sel[0], one = ED.sel.length === 1 && ["fs", "lh", "ls", "font", "rows"].includes(e.target.dataset.k) ? boxOf(id) : null;
       if (one) grown(id, one, () => patch(id, v)); else change(() => ED.sel.forEach((x) => patch(x, v)), true); }
   });
   stage.addEventListener("dragover", (e) => { if (onEditor()) e.preventDefault(); });
-  stage.addEventListener("drop", (e) => { if (!onEditor()) return; e.preventDefault(); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); const n = e.target.closest(".ed-view [data-el]"); if (f) placeFile(f, n && findEl(n.dataset.el)?.el.t === "img" ? n.dataset.el : undefined); });
+  stage.addEventListener("drop", (e) => { if (!onEditor()) return; e.preventDefault(); if (freeView()) return loosen(); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); const n = e.target.closest(".ed-view [data-el]"); if (f) placeFile(f, n && findEl(n.dataset.el)?.el.t === "img" ? n.dataset.el : undefined); });
   addEventListener("keydown", (e) => {
     if (!onEditor()) return;
     if (ED.text) { if (e.key === "Escape") document.activeElement.blur(); return; }
@@ -756,6 +787,7 @@ function startEditor() {
     const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), arrow = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
     if (c && k === "z") { e.preventDefault(); return stepEdit(!e.shiftKey); }
     if (c && k === "y") { e.preventDefault(); return stepEdit(false); }
+    if (freeView()) return;
     if (c && k === "v" && ED.clip.length) { e.preventDefault(); return pasteEls(ED.clip); }
     if (!ED.sel.length) return;
     if (c && k === "c") { ED.clip = ED.sel.map(copyEl); return; }

@@ -167,18 +167,55 @@ def test_xlsx_cells():
 LOOK = {"bg": "#ffffff", "tint": "#f0f0f0", "ink": "#101010", "accent": "#335577", "dark": "#112233", "font": "sans", "air": "wide", "hero": "split", "feat": "cards", "wear": "grid"}
 
 
-def test_design_is_free_but_checked(monkeypatch):
-    fake(monkeypatch, {**LOOK, "why": "차분하게"})
-    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "why": "차분하게"}
+CSS = ".fd { background: #fff; } .hero { padding: 6cqw; } " * 8
+HTML = '<section class="hero"><h1 data-slot="lead"></h1><img data-photo="front"></section>' * 4
+PAGE = {**LOOK, "plan": "", "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
+
+
+def test_design_writes_html(monkeypatch):
+    fake(monkeypatch, PAGE)
+    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
     for bad in ({"bg": "red"}, {"ink": "#fff;x:1"}, {"hero": "basic"}):
-        fake(monkeypatch, {**LOOK, **bad, "why": ""})
+        fake(monkeypatch, {**PAGE, **bad})
         with pytest.raises(llm.AIError):
             tasks.design({}, {})
 
 
+@pytest.mark.parametrize("bad", [
+    {"html": HTML + "<script>x</script>"}, {"html": HTML.replace("<img", '<img onerror="x"')}, {"html": HTML + '<iframe src="https://a.b">'},
+    {"html": "<p>짧음</p>"}, {"html": HTML.replace("data-slot", "x")}, {"css": CSS + "@import 'x';"}, {"css": CSS + ".a { background: url(//a.b) }"},
+    {"css": CSS + r".a { background: \75rl(x) }"}, {"css": CSS + ".a {"}, {"css": CSS + "</style>"},
+])
+def test_bad_html_keeps_colors_and_says_so(monkeypatch, bad):
+    fake(monkeypatch, {**PAGE, **bad})
+    r = tasks.design({}, {})
+    assert r["css"] == r["html"] == "" and r["missed"] and r["look"] == LOOK
+
+
 def test_planner_redesigns(monkeypatch):
-    fake(monkeypatch, {"tool": "set_design", "key": "", "value": "남색으로", "why": ""}, {**LOOK, "why": ""}, {"tool": "finish", "key": "", "value": "바꿨습니다", "why": ""})
-    assert tasks.chat("남색으로", {}, {}, {}, None)["actions"] == [{"do": "design", "look": LOOK, "why": ""}]
+    fake(monkeypatch, {"tool": "set_design", "key": "", "value": "남색으로", "why": ""}, {"tool": "finish", "key": "", "value": "만들고 있습니다", "why": ""})
+    assert tasks.chat("남색으로", {}, {}, {}, None)["actions"] == [{"do": "design", "note": "남색으로"}]
+
+
+def test_design_asks_next_model_until_good(monkeypatch):
+    asked = []
+
+    def gemini(model, body, shape, wait, turns):
+        asked.append(model)
+        if len(asked) == 1:
+            raise llm.AIError("x")
+        return {"a": len(asked)}
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.delenv("GEMINI_MODEL_DESIGN", raising=False)
+    monkeypatch.setattr(llm, "_gemini", gemini)
+    assert llm.ask("design", {}, {"a": ""}, good=lambda x: x["a"] == 3) == {"a": 3}
+    assert tuple(asked) == llm.DESIGN_MODELS[:3] and llm.LONG_WAIT * (len(llm.DESIGN_MODELS) + 1) <= 240
+
+
+def test_design_photo_must_be_base64(monkeypatch):
+    monkeypatch.setenv("AI_LOGIN", "off")
+    assert client.post("/ai/design", json={"facts": {}, "photo": "!!"}).status_code == 400
+
 
 def test_큰_사진은_메모리를_많이_쓰기_전에_막음():
     import io

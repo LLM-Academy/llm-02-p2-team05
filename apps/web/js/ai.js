@@ -171,19 +171,28 @@ function aiCopy() {
     of.log.push({ who: "agent", text: `${withProduct(of, () => shopName())}에 맞춰 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   });
 }
-// 디자인 AI: 색, 글꼴, 여백, 사진 배치를 정합니다. 실패하면 지금 디자인 그대로 둡니다.
+// 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
-  if (!AI.text || demo || shared) return;
-  const of = S, first = !of.look;
+  if (!AI.text || demo || shared || AI.busy.design) return;
+  const of = S, first = !of.look, hand = edited("page");
+  if (hand && !confirm("새로 디자인하면 상세페이지에서 직접 고친 것이 사라집니다. 계속할까요?")) return;
   return withAI("design", async () => {
-    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now: of.look || {} });
-    if (of === S && !first) keepUndo();
-    of.look = cleanLook(r.look); of.lookWhy = r.why;
+    const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
+    const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
+    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now, photo, ...ask });
+    const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
+    if (!first) {
+      if (of === S) keepUndo();
+      of.undo = [...of.undo, { a: structuredClone(of.a), page: { ...of.page }, history: [...of.history], copy: of.copy, copyKey: of.copyKey, look: of.look }].slice(-10);
+    }
+    if (hand) of.edit.page = blankEdit();
+    of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed; ED.loose = null;
+    of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`].filter(Boolean).join(" ") });
   });
 }
 function aiRevise(text) {
   const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
-  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: S.look, big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
+  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: cleanLook(S.look), big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
   me(text);
   return withAI("chat", async () => {
     let r;
@@ -191,11 +200,11 @@ function aiRevise(text) {
     let fact = false;
     for (const x of r.actions) {
       if (x.do === "copy") of.copy = x.copy;
-      if (x.do === "design") { of.look = cleanLook(x.look); of.lookWhy = x.why; }
+      if (x.do === "design" && of === S) setTimeout(() => of === S && aiDesign(x.note));
       if (x.do === "toggle") of.page[x.value] = x.on;
       if (x.do === "fact") { of.a[x.key] = x.value; fact = true; }
     }
-    if (r.actions.length) {
+    if (r.actions.some((x) => x.do !== "design")) {
       if (r.actions.some((x) => x.do === "copy")) of.copyKey = copyKey(of);
       if (was) of.okInfo = infoKey(of);
       of.undo = [...of.undo, before].slice(-10);

@@ -463,11 +463,11 @@ function unpackCopy(d) {
 }
 const encode = (d) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const decode = (t) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
-const shareLink = () => location.origin + location.pathname + "#b=" + encode(pack(S));
+const shareLink = () => location.origin + location.pathname + "#b=" + encode(pack(S)) + freeTail();
 
 function qrSVG() {
-  if (S.photo) return "";
-  try { const q = qrcode(0, "L"); q.addData(shareLink()); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } catch { return ""; /* 인터넷이 없어 QR 도구를 못 불러옴 */ }
+  if (S.photo || (freeOn() && edited("page"))) return "";
+  try { const q = qrcode(0, "L"); q.addData(shareLink().replace(/(#b=[^.]*)\..*$/, "$1")); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } catch { return ""; /* 인터넷이 없어 QR 도구를 못 불러옴 */ }
 }
 
 function shareHTML() {
@@ -481,7 +481,7 @@ function shareHTML() {
   return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">다른 판매처용도 만들기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
     <div class="ways">
       <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
-        ${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 카탈로그나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}`}
+        ${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 카탈로그나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}${freeOn() && !S.photo ? "<p class=\"caution\">AI 디자인은 링크와 PDF에 그대로 나옵니다. QR에는 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>" : ""}`}
         <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
       <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
         <p class="acts"><button type="button" class="main" data-do="pdf-page">상세페이지 PDF</button><button type="button" class="sub" data-do="pdf-book">카탈로그 PDF</button></p></section>

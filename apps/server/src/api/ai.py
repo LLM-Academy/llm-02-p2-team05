@@ -1,5 +1,6 @@
 """웹이 부르는 AI 주소."""
 
+import base64
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -39,6 +40,9 @@ class CopyIn(FactsIn):
 class DesignIn(CopyIn):
     note: str = Field(default="", max_length=200)
     now: dict = {}
+    slots: dict[str, str] = Field(default={}, max_length=40)
+    photos: dict[str, str] = Field(default={}, max_length=30)
+    photo: str = Field(default="", max_length=1_000_000)  # 대표 사진 (base64)
 
 
 class ChatIn(CopyIn):
@@ -98,7 +102,11 @@ def copy(q: CopyIn):
 
 @router.post("/design")
 def design(q: DesignIn):
-    return run(tasks.design, q.facts, q.shop, q.note, q.now)
+    try:
+        photo = base64.b64decode(q.photo, validate=True)
+    except ValueError:
+        raise HTTPException(400, "사진을 열지 못했습니다.") from None
+    return run(tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo)
 
 
 @router.post("/message")

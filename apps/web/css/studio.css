@@ -173,7 +173,7 @@ form button { padding: 0 10px; font-weight: 600; color: var(--anodised); }
   .page .hero .heropic > * { height: 92cqw; aspect-ratio: auto; }
   .page .h-split, .page .feat { display: block; }
   .page .feat > .ft { padding-top: 14px; }
-  .page .feat + .feat { margin-top: 36px; }
+  .page .f-rows .feat + .feat { margin-top: 36px; }
   .page .mood.over { min-height: 130cqw; }
   .page .mood.over > .msay { padding-top: 62cqw; }
   .page dl { grid-template-columns: 110px 1fr; }
@@ -1280,3 +1280,30 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .home .hm-col { gap: 22px; }
 @media (max-width: 1000px) { .home .hm-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); inset: 0 -40vw; } }
 @media (max-width: 820px) { .home .hm-cols { inset: 0 -50vw; gap: 12px; } .home .hm-col { gap: 12px; } }@media (max-width: 1000px) { .home .hm-cols .hm-col { display: flex; } }
+
+/* AI가 HTML로 만든 상세페이지 (js/free.js). 모양은 AI의 CSS가 정하고, 여기는 바탕만 둡니다 */
+.fdbox { container-type: inline-size; position: relative; isolation: isolate; overflow: hidden; contain: paint; margin: 0 28px 40px; background: var(--paper); flex: none; }
+.buyer .fdbox, .ed-free .fdbox, .ed-src .fdbox, .mini .fdbox { margin: 0; }
+.fd { background: var(--pb); color: var(--pi); font: 400 17px/1.6 var(--kr); word-break: keep-all; overflow-wrap: break-word; }
+.fd :where(h1, h2, h3, p, ul, ol, figure, dl, dt, dd) { margin: 0; padding: 0; }
+.fd :where(ul, ol) { list-style: none; }
+.fd :where(*, *::before, *::after) { box-sizing: border-box; }
+.fd :where(img, svg) { display: block; max-width: 100%; height: auto; }
+.fd :where(h1, h2, h3, p, ul, dl, a) { position: relative; z-index: 4; } /* 사진과 겹치면 글이 위로 */
+.fd :where(section) { position: relative; overflow: hidden; }
+.fd :where(dl) { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; }
+.fd :where(dt, dd) { padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.fd :where(a) { color: inherit; overflow-wrap: anywhere; }
+.fd .ko { display: none !important; font: 400 15px/1.55 var(--kr); letter-spacing: 0; text-transform: none; opacity: .75; }
+.fd.korean .ko { display: block !important; }
+.fd :where(.cta) { display: inline-block; padding: 12px 26px; border: 1.5px solid currentColor; text-decoration: none; }
+.fd .ainote { padding: 12px 6cqw; font-size: 13px; text-align: right; }
+.fd .rest { padding: 8cqw 6cqw; background: var(--pb); color: var(--pi); }
+.fd .rest > * + * { margin-top: 20px; }
+.fd .rest h3 { font: 700 clamp(24px, 3.6cqw, 34px)/1.25 var(--pf); }
+.fd.big :is(p, dt, dd) { zoom: 1.15; }
+.fd.minimal > section:not(:first-child) { padding-block: 12cqw; }
+.ed-src .fd, .ed-src .fd *, .ed-src .fd *::before, .ed-src .fd *::after { animation: none !important; transition: none !important; }
+.ed-free { background: #fff; box-shadow: 0 2px 14px rgb(0 0 0 / .12); }
+@media (prefers-reduced-motion: reduce) { .fd, .fd *, .fd *::before, .fd *::after { animation: none !important; transition: none !important; } }
+@media print { .fd, .fd *, .fd *::before, .fd *::after { animation: none !important; } .fdbox { margin: 0; contain: none; overflow: visible; } .fd section { break-inside: avoid; } .fd .ko { display: none !important; } }

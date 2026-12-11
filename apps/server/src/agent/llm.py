@@ -44,8 +44,10 @@ def schema(x) -> dict:
     return {"type": "STRING", "description": x}
 
 
-def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | None = None) -> dict:
-    """prompts/<name>.md 지시문으로 묻고 shape 모양의 답을 받습니다. 모양이 틀리면 다시 묻습니다 (모두 3번까지)."""
+def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | None = None, good=None) -> dict:
+    """prompts/<name>.md 지시문으로 묻고 shape 모양의 답을 받습니다. 모양이 틀리면 다시 묻습니다 (모두 3번까지).
+
+    good: 디자인처럼 답이 긴 일. 쓸 만한 답인지 보는 함수이고, 아니면 다음 모델에게 다시 묻습니다."""
     if not has_text():
         raise AIError("AI 키가 없습니다. 서버의 .env에 GEMINI_API_KEY를 넣어 주세요.")
     body = {
@@ -53,6 +55,19 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
         "contents": [{"role": "user", "parts": [*(parts or []), {"text": json.dumps(data, ensure_ascii=False)}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema(shape)},
     }
+    if good:
+        out = None
+        for model in filter(None, (os.getenv("GEMINI_MODEL_DESIGN"), *DESIGN_MODELS)):
+            try:
+                out = _gemini(model, body, shape, LONG_WAIT, 1)
+            except AIError as e:
+                error = e
+                continue
+            if good(out):
+                return out
+        if out is None:
+            raise error
+        return out
     global _rest_until
     if smart and time.monotonic() > _rest_until:
         try:
@@ -64,11 +79,13 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
 
 # 무료 큰 모델은 붐빌 때 1분 넘게 걸립니다 (2026-12-11 측정: 같은 질문에 6~99초). 작은 모델은 2초.
 SMART_WAIT, SMART_REST = 20, 300
+# HTML을 쓸 때 앞에서부터 씁니다. 큰 모델(hydrogen)은 138초 걸리고 무료 횟수가 적어 뺐습니다 (2026-12-11 측정: flash는 19~23초).
+DESIGN_MODELS, LONG_WAIT = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"), 45  # 모두 더해 웹의 제한(240초) 안
 _rest_until = 0.0
 
 
-def _gemini(model: str, body: dict, shape: dict, wait: float) -> dict:
-    for turn in range(3):
+def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3) -> dict:
+    for turn in range(turns):
         try:
             r = httpx.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -78,7 +95,7 @@ def _gemini(model: str, body: dict, shape: dict, wait: float) -> dict:
             raise AIError("AI가 시간 안에 답하지 못했습니다. 잠시 뒤 다시 해 주세요.") from None
         if r.status_code == 429:
             raise AIError("무료 AI를 쓸 수 있는 횟수를 다 썼습니다. 잠시 뒤 다시 해 주세요.")
-        if r.status_code == 503 and turn < 2 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
+        if r.status_code == 503 and turn < turns - 1 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
             time.sleep(2 + turn * 3)
             continue
         if r.status_code != 200:
