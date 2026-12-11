@@ -1,20 +1,41 @@
 // AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착샷.
 // 키는 서버에만 있습니다. 서버가 꺼져 있으면 AI 없이 기존 화면 그대로 동작합니다.
 const AT_HOME = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const AI_URL = AT_HOME ? "http://localhost:8000" : ""; // 배포하면 웹과 AI 서버가 같은 주소입니다 (/ai/...)
-const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", shot: "face", pose: "front", scene: "studio", note: "", item: -1, src: "", shots: [], seed: 1 } };
+const AI_URL = AT_HOME ? "http://localhost:" + (/[?&]ai=(\d{4,5})\b/.exec(location.search)?.[1] || 8000) : ""; /* 내 컴퓨터에서 서버를 다른 번호로 켰으면 주소 뒤에 ?ai=8001 */ // 배포하면 웹과 AI 서버가 같은 주소입니다 (/ai/...)
+const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, coming: null, wear: { mode: "wear", model: "", shot: "face", pose: "front", scene: "studio", note: "", item: -1, src: "", shots: [], seed: 1 } };
 
-async function callAI(path, body) {
+// watch: 만드는 과정을 한 조각씩 받을 함수 (live.js)
+async function callAI(path, body, watch) {
   const form = body instanceof FormData, headers = form || !body ? {} : { "Content-Type": "application/json" };
   const token = body && sb ? (await sb.auth.getSession()).data.session?.access_token : ""; // 서버가 로그인을 확인합니다
   if (token) headers.Authorization = "Bearer " + token;
+  if (watch) headers.Accept = "application/x-ndjson, application/json";
   let r;
   try {
     r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers, signal: AbortSignal.timeout(240000) } : { signal: AbortSignal.timeout(20000) });
   } catch { throw new Error("AI 서버에 연결하지 못했습니다. " + (AT_HOME ? "서버가 켜져 있는지 확인해 주세요." : "잠시 뒤 다시 해 주세요.")); }
+  if (watch && r.ok && r.headers.get("content-type")?.includes("ndjson")) return readLive(r, watch);
   const out = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof out.detail === "string" ? out.detail : "AI가 처리하지 못했습니다. 다시 해 주세요.");
   return out;
+}
+// 한 줄에 하나씩 오는 JSON. 마지막 줄이 결과(done)입니다.
+async function readLive(r, watch) {
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let left = "", chunk;
+  try {
+    while (!(chunk = await reader.read()).done) {
+      const rows = (left + chunk.value).split("\n");
+      left = rows.pop();
+      for (const row of rows) {
+        const x = JSON.parse(row);
+        if (x.t === "done") return x.out;
+        if (x.t === "error") throw Object.assign(new Error(x.detail), { told: true });
+        watch(x);
+      }
+    }
+  } catch (e) { if (e.told) throw e; }
+  throw new Error("AI의 답을 받다가 끊겼습니다. 다시 해 주세요.");
 }
 // 한 번에 하나씩. 끝나면 화면을 다시 그립니다.
 async function withAI(name, job) {
@@ -163,22 +184,23 @@ const droppedText = (r) => (r.dropped.length ? ` 근거를 확인하지 못한 �
 function aiCopy() {
   if (!AI.text || demo || copyNow()) return;
   const of = S, key = copyKey(), was = confirmed();
-  return withAI("copy", async () => {
-    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() });
+  return withAI("copy", () => liveRun("copy", of, async (j) => {
+    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() }, (x) => liveNote(j, x));
+    j.dropped = r.dropped;
     of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"];
     if (was) of.okInfo = infoKey(of);
     of.log.push({ who: "agent", text: `${withProduct(of, () => shopName())}에 맞춰 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
-  });
+  }));
 }
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
   if (!AI.text || demo || shared || AI.busy.design) return;
   const of = S, first = !of.look, hand = edited("page");
   if (hand && !confirm("새로 디자인하면 상세페이지에서 직접 고친 것이 사라집니다. 계속할까요?")) return;
-  return withAI("design", async () => {
+  return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
     const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
-    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now, photo, ...ask });
+    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now, photo, ...ask }, (x) => liveNote(j, x));
     const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
     if (!first) {
       if (of === S) keepUndo();
@@ -187,15 +209,16 @@ function aiDesign(note = "") {
     if (hand) of.edit.page = blankEdit();
     of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed; ED.loose = null;
     of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`].filter(Boolean).join(" ") });
-  });
+  }));
 }
 function aiRevise(text) {
   const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
   const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: cleanLook(S.look), big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
   me(text);
   return withAI("chat", async () => {
-    let r;
-    try { r = await callAI("chat", body); } catch (e) { of.log.push({ who: "agent", text: e.message }); return; }
+    let r, j = null;
+    const watch = (x) => { if (x.t === "ai" && x.name === "copy") j ??= liveStart("copy", of); if (j) liveNote(j, x); }; // 글을 다시 쓸 때만 과정을 보여 줍니다
+    try { r = await callAI("chat", body, watch); if (j) { j.dropped = r.dropped; liveEnd(j); } } catch (e) { if (j) liveEnd(j, e.message); of.log.push({ who: "agent", text: e.message }); return; }
     let fact = false;
     for (const x of r.actions) {
       if (x.do === "copy") of.copy = x.copy;
@@ -256,7 +279,7 @@ function wearHTML() {
       ${wear ? `<section><h2>7. 직접 적기</h2><p class="tip">원하는 장면을 적으면 고른 것보다 먼저 따릅니다. 안 적어도 됩니다.</p><label class="sr" for="w-note">원하는 장면</label><textarea id="w-note" rows="3" maxlength="300" placeholder="예: 벚꽃 핀 공원 벤치에서 책을 들고 웃는 모습, 하늘색 셔츠">${esc(w.note)}</textarea></section>` : ""}
     </div><div class="wear-out" aria-live="polite">
       <p class="acts"><button type="button" class="main" data-ai="wear"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>${w.shots.length ? "다시 2장 만들기" : "사진 2장 만들기"}</button><button type="button" class="sub" data-ai="wear-set"${src && AI.image && !AI.busy.wear ? "" : " disabled"}>상세페이지용 5장 한 번에</button></p>
-      ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~60초쯤 걸립니다.") : ""}
+      ${errHTML("wear")}${offHTML("image")}${AI.busy.wear ? busyHTML("사진을 만들고 원본과 비교하고 있습니다. 20~60초쯤 걸립니다.") + `<ul class="lv-tiles wear-live">${w.tiles ? tilesHTML(w.tiles) : ""}</ul>` : ""}
       ${w.shots.length ? `<figure class="wear-ref"><img src="${w.from}" alt="원본 안경"><figcaption>원본 안경. 테 모양, 색, 다리가 같은지 비교해 주세요.</figcaption></figure>${target && w.shots.filter((x) => !x.used && x.check.status === "same").length > 1 ? `<p class="acts"><button type="button" class="main" data-ai="w-all">원본과 비슷한 사진 모두 상세페이지에 쓰기</button></p>` : ""}<ul class="wear-shots">${w.shots.map(shot).join("")}</ul><p class="ai-small">${AI_NOTE}</p>` : AI.busy.wear ? "" : `<div class="wear-empty">${wear ? `<img src="assets/models/model_${now}.jpg" alt="고른 모델">` : ""}<p>${src ? "준비됐습니다. 위의 버튼을 누르면 여기에 나옵니다." : "먼저 안경 사진을 골라 주세요."}</p></div>`}
     </div></div>
     ${gallery.length ? `<section class="wear-box"><h2>사진함 ${gallery.length}/8</h2><ul>${gallery.map((x, i) => `<li><img src="${x}" alt="담아 둔 사진 ${i + 1}" loading="lazy"><a href="${x}" download="eyeon_box_${i + 1}.webp">내려받기</a><button type="button" class="link" data-ai="w-drop:${i}">빼기</button></li>`).join("")}</ul></section>` : ""}</div>`;
@@ -268,14 +291,20 @@ async function smaller(src) { // 브라우저에 저장할 수 있게 줄입니�
   return cv.toDataURL("image/webp", 0.82);
 }
 // jobs: [종류, 포즈, 구도, (다른 모델)]마다 한 장. 하나라도 되면 된 것만 돌려줍니다.
-async function shoot(src, jobs, rest) {
+// tiles: 한 장씩 어디까지 됐는지 적을 곳 (live.js)
+async function shoot(src, jobs, rest, tiles) {
   let photo;
   try { photo = await (await fetch(src)).blob(); } catch { throw new Error("안경 사진을 불러오지 못했습니다. 직접 올려 주세요."); }
-  const got = await Promise.allSettled(jobs.map(async ([mode, pose, shot, model]) => {
+  const got = await Promise.allSettled(jobs.map(async ([mode, pose, shot, model], i) => {
+    const tile = tiles[i];
     const body = new FormData();
     for (const [k, v] of Object.entries({ mode, shot, pose, seed: AI.wear.seed++, ...rest, ...(model && { model }) })) body.append(k, v);
     body.append("photo", photo, "glasses.jpg");
-    return { ...(await callAI("wear", body)), mode, shot };
+    try {
+      const out = await callAI("wear", body, (x) => { shotNote(tile, x); liveDraw(); });
+      tile.image = out.image; tile.state = out.check.status;
+      return { ...out, mode, shot };
+    } catch (e) { tile.state = "fail"; throw e; } finally { liveDraw(); }
   }));
   const ok = got.filter((x) => x.status === "fulfilled").map((x) => x.value);
   if (!ok.length) throw got[0].reason;
@@ -287,9 +316,12 @@ const shotKind = (x) => (x.mode === "wear" ? { zoom: "zoom", wide: "mood" }[x.sh
 function makeShots(set) {
   const w = AI.wear, src = wearSource(), one = [w.mode, w.pose, w.shot];
   if (!src) return;
-  w.shots = [];
+  w.shots = []; w.tiles = null;
   return withAI("wear", async () => {
-    const ok = await shoot(src, set ? pageSet(wearModel()) : [one, one], { model: wearModel(), scene: w.scene, note: w.mode === "wear" || set ? w.note.trim() : "" });
+    const jobs = set ? pageSet(wearModel()) : [one, one], rest = { model: wearModel(), scene: w.scene, note: w.mode === "wear" || set ? w.note.trim() : "" };
+    w.tiles = shotTiles(src, jobs, rest);
+    liveDraw();
+    const ok = await shoot(src, jobs, rest, w.tiles);
     w.from = src; w.shots = ok;
   });
 }
@@ -300,8 +332,10 @@ function pageShots() {
   const scene = { kids: "sky", young: "studio", middle: "beige", senior: "dark" }[(DB.brand.target || [])[0]] || "studio";
   const jobs = pageSet(wearModel()).filter(([mode, , shot]) => !has(shotKind({ mode, shot }))).slice(0, Math.max(0, MAX_EXTRA - of.extra.length));
   if (!jobs.length) return;
-  return withAI("shots", async () => {
-    const ok = (await shoot(src, jobs, { model: wearModel(), scene })).filter((x) => x.check.status === "same"); // 원본과 다르거나 손이 어색하면 넣지 않음
+  const rest = { model: wearModel(), scene };
+  AI.coming = { of, kinds: jobs.map(([mode, , shot]) => shotKind({ mode, shot })) }; // 디자인 AI가 자리를 비워 둘 사진
+  return withAI("shots", () => liveRun("shots", of, async (j) => {
+    const ok = (await shoot(src, jobs, rest, j.tiles)).filter((x) => x.check.status === "same"); // 원본과 다르거나 손이 어색하면 넣지 않음
     if (!ok.length) throw new Error("착샷이 원본 안경과 달라서 넣지 않았습니다. 착샷 만들기에서 직접 골라 주세요.");
     const pics = await Promise.all(ok.map(async (x) => ({ src: await smaller(x.image), kind: shotKind(x), ai: true, cut: x.shot })));
     while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
@@ -310,7 +344,7 @@ function pageShots() {
     of.extra = [...of.extra, ...pics].slice(0, MAX_EXTRA);
     of.shotsDone = true;
     if (was) of.okInfo = infoKey(of);
-  });
+  }, { tiles: shotTiles(src, jobs, rest) }));
 }
 async function useShot(x) {
   const p = DB.items[AI.wear.item];
