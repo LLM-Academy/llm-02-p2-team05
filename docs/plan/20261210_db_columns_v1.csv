@@ -34,7 +34,7 @@ products (제품),hinge_type,경첩 종류,공장,선택,글,스프링 힌지,�
 products (제품),lens_info,렌즈 (도수 가능 여부·데모 렌즈),공장,선택,글,"도수 가능, 데모 렌즈 포함",없음,상세페이지,docs/plan/page_structure.md 2절 섹션 2 / docs/research/customer/20261210_painpoint_v3.md 3절 편집숍
 products (제품),package_items,구성품,공장,선택,여러 개 고르기,"케이스, 안경닦이",없음,상세페이지,상세페이지 91곳 중 15곳이 적음
 products (제품),origin_status,원산지 확인 상태 (한국산 확인·모름·아님),공장,필수,하나 고르기,한국산 확인,있음,상세페이지,docs/plan/page_structure.md 2절 섹션 4
-products (제품),frame_marking,안경다리에 찍힌 원산지 글자,공장,권장,글,MADE IN KOREA,없음,검수,docs/plan/20261209_data_spec_v1.md 2절
+products (제품),frame_marking,안경다리에 찍힌 원산지 글자,공장,권장,글,MADE IN KOREA,없음,검수,docs/plan/backup/20261209_data_spec_v1.md 2절
 products (제품),craft_steps,직접 하는 공정,공장,권장,여러 개 고르기,"폴리싱, 조립",없음,상세페이지,docs/plan/page_structure.md 2절 섹션 4 (규칙은 필수인데 웹은 묻지 않음 [결정 필요])
 products (제품),price_band,손님이 사는 가격대,공장,필수,하나 고르기,10만~20만 원,있음,추천,docs/research/matching/20261210_partner_matching_criteria_v1.md 1절 (조사는 4구간·웹은 3구간 [결정 필요])
 products (제품),retail_price_krw,권장 소비자가 (원),공장,권장,숫자,150000,없음,"추천, 상세페이지",도매몰 아이엔샵이 표시 (상세페이지 91곳 조사)
@@ -71,8 +71,8 @@ retailers (판매처),is_fictional,지어낸 판매처인지,팀,필수,예/아�
 pages (상세페이지),id,상세페이지 번호,자동,,번호,,자동,연결,
 pages (상세페이지),product_id,어느 제품인지,자동,,번호,,자동,연결,
 pages (상세페이지),retailer_id,어느 판매처용인지,자동,,번호,,자동,연결,
-pages (상세페이지),version,몇 번째 판인지,자동,,숫자,1,자동,기록,docs/plan/20261209_data_spec_v1.md 1절
-pages (상세페이지),copy,AI가 쓴 문구 (섹션별),자동,,묶음 자료,,자동,상세페이지,docs/plan/20261209_data_spec_v1.md 4절
+pages (상세페이지),version,몇 번째 판인지,자동,,숫자,1,자동,기록,docs/plan/backup/20261209_data_spec_v1.md 1절
+pages (상세페이지),copy,AI가 쓴 문구 (섹션별),자동,,묶음 자료,,자동,상세페이지,docs/plan/backup/20261209_data_spec_v1.md 4절
 pages (상세페이지),recommend_reason,AI가 쓴 추천 이유,자동,,글,가격대가 맞습니다,자동,추천,4일차 기획안 2-1절 3번
 pages (상세페이지),approved_at,사장님이 승인한 때,자동,,날짜·시각,,자동,검수,4일차 기획안 1-3절
 pages (상세페이지),created_at,만든 때,자동,,날짜·시각,,자동,기록,

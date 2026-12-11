@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="600" viewBox="0 0 1480 600" role="img"><title>유저 플로우 v2: 공장 사장님과 안경원 사장님이 함께 쓰는 과정 (12/10 UPDATE)</title>
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#59616B"/></marker></defs>
+<rect width="1480" height="600" fill="#FFFFFF"/>
+<text x="40" y="50" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="28" font-weight="700" fill="#1F2328">유저 플로우 v2: 공장과 안경원이 함께 쓰는 과정</text>
+<text x="40" y="80" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" fill="#59616B">기준일 2026-12-10 · 고친 날 2026-12-11 · 판매처는 안경원과 온라인몰 · 점선은 다른 웹으로 넘어가는 곳</text>
+<text x="40" y="128" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328">공장 사장님 웹</text>
+<text x="40" y="378" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="17" font-weight="700" fill="#1F2328">안경원 사장님 웹</text>
+<g font-family="Noto Sans KR, Malgun Gothic, sans-serif">
+<rect x="40" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="140" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">1. 정보 입력</text>
+<text x="140" y="212" font-size="14" fill="#333" text-anchor="middle">글과 사진을 올림</text>
+<text x="140" y="234" font-size="14" fill="#333" text-anchor="middle">AI가 빠진 것만 물음</text>
+<rect x="280" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="380" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">2. 요약 카드</text>
+<text x="380" y="212" font-size="14" fill="#333" text-anchor="middle">AI가 한 장으로 정리</text>
+<text x="380" y="234" font-size="14" fill="#333" text-anchor="middle">"맞아요"를 눌러야 넘어감</text>
+<rect x="520" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="620" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">3. 입점 유형</text>
+<text x="620" y="212" font-size="14" fill="#333" text-anchor="middle">안경 전문 / 패션몰 / 종합몰</text>
+<text x="620" y="234" font-size="14" fill="#333" text-anchor="middle">팔 곳이 있으면 건너뜀</text>
+<rect x="760" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="860" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">4. 상세페이지</text>
+<text x="860" y="212" font-size="14" fill="#333" text-anchor="middle">AI가 만들고 검수</text>
+<text x="860" y="234" font-size="14" fill="#333" text-anchor="middle">사장님이 고르고 승인</text>
+<rect x="1000" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="1100" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">5. 판매처 추천</text>
+<text x="1100" y="212" font-size="14" fill="#333" text-anchor="middle">안경원·온라인몰 최대 3곳</text>
+<text x="1100" y="234" font-size="14" fill="#333" text-anchor="middle">한 곳 이상 고름</text>
+<rect x="1240" y="150" width="200" height="110" rx="12" fill="#EEF4FB" stroke="#2F5D8C" stroke-width="1.5"/>
+<text x="1340" y="184" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">6. 영업 문구</text>
+<text x="1340" y="212" font-size="14" fill="#333" text-anchor="middle">안경원: "보내기"</text>
+<text x="1340" y="234" font-size="14" fill="#333" text-anchor="middle">온라인몰: 파일 받아 직접</text>
+<rect x="40" y="400" width="200" height="110" rx="12" fill="#FFF6E8" stroke="#8A5A00" stroke-width="1.5"/>
+<text x="140" y="434" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">매장 정보 저장</text>
+<text x="140" y="462" font-size="14" fill="#333" text-anchor="middle">동네, 주 손님, 가격대</text>
+<text x="140" y="484" font-size="14" fill="#333" text-anchor="middle">찾는 스타일</text>
+<rect x="280" y="400" width="200" height="110" rx="12" fill="#FFF6E8" stroke="#8A5A00" stroke-width="1.5"/>
+<text x="380" y="434" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">맞는 공장 추천</text>
+<text x="380" y="462" font-size="14" fill="#333" text-anchor="middle">AI가 최대 3곳과 이유</text>
+<text x="380" y="484" font-size="14" fill="#333" text-anchor="middle">받은 제안도 함께 봄</text>
+<rect x="760" y="400" width="200" height="110" rx="12" fill="#FFF6E8" stroke="#8A5A00" stroke-width="1.5"/>
+<text x="860" y="434" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">제품 보기</text>
+<text x="860" y="462" font-size="14" fill="#333" text-anchor="middle">공장이 승인한 제품만</text>
+<text x="860" y="484" font-size="14" fill="#333" text-anchor="middle">도매가는 "문의"로 표시</text>
+<rect x="1000" y="400" width="200" height="110" rx="12" fill="#FFF6E8" stroke="#8A5A00" stroke-width="1.5"/>
+<text x="1100" y="434" font-size="18" font-weight="700" fill="#1F2328" text-anchor="middle">샘플 문의</text>
+<text x="1100" y="462" font-size="14" fill="#333" text-anchor="middle">"샘플 문의" 버튼</text>
+<text x="1100" y="484" font-size="14" fill="#333" text-anchor="middle">공장 웹 작업실에 뜸</text>
+</g>
+<g stroke="#59616B" stroke-width="1.8" fill="none" marker-end="url(#ar)">
+<line x1="240" y1="205" x2="280" y2="205"/>
+<line x1="480" y1="205" x2="520" y2="205"/>
+<line x1="720" y1="205" x2="760" y2="205"/>
+<line x1="960" y1="205" x2="1000" y2="205"/>
+<line x1="1200" y1="205" x2="1240" y2="205"/>
+<line x1="240" y1="455" x2="280" y2="455"/>
+<line x1="480" y1="455" x2="760" y2="455"/>
+<line x1="960" y1="455" x2="1000" y2="455"/>
+<line x1="860" y1="260" x2="860" y2="400" stroke-dasharray="6 4"/>
+<line x1="1100" y1="400" x2="1100" y2="260" stroke-dasharray="6 4"/>
+</g>
+<g font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="14" fill="#8A5A00">
+<text x="868" y="335">승인한 제품만 보임</text>
+<text x="1108" y="335">샘플 문의가 뜸</text>
+</g>
+<text x="260" y="196" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="13" fill="#59616B" text-anchor="middle">맞아요</text>
+<text x="40" y="560" font-family="Noto Sans KR, Malgun Gothic, sans-serif" font-size="15" fill="#59616B">안경원은 공장이 승인한 제품만 봅니다. 서버와 DB는 하나이고, 저장한 내용은 다른 쪽 웹에 바로 보입니다. 결제·주문·채팅은 없습니다.</text>
+</svg>

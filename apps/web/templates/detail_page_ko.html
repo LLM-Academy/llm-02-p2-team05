@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상세페이지 틀 · 한국어 시연</title>
+<link rel="stylesheet" href="detail_page.css">
+<style>
+  body { font-family: "Pretendard", "Malgun Gothic", sans-serif; word-break: keep-all; }
+  .ko-page { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; line-height: 1.6; }
+  .ko-page h1 { font-size: 28px; margin: 0 0 6px; }
+  .ko-page h2 { font-size: 19px; margin: 36px 0 10px; border-bottom: 1px solid #ddd; padding-bottom: 6px; }
+  .ko-page table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ko-page th, .ko-page td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+  .ko-page th { width: 34%; color: #555; font-weight: 600; }
+  .ko-page ul { padding-left: 20px; margin: 6px 0; }
+  .ko-page .tag { display: inline-block; font-size: 13px; color: #555; border: 1px solid #ccc; border-radius: 4px; padding: 0 6px; margin-right: 4px; }
+  .ko-page .note { font-size: 13px; color: #777; }
+  .ko-page .ph { height: 180px; background: #eee; display: flex; align-items: center; justify-content: center; color: #888; border-radius: 6px; }
+  .ko-page .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<!-- 한국어 시연 화면. 데이터는 demo_data_ko.js, 그리기는 detail_page_ko.js. 영어판 틀(detail_page.js)과 따로 둠 -->
+<main class="ko-page" id="page" lang="ko"></main>
+<script src="demo_data_ko.js"></script>
+<script src="detail_page_ko.js"></script>
+</body>
+</html>
