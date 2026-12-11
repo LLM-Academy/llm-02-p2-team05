@@ -1,6 +1,6 @@
 name: 웹 배포 (Vercel)
 
-# apps/web/을 Vercel에 배포합니다. Vercel GitHub 연동(조직 소유자 승인 필요) 대신 Vercel CLI를 씁니다.
+# apps/web/(화면)과 apps/server/(AI 서버)를 한 Vercel 프로젝트에 배포합니다. Vercel GitHub 연동(조직 소유자 승인 필요) 대신 Vercel CLI를 씁니다.
 # 방식: Vercel 문서 "Deploying from CLI" (vercel pull → vercel build → vercel deploy --prebuilt)
 # - dev로 가는 PR: 미리보기 배포, PR에 주소 댓글
 # - main: 운영 배포 (자동 승격은 병합 뒤 이 워크플로를 직접 실행)
@@ -11,12 +11,16 @@ on:
     branches: [dev]
     paths:
       - 'apps/web/**'
+      - 'apps/server/**'
+      - '.github/scripts/add_server_to_web.py'
       - '.github/workflows/deploy-vercel.yml'
       - '.github/scripts/set_login_key.py'
   push:
     branches: [main]
     paths:
       - 'apps/web/**'
+      - 'apps/server/**'
+      - '.github/scripts/add_server_to_web.py'
       - '.github/workflows/deploy-vercel.yml'
   workflow_dispatch:
 
@@ -42,6 +46,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: AI 서버 테스트
+        working-directory: apps/server
+        run: |
+          pip install -q -r requirements-dev.txt
+          python -m pytest -q
+
       - name: Vercel CLI 설치
         run: npm install --global vercel@latest
 
@@ -62,6 +76,9 @@ jobs:
       # Vercel 환경 변수 SUPABASE_PUBLISHABLE_KEY를 씁니다. 없으면 로그인 없이 시안으로 배포합니다.
       - name: 로그인 공개 키 넣기
         run: python3 .github/scripts/set_login_key.py ".vercel/.env.${{ steps.target.outputs.env }}.local"
+
+      - name: AI 서버를 웹에 합치기
+        run: python3 .github/scripts/add_server_to_web.py
 
       - name: 빌드
         run: vercel build ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN"

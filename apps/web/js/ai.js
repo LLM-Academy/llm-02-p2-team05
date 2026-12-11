@@ -1,8 +1,7 @@
 // AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착샷.
 // 키는 서버에만 있습니다. 서버가 꺼져 있으면 AI 없이 기존 화면 그대로 동작합니다.
-const AI_SERVER = ""; // 배포한 AI 서버 주소. 여기 적지 않고 Vercel 환경 변수 AI_SERVER_URL에 넣으면 배포할 때 채워집니다
 const AT_HOME = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const AI_URL = AT_HOME ? "http://localhost:8000" : AI_SERVER;
+const AI_URL = AT_HOME ? "http://localhost:8000" : ""; // 배포하면 웹과 AI 서버가 같은 주소입니다 (/ai/...)
 const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", shot: "face", pose: "front", scene: "studio", note: "", item: -1, src: "", shots: [], seed: 1 } };
 
 async function callAI(path, body) {
@@ -377,7 +376,7 @@ async function startAI() {
     if (type === "dragover" || !e.dataTransfer.files.length) return;
     if (box.dataset.dropWear !== undefined) wearFile(e.dataTransfer.files[0]); else if (AI.text) readFiles(e.dataTransfer.files);
   });
-  if (!AI_URL || shared || demo) return;
+  if (shared || demo) return;
   try { Object.assign(AI, await callAI("status")); } catch { return; /* 서버가 꺼져 있으면 AI 없이 씁니다 */ }
   if (AI.text) $(".note").textContent = "AI가 쓴 글은 틀릴 수 있습니다. 승인하기 전에 확인해 주세요.";
   rerender();

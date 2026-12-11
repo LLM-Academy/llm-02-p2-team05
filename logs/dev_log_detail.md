@@ -2420,3 +2420,18 @@
 - 미확인
     - | 4 | 단색 화보 5장의 실제 모습 | 무료 한도를 다 써서 만들지 못함 | 미확인 |
     - | 5 | 버튼부터 실제 생성까지 한 번에 | 실제 서버 연결 | 미확인 |
+
+### [#171](https://github.com/LLM-Academy/llm-02-p2-team05/pull/171) feat/서버: AI 서버를 웹과 같은 Vercel 프로젝트로 배포
+
+- `so-jung0729` · `feat/server-merge-into-web` → `dev` · 15:34 병합 · 파일 11개 · +113 −36
+- 대화 기록: [20261211_server_merge_into_web.md](conversations/20261211_server_merge_into_web.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    AI 서버(`apps/server`)를 웹과 같은 Vercel 프로젝트(`4sight`), 같은 주소의 `/ai/...`로 함께 배포합니다.
+
+    **왜 바꿨나**
+    AI 서버용 Vercel 프로젝트와 `VERCEL_SERVER_PROJECT_ID`가 없어 AI 서버가 한 번도 배포되지 않았고, 배포본의 AI가 꺼져 있었습니다. AI 키는 이미 웹 프로젝트에 있어, 프로젝트를 따로 두는 대신 합쳤습니다. 배포할 때 `apps/server`를 `apps/web/api`로 복사하며, 복사본은 git에 올리지 않습니다.
+- 미확인
+    - | 5 | GitHub Actions로 미리보기가 배포된다 | 이 PR의 검사 | 미확인 |
+    - | 6 | 운영에서 로그인한 뒤 AI를 쓸 수 있다 | SQL 실행과 운영 배포 뒤 | 미확인 |

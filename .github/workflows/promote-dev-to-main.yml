@@ -78,7 +78,3 @@ jobs:
       - name: Vercel 운영 배포
         if: steps.diff.outputs.ahead != '0'
         run: gh workflow run deploy-vercel.yml --ref main
-
-      - name: AI 서버 배포
-        if: steps.diff.outputs.ahead != '0'
-        run: gh workflow run deploy-server.yml --ref main
