@@ -297,6 +297,48 @@ body:has(.side:not([hidden])) > #full { background: var(--paper); }
 .state.share { max-width: none; background: var(--ink); color: #fff; font-weight: 600; }
 .del { min-height: 44px; color: var(--steel); text-decoration: underline; text-underline-offset: 4px; font-size: 15px; }
 .empty { background: var(--paper); padding: 64px 32px; text-align: center; }
+
+/* 3. 내 작업실: 받은 문의 (안경원이 보낸 샘플 문의) */
+.asks { margin-top: 44px; border: 1px solid var(--line); background: #fff; }
+.asks-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.asks-head h2 { margin: 0; }
+.asks-head h2 em { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-left: 4px; padding: 0 8px; border-radius: 13px; font-size: 14px; font-style: normal; font-weight: 700; color: #fff; background: var(--ink); vertical-align: 2px; }
+.asks-head p { margin: 0; font-size: 15px; color: var(--steel); }
+.ask-list { list-style: none; margin: 0; padding: 0; }
+.ask-list li { border-bottom: 1px solid var(--line); background: #fff; }
+.ask-list li:last-child { border-bottom: 0; }
+.ask-list li.new { background: var(--tint); }
+.ask-list summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 16px; min-height: 64px; padding: 14px 24px; cursor: pointer; list-style: none; }
+.ask-list summary::-webkit-details-marker { display: none; }
+.ask-list summary:hover { background: var(--paper); }
+.ask-list li.new summary:hover { background: #ebe3d3; }
+.ask-av { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 17px; font-weight: 700; color: var(--ink); background: var(--mist); }
+.ask-list li.new .ask-av { color: #fff; background: var(--ink); }
+.ask-who { min-width: 0; }
+.ask-who b { margin-right: 8px; font-size: 17px; }
+.ask-who small, .ask-when { font-size: 14px; color: var(--steel); }
+.ask-peek { display: block; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; color: #4a463e; }
+.ask-list details[open] .ask-peek { display: none; }
+.ask-body { padding: 0 24px 18px 84px; }
+.ask-body p { margin: 0 0 8px; }
+.ask-mail { font-size: 15px; color: var(--steel); }
+.ask-none { display: grid; justify-items: center; gap: 6px; padding: 40px 24px 44px; text-align: center; }
+.ask-none b { font-size: 18px; }
+.ask-none p { margin: 0; font-size: 15px; color: var(--steel); }
+.ask-ic { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: var(--tint); }
+.ask-ic svg { width: 26px; height: 26px; fill: none; stroke: #7a5f2c; stroke-width: 1.6; stroke-linejoin: round; }
+@media (max-width: 720px) {
+  .asks-head { padding: 16px; }
+  .ask-list summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; }
+  .ask-av { grid-row: span 2; width: 38px; height: 38px; font-size: 15px; }
+  .ask-who { grid-column: 2; grid-row: span 2; }
+  .ask-who b { display: block; }
+  .ask-where { display: none; }
+  .ask-when { grid-column: 3; grid-row: 1; text-align: right; }
+  .ask-list summary .state { grid-column: 3; grid-row: 2; justify-self: end; }
+  .ask-body { padding: 0 16px 16px 66px; }
+  .ask-none { padding: 32px 16px; }
+}
 .wide.factory { max-width: 820px; }
 .factory form { display: grid; gap: 22px; border: 0; margin-top: 24px; padding: 32px; background: var(--paper); justify-items: start; }
 .factory form > label, .factory fieldset { width: 100%; font-weight: 600; }

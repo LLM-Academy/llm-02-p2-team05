@@ -203,7 +203,17 @@ function listHTML() {
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
-    ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}</div>`;
+    ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}
+    ${asksHTML()}</div>`;
+}
+// 3번 내 작업실: 안경원이 14번 화면에서 보낸 샘플 문의. 서버와 이으면 여기에 채웁니다. 지금은 비어 있습니다.
+let ASKS = []; // { shop: 매장 이름, where: 지역, item: 제품 이름, want: 문의 내용, when: 날짜 글자, fresh: 답장 전이면 true, mail: 답장 받을 이메일 }
+function asksHTML() {
+  const n = ASKS.filter((x) => x.fresh).length;
+  const row = (x) => `<li class="${x.fresh ? "new" : ""}"><details><summary><span class="ask-av" aria-hidden="true">${esc([...x.shop][0] || "?")}</span><span class="ask-who"><b>${esc(x.shop)}</b><small><span class="ask-where">${esc(x.where)} · </span>${esc(x.item)}</small><span class="ask-peek">${esc(x.want)}</span></span><span class="ask-when">${esc(x.when)}</span><span class="state${x.fresh ? " info" : ""}">${x.fresh ? "새 문의" : "답장함"}</span></summary>
+      <div class="ask-body"><p>${esc(x.want)}</p><p class="ask-mail">답장 받을 곳: <a href="mailto:${esc(x.mail)}">${esc(x.mail)}</a></p></div></details></li>`;
+  return `<section class="asks" aria-labelledby="asks-t"><div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2><p>안경원이 상세페이지를 보고 보낸 샘플 문의</p></div>
+    ${ASKS.length ? `<ul class="ask-list">${ASKS.map(row).join("")}</ul>` : `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>아직 받은 문의가 없습니다</b><p>상세페이지를 승인하면 안경원 웹에 보이고, 문의가 오면 여기에 쌓입니다.</p></div>`}</section>`;
 }
 
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
