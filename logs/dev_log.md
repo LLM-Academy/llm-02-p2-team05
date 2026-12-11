@@ -191,3 +191,4 @@
 | 2026-12-11 | `so-jung0729` | feat/안경원: 로그인과 내 페이지 추가 | [#192](https://github.com/LLM-Academy/llm-02-p2-team05/pull/192) | [20261211_optical_login.md](conversations/20261211_optical_login.md) |
 | 2026-12-11 | `so-jung0729` | feat/웹: 상세페이지를 만드는 과정 실시간으로 보기 | [#193](https://github.com/LLM-Academy/llm-02-p2-team05/pull/193) | [20261211_make_live.md](conversations/20261211_make_live.md) |
 | 2026-12-11 | `so-jung0729` | docs/기획: 브랜드 사장님 웹 화면 15개 기획서 추가 | [#194](https://github.com/LLM-Academy/llm-02-p2-team05/pull/194) | [20261211_brand_screens.md](conversations/20261211_brand_screens.md) |
+| 2026-12-11 | `so-jung0729` | feat/웹: 안경원에 제안 보내기와 받은 문의 추가 | [#195](https://github.com/LLM-Academy/llm-02-p2-team05/pull/195) | [20261211_web_proposals.md](conversations/20261211_web_proposals.md) |
