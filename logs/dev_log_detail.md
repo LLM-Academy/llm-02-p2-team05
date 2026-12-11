@@ -2199,3 +2199,17 @@
 
     **왜 바꿨나**
     규칙은 바뀌었는데 문서에 없었고, 파일을 옮긴 뒤 링크가 깨져 있었습니다.
+
+### [#156](https://github.com/LLM-Academy/llm-02-p2-team05/pull/156) chore/서버: 환경 변수와 LLM별 모델 정리, 키 목록 문서 추가
+
+- `so-jung0729` · `chore/server-env-and-models` → `dev` · 12:45 병합 · 파일 8개 · +354 −41
+- 대화 기록: [20261211_server_env_models.md](conversations/20261211_server_env_models.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `.env.example`을 `apps/server/`로 옮기고, LLM(Gemini·Claude)마다 쓸 모델을 고르는 설정과 받아 올 키 목록 문서를 넣었습니다.
+
+    **왜 바꿨나**
+    키를 쓰는 곳이 서버뿐이고, 무료인 Gemini부터 쓰다가 다른 모델로 바꿀 수 있어야 합니다. 설정만 넣었고 AI 코드(`llm.py`)는 아직 Gemini만 씁니다.
+- 미확인
+    - | 2 | 실제 키로 각 AI를 부른다 | - | 미확인 |
