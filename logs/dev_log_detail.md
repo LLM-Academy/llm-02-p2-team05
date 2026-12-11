@@ -2341,3 +2341,17 @@
 - 미확인
     - | 6 | "동작 줄이기" 설정에서 움직임 없이 보인다 | CSS만 넣음, 화면으로는 보지 않음 | 미확인 |
     - | 7 | 태블릿 900px 전후 화면 | 보지 않음 | 미확인 |
+
+### [#167](https://github.com/LLM-Academy/llm-02-p2-team05/pull/167) feat/서버: AI 서버 Vercel 배포 준비와 로그인·큰 파일 처리 추가
+
+- `so-jung0729` · `feat/server-vercel-ai` → `dev` · 14:47 병합 · 파일 21개 · +436 −21
+- 대화 기록: [20261211_vercel_ai_server.md](conversations/20261211_vercel_ai_server.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    AI 서버(`apps/server`)를 Vercel 서버리스로 배포할 준비를 했습니다. `/ai`에 로그인 확인과 하루 횟수 제한을 넣고, 4MB가 넘는 파일은 Supabase Storage를 거쳐 읽게 했습니다.
+
+    **왜 바꿨나**
+    배포된 사이트에는 화면만 올라가 있어 AI가 꺼져 있습니다. 그대로 배포하면 누구나 우리 API 키를 쓸 수 있고, Vercel의 요청 크기 제한(4.5MB) 때문에 큰 PDF를 올릴 수 없습니다. 이 PR을 병합해도 아래 "병합 후 할 일"을 마치기 전까지 배포본의 AI는 지금처럼 꺼져 있습니다.
+- 미확인
+    - | 4 | 실제 Supabase와 Vercel에서 동작한다 | - | 미확인 |
