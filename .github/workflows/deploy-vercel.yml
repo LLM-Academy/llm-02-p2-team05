@@ -56,6 +56,10 @@ jobs:
           pip install -q -r requirements-dev.txt
           python -m pytest -q
 
+      # vercel build가 Python(AI 서버) 패키지를 설치할 때 uv를 씁니다. 없으면 빌드가 실패합니다.
+      - name: uv 설치
+        run: pip install -q uv
+
       - name: Vercel CLI 설치
         run: npm install --global vercel@latest
 
