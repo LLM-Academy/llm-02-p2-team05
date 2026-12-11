@@ -56,7 +56,22 @@ python -m venv .venv
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
-- **배포 전에 꼭 할 일:** `/ai`에는 로그인 확인과 횟수 제한이 없습니다. 그대로 배포하면 누구나 우리 키를 쓸 수 있습니다.
+- `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
+- 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
+- Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.
+
+## 배포 (Vercel)
+
+웹과 다른 Vercel 프로젝트에 올립니다. `main`에 들어가면 `.github/workflows/deploy-server.yml`이 배포합니다. 아래는 사람이 한 번만 합니다.
+
+1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다.
+2. 웹과 같은 Vercel 팀에 빈 프로젝트를 하나 만듭니다 (예: `4sight-ai`). Root Directory는 비워 둡니다.
+3. 그 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`을 넣습니다. 비밀 키는 **웹 프로젝트에 넣지 않습니다.**
+4. GitHub Secrets에 `VERCEL_SERVER_PROJECT_ID`(새 프로젝트의 Project ID)를 넣습니다.
+5. Actions → "AI 서버 배포 (Vercel)" → Run workflow(`main`). 끝나면 `<서버 주소>/health`가 열리는지 봅니다. 로그인 화면이 나오면 Deployment Protection을 확인합니다.
+6. **웹** Vercel 프로젝트의 환경 변수에 `AI_SERVER_URL`(`https://...vercel.app`, Sensitive 끔, Production만)을 넣고 "웹 배포 (Vercel)"을 다시 실행합니다.
+
+PR 미리보기 주소에서는 AI가 꺼져 있습니다 (서버가 운영 주소와 localhost만 허용).
 
 ## 폴더
 
@@ -64,4 +79,7 @@ python -m venv .venv
 | --- | --- |
 | `src/api/` | 웹이 부르는 주소 |
 | `src/agent/` | AI 기능. `prompts/`는 지시문, `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
+| `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
+| `sql/` | Supabase에서 한 번 실행할 SQL |
+| `main.py`, `vercel.json` | Vercel 배포용 |
 | `tests/` | 테스트 |

@@ -48,7 +48,7 @@
 
 ## 주요 기능
 
-🟢 내 컴퓨터에서 AI까지 동작 · ⚪ 계획. **배포본에서는 AI가 꺼져 있습니다** (서버를 아직 배포하지 않음). AI가 꺼져 있으면 화면 시안으로 동작합니다.
+🟢 내 컴퓨터에서 AI까지 동작 · ⚪ 계획. **배포본에서는 AI가 꺼져 있습니다** (Vercel 배포 코드는 준비됨, 실제 배포 전. [순서](apps/server/README.md#배포-vercel)). AI가 꺼져 있으면 화면 시안으로 동작합니다.
 
 | 기능 | 설명 | 상태 |
 | --- | --- | --- |
@@ -119,7 +119,7 @@
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 한국어 시연 화면: `apps/web/templates/detail_page_ko.html`을 브라우저로 엽니다 (시연용 지어낸 데이터, 명세 v2 기준). 영어판 틀과 따로 둡니다.
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
-- 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 설치·실행 명령: [apps/server/README.md](apps/server/README.md)
+- 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 로그인 없이 시험하려면 `AI_LOGIN=off`도 넣습니다. 설치·실행·배포: [apps/server/README.md](apps/server/README.md)
 
 ---
 
