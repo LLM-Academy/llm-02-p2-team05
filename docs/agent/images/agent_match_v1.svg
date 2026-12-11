@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 782 740" width="782" height="740" role="img" aria-labelledby="agent-match-v1-title agent-match-v1-desc">
+<title id="agent-match-v1-title">판매처 추천 AI · 브랜드 추천 AI</title>
+<desc id="agent-match-v1-desc">코드가 거르고, AI가 고르고, 코드가 다시 확인합니다</desc>
+<style>
+text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+.th{font-size:15px;font-weight:700;fill:#2C2C2A}
+.ts{font-size:13px;fill:#5F5E5A}
+.tl{font-size:12px;fill:#5F5E5A}
+.tz{font-size:12px;font-weight:700;fill:#888780}
+.tp{font-size:16px;font-weight:700;fill:#2C2C2A}
+.arr{stroke:#6B6A64;stroke-width:1.5;fill:none}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56;stroke-width:1}
+.c-teal .th{fill:#085041}.c-teal .ts{fill:#0F6E56}
+.c-coral>rect{fill:#FAECE7;stroke:#993C1D;stroke-width:1}
+.c-coral .th{fill:#712B13}.c-coral .ts{fill:#993C1D}
+.c-gray>rect{fill:#F1EFE8;stroke:#5F5E5A;stroke-width:1}
+.c-gray .th{fill:#444441}.c-gray .ts{fill:#5F5E5A}
+.c-blue>rect{fill:#E6F1FB;stroke:#185FA5;stroke-width:1.2}
+.c-blue .th{fill:#0C447C}.c-blue .ts{fill:#185FA5}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7;stroke-width:1}
+.c-purple .th{fill:#3C3489}.c-purple .ts{fill:#534AB7}
+.c-amber>rect{fill:#FAEEDA;stroke:#854F0B;stroke-width:1.2}
+.c-amber .th{fill:#633806}.c-amber .ts{fill:#854F0B}
+.zone{fill:none;stroke:#B4B2A9;stroke-width:1;stroke-dasharray:4 4}
+.panel{fill:#FAFAF8;stroke:#B4B2A9;stroke-width:1}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6B6A64" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="782" height="740" fill="#FFFFFF"/>
+<text class="tp" x="24" y="34" text-anchor="start">판매처 추천 AI · 브랜드 추천 AI</text>
+<text class="ts" x="24" y="58" text-anchor="start">코드가 거르고, AI가 고르고, 코드가 다시 확인합니다</text>
+<rect class="zone" x="34.0" y="86.0" width="352.0" height="584.0" rx="10"/>
+<text class="tz" x="48.0" y="106.0" text-anchor="start">자체 브랜드 대표님 웹</text>
+<rect class="zone" x="414.0" y="95.0" width="352.0" height="575.0" rx="10"/>
+<text class="tz" x="428.0" y="115.0" text-anchor="start">안경원 웹</text>
+<path class="arr" d="M210 174 L210 212" marker-end="url(#arrow)"/>
+<path class="arr" d="M210 270 L210 308" marker-end="url(#arrow)"/>
+<path class="arr" d="M210 366 L210 404" marker-end="url(#arrow)"/>
+<path class="arr" d="M210 462 L210 500" marker-end="url(#arrow)"/>
+<path class="arr" d="M210 558 L210 596" marker-end="url(#arrow)"/>
+<path class="arr" d="M590 165 L590 212" marker-end="url(#arrow)"/>
+<path class="arr" d="M590 270 L590 308" marker-end="url(#arrow)"/>
+<path class="arr" d="M590 366 L590 404" marker-end="url(#arrow)"/>
+<path class="arr" d="M590 462 L590 500" marker-end="url(#arrow)"/>
+<path class="arr" d="M590 558 L590 596" marker-end="url(#arrow)"/>
+<g class="c-amber"><rect x="50.0" y="118.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="135.0" text-anchor="middle" dominant-baseline="central">판매처 추천 도구</text><text class="ts" x="210.0" y="157.0" text-anchor="middle" dominant-baseline="central">페이지를 승인한 뒤에만</text></g>
+<g class="c-gray"><rect x="50.0" y="214.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="231.0" text-anchor="middle" dominant-baseline="central">판매처 후보</text><text class="ts" x="210.0" y="253.0" text-anchor="middle" dominant-baseline="central">등록한 곳 + 안경업 조회 목록</text></g>
+<g class="c-teal"><rect x="50.0" y="310.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="327.0" text-anchor="middle" dominant-baseline="central">거르기</text><text class="ts" x="210.0" y="349.0" text-anchor="middle" dominant-baseline="central">고른 유형과 다른 곳을 뺌</text></g>
+<g class="c-blue"><rect x="50.0" y="406.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="423.0" text-anchor="middle" dominant-baseline="central">판매처 추천 AI</text><text class="ts" x="210.0" y="445.0" text-anchor="middle" dominant-baseline="central">최대 3곳 · 이유 · 아직 모름</text></g>
+<g class="c-teal"><rect x="50.0" y="502.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="519.0" text-anchor="middle" dominant-baseline="central">확인</text><text class="ts" x="210.0" y="541.0" text-anchor="middle" dominant-baseline="central">목록에 없는 곳 · 모르는 값은 버림</text></g>
+<g class="c-coral"><rect x="50.0" y="598.0" width="320" height="56" rx="8"/><text class="th" x="210.0" y="615.0" text-anchor="middle" dominant-baseline="central">멈춤: 자체 브랜드 대표님이 고름</text><text class="ts" x="210.0" y="637.0" text-anchor="middle" dominant-baseline="central">AI 실패: 후보 목록만 보여 줌</text></g>
+<g class="c-coral"><rect x="430.0" y="127.0" width="320" height="38" rx="8"/><text class="th" x="590.0" y="146.0" text-anchor="middle" dominant-baseline="central">안경원이 웹을 엶</text></g>
+<g class="c-gray"><rect x="430.0" y="214.0" width="320" height="56" rx="8"/><text class="th" x="590.0" y="231.0" text-anchor="middle" dominant-baseline="central">안경을 승인한 브랜드</text><text class="ts" x="590.0" y="253.0" text-anchor="middle" dominant-baseline="central">매장 정보와 함께</text></g>
+<g class="c-teal"><rect x="430.0" y="310.0" width="320" height="56" rx="8"/><text class="th" x="590.0" y="327.0" text-anchor="middle" dominant-baseline="central">거르기</text><text class="ts" x="590.0" y="349.0" text-anchor="middle" dominant-baseline="central">승인 안경이 없는 곳은 뺌</text></g>
+<g class="c-blue"><rect x="430.0" y="406.0" width="320" height="56" rx="8"/><text class="th" x="590.0" y="423.0" text-anchor="middle" dominant-baseline="central">브랜드 추천 AI</text><text class="ts" x="590.0" y="445.0" text-anchor="middle" dominant-baseline="central">최대 3곳 · 이유</text></g>
+<g class="c-teal"><rect x="430.0" y="502.0" width="320" height="56" rx="8"/><text class="th" x="590.0" y="519.0" text-anchor="middle" dominant-baseline="central">확인</text><text class="ts" x="590.0" y="541.0" text-anchor="middle" dominant-baseline="central">목록에 없는 브랜드는 버림</text></g>
+<g class="c-coral"><rect x="430.0" y="598.0" width="320" height="56" rx="8"/><text class="th" x="590.0" y="615.0" text-anchor="middle" dominant-baseline="central">안경원이 보고 샘플 문의</text><text class="ts" x="590.0" y="637.0" text-anchor="middle" dominant-baseline="central">AI 실패: 브랜드를 모두 보여 줌</text></g>
+<rect x="24" y="706" width="18" height="18" rx="4" fill="#E6F1FB" stroke="#185FA5"/>
+<text class="ts" x="50" y="720" text-anchor="start">AI</text>
+<rect x="84.56" y="706" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text class="ts" x="110.56" y="720" text-anchor="start">코드</text>
+<rect x="156.56" y="706" width="18" height="18" rx="4" fill="#FAECE7" stroke="#993C1D"/>
+<text class="ts" x="182.56" y="720" text-anchor="start">사람</text>
+<rect x="228.56" y="706" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#854F0B"/>
+<text class="ts" x="254.56" y="720" text-anchor="start">기획 AI · 도구</text>
+<rect x="370.24" y="706" width="18" height="18" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text class="ts" x="396.24" y="720" text-anchor="start">결과물</text>
+<rect x="455.24" y="706" width="18" height="18" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text class="ts" x="481.24" y="720" text-anchor="start">시작 · 저장 · 대신 쓰는 것</text>
+</svg>

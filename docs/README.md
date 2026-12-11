@@ -24,7 +24,7 @@
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용) |
 | `research/reference/` | 실제 안경 상세페이지 레퍼런스 91곳(`20261210_eyewear_detail_page_reference_v1.html`, 캡처는 `research/reference/images/eyewear_*`, 추가 조사와 실제 화면 레퍼런스 섹션 포함), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`), 상세페이지를 만드는 곳 경쟁사 통합본(`20261210_competitor_detail_page_merged_v1.html`). 나머지 레퍼런스 조사 자료는 `backup/`(`docs/research/reference/backup/`)로 옮겼습니다 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
-| `agent/` | 에이전트 설계: 역할, 대화 흐름, 도구 목록, 프롬프트 변경 이유 (생기면 추가) |
+| `agent/` | 에이전트 설계: 전체 아키텍처 한 장(`20261211_architecture_v1.html`), 기획(`20261210_agent_plan_v3.md`), 구조 설계서(`20261211_agent_architecture_v1.md`), 도구와 외부 API(`20261211_agent_tools_v1.md`), 착용샷 모델 기획안(`20261211_model_plan_v1.md`)과 예시안 화면(`20261211_model_gallery_v1.html`), 구성 시안 5개(`20261211_agent_concepts_v1.html`), 실행 순서(`orchestrator.md`). 그림은 `agent/images/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
 

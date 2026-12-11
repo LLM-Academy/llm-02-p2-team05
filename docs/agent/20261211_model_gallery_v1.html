@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진 스튜디오: 모델 예시안 v1</title>
+<style>
+:root{--paper:#fff;--mist:#f7f6f4;--sky:#efede8;--line:#dddad4;--steel:#57544e;--ink:#111;--brass:#7a5f2c;--tint:#f4f1ea}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 "Pretendard","Malgun Gothic",sans-serif;color:var(--ink);background:var(--paper)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}p{margin:0}
+.sub{color:var(--steel)}
+.note{margin:14px 0 24px;padding:10px 14px;background:var(--tint);border-radius:8px;color:var(--steel);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+section{margin-bottom:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;min-height:38px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid.p4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0;overflow:hidden;text-align:left;position:relative}
+.card svg{display:block;width:100%;height:auto}
+.card .t{padding:10px 12px 12px;display:block}
+.card b{display:block}.card small{color:var(--steel);font-size:13px;display:block}
+.card[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px}
+.rec{position:absolute;top:8px;left:8px;background:var(--brass);color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+button:focus-visible{outline:3px solid var(--brass)!important;outline-offset:2px}
+.bgs{display:flex;gap:10px;flex-wrap:wrap}
+.bg{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px 6px 6px;display:flex;align-items:center;gap:10px}
+.bg i{width:38px;height:38px;border-radius:5px;border:1px solid var(--line)}
+.bg[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+aside{position:sticky;top:20px}
+.pv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.pv svg{display:block;width:100%;height:auto}
+.pv .in{padding:14px 16px 16px}
+.orig{display:flex;align-items:center;gap:14px;padding:10px 12px;margin:10px 0;background:var(--mist);border-radius:8px;font-size:14px}
+.orig svg{width:86px;flex:none}
+.go{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;margin-top:6px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:720px}
+.res .ok{list-style:none;margin:6px 0 0;padding:0;font-size:13px;color:var(--steel)}
+#result{border-top:1px solid var(--line);padding-top:28px;margin-top:8px}
+.msg{font-weight:700;margin-top:14px;min-height:24px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}aside{position:static}.grid{grid-template-columns:repeat(2,1fr)}.grid.p4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.wrap{padding:20px 16px 48px}.res{gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>사진 스튜디오</h1>
+<p class="sub">모델과 포즈를 고르면 AI가 대표님의 안경을 씌워 드려요.</p>
+<p class="note">화면 시안입니다. 사람 그림은 자리를 보여 주는 예시이고, 실제로는 AI가 만든 사진이 들어갑니다. 안경 정보는 지어냈습니다.</p>
+<div class="cols">
+<div>
+<section><h2>1. 모델 고르기</h2><div class="chips" id="filters"></div><div class="grid" id="models"></div></section>
+<section><h2>2. 포즈 고르기</h2><div class="grid p4" id="poses"></div></section>
+<section><h2>3. 배경 고르기</h2><div class="bgs" id="bgs"></div></section>
+</div>
+<aside><div class="pv"><div id="pv"></div><div class="in"><b id="pvt"></b><p class="sub" id="pvs"></p>
+<div class="orig"><svg viewBox="54 78 92 40" id="og"></svg><span>씌울 안경<br><b>예시 라운드</b></span></div>
+<button class="go" id="go">이 모델로 착용샷 만들기</button></div></div></aside>
+</div>
+<section id="result" hidden><h2>4. 마음에 드는 사진 고르기</h2><p class="sub">서로 다른 AI가 한 장씩 만들었어요. 원본 안경과 더 비슷한 것을 골라 주세요.</p><br><div class="res" id="res"></div><p class="msg" id="msg" aria-live="polite"></p><p class="sub">AI로 만든 착용 이미지입니다. 실제 제품과 다를 수 있습니다.</p></section>
+</div>
+<script>
+const M=[
+{id:'m1',n:'모던 단발',d:'20대 · 세련된 느낌',f:['패션몰'],skin:'#f2dccb',hair:'#2b2422',cloth:'#3c3c3e',h:'bob'},
+{id:'m2',n:'산뜻한 짧은 머리',d:'20대 · 깔끔한 느낌',f:['패션몰','종합몰'],skin:'#eccfb6',hair:'#3a2a20',cloth:'#c9b79c',h:'short'},
+{id:'m3',n:'부드러운 긴 머리',d:'30대 · 편안한 느낌',f:['패션몰','종합몰'],skin:'#f4dfd0',hair:'#5b3a26',cloth:'#e3d8c8',h:'long'},
+{id:'m4',n:'단정한 직장인',d:'30대 · 믿음직한 느낌',f:['안경 전문','종합몰'],skin:'#e4c1a2',hair:'#1f1c1b',cloth:'#2f3e50',h:'side'},
+{id:'m5',n:'차분한 묶음 머리',d:'40대 · 따뜻한 느낌',f:['안경 전문','종합몰'],skin:'#f0d6c2',hair:'#4a352b',cloth:'#7c8a78',h:'bun'},
+{id:'m6',n:'멋진 은발',d:'60대 · 여유 있는 느낌',f:['안경 전문'],skin:'#ecd0ba',hair:'#b9b5ae',cloth:'#56606a',h:'silver'}];
+const P=[['front','정면','안경이 가장 잘 보임'],['tilt','고개 기울이기','부드러운 인상'],['chin','턱 괴기','패션 화보 느낌'],['turn','살짝 옆','45도 사진이 있으면 좋음']];
+const B=[['밝은 스튜디오','#efede8'],['베이지','#e2d3bd'],['차분한 초록','#b9c4b2'],['어두운 회색','#6d6d6f']];
+const F=['전체','안경 전문','패션몰','종합몰'];
+const REC={'전체':'m1','안경 전문':'m4','패션몰':'m1','종합몰':'m3'};
+let s={f:'패션몰',m:'m1',p:'chin',b:0};
+const BACK={bob:'M50 92Q46 36 100 36Q154 36 150 92L152 138Q140 148 132 140L132 90H68L68 140Q60 148 48 138Z',long:'M48 94Q42 34 100 34Q158 34 152 94L158 190Q140 200 128 190V96H72V190Q60 200 42 190Z',bun:'M100 18A19 19 0 1 1 99.9 18ZM57 96Q50 40 100 40Q150 40 143 96Z'};
+const TOP={bob:'M58 96Q54 48 100 46Q146 48 142 96Q140 74 130 68Q100 74 70 68Q60 76 58 96Z',short:'M57 92Q48 42 92 40Q104 30 124 40Q152 46 143 92Q140 78 134 68Q116 76 96 64Q78 76 64 74Q60 80 57 92Z',long:'M57 100Q54 46 100 44Q146 46 143 100Q138 76 108 58Q76 72 57 100Z',side:'M57 90Q50 46 88 42Q140 36 143 90Q139 76 133 68Q104 74 82 58Q68 66 57 90Z',bun:'M57 96Q52 46 100 44Q148 46 143 96Q138 68 100 60Q62 68 57 96Z',silver:'M57 88Q50 52 80 44Q130 34 143 88Q140 74 130 64Q104 60 76 66Q64 70 57 88Z'};
+const glass=(w)=>`<g fill="rgba(255,255,255,.18)" stroke="#2b2522" stroke-width="${w}"><rect x="63" y="84" width="33" height="29" rx="14"/><rect x="104" y="84" width="33" height="29" rx="14"/><path d="M96 95q4-5 8 0M63 93l-6-2M137 93l6-2" fill="none"/></g>`;
+function face(m,p,g,bg){
+const tr={front:'',tilt:'rotate(9 100 130)',chin:'rotate(-5 100 130)',turn:'rotate(2 100 130)'}[p],dx=p==='turn'?9:0;
+const lines=m.h==='silver'?'<path d="M74 118q4 5 1 9M126 118q-4 5-1 9" fill="none" stroke="#b98f74" stroke-width="1.5"/>':'';
+return `<svg viewBox="0 0 200 230" aria-hidden="true"><rect width="200" height="230" fill="${bg||'#efede8'}"/><g transform="${tr}">${BACK[m.h]?`<path d="${BACK[m.h]}" fill="${m.hair}"/>`:''}</g><path d="M18 230Q24 178 72 170L100 182L128 170Q176 178 182 230Z" fill="${m.cloth}"/><path d="M84 138h32v34q-16 16-32 0Z" fill="${m.skin}"/><path d="M84 150q16 14 32 0v6q-16 14-32 0Z" fill="rgba(0,0,0,.08)"/>
+<g transform="${tr}"><ellipse cx="57" cy="102" rx="6" ry="10" fill="${m.skin}"/><ellipse cx="143" cy="102" rx="6" ry="10" fill="${m.skin}"/><path d="M58 90Q58 48 100 48Q142 48 142 90Q142 128 120 146Q100 160 80 146Q58 128 58 90Z" fill="${m.skin}"/><g transform="translate(${dx} 0)"><path d="M70 82q9-5 18 0M112 82q9-5 18 0" fill="none" stroke="${m.hair}" stroke-width="3" stroke-linecap="round"/><ellipse cx="80" cy="97" rx="3.6" ry="4.4" fill="#2a2320"/><ellipse cx="120" cy="97" rx="3.6" ry="4.4" fill="#2a2320"/><path d="M100 100q-5 14 1 17" fill="none" stroke="rgba(120,70,45,.45)" stroke-width="2" stroke-linecap="round"/><path d="M88 131q12 8 24 0" fill="none" stroke="#a6544a" stroke-width="3" stroke-linecap="round"/>${lines}${g?glass(g):''}</g><path d="${TOP[m.h]}" fill="${m.hair}"/></g>
+${p==='chin'?`<path d="M150 234L132 182" stroke="${m.cloth}" stroke-width="34" stroke-linecap="round"/><path d="M134 190L126 168" stroke="${m.skin}" stroke-width="20" stroke-linecap="round"/><path d="M128 166L114 156" stroke="${m.skin}" stroke-width="13" stroke-linecap="round"/><path d="M116 163L128 170" stroke="rgba(0,0,0,.12)" stroke-width="1.6"/>`:''}</svg>`}
+const $=i=>document.getElementById(i),cur=()=>M.find(x=>x.id===s.m);
+const btn=(c,on,h)=>{const b=document.createElement('button');b.type='button';b.className=c;b.setAttribute('aria-pressed',on);b.innerHTML=h;return b};
+function fill(id,items){const e=$(id),i=[...e.children].indexOf(document.activeElement);e.replaceChildren(...items);if(i>=0&&e.children[i])e.children[i].focus()}
+function set(o){Object.assign(s,o);$('result').hidden=true;$('msg').textContent='';draw()}
+function draw(){
+fill('filters',F.map(f=>{const b=btn('chip',s.f===f,f);b.onclick=()=>set({f,m:REC[f]});return b}));
+fill('models',M.filter(m=>s.f==='전체'||m.f.includes(s.f)).map(m=>{const b=btn('card',s.m===m.id,(REC[s.f]===m.id&&s.f!=='전체'?'<span class="rec">AI 추천</span>':'')+face(m,'front')+`<span class="t"><b>${m.n}</b><small>${m.d}</small></span>`);b.onclick=()=>set({m:m.id});return b}));
+fill('poses',P.map(p=>{const b=btn('card',s.p===p[0],face(cur(),p[0])+`<span class="t"><b>${p[1]}</b><small>${p[2]}</small></span>`);b.onclick=()=>set({p:p[0]});return b}));
+fill('bgs',B.map((x,i)=>{const b=btn('bg',s.b===i,`<i style="background:${x[1]}"></i>${x[0]}`);b.onclick=()=>set({b:i});return b}));
+$('pv').innerHTML=face(cur(),s.p,0,B[s.b][1]);$('pvt').textContent=cur().n;$('pvs').textContent=P.find(p=>p[0]===s.p)[1]+' · '+B[s.b][0];
+}
+$('og').innerHTML=`${glass(3)}`;
+$('go').onclick=()=>{
+const pick=n=>e=>{[...$('res').children].forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));$('msg').textContent=n+' 사진을 사진함에 저장했어요.'};
+$('res').replaceChildren(...[['나노바나나',3],['FASHN',3.4]].map(([n,w])=>{const b=btn('card',false,face(cur(),s.p,w,B[s.b][1])+`<span class="t"><b>${n}</b><small>✓ 테 모양 · ✓ 색 · ✓ 손과 얼굴 (검수 예시)</small></span>`);b.onclick=pick(n);return b}));
+$('msg').textContent='';$('result').hidden=false;$('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 470" width="1180" height="470" font-family="Pretendard, Malgun Gothic, sans-serif" role="img" aria-label="브랜드 웹과 안경원 웹이 이어지는 모습"><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5"/></marker></defs><rect width="1180" height="470" fill="#fff"/>
+<rect x="10" y="10" width="1160" height="170" rx="12" fill="#FAFAF8" stroke="#D3D1C7"/>
+<text x="30" y="38" font-size="15" font-weight="700" fill="#2C2C2A" text-anchor="start">안경원 사장님 웹</text>
+<rect x="10" y="250" width="1160" height="150" rx="12" fill="#FAFAF8" stroke="#D3D1C7"/>
+<text x="30" y="278" font-size="15" font-weight="700" fill="#2C2C2A" text-anchor="start">자체 브랜드 대표님 웹</text>
+<rect x="30" y="90" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="130" y="118" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">매장 정보</text>
+<text x="130" y="140" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">동네, 손님, 스타일 적기</text>
+<rect x="320" y="90" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="420" y="118" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">맞는 브랜드</text>
+<text x="420" y="140" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">AI가 최대 3곳 추천</text>
+<rect x="620" y="90" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="720" y="118" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">받은 제안</text>
+<text x="720" y="140" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">브랜드가 보낸 제안</text>
+<rect x="950" y="90" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="1050" y="118" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">제품 보기와 샘플 문의</text>
+<text x="1050" y="140" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">상세페이지를 보고 문의</text>
+<rect x="320" y="305" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="420" y="333" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">1~4단계</text>
+<text x="420" y="355" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">정보부터 승인까지</text>
+<rect x="620" y="305" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="720" y="333" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">5~6단계</text>
+<text x="720" y="355" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">판매처 고르고 보내기</text>
+<rect x="950" y="305" width="200" height="66" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="1050" y="333" font-size="15" font-weight="700" fill="#712B13" text-anchor="middle">내 작업실</text>
+<text x="1050" y="355" font-size="13" font-weight="400" fill="#712B13" text-anchor="middle">받은 문의 보기</text>
+<path d="M230 123H316" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M520 338H616" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M820 123H946" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M420 90V58H1050V86" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M420 305V160" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M720 305V160" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M1050 156V301" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<path d="M190 156V434H720V375" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#m)"/>
+<text x="430" y="220" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">승인하면 브랜드 추천 후보가 됨</text>
+<text x="730" y="220" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">보낸 제안이 쌓임</text>
+<text x="1040" y="220" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="end">샘플 문의</text>
+<text x="200" y="220" font-size="13" font-weight="400" fill="#5F5E5A" text-anchor="start">판매처 추천 후보가 됨</text>
+</svg>
