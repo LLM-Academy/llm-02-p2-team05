@@ -45,6 +45,7 @@ products (제품),return_policy,안경원 반품·교환 조건,공장,권장,�
 products (제품),warranty,보증·AS,공장,권장,글,구매 후 1년,없음,상세페이지,상세페이지 91곳 중 27곳이 적음
 products (제품),reorder_parts,재주문·교체 부품 공급,공장,선택,글,같은 모델 재주문 가능,없음,상세페이지,docs/plan/page_structure.md 2절 섹션 6
 products (제품),info_confirmed_at,"사장님이 ""맞아요""를 누른 때",자동,,날짜·시각,,자동,검수,4일차 기획안 2-1절 2번
+products (제품),summary_card,안경 요약 카드 (강점·근거·맞는 고객·제품 성격),자동,,묶음 자료,,자동,"두 웹의 추천, 상세페이지",docs/agent/20261210_agent_plan_v3.md 3-2절
 products (제품),created_at,등록한 때,자동,,날짜·시각,,자동,기록,
 product_colors (제품 색상),id,색상 번호,자동,,번호,,자동,연결,
 product_colors (제품 색상),product_id,어느 제품인지,자동,,번호,,자동,연결,
@@ -58,21 +59,49 @@ product_images (제품 사진),image_url,사진 파일 (정면 1장은 필수),�
 product_images (제품 사진),image_type,사진 종류 (정면·45도·측면·확대·착용 등),공장,필수,하나 고르기,정면,있음,상세페이지,"상세페이지 91곳 중 45도 76곳, 착용 48곳, 확대 46곳"
 product_images (제품 사진),rights_confirmed,사진을 쓸 권리가 있는지,공장,필수,예/아니오,예,있음,검수,apps/web/js/screens.js 내보내기 화면
 retailers (판매처),id,판매처 번호,자동,,번호,,자동,연결,
-retailers (판매처),name,판매처 이름,팀,필수,글,예시 안경원 A,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),name,판매처 이름,안경원 (시연은 팀이 미리 넣음),필수,글,예시 안경원 A,일부,두 웹의 추천,docs/research/data/20261210_demo_retailers_v1.csv
 retailers (판매처),type,형태 (안경원·편집숍·온라인몰 등),팀,필수,하나 고르기,안경원,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
-retailers (판매처),region,동네 또는 나라,팀,필수,글,대구 수성구,일부,추천,4일차 기획안 1-2절
-retailers (판매처),customer_ages,주 손님 나이대,팀,필수,여러 개 고르기,40~50대,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
-retailers (판매처),price_band,파는 가격대,팀,필수,하나 고르기,10만~20만 원,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
-retailers (판매처),style,찾는 스타일 (패션·기능 등),팀,필수,여러 개 고르기,기능,일부,추천,docs/research/data/20261210_demo_retailers_v1.csv
-retailers (판매처),intro,글로 쓴 매장 소개 (LLM이 읽음),팀,필수,글,중장년 손님이 많아 가벼운 테를 찾습니다,일부,추천,4일차 기획안 1-1절
-retailers (판매처),show_first,홍보물에서 먼저 보여 줄 것,팀,필수,여러 개 고르기,"착용감, 반품·교환 조건",없음,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv / docs/research/customer/20261210_painpoint_v3.md 3절
-retailers (판매처),language,홍보물 언어,팀,필수,하나 고르기,한국어,일부,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv
-retailers (판매처),is_fictional,지어낸 판매처인지,팀,필수,예/아니오,예,없음,화면 표시,4일차 기획안 2-2절
+retailers (판매처),listing_type,입점 유형 (안경 전문·패션몰·종합몰),팀,필수,하나 고르기,안경 전문,없음,두 웹의 추천,docs/agent/20261210_agent_plan_v3.md 3-3절. 안경원 웹에서 들어오면 안경 전문으로 자동 저장
+retailers (판매처),region,동네 또는 나라,안경원 (시연은 팀이 미리 넣음),필수,글,대구 수성구,일부,두 웹의 추천,4일차 기획안 1-2절
+retailers (판매처),customer_ages,주 손님 나이대,안경원 (시연은 팀이 미리 넣음),필수,여러 개 고르기,40~50대,일부,두 웹의 추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),price_band,파는 가격대,안경원 (시연은 팀이 미리 넣음),필수,하나 고르기,10만~20만 원,일부,두 웹의 추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),style,찾는 스타일 (패션·기능 등),안경원 (시연은 팀이 미리 넣음),필수,여러 개 고르기,기능,일부,두 웹의 추천,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),intro,글로 쓴 매장 소개 (LLM이 읽음),안경원 (시연은 팀이 미리 넣음),권장,글,중장년 손님이 많아 가벼운 테를 찾습니다,일부,두 웹의 추천,4일차 기획안 1-1절
+retailers (판매처),contact,문의에 답을 받을 연락처 (전화나 이메일),안경원 (시연은 팀이 미리 넣음),필수,글,shop@example.com,없음,샘플 문의,docs/agent/20261210_agent_plan_v3.md 3-7절. 온라인몰은 비워 둠
+retailers (판매처),show_first,홍보물에서 먼저 보여 줄 것,팀,선택,여러 개 고르기,"착용감, 반품·교환 조건",없음,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv / docs/research/customer/20261210_painpoint_v3.md 3절
+retailers (판매처),language,홍보물 언어. 안경원이 직접 들어오면 한국어,자동,,하나 고르기,한국어,일부,상세페이지,docs/research/data/20261210_demo_retailers_v1.csv
+retailers (판매처),is_fictional,지어낸 판매처인지. 팀이 넣은 시연 데이터는 예,자동,,예/아니오,예,없음,화면 표시,4일차 기획안 2-2절
 pages (상세페이지),id,상세페이지 번호,자동,,번호,,자동,연결,
 pages (상세페이지),product_id,어느 제품인지,자동,,번호,,자동,연결,
-pages (상세페이지),retailer_id,어느 판매처용인지,자동,,번호,,자동,연결,
-pages (상세페이지),version,몇 번째 판인지,자동,,숫자,1,자동,기록,docs/plan/backup/20261209_data_spec_v1.md 1절
+pages (상세페이지),listing_type,어느 입점 유형용인지 (안경 전문·패션몰·종합몰),자동,,하나 고르기,안경 전문,자동,"상세페이지, 안경원 웹 공개",docs/agent/20261210_agent_plan_v3.md 1절 4번. 판매처마다가 아니라 유형마다 한 벌
+pages (상세페이지),version,몇 번째 판인지,자동,,숫자,1,자동,기록,docs/plan/backup/20261209_data_spec_v1.md 1절. 안경원에는 마지막으로 승인한 판만 보임
 pages (상세페이지),copy,AI가 쓴 문구 (섹션별),자동,,묶음 자료,,자동,상세페이지,docs/plan/backup/20261209_data_spec_v1.md 4절
-pages (상세페이지),recommend_reason,AI가 쓴 추천 이유,자동,,글,가격대가 맞습니다,자동,추천,4일차 기획안 2-1절 3번
-pages (상세페이지),approved_at,사장님이 승인한 때,자동,,날짜·시각,,자동,검수,4일차 기획안 1-3절
+pages (상세페이지),approved_at,사장님이 승인한 때. 비어 있으면 안경원에 보이지 않음,자동,,날짜·시각,,자동,"검수, 안경원 웹 공개",docs/agent/20261210_agent_plan_v3.md 3-7절
 pages (상세페이지),created_at,만든 때,자동,,날짜·시각,,자동,기록,
+accounts (계정),id,계정 번호,자동,,번호,,자동,연결,
+accounts (계정),role,공장인지 안경원인지,자동,,하나 고르기,안경원,자동,화면 나누기,"docs/agent/20261210_agent_plan_v3.md 3-7절. 시연은 체험 계정 2개, 비밀번호는 저장하지 않음"
+accounts (계정),brand_id,공장이면 어느 브랜드인지,자동,,번호,,자동,권한 확인,
+accounts (계정),retailer_id,안경원이면 어느 매장인지,자동,,번호,,자동,권한 확인,
+recommendations (추천),id,추천 번호,자동,,번호,,자동,연결,
+recommendations (추천),kind,판매처 추천(공장 웹)인지 공장 추천(안경원 웹)인지,자동,,하나 고르기,공장 추천,자동,두 웹의 추천,docs/agent/20261210_agent_plan_v3.md 3-5절·3-7절
+recommendations (추천),brand_id,어느 공장(브랜드)인지,자동,,번호,,자동,연결,
+recommendations (추천),product_id,어느 안경인지. 공장 추천이면 비어 있음,자동,,번호,,자동,연결,
+recommendations (추천),retailer_id,어느 판매처인지,자동,,번호,,자동,연결,
+recommendations (추천),reason,AI가 쓴 추천 이유,자동,,글,가격대가 맞습니다,자동,두 웹의 추천,4일차 기획안 2-1절 3번·7번
+recommendations (추천),created_at,추천한 때,자동,,날짜·시각,,자동,기록,
+proposals (보낸 제안),id,제안 번호,자동,,번호,,자동,연결,
+proposals (보낸 제안),page_id,어느 상세페이지(승인한 판)인지,자동,,번호,,자동,연결,
+proposals (보낸 제안),retailer_id,어느 판매처에 보내는지,자동,,번호,,자동,연결,
+proposals (보낸 제안),message,AI가 쓰고 사장님이 고친 영업 문구,공장,필수,글,샘플을 보내 드려도 될까요?,없음,"영업, 안경원 웹",docs/agent/20261210_agent_plan_v3.md 3-6절
+proposals (보낸 제안),confirmed_at,사장님이 문구를 확인한 때,자동,,날짜·시각,,자동,검수,docs/agent/20261210_agent_plan_v3.md 2절
+proposals (보낸 제안),sent_at,"안경원에 ""보내기""를 누른 때. 온라인몰은 비어 있음",자동,,날짜·시각,,자동,안경원 웹의 받은 제안,docs/agent/20261210_agent_plan_v3.md 3-6절
+proposals (보낸 제안),seen_at,안경원이 제안을 본 때. 비어 있으면 새 제안,자동,,날짜·시각,,자동,안경원 웹의 받은 제안,docs/agent/20261210_agent_plan_v3.md 3-7절
+inquiries (샘플 문의),id,문의 번호,자동,,번호,,자동,연결,
+inquiries (샘플 문의),page_id,어느 상세페이지(승인한 판)를 보고 문의했는지,자동,,번호,,자동,연결,
+inquiries (샘플 문의),retailer_id,문의한 안경원,자동,,번호,,자동,연결,
+inquiries (샘플 문의),proposal_id,받은 제안에서 문의했으면 그 제안 번호. 맞는 공장에서 문의했으면 비어 있음,자동,,번호,,자동,연결,
+inquiries (샘플 문의),color_id,샘플을 보고 싶은 색상,안경원,선택,번호,,없음,공장의 받은 문의,docs/agent/20261210_agent_plan_v3.md 3-7절
+inquiries (샘플 문의),message,하고 싶은 말,안경원,선택,글,샘플 1장을 먼저 보고 싶습니다,없음,공장의 받은 문의,docs/agent/20261210_agent_plan_v3.md 3-7절
+inquiries (샘플 문의),contact,답을 받을 연락처,안경원,필수,글,shop@example.com,없음,공장의 받은 문의,docs/agent/20261210_agent_plan_v3.md 3-7절. 매장 정보의 연락처를 미리 채움
+inquiries (샘플 문의),seen_at,공장이 문의를 확인한 때. 비어 있으면 새 문의,자동,,날짜·시각,,자동,공장의 받은 문의,docs/agent/20261210_agent_plan_v3.md 3-7절
+inquiries (샘플 문의),created_at,문의한 때,자동,,날짜·시각,,자동,기록,
