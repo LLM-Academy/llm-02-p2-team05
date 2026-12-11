@@ -247,10 +247,10 @@ function libHTML(name) {
 }
 function skinHTML() {
   const skin = editOf(tabNow())?.skin || "", sw = (p) => ["bg", "tint", "accent", "dark", "ink"].map((k) => `<i style="background:${p[k]}"></i>`).join("");
-  return `<p>원하는 느낌을 적으면 AI가 색, 글꼴, 여백, 사진 배치를 새로 잡습니다. 비워 두면 AI가 알아서 정합니다.</p>
-    <textarea id="ai-look" rows="3" maxlength="200" aria-label="원하는 느낌" placeholder="예: 차분하고 고급스럽게, 여백 넓게">${esc(AI.lookNote || "")}</textarea>
-    ${AI.busy.design ? busyHTML("디자인하고 있습니다.") : `<button type="button" class="main" data-lookai${AI.text ? "" : " disabled"}>AI로 새로 디자인</button>`}${errHTML("design")}${offHTML("text")}
-    ${S.look ? `${S.lookWhy ? `<p>${esc(S.lookWhy)}</p>` : ""}<button type="button" class="sub" data-lookreset>처음 디자인으로</button>` : ""}
-    <h3>색만 바꾸기</h3><div class="ed-skins"><button type="button" data-skin="" aria-pressed="${!skin}"><span>${sw(lookPal())}</span>지금 디자인</button>${SKINS.map(([v, n, p]) => `<button type="button" data-skin="${v}" aria-pressed="${skin === v}"><span>${sw(p)}</span>${n}</button>`).join("")}</div>
-    <h3>배경색</h3><p>바꿀 블록의 빈 곳을 누른 뒤 고르세요.</p><div class="ed-grid sw">${SWATCHES.map((c) => `<button type="button" data-bg="${c}" style="background:${c}" aria-label="배경색 ${c}"></button>`).join("")}</div>`;
+  return `<p>원하는 느낌을 적으면 AI가 상세페이지를 처음부터 새로 디자인합니다. 배치, 글자 크기, 움직임도 말할 수 있습니다. 비워 두면 AI가 알아서 정합니다.</p>
+    <textarea id="ai-look" rows="3" maxlength="200" aria-label="원하는 느낌" placeholder="예: 90년대 잡지처럼 사진을 겹치고 글자는 아주 크게">${esc(AI.lookNote || "")}</textarea>
+    ${AI.busy.design ? busyHTML("디자인하고 있습니다. 1~2분 걸립니다.") : `<button type="button" class="main" data-lookai${AI.text ? "" : " disabled"}>AI로 새로 디자인</button>`}${errHTML("design")}${offHTML("text")}
+    ${S.look ? `${S.lookWhy ? `<p>${esc(S.lookWhy)}</p>` : ""}${S.lookMissed ? `<p>못 한 것: ${esc(S.lookMissed)}</p>` : ""}<button type="button" class="sub" data-lookreset>처음 디자인으로</button>` : ""}
+    ${freeView() ? "" : `    <h3>색만 바꾸기</h3><div class="ed-skins"><button type="button" data-skin="" aria-pressed="${!skin}"><span>${sw(lookPal())}</span>지금 디자인</button>${SKINS.map(([v, n, p]) => `<button type="button" data-skin="${v}" aria-pressed="${skin === v}"><span>${sw(p)}</span>${n}</button>`).join("")}</div>
+    <h3>배경색</h3><p>바꿀 블록의 빈 곳을 누른 뒤 고르세요.</p><div class="ed-grid sw">${SWATCHES.map((c) => `<button type="button" data-bg="${c}" style="background:${c}" aria-label="배경색 ${c}"></button>`).join("")}</div>`}`;
 }

@@ -34,7 +34,7 @@ python -m venv .venv
 | --- | --- |
 | `GEMINI_API_KEY` | 글 AI 전부 (필수) |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | 착샷 (없으면 착샷만 꺼짐) |
-| `GEMINI_MODEL_SMART`, `GEMINI_MODEL_FAST`, `CLOUDFLARE_IMAGE_MODEL` | 모델을 바꿀 때만 |
+| `GEMINI_MODEL_SMART`, `GEMINI_MODEL_FAST`, `GEMINI_MODEL_DESIGN`(디자인만), `CLOUDFLARE_IMAGE_MODEL` | 모델을 바꿀 때만 |
 | `LLM_PROVIDERS`, `GEMINI_API_KEY_2`…, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_*` | LLM 고르기. 설정(`src/config.py`)만 있고 AI 코드와 연결 전 |
 | `SUPABASE_*`, `KAKAO_*`, `GOOGLE_*` | 로그인 키 보관용. 실제 설정은 Supabase에서 함 |
 | `GEMINI_IMAGE_*`, `FASHN_*`, `PHOTTA_API_KEY`, `TAVILY_API_KEY`, `NAVER_*`, `DATA_GO_KR_SERVICE_KEY` | 나중에 쓸 키. 아직 안 씀 |
@@ -50,12 +50,13 @@ python -m venv .venv
 | `POST /ai/summary` | 정보 요약 |
 | `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
-| `POST /ai/design` | 디자인 정하기 (색, 글꼴, 여백, 사진 배치) |
+| `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 글과 사진은 빈자리만 받고 화면이 채움 |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
+- 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
 - 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
 - Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.

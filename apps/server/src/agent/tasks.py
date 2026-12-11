@@ -140,13 +140,23 @@ LOOK = {
 }
 
 
-def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None) -> dict:
-    """디자인 AI: 색, 글꼴, 여백, 사진 배치. 글자가 안 보이는 색은 화면(detail.js)에서 고칩니다."""
-    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "now": now or None}, {**LOOK, "why": "이유 한 문장"}, smart=True)
+def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None,
+           slots: dict[str, str] | None = None, photos: dict[str, str] | None = None, photo: bytes | None = None) -> dict:
+    """디자인 AI: 상세페이지의 HTML과 CSS, 그리고 카탈로그와 링크에 쓸 색과 글꼴.
+
+    HTML을 쓸 수 없으면 css와 html을 비워 돌려주고, 화면은 색과 글꼴만 바꿉니다."""
+    parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
+    shape = {"plan": "디자인 계획. 세 문장 안쪽", "css": "CSS", "html": "section으로 이루어진 HTML", **LOOK,
+             "why": "이유 한 문장", "missed": "못 들어준 요청과 이유. 없으면 빈칸"}
+    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {}, "now": now or None},
+                  shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
     for k, v in LOOK.items():
         if out[k] not in v if isinstance(v, tuple) else not re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k])):
             raise llm.AIError("디자인을 만들지 못했습니다. 다시 해 주세요.")
-    return {"look": {k: out[k] for k in LOOK}, "why": str(out["why"])[:80]}
+    css, html, missed = str(out["css"]), str(out["html"]), str(out["missed"]).strip()[:200]
+    if rules.bad_page(css, html):
+        css, html, out["why"], missed = "", "", "", "새 배치는 만들지 못해 색과 글꼴만 바꿨습니다. 다시 해 주세요."
+    return {"look": {k: out[k] for k in LOOK}, "css": css, "html": html, "why": str(out["why"])[:120], "missed": missed}
 
 
 TOOLS = ("write_copy", "set_design", "toggle", "set_fact", "ask_owner", "finish")
@@ -176,12 +186,8 @@ def chat(text: str, facts: dict[str, str], shop: dict, page: dict, now: dict | N
             checked, dropped = checked and r["checked"], dropped + r["dropped"]
             actions.append({"do": "copy", "copy": now})
         elif tool == "set_design":
-            try:
-                got = design(facts, shop, value or text, page.get("look"))
-                page = {**page, "look": got["look"]}
-                actions.append({"do": "design", **got})
-            except llm.AIError:
-                note = "할 수 없는 일"
+            actions.append({"do": "design", "note": (value or text)[:200]})  # 오래 걸려 화면이 이어서 /ai/design을 부릅니다
+            note = "화면이 이어서 만드는 중. 다시 부르지 않음"
         elif tool == "toggle" and value in ("big", "minimal", "short"):
             actions.append({"do": "toggle", "value": value, "on": not page.get(value)})
         elif tool == "set_fact" and fact and set(rules.NUMBER.findall(fact)) <= said:  # 대표님이 말한 숫자만

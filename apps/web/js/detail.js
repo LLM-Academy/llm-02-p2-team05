@@ -1,6 +1,7 @@
 // 긴 상세페이지와 디자인.
 // 순서: 대표 사진, 브랜드 한 줄, 착용컷, 특징, 색상, 확대, 치수, 구성품, 사양, 거래 조건, 문의.
-// 디자인(색, 글꼴, 여백, 사진 배치)은 정해진 시안이 없고 제품마다 S.look에 하나씩 둡니다. AI가 만들고, 없으면 LOOK0을 씁니다.
+// 디자인(색, 글꼴, 여백, 사진 배치)은 정해진 시안이 없고 제품마다 S.look에 하나씩 둡니다. 없으면 LOOK0을 씁니다.
+// AI가 HTML까지 만들었으면 상세페이지는 free.js가 그리고, 여기 값은 카탈로그와 QR에 씁니다.
 
 const MAX_EXTRA = 10; // 정면 사진 말고 더 올릴 수 있는 사진 수
 
@@ -116,8 +117,18 @@ function sizeSVG() {
 }
 
 /* 4. 상세페이지. slots: 빠진 사진 칸도 그립니다 (편집 화면) */
+function pointsOf(x) {
+  const a = S.a, [lw, b] = size(), pride = a.pride || [];
+  return (x.points || [
+    pride.includes("light") && x.w && [`Light to wear: ${x.w[0]}`, `가벼운 착용감: ${x.w[1]}`],
+    pride.includes("flex") && ["Flexible temples", "탄성이 좋은 다리"],
+    a.size && [`${b} mm bridge, ${lw} mm lens width`, `브릿지 ${b}mm, 렌즈폭 ${lw}mm`],
+  ]).filter(Boolean).slice(0, 4);
+}
 function pageHTML(korean, slots) {
-  const a = S.a, P = S.page, x = pageText(), l = lookOf(), [lw, b] = size(), pride = a.pride || [];
+  const made = freeOn() ? freeHTML(korean) : ""; // AI가 만든 디자인 (free.js)
+  if (made) return made;
+  const a = S.a, P = S.page, x = pageText(), l = lookOf();
   const mark = (s) => (S.step === "page" && S.changed.includes(s) ? " changed" : "");
   const img = (src, alt) => `<img src="${src}" alt="${esc(alt)}">`;
   const sec = (name, html) => `<section class="${name}${mark(name)}">${html}</section>`;
@@ -126,11 +137,7 @@ function pageHTML(korean, slots) {
 
   const wears = S.extra.filter((x) => x.kind === "wear").sort((p, q) => (q.cut === "half") - (p.cut === "half")).map((x) => x.src), moods = picsOf("mood"), colorPics = picsOf("color"), cases = picsOf("case");
   const mood = moods[0] || (wears.length >= 3 ? wears.pop() : ""), moodNote = aiNote(moods[0] ? "mood" : "wear");
-  const points = (x.points || [
-    pride.includes("light") && x.w && [`Light to wear: ${x.w[0]}`, `가벼운 착용감: ${x.w[1]}`],
-    pride.includes("flex") && ["Flexible temples", "탄성이 좋은 다리"],
-    a.size && [`${b} mm bridge, ${lw} mm lens width`, `브릿지 ${b}mm, 렌즈폭 ${lw}mm`],
-  ]).filter(Boolean).slice(0, 4);
+  const points = pointsOf(x);
   // 특징 사진: 올린 45도·측면 사진부터, 모자라면 정면 사진을 잘라 씁니다. 남은 사진은 확대 구역으로 보냅니다.
   const side = picsOf("a45", "side", ""), shown = [...side, ...autoCrops(points.length - side.length, 0.5)].slice(0, points.length);
   const near = [...picsOf("zoom"), ...side.slice(points.length), ...moods.slice(1)], close = near.length > 1 ? near : [...near, ...autoCrops(3, 0.3)].slice(0, 3);

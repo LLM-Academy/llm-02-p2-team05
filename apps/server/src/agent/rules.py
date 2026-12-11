@@ -62,6 +62,22 @@ def bad_line(text: str, facts: dict[str, str]) -> str:
     return f"정보에 없는 숫자: {', '.join(wrong)}" if wrong else ""
 
 
+# 디자인 AI가 쓴 HTML. 화면(apps/web/js/free.js)이 아는 것만 남기고 한 번 더 거릅니다.
+BAD_HTML = re.compile(r"<\s*/?\s*(?:script|style|iframe|object|embed|link|meta|base|form|input)\b|\son\w+\s*=|javascript:", re.I)
+BAD_CSS = re.compile(r"@import|@font-face|url\s*\(|image-set|expression\s*\(|\\|<", re.I)
+
+
+def bad_page(css: str, html: str) -> str:
+    """쓸 수 없는 HTML이면 이유, 괜찮으면 빈 글."""
+    if not 200 <= len(css) <= 20_000 or not 200 <= len(html) <= 12_000:
+        return "길이가 맞지 않음"
+    if BAD_HTML.search(html) or BAD_CSS.search(css):
+        return "쓸 수 없는 코드"
+    if css.count("{") != css.count("}") or len(re.findall(r"<section\b", html)) < 3 or "data-slot" not in html or "data-photo" not in html:
+        return "덜 만들어짐"
+    return ""
+
+
 def mask(text: str) -> str:
     """AI에 보내기 전에 이메일과 전화번호를 가립니다."""
     text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[이메일]", text)
