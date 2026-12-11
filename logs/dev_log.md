@@ -177,3 +177,4 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 이메일 인증을 마쳐야 가입되게 변경 | [#176](https://github.com/LLM-Academy/llm-02-p2-team05/pull/176) | [20261211_signup_email_check.md](conversations/20261211_signup_email_check.md) |
 | 2026-12-11 | `lovechoi527` | docs/plan: 12/11 발표 피드백 요약 추가 | [#178](https://github.com/LLM-Academy/llm-02-p2-team05/pull/178) | [20261211_presentation_feedback.md](conversations/20261211_presentation_feedback.md) |
 | 2026-12-11 | `pmj1124` | feat/웹: 사이트 전체 둥근 모서리를 네모형(4px)으로 통일 | [#179](https://github.com/LLM-Academy/llm-02-p2-team05/pull/179) | [20261211_square_corners.md](conversations/20261211_square_corners.md) |
+| 2026-12-11 | `so-jung0729` | rename/웹: 안경원 화면을 apps/optical로 이동 | [#180](https://github.com/LLM-Academy/llm-02-p2-team05/pull/180) | [20261211_optical_split.md](conversations/20261211_optical_split.md) |

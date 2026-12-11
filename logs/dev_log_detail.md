@@ -2559,3 +2559,15 @@
     - 원래 동그라미인 것(`50%`: 채움 체크, 받은 문의 첫 글자, 진행 점, 로딩 표시 등)은 그대로 둡니다.
     - 상세페이지·카탈로그 안에 AI가 만드는 디자인(`editor.js`의 도형 모서리)은 건드리지 않았습니다.
     - 색, 글, 배치, 순서는 바꾸지 않았습니다.
+
+### [#180](https://github.com/LLM-Academy/llm-02-p2-team05/pull/180) rename/웹: 안경원 화면을 apps/optical로 이동
+
+- `so-jung0729` · `rename/web-optical-page` → `dev` · 16:40 병합 · 파일 2개 · +41 −0
+- 대화 기록: [20261211_optical_split.md](conversations/20261211_optical_split.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 화면 `apps/web/shop.html`을 `apps/optical/index.html`로 옮겼습니다. 내용은 그대로입니다.
+
+    **왜 바꿨나**
+    안경원 화면을 브랜드 웹과 따로 배포하기 위해서입니다.
