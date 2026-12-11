@@ -2597,3 +2597,15 @@
     (PR 본문에 변경 내용 없음)
 - 미확인
     - | 합친 경쟁사 보고서(`competitor_detail_page_merged_v1.html`)와 겹치는 부분 | 미확인 |
+
+### [#184](https://github.com/LLM-Academy/llm-02-p2-team05/pull/184) docs/기획: 데이터 명세 v2 착용샷을 12/11 기획안 기준으로 맞춤
+
+- `lovechoi527` · `claude/project-thread-vha02q` → `dev` · 17:09 병합 · 파일 3개 · +199 −2
+- 대화 기록: [20261211_data_spec_wearing_shot.md](conversations/20261211_data_spec_wearing_shot.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    데이터 명세 v2의 제품 사진 절에서 착용 사진을 "확장"에서 "이번 판 포함"으로 바꿨습니다. 기준은 12/11 에이전트 기획 v3의 사진 스튜디오 절입니다. 수정 전 옛 판은 `docs/plan/backup/`에 그대로 보관했습니다. 대화 기록도 함께 넣었습니다.
+
+    **왜 바꿨나**
+    12/11 기획안에서 착용샷을 AI가 만들기로 정했는데, 데이터 명세 v2는 아직 "확장, 이번 판 자리 없음"이라고 적혀 있어 서로 어긋났습니다. 생성 이미지 금지 문장에도 착용샷 예외를 더했습니다.
