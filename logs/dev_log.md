@@ -186,3 +186,4 @@
 | 2026-12-11 | `so-jung0729` | docs/기획: 안경원 도매몰 유저 플로우와 화면 예시 구도 추가 | [#187](https://github.com/LLM-Academy/llm-02-p2-team05/pull/187) | [20261211_optical_mall_userflow.md](conversations/20261211_optical_mall_userflow.md) |
 | 2026-12-11 | `pmj1124` | feat/web: 7번 유형 고르기 화면 추가 | [#188](https://github.com/LLM-Academy/llm-02-p2-team05/pull/188) | [20261211_type_pick.md](conversations/20261211_type_pick.md) |
 | 2026-12-11 | `so-jung0729` | fix/웹: 카카오 연결 때 동의 항목을 요청하지 않도록 수정 | [#189](https://github.com/LLM-Academy/llm-02-p2-team05/pull/189) | [20261211_kakao_scope.md](conversations/20261211_kakao_scope.md) |
+| 2026-12-11 | `so-jung0729` | docs/데일리: 5일차 1차 시제품과 시연 피드백 PDF 추가 | [#190](https://github.com/LLM-Academy/llm-02-p2-team05/pull/190) | [20261211_daily_prototype.md](conversations/20261211_daily_prototype.md) |
