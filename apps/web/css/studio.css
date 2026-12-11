@@ -1468,4 +1468,6 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 #pform .pf-brand { border-radius: 12px; box-shadow: inset 0 0 0 1px #e4dfd4; background: #fff; overflow: hidden; }
 #pform .pf-brand:focus-within { box-shadow: inset 0 0 0 2px #6b5224; }
 #pform .pf-brand > span { margin: 1px 0 1px 1px; border: 0; border-right: 1px solid #e4dfd4; border-radius: 11px 0 0 11px; background: #f6f3ee; color: #4a443a; }
-#pform .pf-brand > input, #pform .pf-brand > input:focus-visible { margin: 0; border-radius: 0 12px 12px 0; box-shadow: none; background: transparent; }
+#pform .pf-brand > input, #pform .pf-brand > input:focus-visible { margin: 0; border-radius: 0 12px 12px 0; box-shadow: none; background: transparent; }/* 질문 설명: 왼쪽 좁은 칸 대신 질문과 답 아래에 가로로 길게 */
+.bc .bcards .bf > .bf-hint { grid-column: 1 / -1; grid-row: auto; order: 99; margin-top: 12px; }
+.bc .bcards .bf > .pf-brand + .bf-hint { grid-column: 2; order: 0; margin-top: 8px; }
