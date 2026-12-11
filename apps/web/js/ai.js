@@ -1,14 +1,18 @@
 // AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착샷.
 // 키는 서버에만 있습니다. 서버가 꺼져 있으면 AI 없이 기존 화면 그대로 동작합니다.
-const AI_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8000" : ""; // 서버를 배포하면 여기에 주소를 넣습니다
+const AI_SERVER = ""; // 배포한 AI 서버 주소. 여기 적지 않고 Vercel 환경 변수 AI_SERVER_URL에 넣으면 배포할 때 채워집니다
+const AT_HOME = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const AI_URL = AT_HOME ? "http://localhost:8000" : AI_SERVER;
 const AI = { text: false, image: false, busy: {}, err: {}, read: null, note: "", shops: {}, wear: { mode: "wear", model: "", pose: "front", scene: "studio", item: -1, src: "", shots: [], seed: 1 } };
 
 async function callAI(path, body) {
-  const form = body instanceof FormData;
+  const form = body instanceof FormData, headers = form || !body ? {} : { "Content-Type": "application/json" };
+  const token = body && sb ? (await sb.auth.getSession()).data.session?.access_token : ""; // 서버가 로그인을 확인합니다
+  if (token) headers.Authorization = "Bearer " + token;
   let r;
   try {
-    r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers: form ? {} : { "Content-Type": "application/json" }, signal: AbortSignal.timeout(240000) } : { signal: AbortSignal.timeout(5000) });
-  } catch { throw new Error("AI 서버에 연결하지 못했습니다. 서버가 켜져 있는지 확인해 주세요."); }
+    r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers, signal: AbortSignal.timeout(240000) } : { signal: AbortSignal.timeout(20000) });
+  } catch { throw new Error("AI 서버에 연결하지 못했습니다. " + (AT_HOME ? "서버가 켜져 있는지 확인해 주세요." : "잠시 뒤 다시 해 주세요.")); }
   const out = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof out.detail === "string" ? out.detail : "AI가 처리하지 못했습니다. 다시 해 주세요.");
   return out;
@@ -21,7 +25,7 @@ async function withAI(name, job) {
 }
 const busyHTML = (text) => `<p class="ai-busy" role="status"><span aria-hidden="true"></span>${text}</p>`;
 const errHTML = (name) => (AI.err[name] ? `<p class="bf-err" role="alert">${esc(AI.err[name])}</p>` : "");
-const offHTML = (kind) => (AI[kind] ? "" : `<p class="inote">지금은 AI 서버에 연결되어 있지 않습니다. 서버를 켠 뒤 새로 고침해 주세요.</p>`);
+const offHTML = (kind) => (AI[kind] ? "" : `<p class="inote">지금은 AI 서버에 연결되어 있지 않습니다. ${AT_HOME ? "서버를 켠 뒤" : "잠시 뒤"} 새로 고침해 주세요.</p>`);
 
 // AI에 보내는 사실. 연락처는 보내지 않습니다.
 function aiFacts(p = S) {
@@ -55,7 +59,7 @@ function readHTML() {
       <p>카탈로그 PDF, 엑셀 단가표, 소개서, 안경 사진을 대강 올려 주세요. 여기에 끌어다 놓아도 됩니다.</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 제품 설명을 붙여 넣으세요…">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
-      ${errHTML("read")}${offHTML("text")}<p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 사진. 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요.</p></div></section>`;
+      ${errHTML("read")}${offHTML("text")}<p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 사진. 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요. 모두 더해 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</p></div></section>`;
 }
 function reviewHTML(r) {
   const form = view !== "brand", p = r.products[r.at];
@@ -78,12 +82,28 @@ function reviewHTML(r) {
     ${others.length ? `<h3>다른 제품</h3><ul class="ai-take">${others.map(([x, i]) => `<li><label><input type="checkbox" data-take="n:${i}"${DB.items.some((p) => p.a.name && p.a.name.toLowerCase().endsWith(String(x.find((f) => f.key === "name")?.value || "?").toLowerCase())) ? "" : " checked"}><b>${nameOf(x, i)}</b><span>작업실에 새 제품으로 넣기 (${x.length}칸)</span></label></li>`).join("")}</ul>` : ""}
     <p class="acts">${none ? "" : `<button type="button" class="main" data-ai="take">고른 것 채우기</button>`}<button type="button" class="sub" data-ai="read-close">${none ? "다시 올리기" : "그만두기"}</button></p></section>`;
 }
+// Vercel은 한 번에 4.5MB까지만 받습니다. 더 크면 Supabase에 올리고 AI 서버에는 위치만 보냅니다.
+const DIRECT = 4_000_000;
+async function readStored(list, body) {
+  const box = sb.storage.from("ai-uploads"), paths = [];
+  try {
+    for (const f of list) {
+      const path = `${USER.id}/${crypto.randomUUID()}`, { error } = await box.upload(path, f);
+      if (error) throw new Error(`${f.name}: 파일을 올리지 못했습니다. 잠시 뒤 다시 해 주세요.`);
+      paths.push(path); body.append("paths", path); body.append("names", f.name);
+    }
+    return await callAI("read", body);
+  } finally { if (paths.length) await box.remove(paths).catch(() => {}); }
+}
 function readFiles(files) {
-  const of = S, list = [...files].slice(0, 6), body = new FormData();
-  list.forEach((f) => body.append("files", f));
+  const of = S, list = [...files].slice(0, 6), body = new FormData(), all = list.reduce((sum, f) => sum + f.size, 0), stored = all > DIRECT && sb && USER;
+  if (!stored) list.forEach((f) => body.append("files", f));
   if (AI.note.trim()) body.append("note", AI.note);
   return withAI("read", async () => {
-    const out = await callAI("read", body);
+    const big = list.find((f) => f.size > 10_000_000);
+    if (big) throw new Error(`${big.name}: 10MB보다 큽니다.`);
+    if (all > 14_000_000) throw new Error("파일을 모두 더해 14MB까지 올릴 수 있습니다.");
+    const out = await (stored ? readStored(list, body) : callAI("read", body));
     const order = [...out.glasses].sort((a, b) => (b.view === "front") - (a.view === "front"));
     AI.read = { ...out, of, at: 0, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
   });

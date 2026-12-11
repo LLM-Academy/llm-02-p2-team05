@@ -407,6 +407,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   if (full) {
     $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, brand: brandHTML, form: formHTML, info: infoHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    if (screen === "home") homeMotion(); else wallOff?.();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   save();
 }

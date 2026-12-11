@@ -2,13 +2,15 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
+from src import supabase
 from src.agent import llm, tasks, wearing
 from src.agent.files import FileError
 
-router = APIRouter(prefix="/ai")
+router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 모두 로그인해야 씀
+open_router = APIRouter(prefix="/ai")  # 로그인 없이
 MAX_FILE, MAX_ALL, MAX_FILES = 10_000_000, 14_000_000, 6
 
 
@@ -45,17 +47,23 @@ class ChatIn(CopyIn):
     now: dict | None = None
 
 
-@router.get("/status")
+@open_router.get("/status")
 def status():
     """어떤 AI를 쓸 수 있는지. 키 값은 돌려주지 않습니다."""
     return {"text": llm.has_text(), "image": llm.has_image()}
 
 
 @router.post("/read")
-def read(files: list[UploadFile] = File(default=[]), note: str = Form(default="", max_length=20_000)):
-    if not files and not note.strip():
+def read(
+    files: list[UploadFile] = File(default=[]), note: str = Form(default="", max_length=20_000),
+    paths: list[str] = Form(default=[]), names: list[str] = Form(default=[]),  # 크기가 커서 Supabase에 올려 둔 파일의 위치와 이름
+    token: str = Depends(supabase.login),
+):
+    if len(paths) != len(names):
+        raise HTTPException(400, "파일 이름이 빠졌습니다. 다시 올려 주세요.")
+    if not files and not paths and not note.strip():
         raise HTTPException(400, "파일이나 글을 넣어 주세요.")
-    if len(files) > MAX_FILES:
+    if len(files) + len(paths) > MAX_FILES:
         raise HTTPException(400, f"파일은 한 번에 {MAX_FILES}개까지 올릴 수 있습니다.")
     uploads = []
     for f in files:
@@ -63,6 +71,11 @@ def read(files: list[UploadFile] = File(default=[]), note: str = Form(default=""
         if len(data) > MAX_FILE:
             raise HTTPException(400, f"{f.filename}: 10MB보다 큽니다.")
         uploads.append((f.filename or "", data))
+    for path, name in zip(paths, names):
+        data = run(supabase.take_file, token, path)
+        if len(data) > MAX_FILE:
+            raise HTTPException(400, f"{name}: 10MB보다 큽니다.")
+        uploads.append((name, data))
     if sum(len(d) for _, d in uploads) > MAX_ALL:
         raise HTTPException(400, "파일을 모두 더해 14MB까지 올릴 수 있습니다.")
     return run(tasks.read_files, uploads, note)
