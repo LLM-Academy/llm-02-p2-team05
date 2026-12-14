@@ -3605,3 +3605,14 @@
 - 미확인
     - | 4 | 사진 공개 후 8개 템플릿 화면을 다시 본다 | 사진 공개 상태에서 화면 확인 | 미확인 |
     - | 5 | 신규 브랜드 4곳(베타포인트 등) 상세 화면이 나온다 | 화면 확인 | 미확인 |
+
+### [#254](https://github.com/LLM-Academy/llm-02-p2-team05/pull/254) feat/안경원: 브랜드 목록에 브랜드 로고 표시
+
+- `so-jung0729` · `feat/optical-brand-logo` → `dev` · 04:16 병합 · 파일 4개 · +45 −1
+- 대화 기록: [20261215_optical_brand_logo.md](conversations/20261215_optical_brand_logo.md)
+- 변경 내용
+
+    - 안경원 도매몰 브랜드 목록에서 글자 원 대신 브랜드 로고를 보여 줍니다.
+    - 로고 주소는 승인된 상세 문구(`pages.copy.brand_page.logo`)의 값을 그대로 씁니다. 새 로고 파일은 만들지 않았습니다.
+    - 로고가 없는 브랜드는 기존 글자 원을 씁니다.
+    - 바뀐 파일: `apps/optical/js/products_db.js`, `apps/optical/js/mall.js`, `apps/optical/css/mall.css`

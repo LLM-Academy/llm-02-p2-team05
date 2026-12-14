@@ -244,3 +244,4 @@
 | 2026-12-14 | `seongjihan-19` | fix/서버: 시연 시드의 중복 제품 10개 제거, 숨김 상태 맞추기 | [#251](https://github.com/LLM-Academy/llm-02-p2-team05/pull/251) | [20261214_demo_seed_cleanup.md](conversations/20261214_demo_seed_cleanup.md) |
 | 2026-12-15 | `lovechoi527` | feat/안경원: 도매몰을 프로토타입에 맞춤 (카테고리 서랍, 제안·문의, 맞춤 추천) | [#252](https://github.com/LLM-Academy/llm-02-p2-team05/pull/252) | [20261215_optical_category_layout.md](conversations/20261215_optical_category_layout.md) |
 | 2026-12-15 | `so-jung0729` | feat/안경원: 가상 브랜드·상품 상세페이지와 사진 표시 | [#253](https://github.com/LLM-Academy/llm-02-p2-team05/pull/253) | [20261215_optical_virtual_data.md](conversations/20261215_optical_virtual_data.md) |
+| 2026-12-15 | `so-jung0729` | feat/안경원: 브랜드 목록에 브랜드 로고 표시 | [#254](https://github.com/LLM-Academy/llm-02-p2-team05/pull/254) | [20261215_optical_brand_logo.md](conversations/20261215_optical_brand_logo.md) |
