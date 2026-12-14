@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 
 from src.main import app
+from src.api.ai import AGENTS
 
 NOW = datetime.now(timezone.utc)
 U1 = "aaaaaaaa-1111-1111-1111-111111111111"
@@ -69,7 +70,7 @@ def test_run_started_before_midnight_still_shows_while_running(client, db):
 
 def test_live_with_no_runs(client, db):
     s = client.get("/api/live").json()
-    assert s["running"] == 0 and s["users"] == [] and s["recent"] == [] and len(s["agents"]) == 8
+    assert s["running"] == 0 and s["users"] == [] and s["recent"] == [] and len(s["agents"]) == len(AGENTS)
 
 
 def test_cleanup_also_removes_old_runs(client, db):

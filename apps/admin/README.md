@@ -57,7 +57,8 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 2. `apps/server/sql/ai_calls_v1.sql` (AI 호출 기록)
 3. `apps/server/sql/ai_runs_v1.sql` (AI 실행 기록, 대시보드)
 4. `apps/server/sql/ai_calls_v2.sql` (호출 기록에 키 번호, 대시보드 "키")
-5. [sql/admin_v1.sql](sql/admin_v1.sql) (작업 기록, 테스트 실행·항목)
+5. `apps/server/sql/ai_calls_v3.sql` (유형 추천, 적는 동안 확인, 브랜드·안경 추천, 검수 AI도 기록되게 허용 목록 넓힘)
+6. [sql/admin_v1.sql](sql/admin_v1.sql) (작업 기록, 테스트 실행·항목)
 
 ## 배포 (사람이 한 번)
 
