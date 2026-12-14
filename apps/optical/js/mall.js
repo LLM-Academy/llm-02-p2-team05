@@ -81,7 +81,11 @@ async function saveShop() {
 const specLine = (x) => [x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(" ");
 // why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
 const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span><span>${esc([specLine(x), x.price ? "등급 " + x.price : "도매가 문의"].filter(Boolean).join(", "))}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
-const badge = (name, cls = "") => `<span class="mark ${cls}" aria-hidden="true">${firstOf(name)}</span>`;
+// 브랜드 로고가 있으면 글자 원 대신 로고를 씁니다 (products_db.js가 BRANDS.logo를 채웁니다)
+const badge = (name, cls = "") => {
+  const logo = (typeof BRANDS !== "undefined" && BRANDS.find((b) => b.name === name)?.logo) || "";
+  return logo ? `<span class="mark logo ${cls}" aria-hidden="true"><img src="${esc(logo)}" alt=""></span>` : `<span class="mark ${cls}" aria-hidden="true">${firstOf(name)}</span>`;
+};
 const sec = (title, more, body, id = "") => `<section class="sec-m"${id ? ` id="${id}" tabindex="-1"` : ""}><div class="sec-h"><h2>${title}</h2>${more}</div>${body}</section>`;
 const link = (href, text, cls = "more") => `<a class="${cls}" href="#${href}">${text}</a>`;
 const empty = (title, text, buttons = "") => `<div class="empty"><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}${buttons ? `<p class="go">${buttons}</p>` : ""}</div>`;
