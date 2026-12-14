@@ -3438,3 +3438,19 @@
 
     **왜 바꿨나**
     - 웹 화면에서 DL 제품 사진을 쓰기 위해서입니다. 사진은 직접 찍은 것입니다.
+
+### [#243](https://github.com/LLM-Academy/llm-02-p2-team05/pull/243) feat/서버: 시연용 브랜드 DB 추가 (사진 제외)
+
+- `seongjihan-19` · `feat/server-demo-brand-db` → `dev` · 16:50 병합 · 파일 9개 · +82414 −1
+- 대화 기록: [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    시연용 브랜드 5곳·제품 512개의 텍스트 데이터(JSON·CSV)와 Supabase 시드 SQL을 `apps/server/sql/demo/`에 넣었습니다. 서버 README에 시연 시드 실행 순서를 한 줄 추가했습니다.
+
+    **왜 바꿨나**
+    시연용 브랜드 DB를 저장소에 보관하고, Supabase 표에 넣을 수 있게 하기 위함입니다. 사진(약 198MB)은 git에 올리지 않고 팀 결정대로 Supabase Storage `product-photos` 상자에만 올립니다.
+- 미확인
+    - | 2 | 시연 제품이 도매몰에 안 보인다 | 시드의 `hidden_at` 값 확인 (코드만) | 미확인 (실제 DB에서 확인 안 함) |
+    - | 3 | Supabase SQL Editor에서 시드가 오류 없이 실행된다 | 사람이 직접 실행 | 미확인 |
+    - | 4 | 사진 상자에서 사진 주소가 열린다 | Storage `product-photos`에 `demo/images/` 올린 뒤 확인 | 미확인 |

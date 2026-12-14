@@ -233,3 +233,4 @@
 | 2026-12-14 | `so-jung0729` | feat/optical: 내 매장 대시보드와 매장 정보 카드 폭 수정 | [#239](https://github.com/LLM-Academy/llm-02-p2-team05/pull/239) | [20261214_optical_dashboard_commit.md](conversations/20261214_optical_dashboard_commit.md) |
 | 2026-12-14 | `so-jung0729` | feat/optical: 안경원 도매몰이 Supabase 제품 표를 읽어 보여 줌 | [#240](https://github.com/LLM-Academy/llm-02-p2-team05/pull/240) | [20261214_optical_products_db.md](conversations/20261214_optical_products_db.md) |
 | 2026-12-14 | `seongjihan-19` | feat/웹: DL 제품 사진 9장 추가 (DL-01~06, 직접 촬영) | [#242](https://github.com/LLM-Academy/llm-02-p2-team05/pull/242) | [20261214_dalion_product_images.md](conversations/20261214_dalion_product_images.md) |
+| 2026-12-14 | `seongjihan-19` | feat/서버: 시연용 브랜드 DB 추가 (사진 제외) | [#243](https://github.com/LLM-Academy/llm-02-p2-team05/pull/243) | [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md) |
