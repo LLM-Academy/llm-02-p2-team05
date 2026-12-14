@@ -3466,3 +3466,18 @@
 
     **왜 바꿨나**
     웹에 DB 읽기 코드가 없어서 DB에 있는 안경을 화면에 띄울 수 없었습니다. `mall_data.js` 주석에 "DB 제품 표가 생기면 승인된 안경을 보여 준다"고 적혀 있던 설계를 따랐습니다.
+
+### [#244](https://github.com/LLM-Academy/llm-02-p2-team05/pull/244) feat/서버: Dalion 브랜드·제품 6개 옮기기 SQL 추가
+
+- `seongjihan-19` · `feat/server-demo-brand-db` → `dev` · 17:26 병합 · 파일 3개 · +84 −0
+- 대화 기록: [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    옛 표(`brands_old_20261214`, `products_old_20261214`)에 있던 Dalion 브랜드 1행과 제품 6행을 새 표 구조로 옮기는 SQL을 `apps/server/sql/demo/dalion_brand_seed_v1.sql`에 추가했습니다. 색상 13행과 도매몰용 상세페이지(optician 승인) 6행을 함께 넣습니다.
+
+    **왜 바꿨나**
+    PR #243이 이미 병합된 뒤에 같은 브랜치에 커밋을 더해 푸시했기 때문에, 이 변경은 병합된 PR에 들어가지 않았습니다. 그래서 새 PR로 올립니다.
+- 미확인
+    - | 2 | Supabase SQL Editor에서 오류 없이 실행된다 | 사람이 직접 실행 | 미확인 |
+    - | 3 | 실행 후 도매몰에 Dalion 제품 6개가 보인다 | 도매몰 코드 수정 전이라 화면에서는 안 보일 수 있음 | 미확인 |
