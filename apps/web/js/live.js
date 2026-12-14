@@ -137,11 +137,11 @@ function morphIn(box, html) {
 /* 4. 화면 */
 function liveNow() {
   const { copy, shots, design } = LIVE.jobs, said = [];
-  if (copy?.state === "run") said.push(copy.ai === "check" ? "쓴 글에 지어낸 말이 없는지 검수하고 있습니다" : "판매처에 맞춰 글을 쓰고 있습니다");
+  if (copy?.state === "run") said.push(copy.ai === "review" ? "쓴 글에 지어낸 말이 없는지 검수하고 있습니다" : "판매처에 맞춰 글을 쓰고 있습니다");
   if (shots?.state === "run") said.push(`사진 ${shots.tiles.length}장 가운데 ${shots.tiles.filter((t) => t.image).length}장을 그렸습니다`);
   if (design?.state === "run") {
     const d = liveSaid(design);
-    said.push(d.html ? "페이지를 위에서부터 쌓고 있습니다" : d.css ? "색과 배치를 짜고 있습니다" : d.plan ? "디자인 계획을 세우고 있습니다" : design.again ? "다른 AI에게 다시 부탁했습니다" : "안경 사진을 보고 디자인을 구상하고 있습니다");
+    said.push(design.ai === "review" ? "페이지 글에 지어낸 말이 없는지 검수하고 있습니다" : d.html ? "페이지를 위에서부터 쌓고 있습니다" : d.css ? "색과 배치를 짜고 있습니다" : d.plan ? "디자인 계획을 세우고 있습니다" : design.again ? "다른 AI에게 다시 부탁했습니다" : "안경 사진을 보고 디자인을 구상하고 있습니다");
   }
   if (said.length) return said.join(". ") + ".";
   const failed = LIVE_STEPS.filter(([k]) => LIVE.jobs[k]?.state === "fail").map(([, t]) => t);

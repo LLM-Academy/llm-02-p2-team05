@@ -59,15 +59,17 @@ python -m venv .venv
 | `GET /ai/status` | 어떤 키가 있는지 (값은 보여 주지 않음) |
 | `POST /ai/read` | 파일·글에서 제품·브랜드 정보 뽑기 (PDF, DOCX, XLSX, PPTX, HWPX, TXT, CSV, 사진) |
 | `POST /ai/live` | 적는 동안 확인: 서로 안 맞는 값, 더 적을 칸, 쓸 만한 문구 (작은 모델만) |
-| `POST /ai/summary` | 정보 요약: 근거 있는 강점 모두(8개까지)와 꼭 넣을 내용 |
+| `POST /ai/summary` | 정보 요약: 근거 있는 강점을 개수 제한 없이 모두 찾고 꼭 넣을 내용도 고름 |
 | `POST /ai/kind` | 유형(카테고리) 추천: 안경 전문 / 패션몰 / 종합몰 가운데 하나와 이유 |
-| `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만, 맞는 곳 모두 10곳까지) |
+| `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만, 맞는 곳을 개수 제한 없이 모두) |
+| `POST /ai/brands` | 안경원 도매몰의 브랜드·안경 추천 (안경원 웹이 보낸 매장 정보와 브랜드·안경 목록 안에서만, 브랜드, 안경, 브랜드+안경 묶음을 개수 제한 없이 맞는 만큼. 이유마다 근거(안경·값)를 받아 확인하고, 근거가 없으면 뺌. 그다음 검수 AI가 자료에 없는 말, 기준에 안 맞는 근거를 걸러 냄. [구조도](../../docs/agent/20261214_brand_recommend_v1.md)) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
 | `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 디자인 틀 8종 중 하나를 골라 그 틀 코드를 바탕으로 씀. 글과 사진은 빈자리만 받고 화면이 채움 |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글. 안경원은 샘플 제안, 온라인몰은 입점 신청서용. 함께 넣는 사진은 화면이 정함 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
+- **검수 AI**: 글을 쓰는 AI(read, summary, shops, brands, copy, design, message, chat)는 모두 코드 검사 뒤 같은 검수 AI(`src/agent/review.py`, `prompts/review.md`)를 한 번 더 거칩니다. 걸린 글은 빼고(디자인은 알리기만) 답에 `dropped`(뺀 글과 이유), `checked`(검수했는지)를 붙입니다. 자세한 표는 [에이전트 구조 6-6절](../../docs/agent/20261211_agent_architecture_v1.md).
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
 - 디자인은 먼저 틀을 고릅니다: 요청에 틀 이름이나 느낌("틀 F", "고급스럽게")이 있으면 그 틀, 일부만 고치는 요청이면 지금 틀, 아니면 작은 모델(`prompts/design_pick.md`)이 사진·판매처를 보고 지금과 다른 틀을 고릅니다. 고른 틀 파일(`src/agent/designs/`)을 `ref`로 함께 보내고, 결과 첫 section에 `tpl-<틀>` class를 붙여 다음에 어느 틀인지 압니다.
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.

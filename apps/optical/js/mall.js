@@ -52,7 +52,8 @@ async function saveShop() {
 }
 
 /* 화면 조각 */
-const cards = (list) => `<ul class="goods">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand).name)}</span><span>${esc([x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(", "))}</span><span class="price">도매가 문의</span></a></li>`).join("")}</ul>`;
+// why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
+const cards = (list, why = {}) => `<ul class="goods">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand).name)}</span><span>${esc([x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(", "))}</span><span class="price">도매가 문의</span></a>${why[x.id] ? `<div class="fit">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
 const badge = (name) => `<span class="mark" aria-hidden="true">${firstOf(name)}</span>`;
 const kindsOf = (id) => [...new Set(itemsOf(id).map((x) => x.short || x.material))].join("·");
 const sec = (title, more, body) => `<section class="sec-m"><div class="sec-h"><h2>${title}</h2>${more}</div>${body}</section>`;
@@ -74,31 +75,70 @@ function waiting() {
 // 주소의 안경을 찾지 못함. 받은 제안을 아직 불러오는 중일 수 있음
 const gone = () => (USER && joined() && ["idle", "wait", "fail"].includes(MD.state) ? waiting() : empty("더는 볼 수 없는 안경입니다", "", link("brands", "브랜드관 보기", "main")));
 
-/* 4. 추천. 매장 정보와 확인된 제품 값만으로 고릅니다. AI는 아직 쓰지 않습니다. */
+/* 4. 추천. AI 서버가 고른 것(recommend.js)이 오면 그것을, 아니면 매장 정보와 제품 값으로 정한 규칙을 씁니다.
+   추천마다 이유(why), 근거(ev: 어느 안경의 어떤 값), 매장 기준(want)을 함께 둡니다. 개수는 정하지 않고 맞는 만큼. */
 const infoDone = () => { const s = meta().shop || {}; return !!(s.ages?.length && s.price && s.style?.length); };
-const REASON = {
-  material: (l) => { const x = l.find((i) => i.group === "titanium"); return x && `소재를 본다면 티타늄 테(${x.weight}g)가 있습니다`; },
-  fit: (l) => { const x = [...l].sort((a, b) => a.weight - b.weight)[0]; return x && x.weight <= 20 && `가벼운 테(${x.weight}g)가 있습니다`; },
-  design: (l) => { const n = Math.max(0, ...l.map((i) => i.colors)); return n >= 3 && `색이 ${n}가지인 안경이 있습니다`; },
-  few: (l) => { const n = Math.min(...l.map((i) => i.moq ?? Infinity)); return n <= 30 && `${n}장부터 주문할 수 있습니다`; },
+const styleName = (k) => STYLES.find(([v]) => v === k)?.[1] || "";
+// 규칙: 매장 기준마다 맞는 안경 값. best: 여러 안경 가운데 가장 맞는 것
+const RULE = {
+  material: { ok: (x) => x.group === "titanium", best: (a, b) => a.weight - b.weight, ev: (x) => `소재 ${x.material}`, why: (x) => `소재를 보신다면 ${x.name}의 소재가 ${x.material}입니다.` },
+  fit: { ok: (x) => x.weight <= 20, best: (a, b) => a.weight - b.weight, ev: (x) => `무게 ${x.weight}g`, why: (x) => `착용감을 보신다면 ${x.name}의 무게가 ${x.weight}g입니다.` },
+  design: { ok: (x) => x.colors >= 3, best: (a, b) => b.colors - a.colors, ev: (x) => `색 ${x.colors}가지`, why: (x) => `디자인을 보신다면 ${x.name}의 색이 ${x.colors}가지입니다.` },
+  few: { ok: (x) => x.moq <= 30, best: (a, b) => a.moq - b.moq, ev: (x) => `최소 주문 ${x.moq}장`, why: (x) => `한정 생산이라면 ${x.name}의 최소 주문이 ${x.moq}장입니다.` },
 };
+function ruleWhy(list) { // 안경 목록에서 매장 기준에 맞는 것. 맞는 기준이 없으면 null
+  const hits = meta().shop.style.map((k) => RULE[k] && [k, list.filter(RULE[k].ok).sort(RULE[k].best)[0]]).filter((h) => h && h[1]);
+  if (!hits.length) return null;
+  return { why: hits.map(([k, x]) => RULE[k].why(x)).join(" "), ev: hits.map(([k, x]) => ({ name: x.name, text: RULE[k].ev(x) })), want: styleName(hits[0][0]), n: hits.length };
+}
+const aiOn = () => REC.state === "ok" && REC.key === recKey();
+const fromAI = (p) => ({ why: p.reason, ev: p.evidence || [], want: p.want || "", ai: true });
 function picks() {
   if (!USER || !joined() || !infoDone()) return [];
-  const { style } = meta().shop;
-  return BRANDS.map((b) => ({ b, why: style.map((k) => REASON[k]?.(itemsOf(b.id))).filter(Boolean) })).filter((x) => x.why.length).sort((a, b) => b.why.length - a.why.length).slice(0, 3);
+  if (aiOn()) return REC.picks.map((p) => ({ b: brandOf(p.id), unknown: p.unknown, ...fromAI(p) }));
+  return BRANDS.map((b) => ({ b, ...ruleWhy(itemsOf(b.id)) })).filter((x) => x.why).sort((a, b) => b.n - a.n);
 }
-function pickHTML() {
+function itemPicks() {
+  if (!USER || !joined() || !infoDone()) return [];
+  if (aiOn()) return REC.items.map((p) => ({ x: ITEMS.find((i) => i.id === p.id), ...fromAI(p) }));
+  return ITEMS.map((x) => ({ x, ...ruleWhy([x]) })).filter((a) => a.why).sort((a, b) => b.n - a.n);
+}
+// 브랜드+안경 묶음. AI가 고른 묶음이 있으면 그것을, 아니면 추천 브랜드마다 규칙에 맞는 그 브랜드 안경 모두.
+function setPicks() {
+  if (aiOn() && REC.sets.length) return REC.sets.map((p) => ({ b: brandOf(p.id), list: p.items.map((id) => ITEMS.find((i) => i.id === id)), ...fromAI(p) }));
+  const fits = itemPicks().map((p) => p.x);
+  return picks().map((p) => ({ ...p, list: fits.filter((x) => x.brand === p.b.id) })).filter((x) => x.list.length);
+}
+const whyOf = (list) => Object.fromEntries(list.map((p) => [p.x.id, p]));
+// 근거: 매장 기준과, 이유에 쓴 안경 값
+const proof = ({ ev = [], want = "" }) => (ev.length || want ? `<p class="proof">${want ? `<span class="want-tag">매장 기준: ${esc(want)}</span>` : ""}${ev.map((e) => `<span>${esc(e.name)} · ${esc(e.text)}</span>`).join("")}</p>` : "");
+const reasonHTML = (p) => `<p class="reason">${esc(p.why)}</p>${proof(p)}`;
+// 추천 묶음은 세 가지로 나눠 봅니다: 브랜드+안경(기본), 브랜드, 안경
+const REC_TABS = [["set", "브랜드+안경"], ["brand", "브랜드"], ["item", "안경"]];
+function pickHTML(tab) {
   const list = picks();
-  if (!list.length) return "";
-  const s = meta().shop, want = [...AGES.filter(([k]) => s.ages.includes(k)), ...PRICES.filter(([k]) => k === s.price), ...STYLES.filter(([k]) => s.style.includes(k))].map(([, t]) => t).join(", ");
-  return `<section class="picks"><h1>${esc(meta().biz?.shopName)}에 맞는 브랜드</h1><a class="want" href="#my">${esc(want)} 기준. 고치기</a><div class="pick-list">${list.map(({ b, why }) => `<article><div class="who">${badge(b.name)}<div><h2>${esc(b.name)}</h2><p>${esc(why[0])}</p><p class="peek">가격대는 아직 모름</p></div></div>${cards(itemsOf(b.id).slice(0, 2))}${link(`brand/${b.id}`, "브랜드관 보기", "sub")}</article>`).join("")}</div></section>`;
+  const fits = itemPicks(), sets = setPicks();
+  if (!list.length && !fits.length && !sets.length) return "";
+  const fallback = sets.length ? "set" : list.length ? "brand" : "item";
+  const t = REC_TABS.some(([k]) => k === tab) ? tab : fallback;
+  const count = { set: sets.length, brand: list.length, item: fits.length }; // 개수는 정하지 않고 맞는 만큼
+  const s = meta().shop, want = [...AGES.filter(([k]) => s.ages.includes(k)), ...PRICES.filter(([k]) => k === s.price), ...STYLES.filter(([k]) => s.style.includes(k))].map(([, x]) => x).join(", ");
+  const by = aiOn() ? `AI가 매장 정보와 안경 값을 보고 골랐습니다. ${REC.checked ? "검수 AI가 이유를 한 번 더 확인했고, " : "검수 AI가 확인하지 못했습니다. "}이유 아래에 근거가 된 값이 있습니다` : REC.state === "wait" ? "AI가 더 맞는 곳을 찾는 중입니다" : "정해진 규칙으로 골랐습니다";
+  const head = (p, more = "") => `<div class="who">${badge(p.b.name)}<div><h2>${esc(p.b.name)}</h2>${reasonHTML(p)}${more}</div></div>`;
+  const body = {
+    set: () => (!sets.length ? `<p class="blank">함께 들일 묶음을 찾지 못했습니다.</p>` : `<div class="pick-list">${sets.map((p) => `<article>${head(p)}${cards(p.list)}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub")}</article>`).join("")}</div>`),
+    brand: () => `<div class="pick-list">${list.map((p) => `<article>${head(p, `<p class="peek">${esc(p.unknown || "가격대는 아직 모름")} · ${kindsOf(p.b.id)} 안경 ${itemsOf(p.b.id).length}개</p>`)}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub")}</article>`).join("")}</div>`,
+    item: () => (fits.length ? cards(fits.map((p) => p.x), whyOf(fits)) : `<p class="blank">맞는 안경을 찾지 못했습니다.</p>`),
+  }[t]();
+  return `<section class="picks"><h1>${esc(meta().biz?.shopName)}에 맞는 추천</h1><a class="want" href="#my">${esc(want)} 기준. 고치기</a><p class="ai-by" role="status">${by}</p>
+    <nav class="filter rec-tabs" aria-label="추천 나눠 보기">${REC_TABS.map(([k, x]) => `<a href="#home?r=${k}"${k === t ? ' aria-current="true"' : ""}>${x} ${count[k]}</a>`).join("")}</nav>${body}</section>`;
 }
 
 /* 화면 */
 const PAGE = {
-  home() {
+  home(_, q) {
     if (!ITEMS.length) return empty("곧 안경이 올라옵니다");
-    const mine = USER && joined(), rec = pickHTML(), fresh = mine ? MD.proposals.filter((p) => !p.seen_at).slice(0, 3) : [];
+    const mine = USER && joined(), rec = pickHTML(q.get("r")), fresh = mine ? MD.proposals.filter((p) => !p.seen_at).slice(0, 3) : [];
     const hero = `<section class="hero"><div><h1>매장에 들일 안경을<br>찾는다면</h1><p>브랜드를 둘러보고 샘플을 문의하세요</p>${link("items", "안경 보러 가기", "main")}</div>${art(ITEMS[0], 1)}</section>`;
     const fill = mine && !infoDone() ? `<p class="strip"><span>매장 정보를 적으면 브랜드를 추천해 드립니다.</span>${link("my", "적으러 가기", "sub")}</p>` : "";
     const props = fresh.length ? sec(`새로 들어온 제안 ${newCount()}`, link("proposals", "모아 보기"), `<ul class="props">${fresh.map(proposalRow).join("")}</ul>`) : "";
@@ -121,7 +161,7 @@ const PAGE = {
   brand(id) {
     const b = brandOf(id);
     if (!b) return empty("없는 브랜드입니다", "", link("home", "첫 화면으로", "main"));
-    const list = itemsOf(id), why = picks().find((x) => x.b.id === id)?.why[0];
+    const list = itemsOf(id), why = picks().find((x) => x.b.id === id);
     if (!list.length) return `<h1>${esc(b.name)}</h1>${empty("지금 볼 수 있는 안경이 없습니다", "", link("brands", "브랜드 목록", "main"))}`;
     const span = (k, unit) => { // 안경마다 다르면 범위로
       const v = [...new Set(list.map((x) => x[k]))];
@@ -130,7 +170,7 @@ const PAGE = {
     };
     const samples = [...new Set(list.map((x) => x.sample))];
     const about = [["한 줄 소개", b.motto], ["시작한 해", b.year && `${b.year}년`], ["시작한 이야기", b.story]].filter(([, v]) => v);
-    return `<header class="who big">${badge(b.name)}<div><h1>${esc(b.name)}</h1><p>${kindsOf(id)} 안경테</p>${why ? `<p class="why">추천 이유: ${esc(why)}</p>` : ""}</div></header>
+    return `<header class="who big">${badge(b.name)}<div><h1>${esc(b.name)}</h1><p>${kindsOf(id)} 안경테</p>${why ? `<div class="why"><b>추천 이유</b>${reasonHTML(why)}</div>` : ""}</div></header>
       <nav class="filter" aria-label="브랜드관 안에서 이동"><button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-items">안경 ${list.length}</button><button type="button" data-jump="b-terms">거래 조건</button></nav>
       <section class="b-about" id="b-about" tabindex="-1">${art(list[0])}<div><h2>브랜드 소개</h2>${about.length ? `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : `<p>${kindsOf(id)} 안경테를 만듭니다.</p>`}</div></section>
       <section class="sec-m" id="b-items" tabindex="-1"><h2>안경</h2>${cards(list)}</section>
@@ -146,10 +186,10 @@ const PAGE = {
       const page = p.link?.startsWith(BRAND_WEB) ? `<p class="page"><a class="sub" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">브랜드가 만든 상세페이지 보기</a></p>` : "";
       return `${from}<div class="detail one"><div><p class="by">${esc(x.brandName)}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>도매가</dt><dd>문의</dd></dl>${page}${buy}</div></div>`;
     }
-    const rest = itemsOf(x.brand).filter((i) => i.id !== id);
+    const rest = itemsOf(x.brand).filter((i) => i.id !== id), fit = itemPicks().find((p) => p.x.id === id);
     const colors = x.colorNames ? (x.colorNames.length ? `<div class="colors names">${x.colorNames.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "") : x.colors > 1 ? `<div class="colors" role="group" aria-label="색 고르기">${Array.from({ length: x.colors }, (_, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}">${art(x, i)}C${i + 1}</button>`).join("")}</div>` : "";
     return `${from}<div class="detail"><div><div class="big-art">${art(x)}</div>${colors}${x.photo ? "" : `<p class="peek">사진을 준비하고 있어 그림으로 보여 드립니다. 색은 예시입니다.</p>`}</div>
-      <div><p class="by">${link(`brand/${x.brand}`, esc(x.brandName))}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭 / 코 다리 / 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd><dt>소재</dt><dd>${esc(known(x.material))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${known(x.sample)}</dd><dt>도매가</dt><dd>문의</dd></dl>${buy}</div></div>
+      <div><p class="by">${link(`brand/${x.brand}`, esc(x.brandName))}</p><h1>${esc(x.name)}</h1>${fit ? `<div class="why"><b>추천 이유</b>${reasonHTML(fit)}</div>` : ""}<dl class="spec"><dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭 / 코 다리 / 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd><dt>소재</dt><dd>${esc(known(x.material))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${known(x.sample)}</dd><dt>도매가</dt><dd>문의</dd></dl>${buy}</div></div>
       ${sec("브랜드가 만든 상세페이지", "", x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", "", cards(rest)) : ""}`;
   },
   proposals(_, q) {
@@ -224,6 +264,7 @@ function readHash(at = here()) {
 }
 let asking = ""; // 문의를 적는 중인 안경과 사람
 function paintMall(force) {
+  loadRec(); // 매장 정보가 바뀌었을 때만 AI에 다시 묻습니다
   paintTop();
   paintSent();
   const { base, id, q } = readHash(), page = $("#page");

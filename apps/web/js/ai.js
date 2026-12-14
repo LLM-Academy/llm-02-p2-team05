@@ -94,7 +94,7 @@ function reviewHTML(r) {
   const others = r.products.map((x, i) => [x, i]).filter(([, i]) => !form || i !== r.at);
   const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
   const none = !prod && !brand && !others.length && !r.photos.length;
-  return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}
+  return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}${checkNote(r)}
     ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}
     ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
     ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
@@ -157,7 +157,7 @@ function summaryHTML() {
   if (AI.busy.summary) return `<section class="ai-sum">${busyHTML("AI가 강점을 정리하고 있습니다.")}</section>`;
   const x = S.sum, old = x && x.key !== copyKey();
   return `<section class="ai-sum"><div class="ai-sum-top"><h2>AI 요약</h2>${AI.text ? `<button type="button" class="sub" data-ai="summary">${x ? "다시 정리" : "강점 정리하기"}</button>` : ""}</div>${errHTML("summary")}
-    ${x ? `${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}${x.strengths.length ? `<ul>${x.strengths.map((s) => `<li><b>${esc(s.name)}</b><small>근거: ${esc(s.evidence.join(", "))}</small></li>`).join("")}</ul>` : `<p>근거가 있는 강점을 아직 찾지 못했습니다. 정보를 더 적어 주세요.</p>`}${x.customer ? `<p>맞는 고객: ${esc(x.customer)}</p>` : ""}${x.conflicts.length ? `<p class="bf-err">확인해 주세요: ${esc(x.conflicts.join(" / "))}</p>` : ""}` : ""}</section>`;
+    ${x ? `${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}${x.strengths.length ? `<ul>${x.strengths.map((s) => `<li><b>${esc(s.name)}</b><small>근거: ${esc(s.evidence.join(", "))}</small></li>`).join("")}</ul>` : `<p>근거가 있는 강점을 아직 찾지 못했습니다. 정보를 더 적어 주세요.</p>`}${x.customer ? `<p>맞는 고객: ${esc(x.customer)}</p>` : ""}${checkNote(x)}${x.conflicts.length ? `<p class="bf-err">확인해 주세요: ${esc(x.conflicts.join(" / "))}</p>` : ""}` : ""}</section>`;
 }
 
 /* 적는 동안 확인 (브랜드 정보·제품 정보 화면): 값을 바꾸고 1초 쉬면 AI가 값끼리 맞는지, 더 적을 것, 쓸 만한 문구를 알려 줍니다.
@@ -259,7 +259,9 @@ function aiShops() {
 }
 
 /* 홍보물 글과 말로 고치기 */
-const droppedText = (r) => (r.dropped.length ? ` 근거를 확인하지 못한 문장 ${r.dropped.length}개는 뺐습니다.` : "") + (r.checked ? "" : " 다만 AI 검수를 하지 못했으니 글을 한 번 더 봐 주세요.");
+// 검수 AI(서버 review.py)의 결과. 모든 AI 답에 dropped(뺀 글과 이유)와 checked(검수했는지)가 옵니다.
+const droppedText = (r) => (r?.dropped?.length ? ` 근거를 확인하지 못한 문장 ${r.dropped.length}개는 뺐습니다.` : "") + (r?.checked === false ? " 다만 AI 검수를 하지 못했으니 글을 한 번 더 봐 주세요." : "");
+const checkNote = (r) => (droppedText(r) ? `<p class="bf-hint ai-check">${esc(droppedText(r).trim())}</p>` : "");
 function aiCopy() {
   if (!AI.text || demo || copyNow()) return;
   const of = S, key = copyKey(), was = confirmed();
@@ -287,7 +289,8 @@ function aiDesign(note = "") {
     }
     if (hand) of.edit.page = blankEdit();
     of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed; ED.loose = null;
-    of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`].filter(Boolean).join(" ") });
+    const flagged = r.dropped?.length ? `검수 AI가 근거를 확인하지 못한 글이 있습니다. 고쳐 주세요: ${r.dropped.map((x) => `"${x.text}"(${x.why})`).join(", ")}` : "";
+    of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`, flagged, r.checked === false && "다만 AI 검수를 하지 못했으니 페이지 글을 한 번 더 봐 주세요."].filter(Boolean).join(" ") });
   }));
 }
 function aiRevise(text) {
@@ -495,7 +498,7 @@ async function aiClick(what, button) {
       AI.busy.msg = v; render();
       const about = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []), 함께보내는것: [...pitchImages(x).map((p) => p.name), "카탈로그 PDF"].join(", "), 형식: forMall(x) ? "입점 신청서용 소개 글" : "샘플 제안 메시지" };
       const out = await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), ...Object.fromEntries(Object.entries(about).filter(([, y]) => y)), 언어: "한국어" } });
-      if (pitchKey(of) === key) { setPitch(v, out.body, of); save(); }
+      if (pitchKey(of) === key) { setPitch(v, out.body, of, out); save(); }
     });
   }
   if (name === "wear") return makeShot();

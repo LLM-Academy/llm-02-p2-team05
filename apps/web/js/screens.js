@@ -595,7 +595,7 @@ function shopHTML() {
   const chips = (k, t, opts, cur) => `<div><h2>${t}</h2><div class="bf-chips" role="group" aria-label="${t}">${opts.map(([v, name]) => `<button type="button" data-want="${k}" data-v="${esc(v)}" aria-pressed="${cur.includes(v)}">${esc(name)}</button>`).join("")}</div></div>`;
   return `<div class="wide kpage spage">${head}
     <p class="tip">승인한 홍보물을 보낼 곳을 골라 주세요. 여러 곳을 골라도 됩니다.${real ? "" : " 예시 판매처이며 실제 업체가 아닙니다."}</p>
-    ${ai?.wait ? busyHTML("AI가 맞는 판매처를 고르고 있습니다.") : ""}
+    ${ai?.wait ? busyHTML("AI가 맞는 판매처를 고르고 있습니다.") : checkNote(ai)}
     <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span><span>${esc(label(PRICES, w.price))}</span><span>${esc(labels(TARGETS, w.ages))}</span></p><button type="button" class="link" data-do="want-open" aria-expanded="${wantOpen}">${wantOpen ? "조건 닫기" : "조건 바꾸기"}</button></div>
     ${wantOpen ? `<div class="sp-want">${chips("price", "가격대", PRICES, [w.price])}${chips("age", "주 고객", TARGETS, w.ages)}<div><h2>유형</h2><p>${esc(S.kind === "set" ? "정하지 않음" : kindName())} <button type="button" class="link" data-do="type">유형 바꾸기</button></p></div></div>` : ""}
     ${list.length ? `<ul class="kinds sp-${list.length}">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>위의 조건을 바꾸거나 다른 유형을 골라 주세요. 판매처를 고르지 않아도 링크와 PDF는 받을 수 있습니다.</p></div>`}
