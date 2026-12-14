@@ -1,6 +1,7 @@
 // 제품 표(Supabase products)를 읽어 도매몰 목록에 넣습니다. 설명: apps/server/sql/products_v1.sql
 // 공개 읽기 정책(products: read, anon)만 씁니다. 로그인 정보나 비밀 키는 쓰지 않습니다.
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.
+const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price 등급 코드 (금액은 아직 정하지 않음)
 (async () => {
   if (demo || !CONFIG.url || !CONFIG.key) return;
   try {
@@ -31,7 +32,7 @@
         moq: p.moq ?? undefined,
         lead: p.lead_days ?? undefined,
         sample: p.sample || "",
-        price: p.price || "",
+        price: GRADE[p.price] || p.price || "",
         link: p.link || "",
         frame: p.shape || "",
         rim: p.rim || "",

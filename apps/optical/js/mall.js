@@ -84,7 +84,7 @@ async function saveShop() {
 /* 화면 조각 */
 const specLine = (x) => [x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(" ");
 // why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
-const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span><span>${esc([specLine(x), "도매가 문의"].filter(Boolean).join(", "))}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
+const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span><span>${esc([specLine(x), x.price ? "등급 " + x.price : "도매가 문의"].filter(Boolean).join(", "))}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
 const badge = (name, cls = "") => `<span class="mark ${cls}" aria-hidden="true">${firstOf(name)}</span>`;
 const sec = (title, more, body, id = "") => `<section class="sec-m"${id ? ` id="${id}" tabindex="-1"` : ""}><div class="sec-h"><h2>${title}</h2>${more}</div>${body}</section>`;
 const link = (href, text, cls = "more") => `<a class="${cls}" href="#${href}">${text}</a>`;
@@ -243,7 +243,7 @@ const PAGE = {
     const buy = `<p class="buy">${askOf(id) ? link("my", "문의했습니다", "sub") : link(`ask/${id}`, "샘플 문의", "main")}</p>`;
     if (x.real) { // 실제로 받은 제안. 자세한 값은 브랜드가 만든 상세페이지에 있음. 다른 주소로 가는 링크는 보여 주지 않음
       const page = p.link?.startsWith(BRAND_WEB) ? `<p class="page"><a class="sub" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">브랜드가 만든 상세페이지 보기</a></p>` : "";
-      return `${from}<div class="detail one"><div class="buybox"><p class="by">${esc(x.brandName)}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>도매가</dt><dd>문의</dd></dl>${page}${buy}</div></div>`;
+      return `${from}<div class="detail one"><div class="buybox"><p class="by">${esc(x.brandName)}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>도매가</dt><dd>${esc(x.price ? "등급 " + x.price : "문의")}</dd></dl>${page}${buy}</div></div>`;
     }
     const rest = itemsOf(x.brand).filter((i) => i.id !== id), mine = itemPicks(), rank = mine.findIndex((p) => p.x.id === id), fit = mine[rank];
     const colors = x.colorNames ? (x.colorNames.length ? `<div class="colors names">${x.colorNames.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "") : x.colors > 1 ? `<div class="colors" role="group" aria-label="색 고르기">${Array.from({ length: x.colors }, (_, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}">${art(x, i)}C${i + 1}</button>`).join("")}</div>` : "";
