@@ -743,6 +743,8 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .mail select:disabled { opacity: 1; color: var(--steel); background-color: #eceff1; cursor: not-allowed; }
 .auth .f input::placeholder { color: #858b8f; }
 .auth .f input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #51626f; }
+.auth .pw-hint { margin: -6px 0 0; font-size: 14px; line-height: 1.6; color: var(--steel); word-break: keep-all; }
+.auth .grid .pw-hint { grid-column: 1 / -1; }
 .auth .roles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .auth .role { position: relative; display: grid; gap: 4px; padding: 18px 20px 18px 58px; border-radius: 4px; background: #f6f9fa; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .auth .role input { position: absolute; opacity: 0; }
