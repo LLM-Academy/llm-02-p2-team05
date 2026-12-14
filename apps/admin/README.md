@@ -25,7 +25,7 @@ AI가 돌아가는 모습과 데이터를 개발자가 보고, 테스트(e2e·AI
 
 - 지우는 일은 두 번에 나눕니다. "몇 개인지 보기"로 숫자를 보고, 그 숫자를 그대로 보내야 지웁니다 (그 사이 바뀌면 거절). 지우기 **전에** 작업 기록을 남기고, 기록을 못 남기면 지우지 않습니다.
 - 모든 값은 글자로만 화면에 넣습니다 (HTML로 해석하지 않음). 사용자가 넣은 글과 AI 답은 애초에 기록하지 않습니다.
-- e2e·하네스 워크플로(`e2e.yml`, `ai-harness.yml`)는 다음 PR에서 넣습니다. 그 전에는 실행하기가 GitHub 오류를 보여 줍니다.
+- 실행하기는 GitHub Actions의 `e2e.yml`·`ai-harness.yml`을 부릅니다. 두 워크플로가 저장소에 없거나 토큰 권한이 없으면 GitHub 오류를 보여 주고, 그 실행은 error로 남습니다.
 
 ## 내 컴퓨터에서 실행
 
@@ -60,6 +60,16 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 3. Vercel 관리자 프로젝트의 환경 변수(**Production**)에 `.env.example`의 값을 넣습니다. 비밀 키(`SUPABASE_SECRET_KEY`, `GITHUB_TOKEN`, `TEST_REPORT_TOKEN`)는 **Preview에 넣지 않는 것**을 권장합니다. 미리보기는 PR마다 새 주소가 생기므로, 화면만 확인하고 데이터는 운영 주소에서 봅니다.
 4. Vercel 프로젝트 Settings → Deployment Protection을 켭니다 (팀원만 열 수 있게). 관리자 확인(ADMIN_USER_IDS)과 별개로 한 겹 더 막습니다 `[확인 필요: 무료 요금제에서 되는 범위]`.
 5. `GITHUB_TOKEN`은 fine-grained 토큰으로 이 저장소만, 권한은 Actions: Read and write만 줍니다.
+6. 테스트 실행용 GitHub Secrets (e2e·하네스 워크플로가 씀):
+
+   | Secret | 값 |
+   | --- | --- |
+   | `ADMIN_URL` | 관리자 앱 운영 주소 (`https://...`). 결과를 보낼 곳 |
+   | `ADMIN_REPORT_TOKEN` | 관리자 앱 `TEST_REPORT_TOKEN`과 같은 값 |
+   | `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD` | "시험 데이터"로 만든 계정 하나 (비밀번호는 `TEST_ACCOUNT_PASSWORD`로 정한 값) |
+   | `SUPABASE_PUBLISHABLE_KEY` | 공개 키 (하네스가 시험 계정으로 로그인할 때) |
+
+   워크플로는 `GITHUB_WORKFLOW_REF`(기본 `dev`) 브랜치의 파일로 돕니다. GitHub가 기본 브랜치(`main`)에도 그 워크플로 파일이 있어야 실행을 받는지는 `[확인 필요]`입니다. `dev → main` 자동 승격 뒤에는 둘 다 있습니다.
 
 `main`에 들어가면 `.github/workflows/deploy-admin.yml`이 테스트를 돌린 뒤 운영으로 배포합니다. `dev`로 가는 PR은 미리보기로 배포합니다.
 
