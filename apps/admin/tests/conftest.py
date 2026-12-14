@@ -41,7 +41,7 @@ class FakeDB:
         rows = [dict(r) for r in self.tables.get(table, []) if self._match(r, params)]
         if order := params.get("order"):
             col, _, way = order.partition(".")
-            rows.sort(key=lambda r: str(r.get(col)), reverse=way == "desc")
+            rows.sort(key=lambda r: (0, r[col], "") if isinstance(r.get(col), int) else (1, 0, str(r.get(col))), reverse=way == "desc")
         return rows[int(params.get("offset", 0)):][: int(params.get("limit", 10_000))]
 
     def count(self, table, params=None):
@@ -52,7 +52,8 @@ class FakeDB:
         out = []
         for r in rows:
             r = dict(r)
-            r.setdefault("id", str(uuid.uuid4()))
+            # 실제 표처럼: test_runs는 uuid, 나머지(identity)는 1부터 늘어나는 숫자
+            r.setdefault("id", str(uuid.uuid4()) if table == "test_runs" else len(self.tables.get(table, [])) + 1)
             self.tables.setdefault(table, []).append(r)
             out.append(r)
         return out

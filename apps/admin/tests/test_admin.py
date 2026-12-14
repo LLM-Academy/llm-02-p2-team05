@@ -180,3 +180,8 @@ def test_compare_two_harness_runs(client, db):
         ids.append(rid)
     rows = client.get(f"/api/tests/compare?a={ids[0]}&b={ids[1]}").json()["rows"]
     assert [(r["name"], r["diff"]) for r in rows] == [("a", 0.3), ("b", -0.3)]
+
+
+def test_fake_db_keeps_insert_order_like_identity(db):
+    db.insert("test_cases", [{"name": n} for n in "abcdefghij"])
+    assert [r["name"] for r in db.select("test_cases", {"order": "id.asc"})] == list("abcdefghij")
