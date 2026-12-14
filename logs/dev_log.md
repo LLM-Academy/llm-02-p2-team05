@@ -202,3 +202,4 @@
 | 2026-12-14 | `so-jung0729` | feat/관리자: 개발자용 관리자 앱 추가 (AI 기록, 데이터 관리, 테스트 실행, 따로 배포) | [#203](https://github.com/LLM-Academy/llm-02-p2-team05/pull/203) | [20261214_admin_app.md](conversations/20261214_admin_app.md) |
 | 2026-12-14 | `lovechoi527` | docs/발표: 중간 발표 구성안, 원고, 예상 질문 초안 | [#204](https://github.com/LLM-Academy/llm-02-p2-team05/pull/204) | [20261213_pitch_draft.md](conversations/20261213_pitch_draft.md) |
 | 2026-12-14 | `so-jung0729` | feat/테스트: e2e와 AI 하네스 워크플로 추가 (결과는 관리자 앱으로) | [#206](https://github.com/LLM-Academy/llm-02-p2-team05/pull/206) | [20261214_e2e_harness.md](conversations/20261214_e2e_harness.md) |
+| 2026-12-14 | `so-jung0729` | feat/서버: 디자인 AI가 상세페이지·카탈로그 틀 8종을 불러와 쓰게 함 | [#207](https://github.com/LLM-Academy/llm-02-p2-team05/pull/207) | [20261214_design_templates.md](conversations/20261214_design_templates.md) |
