@@ -1,0 +1,67 @@
+name: 관리자 앱 배포 (Vercel)
+
+# apps/admin(개발자용 관리자 앱)을 사용자 웹과 다른 Vercel 프로젝트에 올립니다. 순서: apps/admin/README.md "배포"
+# - dev로 가는 PR: 테스트 + 미리보기 배포 (미리보기에는 비밀 키를 넣지 않는 것을 권장. README 참고)
+# - main: 테스트 + 운영 배포
+# 필요한 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID (브랜드 웹과 같음), VERCEL_ADMIN_PROJECT_ID
+# 비밀 키(SUPABASE_SECRET_KEY, GITHUB_TOKEN 등)는 GitHub가 아니라 Vercel 관리자 프로젝트의 환경 변수에만 둡니다.
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/deploy-admin.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/deploy-admin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-admin-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_ADMIN_PROJECT_ID }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: apps/admin/.python-version
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  deploy:
+    needs: test
+    # fork에서 온 PR은 Secrets를 받지 못하므로 건너뜁니다.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vercel CLI 설치
+        run: npm install --global vercel@latest
+
+      - name: 배포 (main이면 운영, 그 밖은 미리보기)
+        run: |
+          if [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::VERCEL_ADMIN_PROJECT_ID가 없어 관리자 앱을 배포하지 않았습니다."
+            exit 0
+          fi
+          flag=""
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then flag="--prod"; fi
+          url=$(vercel deploy --cwd apps/admin $flag --yes --token="$VERCEL_TOKEN")
+          echo "관리자 앱 배포: ${url}" >> "$GITHUB_STEP_SUMMARY"

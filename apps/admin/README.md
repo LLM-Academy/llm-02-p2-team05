@@ -1,0 +1,82 @@
+# apps/admin — 개발자용 관리자 앱
+
+AI가 돌아가는 모습과 데이터를 개발자가 보고, 테스트(e2e·AI 하네스)를 실행하는 화면입니다. 사용자 웹(`apps/web`, `apps/optical`)과 **다른 Vercel 프로젝트**에 올립니다. 기획: [docs/plan/20261214_admin_page_needs_v1.md](../../docs/plan/20261214_admin_page_needs_v1.md)
+
+## 왜 따로 두나
+
+- 모두의 데이터를 읽고 지울 수 있는 Supabase 비밀 키와, GitHub Actions를 실행하는 토큰을 이 프로젝트에만 둡니다. 사용자 웹·AI 서버에는 이 키가 없습니다.
+- 주소가 달라 사용자가 알 일이 없고, 관리자 앱 배포가 실패해도 사용자 웹은 그대로입니다.
+
+## 화면
+
+| 메뉴 | 화면 | 하는 일 |
+| --- | --- | --- |
+| AI 기록 | 상태판 | AI 서버가 켜져 있는지, 관리자 앱 키가 채워졌는지(이름만), 최근 하루 실제로 답한 모델 |
+| | 호출 기록 | `ai_calls`를 기능·지시문·모델·결과·기간으로 찾기. 줄을 누르면 같은 화면 요청에 딸린 호출(다시 묻기, 다음 모델)만 봄 |
+| | 사용량·한도 | 오늘 모두/한 사람 횟수와 한도(500/100), 날짜별 사용, 한도 80% 넘은 사람 |
+| | 품질·비용 | 지시문별 성공률, 다시 물은 비율, 다음 모델로 넘어간 비율, p50/p95 시간, 토큰, 유료일 때 비용, 지시문 버전 |
+| 데이터 관리 | 표 둘러보기 | 표별 줄 수와 최근 50줄. 문의 연락처는 가림. 고치기는 하지 않음 |
+| | 정리 작업 | 지우지 못한 업로드 파일(1시간 넘음), 오래된 AI 호출 기록(기본 30일), 시험 계정의 오늘 사용 횟수 |
+| | 시험 데이터 | 지어낸 브랜드·안경원 계정 만들기(`@eyeon.test`), 한 번에 지우기 |
+| | 작업 기록 | 누가 언제 무엇을 지우거나 만들었는지 (`admin_actions`, 덧붙이기만 함) |
+| 테스트 실행 | 실행하기 | e2e나 AI 하네스를 미리보기·운영 주소로 GitHub Actions에서 실행 |
+| | 실행 목록·상세 | 결과, 항목별 통과/실패와 이유, Actions 실행 링크(스크린샷·로그) |
+| | 하네스 비교 | 두 번의 하네스 결과를 항목별 점수로 비교 (지시문을 고치기 전·후) |
+
+- 지우는 일은 두 번에 나눕니다. "몇 개인지 보기"로 숫자를 보고, 그 숫자를 그대로 보내야 지웁니다 (그 사이 바뀌면 거절). 지우기 **전에** 작업 기록을 남기고, 기록을 못 남기면 지우지 않습니다.
+- 모든 값은 글자로만 화면에 넣습니다 (HTML로 해석하지 않음). 사용자가 넣은 글과 AI 답은 애초에 기록하지 않습니다.
+- e2e·하네스 워크플로(`e2e.yml`, `ai-harness.yml`)는 다음 PR에서 넣습니다. 그 전에는 실행하기가 GitHub 오류를 보여 줍니다.
+
+## 내 컴퓨터에서 실행
+
+```powershell
+cd apps/admin
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt
+copy .env.example .env
+.venv\Scripts\python -m uvicorn src.main:app --reload --port 8810
+```
+
+<http://localhost:8810/>을 엽니다. 로그인 없이 화면만 보려면 `.env`에 `ADMIN_LOGIN=off`를 넣습니다 (Vercel에서는 무시). 키가 비어 있으면 각 화면이 어떤 키가 없는지 알려 줍니다.
+
+테스트 (실제 Supabase·GitHub를 부르지 않음):
+
+```powershell
+.venv\Scripts\python -m pytest -q
+```
+
+## Supabase 준비 (사람이 한 번)
+
+SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
+
+1. `apps/server/sql/ai_server_v1.sql` (이미 했으면 건너뜀)
+2. `apps/server/sql/ai_calls_v1.sql` (AI 호출 기록)
+3. [sql/admin_v1.sql](sql/admin_v1.sql) (작업 기록, 테스트 실행·항목)
+
+## 배포 (사람이 한 번)
+
+1. Vercel에서 새 프로젝트를 만듭니다 (Root Directory는 비워 둠. 워크플로가 `apps/admin`을 올림).
+2. 프로젝트 id를 GitHub Secrets `VERCEL_ADMIN_PROJECT_ID`에 넣습니다. `VERCEL_TOKEN`, `VERCEL_ORG_ID`는 브랜드 웹과 같습니다.
+3. Vercel 관리자 프로젝트의 환경 변수(**Production**)에 `.env.example`의 값을 넣습니다. 비밀 키(`SUPABASE_SECRET_KEY`, `GITHUB_TOKEN`, `TEST_REPORT_TOKEN`)는 **Preview에 넣지 않는 것**을 권장합니다. 미리보기는 PR마다 새 주소가 생기므로, 화면만 확인하고 데이터는 운영 주소에서 봅니다.
+4. Vercel 프로젝트 Settings → Deployment Protection을 켭니다 (팀원만 열 수 있게). 관리자 확인(ADMIN_USER_IDS)과 별개로 한 겹 더 막습니다 `[확인 필요: 무료 요금제에서 되는 범위]`.
+5. `GITHUB_TOKEN`은 fine-grained 토큰으로 이 저장소만, 권한은 Actions: Read and write만 줍니다.
+
+`main`에 들어가면 `.github/workflows/deploy-admin.yml`이 테스트를 돌린 뒤 운영으로 배포합니다. `dev`로 가는 PR은 미리보기로 배포합니다.
+
+## 환경 변수
+
+[.env.example](.env.example)에 이름과 설명이 있습니다. 아직 팀이 정하지 않은 값(관리자 정하는 방법 D4, 기록 보관 기간 D3, 시험 계정 도메인 D8, 서버가 비밀 키를 쓸지 D1)은 `[결정 필요]`로 표시했습니다.
+
+## 폴더
+
+| 위치 | 내용 |
+| --- | --- |
+| `src/main.py` | 앱 시작, 보안 헤더, 화면 파일 내기, `/config.js`(로그인 공개 값) |
+| `src/auth.py` | 관리자 확인 (Supabase 로그인 + `ADMIN_USER_IDS`), Actions 결과 받기 확인 |
+| `src/supabase.py` | 비밀 키로 표·계정·파일 다루기 |
+| `src/github.py` | 워크플로 실행, 실행 목록 |
+| `src/actions.py` | 작업 기록 남기기 |
+| `src/api/` | `ai.py`(AI 기록), `data.py`(데이터 관리), `tests.py`(테스트 실행) |
+| `web/` | 화면 (`index.html`, `admin.css`, `admin.js`) |
+| `sql/` | Supabase에서 한 번 실행할 SQL |
+| `tests/` | 테스트 (가짜 Supabase·GitHub) |

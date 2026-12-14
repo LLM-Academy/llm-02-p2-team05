@@ -1,0 +1,65 @@
+/* EyeOn 관리자: 브랜드 웹과 같은 색 (apps/web/css), 정보가 많은 화면이라 작은 글씨 */
+:root {
+  --paper: #ffffff; --mist: #f7f6f4; --line: #dddad4; --steel: #57544e; --ink: #111111;
+  --accent: #7a5f2c; --ok: #1f6f43; --bad: #a3261d; --warn: #8a4b00; --blue: #2457a6;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: var(--mist);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-size: 14px; }
+button, input, select { font: inherit; }
+button { border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+button.ghost, .sub button, nav button { background: transparent; color: var(--ink); border-color: var(--line); }
+button.danger { background: var(--bad); border-color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+input, select { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; }
+
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #111; color: #fff; position: sticky; top: 0; z-index: 2; }
+.top .tag { font-size: 12px; border: 1px solid #fff6; border-radius: 99px; padding: 1px 8px; }
+.top nav { display: flex; gap: 4px; margin-left: 16px; }
+.top nav button { color: #fff; border-color: transparent; }
+.top nav button.on { border-color: #fff; }
+.top .who { margin-left: auto; font-size: 12px; opacity: .8; }
+.top .ghost { color: #fff; border-color: #fff6; }
+
+main { padding: 16px 20px 60px; max-width: 1400px; margin: 0 auto; }
+.sub { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.sub button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 10px; }
+.card.narrow { max-width: 420px; margin: 40px auto; }
+.card.narrow label { display: block; margin: 10px 0; }
+.card.narrow input { width: 100%; margin-top: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.stat { font-size: 26px; font-weight: 700; }
+.hint { color: var(--steel); font-size: 12px; margin: 4px 0 10px; }
+.msg { color: var(--bad); min-height: 1em; margin: 4px 0; white-space: pre-wrap; }
+.msg.good { color: var(--ok); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--mist); font-weight: 600; position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.mono { font-family: Consolas, monospace; font-size: 12px; }
+tr.click { cursor: pointer; }
+tr.click:hover td { background: #faf8f3; }
+tr.group td { border-top: 2px solid var(--ink); }
+.scroll { overflow: auto; max-height: 70vh; }
+
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid currentColor; }
+.s-ok, .s-passed { color: var(--ok); }
+.s-rate_limit, .s-busy, .s-timeout, .s-queued, .s-running, .s-skipped { color: var(--warn); }
+.s-bad_shape, .s-low_quality { color: var(--blue); }
+.s-error, .s-failed { color: var(--bad); }
+.yes { color: var(--ok); font-weight: 700; }
+.no { color: var(--bad); font-weight: 700; }
+
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar.near > i { background: var(--bad); }
+.cols { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+.cols div { flex: 1; background: var(--accent); min-height: 2px; position: relative; }
+.cols span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--steel); }
+pre { background: var(--mist); padding: 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 0; }
