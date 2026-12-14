@@ -34,6 +34,7 @@ revoke all on public.ai_calls from anon, authenticated;
 -- 서버가 사용자 토큰으로 부릅니다. 누가 불렀는지는 토큰으로 정합니다.
 -- 한계: 로그인한 사람이 이 함수를 직접 불러 가짜 줄을 넣을 수 있습니다. 그래서 아래로 줄입니다.
 --   - 오늘 AI를 쓴 사람만, 하루 줄 수는 오늘 AI 사용 횟수 × 20까지 (한 요청에 다시 묻기·모델 바꾸기를 합쳐 20번이면 넉넉함)
+--     사용 횟수는 한 사람 한도(100)까지만 셈하므로 하루 2,000줄을 넘지 못함. 같은 사람이 동시에 불러도 차례로 셈
 --   - 기능 주소·공급자·지시문 이름·결과는 정해 둔 값만
 --   - 관리자 앱은 오류 문구 등 모든 값을 글자로만 보여 줍니다 (HTML로 해석하지 않음)
 create or replace function public.log_ai_call(rows jsonb) returns int
@@ -41,6 +42,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
   today date := (now() at time zone 'Asia/Seoul')::date;
+  per_user constant int := 100;  -- ai_server_v1.sql의 use_ai()와 같게
   used int;
   kept int;
   n int;
@@ -51,7 +53,8 @@ begin
   if jsonb_typeof(rows) is distinct from 'array' or jsonb_array_length(rows) > 50 then
     raise exception 'rows must be an array of at most 50' using errcode = '22023';
   end if;
-  select u.calls into used from public.ai_usage u where u.day = today and u.user_id = me;
+  perform pg_advisory_xact_lock(hashtext('log_ai_call:' || me::text));  -- 같은 사람의 동시 호출을 차례로
+  select least(u.calls, per_user) into used from public.ai_usage u where u.day = today and u.user_id = me;
   if used is null then
     raise exception 'no ai use today' using errcode = '42501';
   end if;
