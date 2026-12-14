@@ -3411,3 +3411,18 @@
     매장 정보 카드가 `.dash-grid`의 1.6fr 열에 갇혀 좁아 보였습니다. 한 칸 전체 폭으로 바꿨습니다.
 - 미확인
     - | 2 | 브랜드·안경원 DB 값이 화면에 나온다 | Supabase REST 익명 조회 | 미확인 (`brands` 401, `products` 칼럼 불일치 `[확인 필요]`) |
+
+### [#240](https://github.com/LLM-Academy/llm-02-p2-team05/pull/240) feat/optical: 안경원 도매몰이 Supabase 제품 표를 읽어 보여 줌
+
+- `so-jung0729` · `feat/optical-products-db` → `dev` · 15:33 병합 · 파일 5개 · +100 −3
+- 대화 기록: [20261214_optical_products_db.md](conversations/20261214_optical_products_db.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 도매몰이 Supabase `products` 표를 공개 키로 읽어 안경 목록을 보여 줍니다. 표가 비었거나 못 읽으면 기존 예시 데이터를 그대로 씁니다.
+
+    **왜 바꿨나**
+    웹에 DB 읽기 코드가 없어서 DB에 있는 안경을 화면에 띄울 수 없었습니다. `mall_data.js` 주석에 "DB 제품 표가 생기면 승인된 안경을 보여 준다"고 적혀 있던 설계를 따랐습니다.
+- 미확인
+    - | 3 | DB 안경이 화면에 그려진다 | 공개 키를 넣은 상태에서 확인 | 미확인 |
+    - | 4 | 가격 칸 표기가 맞다 | DB `price` 값 확인 | 미확인 (`high` 등 등급 코드) |
