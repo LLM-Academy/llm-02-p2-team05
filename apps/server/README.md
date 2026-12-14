@@ -50,12 +50,13 @@ python -m venv .venv
 | `POST /ai/summary` | 정보 요약 |
 | `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
-| `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 글과 사진은 빈자리만 받고 화면이 채움 |
+| `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 디자인 틀 8종 중 하나를 골라 그 틀 코드를 바탕으로 씀. 글과 사진은 빈자리만 받고 화면이 채움 |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
+- 디자인은 먼저 틀을 고릅니다: 요청에 틀 이름이나 느낌("틀 F", "고급스럽게")이 있으면 그 틀, 일부만 고치는 요청이면 지금 틀, 아니면 작은 모델(`prompts/design_pick.md`)이 사진·판매처를 보고 지금과 다른 틀을 고릅니다. 고른 틀 파일(`src/agent/designs/`)을 `ref`로 함께 보내고, 결과 첫 section에 `tpl-<틀>` class를 붙여 다음에 어느 틀인지 압니다.
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
 - AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
@@ -76,7 +77,7 @@ python -m venv .venv
 | 폴더 | 내용 |
 | --- | --- |
 | `src/api/` | 웹이 부르는 주소 |
-| `src/agent/` | AI 기능. `prompts/`는 지시문, `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
+| `src/agent/` | AI 기능. `prompts/`는 지시문, `designs/`는 디자인 AI가 불러 보는 틀 8종(`apps/web/templates/`의 상세페이지 시안 3종·카탈로그 틀 5종을 AI 규칙대로 옮긴 것), `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
 | `sql/` | Supabase에서 한 번 실행할 SQL |
 | `main.py`, `vercel.json` | Vercel 배포용 |

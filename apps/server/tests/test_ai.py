@@ -1,4 +1,5 @@
 import io
+import re
 import zipfile
 
 import pytest
@@ -172,13 +173,69 @@ HTML = '<section class="hero"><h1 data-slot="lead"></h1><img data-photo="front">
 PAGE = {**LOOK, "plan": "", "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
 
 
+PICK = {"tpl": "c", "why": ""}
+
+
 def test_design_writes_html(monkeypatch):
-    fake(monkeypatch, PAGE)
-    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
+    fake(monkeypatch, PICK, PAGE)
+    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": tasks.mark_template(HTML, "c"), "why": "차분하게",
+                                              "missed": "", "tpl": "c"}
     for bad in ({"bg": "red"}, {"ink": "#fff;x:1"}, {"hero": "basic"}):
-        fake(monkeypatch, {**PAGE, **bad})
+        fake(monkeypatch, PICK, {**PAGE, **bad})
         with pytest.raises(llm.AIError):
             tasks.design({}, {})
+
+
+def test_design_sends_the_picked_template(monkeypatch):
+    seen = []
+    answers = iter([PICK, PAGE])
+    monkeypatch.setattr(llm, "ask", lambda name, data, *a, **k: seen.append((name, data)) or next(answers))
+    r = tasks.design({}, {}, "")
+    assert [x[0] for x in seen] == ["design_pick", "design"]
+    assert seen[1][1]["ref"]["tpl"] == "c" and "#1e3a2f" in seen[1][1]["ref"]["css"] and 'data-photo="front"' in seen[1][1]["ref"]["html"]
+    assert r["html"].startswith('<section class="tpl-c hero"')
+
+
+@pytest.mark.parametrize("key", list(tasks.TEMPLATES))
+def test_templates_follow_design_rules(key):
+    """틀 파일은 디자인 AI가 그대로 따라 써도 지워지는 곳이 없어야 합니다 (prompts/design.md의 규칙)."""
+    t = tasks.template(key)
+    css, html = t["css"], t["html"]
+    assert not rules.bad_page(css, html) and len(css) <= 9000 and len(html) <= 5000
+    assert 5 <= len(re.findall(r"^<section\b", html, re.M)) <= 9
+    allowed = {"section", "div", "header", "figure", "figcaption", "h1", "h2", "h3", "p", "span", "ul", "ol", "li", "img", "b", "i", "em", "hr"}
+    assert set(re.findall(r"<([a-z0-9]+)", html)) <= allowed
+    assert set(re.findall(r"\s([a-z-]+)=", html)) <= {"class", "data-slot", "data-photo", "aria-hidden"}
+    slots = set(re.findall(r'data-slot="([^"]+)"', html))
+    assert slots <= {"name", "lead", "sub", "cta", "contact_title", "contact", "points_title", "specs_title", "specs", "size_title", "size",
+                     "terms_title", "terms", "colors_title", "colors", *(f"story{i}" for i in range(1, 4)), *(f"point{i}" for i in range(1, 6))}
+    assert {"name", "lead", "sub", "cta", "specs", "terms", "size", "contact", "point1", "story1"} <= slots
+    assert {"front", "wear1"} <= set(re.findall(r'data-photo="([^"]+)"', html))
+    assert ".fd{" in css and "@container (max-width:520px)" in css and not re.search(r"\b(vw|vh)\b|@media|tpl-", css + html)
+    assert not re.search(r"""content:\s*["'][^"']*\w""", css)  # 따옴표 안 글은 화면에서 지워집니다
+
+
+@pytest.mark.parametrize("note, want", [
+    ("틀 F로 바꿔 주세요", "f"), ("B안처럼", "b"), ("잡지처럼 만들어 줘", "a"), ("좀 더 고급스럽게", "f"), ("착용 사진 위주로", "g"),
+    ("글자를 크게", None), ("Bold하게", None),
+])
+def test_named_template(note, want):
+    assert tasks.named_template(note) == want
+
+
+def test_pick_template_keeps_or_changes(monkeypatch):
+    now = {"html": tasks.mark_template(HTML, "d")}
+    assert tasks.pick_template({}, {}, "글자를 크게", now, None) == "d"  # 일부만 고치면 같은 틀
+    fake(monkeypatch, {"tpl": "d", "why": ""})
+    assert tasks.pick_template({}, {}, "", now, None) == "e"  # 새로 하면 다른 틀
+    fake(monkeypatch, {"tpl": "h", "why": ""})
+    assert tasks.pick_template({}, {}, "", now, None) == "h"
+    assert tasks.pick_template({}, {}, "어둡게", now, None) == "f"
+
+
+def test_mark_template_replaces_old_mark():
+    assert tasks.mark_template('<section class="tpl-a hero"></section><section>', "b") == '<section class="tpl-b hero"></section><section>'
+    assert tasks.mark_template("<section><p></p></section>", "h") == '<section class="tpl-h"><p></p></section>'
 
 
 @pytest.mark.parametrize("bad", [
@@ -187,7 +244,7 @@ def test_design_writes_html(monkeypatch):
     {"css": CSS + r".a { background: \75rl(x) }"}, {"css": CSS + ".a {"}, {"css": CSS + "</style>"},
 ])
 def test_bad_html_keeps_colors_and_says_so(monkeypatch, bad):
-    fake(monkeypatch, {**PAGE, **bad})
+    fake(monkeypatch, PICK, {**PAGE, **bad})
     r = tasks.design({}, {})
     assert r["css"] == r["html"] == "" and r["missed"] and r["look"] == LOOK
 

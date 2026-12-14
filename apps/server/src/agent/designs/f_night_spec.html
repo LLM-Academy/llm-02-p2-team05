@@ -1,0 +1,62 @@
+<!-- 틀 F 나이트 스펙. 원본: apps/web/templates/catalog/c_night_spec_8p.html (카탈로그 틀을 세로 상세페이지로 옮김) -->
+<style>
+.fd{background:#141414;color:#c9a96e;font-family:Pretendard,sans-serif;line-height:1.6}
+.fd h2{font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:clamp(24px,3cqw,38px);letter-spacing:.06em;color:#c9a96e}
+.frame{position:relative;border:1px solid #c9a96e;background:#0d0d0d;display:flex;align-items:center;justify-content:center;padding:2cqw}
+.frame::before,.frame::after{content:"";position:absolute;width:14px;height:14px;border-color:#c9a96e;border-style:solid}
+.frame::before{left:-5px;top:-5px;border-width:1px 0 0 1px}
+.frame::after{right:-5px;bottom:-5px;border-width:0 1px 1px 0}
+.frame img{width:100%;height:100%;object-fit:contain}
+.hero{padding:7cqw 6cqw;text-align:center}
+.hero .name{font-family:"Nanum Myeongjo",serif;font-size:clamp(38px,7.6cqw,96px);font-weight:800;letter-spacing:.04em;line-height:1.05}
+.hero h1{font-family:"Playfair Display","Nanum Myeongjo",serif;font-style:italic;font-weight:400;font-size:clamp(20px,2.6cqw,32px);line-height:1.4;margin:2.4cqw auto 1cqw;max-width:66cqw}
+.hero .sub{color:#8d7650}
+.hero .frame{height:42cqw;margin:5cqw auto 0;max-width:76cqw}
+.hero .go{margin-top:3cqw}
+.hero .go a{color:#c9a96e;border-color:#c9a96e;letter-spacing:.12em}
+.dim{position:relative;height:1px;border:0;background:#c9a96e;margin:3cqw 0}
+.dim::before,.dim::after{content:"";position:absolute;top:-6px;width:1px;height:13px;background:#c9a96e}
+.dim::before{left:0}.dim::after{right:0}
+.measure{display:grid;grid-template-columns:1.2fr 1fr;gap:5cqw;padding:7cqw 6cqw;border-top:1px solid #2e2a22}
+.measure .size{color:#c9a96e}
+.measure dt,.measure dd{border-top:0;border-bottom:1px dotted #8d7650;padding:1.2cqw 0;font-size:15px}
+.measure dt{color:#8d7650;letter-spacing:.08em}
+.measure .colors{margin-top:2cqw;color:#8d7650}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;padding:7cqw 6cqw;border-top:1px solid #2e2a22;counter-reset:n}
+.parts h2{grid-column:1/-1}
+.parts .frame{height:24cqw}
+.parts p{margin-top:1.6cqw;font-size:15px;counter-increment:n}
+.parts p::before{content:counter(n,decimal-leading-zero);margin-right:10px;color:#8d7650}
+.wear{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;align-items:center;padding:7cqw 6cqw;border-top:1px solid #2e2a22}
+.wear .frame{height:52cqw;padding:0}
+.wear .frame img{object-fit:cover}
+.quote{font-family:"Playfair Display","Nanum Myeongjo",serif;font-style:italic;font-size:clamp(22px,2.8cqw,34px);line-height:1.45}
+.deal{display:grid;grid-template-columns:1fr 1fr;gap:5cqw;padding:7cqw 6cqw;border-top:1px solid #2e2a22}
+.deal dt,.deal dd{border-top:0;border-bottom:1px dotted #8d7650;font-size:15px}
+.deal dt{color:#8d7650}
+.end{text-align:center;padding:8cqw 6cqw 10cqw;border-top:1px solid #2e2a22}
+.end .mail{margin-top:2cqw;font-size:18px;letter-spacing:.06em}
+@container (max-width:520px){
+.measure,.parts,.wear,.deal{grid-template-columns:1fr}
+.hero .name{font-size:12cqw}.hero h1{max-width:none}.hero .frame{height:80cqw;max-width:none}.parts .frame{height:60cqw}.wear .frame{height:110cqw}
+.measure,.parts,.wear,.deal{padding:12cqw 6cqw}
+}
+</style>
+<section class="hero">
+  <h2 class="name" data-slot="name"></h2><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p>
+  <figure class="frame"><img data-photo="front"></figure>
+  <div class="go" data-slot="cta"></div>
+</section>
+<section class="measure">
+  <div><h2 data-slot="size_title"></h2><hr class="dim"><div class="size" data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+  <div><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+</section>
+<section class="parts">
+  <h2 data-slot="points_title"></h2>
+  <div><figure class="frame"><img data-photo="crop1"></figure><p data-slot="point1"></p></div>
+  <div><figure class="frame"><img data-photo="crop2"></figure><p data-slot="point2"></p></div>
+  <div><figure class="frame"><img data-photo="crop3"></figure><p data-slot="point3"></p></div>
+</section>
+<section class="wear"><figure class="frame"><img data-photo="wear1"></figure><p class="quote" data-slot="story1"></p></section>
+<section class="deal"><div><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></div><p class="quote" data-slot="story2"></p></section>
+<section class="end"><h2 data-slot="contact_title"></h2><div class="mail" data-slot="contact"></div></section>

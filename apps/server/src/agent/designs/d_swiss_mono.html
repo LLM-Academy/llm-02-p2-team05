@@ -1,0 +1,62 @@
+<!-- 틀 D 스위스 모노. 원본: apps/web/templates/catalog/a_swiss_mono_8p.html (카탈로그 틀을 세로 상세페이지로 옮김) -->
+<style>
+.fd{background:#f2f1ed;color:#111;font-family:Pretendard,sans-serif;line-height:1.55}
+.fd h2{font-family:Montserrat,Pretendard,sans-serif;font-weight:900;font-size:clamp(28px,4cqw,50px);letter-spacing:-.02em;line-height:1}
+.frame{border:1.5px solid #111;display:flex;align-items:center;justify-content:center;padding:1.4cqw;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain}
+.cover{display:grid;grid-template-columns:2fr 1fr;border-bottom:1px solid #111}
+.cover .dark{background:#0d0d0d;color:#f2f1ed;padding:4cqw;display:flex;flex-direction:column;gap:2.4cqw;border-right:1px solid #111}
+.cover .dark .frame{border-color:#f2f1ed;height:40cqw}
+.cover .name{font-family:Montserrat,Pretendard,sans-serif;font-weight:900;font-size:clamp(40px,8cqw,100px);letter-spacing:-.03em;line-height:.95}
+.cover .side{padding:4cqw 3cqw;display:flex;flex-direction:column;justify-content:space-between;gap:3cqw}
+.cover h1{font-size:clamp(19px,2.2cqw,26px);font-weight:700;line-height:1.3}
+.cover .sub{font-size:15px}
+.cover .go a{background:#111;color:#f2f1ed;border-color:#111}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #111}
+.cols>*{padding:3cqw 2.4cqw;border-right:1px solid #111}
+.cols>*:last-child{border-right:0}
+.cols .frame{height:22cqw}
+.cols .vert{writing-mode:vertical-rl;font-size:15px;letter-spacing:.1em}
+.wear{display:grid;grid-template-columns:1fr 3fr;border-bottom:1px solid #111}
+.wear>*{padding:3cqw;border-right:1px solid #111}
+.wear>*:last-child{border-right:0}
+.wear .frame{height:44cqw;padding:0}
+.wear .frame img{object-fit:cover}
+.rows{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #111}
+.rows>div{padding:4cqw 3cqw;border-right:1px solid #111}
+.rows>div:last-child{border-right:0}
+.rows dl{margin-top:2.4cqw}
+.rows dt,.rows dd{border-top:0;border-bottom:1px solid #111;padding:1cqw 0;font-size:15px}
+.rows dt{text-transform:uppercase;letter-spacing:.08em}
+.rows .size{margin-top:2.4cqw}
+.rows .colors{margin-top:2cqw;font-weight:700}
+.points{background:#0d0d0d;color:#f2f1ed;padding:5cqw 3cqw;counter-reset:n}
+.points ol{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:3cqw;border-top:1.5px solid #f2f1ed}
+.points li{padding:2.4cqw 2.4cqw 0 0;counter-increment:n}
+.points li::before{content:counter(n,decimal-leading-zero);display:block;font-family:Montserrat,sans-serif;font-weight:900;font-size:clamp(28px,3.6cqw,44px);margin-bottom:1cqw}
+.end{display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:3cqw;padding:5cqw 3cqw}
+.end .mail{font-size:18px;margin-top:1.6cqw}
+.end .bar{height:5cqw;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 9px)}
+@container (max-width:520px){
+.cover,.cols,.wear,.rows,.points ol,.end{grid-template-columns:1fr}
+.cover .dark,.cols>*,.wear>*,.rows>div{border-right:0;border-bottom:1px solid #111}
+.cover .name{font-size:14cqw}.cover .dark .frame{height:80cqw}.cols .frame{height:60cqw}.wear .frame{height:110cqw}
+.cols .vert{writing-mode:horizontal-tb}.cover .dark,.cover .side,.rows>div,.points{padding:7cqw 6cqw}
+}
+</style>
+<section class="cover">
+  <div class="dark"><figure class="frame"><img data-photo="front"></figure><h2 class="name" data-slot="name"></h2></div>
+  <div class="side"><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p><div class="go" data-slot="cta"></div></div>
+</section>
+<section class="cols">
+  <figure class="frame"><img data-photo="angle1"></figure><figure class="frame"><img data-photo="side1"></figure>
+  <figure class="frame"><img data-photo="crop1"></figure><figure class="frame"><img data-photo="crop2"></figure>
+</section>
+<section class="wear"><p class="vert" data-slot="story1"></p><figure class="frame"><img data-photo="wear1"></figure></section>
+<section class="points"><h2 data-slot="points_title"></h2><ol><li><p data-slot="point1"></p></li><li><p data-slot="point2"></p></li><li><p data-slot="point3"></p></li></ol></section>
+<section class="rows">
+  <div><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+  <div><h2 data-slot="size_title"></h2><div class="size" data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+</section>
+<section class="rows"><div><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></div><div><p data-slot="story2"></p></div></section>
+<section class="end"><div><h2 data-slot="contact_title"></h2><div class="mail" data-slot="contact"></div></div><div class="bar" aria-hidden="true"></div></section>
