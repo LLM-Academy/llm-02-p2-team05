@@ -3135,3 +3135,17 @@
     - 유형 고르기는 동그라미, 판매처 고르기는 네모라 화면마다 표시가 달랐습니다.
 - 미확인
     - | 4 | 휴대폰 화면 | - | 미확인 |
+
+### [#218](https://github.com/LLM-Academy/llm-02-p2-team05/pull/218) feat/관리자: 관리자 웹에 EyeOn 파비콘 넣기
+
+- `so-jung0729` · `feat/admin-favicon` → `dev` · 11:09 병합 · 파일 6개 · +91 −0
+- 대화 기록: [20261214_admin_favicon.md](conversations/20261214_admin_favicon.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    관리자 웹(`apps/admin`)이 브랜드 웹의 EyeOn 파비콘을 쓰게 했습니다. 배포할 때 `apps/web`의 파비콘 3개를 `apps/admin/web/`으로 복사합니다 (안경원 웹 `add_shared_to_optical.py`와 같은 방식, 복사본은 git에 올리지 않음).
+
+    **왜 바꿨나**
+    관리자 웹에 파비콘이 없어(운영 `https://4sight-admin.vercel.app/favicon.ico` 404) Vercel 프로젝트 목록과 브라우저 탭에 기본 아이콘이 나왔습니다. 같은 이미지를 저장소에 두 번 올리지 않으려고 복사 방식을 썼습니다.
+- 미확인
+    - | 3 | Vercel 프로젝트 목록 아이콘이 로고로 바뀐다 | 운영 배포 뒤 Vercel 대시보드 | 미확인 |
