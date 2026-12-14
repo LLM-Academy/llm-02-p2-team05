@@ -1,7 +1,7 @@
 /* 왼쪽 메뉴 아이콘과 내 제품·상세페이지 만들기·카탈로그 만들기 (js/menu.js). 색은 studio.css 값을 그대로 씁니다. */
 .side nav button:has(> svg) { display: flex; align-items: center; gap: 11px; padding-inline: 12px 6px; font-size: 17px; white-space: nowrap; }
 .side nav svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.side .mn-in { margin: 2px 0 6px 22px; padding-left: 8px; border-left: 1px solid rgb(255 255 255 / .28); }
+.side .mn-in { margin: 2px 0 6px 22px; padding-left: 8px; border-left: 1px solid var(--line); }
 .side .mn-in button { min-height: 44px; font-size: 16px; }
 .side .mn-in svg { width: 20px; height: 20px; }
 .fm .mn-in { margin: 2px 0 0 22px; padding-left: 8px; border-left: 1px solid var(--line); }
@@ -13,7 +13,7 @@
 .mn-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mn-acts { display: flex; align-items: center; gap: 14px; }
 .mn-acts .link, .cat .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
-.mn-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #14181b; }
+.mn-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #aeb8bf; }
 .mn-rows > li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .mn-what b { font-size: 19px; }
 .mn-what p { color: var(--steel); font-size: 16px; }
@@ -49,7 +49,7 @@
 .gd-info h2 { margin-bottom: 8px; }
 .gd-info .mn-acts, .gd-info > .cat-note { margin-bottom: 24px; }
 .gd-miss { margin-bottom: 16px; padding: 12px 16px; border-radius: 4px; background: #fbefdc; color: var(--check); }
-.gd-rows, .gd-made { list-style: none; margin: 0; padding: 0; border-top: 1px solid #14181b; }
+.gd-rows, .gd-made { list-style: none; margin: 0; padding: 0; border-top: 1px solid #aeb8bf; }
 .gd-rows li, .gd-made li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .gd-rows span, .gd-made span { color: var(--steel); }
 .gd-rows b { font-weight: 600; }
@@ -59,7 +59,7 @@
 
 /* 카탈로그 만들기 */
 .cat-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; align-items: start; }
-.cat-set { border-top: 1px solid #14181b; }
+.cat-set { border-top: 1px solid #aeb8bf; }
 .cat-set details { border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
 .cat-set summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
 .cat-set summary::-webkit-details-marker { display: none; }
