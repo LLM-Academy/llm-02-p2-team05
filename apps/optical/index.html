@@ -17,14 +17,14 @@
 <body>
   <header class="top">
     <button type="button" class="category-toggle" id="category-toggle" aria-label="카테고리 열기" aria-expanded="false"><span></span><span></span><span></span></button>
-    <a class="service" href="#home"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn 첫 화면" width="137" height="28"></a>
+    <a class="service" href="#home" aria-label="EYEON 첫 화면"><img class="logo-img" src="assets/logo_eyeon_horizontal.png" alt="EYEON"></a>
     <nav class="cats" aria-label="안경 분류"></nav>
-    <form id="search" role="search"><input name="q" type="search" maxlength="40" aria-label="브랜드, 안경 검색" placeholder="브랜드, 안경 검색"><button type="submit">검색</button></form>
+    <form id="search" role="search"><input name="q" type="search" maxlength="40" aria-label="브랜드, 안경 검색" placeholder="브랜드, 안경 검색"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></form>
     <nav class="tools" aria-label="내 메뉴">
-      <a href="https://4sight-eyewear.vercel.app/" target="_blank" rel="noopener noreferrer">eyewear 사이트 ↗</a>
+      <a class="hbtn" href="https://4sight-eyewear.vercel.app/" target="_blank" rel="noopener noreferrer">eyewear 사이트 ↗</a>
       <span id="who" hidden></span>
-      <a href="#my" id="nav-my">내 매장</a>
-      <button type="button" id="join">로그인</button>
+      <a class="hbtn" href="#my" id="nav-my">내 매장</a>
+      <button type="button" class="hbtn primary" id="join">로그인</button>
     </nav>
   </header>
 
