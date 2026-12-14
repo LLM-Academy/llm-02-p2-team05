@@ -11,11 +11,17 @@ on:
     paths:
       - 'apps/admin/**'
       - '.github/workflows/deploy-admin.yml'
+      - '.github/scripts/add_shared_to_admin.py'
+      - 'apps/web/assets/favicon_*.png'
+      - 'apps/web/favicon.ico'
   push:
     branches: [main]
     paths:
       - 'apps/admin/**'
       - '.github/workflows/deploy-admin.yml'
+      - '.github/scripts/add_shared_to_admin.py'
+      - 'apps/web/assets/favicon_*.png'
+      - 'apps/web/favicon.ico'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +57,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: 공용 파일 복사 (파비콘)
+        run: python3 .github/scripts/add_shared_to_admin.py
 
       - name: Vercel CLI 설치
         run: npm install --global vercel@latest
