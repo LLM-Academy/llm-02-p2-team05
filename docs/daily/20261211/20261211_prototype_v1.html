@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><title>5일차 산출물: 1차 시제품과 피드백 (5팀 EyeOn)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@page{size:A4;margin:15mm 14mm 14mm}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:182mm;font:400 10pt/1.55 Pretendard,"Malgun Gothic",sans-serif;color:#171717;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1{font-size:21pt;line-height:1.3;margin:0 0 2mm}h2{font-size:15pt;margin:0 0 2.5mm;padding-top:2.5mm;border-top:2px solid #171717}h3{font-size:11pt;margin:5mm 0 2mm}
+p{margin:0 0 2mm}.dim{color:#5c5850;font-size:8.8pt}.page{break-before:page}
+a{color:#6b5224}
+table{width:100%;border-collapse:collapse;font-size:9.2pt;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:1.7mm 2mm;border-bottom:1px solid #d9d4c9}th{background:#f4f1ea;font-weight:600;white-space:nowrap}tr{break-inside:avoid}td b{font-weight:600}
+.key{background:#fbf6ea;border-left:3px solid #c2a163;padding:3mm 4mm;margin:3mm 0}.key ul{margin:0;padding-left:4.5mm}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:4mm 5mm}figure{margin:0;break-inside:avoid}img{display:block;width:100%;border:1px solid #d9d4c9}figcaption{font-size:8.8pt;line-height:1.4;margin-top:1.2mm}figcaption b{font-weight:600}
+.no{white-space:nowrap}
+.g3{grid-template-columns:repeat(3,1fr)}
+</style></head><body>
+<h1>5일차 산출물<br>1차 시제품과 시연 피드백</h1>
+<p class="dim">5팀 EyeOn · 2026-12-11 · 담당과 날짜는 제안이며 팀 확인 전입니다.</p>
+<p>EyeOn은 안경 브랜드의 제품 정보를 받아 맞는 판매처를 추천하고, 그곳에 보낼 상세페이지를 만들어 주는 서비스입니다.</p>
+<div class="key"><ul>
+<li><b>되는 것:</b> 브랜드 웹은 정보 확인부터 내보내기까지 AI로 한 번 끝까지 됐습니다 (팀 컴퓨터, 예시 제품 1개).</li>
+<li><b>받은 피드백:</b> 많이 만들었지만 발표에서 잘 전달되지 않았습니다. 시연을 한 편의 이야기로, 단계별로 보여 줍니다.</li>
+<li><b>안 되는 것:</b> 착용 사진은 오늘 무료 한도를 다 썼고, 새 코드의 웹 배포가 실패하고 있으며, 안경원 웹은 아직 예시 값만 보여 줍니다.</li>
+</ul></div>
+
+<h2>1. 1차 시제품</h2>
+<table><tr><th>구분</th><th>접속 링크</th><th>지금 상태</th></tr>
+<tr><td class="no"><b>브랜드 웹</b></td><td><a href="https://4sight-eyewear.vercel.app/">4sight-eyewear.vercel.app</a></td><td>접속됨. 12/11 오후 4시 40분까지의 코드라, 아래 요약 카드와 유형 고르기는 아직 없음. AI 기능은 로그인해야 쓸 수 있고, 배포본에서 로그인 뒤 동작은 [미확인]</td></tr>
+<tr><td class="no"><b>안경원 웹</b></td><td><a href="https://4sight-optical.vercel.app/">4sight-optical.vercel.app</a></td><td>접속됨. 예시 값만 보여 주는 시안</td></tr></table>
+<p class="dim" style="margin-top:2mm">아래 화면은 12/11 최신 코드(dev)를 팀 컴퓨터에서 실행해 캡처했습니다. 안경·브랜드·판매처는 모두 지어낸 예시입니다.</p>
+<h3>브랜드 사장님이 쓰는 흐름</h3>
+<div class="g">
+<figure><img src="images/web_home.jpg"><figcaption><b>첫 화면</b></figcaption></figure>
+<figure><img src="images/web_form.jpg"><figcaption><b>① 정보 적기.</b> 직접 적거나 카탈로그 파일을 올림</figcaption></figure>
+<figure><img src="images/web_summary.jpg"><figcaption><b>② 정보 확인.</b> AI가 강점과 근거를 정리 (약 2초)</figcaption></figure>
+<figure><img src="images/web_type.jpg"><figcaption><b>③ 유형 고르기.</b> 안경 전문, 패션몰, 종합몰 중 선택</figcaption></figure>
+<figure><img src="images/web_shop.jpg"><figcaption><b>④ 판매처 추천.</b> AI가 3곳을 이유와 함께 추천 (약 2초)</figcaption></figure>
+<figure><img src="images/web_page.jpg"><figcaption><b>⑤ 홍보물 확인·수정.</b> AI가 글(약 4초)과 디자인(약 60초)을 만들고, 말로 고침(약 3초)</figcaption></figure>
+<figure><img src="images/web_share.jpg"><figcaption><b>⑥ 내보내기.</b> 승인한 뒤 링크·QR·PDF로 보냄</figcaption></figure>
+<figure><img src="images/web_wear.jpg"><figcaption><b>착샷 만들기 (별도 메뉴).</b> 안경 사진으로 착용 사진을 만듦. 오늘은 무료 한도를 다 써서 새 결과가 없음</figcaption></figure>
+</div>
+<p class="dim" style="margin-top:2mm">걸린 시간은 예시 제품으로 한 번 잰 값입니다. ⑤는 ‘동네 안경원’을 골라 만든 결과입니다.</p>
+<h3>안경원 사장님이 보는 화면 (시안)</h3>
+<div class="g g3">
+<figure><img src="images/optical_offer.jpg"><figcaption><b>받은 제안</b></figcaption></figure>
+<figure><img src="images/optical_match.jpg"><figcaption><b>맞는 브랜드</b></figcaption></figure>
+<figure><img src="images/optical_ask.jpg"><figcaption><b>제품 보기와 샘플 문의</b></figcaption></figure></div>
+
+<div class="page"></div>
+<h3 style="margin-top:0">AI가 만든 상세페이지 (이어지는 한 페이지를 둘로 나눔)</h3>
+<div class="g" style="grid-template-columns:78mm 78mm;justify-content:center;align-items:start"><figure><img src="images/detail_top.jpg"></figure><figure><img src="images/detail_bottom.jpg"></figure></div>
+<h2 class="page">2. 시연 피드백과 보완 목록</h2>
+<p>12/11 시연 뒤 논의에서 나온 의견입니다. 급한 순서로 적었습니다.</p>
+<table><tr><th>순서</th><th>받은 피드백</th><th>이렇게 보완합니다</th><th>담당·날짜 (제안)</th></tr>
+<tr><td>1</td><td><b>발표가 밋밋하고 전달력이 부족함.</b> 완성 결과가 만들어지는 과정이 필요함</td><td>예시 브랜드 사장님 한 명이 안경 한 개를 안경원에 제안하는 이야기로 시연 영상을 만들고 자막을 넣음</td><td>소형 · 12/14</td></tr>
+<tr><td>2</td><td><b>상세페이지를 문구 → 이미지 → 합친 결과로 나눠 보여 줄 것</b></td><td>만드는 동안 세 단계를 차례로 보여 줌. 에이전트가 하는 일은 단계마다 한 줄만 보임</td><td>민지·소정 · 12/14</td></tr>
+<tr><td>3</td><td><b>착용 사진은 메인 흐름에서 뺄 것</b></td><td>지금은 상세페이지를 만들면 자동으로 함께 만듦. 자동 실행을 끄고 ‘착샷 만들기’ 메뉴에서만 씀</td><td>소정 · 12/14</td></tr>
+<tr><td>4</td><td><b>브랜드 사장님과 도매상(안경원), 두 입장의 화면이 있으면 더 다채로움</b></td><td>안경원 웹에 브랜드가 승인한 제품을 보여 주고, 샘플 문의가 브랜드 웹으로 돌아오게 이음</td><td>성지·소정 · 12/14</td></tr>
+<tr><td>5</td><td><b>실제 전화 인터뷰 등 검증이 있으면 더 좋음</b></td><td>안경원이나 브랜드에 전화해 “지금 제안을 어떻게 받는지”, “가진 디자인 파일이 있는지”를 물음. 실제 인터뷰와 팀 밖 모의 테스트는 나눠서 기록</td><td>소형 · 12/15</td></tr>
+</table>
+<h3>방향은 이렇게 정했습니다</h3>
+<table>
+<tr><th>B2B 유지</th><td>B2C(일반 손님 대상)는 남은 기간에 새로 만들기 어려워 검토만 합니다.</td></tr>
+<tr><th>Supabase 사용</th><td>데이터는 Supabase에 저장하기로 했습니다. 지금은 제품 정보가 사용자의 브라우저에만 저장됩니다.</td></tr>
+</table>
+<p class="dim" style="margin-top:2mm">근거: <a href="https://github.com/LLM-Academy/llm-02-p2-team05/blob/dev/docs/plan/feedback/20261211_presentation_feedback_v1.md">12/11 발표 피드백 요약</a></p>
+
+<h2 class="page">3. 아직 안 되는 부분과 원인 가설</h2>
+<p>‘본 것’은 12/11에 직접 확인한 결과이고, ‘원인 가설’은 아직 확인하지 않은 추측입니다.</p>
+<table><tr><th>안 되는 부분</th><th>본 것</th><th>원인 가설</th><th>확인하고 고칠 방법</th></tr>
+<tr><td><b>새 코드가 배포되지 않음</b></td><td>오후 5시 5분부터 브랜드 웹의 미리보기 배포 4번이 모두 실패. 오류는 모두 “Project not found”</td><td>안경원 웹을 배포하려고 바꾼 배포 열쇠(토큰)나 ID가 브랜드 웹 프로젝트와 맞지 않음</td><td>두 프로젝트에 모두 접근되는 열쇠인지 확인하고 다시 배포</td></tr>
+<tr><td><b>착용 사진이 안 들어감</b></td><td>5장 요청이 모두 “오늘 무료로 만들 수 있는 착샷을 다 썼습니다”로 끝남</td><td>상세페이지를 만들 때마다 5장씩 자동 요청해 하루 무료 횟수를 금방 씀</td><td>자동 실행을 끄고, 시연용 사진은 미리 만들어 둠</td></tr>
+<tr><td><b>추천 결과가 흔들림</b></td><td>같은 정보로 5번 추천받으니 4번은 온라인 쇼핑몰, 1번은 동네 안경원이 1위</td><td>기준별 점수 없이 AI에게 한 번에 고르게 해서, 비슷한 곳의 순서가 바뀜</td><td>가격대·나이대 같은 기준은 코드로 먼저 거르고, AI는 이유를 쓰게 해 비교</td></tr>
+<tr><td><b>국내 안경원용인데 영어로 나옴</b></td><td>동네 안경원을 골랐는데 상세페이지의 큰 글이 모두 영어</td><td>해외 바이어용으로 만들던 때의 틀을 그대로 씀</td><td>국내 판매처면 한국어가 먼저 나오게 바꿈</td></tr>
+<tr><td><b>디자인이 고르지 않음</b></td><td>첫 화면 제목이 너무 커서 “14 g”가 줄이 나뉘고 안경 사진은 작음</td><td>AI가 배치를 매번 새로 짜는데, 실제 화면을 보고 다시 고치는 단계가 없음</td><td>글자 크기와 사진 크기의 한도를 지시문에 넣고 3번 다시 만들어 비교</td></tr>
+<tr><td><b>강점이 3개가 안 됨</b></td><td>요약 카드에 강점 2개만 나오고 맞는 고객은 비어 있음</td><td>예시에 브랜드 정보(주 고객 등)가 비어 있고, AI는 근거 없는 내용을 쓰지 않게 되어 있음</td><td>브랜드 정보를 채운 예시로 다시 확인</td></tr>
+<tr><td><b>유형을 골라도 결과에 반영되지 않음</b></td><td>‘유형 고르기’에 AI 추천이 없고, 고른 값이 제작에 쓰이지 않음</td><td>화면을 먼저 만들어 AI와 아직 잇지 않음 (코드에서 확인)</td><td>유형을 추천과 글쓰기 AI에 함께 넘김</td></tr>
+<tr><td><b>두 웹이 이어지지 않음</b></td><td>안경원 웹은 예시 값만 보이고 샘플 문의를 보낼 수 없음</td><td>제품과 문의를 함께 저장할 곳이 아직 없음</td><td>Supabase에 제품·문의 표를 만들어 연결</td></tr>
+</table>
+<h3>만들면서 바꾼 것과 이유</h3>
+<table><tr><th>바꾼 것</th><th>이유</th></tr>
+<tr><td>AI 서버를 따로 두지 않고 브랜드 웹과 한 프로젝트로 배포</td><td>따로 두니 설정이 많고, 배포본에서 AI 서버에 연결되지 않았음</td></tr>
+<tr><td>AI가 색과 글꼴만 고르던 방식에서 상세페이지 배치까지 짜는 방식으로</td><td>제품과 요청에 따라 디자인이 달라지게 하려고</td></tr>
+<tr><td>안경원 화면을 별도 웹으로 분리</td><td>브랜드와 안경원이 보고 싶은 정보가 다름</td></tr></table>
+</body></html>

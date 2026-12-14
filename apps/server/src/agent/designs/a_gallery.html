@@ -1,0 +1,75 @@
+<!-- 틀 A 갤러리 흑백. 원본: apps/web/templates/mockups/a_gallery.html (잡지형) -->
+<style>
+.fd{background:#fff;color:#0e0e0f;font-family:Pretendard,sans-serif;line-height:1.6}
+.hero{padding:7cqw 6cqw 0;text-align:center}
+.hero .model{font-size:clamp(44px,12cqw,150px);font-weight:200;letter-spacing:-.04em;line-height:1}
+.hero h1{font-size:clamp(20px,2.4cqw,30px);font-weight:500;line-height:1.35;max-width:62cqw;margin:2.6cqw auto 1cqw}
+.hero .sub{color:#6b6b70;font-size:clamp(15px,1.4cqw,17px)}
+.btn{margin-top:2.6cqw}
+.btn a{background:#0e0e0f;color:#fff;border-color:#0e0e0f;font-weight:600;letter-spacing:.04em;padding:16px 30px}
+.stage{margin-top:5cqw;height:44cqw;padding:4cqw 10cqw;background:linear-gradient(180deg,#f7f7f8,#e9e9eb);display:flex;align-items:center;justify-content:center}
+.stage img{max-height:100%;width:auto;object-fit:contain}
+.copy{padding:9cqw 8cqw;text-align:center}
+.copy hr{width:60px;border:0;border-top:1px solid #0e0e0f;margin:0 auto 3cqw}
+.copy p{font-size:clamp(22px,3.4cqw,42px);font-weight:300;letter-spacing:-.02em;line-height:1.35}
+.wear{display:grid;grid-template-columns:1fr 1fr;height:52cqw}
+.wear img{width:100%;height:100%;object-fit:cover}
+.design{display:grid;grid-template-columns:26cqw 1fr;gap:6cqw;padding:10cqw 6cqw}
+.design h2,.specs h2,.terms h2{font-size:clamp(28px,3.6cqw,44px);font-weight:300;letter-spacing:-.03em;line-height:1.2}
+.list{counter-reset:n}
+.list li{display:grid;grid-template-columns:9cqw 1fr;gap:2cqw;padding:2.6cqw 0;border-top:1px solid #e2e2e5;counter-increment:n}
+.list li:last-child{border-bottom:1px solid #e2e2e5}
+.list li::before{content:counter(n,decimal-leading-zero);font-size:clamp(34px,4.6cqw,56px);font-weight:200;line-height:1}
+.list p{font-size:clamp(16px,1.7cqw,21px)}
+.details{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:24cqw 24cqw;gap:1.3cqw;padding:0 6cqw 10cqw}
+.details figure{background:linear-gradient(180deg,#f7f7f8,#ececee);overflow:hidden}
+.details figure:first-child{grid-row:1/3}
+.details img{width:100%;height:100%;object-fit:contain}
+.specs{background:#f3f3f4;padding:10cqw 6cqw}
+.specs .cols{display:grid;grid-template-columns:1fr 1fr;gap:6cqw;margin-top:5cqw}
+.specs dl{border-top:1px solid #0e0e0f}
+.specs dt,.terms dt{color:#6b6b70;font-size:15px}
+.specs .size{color:#0e0e0f}
+.specs .colors{margin-top:4cqw;padding-top:2cqw;border-top:1px solid #0e0e0f;font-size:clamp(18px,2cqw,24px);font-weight:300}
+.craft{background:#0e0e0f;color:#fff;text-align:center;padding:10cqw 8cqw}
+.craft p{font-size:clamp(22px,3.4cqw,42px);font-weight:200;line-height:1.4;max-width:76cqw;margin:0 auto}
+.craft img{width:100%;height:34cqw;object-fit:cover;margin-top:6cqw}
+.terms{display:grid;grid-template-columns:26cqw 1fr;gap:6cqw;padding:10cqw 6cqw;background:#f3f3f4}
+.terms dl{border-top:1px solid #0e0e0f}
+.contact{display:flex;justify-content:space-between;align-items:flex-end;gap:4cqw;margin:0 6cqw;padding:5cqw 0 9cqw;border-top:1px solid #0e0e0f}
+.contact h2{font-size:clamp(34px,5.4cqw,64px);font-weight:300;letter-spacing:-.03em}
+.contact .mail{font-size:18px;margin-top:1.4cqw}
+@container (max-width:520px){
+.hero .model{font-size:15cqw}.hero h1{max-width:none}.stage{height:72cqw;padding:6cqw}
+.wear,.design,.specs .cols,.terms,.details{grid-template-columns:1fr}.wear{height:auto}.wear img{height:110cqw}
+.details{grid-template-rows:auto}.details figure{height:60cqw}.details figure:first-child{grid-row:auto}
+.design,.specs,.terms,.craft,.copy{padding:14cqw 6cqw}.list li{grid-template-columns:16cqw 1fr}
+.contact{flex-direction:column;align-items:flex-start}
+}
+</style>
+<section class="hero">
+  <h2 class="model" data-slot="name"></h2>
+  <h1 data-slot="lead"></h1>
+  <p class="sub" data-slot="sub"></p>
+  <div class="btn" data-slot="cta"></div>
+  <figure class="stage"><img data-photo="front"></figure>
+</section>
+<section class="copy"><hr><p data-slot="story1"></p></section>
+<section class="wear"><img data-photo="wear1"><img data-photo="mood1"></section>
+<section class="design">
+  <h2 data-slot="points_title"></h2>
+  <ul class="list"><li><p data-slot="point1"></p></li><li><p data-slot="point2"></p></li><li><p data-slot="point3"></p></li></ul>
+</section>
+<section class="details">
+  <figure><img data-photo="angle1"></figure><figure><img data-photo="crop1"></figure><figure><img data-photo="crop2"></figure>
+</section>
+<section class="specs">
+  <h2 data-slot="specs_title"></h2>
+  <div class="cols"><div data-slot="specs"></div><div><h3 data-slot="size_title"></h3><div class="size" data-slot="size"></div><p class="colors" data-slot="colors"></p></div></div>
+</section>
+<section class="craft"><p data-slot="story2"></p><img data-photo="side1"></section>
+<section class="terms"><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></section>
+<section class="contact">
+  <h2 data-slot="contact_title"></h2>
+  <div class="mail" data-slot="contact"></div>
+</section>

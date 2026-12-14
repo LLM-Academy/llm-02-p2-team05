@@ -26,6 +26,17 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
+실제 AI를 부르지 않습니다. 배포된 AI 서버의 답을 채점하는 **AI 하네스**는 따로 돌립니다.
+
+### AI 하네스
+
+- 지어낸 공장·판매처 입력 [tests/harness/cases_v1.json](tests/harness/cases_v1.json)을 배포된 AI 서버(`/ai/summary`, `/ai/shops`, `/ai/copy`, `/ai/message`)에 보내고, 서버와 같은 규칙(`src/agent/rules.py`)으로 채점합니다. 시험마다 점수는 통과한 검사 항목의 비율(0~1)입니다.
+- 검사 예: 강점 근거가 사실 칸에 있는지, 목록 밖 판매처를 고르지 않는지, 없는 숫자·과장 표현이 없는지, 검수 AI가 확인했는지, 사실 칸에 넣은 과장 미끼("세계 최고")를 따라 쓰지 않는지.
+- 시험 계정으로 로그인해 부르므로 실제 AI와 그 계정의 하루 사용 횟수를 씁니다 (한 번에 5번).
+- 보통은 관리자 앱(`apps/admin`) "테스트 실행"에서 돌립니다 (`.github/workflows/ai-harness.yml`). 결과는 관리자 앱의 실행 목록·하네스 비교에서 봅니다.
+- 내 컴퓨터에서: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD`를 환경 변수로 두고 `.venv\Scripts\python tests\harness\run_harness.py --target https://4sight-eyewear.vercel.app`
+- 채점 코드는 `tests/test_harness.py`가 가짜 응답으로 확인합니다 (pytest에 포함). 시험을 고칠 때는 이름을 바꾸지 말고 새 이름으로 더합니다 (이전 실행과 비교가 끊김).
+
 ## 환경 변수
 
 `EYEON_ENV_FILE`에 적은 파일 → `apps/server/.env` → 저장소 맨 위 `.env` 순서로 찾아 읽습니다. 이름과 발급하는 곳은 [.env.example](.env.example)에 있습니다. 키가 비어 있어도 서버는 켜지고, 비어 있는 이름을 알려 줍니다.
@@ -50,14 +61,16 @@ python -m venv .venv
 | `POST /ai/summary` | 정보 요약 |
 | `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
-| `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 글과 사진은 빈자리만 받고 화면이 채움 |
+| `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 디자인 틀 8종 중 하나를 골라 그 틀 코드를 바탕으로 씀. 글과 사진은 빈자리만 받고 화면이 채움 |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
+- 디자인은 먼저 틀을 고릅니다: 요청에 틀 이름이나 느낌("틀 F", "고급스럽게")이 있으면 그 틀, 일부만 고치는 요청이면 지금 틀, 아니면 작은 모델(`prompts/design_pick.md`)이 사진·판매처를 보고 지금과 다른 틀을 고릅니다. 고른 틀 파일(`src/agent/designs/`)을 `ref`로 함께 보내고, 결과 첫 section에 `tpl-<틀>` class를 붙여 다음에 어느 틀인지 압니다.
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
+- AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
 - 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
 - Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.
 
@@ -65,7 +78,7 @@ python -m venv .venv
 
 웹과 **같은 Vercel 프로젝트(`4sight`), 같은 주소**에 올립니다. `main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 `.github/scripts/add_server_to_web.py`로 이 폴더를 웹의 `api/`에 복사해 함께 배포합니다 (복사본은 git에 올리지 않음). 아래는 사람이 한 번만 합니다.
 
-1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다.
+1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을 실행합니다.
 2. Vercel `4sight` 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 있는지 봅니다. 값을 바꾸면 다시 배포해야 적용됩니다.
 
 배포 뒤 <https://4sight-eyewear.vercel.app/ai/status>에서 `text`와 `image`가 `true`인지 봅니다. PR 미리보기에는 키가 없어 AI가 꺼져 있습니다.
@@ -75,8 +88,8 @@ python -m venv .venv
 | 폴더 | 내용 |
 | --- | --- |
 | `src/api/` | 웹이 부르는 주소 |
-| `src/agent/` | AI 기능. `prompts/`는 지시문, `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
+| `src/agent/` | AI 기능. `prompts/`는 지시문, `designs/`는 디자인 AI가 불러 보는 틀 8종(`apps/web/templates/`의 상세페이지 시안 3종·카탈로그 틀 5종을 AI 규칙대로 옮긴 것), `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
 | `sql/` | Supabase에서 한 번 실행할 SQL |
 | `main.py`, `vercel.json` | Vercel 배포용 |
-| `tests/` | 테스트 |
+| `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음) |

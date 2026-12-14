@@ -1,0 +1,157 @@
+"""AI 호출 기록 (src/agent/calls.py): 시도마다 한 줄, 요청이 끝나면 한 번에 보냄."""
+
+import base64
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from src import supabase
+from src.agent import calls, llm, tasks
+from src.main import app
+
+client = TestClient(app)
+ANSWER = {"candidates": [{"content": {"parts": [{"text": '{"a": "1"}'}]}}], "usageMetadata": {"promptTokenCount": 120, "candidatesTokenCount": 30}}
+
+
+@pytest.fixture
+def gemini(monkeypatch):
+    """정해 둔 응답을 차례로 돌려주는 가짜 Gemini (흘려받지 않을 때)."""
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setenv("GEMINI_MODEL_FAST", "small")
+    replies = []
+    monkeypatch.setattr(llm, "_gemini_once", lambda model, body, wait: replies.pop(0))
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    return replies
+
+
+def test_ok_call_is_recorded_with_tokens_and_prompt(gemini):
+    gemini.append(httpx.Response(200, json=ANSWER))
+    rows = calls.start("/ai/summary")
+    assert llm.ask("summary", {}, {"a": ""}) == {"a": "1"}
+    [row] = rows
+    assert row["status"] == "ok" and row["prompt"] == "summary" and row["model"] == "small" and row["provider"] == "gemini"
+    assert (row["tokens_in"], row["tokens_out"], row["attempt"], row["route"]) == (120, 30, 1, "/ai/summary")
+    assert len(row["prompt_hash"]) == 12 and row["ms_total"] >= 0
+
+
+def test_wrong_shape_is_recorded_each_try(gemini):
+    bad = {"candidates": [{"content": {"parts": [{"text": '{"b": 1}'}]}}]}
+    gemini.extend([httpx.Response(200, json=bad)] * 3)
+    rows = calls.start("/ai/summary")
+    with pytest.raises(llm.AIError):
+        llm.ask("summary", {}, {"a": ""})
+    assert [(r["status"], r["attempt"]) for r in rows] == [("bad_shape", 1), ("bad_shape", 2), ("bad_shape", 3)]
+
+
+@pytest.mark.parametrize("code, status", [(429, "rate_limit"), (500, "error")])
+def test_failures_are_recorded_with_the_shown_text(gemini, code, status):
+    gemini.append(httpx.Response(code))
+    rows = calls.start("/ai/summary")
+    with pytest.raises(llm.AIError) as e:
+        llm.ask("summary", {}, {"a": ""})
+    assert rows[0]["status"] == status and rows[0]["http_status"] == code and rows[0]["error"] == str(e.value)
+
+
+def test_timeout_is_recorded(monkeypatch, gemini):
+    def late(*a):
+        raise llm.AIError(llm.LATE)
+    monkeypatch.setattr(llm, "_gemini_once", late)
+    rows = calls.start("/ai/summary")
+    with pytest.raises(llm.AIError):
+        llm.ask("summary", {}, {"a": ""})
+    assert rows[0]["status"] == "timeout"
+
+
+def test_design_answer_that_is_not_good_is_low_quality(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.delenv("GEMINI_MODEL_DESIGN", raising=False)
+    monkeypatch.setattr(llm, "_gemini_live", lambda *a: (200, '{"a": 1}'))
+    rows = calls.start("/ai/design")
+    token = llm.watch.set(lambda x: None)
+    try:
+        llm.ask("design", {}, {"a": ""}, good=lambda x: False)
+    finally:
+        llm.watch.reset(token)
+    assert {r["status"] for r in rows} == {"low_quality"} and len(rows) == len(llm.DESIGN_MODELS)
+
+
+def test_stream_records_first_letter_time(monkeypatch):
+    sse = "".join("data: " + json.dumps(x) + "\n\n" for x in (
+        {"candidates": [{"content": {"parts": [{"text": '{"a": "1"}'}]}}]}, {"usageMetadata": {"promptTokenCount": 5, "candidatesTokenCount": 2}}))
+    real = httpx.Client
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: real(transport=httpx.MockTransport(lambda q: httpx.Response(200, text=sse))).stream(*a, **k))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    rows = calls.start("/ai/copy")
+    token = llm.watch.set(lambda x: None)
+    try:
+        llm._gemini("m", {}, {"a": ""}, 5)
+    finally:
+        llm.watch.reset(token)
+    assert rows[0]["ms_first"] is not None and (rows[0]["tokens_in"], rows[0]["tokens_out"]) == (5, 2)
+
+
+def test_draw_records_retry_and_success(monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "a")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "b")
+    replies = [httpx.Response(400), httpx.Response(200, json={"result": {"image": base64.b64encode(b"img").decode()}})]
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: replies.pop(0))
+    rows = calls.start("/ai/wear")
+    assert llm.draw("x", [], 1) == b"img"
+    assert [(r["provider"], r["status"], r["http_status"]) for r in rows] == [("cloudflare", "error", 400), ("cloudflare", "ok", 200)]
+    assert rows[1]["attempt"] == 2
+
+
+def test_nothing_is_kept_outside_a_request():
+    calls._now.set(None)
+    calls.add("gemini", "m", "ok", 0.0)  # 기록을 시작하지 않았으면 그냥 지나감
+
+
+def test_at_most_fifty_rows():
+    rows = calls.start("/ai/chat")
+    for _ in range(60):
+        calls.add("gemini", "m", "ok", 0.0)
+    assert len(rows) == calls.MAX
+
+
+@pytest.fixture
+def saved(monkeypatch):
+    got = []
+    monkeypatch.setattr(supabase, "save_calls", lambda token, rows: got.append((token, list(rows))))
+
+    def summary(facts):
+        calls.add("gemini", "small", "ok", 0.0, prompt="summary")
+        return {"done": True}
+    monkeypatch.setattr(tasks, "summary", summary)
+    monkeypatch.setattr(tasks, "copy", lambda facts, shop: summary(facts))
+    return got
+
+
+def test_request_sends_its_rows_once_with_the_users_token(saved):
+    assert client.post("/ai/summary", json={"facts": {}}, headers={"Authorization": "Bearer t"}).status_code == 200
+    [(token, rows)] = saved
+    assert token == "t" and rows[0]["route"] == "/ai/summary" and rows[0]["prompt"] == "summary"
+
+
+def test_streamed_request_sends_rows_before_the_last_line(saved):
+    r = client.post("/ai/copy", json={"facts": {}}, headers={"Authorization": "Bearer t", "Accept": "application/x-ndjson"})
+    assert r.text.strip().splitlines()[-1].startswith('{"t": "done"')
+    [(token, rows)] = saved
+    assert token == "t" and rows[0]["route"] == "/ai/copy"
+
+
+def test_save_calls_needs_token_and_never_raises(monkeypatch):
+    sent = []
+    monkeypatch.setenv("SUPABASE_URL", "https://db.example")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "public")
+
+    def request(method, url, headers, **more):
+        sent.append((url, more["json"]))
+        raise httpx.ConnectError("down")
+    monkeypatch.setattr(httpx, "request", request)
+    supabase.save_calls("", [{"a": 1}])
+    supabase.save_calls("t", [])
+    assert sent == []
+    supabase.save_calls("t", [{"a": 1}])  # 연결이 안 돼도 오류를 내지 않음
+    assert sent == [("https://db.example/rest/v1/rpc/log_ai_call", {"rows": [{"a": 1}]})]

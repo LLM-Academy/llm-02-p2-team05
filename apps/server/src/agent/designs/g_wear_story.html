@@ -1,0 +1,51 @@
+<!-- 틀 G 착용 이야기. 원본: apps/web/templates/catalog/d_wear_story_8p.html (카탈로그 틀을 세로 상세페이지로 옮김) -->
+<style>
+.fd{background:#f4ece0;color:#3d4a36;font-family:"Gowun Dodum",Pretendard,sans-serif;line-height:1.65}
+.fd h2{font-family:"Playfair Display","Gowun Batang",serif;font-style:italic;font-weight:400;font-size:clamp(28px,3.8cqw,46px);line-height:1.15}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:5cqw;align-items:end;padding:6cqw 6cqw 8cqw}
+.arch{border-radius:999px 999px 0 0;overflow:hidden;height:62cqw}
+.arch img{width:100%;height:100%;object-fit:cover}
+.hero .name{font-family:"Playfair Display","Gowun Batang",serif;font-style:italic;font-size:clamp(40px,7cqw,88px);line-height:1}
+.hero h1{font-size:clamp(19px,2.4cqw,30px);font-weight:400;line-height:1.4;margin:2.4cqw 0 1.2cqw}
+.hero .sub{color:#7d8c6e}
+.hero .go{margin-top:3cqw}
+.hero .go a{border-radius:999px;border-color:#7d8c6e;color:#3d4a36;padding:12px 28px}
+.circle{display:grid;grid-template-columns:1fr 1.2fr;gap:6cqw;align-items:center;padding:8cqw 6cqw;background:#ebe0cf}
+.circle figure{width:38cqw;height:38cqw;border-radius:50%;background:#7d8c6e;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4cqw;justify-self:center}
+.circle img{width:100%;height:100%;object-fit:contain}
+.circle p{font-family:"Playfair Display","Gowun Batang",serif;font-style:italic;font-size:clamp(21px,2.8cqw,34px);line-height:1.45}
+.pills{padding:8cqw 6cqw}
+.pills ul{display:flex;flex-direction:column;gap:1.6cqw;margin-top:3cqw;max-width:70cqw}
+.pills li{border:1.5px solid #7d8c6e;border-radius:999px;padding:1.8cqw 3cqw}
+.round{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;padding:0 6cqw 8cqw}
+.round figure{border-radius:28px;overflow:hidden;height:30cqw;background:#fbf6ee}
+.round img{width:100%;height:100%;object-fit:contain}
+.round .w img{object-fit:cover}
+.table{display:grid;grid-template-columns:1fr 1fr;gap:6cqw;padding:8cqw 6cqw;border-top:1.5px dashed #7d8c6e}
+.table dt,.table dd{border-top:0;border-bottom:1px dotted #7d8c6e;padding:1.2cqw 0;font-size:15px}
+.table dt{color:#7d8c6e;letter-spacing:.06em}
+.table .colors{margin-top:2cqw;display:inline-block;border:1.5px solid #7d8c6e;border-radius:999px;padding:8px 20px}
+.end{text-align:center;padding:9cqw 6cqw 11cqw;background:#3d4a36;color:#f4ece0}
+.end .mail{margin-top:2cqw;font-size:18px}
+@container (max-width:520px){
+.hero,.circle,.round,.table{grid-template-columns:1fr}
+.arch{height:120cqw}.hero .name{font-size:13cqw}.circle figure{width:72cqw;height:72cqw}.round figure{height:72cqw}
+.pills ul{max-width:none}.pills li{border-radius:28px;padding:4cqw 5cqw}
+.circle,.pills,.table{padding:13cqw 6cqw}
+}
+</style>
+<section class="hero">
+  <figure class="arch"><img data-photo="wear1"></figure>
+  <div><h2 class="name" data-slot="name"></h2><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p><div class="go" data-slot="cta"></div></div>
+</section>
+<section class="circle"><figure><img data-photo="front"></figure><p data-slot="story1"></p></section>
+<section class="pills"><h2 data-slot="points_title"></h2><ul><li><p data-slot="point1"></p></li><li><p data-slot="point2"></p></li><li><p data-slot="point3"></p></li></ul></section>
+<section class="round">
+  <figure class="w"><img data-photo="mood1"></figure><figure><img data-photo="angle1"></figure><figure><img data-photo="crop1"></figure>
+</section>
+<section class="table">
+  <div><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+  <div><h2 data-slot="size_title"></h2><div data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+</section>
+<section class="table"><div><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></div><p data-slot="story2"></p></section>
+<section class="end"><h2 data-slot="contact_title"></h2><div class="mail" data-slot="contact"></div></section>

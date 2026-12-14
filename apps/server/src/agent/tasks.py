@@ -1,6 +1,7 @@
 """AI마다 하는 일. 기획: docs/agent/20261211_agent_architecture_v1.md"""
 
 import re
+from pathlib import Path
 
 from src.agent import files as docs
 from src.agent import llm, rules
@@ -103,6 +104,7 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
     result = {"lead": ok(out["lead"]), "sub": ok(out["sub"]),
               "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))]}
     lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"]) if x]
+    llm.tell("rules", dropped=dropped)
     bad, checked = {}, True
     try:
         found = llm.ask("check", {"facts": facts, "lines": [{"n": i, "en": x["en"], "ko": x["ko"]} for i, x in enumerate(lines)]},
@@ -140,15 +142,76 @@ LOOK = {
 }
 
 
+# 디자인 틀: 팀이 만든 상세페이지 시안 3종(apps/web/templates/mockups)과 카탈로그 틀 5종(apps/web/templates/catalog)을
+# 디자인 AI의 규칙대로 다시 쓴 예시 (designs/). 서버는 apps/server만 배포되어 apps/web의 파일을 읽을 수 없습니다.
+DESIGNS = Path(__file__).parent / "designs"
+TEMPLATES = {"a": "a_gallery", "b": "b_blueprint", "c": "c_atelier", "d": "d_swiss_mono",
+             "e": "e_cobalt_pop", "f": "f_night_spec", "g": "g_wear_story", "h": "h_terra_index"}
+# 대표님 요청(note)에 이 말이 있으면 그 틀을 고릅니다. 앞의 틀부터 봅니다.
+TEMPLATE_WORDS = {
+    "a": ("잡지", "갤러리", "흑백"), "b": ("설계도", "사양서", "네이비", "타일"), "c": ("공방", "숲", "자연스럽", "초록"),
+    "d": ("스위스", "모노", "미니멀", "칸으로"), "e": ("팝", "코발트", "발랄", "핑크", "경쾌"),
+    "f": ("고급", "어둡", "나이트", "블랙", "금색"), "g": ("착용 사진", "착샷", "베이지", "올리브"),
+    "h": ("테라코타", "인덱스", "한눈에", "주황"),
+}
+TPL_MARK = re.compile(r"\btpl-([a-h])\b")
+
+
+def template(key: str) -> dict:
+    """틀 파일을 불러와 디자인 AI에게 보일 모양(css, html)으로 나눕니다."""
+    text = re.sub(r"<!--.*?-->", "", (DESIGNS / f"{TEMPLATES[key]}.html").read_text(encoding="utf-8"), flags=re.S)
+    css, html = re.fullmatch(r"\s*<style>(.*?)</style>(.*)", text, flags=re.S).groups()
+    return {"tpl": key, "name": TEMPLATES[key], "css": css.strip(), "html": html.strip()}
+
+
+def named_template(note: str) -> str | None:
+    """note가 틀을 직접 말했는지. "틀 F", "F안", "나이트 스펙처럼" 같은 말."""
+    if m := re.search(r"(?:틀|시안)\s*([a-hA-H])(?![a-zA-Z])|(?<![a-zA-Z])([a-hA-H])\s*(?:틀|안)(?!경)", note):
+        return (m.group(1) or m.group(2)).lower()
+    return next((k for k, words in TEMPLATE_WORDS.items() if any(w in note for w in words)), None)
+
+
+def pick_template(facts: dict[str, str], shop: dict, note: str, now: dict | None, parts: list | None) -> str:
+    """고를 틀. note가 말한 틀 → (note가 일부만 고치면) 지금 틀 → AI가 사진과 판매처를 보고 고른 틀(지금과 다른 것)."""
+    if key := named_template(note):
+        return key
+    old = (m.group(1) if (m := TPL_MARK.search(str((now or {}).get("html", "")))) else None)
+    if old and note.strip():
+        return old
+    try:
+        key = llm.ask("design_pick", {"facts": facts, "shop": shop, "note": note, "avoid": old},
+                      {"tpl": tuple(TEMPLATES), "why": "고른 이유 한 줄"}, parts=parts)["tpl"]
+    except llm.AIError:
+        key = None
+    if key not in TEMPLATES or key == old:
+        keys = list(TEMPLATES)
+        key = keys[(keys.index(old) + 1) % len(keys)] if old else "a"
+    return key
+
+
+def mark_template(html: str, key: str) -> str:
+    """첫 section의 class에 tpl-<틀>을 붙여, 다음에 고칠 때 어느 틀이었는지 압니다."""
+    html = re.sub(r"\btpl-[a-h]\b\s?", "", html)
+    if not (m := re.search(r"<section\b[^>]*>", html)):
+        return html
+    tag = m.group(0)
+    new = re.sub(r'class="', f'class="tpl-{key} ', tag, count=1) if 'class="' in tag else f'<section class="tpl-{key}"{tag[8:]}'
+    return html[:m.start()] + new + html[m.end():]
+
+
 def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None,
            slots: dict[str, str] | None = None, photos: dict[str, str] | None = None, photo: bytes | None = None) -> dict:
     """디자인 AI: 상세페이지의 HTML과 CSS, 그리고 카탈로그와 링크에 쓸 색과 글꼴.
 
+    틀을 하나 골라 그 틀 파일(ref)을 함께 보내고, AI는 그 틀을 이 제품에 맞게 고쳐 씁니다.
     HTML을 쓸 수 없으면 css와 html을 비워 돌려주고, 화면은 색과 글꼴만 바꿉니다."""
     parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
+    key = pick_template(facts, shop, note, now, parts)
+    llm.tell("template", tpl=key)
     shape = {"plan": "디자인 계획. 세 문장 안쪽", "css": "CSS", "html": "section으로 이루어진 HTML", **LOOK,
              "why": "이유 한 문장", "missed": "못 들어준 요청과 이유. 없으면 빈칸"}
-    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {}, "now": now or None},
+    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {},
+                             "now": now or None, "ref": template(key)},
                   shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
     for k, v in LOOK.items():
         if out[k] not in v if isinstance(v, tuple) else not re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k])):
@@ -156,7 +219,8 @@ def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None =
     css, html, missed = str(out["css"]), str(out["html"]), str(out["missed"]).strip()[:200]
     if rules.bad_page(css, html):
         css, html, out["why"], missed = "", "", "", "새 배치는 만들지 못해 색과 글꼴만 바꿨습니다. 다시 해 주세요."
-    return {"look": {k: out[k] for k in LOOK}, "css": css, "html": html, "why": str(out["why"])[:120], "missed": missed}
+    return {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html else "",
+            "why": str(out["why"])[:120], "missed": missed, "tpl": key}
 
 
 TOOLS = ("write_copy", "set_design", "toggle", "set_fact", "ask_owner", "finish")

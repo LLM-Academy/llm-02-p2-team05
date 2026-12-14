@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>EyeOn 관리자 (개발자용)</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="top">
+    <b>EyeOn 관리자</b><span class="tag">개발자용</span>
+    <nav id="menu" hidden>
+      <button data-menu="ai" class="on">AI 기록</button>
+      <button data-menu="data">데이터 관리</button>
+      <button data-menu="tests">테스트 실행</button>
+    </nav>
+    <span id="who" class="who"></span>
+    <button id="out" class="ghost" hidden>로그아웃</button>
+  </header>
+
+  <main>
+    <section id="login" class="card narrow" hidden>
+      <h1>관리자 확인</h1>
+      <p class="hint">EyeOn에 가입한 이메일로 로그인합니다. 관리자 목록(ADMIN_USER_IDS)에 있어야 들어갈 수 있습니다.</p>
+      <form id="login-form">
+        <label>이메일 <input name="email" type="email" autocomplete="username" required></label>
+        <label>비밀번호 <input name="password" type="password" autocomplete="current-password" required></label>
+        <button>로그인</button>
+      </form>
+      <p id="login-msg" class="msg"></p>
+    </section>
+
+    <div id="app" hidden>
+      <div class="sub" data-for="ai">
+        <button data-tab="status" class="on">상태판</button>
+        <button data-tab="calls">호출 기록</button>
+        <button data-tab="usage">사용량·한도</button>
+        <button data-tab="quality">품질·비용</button>
+      </div>
+      <div class="sub" data-for="data" hidden>
+        <button data-tab="tables" class="on">표 둘러보기</button>
+        <button data-tab="cleanup">정리 작업</button>
+        <button data-tab="seed">시험 데이터</button>
+        <button data-tab="actions">작업 기록</button>
+      </div>
+      <div class="sub" data-for="tests" hidden>
+        <button data-tab="run" class="on">실행하기</button>
+        <button data-tab="runs">실행 목록</button>
+        <button data-tab="compare">하네스 비교</button>
+      </div>
+      <p id="msg" class="msg"></p>
+      <div id="view"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+  <script src="/config.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

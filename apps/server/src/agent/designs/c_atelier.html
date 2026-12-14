@@ -1,0 +1,60 @@
+<!-- 틀 C 숲색 공방. 원본: apps/web/templates/mockups/c_atelier.html (이야기형) -->
+<style>
+.fd{background:#f4efe4;color:#1d2a24;font-family:Pretendard,sans-serif;line-height:1.65}
+.fd h2{font-family:"Gowun Batang",serif;font-size:clamp(28px,3.6cqw,44px);font-weight:700;letter-spacing:-.02em;color:#1e3a2f;line-height:1.25}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:6cqw;align-items:center;padding:7cqw 6cqw 9cqw}
+.hero .name{font-family:"Gowun Batang",serif;font-size:clamp(40px,6.4cqw,80px);font-weight:700;color:#1e3a2f;letter-spacing:-.03em;line-height:1.05}
+.hero h1{font-size:clamp(20px,2.6cqw,34px);font-weight:600;line-height:1.35;margin:2cqw 0 1.4cqw}
+.hero .sub{color:#6d7a71}
+.hero .go{margin-top:2.6cqw}
+.hero .go a{background:#1e3a2f;color:#f4efe4;border-color:#1e3a2f;border-radius:999px}
+.arch{background:#fbf8f1;border:1px solid #d6cbb5;border-radius:999px 999px 0 0;height:46cqw;display:flex;align-items:center;justify-content:center;padding:6cqw 3cqw 3cqw;overflow:hidden}
+.arch img{max-height:100%;object-fit:contain}
+.wear{display:grid;grid-template-columns:1fr 1.3fr;gap:3cqw;align-items:end;padding:0 6cqw 9cqw}
+.wear .tall{border-radius:999px 999px 0 0;overflow:hidden;height:52cqw}
+.wear .tall img,.wear .low img{width:100%;height:100%;object-fit:cover}
+.wear .low{height:34cqw;overflow:hidden}
+.wear p{font-family:"Gowun Batang",serif;font-size:clamp(19px,2.2cqw,28px);color:#1e3a2f;margin-bottom:3cqw}
+.s{padding:9cqw 6cqw;border-top:1px solid #d6cbb5}
+.points{counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;margin-top:4cqw}
+.points li{background:#fbf8f1;border-top:3px solid #b08d57;padding:2.6cqw;counter-increment:n}
+.points li::before{content:counter(n);display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #b08d57;color:#b08d57;font-family:"Gowun Batang",serif;margin-bottom:1.6cqw}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6cqw;align-items:start}
+.duo dt{color:#6d7a71}
+.duo .size{color:#1e3a2f;margin:1.6cqw 0}
+.duo .colors{color:#b08d57;font-weight:600}
+.craft{background:#1e3a2f;color:#f4efe4;display:grid;grid-template-columns:1fr 1fr;gap:6cqw;align-items:center;padding:9cqw 6cqw}
+.craft h2{color:#f4efe4}
+.craft p{font-family:"Gowun Batang",serif;font-size:clamp(19px,2.4cqw,30px);line-height:1.55;margin-top:2cqw}
+.craft figure{border-radius:999px 999px 0 0;overflow:hidden;height:44cqw}
+.craft img{width:100%;height:100%;object-fit:cover}
+.contact{text-align:center;padding:9cqw 6cqw 11cqw;background:#ebe3d3}
+.contact .mail{margin-top:2cqw;font-size:19px}
+@container (max-width:520px){
+.hero,.wear,.duo,.craft,.points{grid-template-columns:1fr}
+.hero .name{font-size:12cqw}.arch{height:96cqw}.wear .tall{height:110cqw}.wear .low{height:70cqw}.craft figure{height:96cqw}
+.s,.craft,.contact{padding:14cqw 6cqw}.points li{padding:6cqw}
+}
+</style>
+<section class="hero">
+  <div><h2 class="name" data-slot="name"></h2><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p><div class="go" data-slot="cta"></div></div>
+  <figure class="arch"><img data-photo="front"></figure>
+</section>
+<section class="wear">
+  <figure class="tall"><img data-photo="wear1"></figure>
+  <div><p data-slot="story1"></p><figure class="low"><img data-photo="mood1"></figure></div>
+</section>
+<section class="s">
+  <h2 data-slot="points_title"></h2>
+  <ol class="points"><li><p data-slot="point1"></p></li><li><p data-slot="point2"></p></li><li><p data-slot="point3"></p></li></ol>
+</section>
+<section class="s duo">
+  <div><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+  <div><h2 data-slot="size_title"></h2><div class="size" data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+</section>
+<section class="craft">
+  <p data-slot="story2"></p>
+  <figure><img data-photo="angle1"></figure>
+</section>
+<section class="s duo"><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></section>
+<section class="contact"><h2 data-slot="contact_title"></h2><div class="mail" data-slot="contact"></div></section>

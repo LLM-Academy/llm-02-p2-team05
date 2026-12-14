@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안경원 도매몰 화면 기획서 v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root { --ink: #111; --steel: #57544e; --line: #dcd7cc; --mist: #f7f6f4; --gold: #c2a163; --brown: #6b5224; --pale: #fbf6ea; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Pretendard", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 1360px; margin: auto; padding: 48px 32px 80px; }
+h1 { margin: 0 0 8px; font-size: 36px; line-height: 1.3; }
+h2 { margin: 64px 0 8px; font-size: 26px; line-height: 1.35; }
+p { margin: 0; }
+.lead { color: var(--steel); max-width: 62em; }
+
+/* 유저 플로우 */
+.flow { margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+.flow svg { display: block; width: 100%; min-width: 1000px; height: auto; }
+.flow text { font-family: inherit; font-size: 15px; fill: var(--ink); text-anchor: middle; }
+.flow .b { font-weight: 700; }
+.flow .s { font-size: 13px; fill: var(--steel); }
+.flow .lane { font-size: 14px; font-weight: 700; fill: var(--brown); text-anchor: start; }
+.flow .box { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.flow .hot { fill: var(--pale); stroke: var(--gold); stroke-width: 2; }
+.flow .end { fill: var(--ink); }
+.flow .w { fill: #fff; }
+.flow .q { fill: var(--mist); stroke: var(--ink); stroke-width: 1.5; }
+.flow .ext { fill: #fff; stroke: var(--steel); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.flow .a { fill: none; stroke: var(--ink); stroke-width: 1.5; marker-end: url(#arr); }
+.flow .a.d { stroke-dasharray: 5 4; }
+
+/* 화면 구도 */
+.unused { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; margin-top: 24px; }
+.shots h3 { margin: 0 0 4px; font-size: 20px; }
+.shots figure { margin: 0; min-width: 0; }
+.shots figcaption { margin-bottom: 12px; color: var(--steel); font-size: 16px; min-height: 3.2em; }
+.win { border: 1px solid #bdb7aa; border-radius: 8px; overflow: hidden; background: #fff; font-size: 14px; line-height: 1.45; }
+.win ul { list-style: none; margin: 0; padding: 0; }
+.bar { display: flex; justify-content: flex-end; gap: 16px; padding: 7px 18px; background: #050505; color: #fff; font-size: 13px; }
+.bar b { color: #e2c98f; }
+.hd { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 18px; }
+.hd img { height: 24px; display: block; }
+.find { justify-self: end; width: 100%; max-width: 180px; padding: 6px 14px; border: 1px solid #111; border-radius: 99px; color: var(--steel); font-size: 13px; }
+.gnb { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 10px 18px; border-block: 1px solid var(--line); font-weight: 600; }
+.pad { padding: 18px; }
+.hero { position: relative; min-height: 170px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #e9e2d6; }
+.hero strong { font-size: 22px; line-height: 1.3; }
+.hero svg { position: absolute; right: 4%; top: 50%; width: 34%; transform: translateY(-50%); }
+.hero > :not(svg) { max-width: 58%; }
+.btn { display: inline-block; align-self: start; padding: 7px 16px; background: var(--gold); border-radius: 4px; font-weight: 700; font-size: 14px; }
+.btn.k { background: #111; color: #fff; }
+.t { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 20px 0 10px; }
+.t:first-child { margin-top: 0; }
+.t b { font-size: 17px; }
+.t span, .dim { color: var(--steel); font-size: 13px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ph { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--mist); }
+.ph svg { width: 66%; }
+svg.gl { fill: none; stroke: #3a3732; stroke-width: 3; }
+.g4 b, .g3 b { display: block; margin-top: 6px; }
+.why { margin-top: 4px; color: var(--brown); font-size: 13px; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.brand b { display: block; margin: 0; }
+.logo { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #111; color: #fff; font-weight: 700; }
+.mine { padding: 18px; background: var(--pale); border-bottom: 1px solid var(--line); }
+.rec { display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #fff; border: 1px solid var(--gold); border-radius: 4px; }
+.rec .who { display: flex; align-items: center; gap: 10px; }
+.rec .why { margin: 0; }
+.rec .btn { margin-top: 4px; }
+.new { padding: 2px 9px; border-radius: 99px; background: #111; color: #fff !important; font-size: 13px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--steel); } dd { margin: 0; font-weight: 600; }
+.tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tabs span { padding: 8px 0; color: var(--steel); }
+.tabs .on { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--gold); }
+.row { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.box { padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
+
+@media (max-width: 980px) { .unused { grid-template-columns: minmax(0, 1fr); } .shots figcaption { min-height: 0; } }
+@media (max-width: 560px) { main { padding: 28px 16px 56px; } h1 { font-size: 28px; } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3, .split { grid-template-columns: minmax(0, 1fr); } .hd { grid-template-columns: 1fr; } .find { justify-self: start; } .row { grid-template-columns: 40px 1fr; } .hero > :not(svg) { max-width: 70%; } .bar { flex-wrap: wrap; } }
+
+/* 화면 기획서 */
+.unused { }
+h3 { margin: 0; font-size: 22px; line-height: 1.35; }
+a { color: var(--brown); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tw { overflow-x: auto; margin-top: 20px; }
+.tw table { min-width: 760px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--mist); font-weight: 700; white-space: nowrap; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+.todo { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--pale); color: var(--brown); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.rules { margin: 16px 0 0; padding-left: 22px; max-width: 62em; }
+.rules li { margin: 6px 0; }
+.scr { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink); scroll-margin-top: 12px; }
+.scr > p { margin: 4px 0 20px; color: var(--steel); max-width: 62em; }
+.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+.spec h4 { margin: 22px 0 6px; font-size: 17px; }
+.spec h4:first-child { margin-top: 0; }
+.spec ul, .spec ol { margin: 0; padding-left: 22px; font-size: 16px; }
+.spec li { margin: 5px 0; }
+.spec ol { list-style: none; padding: 0; }
+.spec ol li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+.n, [data-n]::before { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #8c2f1b; color: #fff; font: 700 13px/1 "Pretendard", sans-serif; letter-spacing: 0; }
+.n { margin-top: 2px; }
+[data-n] { position: relative; }
+[data-n]::before { content: attr(data-n); position: absolute; z-index: 2; left: -11px; top: -9px; }
+dl[data-n]::before, .form [data-n]::before { left: -26px; top: 1px; }
+.win { overflow: visible; }
+.bar { border-radius: 7px 7px 0 0; }
+.inp { display: block; padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; color: var(--steel); background: #fff; margin: 4px 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.chips span { padding: 4px 12px; border: 1px solid var(--line); border-radius: 4px; }
+.chips .on { background: var(--pale); border-color: var(--gold); font-weight: 700; }
+.prop { padding: 14px 18px; background: var(--pale); border-bottom: 1px solid var(--line); }
+.form { max-width: 420px; margin: auto; padding: 24px 18px; }
+.form h5 { margin: 0 0 12px; font-size: 20px; }
+.wide { display: block; text-align: center; }
+.full { grid-column: 1 / -1; }
+@media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media print { .scr { break-before: page; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>안경원 도매몰 화면 기획서</h1>
+  <p class="lead">2026-12-11 초안, 팀 확인 전. <a href="20261211_optical_mall_userflow_v1.html">유저 플로우 v1</a>의 화면 6개와, 플로우의 화살표가 지나가는데 그림이 없던 화면 4개(7~10번)를 더해 모두 10개를 정했습니다. 그림의 브랜드·안경·안경원은 <a href="../../research/data/20261211_demo_data_v3.md">시연 데이터 v3</a>의 지어낸 값입니다.</p>
+
+  <h2>1. 화면 한눈에 보기</h2>
+  <div class="tw"><table><thead><tr><th>화면</th><th>하는 일</th><th>로그인</th><th>주소 (제안)</th><th>지금</th></tr></thead><tbody><tr><td><a href="#s1">1. 몰 첫 화면</a></td><td>처음 온 사장님이 어떤 브랜드와 안경이 있는지 바로 알고 하나를 골라 들어가게 합니다.</td><td>없이 봄</td><td><code>#home</code></td><td>없음</td></tr><tr><td><a href="#s2">2. 브랜드관</a></td><td>브랜드 한 곳이 어떤 곳이고, 무엇을 만들고, 어떤 조건으로 거래하는지 보여 줍니다.</td><td>없이 봄</td><td><code>#brand/번호</code></td><td>없음</td></tr><tr><td><a href="#s3">3. 상품 페이지</a></td><td>안경원이 들일지 판단하는 데 필요한 치수와 거래 조건을 먼저 보여 주고 샘플 문의로 잇습니다.</td><td>없이 봄</td><td><code>#item/번호</code></td><td>시안 (지금 14번)</td></tr><tr><td><a href="#s4">4. 맞춤 첫 화면</a></td><td>1번과 같은 첫 화면에서 배너 자리만 내 매장에 맞는 브랜드로 바뀝니다.</td><td>해야 봄</td><td><code>#home</code></td><td>시안 (지금 13번)</td></tr><tr><td><a href="#s5">5. 받은 제안</a></td><td>나에게 제안을 보낸 브랜드를 한곳에 모아, 새로 온 것부터 보고 답할 수 있게 합니다.</td><td>해야 봄</td><td><code>#proposals</code></td><td>시안 (지금 12번)</td></tr><tr><td><a href="#s6">6. 내 페이지</a></td><td>추천의 기준이 되는 매장 정보를 고치고, 보낸 샘플 문의를 확인합니다.</td><td>해야 봄</td><td><code>#my</code></td><td>로그인 브랜치에 만듦 (보낸 문의는 아직)</td></tr><tr><td><a href="#s7">7. 로그인과 회원가입</a></td><td>샘플 문의와 추천을 쓸 사람을 확인합니다.</td><td>이 화면에서 함</td><td><code>#login</code></td><td>로그인 브랜치에 만듦</td></tr><tr><td><a href="#s8">8. 샘플 문의</a></td><td>샘플을 보고 싶다는 뜻을 브랜드에 전합니다.</td><td>해야 씀</td><td><code>#ask/번호</code></td><td>시안 (버튼이 꺼져 있음)</td></tr><tr><td><a href="#s9">9. 안경 목록</a></td><td>전체 상품, 소재별 분류, 검색 결과를 한 화면으로 씁니다.</td><td>없이 봄</td><td><code>#items</code></td><td>없음</td></tr><tr><td><a href="#s10">10. 브랜드 목록</a></td><td>입점한 브랜드를 모두 보여 줍니다.</td><td>없이 봄</td><td><code>#brands</code></td><td>없음</td></tr></tbody></table></div>
+
+  <h2>2. 유저 플로우</h2>
+  <p class="lead">v1과 같은 그림입니다. "로그인 후 이어서"는 7번, "문의 보냄"은 8번 화면에서 일어납니다. 9번과 10번은 1번의 검색·분류·전체 보기를 누르면 나옵니다.</p>
+  <div class="flow">
+    <svg viewBox="0 0 1220 520" role="img" aria-label="유저 플로우: 몰 첫 화면에서 브랜드관과 상품 페이지로 이어지고, 로그인하면 맞춤 첫 화면에서 추천 브랜드의 브랜드관으로, 받은 제안에서 상품 페이지로 이어져 샘플을 문의한다">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+
+      <text class="lane" x="24" y="34">둘러보기 (로그인 없이)</text>
+      <rect class="end" x="24" y="90" width="96" height="44" rx="22"/><text class="b w" x="72" y="117">들어옴</text>
+      <path class="a" d="M120 112H166"/>
+      <rect class="box" x="168" y="80" width="150" height="64" rx="6"/><text class="b" x="243" y="107">1 몰 첫 화면</text><text class="s" x="243" y="129">검색, 분류, 배너</text>
+      <path class="a" d="M318 112H398"/><text class="s" x="357" y="104">브랜드</text>
+      <rect class="box" x="400" y="80" width="150" height="64" rx="6"/><text class="b" x="475" y="107">2 브랜드관</text><text class="s" x="475" y="129">소개, 상품, 조건</text>
+      <path class="a" d="M550 112H630"/><text class="s" x="589" y="104">안경</text>
+      <rect class="box" x="632" y="80" width="150" height="64" rx="6"/><text class="b" x="707" y="107">3 상품 페이지</text><text class="s" x="707" y="129">사진, 치수, 조건</text>
+      <path class="a" d="M243 80V52H707V78"/><text class="s" x="475" y="45">안경을 바로 고름</text>
+      <path class="a" d="M782 112H860"/><text class="s" x="819" y="104">샘플 문의</text>
+      <path class="q" d="M862 112L937 70L1012 112L937 154Z"/><text x="937" y="117">로그인했나요?</text>
+      <path class="a" d="M1012 112H1062"/><text class="s" x="1036" y="104">예</text>
+      <rect class="end" x="1064" y="88" width="132" height="48" rx="24"/><text class="b w" x="1130" y="117">문의 보냄</text>
+      <path class="a" d="M937 154V194"/><text class="s" x="965" y="178">아니오</text>
+      <rect class="box" x="862" y="196" width="150" height="40" rx="6"/><text x="937" y="221">로그인 후 이어서</text>
+      <path class="a" d="M1012 216H1100V138"/>
+
+      <text class="lane" x="24" y="316">로그인한 뒤</text>
+      <path class="a" d="M243 144V286"/>
+      <rect class="box" x="168" y="288" width="150" height="48" rx="6"/><text class="b" x="243" y="317">로그인</text>
+      <path class="a" d="M318 312H394"/>
+      <path class="q" d="M396 312L475 268L554 312L475 356Z"/><text x="475" y="309">매장 정보가</text><text x="475" y="327">있나요?</text>
+      <path class="a" d="M554 312H630"/><text class="s" x="590" y="304">예</text>
+      <rect class="hot" x="632" y="280" width="150" height="64" rx="6"/><text class="b" x="707" y="307">4 맞춤 첫 화면</text><text class="s" x="707" y="329">추천 브랜드와 이유</text>
+      <path class="a" d="M680 280V214H475V146"/><text class="s" x="578" y="206">추천 브랜드 고름</text>
+      <path class="a" d="M782 312H860"/><text class="s" x="819" y="304">새 제안</text>
+      <rect class="hot" x="862" y="280" width="150" height="64" rx="6"/><text class="b" x="937" y="307">5 받은 제안</text><text class="s" x="937" y="329">제안한 브랜드 모음</text>
+      <path class="a" d="M937 280V258H730V146"/><text class="s" x="850" y="252">제안한 안경 보기</text>
+      <path class="a" d="M475 356V418"/><text class="s" x="503" y="390">아니오</text>
+      <rect class="hot" x="400" y="420" width="150" height="64" rx="6"/><text class="b" x="475" y="447">6 내 페이지</text><text class="s" x="475" y="469">매장 정보 적기</text>
+      <path class="a" d="M550 452H707V346"/><text class="s" x="628" y="444">저장</text>
+      <rect class="ext" x="862" y="420" width="150" height="64" rx="6"/><text x="937" y="447">브랜드 웹</text><text class="s" x="937" y="469">브랜드가 제안을 보냄</text>
+      <path class="a d" d="M937 420V346"/>
+      <path class="a" d="M1130 136V418"/>
+      <rect class="hot" x="1055" y="420" width="150" height="64" rx="6"/><text class="b" x="1130" y="447">6 내 페이지</text><text class="s" x="1130" y="469">보낸 문의 확인</text>
+    </svg>
+  </div>
+
+  <h2>3. 모든 화면에 똑같이 적용할 것</h2>
+  <ul class="rules">
+    <li><b>메뉴:</b> 지금의 왼쪽 메뉴를 없애고 위쪽 메뉴로 바꿉니다. 온라인몰처럼 보이게 하려는 것입니다.</li>
+    <li><b>나오는 안경:</b> 브랜드가 "안경 전문" 유형으로 승인한 안경만 보입니다.</li>
+    <li><b>도매가:</b> 모든 화면에서 "문의"로 씁니다. 모르는 값을 지어내지 않습니다.</li>
+    <li><b>불러오는 중:</b> 자리만 잡아 두고, 실패하면 "불러오지 못했습니다"와 "다시 시도"를 보여 줍니다.</li>
+    <li><b>휴대폰:</b> 한 줄로 쌓고, 안경은 두 칸씩, 분류 메뉴는 옆으로 넘깁니다. 버튼 높이는 44px 이상.</li>
+    <li><b>하지 않는 것:</b> 장바구니, 주문, 결제, 채팅, 후기, 찜. 샘플 문의까지만 합니다.</li>
+  </ul>
+
+  <h2>4. 화면별 기획</h2>
+  <p class="lead">그림의 빨간 번호는 옆의 "보이는 것" 번호와 같습니다.</p>
+  <section class="scr" id="s1"><h3>1. 몰 첫 화면</h3><p>처음 온 사장님이 어떤 브랜드와 안경이 있는지 바로 알고 하나를 골라 들어가게 합니다.</p><div class="two"><div class="win"><div class="bar" data-n="1"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find" data-n="2">브랜드, 안경 검색</span></div><div class="gnb" data-n="3"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="hero" data-n="4"><span>매장에 들일 안경을 찾는다면</span><strong>브랜드를 둘러보고<br>샘플을 문의하세요</strong><span class="btn">안경 보러 가기</span><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="pad"><div class="t"><b>입점 브랜드</b><span>전체 보기</span></div><div class="g3" data-n="5"><div class="brand"><span class="logo">가</span><div><b>예시 공장 가</b><span class="dim">티타늄·아세테이트</span></div></div><div class="brand"><span class="logo">나</span><div><b>예시 공장 나</b><span class="dim">나일론·메탈</span></div></div><div class="brand"><span class="logo">다</span><div><b>예시 공장 다</b><span class="dim">실리콘·티타늄</span></div></div></div><div class="t"><b>새로 들어온 안경</b><span>전체 보기</span></div><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))" data-n="6"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 C</b><span class="dim">나일론, 14g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 D</b><span class="dim">메탈, 15g</span><div>도매가 문의</div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>윗줄. 로그인 전에는 로그인, 받은 제안, 내 페이지. 로그인하면 안경원 이름과 새 제안 수가 붙습니다.</span></li><li><span class="n">2</span><span>검색. 브랜드 이름, 모델 이름, 소재로 찾습니다.</span></li><li><span class="n">3</span><span>분류. 전체 상품, 브랜드관, 소재별. 모든 몰 화면에 같은 자리에 둡니다.</span></li><li><span class="n">4</span><span>배너. 문구 하나와 버튼 하나만 두고 자동으로 넘기지 않습니다.</span></li><li><span class="n">5</span><span>입점 브랜드 최대 6곳. 최근에 안경을 올린 순서.</span></li><li><span class="n">6</span><span>새 안경 최대 8개. 승인한 날이 최신인 순서.</span></li></ol>
+<h4>누르면</h4><ul><li>브랜드 → <a href="#s2">2 브랜드관</a></li><li>안경 → <a href="#s3">3 상품 페이지</a></li><li>검색, 분류, 안경 전체 보기 → <a href="#s9">9 안경 목록</a></li><li>브랜드관 메뉴, 브랜드 전체 보기 → <a href="#s10">10 브랜드 목록</a></li></ul><h4>이럴 때는</h4><ul><li>승인된 안경이 하나도 없음: "곧 안경이 올라옵니다"만 보여 줍니다.</li></ul><h4>쓰는 데이터</h4><ul><li>브랜드, 제품, 제품 사진, 상세페이지(승인한 때)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>로그인하지 않고 안경 하나를 눌러 상품 페이지까지 갈 수 있다.</li><li>승인하지 않은 안경은 나오지 않는다.</li></ul></div></div></section><section class="scr" id="s2"><h3>2. 브랜드관</h3><p>브랜드 한 곳이 어떤 곳이고, 무엇을 만들고, 어떤 조건으로 거래하는지 보여 줍니다.</p><div class="two"><div class="win"><div class="bar"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="pad" style="text-align:center" data-n="1"><span class="logo" style="margin:0 auto 8px;width:56px;height:56px;font-size:20px">가</span><strong style="font-size:22px">예시 공장 가</strong><p class="dim">티타늄과 아세테이트 안경테</p></div><div class="gnb" style="justify-content:center" data-n="2"><span>브랜드 소개</span><span>안경 2</span><span>거래 조건</span></div><div class="hero" style="min-height:120px" data-n="3"><strong>브랜드의 대표 사진과<br>한 줄 소개</strong><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="pad split"><div data-n="4"><div class="t"><b>안경</b></div><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div></div></div><div data-n="5"><div class="t"><b>거래 조건</b></div><dl><dt>최소 주문</dt><dd>30장</dd><dt>납기</dt><dd>28~30영업일</dd><dt>샘플</dt><dd>상품마다 다름</dd><dt>도매가</dt><dd>문의</dd></dl></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>브랜드 이름과 만드는 안경 종류. 로고가 없으면 이름 첫 글자를 씁니다.</span></li><li><span class="n">2</span><span>누르면 아래 구역으로 내려가는 메뉴.</span></li><li><span class="n">3</span><span>소개. 한 줄 소개, 시작한 해, 시작한 이야기, 직접 만드는지. 적지 않은 칸은 숨깁니다. 대표 사진이 따로 없어 최근 안경 사진을 씁니다.</span></li><li><span class="n">4</span><span>이 브랜드의 승인된 안경 모두.</span></li><li><span class="n">5</span><span>거래 조건. 안경마다 다르면 범위나 "상품마다 다름", 모르면 "문의".</span></li></ol>
+<h4>누르면</h4><ul><li>안경 → <a href="#s3">3 상품 페이지</a></li><li>추천을 보고 왔다면 ①아래에 추천 이유 한 줄을 함께 보여 줍니다.</li></ul><h4>이럴 때는</h4><ul><li>승인된 안경이 모두 내려감: "지금 볼 수 있는 안경이 없습니다"와 브랜드 목록 버튼.</li><li>없는 브랜드 주소: 첫 화면으로 가는 버튼.</li></ul><h4>쓰는 데이터</h4><ul><li>브랜드(이름, 한 줄 소개, 이야기, 시작한 해), 제품(소재, 최소 주문, 납기, 샘플)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>브랜드가 적지 않은 값을 지어내지 않는다.</li><li>도매가 대신 "문의"가 보인다.</li></ul></div></div></section><section class="scr" id="s3"><h3>3. 상품 페이지</h3><p>안경원이 들일지 판단하는 데 필요한 치수와 거래 조건을 먼저 보여 주고 샘플 문의로 잇습니다.</p><div class="two"><div class="win"><div class="bar"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="prop" data-n="1"><b>예시 공장 가가 보낸 제안</b><p>예시 모델 A 샘플을 보여 드리고 싶습니다.</p></div><div class="pad split"><div data-n="2"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="g3" style="margin-top:8px"><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div></div></div><div><span class="dim" data-n="3" style="display:block;padding-left:16px">예시 공장 가</span><strong style="display:block;font-size:20px;margin-bottom:10px">예시 모델 A</strong><dl data-n=4><dt>크기</dt><dd>46 / 18 / 140 mm</dd><dt>무게</dt><dd>20g (렌즈 뺀 값)</dd><dt>소재</dt><dd>티타늄</dd><dt>최소 주문</dt><dd>30장</dd><dt>납기</dt><dd>28영업일</dd><dt>샘플</dt><dd>유료 10,000원</dd><dt>도매가</dt><dd>문의</dd></dl><p style="margin-top:14px"><span class="btn" data-n="5">샘플 문의</span></p></div></div><div class="pad" style="background:var(--mist);text-align:center" data-n="6"><b>브랜드가 만든 상세페이지</b><p class="dim">안경원용으로 승인한 페이지가 이어집니다</p></div><div class="pad" data-n="7"><div class="t"><b>이 브랜드의 다른 안경</b></div><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>받은 제안에서 왔을 때만 나오는 제안 글. 줄이지 않고 다 보여 줍니다.</span></li><li><span class="n">2</span><span>사진. 큰 사진 하나와 작은 사진들. 색이 여러 개면 색을 고르면 그 사진으로 바뀝니다.</span></li><li><span class="n">3</span><span>브랜드 이름. 누르면 브랜드관.</span></li><li><span class="n">4</span><span>치수와 거래 조건. 크기는 렌즈 폭 / 코 다리 / 다리 길이 순서. 없는 값은 "문의".</span></li><li><span class="n">5</span><span>샘플 문의. 휴대폰에서는 화면 아래에 붙어 따라옵니다.</span></li><li><span class="n">6</span><span>브랜드가 안경원용으로 마지막에 승인한 상세페이지.</span></li><li><span class="n">7</span><span>같은 브랜드의 다른 안경. 없으면 숨깁니다.</span></li></ol>
+<h4>누르면</h4><ul><li>샘플 문의 → 로그인했으면 <a href="#s8">8 샘플 문의</a>, 아니면 <a href="#s7">7 로그인</a> 뒤에 8로 이어짐</li><li>브랜드 이름 → <a href="#s2">2 브랜드관</a></li></ul><h4>이럴 때는</h4><ul><li>이미 문의한 안경: 버튼이 "문의했습니다"로 바뀌고 누르면 내 페이지의 문의로 갑니다.</li><li>브랜드가 안경을 내림: "더는 볼 수 없는 안경입니다"와 브랜드관 버튼.</li></ul><h4>쓰는 데이터</h4><ul><li>제품, 색상, 사진, 상세페이지, 보낸 제안(문구)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>첫 화면에 크기, 무게, 소재, 최소 주문, 납기, 샘플이 보인다.</li><li>브랜드가 고치는 중이면 마지막으로 승인한 판이 보인다.</li></ul></div></div></section><section class="scr" id="s4"><h3>4. 맞춤 첫 화면</h3><p>1번과 같은 첫 화면에서 배너 자리만 내 매장에 맞는 브랜드로 바뀝니다. 고르는 시간을 줄여 줍니다.</p><div class="two"><div class="win"><div class="bar"><span>예시 안경원 A님</span><span>받은 제안 <b>2</b></span><span>내 페이지</span><span>로그아웃</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="mine"><div class="t" data-n="1"><b style="padding-left:14px">예시 안경원 A에 맞는 브랜드</b><span>40~50대, 고가, 티타늄을 찾음</span></div><div class="split" data-n="2"><div class="rec"><div class="who"><span class="logo">가</span><b>예시 공장 가</b></div><p class="why">찾으시는 티타늄 테(20g)가 있습니다</p><p class="dim">가격대는 아직 모름</p><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div></div><span class="btn">브랜드관 보기</span></div><div class="rec"><div class="who"><span class="logo">다</span><b>예시 공장 다</b></div><p class="why">찾으시는 티타늄 테(19g)가 있습니다</p><p class="dim">가격대는 아직 모름</p><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 F</b><span class="dim">티타늄, 19g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 E</b><span class="dim">실리콘, 15g</span><div>도매가 문의</div></div></div><span class="btn">브랜드관 보기</span></div></div></div><div class="pad"><div class="t" data-n="3"><b style="padding-left:14px">새로 들어온 제안 <span class="new">2</span></b><span>모아 보기</span></div><div class="brand"><span class="logo">가</span><div><b>예시 공장 가</b><span class="dim">예시 모델 A 샘플을 제안했습니다</span></div></div><div class="t" data-n="4"><b style="padding-left:14px">새로 들어온 안경</b><span>전체 보기</span></div><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 C</b><span class="dim">나일론, 14g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 D</b><span class="dim">메탈, 15g</span><div>도매가 문의</div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>누구에게 맞춘 추천인지. 내 페이지에 적은 조건을 그대로 보여 줍니다.</span></li><li><span class="n">2</span><span>추천 브랜드 최대 3곳. 브랜드마다 이유 한 줄과 안경 2개. 맞는 곳이 적으면 있는 만큼만.</span></li><li><span class="n">3</span><span>새 제안 최대 3개. 없으면 이 구역을 숨깁니다.</span></li><li><span class="n">4</span><span>1번과 같은 새 안경.</span></li></ol>
+<h4>누르면</h4><ul><li>브랜드관 보기 → <a href="#s2">2 브랜드관</a></li><li>새 제안 → <a href="#s3">3 상품 페이지</a>, 모아 보기 → <a href="#s5">5 받은 제안</a></li><li>조건 글 → <a href="#s6">6 내 페이지</a></li></ul><h4>이럴 때는</h4><ul><li>매장 정보를 다 적지 않음: 추천 대신 "매장 정보를 적으면 브랜드를 추천해 드립니다"와 적으러 가기.</li><li>추천을 만드는 중: 자리만 잡아 두고 아래 안경은 먼저 보여 줍니다.</li><li>AI가 실패함: 승인된 안경이 있는 브랜드를 "입점 브랜드"로 보여 주고 이유는 쓰지 않습니다.</li><li>맞는 브랜드가 없음: 1번 배너를 그대로 둡니다.</li></ul><h4>쓰는 데이터</h4><ul><li>판매처(나이대, 가격대, 스타일, 소개), 추천(이유), 제품 요약 카드</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>이유에는 확인된 값만 쓰고 모르는 값은 "아직 모름"이라고 쓴다.</li><li>매장 정보나 승인된 안경이 바뀔 때만 추천을 새로 만든다.</li></ul></div></div></section><section class="scr" id="s5"><h3>5. 받은 제안</h3><p>나에게 제안을 보낸 브랜드를 한곳에 모아, 새로 온 것부터 보고 답할 수 있게 합니다.</p><div class="two"><div class="win"><div class="bar"><span>예시 안경원 A님</span><span>받은 제안 <b>2</b></span><span>내 페이지</span><span>로그아웃</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="pad"><div class="t"><b style="font-size:20px">받은 제안</b></div><div class="tabs" data-n="1"><span class="on">전체 3</span><span>새 제안 2</span><span>본 제안 0</span><span>문의한 제안 1</span></div><ul data-n="2"><li class="row"><span class="logo">가</span><div><b>예시 공장 가</b> <span class=new>새 제안</span><p>예시 모델 A 샘플을 보여 드리고 싶습니다.</p></div><span class="btn ">제안 보기</span></li><li class="row"><span class="logo">다</span><div><b>예시 공장 다</b> <span class=new>새 제안</span><p>가벼운 티타늄 테를 찾으신다면 예시 모델 F를 권합니다.</p></div><span class="btn ">제안 보기</span></li><li class="row"><span class="logo">나</span><div><b>예시 공장 나</b> <p><span class="dim">예시 모델 D, 샘플을 문의했습니다</span></p></div><span class="btn k">문의 보기</span></li></ul></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>나눠 보기. 전체, 새 제안, 본 제안, 문의한 제안과 개수.</span></li><li><span class="n">2</span><span>제안 한 줄. 브랜드, 안경, 제안 글 첫 줄, 받은 날. 새 제안이 위, 그 안에서는 최신순.</span></li></ol>
+<h4>누르면</h4><ul><li>제안 보기 → <a href="#s3">3 상품 페이지</a>(맨 위에 제안 글). 이때 "본 제안"이 되고 윗줄 숫자가 줄어듭니다.</li><li>문의 보기 → <a href="#s6">6 내 페이지</a>의 보낸 문의</li></ul><h4>이럴 때는</h4><ul><li>받은 제안이 없음: "아직 받은 제안이 없습니다"와 브랜드 둘러보기.</li><li>제안한 안경이 내려감: 글은 남기고 "볼 수 없는 안경"으로 표시합니다.</li></ul><h4>쓰는 데이터</h4><ul><li>보낸 제안(문구, 보낸 때, 본 때), 샘플 문의(제안 번호)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>브랜드가 "보내기"를 누른 제안만 보인다.</li><li>다른 안경원이 받은 제안은 보이지 않는다.</li></ul></div></div></section><section class="scr" id="s6"><h3>6. 내 페이지</h3><p>추천의 기준이 되는 매장 정보를 고치고, 보낸 샘플 문의를 확인합니다.</p><div class="two"><div class="win"><div class="bar"><span>예시 안경원 A님</span><span>받은 제안 <b>2</b></span><span>내 페이지</span><span>로그아웃</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="pad split"><div class="box" data-n="1"><div class="t"><b>매장 정보</b></div>안경원 이름<span class="inp">예시 안경원 A</span>연락처<span class="inp">010-0000-0000</span>주 손님 나이대<div class="chips"><span>20~30대</span><span class="on">40~50대</span><span>60대 이상</span></div>파는 가격대<div class="chips"><span>10만 원 아래</span><span>10만~20만 원</span><span class="on">20만 원 넘게</span></div>찾는 스타일<div class="chips"><span class="on">착용감</span><span class="on">소재</span><span>디자인</span></div><span class="btn">저장하기</span></div><div><div class="box" data-n="2"><div class="t"><b>보낸 샘플 문의 1</b></div><p><b>예시 모델 D</b></p><p class="dim">예시 공장 나, 12월 11일</p><p class="dim">브랜드가 확인함</p></div><div class="box" style="margin-top:16px" data-n="3"><div class="t"><b>로그인 방법</b></div><p>이메일 · 카카오 · Google</p></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>매장 정보. 이름, 담당자, 연락처, 지역, 주 손님 나이대, 가격대, 스타일, 매장 소개(200자).</span></li><li><span class="n">2</span><span>보낸 문의. 안경, 브랜드, 보낸 날, 남긴 글, 브랜드가 확인했는지.</span></li><li><span class="n">3</span><span>로그인 방법. 카카오·Google을 연결합니다.</span></li></ol>
+<h4>누르면</h4><ul><li>저장하기 → 이 화면에 "저장했습니다". 나이대, 가격대, 스타일이 모두 차면 "추천 브랜드 보기" 버튼이 함께 나와 <a href="#s4">4</a>로 갑니다.</li><li>보낸 문의 → <a href="#s3">3 상품 페이지</a></li></ul><h4>이럴 때는</h4><ul><li>필수 칸이 빔: 그 칸 이름을 말해 주고 적던 내용은 남깁니다.</li><li>보낸 문의가 없음: "아직 보낸 문의가 없습니다".</li></ul><h4>쓰는 데이터</h4><ul><li>판매처(안경원), 계정, 샘플 문의. DB가 생기기 전까지 매장 정보는 계정 정보에 저장</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>저장한 뒤 다시 들어와도 값이 남아 있다.</li><li>다른 안경원의 정보와 문의는 볼 수 없다.</li></ul></div></div></section><section class="scr" id="s7"><h3>7. 로그인과 회원가입</h3><p>샘플 문의와 추천을 쓸 사람을 확인합니다. 마치면 하던 일로 돌려보냅니다.</p><div class="two"><div class="win"><div class="bar"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="form"><h5 style="text-align:center">로그인</h5><div class="split" style="gap:8px;margin-bottom:14px" data-n="1"><span class="btn wide" style="background:#fee500;align-self:auto">카카오</span><span class="btn wide" style="background:#fff;border:1px solid var(--line);align-self:auto">Google</span></div><div data-n="2">이메일<span class="inp">hello@naver.com</span>비밀번호<span class="inp">········</span><span class="btn wide">로그인</span></div><p style="text-align:center;margin-top:12px" data-n="3">비밀번호 찾기 · 회원가입</p></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>연결해 둔 카카오·Google로 로그인.</span></li><li><span class="n">2</span><span>이메일 로그인.</span></li><li><span class="n">3</span><span>비밀번호 찾기와 회원가입. 가입은 이메일 인증번호, 비밀번호, 안경원 이름, 담당자, 연락처, 약관 동의를 받습니다.</span></li></ol>
+<h4>누르면</h4><ul><li>샘플 문의를 누르다 왔으면 → <a href="#s8">8 샘플 문의</a>로 이어짐</li><li>받은 제안, 내 페이지를 누르다 왔으면 → 그 화면</li><li>그냥 로그인했으면 → 매장 정보가 있으면 <a href="#s4">4</a>, 없으면 <a href="#s6">6</a></li></ul><h4>이럴 때는</h4><ul><li>비밀번호나 인증번호가 틀림: 무엇이 틀렸는지 알려 주고 적던 이메일은 남깁니다.</li><li>브랜드 계정: 브랜드 웹으로 가는 버튼과 로그아웃.</li><li>로그인 서버에 연결되지 않음: 둘러보기는 그대로 됩니다.</li></ul><h4>쓰는 데이터</h4><ul><li>계정(역할, 안경원)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>상품 페이지에서 로그인하거나 가입하면 그 안경의 샘플 문의로 이어진다.</li></ul></div></div></section><section class="scr" id="s8"><h3>8. 샘플 문의</h3><p>샘플을 보고 싶다는 뜻을 브랜드에 전합니다. 이 서비스에서 가장 중요한 행동이라 적을 것을 줄입니다.</p><div class="two"><div class="win"><div class="bar"><span>예시 안경원 A님</span><span>받은 제안 <b>2</b></span><span>내 페이지</span><span>로그아웃</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="form"><h5>샘플 문의</h5><div class="brand" data-n="1"><div class="ph" style="width:72px"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><div><b>예시 모델 A</b><span class="dim">예시 공장 가 · 샘플 유료 10,000원</span></div></div><div style="margin-top:16px" data-n="2">보고 싶은 색 <span class="dim">(선택)</span><div class="chips"><span class="on">C1</span><span>C2</span><span>C3</span></div></div><div data-n="3">답을 받을 연락처<span class="inp">010-0000-0000</span></div><div data-n="4">하고 싶은 말 <span class="dim">(선택)</span><span class="inp" style="min-height:64px">샘플 1장을 먼저 보고 싶습니다</span></div><p class="dim" style="margin-bottom:8px" data-n="5"><span>안경원 이름과 연락처가 예시 공장 가에 전달됩니다.</span></p><span class="btn wide">문의 보내기</span></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>어떤 안경인지와 샘플 조건. 유료면 금액을 꼭 보여 줍니다.</span></li><li><span class="n">2</span><span>색 고르기. 색이 하나면 숨깁니다.</span></li><li><span class="n">3</span><span>연락처. 내 페이지 값을 미리 채우고 고칠 수 있습니다. 필수.</span></li><li><span class="n">4</span><span>하고 싶은 말. 300자까지.</span></li><li><span class="n">5</span><span>누구에게 무엇이 전달되는지 보내기 전에 알려 줍니다.</span></li></ol>
+<h4>누르면</h4><ul><li>문의 보내기 → 같은 자리에 "문의를 보냈습니다. 예시 공장 가가 연락처로 답을 드립니다." 버튼은 "보낸 문의 보기"(<a href="#s6">6</a>)와 "다른 안경 보기"(<a href="#s9">9</a>).</li></ul><h4>이럴 때는</h4><ul><li>연락처가 빔: 보내지 않고 그 칸을 알려 줍니다.</li><li>보내기 실패: 적은 내용을 남기고 다시 보내기.</li><li>두 번 누름: 한 번만 보냅니다. 안경 하나에 문의는 한 번입니다.</li><li>보내는 사이 안경이 내려감: "더는 문의할 수 없는 안경입니다".</li></ul><h4>쓰는 데이터</h4><ul><li>샘플 문의(상세페이지, 안경원, 제안 번호, 색, 글, 연락처)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>보낸 문의가 브랜드 웹 "받은 문의"와 내 페이지에 모두 보인다.</li><li>받은 제안에서 왔으면 그 제안이 "문의한 제안"이 된다.</li></ul></div></div></section><section class="scr" id="s9"><h3>9. 안경 목록</h3><p>전체 상품, 소재별 분류, 검색 결과를 한 화면으로 씁니다. 세 가지를 따로 만들지 않습니다.</p><div class="two"><div class="win"><div class="bar"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="pad"><div class="t" data-n="1"><b style="font-size:20px;padding-left:14px">티타늄 <span class="dim">2개</span></b></div><div class="chips" data-n="2"><span>전체</span><span class="on">티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="g4" style="grid-template-columns:repeat(4,minmax(0,1fr))" data-n="3"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 F</b><span class="dim">티타늄, 19g</span><div>도매가 문의</div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>제목과 개수. 검색했으면 "'티타늄' 검색 결과 2개".</span></li><li><span class="n">2</span><span>소재로 거르기. 하나만 고릅니다.</span></li><li><span class="n">3</span><span>안경 칸. 사진, 모델, 브랜드, 소재, 무게, 도매가 문의. 최신순.</span></li></ol>
+<h4>누르면</h4><ul><li>안경 → <a href="#s3">3 상품 페이지</a></li><li>검색한 말이 브랜드 이름과 맞으면 맨 위에 브랜드를 함께 보여 줌 → <a href="#s2">2</a></li></ul><h4>이럴 때는</h4><ul><li>결과가 없음: "찾는 안경이 없습니다"와 전체 보기.</li></ul><h4>쓰는 데이터</h4><ul><li>제품(모델, 소재, 무게), 브랜드(이름), 사진(정면)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>분류를 고른 뒤 상품을 보고 뒤로 오면 고른 분류가 남아 있다.</li></ul></div></div></section><section class="scr" id="s10"><h3>10. 브랜드 목록</h3><p>입점한 브랜드를 모두 보여 줍니다.</p><div class="two"><div class="win"><div class="bar"><span>로그인</span><span>받은 제안</span><span>내 페이지</span></div><div class="hd"><span></span><b style="font-size:22px;letter-spacing:.06em">EYEON</b><span class="find">브랜드, 안경 검색</span></div><div class="gnb"><span>전체 상품</span><span>브랜드관</span><span>티타늄</span><span>아세테이트</span><span>메탈</span><span>나일론·실리콘</span></div><div class="pad"><div class="t" data-n="1"><b style="font-size:20px;padding-left:14px">브랜드관 <span class="dim">3곳</span></b></div><div data-n="2"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div class="brand"><span class="logo">가</span><div><b>예시 공장 가</b><span class="dim">티타늄·아세테이트</span></div></div><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 A</b><span class="dim">티타늄, 20g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 B</b><span class="dim">아세테이트, 31g</span><div>도매가 문의</div></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div class="brand"><span class="logo">나</span><div><b>예시 공장 나</b><span class="dim">나일론·메탈</span></div></div><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 C</b><span class="dim">나일론, 14g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 D</b><span class="dim">메탈, 15g</span><div>도매가 문의</div></div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)"><div class="brand"><span class="logo">다</span><div><b>예시 공장 다</b><span class="dim">실리콘·티타늄</span></div></div><div class="g4" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 E</b><span class="dim">실리콘, 15g</span><div>도매가 문의</div></div><div><div class="ph"><svg class="gl" viewBox="-4 4 132 54" aria-hidden="true"><rect x="6" y="14" width="46" height="36" rx="18"/><rect x="72" y="14" width="46" height="36" rx="18"/><path d="M52 28q10-8 20 0M6 26L0 20M118 26l6-6"/></svg></div><b>예시 모델 F</b><span class="dim">티타늄, 19g</span><div>도매가 문의</div></div></div></div></div></div></div><div class="spec">
+<h4>보이는 것</h4><ol><li><span class="n">1</span><span>제목과 브랜드 수.</span></li><li><span class="n">2</span><span>브랜드 한 줄. 이름, 만드는 소재, 안경 2개. 최근에 안경을 올린 순서.</span></li></ol>
+<h4>누르면</h4><ul><li>브랜드 → <a href="#s2">2 브랜드관</a>, 안경 → <a href="#s3">3 상품 페이지</a></li></ul><h4>이럴 때는</h4><ul><li>승인된 안경이 있는 브랜드가 없음: "곧 브랜드가 들어옵니다".</li></ul><h4>쓰는 데이터</h4><ul><li>브랜드, 제품, 상세페이지(승인한 때)</li></ul><h4>다 됐다고 볼 기준</h4><ul><li>승인된 안경이 있는 브랜드만 나온다.</li></ul></div></div></section>
+
+  <h2>5. 브랜드 웹과 이어지는 곳</h2>
+  <div class="tw"><table><thead><tr><th>브랜드 웹에서</th><th>안경원 웹에서</th><th>지금</th></tr></thead><tbody>
+    <tr><td>상세페이지를 승인</td><td>1, 2, 3, 9, 10번에 안경이 나옴</td><td>승인은 브라우저에만 저장됨. DB 필요</td></tr>
+    <tr><td>안경원에 "보내기"</td><td>5번에 새 제안으로 나옴</td><td>"보내기"가 아직 없음</td></tr>
+    <tr><td>내 작업실의 "받은 문의"</td><td>8번에서 보낸 문의가 들어감</td><td>화면만 있고 비어 있음. 이메일만 받게 되어 있어 전화번호도 받도록 고쳐야 함</td></tr>
+    <tr><td>판매처 추천 후보</td><td>6번에 적은 매장 정보를 씀</td><td>예시 판매처를 씀</td></tr>
+  </tbody></table></div>
+
+  <h2>6. 만드는 순서 (제안)</h2>
+  <div class="tw"><table><thead><tr><th>순서</th><th>화면</th><th>필요한 것</th></tr></thead><tbody>
+    <tr><td>1</td><td>7 로그인, 6 내 페이지의 매장 정보</td><td>로그인 브랜치 병합. 가입 뒤 하던 일로 돌아가는 것만 더 고침</td></tr>
+    <tr><td>2</td><td>1 첫 화면, 2 브랜드관, 3 상품 페이지, 9 안경 목록, 10 브랜드 목록</td><td>시연 데이터로 먼저 만들 수 있음. 안경 사진은 아직 없음</td></tr>
+    <tr><td>3</td><td>8 샘플 문의, 6 내 페이지의 보낸 문의</td><td>DB, 브랜드 웹 "받은 문의" 연결</td></tr>
+    <tr><td>4</td><td>5 받은 제안</td><td>DB, 브랜드 웹 "보내기"</td></tr>
+    <tr><td>5</td><td>4 맞춤 첫 화면</td><td>브랜드 추천 AI. 늦으면 입점 브랜드를 모두 보여 주는 것으로 대신함</td></tr>
+  </tbody></table></div>
+
+  <h2>7. 팀이 정할 것</h2>
+  <div class="tw"><table><thead><tr><th>정할 것</th><th>제안</th><th>이유</th></tr></thead><tbody>
+    <tr><td><span class="todo">결정 필요</span> 로그인 없이 안경을 보여 줄지</td><td>보여 줌. 문의할 때만 로그인</td><td>먼저 가입하라고 하면 둘러보지 않고 나갈 수 있음 <span class="dim">[가설]</span></td></tr>
+    <tr><td><span class="todo">결정 필요</span> 매장 정보를 꼭 채우게 할지</td><td>나이대·가격대·스타일은 건너뛸 수 있게 함</td><td>추천만 못 받고 둘러보기와 문의는 할 수 있음</td></tr>
+    <tr><td><span class="todo">결정 필요</span> 같은 안경에 다시 문의할 수 있는지</td><td>한 번만</td><td>두 번 눌러 같은 문의가 쌓이는 것을 막음</td></tr>
+    <tr><td><span class="todo">결정 필요</span> 이용약관과 개인정보 문서</td><td>팀 밖 사람이 쓰기 전에 만듦</td><td>문의하면 이름과 연락처가 브랜드에 넘어감</td></tr>
+  </tbody></table></div>
+
+  <h2>8. 근거</h2>
+  <ul class="rules">
+    <li><a href="20261211_optical_mall_userflow_v1.html">유저 플로우 v1</a>, 에이전트 기획 v3(<code>docs/agent/20261210_agent_plan_v3.md</code>) 3-6절과 3-7절, 기능 목록 v2(<code>docs/plan/service/20261211_feature_list_v2.md</code>) F09~F13</li>
+    <li>데이터 이름: <code>docs/plan/20261210_db_columns_v1.csv</code>. 이 기획에 새로 필요한 칸은 없습니다.</li>
+    <li>안경원이 궁금해하는 것: <code>docs/research/customer/20261210_painpoint_v3.md</code> 3절. 안경원에 직접 물어본 것은 아니라서 사용 확인 때 물어봐야 합니다 <span class="dim">[확인 필요]</span>.</li>
+  </ul>
+</main>
+</body>
+</html>

@@ -1,11 +1,12 @@
 import io
+import re
 import zipfile
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from src.agent import files, llm, rules, tasks
+from src.agent import files, llm, rules, tasks, wearing
 from src.main import app
 
 client = TestClient(app)
@@ -172,13 +173,69 @@ HTML = '<section class="hero"><h1 data-slot="lead"></h1><img data-photo="front">
 PAGE = {**LOOK, "plan": "", "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
 
 
+PICK = {"tpl": "c", "why": ""}
+
+
 def test_design_writes_html(monkeypatch):
-    fake(monkeypatch, PAGE)
-    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": HTML, "why": "차분하게", "missed": ""}
+    fake(monkeypatch, PICK, PAGE)
+    assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": tasks.mark_template(HTML, "c"), "why": "차분하게",
+                                              "missed": "", "tpl": "c"}
     for bad in ({"bg": "red"}, {"ink": "#fff;x:1"}, {"hero": "basic"}):
-        fake(monkeypatch, {**PAGE, **bad})
+        fake(monkeypatch, PICK, {**PAGE, **bad})
         with pytest.raises(llm.AIError):
             tasks.design({}, {})
+
+
+def test_design_sends_the_picked_template(monkeypatch):
+    seen = []
+    answers = iter([PICK, PAGE])
+    monkeypatch.setattr(llm, "ask", lambda name, data, *a, **k: seen.append((name, data)) or next(answers))
+    r = tasks.design({}, {}, "")
+    assert [x[0] for x in seen] == ["design_pick", "design"]
+    assert seen[1][1]["ref"]["tpl"] == "c" and "#1e3a2f" in seen[1][1]["ref"]["css"] and 'data-photo="front"' in seen[1][1]["ref"]["html"]
+    assert r["html"].startswith('<section class="tpl-c hero"')
+
+
+@pytest.mark.parametrize("key", list(tasks.TEMPLATES))
+def test_templates_follow_design_rules(key):
+    """틀 파일은 디자인 AI가 그대로 따라 써도 지워지는 곳이 없어야 합니다 (prompts/design.md의 규칙)."""
+    t = tasks.template(key)
+    css, html = t["css"], t["html"]
+    assert not rules.bad_page(css, html) and len(css) <= 9000 and len(html) <= 5000
+    assert 5 <= len(re.findall(r"^<section\b", html, re.M)) <= 9
+    allowed = {"section", "div", "header", "figure", "figcaption", "h1", "h2", "h3", "p", "span", "ul", "ol", "li", "img", "b", "i", "em", "hr"}
+    assert set(re.findall(r"<([a-z0-9]+)", html)) <= allowed
+    assert set(re.findall(r"\s([a-z-]+)=", html)) <= {"class", "data-slot", "data-photo", "aria-hidden"}
+    slots = set(re.findall(r'data-slot="([^"]+)"', html))
+    assert slots <= {"name", "lead", "sub", "cta", "contact_title", "contact", "points_title", "specs_title", "specs", "size_title", "size",
+                     "terms_title", "terms", "colors_title", "colors", *(f"story{i}" for i in range(1, 4)), *(f"point{i}" for i in range(1, 6))}
+    assert {"name", "lead", "sub", "cta", "specs", "terms", "size", "contact", "point1", "story1"} <= slots
+    assert {"front", "wear1"} <= set(re.findall(r'data-photo="([^"]+)"', html))
+    assert ".fd{" in css and "@container (max-width:520px)" in css and not re.search(r"\b(vw|vh)\b|@media|tpl-", css + html)
+    assert not re.search(r"""content:\s*["'][^"']*\w""", css)  # 따옴표 안 글은 화면에서 지워집니다
+
+
+@pytest.mark.parametrize("note, want", [
+    ("틀 F로 바꿔 주세요", "f"), ("B안처럼", "b"), ("잡지처럼 만들어 줘", "a"), ("좀 더 고급스럽게", "f"), ("착용 사진 위주로", "g"),
+    ("글자를 크게", None), ("Bold하게", None),
+])
+def test_named_template(note, want):
+    assert tasks.named_template(note) == want
+
+
+def test_pick_template_keeps_or_changes(monkeypatch):
+    now = {"html": tasks.mark_template(HTML, "d")}
+    assert tasks.pick_template({}, {}, "글자를 크게", now, None) == "d"  # 일부만 고치면 같은 틀
+    fake(monkeypatch, {"tpl": "d", "why": ""})
+    assert tasks.pick_template({}, {}, "", now, None) == "e"  # 새로 하면 다른 틀
+    fake(monkeypatch, {"tpl": "h", "why": ""})
+    assert tasks.pick_template({}, {}, "", now, None) == "h"
+    assert tasks.pick_template({}, {}, "어둡게", now, None) == "f"
+
+
+def test_mark_template_replaces_old_mark():
+    assert tasks.mark_template('<section class="tpl-a hero"></section><section>', "b") == '<section class="tpl-b hero"></section><section>'
+    assert tasks.mark_template("<section><p></p></section>", "h") == '<section class="tpl-h"><p></p></section>'
 
 
 @pytest.mark.parametrize("bad", [
@@ -187,7 +244,7 @@ def test_design_writes_html(monkeypatch):
     {"css": CSS + r".a { background: \75rl(x) }"}, {"css": CSS + ".a {"}, {"css": CSS + "</style>"},
 ])
 def test_bad_html_keeps_colors_and_says_so(monkeypatch, bad):
-    fake(monkeypatch, {**PAGE, **bad})
+    fake(monkeypatch, PICK, {**PAGE, **bad})
     r = tasks.design({}, {})
     assert r["css"] == r["html"] == "" and r["missed"] and r["look"] == LOOK
 
@@ -198,10 +255,11 @@ def test_planner_redesigns(monkeypatch):
 
 
 def test_design_asks_next_model_until_good(monkeypatch):
-    asked = []
+    asked, waits = [], []
 
-    def gemini(model, body, shape, wait, turns):
+    def gemini(model, body, shape, wait, turns, quiet):
         asked.append(model)
+        waits.append(quiet)
         if len(asked) == 1:
             raise llm.AIError("x")
         return {"a": len(asked)}
@@ -209,7 +267,7 @@ def test_design_asks_next_model_until_good(monkeypatch):
     monkeypatch.delenv("GEMINI_MODEL_DESIGN", raising=False)
     monkeypatch.setattr(llm, "_gemini", gemini)
     assert llm.ask("design", {}, {"a": ""}, good=lambda x: x["a"] == 3) == {"a": 3}
-    assert tuple(asked) == llm.DESIGN_MODELS[:3] and llm.LONG_WAIT * (len(llm.DESIGN_MODELS) + 1) <= 240
+    assert tuple(asked) == llm.DESIGN_MODELS[:3] and waits == [llm.QUIET] * 3 and llm.LONG_WAIT * (len(llm.DESIGN_MODELS) + 1) <= 240
 
 
 def test_design_photo_must_be_base64(monkeypatch):
@@ -286,3 +344,107 @@ def test_teen_models_wear_school_clothes():
     for scene in wearing.SCENES:
         text = wearing.wear_prompt("7", "full", "front", scene)
         assert "school cardigan" in text and "satin" not in text
+
+
+def rows(r):
+    import json
+    return [json.loads(x) for x in r.text.splitlines()]
+
+
+def test_live_answer_shows_steps_then_result(monkeypatch):
+    def copy(*a):
+        llm.tell("text", text="글")
+        return {"copy": 1}
+    monkeypatch.setattr(tasks, "copy", copy)
+    r = client.post("/ai/copy", json={"facts": {}}, headers={"Accept": "application/x-ndjson"})
+    assert r.headers["content-type"].startswith("application/x-ndjson")
+    assert rows(r) == [{"t": "text", "text": "글"}, {"t": "done", "out": {"copy": 1}}]
+    assert client.post("/ai/copy", json={"facts": {}}).json() == {"copy": 1}  # 부탁하지 않으면 예전처럼 한 번에
+
+
+@pytest.mark.parametrize("error, said", [(llm.AIError("쉬운 설명"), "쉬운 설명"), (ValueError("secret"), "AI가 처리하지 못했습니다. 다시 해 주세요.")])
+def test_live_error_hides_details(monkeypatch, error, said):
+    def copy(*a):
+        raise error
+    monkeypatch.setattr(tasks, "copy", copy)
+    r = client.post("/ai/copy", json={"facts": {}}, headers={"Accept": "application/x-ndjson"})
+    assert rows(r) == [{"t": "error", "detail": said}]
+
+
+def test_gemini_live_joins_pieces(monkeypatch):
+    import json
+    import httpx
+    sse = "".join("data: " + json.dumps({"candidates": [{"content": {"parts": [p]}}]}) + "\n\n"
+                  for p in ({"text": "생각", "thought": True}, {"text": '{"a": '}, {"text": '"1"}'})) + 'data: {"usageMetadata": {}}\n\n'
+    real, seen, codes = httpx.Client, [], iter((200, 429))
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: real(transport=httpx.MockTransport(lambda q: httpx.Response(next(codes), text=sse))).stream(*a, **k))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    token = llm.watch.set(seen.append)
+    try:
+        assert llm._gemini("m", {}, {"a": ""}, 5) == {"a": "1"}
+        with pytest.raises(llm.AIError, match="횟수"):
+            llm._gemini("m", {}, {"a": ""}, 5)
+    finally:
+        llm.watch.reset(token)
+    assert [x.get("text") for x in seen if x["t"] == "text"] == ['{"a": ', '"1"}']
+
+
+def test_wear_shows_picture_before_checking(monkeypatch):
+    b, seen = io.BytesIO(), []
+    Image.new("RGB", (40, 30)).save(b, "JPEG")
+    monkeypatch.setattr(llm, "draw", lambda *a: b.getvalue())
+    monkeypatch.setattr(wearing, "look", lambda *a: seen.append({"t": "look"}) or {"status": "same", "diff": []})
+    token = llm.watch.set(seen.append)
+    try:
+        out = wearing.make(b.getvalue(), "wear", "1", "front", "studio", 1)
+    finally:
+        llm.watch.reset(token)
+    assert [x["t"] for x in seen] == ["draw", "image", "look"] and seen[1]["image"] == out["image"]
+
+
+def test_quiet_model_is_given_up(monkeypatch):
+    """생각만 하고 글자를 안 보내면 다음 모델로 넘어갑니다."""
+    import json
+    import httpx
+    thought = "data: " + json.dumps({"candidates": [{"content": {"parts": [{"text": "생각", "thought": True}]}}]}) + "\n\n"
+    real, clock = httpx.Client, iter(range(0, 1000, 6))
+    monkeypatch.setattr(httpx, "stream", lambda *a, **k: real(transport=httpx.MockTransport(lambda q: httpx.Response(200, text=thought * 9))).stream(*a, **k))
+    monkeypatch.setattr(llm, "time", type("T", (), {"monotonic": staticmethod(lambda: next(clock))}))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    with pytest.raises(llm.AIError, match="시간"):
+        llm._gemini_live("m", {}, 45, 15)
+    assert next(clock) <= 30
+
+
+@pytest.mark.parametrize(("note", "seen", "school"), [
+    ("17세 여학생", False, True), ("10대 모델", True, True), ("10대 소녀", False, True), ("a teenage girl", False, True),
+    ("대학생 느낌의 25살 여성", False, False), ("30대 남성", False, False), ("19세 여성", False, False),
+])
+def test_teens_written_in_note_wear_school_clothes(monkeypatch, note, seen, school):
+    from src.agent import wearing
+
+    fake(monkeypatch, {"ok": True, "reason": "", "teen": seen, "person": "a person", "place": "", "clothes": "a satin dress", "action": ""})
+    plan = wearing.read_note(note, "1")
+    text = wearing.wear_prompt("1", "half", "front", "dark", plan)
+    assert plan["teen"] is school
+    assert ("school cardigan" in text) is school and ("satin dress" in text) is not school
+
+
+def test_product_cuts_follow_angle_and_mark_guesses(monkeypatch):
+    from src.agent import wearing
+
+    said = []
+    monkeypatch.setattr(llm, "draw", lambda text, *a: said.append(text) or photo())
+    monkeypatch.setattr(wearing, "look", lambda *a: {"status": "same", "diff": []})
+    for angle in wearing.ANGLES:
+        got = wearing.make(photo(), "product", "1", "front", "studio", 1, angle=angle)
+        assert wearing.ANGLES[angle] in said[-1] and "no person" in said[-1]
+        assert got["guess"] is (angle in ("a45", "side")) is ("plain temples" in said[-1])
+    assert wearing.make(photo(), "wear", "1", "front", "studio", 1, angle="side")["guess"] is False
+    assert client.post("/ai/wear", files={"photo": ("a.jpg", b"x")}, data={"angle": "back"}).status_code == 422
+
+
+def photo() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (600, 400), "white").save(buf, "JPEG")
+    return buf.getvalue()

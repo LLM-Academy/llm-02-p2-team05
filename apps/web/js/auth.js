@@ -4,7 +4,7 @@ const authOn = !!(AUTH_CONFIG.url && AUTH_CONFIG.key);
 const PUBLIC = ["home", "about", "signup"]; // 로그인 없이 보는 화면
 const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
 const returned = back.has("code") || back.has("error"); // 카카오·Google이나 확인 메일에서 돌아왔는지
-let sb = null, USER = null, afterDemo = false;
+let sb = null, USER = null, afterDemo = false, guestExample = false; // guestExample: 로그인 없이 예시로 연 흐름 (저장하지 않음)
 const SOCIAL = ["google", "kakao"];
 let social = authOn ? [] : SOCIAL; // 보여 줄 간편 로그인 버튼. 시안에서는 모두
 
@@ -23,7 +23,7 @@ const wantsLogin = () => authOn && !USER;
 
 // 보려는 화면 대신 보여 줄 화면. 그대로 봐도 되면 null
 function gate(screen) {
-  if (!authOn || shared || demo || PUBLIC.includes(screen)) return null;
+  if (!authOn || shared || demo || (guestExample && !USER) || PUBLIC.includes(screen)) return null;
   if (!USER) return "signup";
   if (!joined()) return "role";
   return role() === "shop" && !["biz", "link"].includes(screen) && !screen.startsWith("retail") ? "retail" : null; // 안경원은 안경원 화면과 업체 정보만
@@ -254,7 +254,7 @@ function onUser(user) {
   if (before === USER?.id) return;
   if (before) { sBiz = {}; sRole = ""; sCheck = vsb = null; askLink = false; } // 앞사람이 적던 내용이 남지 않게
   if (USER) adoptOldWork();
-  loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
+  clearMarket(); loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
   fillBiz();
   brandThenNew = false; sError = "";
   if (!USER) { afterDemo = false; sMode = "login"; return look("home"); }

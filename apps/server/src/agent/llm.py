@@ -4,11 +4,25 @@ import base64
 import json
 import os
 import time
+from contextvars import ContextVar
 from pathlib import Path
 
 import httpx
 
+from src.agent import calls
+
 PROMPTS = Path(__file__).parent / "prompts"
+
+
+# 만드는 과정을 화면에 보여 줄 때 과정을 받는 함수 (api/ai.py의 answer). 없으면 답만 한 번에 돌려줍니다.
+watch: ContextVar = ContextVar("watch", default=None)
+# 지금 묻는 지시문 이름과 해시 (기록용, agent/calls.py)
+_asking: ContextVar = ContextVar("asking", default={})
+
+
+def tell(kind: str, **more) -> None:
+    if listen := watch.get():
+        listen({"t": kind, **more})
 
 
 class AIError(Exception):
@@ -50,21 +64,26 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
     good: 디자인처럼 답이 긴 일. 쓸 만한 답인지 보는 함수이고, 아니면 다음 모델에게 다시 묻습니다."""
     if not has_text():
         raise AIError("AI 키가 없습니다. 서버의 .env에 GEMINI_API_KEY를 넣어 주세요.")
+    system = prompt("common") + "\n\n" + prompt(name)
+    _asking.set({"prompt": name, "prompt_hash": calls.phash(system)})
     body = {
-        "systemInstruction": {"parts": [{"text": prompt("common") + "\n\n" + prompt(name)}]},
+        "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [*(parts or []), {"text": json.dumps(data, ensure_ascii=False)}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema(shape)},
     }
+    tell("ai", name=name)
     if good:
         out = None
-        for model in filter(None, (os.getenv("GEMINI_MODEL_DESIGN"), *DESIGN_MODELS)):
-            try:
-                out = _gemini(model, body, shape, LONG_WAIT, 1)
+        models = [m for m in (os.getenv("GEMINI_MODEL_DESIGN"), *DESIGN_MODELS) if m]
+        for model in models:
+            try:  # 조용하면 다음 모델로. 마지막 모델은 끝까지 기다립니다.
+                out = _gemini(model, body, shape, LONG_WAIT, 1, LONG_WAIT if model == models[-1] else QUIET)
             except AIError as e:
                 error = e
                 continue
             if good(out):
                 return out
+            calls.mark_last("low_quality")
         if out is None:
             raise error
         return out
@@ -81,33 +100,116 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
 SMART_WAIT, SMART_REST = 20, 300
 # HTML을 쓸 때 앞에서부터 씁니다. 큰 모델(hydrogen)은 138초 걸리고 무료 횟수가 적어 뺐습니다 (2026-12-11 측정: flash는 19~23초).
 DESIGN_MODELS, LONG_WAIT = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"), 45  # 모두 더해 웹의 제한(240초) 안
+# 이만큼 한 글자도 안 오면 붐비는 것으로 봅니다 (2026-12-11 측정: 첫 글자까지 2.6~8.5초).
+QUIET = 15
 _rest_until = 0.0
 
 
-def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3) -> dict:
+def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, quiet: float | None = None) -> dict:
     for turn in range(turns):
+        tell("model", model=model)  # 화면은 여기서부터 새로 받아 적습니다
+        began, note = time.monotonic(), {}
+
+        def log(status: str, **more):
+            calls.add("gemini", model, status, began, attempt=turn + 1, first=note.get("first"), tokens=note.get("tokens"),
+                      **_asking.get(), **more)
         try:
-            r = httpx.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=wait,
-            )
-        except httpx.HTTPError:
-            raise AIError("AI가 시간 안에 답하지 못했습니다. 잠시 뒤 다시 해 주세요.") from None
-        if r.status_code == 429:
-            raise AIError("무료 AI를 쓸 수 있는 횟수를 다 썼습니다. 잠시 뒤 다시 해 주세요.")
-        if r.status_code == 503 and turn < turns - 1 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
+            if watch.get():
+                status, text = _gemini_live(model, body, wait, quiet or wait, note)
+                r = None
+            else:
+                r = _gemini_once(model, body, wait)
+                status, text = r.status_code, ""
+        except AIError as e:
+            log("timeout", error=str(e))
+            raise
+        if status == 429:
+            e = AIError("무료 AI를 쓸 수 있는 횟수를 다 썼습니다. 잠시 뒤 다시 해 주세요.")
+            log("rate_limit", http_status=429, error=str(e))
+            raise e
+        if status == 503 and turn < turns - 1 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
+            log("busy", http_status=503)
             time.sleep(2 + turn * 3)
             continue
-        if r.status_code != 200:
-            raise AIError(f"AI가 답하지 못했습니다 ({r.status_code}). 잠시 뒤 다시 해 주세요.")
+        if status != 200:
+            e = AIError(f"AI가 답하지 못했습니다 ({status}). 잠시 뒤 다시 해 주세요.")
+            log("busy" if status == 503 else "error", http_status=status, error=str(e))
+            raise e
         try:
-            answer = r.json()["candidates"][0]["content"]["parts"]
-            out = json.loads("".join(p.get("text", "") for p in answer if not p.get("thought")))
+            if r is not None:
+                answer = r.json()
+                note["tokens"] = _tokens(answer)
+                text = _said(answer)
+            out = json.loads(text)
             if isinstance(out, dict) and all(k in out for k in shape):
+                log("ok", http_status=200)
                 return out
         except (KeyError, IndexError, ValueError):
             pass
+        log("bad_shape", http_status=200)
     raise AIError("AI의 답을 읽지 못했습니다. 다시 해 주세요.")
+
+
+def _tokens(answer: dict) -> tuple | None:
+    """Gemini가 알려 준 (입력, 출력) 토큰 수. 없으면 None."""
+    use = answer.get("usageMetadata") if isinstance(answer, dict) else None
+    if not use:
+        return None
+    return use.get("promptTokenCount"), use.get("candidatesTokenCount")
+
+
+LATE = "AI가 시간 안에 답하지 못했습니다. 잠시 뒤 다시 해 주세요."
+
+
+def _address(model: str, how: str) -> dict:
+    return {"url": f"https://generativelanguage.googleapis.com/v1beta/models/{model}:{how}",
+            "headers": {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}}
+
+
+def _said(answer: dict) -> str:
+    return "".join(p.get("text", "") for p in answer["candidates"][0]["content"]["parts"] if not p.get("thought"))
+
+
+def _gemini_once(model: str, body: dict, wait: float) -> httpx.Response:
+    try:
+        return httpx.post(**_address(model, "generateContent"), json=body, timeout=wait)
+    except httpx.HTTPError:
+        raise AIError(LATE) from None
+
+
+def _gemini_live(model: str, body: dict, wait: float, quiet: float, note: dict | None = None) -> tuple[int, str]:
+    """답을 쓰는 대로 조금씩 받아 화면에 알립니다. wait: 전체 시간 제한, quiet: 글자가 안 와도 기다리는 시간.
+
+    note: 기록용으로 첫 글자가 온 때(first)와 토큰 수(tokens)를 적어 줍니다."""
+    note = {} if note is None else note
+    last = time.monotonic()
+    end, text = last + wait, ""
+    try:
+        with httpx.stream("POST", **_address(model, "streamGenerateContent?alt=sse"), json=body, timeout=min(wait, quiet)) as r:
+            if r.status_code != 200:
+                return r.status_code, ""
+            for row in r.iter_lines():
+                if time.monotonic() > min(end, last + quiet):
+                    raise AIError(LATE)
+                if not row.startswith("data:"):
+                    continue
+                try:
+                    chunk = json.loads(row[5:])
+                except ValueError:
+                    continue
+                if isinstance(chunk, dict) and chunk.get("usageMetadata"):
+                    note["tokens"] = _tokens(chunk)
+                try:
+                    piece = _said(chunk)
+                except (KeyError, IndexError, TypeError):
+                    continue  # 글이 없는 조각 (끝 알림 등)
+                if piece:
+                    text, last = text + piece, time.monotonic()
+                    note.setdefault("first", last)
+                    tell("text", text=piece)
+    except httpx.HTTPError:
+        raise AIError(LATE) from None
+    return 200, text
 
 
 def draw(text: str, images: list[bytes], seed: int, size: tuple[int, int] = (768, 1024)) -> bytes:
@@ -118,19 +220,30 @@ def draw(text: str, images: list[bytes], seed: int, size: tuple[int, int] = (768
     form: dict = {"prompt": (None, text), "width": (None, str(size[0])), "height": (None, str(size[1])), "seed": (None, str(seed))}
     for i, img in enumerate(images):
         form[f"input_image_{i}"] = (f"{i}.jpg", img, "image/jpeg")
+    began = time.monotonic()
     try:
-        for _ in range(2):  # 까닭 없이 400을 줄 때가 있어 한 번 더 해 봄
+        for turn in range(2):  # 까닭 없이 400을 줄 때가 있어 한 번 더 해 봄
             r = httpx.post(
                 f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CLOUDFLARE_ACCOUNT_ID']}/ai/run/{model}",
                 headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}, files=form, timeout=120,
             )
-            if r.status_code != 400:
+            if r.status_code != 400 or turn:
                 break
+            calls.add("cloudflare", model, "error", began, attempt=1, http_status=400)
+            began = time.monotonic()
     except httpx.HTTPError:
-        raise AIError("착샷 AI가 시간 안에 답하지 못했습니다. 다시 해 주세요.") from None
+        e = AIError("착샷 AI가 시간 안에 답하지 못했습니다. 다시 해 주세요.")
+        calls.add("cloudflare", model, "timeout", began, attempt=turn + 1, error=str(e))
+        raise e from None
     if r.status_code == 429:
-        raise AIError("오늘 무료로 만들 수 있는 착샷을 다 썼습니다.")
+        e = AIError("오늘 무료로 만들 수 있는 착샷을 다 썼습니다.")
+        calls.add("cloudflare", model, "rate_limit", began, attempt=turn + 1, http_status=429, error=str(e))
+        raise e
     try:
-        return base64.b64decode(r.json()["result"]["image"])
+        out = base64.b64decode(r.json()["result"]["image"])
     except (KeyError, TypeError, ValueError):
-        raise AIError(f"착샷을 만들지 못했습니다 ({r.status_code}). 다른 사진으로 해 주세요.") from None
+        e = AIError(f"착샷을 만들지 못했습니다 ({r.status_code}). 다른 사진으로 해 주세요.")
+        calls.add("cloudflare", model, "error", began, attempt=turn + 1, http_status=r.status_code, error=str(e))
+        raise e from None
+    calls.add("cloudflare", model, "ok", began, attempt=turn + 1, http_status=r.status_code)
+    return out
