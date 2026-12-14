@@ -97,7 +97,7 @@ const SIDE = { brands: true, items: true, brand: false, item: false };
 const small = () => matchMedia("(max-width: 820px)").matches;
 function tree(base, pick) {
   const group = (cats, to) => cats.map((c) => `<details class="cat"${pick[c.k] && base === to ? " open" : ""}><summary>${c.name}</summary><ul>${c.vals.map((v) => `<li><a href="#${esc(addr(to, { [c.k]: v }))}"${base === to && pick[c.k] === v ? ' aria-current="page"' : ""}>${v}</a></li>`).join("")}</ul></details>`).join("");
-  const top = (to, t) => `<a class="top" href="#${to}"${base === to && !Object.keys(pick).length ? ' aria-current="page"' : ""}>${t}</a>`;
+  const top = (to, t) => `<a class="tree-top" href="#${to}"${base === to && !Object.keys(pick).length ? ' aria-current="page"' : ""}>${t}</a>`;
   return `<nav class="tree" aria-label="카테고리"><div class="tree-h"><span>카테고리</span><button type="button" class="side-btn" data-side aria-expanded="true">닫기</button></div><p class="grp">브랜드</p>${top("brands", "전체 브랜드")}${group(CAT_BRAND, "brands")}<hr><p class="grp">제품</p>${top("items", "전체 제품")}${group(CAT_ITEM, "items")}</nav>`;
 }
 const side = (base, pick, body) => { const open = SIDE[base] && !small(); return `<div class="with-side${open ? "" : " closed"}"><div class="side-rail"><button type="button" class="side-btn" data-side aria-expanded="false">카테고리 열기</button></div>${tree(base, pick)}<div class="side-main">${body}</div></div>`; };
