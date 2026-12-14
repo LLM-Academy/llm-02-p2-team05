@@ -1,0 +1,66 @@
+<!-- 틀 B 네이비 설계도. 원본: apps/web/templates/mockups/b_blueprint.html (사양서·타일형) -->
+<style>
+.fd{background:#eef2f7;background-image:linear-gradient(rgba(11,31,58,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(11,31,58,.08) 1px,transparent 1px);background-size:3.2cqw 3.2cqw;color:#0b1f3a;font-family:Pretendard,sans-serif;line-height:1.55}
+.top{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto;gap:1.6cqw;padding:5cqw}
+.tile{background:#fff;border:1px solid rgba(11,31,58,.16);border-radius:12px;padding:2.6cqw;position:relative}
+.tile::before{content:"";position:absolute;left:2.6cqw;top:0;width:4cqw;height:3px;background:#1f6fa5}
+.top .main{grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between;gap:2cqw}
+.top .name{font-family:Montserrat,Pretendard,sans-serif;font-size:clamp(36px,7.4cqw,92px);font-weight:800;letter-spacing:-.03em;line-height:.95}
+.top h1{font-size:clamp(19px,2.2cqw,28px);font-weight:600;line-height:1.35}
+.top .sub{color:#5d728a}
+.top .shot{display:flex;align-items:center;justify-content:center;min-height:24cqw}
+.top .shot img{max-height:22cqw;object-fit:contain}
+.top .go a{background:#0b1f3a;color:#fff;border-color:#0b1f3a;border-radius:8px}
+.band{padding:0 5cqw 5cqw}
+.band .tile{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6cqw;counter-reset:n}
+.band p{padding-top:2.4cqw;border-top:1px solid rgba(11,31,58,.16);counter-increment:n}
+.band p::before{content:counter(n,decimal-leading-zero);display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;letter-spacing:.2em;color:#1f6fa5;margin-bottom:.8cqw}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:16cqw;gap:1.6cqw;padding:0 5cqw 5cqw}
+.mosaic .tile{padding:1.4cqw;display:flex;align-items:center;justify-content:center}
+.mosaic .w2{grid-column:span 2;grid-row:span 2}
+.mosaic .wear{padding:0;overflow:hidden}
+.mosaic img{width:100%;height:100%;object-fit:contain}
+.mosaic .wear img{object-fit:cover}
+.sheet{display:grid;grid-template-columns:1fr 1.2fr;gap:1.6cqw;padding:0 5cqw 5cqw}
+.sheet h2,.deal h2{font-family:Montserrat,Pretendard,sans-serif;font-size:clamp(24px,3cqw,36px);font-weight:700;letter-spacing:-.02em;margin-bottom:2cqw}
+.sheet dt,.deal dt{font-family:Montserrat,Pretendard,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#5d728a}
+.sheet .size{color:#1f6fa5;margin-top:1cqw}
+.sheet .colors{margin-top:2cqw;padding:1.2cqw 1.6cqw;background:#eef2f7;border-radius:8px}
+.story{padding:0 5cqw 5cqw}
+.story .tile{background:#0b1f3a;color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:4cqw;align-items:center;padding:5cqw}
+.story p{font-size:clamp(20px,2.6cqw,32px);font-weight:300;line-height:1.45}
+.story img{width:100%;height:30cqw;object-fit:cover;border-radius:8px}
+.deal{display:grid;grid-template-columns:1.4fr 1fr;gap:1.6cqw;padding:0 5cqw 6cqw}
+.deal .ask{background:#1f6fa5;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:1.6cqw}
+.deal .ask h2{color:#fff}
+@container (max-width:520px){
+.fd{background-size:8cqw 8cqw}
+.top,.band .tile,.sheet,.story .tile,.deal{grid-template-columns:1fr}.top .main{grid-row:auto}
+.top .name{font-size:13cqw}.top .shot img{max-height:60cqw}
+.mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:40cqw}
+.tile{padding:5cqw}.story img{height:70cqw}
+}
+</style>
+<section class="top">
+  <div class="tile main"><h2 class="name" data-slot="name"></h2><div><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p></div><div class="go" data-slot="cta"></div></div>
+  <figure class="tile shot"><img data-photo="front"></figure>
+  <figure class="tile shot"><img data-photo="angle1"></figure>
+</section>
+<section class="band">
+  <h2 data-slot="points_title"></h2>
+  <div class="tile"><p data-slot="point1"></p><p data-slot="point2"></p><p data-slot="point3"></p></div>
+</section>
+<section class="mosaic">
+  <figure class="tile w2 wear"><img data-photo="wear1"></figure>
+  <figure class="tile"><img data-photo="crop1"></figure><figure class="tile"><img data-photo="crop2"></figure>
+  <figure class="tile"><img data-photo="side1"></figure><figure class="tile"><img data-photo="crop3"></figure>
+</section>
+<section class="sheet">
+  <div class="tile"><h2 data-slot="size_title"></h2><div class="size" data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+  <div class="tile"><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+</section>
+<section class="story"><div class="tile"><p data-slot="story1"></p><img data-photo="mood1"></div></section>
+<section class="deal">
+  <div class="tile"><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></div>
+  <div class="tile ask"><h2 data-slot="contact_title"></h2><div data-slot="contact"></div></div>
+</section>

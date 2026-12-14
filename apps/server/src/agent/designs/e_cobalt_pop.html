@@ -1,0 +1,56 @@
+<!-- 틀 E 코발트 팝. 원본: apps/web/templates/catalog/b_cobalt_pop_8p.html (카탈로그 틀을 세로 상세페이지로 옮김) -->
+<style>
+.fd{background:#fff;color:#1f3fd1;font-family:Pretendard,sans-serif;line-height:1.55}
+.fd h2{font-family:"Black Han Sans",Pretendard,sans-serif;font-weight:400;font-size:clamp(30px,4.4cqw,54px);line-height:1.05;text-transform:uppercase}
+.blue{background:#1f3fd1;color:#fff}
+.pink{background:#ff5fa2;color:#fff}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;padding:5cqw;align-items:stretch}
+.hero .name{font-family:"Black Han Sans",Pretendard,sans-serif;font-size:clamp(46px,10cqw,124px);line-height:.92;text-transform:uppercase}
+.hero h1{font-size:clamp(19px,2.4cqw,30px);font-weight:800;line-height:1.3;margin-top:2.4cqw}
+.hero .sub{margin-top:1.2cqw}
+.hero .go{margin-top:3cqw}
+.hero .go a{background:#fff;color:#1f3fd1;border-color:#fff;border-radius:999px;font-weight:800}
+.blob{background:#fff;border-radius:40px;display:flex;align-items:center;justify-content:center;padding:3cqw;min-height:40cqw}
+.blob img{max-height:36cqw;object-fit:contain}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:26cqw;gap:2cqw;padding:5cqw}
+.card{border-radius:26px;overflow:hidden;background:#eef1ff;display:flex;align-items:center;justify-content:center}
+.card img{width:100%;height:100%;object-fit:contain}
+.card.wear img{object-fit:cover}
+.card.big{grid-column:span 2}
+.pills{padding:6cqw 5cqw;counter-reset:n}
+.pills ol{display:flex;flex-direction:column;gap:1.4cqw;margin-top:3cqw}
+.pills li{display:flex;align-items:center;gap:2cqw;background:#fff;color:#1f3fd1;border-radius:999px;padding:1.6cqw 2.6cqw;font-weight:700;counter-increment:n}
+.pills li::before{content:counter(n);flex:none;width:44px;height:44px;border-radius:50%;background:#1f3fd1;color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:22px}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding:5cqw}
+.spec>div{border:2px solid #1f3fd1;border-radius:26px;padding:3cqw}
+.spec dt{font-weight:800}
+.spec dt,.spec dd{border-top-color:rgba(31,63,209,.25)}
+.spec .colors{margin-top:2cqw;display:inline-block;background:#ff5fa2;color:#fff;border-radius:999px;padding:8px 18px;font-weight:700}
+.story{display:grid;grid-template-columns:1.2fr 1fr;gap:3cqw;align-items:center;padding:6cqw 5cqw}
+.story p{font-size:clamp(20px,2.8cqw,34px);font-weight:800;line-height:1.35}
+.story figure{border-radius:40px;overflow:hidden;height:36cqw}
+.story img{width:100%;height:100%;object-fit:cover}
+.end{padding:6cqw 5cqw;text-align:center}
+.end .mail{margin-top:2cqw;display:inline-block;background:#1f3fd1;color:#fff;border-radius:22px;padding:14px 26px;font-weight:700}
+@container (max-width:520px){
+.hero,.cards,.spec,.story{grid-template-columns:1fr}.card.big{grid-column:auto}
+.hero .name{font-size:15cqw}.blob{min-height:80cqw}.blob img{max-height:70cqw}.cards{grid-auto-rows:64cqw}.story figure{height:90cqw}
+.pills li{border-radius:26px;padding:4cqw}.spec>div{padding:6cqw}
+}
+</style>
+<section class="hero blue">
+  <div><h2 class="name" data-slot="name"></h2><h1 data-slot="lead"></h1><p class="sub" data-slot="sub"></p><div class="go" data-slot="cta"></div></div>
+  <figure class="blob"><img data-photo="front"></figure>
+</section>
+<section class="cards">
+  <figure class="card big wear"><img data-photo="wear1"></figure><figure class="card"><img data-photo="angle1"></figure>
+  <figure class="card"><img data-photo="crop1"></figure><figure class="card"><img data-photo="crop2"></figure><figure class="card"><img data-photo="side1"></figure>
+</section>
+<section class="pills pink"><h2 data-slot="points_title"></h2><ol><li><p data-slot="point1"></p></li><li><p data-slot="point2"></p></li><li><p data-slot="point3"></p></li></ol></section>
+<section class="spec">
+  <div><h2 data-slot="specs_title"></h2><div data-slot="specs"></div></div>
+  <div><h2 data-slot="size_title"></h2><div data-slot="size"></div><p class="colors" data-slot="colors"></p></div>
+</section>
+<section class="story blue"><p data-slot="story1"></p><figure><img data-photo="mood1"></figure></section>
+<section class="spec"><div><h2 data-slot="terms_title"></h2><div data-slot="terms"></div></div><div><p data-slot="story2"></p></div></section>
+<section class="end pink"><h2 data-slot="contact_title"></h2><div class="mail" data-slot="contact"></div></section>
