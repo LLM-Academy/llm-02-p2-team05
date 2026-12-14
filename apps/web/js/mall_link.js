@@ -1,7 +1,8 @@
 // 안경원 도매몰에 올리기: 미리보기, 고치기, 올리기·내리기. 설계: docs/spec/20261214_products_table_v1.md 7절
 // 미리보기는 안경원 웹(apps/optical)을 그대로 불러와(iframe) 지금 값만 넘깁니다. 화면을 따로 만들지 않아 실제와 어긋나지 않습니다.
 // 올리기·내리기는 apps/server/sql/products_v1.sql의 publish_product, set_product_hidden을 부릅니다.
-const MALL_WEB = ["localhost", "127.0.0.1"].includes(location.hostname) ? `http://${location.hostname}:5174/` : "https://4sight-optical.vercel.app/";
+const MALL_SITE = "https://4sight-optical.vercel.app/"; // 누르면 열리는 도매몰. 내 PC에서 시험할 때도 이 주소로 갑니다
+const MALL_WEB = ["localhost", "127.0.0.1"].includes(location.hostname) ? `http://${location.hostname}:5174/` : MALL_SITE; // 미리보기(iframe)만 씁니다
 const MALL_ORIGIN = new URL(MALL_WEB).origin;
 const MALL_OPEN = false; // 안경원 웹이 제품 표를 읽어 보여 주면 true로 (설계 9절 3번). 그 전에는 "안경원이 보고 있다"고 말하지 않습니다
 let mlTab = "item", mlWide = true, mlOpen = "", mlErr = "", mlDone = "", mlBad = "", mlAsk = false, mlRights = false, mlBusy = null;
@@ -87,7 +88,7 @@ function mallHTML() {
   if (!list.length) return `<div class="wide ml"><div class="head"><h1>안경원 도매몰</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
-  return `<div class="wide ml"><div class="head"><h1>안경원 도매몰</h1><a class="sub" href="${MALL_WEB}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+  return `<div class="wide ml"><div class="head"><h1>안경원 도매몰</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
     <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 도매몰이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">
@@ -125,7 +126,7 @@ function mlGoHTML(st) {
   }
   if (st === "live") return `${done}<h2>${MALL_OPEN ? "도매몰에 보이고 있습니다" : "도매몰에 올려 두었습니다"}</h2>${mlAsk
     ? `<p role="alert">내리면 안경원이 이 안경을 볼 수 없습니다. 받은 문의는 그대로 남고, 언제든 다시 올릴 수 있습니다.</p><p class="acts"><button type="button" class="sub" data-ml="off-no">취소</button><button type="button" class="main" data-ml="off"${busy}>네, 내립니다</button></p>`
-    : `<p>${MALL_OPEN ? "안경원이 이 안경을 보고 샘플을 문의할 수 있습니다." : "지금 도매몰에는 예시 안경만 나옵니다. 올린 안경을 보여 주는 기능이 열리면 이 안경도 나옵니다."}</p><p class="acts">${MALL_OPEN ? `<a class="sub" href="${MALL_WEB}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a>` : ""}<button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
+    : `<p>${MALL_OPEN ? "안경원이 이 안경을 보고 샘플을 문의할 수 있습니다." : "지금 도매몰에는 예시 안경만 나옵니다. 올린 안경을 보여 주는 기능이 열리면 이 안경도 나옵니다."}</p><p class="acts">${MALL_OPEN ? `<a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a>` : ""}<button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
   const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : "";
   const up = (t) => `<button type="button" class="main" data-ml="up" data-key="up"${busy || (S.photo && !mlRights) ? " disabled" : ""}>${busy ? "올리는 중" : t}</button>`;
   if (st === "off") return `${done}<h2>도매몰에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;

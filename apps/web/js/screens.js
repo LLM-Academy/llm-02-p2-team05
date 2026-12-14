@@ -25,7 +25,7 @@ const FEATURES = [
   ["상세페이지·카탈로그", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
 ];
 const featuresHTML = () => `<ul class="feats">${FEATURES.map(([t, x, at, go, d]) => `<li><button type="button" ${at}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><strong>${t}</strong><span>${x}</span><em>${go}</em></button></li>`).join("")}</ul>`;
-// 첫 화면 구성: 안경 사진 → 만든 이유 → 눌러 보는 창 → 숫자 → 무엇을 만들까요 → 주요 기능 세 가지 → 마지막 권유
+// 첫 화면 구성: 안경 사진 → 만든 이유 → 눌러 보는 창 → 숫자 → 무엇을 만들까요 → 주요 기능 세 가지 → 안경원 도매몰 → 마지막 권유
 // 이용 순서, 주요 기능 전체, 자주 묻는 질문은 따로 페이지(?p=steps|can|faq)로 봅니다
 // 화면 그림(assets/home_*.webp)은 예시 화면(?screen=)을 찍은 것입니다. 업체·제품 이름과 문구는 모두 지어낸 예시입니다.
 const checkList = (items) => `<ul class="hv-check">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
@@ -146,6 +146,9 @@ function homeLowerHTML(start) {
       <div class="hv-half"><div class="hv-vis hv-talk"><p class="hv-pic hv-mail">${HV_ART.mail}<span><small>솔결안경에 보낼 글</small>안녕하세요, 사장님.<br>무영 M-07을 소개합니다</span></p><p class="me hv-pic">승인하고 보내기${HV_ART.send}</p></div><h3>보낼 글까지 준비</h3><p>확인하고 승인한 것만 보냅니다.</p></div>
     </div>
     <p class="hv-more"><button type="button" class="sub" data-hv="page:can">주요 기능 모두 보기</button></p></section>
+
+  <section class="hv-sec hv-mist hv-mall" aria-labelledby="hv-mall-t"><div class="hv-card"><div><p class="hv-small">안경원 도매몰</p><h3 id="hv-mall-t">안경원 사장님이<br>안경을 고르는 곳</h3><p>브랜드를 둘러보고 샘플을 문의합니다.</p><p class="hv-go"><a class="main" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 보기 <span aria-hidden="true">↗</span></a></p></div>
+    <div class="hv-vis hv-shot">${shot("mall", "안경원 도매몰 첫 화면")}</div></div></section>
 
   <section class="hv-story" id="h-steps" aria-labelledby="hv-steps-t"><div class="hv-stage">
     <div><p class="hv-small">이용 순서</p><h2 id="hv-steps-t">넣고, 만들고,<br>고르고, 보내면 끝</h2>
@@ -797,17 +800,11 @@ let sBiz = {}; // 가입 화면에 적던 업체 정보 (오류로 다시 그릴
 const GOOGLE_MARK = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
 const MAIL_MARK = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
 const snsHTML = (go) => `<button type="button" class="google" data-sns="google"${social.includes("google") ? "" : " hidden"}>${GOOGLE_MARK}Google로 ${go}</button><button type="button" class="kakao" data-sns="kakao"${social.includes("kakao") ? "" : " hidden"}>${KAKAO_MARK}카카오로 ${go}</button>`;
-const ROLES = [["maker", "안경 브랜드", "우리 브랜드 안경을 팔 곳을 찾습니다"], ["shop", "안경원", "우리 매장에 맞는 안경을 찾습니다"]];
 const BIZ = [["shopName", "상호 (브랜드·매장 이름)", "예: 무영안경", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]];
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "새 판매처·제안 소식 받기 (선택)"]];
-// 하시는 일에 따라 달라지는 글: 상호 칸 이름, 예시, 쓰는 곳
+// 계정에 따라 달라지는 글: 상호 칸 이름, 예시, 쓰는 곳. 가입은 브랜드만 받고, shop은 안경원 계정이 업체 정보를 볼 때만 씁니다
 const BIZ_TEXT = { maker: ["브랜드 이름", "예: 무영안경", "판매처 추천에 씁니다"], shop: ["안경원 이름", "예: 밝은안경원", "매장에 맞는 안경 추천에 씁니다"] };
-const bizText = (who) => BIZ_TEXT[who] || ["상호 (브랜드·매장 이름)", "예: 무영안경", "판매처 추천과 안경원 연결에 씁니다"];
-function paintBiz(who) { // 적던 내용은 두고 글만 바꿈
-  const box = document.querySelector("#full .biz"), [name, ph, why] = bizText(who);
-  if (!box) return;
-  box.querySelector("[data-name]").textContent = name; box.querySelector('[name="shopName"]').placeholder = ph; box.querySelector("small").textContent = why;
-}
+const bizText = (who) => BIZ_TEXT[who] || BIZ_TEXT.maker;
 const req = `<span class="req" aria-hidden="true">*</span>`;
 // 새로 정하는 비밀번호의 규칙: 안내 글과 확인 (로그인할 때는 보지 않음)
 const pwHint = `<p class="pw-hint" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</p>`;
@@ -895,17 +892,17 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const rolesHTML = (now) => `<fieldset class="sec"><legend>어떤 일을 하시나요? ${req}</legend><div class="roles">${ROLES.map(([v, t, x]) => `<label class="role"><input type="radio" name="role" value="${v}"${now === v ? " checked" : ""}><b>${t}</b><span>${x}</span></label>`).join("")}</div></fieldset>`;
-function bizHTML(who) {
+const shopLine = () => `<p class="switch to-mall">안경원이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+function bizHTML(who, title = "업체 정보") {
   const [name, ex, why] = bizText(who);
-  const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? `<span data-name>${name}</span>` : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
-  return `<fieldset class="sec biz"><legend>업체 정보 <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
+  const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? name : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
+  return `<fieldset class="sec biz"><legend>${title} <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
 }
 const agreeHTML = () => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 업체 정보와 약관에서 빠진 것을 알려 주는 문구. 다 채웠으면 ""
 function missBiz() {
   const miss = BIZ.find(([k, , , must]) => must && !sBiz[k]);
-  return miss ? { shopName: `${sRole ? bizText(sRole)[0] : "상호"}을`.replace("상호을", "상호를"), person: "담당자 이름을", phone: "연락처를" }[miss[0]] + " 적어 주세요."
+  return miss ? { shopName: `${bizText(sRole)[0]}을`, person: "담당자 이름을", phone: "연락처를" }[miss[0]] + " 적어 주세요."
     : sBiz.phone.replace(/\D/g, "").length < 8 ? "연락처를 확인해 주세요. 예: 010-1234-5678"
     : sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
 }
@@ -926,9 +923,8 @@ function signupHTML() {
       </form>
       <p class="switch"><button type="button" data-smode="find">아이디·비밀번호 찾기</button></p>
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
-  return `<div class="auth"><div class="auth-card join-card"><h1>회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
+  return `<div class="auth"><div class="auth-card join-card"><h1>브랜드 회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
-      ${rolesHTML(sRole)}
       <div class="cols"><div>
         <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
           ${mailHTML(true)}
@@ -937,15 +933,15 @@ function signupHTML() {
           ${pwHint}
         </div></fieldset>
       </div><div>
-        ${bizHTML(sRole)}
+        ${bizHTML("maker", "브랜드 정보")}
       </div></div>
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입하기</button>
     </form>
-    <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${note}</div></div>`;
+    <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${shopLine()}${note}</div></div>`;
 }
 function submitSignup(form) {
-  const f = new FormData(form), pw = String(f.get("pw")), who = String(f.get("role") || "");
+  const f = new FormData(form), pw = String(f.get("pw"));
   const val = (k) => String(f.get(k) || "").trim();
   if (sMode === "code" || sMode === "sent") {
     const code = val("code").replace(/\D/g, "");
@@ -963,10 +959,9 @@ function submitSignup(form) {
     return saveNewPassword(pw);
   }
   const mail = readMail(form), email = sMode === "signup" && sCheck?.step ? sCheck.email : mail.email;
-  sEmail = email; sDomain = mail.pick; sRole = who || sRole;
-  if (sMode === "signup") sBiz = readBiz(f);
-  sError = sMode === "signup" && !who ? "하시는 일을 골라 주세요."
-    : mail.err ? mail.err
+  sEmail = email; sDomain = mail.pick;
+  if (sMode === "signup") { sRole = "maker"; sBiz = readBiz(f); }
+  sError = mail.err ? mail.err
     : sMode === "signup" && sCheck?.step !== "done" ? (sCheck?.step === "sent" ? "인증번호를 적고 \"확인\"을 눌러 주세요." : "\"이메일 인증하기\"를 눌러 이메일을 먼저 확인해 주세요.")
     : sMode === "signup" && missPw(pw) ? missPw(pw)
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
@@ -977,22 +972,20 @@ function submitSignup(form) {
   if (!authOn) { if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
-  if (sMode === "signup") return finishSignup(pw, who);
+  if (sMode === "signup") return finishSignup(pw, "maker");
   emailLogin(email, pw);
 }
 // 가입 마무리: 역할과 약관 동의가 없는 예전 계정이 한 번 거침
 function roleHTML() {
   const err = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : "";
-  const now = sRole || role();
   return `<div class="auth"><div class="auth-card join-card"><h1>가입 마무리</h1><p class="lead">아래만 채우면 가입이 끝납니다.</p>
     ${USER?.email ? `<p class="via">${MAIL_MARK}<span>${esc(USER.email)}</span></p>` : ""}
     <form id="jform" novalidate>
-      ${rolesHTML(now)}
-      ${bizHTML(now)}
+      ${bizHTML("maker", "브랜드 정보")}
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입 마치기</button>
     </form>
-    ${USER ? `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>` : `<p class="note">화면 시안입니다. 실제로 가입되지 않습니다.</p>`}</div></div>`;
+    ${USER ? `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>` : `<p class="note">화면 시안입니다. 실제로 가입되지 않습니다.</p>`}${shopLine()}</div></div>`;
 }
 // 화면을 다시 그려도 적던 비밀번호를 이어 씀 (빈칸이 된 줄 모르고 비밀번호 없이 가입하지 않게)
 function refillPw(pw, pw2) {
@@ -1000,13 +993,12 @@ function refillPw(pw, pw2) {
   if (el?.pw && el.pw2) { el.pw.value = pw || ""; el.pw2.value = pw2 || ""; }
 }
 function submitJoin(form) {
-  const f = new FormData(form), who = String(f.get("role") || "");
-  sRole = who; sBiz = readBiz(f);
-  sError = who ? missBiz() : "하시는 일을 골라 주세요.";
+  sRole = "maker"; sBiz = readBiz(new FormData(form));
+  sError = missBiz();
   if (sError) return showError("role");
-  if (!USER) return who === "shop" ? look("retail") : afterLogin(); // 시안
+  if (!USER) return afterLogin(); // 시안
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
-  finishJoin(who);
+  finishJoin("maker");
 }
 // 업체 정보 고치기
 function openBiz() {

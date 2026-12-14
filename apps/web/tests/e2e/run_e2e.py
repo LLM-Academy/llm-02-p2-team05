@@ -37,7 +37,8 @@ def signup_screen(page: Page, base: str):
     page.goto(base + "/")
     page.get_by_role("button", name="회원가입").first.click()
     expect(page.get_by_role("heading", name="회원가입")).to_be_visible(timeout=WAIT)
-    expect(page.locator("input[name=role]").first).to_be_attached()
+    expect(page.locator("input[name=shopName]")).to_be_visible()
+    expect(page.locator("input[name=role]")).to_have_count(0)  # 브랜드만 가입 (안경원은 안경원 웹에서)
 
 
 def all_screens(page: Page, base: str):

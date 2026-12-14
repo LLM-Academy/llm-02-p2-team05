@@ -571,7 +571,6 @@ $("#full").addEventListener("click", (e) => {
   }
 });
 $("#full").addEventListener("change", (e) => {
-  if (e.target.name === "role") { sRole = e.target.value; sError = ""; $("#full .error")?.remove(); paintBiz(sRole); }
   if (e.target.name === "rights") $("#approve").disabled = !e.target.checked;
   if (e.target.name === "emailDomain") { // "직접 입력"을 고르면 주소 칸을 보여 줌
     const own = e.target.form.elements.emailOwn;
