@@ -2,6 +2,7 @@
 
 import base64
 import io
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -16,6 +17,10 @@ WOMEN, TEENS = "1357", "78"  # 모델 1, 3, 5, 7은 여성, 7과 8은 10대
 # 10대는 상황이 바뀌어도 늘 학생다운 옷을 입습니다.
 TEEN_CLOTHES = (("a gray school cardigan over a white collared shirt", "dark straight trousers and white sneakers"),
                 ("a navy hooded sweatshirt over a white T-shirt", "straight jeans and white sneakers"))
+# 직접 적은 글에 10대나 어린이가 나오는지. AI의 판단(teen)만 믿지 않고 한 번 더 봅니다. 대학생과 19세부터는 어른입니다.
+TEEN_WORDS = re.compile(
+    r"(?<!\d)1\d대|십대|청소년|미성년|여자아이|남자아이|(?<!대)학생|[중고]딩|여고|남고|소녀|소년|초등|어린이|아동|유아|꼬마|키즈|(?<!\d)(?:\d|1[0-8])\s*(?:살|세(?!기|대))|열\s*(?:한|두|세|네|다섯|여섯|일곱|여덟)?\s*살"
+    r"|\bteen|(?<!university )(?<!college )\bstudent|high[- ]school|\b(?:school)?(?:girl|boy)s?\b|\bchild|\bkids?\b|(?<!\d)(?:\d|1[0-8])[- ]years?[- ]old", re.I)
 
 # 구도: 그림 크기와 카메라 지시. 프롬프트는 앞에 쓴 말을 더 잘 따라서 맨 앞에 넣습니다.
 SHOTS = {
@@ -68,30 +73,45 @@ GLASSES = ("{They} wears the eyeglasses from image {n}: the same frame shape, br
 KEEP = (" The eyeglasses must be an exact copy of the product in the reference photo: same frame outline, rim thickness, color, bridge,"
         " hinges and temples. Clear lenses stay clear. Do not add logos or text. Photorealistic, sharp focus on the eyeglasses.")
 
+# 안경만 찍은 컷. 정면 사진 한 장으로 만들어서, 45도와 측면의 안 보이는 곳은 AI가 짐작합니다.
+ANGLES = {
+    "front": "Straight front view at eye level, both lenses facing the camera, the whole eyeglasses in the frame.",
+    "a45": "Three-quarter view. The eyeglasses stand open on the surface, turned 45 degrees, so the near lens, the near hinge and the full length of the near temple are visible.",
+    "side": "Exact side profile view at eye level. The eyeglasses stand open on the surface; one temple runs horizontally across the frame from the hinge to the curved tip, and the front of the frame is seen edge-on.",
+    "zoom": "Extreme macro close-up, 100mm macro lens. One lens corner with its rim and hinge fills the frame, showing the material, finish and thickness.",
+}
+GUESSED = ("a45", "side")
+UNSEEN = " The reference shows only the front, so keep the parts it does not show simple: plain temples in the same color, material and thickness as the rim, with no engraving or decoration."
+
+
+def product_prompt(angle: str, scene: str) -> str:
+    return (f"Professional product photograph. {ANGLES[angle]} The eyeglasses in image 1, no person, {SCENES[scene][0]}. Natural contact shadow."
+            + KEEP + (UNSEEN if angle in GUESSED else ""))
+
 
 def wear_prompt(model: str, shot: str, pose: str, scene: str, plan: dict | None = None) -> str:
     """plan: 대표님이 직접 적은 글에서 뽑은 것 (read_note). 적은 것만 바꾸고 나머지는 고른 대로 둡니다."""
     plan = plan or {}
-    woman = model in WOMEN
+    woman, teen = model in WOMEN, model in TEENS or bool(plan.get("teen"))
     who, they, their = ("Korean woman", "She", "her") if woman else ("Korean man", "He", "his")
     if model in TEENS:
         who = "17-year-old Korean high-school " + ("girl" if woman else "boy")
     place, *clothes = SCENES[scene]
-    top, bottom = (TEEN_CLOTHES if model in TEENS else clothes)[0 if woman else 1]
+    top, bottom = (TEEN_CLOTHES if teen else clothes)[0 if woman else 1]
     place = plan.get("place") or place
     if pose not in FITS[shot]:
         pose = "front"
     person = plan.get("person")
     if person:
         they, their = "This person", "their"
-    mood = "a soft natural smile" if scene not in BACKDROPS or model in TEENS else "a calm, composed fashion-editorial expression and relaxed closed lips"
+    mood = "a soft natural smile" if scene not in BACKDROPS or teen else "a calm, composed fashion-editorial expression and relaxed closed lips"
     feet = " Both feet and the ground under them are visible near the bottom of the frame." if shot == "full" else ""
     text = [SHOTS[shot][1] + feet, f"A new photo of {person}, {place}." if person else f"A new photo of the {who} from image 1, {place}. Exactly the same face, age and hairstyle as image 1."]
     if not plan.get("action"):
         text.append(f"The model has {mood}.")
-    if plan.get("clothes"):
+    if plan.get("clothes") and not teen:  # 10대는 적은 옷 대신 늘 학생다운 옷
         text.append(f"{they} is wearing {plan['clothes']}.")
-    elif shot not in ("zoom", "close") and not person:
+    elif shot not in ("zoom", "close") and (teen or not person):
         text.append(f"{they} is wearing {top}{f', {bottom}' if shot == 'full' else ''}.")
     if plan.get("action"):
         text.append(plan["action"] + HAND)
@@ -112,11 +132,12 @@ def read_note(note: str, model: str) -> dict:
     if not note.strip():
         return {}
     got = llm.ask("wearing_plan", {"note": note, "model": "10대 학생" if model in TEENS else "어른"}, {
-        "ok": bool, "reason": "만들 수 없으면 그 까닭 한 문장", **{k: f"{k} (영어)" for k in NOTE_KEYS},
+        "ok": bool, "reason": "만들 수 없으면 그 까닭 한 문장", "teen": bool, **{k: f"{k} (영어)" for k in NOTE_KEYS},
     })
     if not got["ok"]:
         raise llm.AIError(str(got["reason"])[:120] or "이 내용으로는 사진을 만들 수 없습니다. 다르게 적어 주세요.")
-    return {k: str(got[k]).strip()[:300] for k in NOTE_KEYS}
+    plan = {k: str(got[k]).strip()[:300] for k in NOTE_KEYS}
+    return {**plan, "teen": got.get("teen") is True or bool(TEEN_WORDS.search(f"{note} {plan['person']}"))}
 
 
 def jpeg(im: Image.Image) -> bytes:
@@ -146,10 +167,10 @@ def face_photo(model: str, shot: str) -> bytes:
     return small_jpeg(data, 511)  # 그림 AI는 512px보다 작은 사진만 받음
 
 
-def look(glasses: bytes, shot: bytes, mode: str) -> dict:
+def look(glasses: bytes, shot: bytes, mode: str, angle: str = "front") -> dict:
     """원본과 비교합니다. 비교하지 못하면 통과로 치지 않습니다."""
     try:
-        seen = llm.ask("wearing_check", {"mode": mode}, {
+        seen = llm.ask("wearing_check", {"mode": mode, "angle": angle}, {
             "hands": "보이는 손 개수", "wrists": "보이는 손목 개수", "hand_ok": bool, "diff": ["원본과 달라진 점 한 줄"], "same_frame": bool, "natural": bool,
         }, parts=[{"text": "원본 안경"}, llm.image_part(glasses, "image/jpeg"), {"text": "AI가 만든 사진"}, llm.image_part(shot, "image/jpeg")])
     except llm.AIError:
@@ -158,7 +179,7 @@ def look(glasses: bytes, shot: bytes, mode: str) -> dict:
     return {"status": "same" if seen["same_frame"] and seen["natural"] and seen["hand_ok"] else "different", "diff": diff}
 
 
-def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int, shot: str = "face", note: str = "") -> dict:
+def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int, shot: str = "face", note: str = "", angle: str = "front") -> dict:
     glasses = small_jpeg(glasses, 800)  # 올린 사진은 한 번만 풂
     ref = small_jpeg(glasses, 511)
     if mode == "wear":
@@ -170,9 +191,9 @@ def make(glasses: bytes, mode: str, model: str, pose: str, scene: str, seed: int
             out = crop(out, .08, .12, .92, .75)  # 그림 AI가 턱까지 그릴 때가 많아 한 번 더 자름
     else:
         llm.tell("draw")
-        text = f"Professional product photograph of the eyeglasses in image 1, no person, {SCENES[scene][0]}. Natural contact shadow, centered." + KEEP
-        out = llm.draw(text, [ref], seed, (1024, 768))
+        out = llm.draw(product_prompt(angle, scene), [ref], seed, (1024, 768))
     out = small_jpeg(out, 1152)
     image = "data:image/jpeg;base64," + base64.b64encode(out).decode()
     llm.tell("image", image=image)  # 원본과 비교하기 전에 먼저 보여 줍니다
-    return {"image": image, "check": look(glasses, out, mode)}
+    return {"image": image, "check": look(glasses, out, mode, angle if mode == "product" else "front"),
+            "guess": mode == "product" and angle in GUESSED}
