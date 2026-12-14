@@ -3322,3 +3322,22 @@
     - `presentation/README.md`는 `presentation` 브랜치 것을 덮어쓰지 않았다. 그쪽 README의 배포 규칙 문단이 `dev`보다 오래된 상태라 `dev` 본문을 두고 행만 추가했다.
 - 미확인
     - | 3 | HTML이 브라우저에서 열린다 | 실행하지 않음 | 미확인 |
+
+### [#233](https://github.com/LLM-Academy/llm-02-p2-team05/pull/233) feat/웹: 사이트 색을 티타늄 그레이로 바꾸기
+
+- `pmj1124` · `feat/web-titanium-color` → `dev` · 14:23 병합 · 파일 18개 · +403 −369
+- 대화 기록: [20261214_titanium_color.md](conversations/20261214_titanium_color.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 웹의 강조색을 골드에서 티타늄 그레이(`#51626f`)로 바꿨습니다. 검정 배경 위의 단추, 점, 숫자 배지, 진행 막대는 흰색입니다.
+
+    **왜 바꿨나**
+    색 시안 10가지를 실제 화면에 입혀 비교한 뒤 고른 색입니다. 주의·오류 색, 사진, 로고, 고객이 만드는 상세페이지·카탈로그 안의 색은 그대로입니다. 첫 화면에 나오는 우리 화면 캡처와 README 화면 사진도 새 색으로 다시 찍었습니다.
+
+    | 첫 화면 | 홍보물 확인·수정 |
+    | --- | --- |
+    | <img src="https://raw.githubusercontent.com/LLM-Academy/llm-02-p2-team05/e1223d5e5315dc410aac09673251eb13c1737fcb/docs/images/readme_hero.png" width="420"> | <img src="https://raw.githubusercontent.com/LLM-Academy/llm-02-p2-team05/e1223d5e5315dc410aac09673251eb13c1737fcb/docs/images/readme_screen_page.png" width="420"> |
+- 미확인
+    - | 4 | 휴대폰 크기에서도 색이 맞다 | 첫 화면만 375px로 확인. 나머지 화면은 확인하지 않음 | 미확인 |
+    - | 5 | 로그인한 계정에서도 색이 맞다 | 시험 계정이 없어 실행하지 못함 | 미확인 |

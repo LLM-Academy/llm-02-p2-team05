@@ -225,3 +225,4 @@
 | 2026-12-14 | `so-jung0729` | feat/안경원: 도매몰 브랜드·안경 AI 추천과 모든 글 AI 검수 | [#230](https://github.com/LLM-Academy/llm-02-p2-team05/pull/230) | [20261214_optical_brand_recommend_ai.md](conversations/20261214_optical_brand_recommend_ai.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 편집 화면 요소·블록·텍스트 302가지로 늘리기 | [#231](https://github.com/LLM-Academy/llm-02-p2-team05/pull/231) | [20261214_editor_library.md](conversations/20261214_editor_library.md) |
 | 2026-12-14 | `so-jung0729` | docs/발표: presentation 브랜치의 20261214 발표 자료를 dev에도 추가 | [#232](https://github.com/LLM-Academy/llm-02-p2-team05/pull/232) | [20261214_presentation_sync_dev.md](conversations/20261214_presentation_sync_dev.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 사이트 색을 티타늄 그레이로 바꾸기 | [#233](https://github.com/LLM-Academy/llm-02-p2-team05/pull/233) | [20261214_titanium_color.md](conversations/20261214_titanium_color.md) |
