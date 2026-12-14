@@ -24,7 +24,7 @@
   var colors = p.colors.map(function (x) { return x.name; }).join(", ");
   var origin = p.origin.status === "confirmed" ? (p.origin.note || "확인됨") : "업체 확인 필요 (원산지 문구는 쓰지 않음)";
 
-  var head = '<h1>' + esc(p.name) + '</h1>' +
+  var head = '<p class="note"><b>시연용 가상 데이터입니다. 실제 업체, 제품, 수치, 원산지가 아닙니다.</b></p><h1>' + esc(p.name) + '</h1>' +
     '<p class="note">' + esc(f.name) + " · " + esc(f.area) + " · " + esc(f.brand.name) + " 브랜드 · 시연용 지어낸 값</p>" +
     ph("제품 대표 사진 자리");
 
@@ -62,10 +62,16 @@
       '<div>' + esc(r.fit_reason) + '</div><div class="note">가격대 ' + esc(r.price_range) + " · 주 고객 " + esc(r.customer) + "</div></div>";
   }).join("");
 
-  var contact = "<h2>8. 문의</h2>" + '<p>' + c.contact.buttons.map(function (b) { return '<span class="tag">' + esc(b) + "</span>"; }).join(" ") + "</p>" +
+  var productRows = "<h2>8. 제품 목록 (가상 6개, 시험 경로)</h2><table><tr><th>안경</th><th>브랜드·공장</th><th>무게·렌즈 폭·브릿지·다리</th><th>색상</th><th>최소 주문</th><th>납기(영업일)</th><th>샘플</th><th>인증</th><th>원산지</th><th>시험 경로</th></tr>" +
+    (d.products || []).map(function (x) {
+      return "<tr><td>" + esc(x.id) + " " + esc(x.name) + "</td><td>" + esc(x.brand) + " · " + esc(x.factory) + "</td><td>" + x.weight_g + "g · " + x.lens_width_mm + "mm · " + x.bridge_mm + "mm · " + x.temple_mm + "mm</td><td>" + x.colors + "색</td><td>" + x.moq + "장</td><td>" +
+        (x.lead_time_days == null ? "빈 칸" : x.lead_time_days) + "</td><td>" + esc(x.sample) + "</td><td>" + esc(x.certification) + "</td><td>" + (x.origin_status === "virtual" ? "시연용 가상 값 · " + esc(x.origin_note) : "미확인 (문구 없음)") + "</td><td>" + esc(x.path) + "</td></tr>";
+    }).join("") + "</table>";
+
+  var contact = "<h2>9. 문의</h2>" + '<p>' + c.contact.buttons.map(function (b) { return '<span class="tag">' + esc(b) + "</span>"; }).join(" ") + "</p>" +
     '<p class="note">이메일: ' + esc(c.contact.email) + " (시연용 예시 주소)</p>";
 
   document.title = p.name + " · 한국어 시연";
-  document.getElementById("page").innerHTML = head + sec1 + sec2 + sec3 + sec4 + sec5 + retailers + stores + contact +
+  document.getElementById("page").innerHTML = head + sec1 + sec2 + sec3 + sec4 + sec5 + stores + retailers + productRows + contact +
     '<p class="note">' + esc(d._demo ? "시연용 데이터입니다. 실제 업체 정보가 아닙니다." : "") + "</p>";
 })();
