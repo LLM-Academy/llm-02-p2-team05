@@ -227,3 +227,4 @@
 | 2026-12-14 | `so-jung0729` | docs/발표: presentation 브랜치의 20261214 발표 자료를 dev에도 추가 | [#232](https://github.com/LLM-Academy/llm-02-p2-team05/pull/232) | [20261214_presentation_sync_dev.md](conversations/20261214_presentation_sync_dev.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 사이트 색을 티타늄 그레이로 바꾸기 | [#233](https://github.com/LLM-Academy/llm-02-p2-team05/pull/233) | [20261214_titanium_color.md](conversations/20261214_titanium_color.md) |
 | 2026-12-14 | `so-jung0729` | fix/서버: AI 기록 SQL 허용 목록에 새 AI 이름 더하기 | [#234](https://github.com/LLM-Academy/llm-02-p2-team05/pull/234) | [20261214_optical_brand_recommend_ai.md](conversations/20261214_optical_brand_recommend_ai.md) |
+| 2026-12-14 | `so-jung0729` | fix/관리자: 키 화면에 한도만 적은 모델도 0 / 한도로 보이기 | [#236](https://github.com/LLM-Academy/llm-02-p2-team05/pull/236) | [20261214_admin_keys_limits.md](conversations/20261214_admin_keys_limits.md) |
