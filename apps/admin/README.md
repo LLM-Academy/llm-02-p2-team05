@@ -1,11 +1,16 @@
 # apps/admin — 개발자용 관리자 앱
 
-AI가 돌아가는 모습과 데이터를 개발자가 보고, 테스트(e2e·AI 하네스)를 실행하는 화면입니다. 사용자 웹(`apps/web`, `apps/optical`)과 **다른 Vercel 프로젝트**에 올립니다. 기획: [docs/plan/20261214_admin_page_needs_v1.md](../../docs/plan/20261214_admin_page_needs_v1.md)
+AI가 돌아가는 모습과 데이터를 개발자가 보고, 테스트(e2e·AI 하네스)를 실행하는 화면입니다. 배포는 브랜드 웹(`4sight`)과 **같은 Vercel 프로젝트·같은 주소의 `/admin/`** 아래입니다 (<https://4sight-eyewear.vercel.app/admin/>). 기획: [docs/plan/20261214_admin_page_needs_v1.md](../../docs/plan/20261214_admin_page_needs_v1.md)
 
-## 왜 따로 두나
+## 어디에 붙나 (2026-12-14 결정: 브랜드 웹 안 `/admin`)
 
-- 모두의 데이터를 읽고 지울 수 있는 Supabase 비밀 키와, GitHub Actions를 실행하는 토큰을 이 프로젝트에만 둡니다. 사용자 웹·AI 서버에는 이 키가 없습니다.
-- 주소가 달라 사용자가 알 일이 없고, 관리자 앱 배포가 실패해도 사용자 웹은 그대로입니다.
+- 새 Vercel 프로젝트를 만들지 않고, 브랜드 웹 배포(`deploy-vercel.yml`)가 관리자 앱도 함께 올립니다. `.github/scripts/add_server_to_web.py`가 `apps/admin`을 `api/_admin/`으로 복사하고, 함수 `api/admin.py`가 `/admin/...`을 받습니다. AI 서버 함수(`api/index.py`)와는 코드를 서로 묶지 않습니다.
+- 화면은 상대 경로만 씁니다. 내 컴퓨터에서는 `/`, 배포본에서는 `/admin/`에서 같이 동작합니다.
+- **알아 둘 점:** 환경 변수는 프로젝트 하나에 함께 들어가므로, Supabase 비밀 키와 GitHub 토큰이 사용자 쪽 AI 서버 함수에도 환경 변수로는 보입니다. 그래서
+  - AI 서버 코드는 이 이름들을 읽지 않습니다. `apps/server/tests/test_secrets.py`가 매번 확인합니다.
+  - 관리자 앱 배포가 깨지면 같은 배포의 사용자 웹도 함께 멈춥니다 (배포 전에 두 앱의 테스트를 모두 돌림).
+  - Vercel Deployment Protection은 사용자 웹까지 막으므로 쓰지 않습니다. 관리자 확인(Supabase 로그인 + `ADMIN_USER_IDS`)이 유일한 문입니다.
+- 나중에 분리하고 싶으면 `apps/admin`을 그대로 다른 Vercel 프로젝트에 올리면 됩니다 (기획 문서 D5).
 
 ## 화면
 
@@ -55,23 +60,20 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 
 ## 배포 (사람이 한 번)
 
-1. Vercel에서 새 프로젝트를 만듭니다 (Root Directory는 비워 둠. 워크플로가 `apps/admin`을 올림).
-2. 프로젝트 id를 GitHub Secrets `VERCEL_ADMIN_PROJECT_ID`에 넣습니다. `VERCEL_TOKEN`, `VERCEL_ORG_ID`는 브랜드 웹과 같습니다.
-3. Vercel 관리자 프로젝트의 환경 변수(**Production**)에 `.env.example`의 값을 넣습니다. 비밀 키(`SUPABASE_SECRET_KEY`, `GITHUB_TOKEN`, `TEST_REPORT_TOKEN`)는 **Preview에 넣지 않는 것**을 권장합니다. 미리보기는 PR마다 새 주소가 생기므로, 화면만 확인하고 데이터는 운영 주소에서 봅니다.
-4. Vercel 프로젝트 Settings → Deployment Protection을 켭니다 (팀원만 열 수 있게). 관리자 확인(ADMIN_USER_IDS)과 별개로 한 겹 더 막습니다 `[확인 필요: 무료 요금제에서 되는 범위]`.
-5. `GITHUB_TOKEN`은 fine-grained 토큰으로 이 저장소만, 권한은 Actions: Read and write만 줍니다.
-6. 테스트 실행용 GitHub Secrets (e2e·하네스 워크플로가 씀):
+1. 브랜드 웹 Vercel 프로젝트(`4sight`)의 환경 변수에 `.env.example`의 값을 넣습니다. **Production에만** 넣고 Preview에는 넣지 않습니다. 미리보기는 PR마다 새 주소가 생기므로 화면만 확인하고, 데이터는 운영 주소에서 봅니다.
+2. `GITHUB_TOKEN`은 fine-grained 토큰으로 이 저장소만, 권한은 Actions: Read and write만 줍니다.
+3. 테스트 실행용 GitHub Secrets (e2e·하네스 워크플로가 씀):
 
    | Secret | 값 |
    | --- | --- |
-   | `ADMIN_URL` | 관리자 앱 운영 주소 (`https://...`). 결과를 보낼 곳 |
+   | `ADMIN_URL` | `https://4sight-eyewear.vercel.app/admin`. 결과를 보낼 곳 |
    | `ADMIN_REPORT_TOKEN` | 관리자 앱 `TEST_REPORT_TOKEN`과 같은 값 |
    | `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD` | "시험 데이터"로 만든 계정 하나 (비밀번호는 `TEST_ACCOUNT_PASSWORD`로 정한 값) |
    | `SUPABASE_PUBLISHABLE_KEY` | 공개 키 (하네스가 시험 계정으로 로그인할 때) |
 
    워크플로는 `GITHUB_WORKFLOW_REF`(기본 `dev`) 브랜치의 파일로 돕니다. GitHub가 기본 브랜치(`main`)에도 그 워크플로 파일이 있어야 실행을 받는지는 `[확인 필요]`입니다. `dev → main` 자동 승격 뒤에는 둘 다 있습니다.
 
-`main`에 들어가면 `.github/workflows/deploy-admin.yml`이 테스트를 돌린 뒤 운영으로 배포합니다. `dev`로 가는 PR은 미리보기로 배포합니다.
+`main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 AI 서버·관리자 앱 테스트를 돌린 뒤 브랜드 웹과 함께 운영으로 배포합니다. 브랜드 웹 배포가 되려면 GitHub Secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`가 `4sight` 프로젝트와 맞아야 합니다 (2026-12-14 지금 `Project not found`로 실패 중).
 
 ## 환경 변수
 
@@ -81,7 +83,7 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 
 | 위치 | 내용 |
 | --- | --- |
-| `src/main.py` | 앱 시작, 보안 헤더, 화면 파일 내기, `/config.js`(로그인 공개 값) |
+| `src/main.py` | 앱 시작, 보안 헤더, 화면 파일 내기, `/config.js`(로그인 공개 값), `under("/admin")`(배포 때 붙는 모양) |
 | `src/auth.py` | 관리자 확인 (Supabase 로그인 + `ADMIN_USER_IDS`), Actions 결과 받기 확인 |
 | `src/supabase.py` | 비밀 키로 표·계정·파일 다루기 |
 | `src/github.py` | 워크플로 실행, 실행 목록 |

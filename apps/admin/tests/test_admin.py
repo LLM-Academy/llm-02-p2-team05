@@ -185,3 +185,20 @@ def test_compare_two_harness_runs(client, db):
 def test_fake_db_keeps_insert_order_like_identity(db):
     db.insert("test_cases", [{"name": n} for n in "abcdefghij"])
     assert [r["name"] for r in db.select("test_cases", {"order": "id.asc"})] == list("abcdefghij")
+
+
+# ── 브랜드 웹 안 /admin 아래에 붙였을 때 (배포 모양) ──
+
+def test_under_admin_prefix_serves_pages_and_api(client):
+    from src.main import under
+    c = TestClient(under("/admin"), follow_redirects=False)
+    assert c.get("/admin").headers["location"] == "/admin/"
+    page = c.get("/admin/")
+    assert page.status_code == 200 and 'src="admin.js"' in page.text and 'src="/' not in page.text.replace('src="https://', "")
+    assert c.get("/admin/admin.js").status_code == 200
+    cfg = c.get("/admin/config.js")
+    assert cfg.headers["cache-control"] == "no-store" and "ADMIN_CONFIG" in cfg.text
+    assert c.get("/admin/api/status").status_code == 401  # 로그인 없이
+    assert c.get("/admin/api/status", headers={"Authorization": "Bearer admin"}).status_code == 200
+    assert c.get("/admin/api/status", headers={"Authorization": "Bearer admin"}).headers["cache-control"] == "no-store"
+    assert c.get("/ai/summary").status_code == 404  # 관리자 앱은 /admin 밖을 받지 않음
