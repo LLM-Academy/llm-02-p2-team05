@@ -3481,3 +3481,18 @@
 - 미확인
     - | 2 | Supabase SQL Editor에서 오류 없이 실행된다 | 사람이 직접 실행 | 미확인 |
     - | 3 | 실행 후 도매몰에 Dalion 제품 6개가 보인다 | 도매몰 코드 수정 전이라 화면에서는 안 보일 수 있음 | 미확인 |
+
+### [#245](https://github.com/LLM-Academy/llm-02-p2-team05/pull/245) fix/안경원: 도매몰 제품을 새 제품 표 구조로 읽기
+
+- `seongjihan-19` · `fix/optical-products-schema` → `dev` · 17:30 병합 · 파일 4개 · +113 −20
+- 대화 기록: [20261214_optical_products_schema.md](conversations/20261214_optical_products_schema.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/optical/js/products_db.js`가 새 제품 표 구조(`brands` 조인, `model_name`, `product_colors`)를 읽도록 고쳤습니다. README의 설명 한 문단도 맞췄습니다.
+
+    **왜 바꿨나**
+    제품 표를 새 구조로 바꾸면서 옛 표 이름이 바뀌었습니다. 이 코드가 그대로면 Dalion 제품이 "브랜드", "이름 없음"으로 보입니다.
+- 미확인
+    - | 2 | 도매몰에 Dalion 6개가 브랜드명·제품명과 함께 나온다 | 설정 파일이 있는 환경에서 도매몰 열기 | 미확인 |
+    - | 3 | 제품 상세의 색상 개수와 거래 조건이 맞게 나온다 | 같은 화면에서 상세 열기 | 미확인 |

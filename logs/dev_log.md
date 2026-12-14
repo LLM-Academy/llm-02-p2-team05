@@ -236,3 +236,4 @@
 | 2026-12-14 | `seongjihan-19` | feat/서버: 시연용 브랜드 DB 추가 (사진 제외) | [#243](https://github.com/LLM-Academy/llm-02-p2-team05/pull/243) | [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md) |
 | 2026-12-14 | `so-jung0729` | feat/optical: 도매몰 제품에 등급(고가·중가·저가) 표시 | [#241](https://github.com/LLM-Academy/llm-02-p2-team05/pull/241) | [20261214_optical_products_db.md](conversations/20261214_optical_products_db.md) |
 | 2026-12-14 | `seongjihan-19` | feat/서버: Dalion 브랜드·제품 6개 옮기기 SQL 추가 | [#244](https://github.com/LLM-Academy/llm-02-p2-team05/pull/244) | [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md) |
+| 2026-12-14 | `seongjihan-19` | fix/안경원: 도매몰 제품을 새 제품 표 구조로 읽기 | [#245](https://github.com/LLM-Academy/llm-02-p2-team05/pull/245) | [20261214_optical_products_schema.md](conversations/20261214_optical_products_schema.md) |
