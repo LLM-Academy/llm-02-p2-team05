@@ -8,11 +8,11 @@ let to = { key: "", picked: [], msg: null, busy: false, note: "", bad: false }; 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
 const demoMarket = () => ({ state: "ok", at: Infinity,
-  shops: [["s1", "예시 안경원 A", "동네 A", ["middle"], "high"], ["s2", "예시 안경원 B", "동네 B", ["young", "middle"], "mid"], ["s3", "예시 안경원 C", "동네 C", ["senior"], "mid"]].map(([id, name, area, ages, price]) => ({ id, name, area, ages, price })),
+  shops: [["s1", "담빛안경원", "동네 A", ["middle"], "high"], ["s2", "솔결안경", "동네 B", ["young", "middle"], "mid"], ["s3", "오름안경원", "동네 C", ["senior"], "mid"]].map(([id, name, area, ages, price]) => ({ id, name, area, ages, price })),
   sent: [],
   asks: [
-    { id: "a1", shop_id: "s1", shops: { name: "예시 안경원 A", area: "동네 A" }, item: "MUYEONG M-07", color: "검정", message: "샘플 1장을 먼저 보고 싶습니다.", contact: "010-0000-0000", created_at: ago(2), seen_at: null, replied_at: null },
-    { id: "a2", shop_id: "s2", shops: { name: "예시 안경원 B", area: "동네 B" }, item: "MUYEONG B-12", color: "", message: "", contact: "shop@example.com", created_at: ago(30), seen_at: ago(20), replied_at: ago(20) },
+    { id: "a1", shop_id: "s1", shops: { name: "담빛안경원", area: "동네 A" }, item: "무영 M-07", color: "검정", message: "샘플 1장을 먼저 보고 싶습니다.", contact: "010-0000-0000", created_at: ago(2), seen_at: null, replied_at: null },
+    { id: "a2", shop_id: "s2", shops: { name: "솔결안경", area: "동네 B" }, item: "무영 B-12", color: "", message: "", contact: "shop@example.com", created_at: ago(30), seen_at: ago(20), replied_at: ago(20) },
   ] });
 
 // 로그인한 사람이 바뀌거나 관련 화면을 열 때 부릅니다. 30초 안에는 다시 묻지 않습니다.
