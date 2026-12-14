@@ -3067,3 +3067,17 @@
     - 이 표는 아직 어떤 화면에도 연결하지 않았습니다.
     - 한국어 표(`market.js`, `screens.js` 등)와 영어판 `demo_data.js`의 MUYEONG 표기는 건드리지 않았습니다.
     - 영문 이름은 12/14 겹침 검색으로 같은 이름이 나오지 않은 것만 확인했습니다. 완전한 확인이 아닙니다.
+
+### [#214](https://github.com/LLM-Academy/llm-02-p2-team05/pull/214) docs/데이터: 스튜디오 화면의 MUYEONG 표기를 무영으로 변경
+
+- `lovechoi527` · `docs/데이터-demo-studio` → `dev` · 10:51 병합 · 파일 3개 · +20 −6
+- 대화 기록: [20261214_demo_studio_names.md](conversations/20261214_demo_studio_names.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    스튜디오 화면의 MUYEONG 표기를 한국어 이름 "무영"으로 바꿨습니다.
+    - `apps/web/js/studio.js`: 예시 모델명(M-07, B-12, H-05, C-21)과 사이트 이름 MUYEONG → 무영.
+    - `apps/web/css/studio.css`: 입력 예시 문구 "예: MUYEONG M-07" → "예: 무영 M-07".
+
+    **왜 바꿨나**
+    한국어 화면에 영문 MUYEONG이 섞여 보였습니다. 정한 한국어 이름으로 맞추기 위해서입니다. 영어판 `demo_data.js`의 MUYEONG 표기는 그대로 둡니다.

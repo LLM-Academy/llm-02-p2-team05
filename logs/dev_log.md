@@ -209,3 +209,4 @@
 | 2026-12-14 | `so-jung0729` | feat/서버: 도매몰 제품 표 5개와 승인 올리기 함수 SQL 추가 | [#211](https://github.com/LLM-Academy/llm-02-p2-team05/pull/211) | [20261214_products_sql.md](conversations/20261214_products_sql.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 옛 시연 화면 이름을 정한 가상 이름으로 맞춤 | [#212](https://github.com/LLM-Academy/llm-02-p2-team05/pull/212) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 가상 이름의 영문 표 추가 (2단계) | [#213](https://github.com/LLM-Academy/llm-02-p2-team05/pull/213) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
+| 2026-12-14 | `lovechoi527` | docs/데이터: 스튜디오 화면의 MUYEONG 표기를 무영으로 변경 | [#214](https://github.com/LLM-Academy/llm-02-p2-team05/pull/214) | [20261214_demo_studio_names.md](conversations/20261214_demo_studio_names.md) |
