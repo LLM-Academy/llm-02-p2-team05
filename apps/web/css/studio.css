@@ -1307,7 +1307,7 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .home .hm-lab i { font-style: normal; color: #bca060; }
 .home .hm-name { display: flex; gap: 8px; margin-bottom: 22px; }
 .home .hm-field { display: flex; flex: 1; align-items: center; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid #e6e1d7; border-radius: 4px; overflow: hidden; white-space: nowrap; font: 400 15px/1 Pretendard, sans-serif; color: #1b1914; }
-.home .hm-typed:empty::before { content: "예: MUYEONG M-07"; color: #b4aea3; }
+.home .hm-typed:empty::before { content: "예: 무영 M-07"; color: #b4aea3; }
 .home .hm-caret { flex: none; width: 1.5px; height: 18px; margin-left: 2px; background: #1b1914; animation: hm-blink 1s steps(1) infinite; }
 @keyframes hm-blink { 50% { opacity: 0; } }
 .home .hm-fill { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 46px; padding: 0 14px; border: 1px solid #e4d6b4; border-radius: 4px; white-space: nowrap; font: 600 14px/1 Pretendard, sans-serif; color: #7a6635; background: #faf6ec; transition: background .3s, color .3s, box-shadow .3s, border-color .3s; }

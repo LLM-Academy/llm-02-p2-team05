@@ -66,12 +66,12 @@ const FOLLOW = {
   skin: { ask: "'피부에 좋다'는 시험 성적서가 있어야 쓸 수 있습니다. 성적서가 있나요?", chips: [["drop", "없어요, 빼 주세요"], ["keep", "있어요"]] },
   unbreak: { ask: "'절대 안 부러진다'는 바이어가 믿지 않는 표현입니다. '탄성이 좋다'로 바꿀까요?", chips: [["swap", "네, 바꿔 주세요"], ["drop", "그냥 빼 주세요"]] },
 };
-const EXAMPLE = { photo: "sample", name: "MUYEONG M-07", type: "optical", shape: "oval", rim: "full", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
+const EXAMPLE = { photo: "sample", name: "무영 M-07", type: "optical", shape: "oval", rim: "full", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
 const EXAMPLES = [
   EXAMPLE,
-  { ...EXAMPLE, photo: "s2", name: "MUYEONG B-12", shape: "browline", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
-  { ...EXAMPLE, photo: "s3", name: "MUYEONG H-05", shape: "poly", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
-  { ...EXAMPLE, photo: "s4", name: "MUYEONG C-21", shape: "cat", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
+  { ...EXAMPLE, photo: "s2", name: "무영 B-12", shape: "browline", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
+  { ...EXAMPLE, photo: "s3", name: "무영 H-05", shape: "poly", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
+  { ...EXAMPLE, photo: "s4", name: "무영 C-21", shape: "cat", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
 ];
 const EDITS = ["더 짧게", "더 미니멀하게", "글자를 더 크게", "다리 길이 148로 변경"];
 
@@ -546,7 +546,7 @@ if (location.hash.startsWith("#b=")) {
   catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>This link is incomplete</h1><p>Please ask the sender for the link again.</p></div>'; }
 } else if (demoScreen) {
   demo = true; MK = demoMarket();
-  DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "MUYEONG" } };
+  DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
   S = DB.items[0];
   S.okPage = pageKey();
   if (["home", "list", "asks", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
