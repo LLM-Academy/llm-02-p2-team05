@@ -52,6 +52,16 @@ def gemini_keys() -> list[str]:
     return [found[number] for number in sorted(found)]
 
 
+def cloudflare_pairs() -> list[tuple[str, str]]:
+    """착샷(Cloudflare) 계정 쌍. CLOUDFLARE_ACCOUNT_ID와 CLOUDFLARE_API_TOKEN에 쉼표로 여럿 적으면 같은 자리끼리 짝을 맞춥니다.
+    값은 로그에 찍지 마세요."""
+    ids = [v.strip() for v in os.getenv("CLOUDFLARE_ACCOUNT_ID", "").split(",") if v.strip()]
+    tokens = [v.strip() for v in os.getenv("CLOUDFLARE_API_TOKEN", "").split(",") if v.strip()]
+    if len(ids) != len(tokens):
+        raise ValueError("CLOUDFLARE_ACCOUNT_ID와 CLOUDFLARE_API_TOKEN의 개수가 달라요. 쉼표 개수를 맞춰 주세요.")
+    return list(zip(ids, tokens))
+
+
 # 이 서버를 불러도 되는 웹 주소
 WEB_ORIGINS = [
     "https://4sight-eyewear.vercel.app",

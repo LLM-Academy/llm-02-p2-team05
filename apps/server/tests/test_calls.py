@@ -103,6 +103,33 @@ def test_draw_records_retry_and_success(monkeypatch):
     assert rows[1]["attempt"] == 2
 
 
+def test_draw_hands_a_rate_limited_account_to_the_next(monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "a,b")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "x,y")
+    llm._cf_rest.clear()
+    used = []
+    replies = [httpx.Response(429), httpx.Response(200, json={"result": {"image": base64.b64encode(b"img").decode()}})]
+
+    def post(url, **k):
+        used.append(k["headers"]["Authorization"])
+        return replies.pop(0)
+    monkeypatch.setattr(httpx, "post", post)
+    rows = calls.start("/ai/wear")
+    try:
+        assert llm.draw("x", [], 1) == b"img"
+    finally:
+        llm._cf_rest.clear()
+    assert used == ["Bearer x", "Bearer y"]
+    assert [(r["status"], r["key_slot"]) for r in rows] == [("rate_limit", 1), ("ok", 2)]
+
+
+def test_draw_says_when_comma_counts_differ(monkeypatch):
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "a,b")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "x")
+    with pytest.raises(llm.AIError, match="개수가 달라요"):
+        llm.draw("x", [], 1)
+
+
 def test_nothing_is_kept_outside_a_request():
     calls._now.set(None)
     calls.add("gemini", "m", "ok", 0.0)  # 기록을 시작하지 않았으면 그냥 지나감

@@ -40,16 +40,20 @@ def has_text() -> bool:
 KEY_REST = 60  # 429를 받은 키를 쉬게 하는 초 (분당 한도는 1분이면 풀림. 하루 한도면 다시 429를 받고 또 쉼)
 _key_rest: dict[int, float] = {}  # 키 번호(1부터) → 이때까지 쉼. 서버가 켜져 있는 동안만 기억
 _key: ContextVar = ContextVar("key", default=1)  # 지금 부르는 키 번호
+_cf_rest: dict[int, float] = {}  # 착샷 계정 번호(1부터) → 이때까지 쉼. 서버가 켜져 있는 동안만 기억
+
+
+def _pick(total: int, rest: dict[int, float], skip: set[int] = frozenset()) -> int | None:
+    """번호(1부터 total까지) 가운데 쉬지 않는 앞 번호. 모두 쉬면 쉬는 시간이 가장 먼저 끝나는 번호. skip은 고르지 않음."""
+    free = [k for k in range(1, total + 1) if k not in skip and rest.get(k, 0) <= time.monotonic()]
+    if free:
+        return free[0]
+    left = [k for k in range(1, total + 1) if k not in skip]
+    return min(left, key=lambda k: rest.get(k, 0)) if left else None
 
 
 def _pick_key(skip: set[int] = frozenset()) -> int | None:
-    """쉬지 않는 키 가운데 앞 번호. 모두 쉬면 쉬는 시간이 가장 먼저 끝나는 키. skip에 든 키는 고르지 않음."""
-    n = len(config.gemini_keys())
-    free = [k for k in range(1, n + 1) if k not in skip and _key_rest.get(k, 0) <= time.monotonic()]
-    if free:
-        return free[0]
-    left = [k for k in range(1, n + 1) if k not in skip]
-    return min(left, key=lambda k: _key_rest.get(k, 0)) if left else None
+    return _pick(len(config.gemini_keys()), _key_rest, skip)
 
 
 def has_image() -> bool:
@@ -250,37 +254,54 @@ def _gemini_live(model: str, body: dict, wait: float, quiet: float, note: dict |
 
 
 def draw(text: str, images: list[bytes], seed: int, size: tuple[int, int] = (768, 1024)) -> bytes:
-    """사진(JPEG, 512px 아래)과 글로 새 그림을 만듭니다."""
+    """사진(JPEG, 512px 아래)과 글로 새 그림을 만듭니다. Cloudflare 계정이 여럿이면 429를 받을 때 다음 계정으로 다시 부릅니다."""
     if not has_image():
+        raise AIError("착샷 AI 키가 없습니다. 서버의 .env에 CLOUDFLARE_ACCOUNT_ID와 CLOUDFLARE_API_TOKEN을 넣어 주세요.")
+    try:
+        pairs = config.cloudflare_pairs()
+    except ValueError as e:
+        raise AIError(str(e)) from None
+    if not pairs:
         raise AIError("착샷 AI 키가 없습니다. 서버의 .env에 CLOUDFLARE_ACCOUNT_ID와 CLOUDFLARE_API_TOKEN을 넣어 주세요.")
     model = os.getenv("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-2-klein-4b")
     form: dict = {"prompt": (None, text), "width": (None, str(size[0])), "height": (None, str(size[1])), "seed": (None, str(seed))}
     for i, img in enumerate(images):
         form[f"input_image_{i}"] = (f"{i}.jpg", img, "image/jpeg")
-    began = time.monotonic()
+    tried: set[int] = set()
+    slot = _pick(len(pairs), _cf_rest) or 1  # 지금 부르는 계정 번호(1부터)
+    began, tries = time.monotonic(), 0
     try:
-        for turn in range(2):  # 까닭 없이 400을 줄 때가 있어 한 번 더 해 봄
+        while True:
+            account, token = pairs[slot - 1]
+            tries += 1
             r = httpx.post(
-                f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CLOUDFLARE_ACCOUNT_ID']}/ai/run/{model}",
-                headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]}, files=form, timeout=120,
+                f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}",
+                headers={"Authorization": "Bearer " + token}, files=form, timeout=120,
             )
-            if r.status_code != 400 or turn:
-                break
-            calls.add("cloudflare", model, "error", began, attempt=1, http_status=400, key_slot=1)
-            began = time.monotonic()
+            if r.status_code == 429:  # 이 계정 한도 초과: 잠시 쉬게 하고 다음 계정으로 (횟수에 넣지 않음)
+                e = AIError("오늘 무료로 만들 수 있는 착샷을 다 썼습니다.")
+                calls.add("cloudflare", model, "rate_limit", began, attempt=tries, http_status=429, error=str(e), key_slot=slot)
+                _cf_rest[slot] = time.monotonic() + KEY_REST
+                tried.add(slot)
+                nxt = _pick(len(pairs), _cf_rest, tried)
+                if nxt is None:
+                    raise e
+                slot, began = nxt, time.monotonic()
+                continue
+            if r.status_code == 400 and tries == 1:  # 까닭 없이 400을 줄 때가 있어 한 번 더 해 봄
+                calls.add("cloudflare", model, "error", began, attempt=tries, http_status=400, key_slot=slot)
+                began = time.monotonic()
+                continue
+            break
     except httpx.HTTPError:
         e = AIError("착샷 AI가 시간 안에 답하지 못했습니다. 다시 해 주세요.")
-        calls.add("cloudflare", model, "timeout", began, attempt=turn + 1, error=str(e), key_slot=1)
+        calls.add("cloudflare", model, "timeout", began, attempt=tries, error=str(e), key_slot=slot)
         raise e from None
-    if r.status_code == 429:
-        e = AIError("오늘 무료로 만들 수 있는 착샷을 다 썼습니다.")
-        calls.add("cloudflare", model, "rate_limit", began, attempt=turn + 1, http_status=429, error=str(e), key_slot=1)
-        raise e
     try:
         out = base64.b64decode(r.json()["result"]["image"])
     except (KeyError, TypeError, ValueError):
         e = AIError(f"착샷을 만들지 못했습니다 ({r.status_code}). 다른 사진으로 해 주세요.")
-        calls.add("cloudflare", model, "error", began, attempt=turn + 1, http_status=r.status_code, error=str(e), key_slot=1)
+        calls.add("cloudflare", model, "error", began, attempt=tries, http_status=r.status_code, error=str(e), key_slot=slot)
         raise e from None
-    calls.add("cloudflare", model, "ok", began, attempt=turn + 1, http_status=r.status_code, key_slot=1)
+    calls.add("cloudflare", model, "ok", began, attempt=tries, http_status=r.status_code, key_slot=slot)
     return out
