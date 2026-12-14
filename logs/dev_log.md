@@ -201,3 +201,4 @@
 | 2026-12-14 | `so-jung0729` | feat/웹: 착샷을 한 장씩 만들고 안경 컷 각도 추가 (실시간 진행 칸 유지) | [#201](https://github.com/LLM-Academy/llm-02-p2-team05/pull/201) | [20261214_wear_shot_one_by_one.md](conversations/20261214_wear_shot_one_by_one.md) |
 | 2026-12-14 | `so-jung0729` | feat/관리자: 개발자용 관리자 앱 추가 (AI 기록, 데이터 관리, 테스트 실행, 따로 배포) | [#203](https://github.com/LLM-Academy/llm-02-p2-team05/pull/203) | [20261214_admin_app.md](conversations/20261214_admin_app.md) |
 | 2026-12-14 | `lovechoi527` | docs/발표: 중간 발표 구성안, 원고, 예상 질문 초안 | [#204](https://github.com/LLM-Academy/llm-02-p2-team05/pull/204) | [20261213_pitch_draft.md](conversations/20261213_pitch_draft.md) |
+| 2026-12-14 | `so-jung0729` | feat/테스트: e2e와 AI 하네스 워크플로 추가 (결과는 관리자 앱으로) | [#206](https://github.com/LLM-Academy/llm-02-p2-team05/pull/206) | [20261214_e2e_harness.md](conversations/20261214_e2e_harness.md) |
