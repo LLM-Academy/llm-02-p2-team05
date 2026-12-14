@@ -3454,3 +3454,15 @@
     - | 2 | 시연 제품이 도매몰에 안 보인다 | 시드의 `hidden_at` 값 확인 (코드만) | 미확인 (실제 DB에서 확인 안 함) |
     - | 3 | Supabase SQL Editor에서 시드가 오류 없이 실행된다 | 사람이 직접 실행 | 미확인 |
     - | 4 | 사진 상자에서 사진 주소가 열린다 | Storage `product-photos`에 `demo/images/` 올린 뒤 확인 | 미확인 |
+
+### [#241](https://github.com/LLM-Academy/llm-02-p2-team05/pull/241) feat/optical: 도매몰 제품에 등급(고가·중가·저가) 표시
+
+- `so-jung0729` · `feat/optical-products-db` → `dev` · 16:51 병합 · 파일 3개 · +7 −7
+- 대화 기록: [20261214_optical_products_db.md](conversations/20261214_optical_products_db.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 도매몰이 Supabase `products` 표를 공개 키로 읽어 안경 목록을 보여 줍니다. 표가 비었거나 못 읽으면 기존 예시 데이터를 그대로 씁니다.
+
+    **왜 바꿨나**
+    웹에 DB 읽기 코드가 없어서 DB에 있는 안경을 화면에 띄울 수 없었습니다. `mall_data.js` 주석에 "DB 제품 표가 생기면 승인된 안경을 보여 준다"고 적혀 있던 설계를 따랐습니다.
