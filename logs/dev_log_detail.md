@@ -3305,3 +3305,20 @@
     직접 고칠 때 고를 수 있는 모양이 적었습니다. 아이콘, 선, 도형, 사진 틀, 스티커, 치수 안내선, 그래프, 표, 배경색 등을 더했습니다. 그림은 모두 코드로 직접 그렸고, 제품 정보가 비어 있으면 값을 지어내지 않습니다.
 - 미확인
     - | 4 | 로그인한 계정에서 저장하고 다시 열어도 같다 | 시험 계정이 없어 실행하지 못함 | 미확인 |
+
+### [#232](https://github.com/LLM-Academy/llm-02-p2-team05/pull/232) docs/발표: presentation 브랜치의 20261214 발표 자료를 dev에도 추가
+
+- `so-jung0729` · `docs/presentation-sync-20261214` → `dev` · 14:22 병합 · 파일 14개 · +1634 −0
+- 대화 기록: [20261214_presentation_sync_dev.md](conversations/20261214_presentation_sync_dev.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `presentation` 브랜치(PR #205, #225, #228)에만 있던 `presentation/20261214/backup/` HTML 10개와 대화 기록 2건을 `dev`에도 추가했다.
+    - `presentation/README.md` 발표 목록에 2026-12-14 행을 추가했다.
+
+    **왜 바꿨나**
+    - 규칙(`CLAUDE.md` "발표 자료와 배포")대로 두 브랜치의 `presentation/`을 같게 맞추기 위해서다.
+    - `presentation` 브랜치를 통째로 병합하지 않고 `dev`에 없는 파일만 가져왔다. `presentation` 브랜치는 `dev`보다 많이 뒤에 있어 통째로 병합하면 범위가 커진다.
+    - `presentation/README.md`는 `presentation` 브랜치 것을 덮어쓰지 않았다. 그쪽 README의 배포 규칙 문단이 `dev`보다 오래된 상태라 `dev` 본문을 두고 행만 추가했다.
+- 미확인
+    - | 3 | HTML이 브라우저에서 열린다 | 실행하지 않음 | 미확인 |
