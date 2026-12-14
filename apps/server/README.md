@@ -58,6 +58,7 @@ python -m venv .venv
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
+- AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
 - 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
 - Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.
 
@@ -65,7 +66,7 @@ python -m venv .venv
 
 웹과 **같은 Vercel 프로젝트(`4sight`), 같은 주소**에 올립니다. `main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 `.github/scripts/add_server_to_web.py`로 이 폴더를 웹의 `api/`에 복사해 함께 배포합니다 (복사본은 git에 올리지 않음). 아래는 사람이 한 번만 합니다.
 
-1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다.
+1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을 실행합니다.
 2. Vercel `4sight` 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 있는지 봅니다. 값을 바꾸면 다시 배포해야 적용됩니다.
 
 배포 뒤 <https://4sight-eyewear.vercel.app/ai/status>에서 `text`와 `image`가 `true`인지 봅니다. PR 미리보기에는 키가 없어 AI가 꺼져 있습니다.
