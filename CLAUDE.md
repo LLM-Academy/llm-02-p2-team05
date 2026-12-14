@@ -17,6 +17,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙입니다.
 | --- | --- |
 | `apps/web/` | 브랜드(공장)용 웹페이지 (화면, 에이전트 대화 화면). 정적 파일은 `public/` |
 | `apps/optical/` | 안경원용 웹페이지. `apps/web/`과 다른 Vercel 프로젝트로 배포 |
+| `apps/admin/` | 개발자용 관리자 앱 (AI 기록, 데이터 관리, 테스트 실행). 사용자 웹과 다른 Vercel 프로젝트로 배포. Supabase 비밀 키는 여기에만 |
 | `apps/server/` | API 서버와 AI 에이전트 (`src/agent/prompts/`, `src/agent/tools/`). 웹 프레임워크 하나로 처리하면 만들지 않음 |
 | `docs/` | 고쳐 쓰는 문서: `plan/`(기획·명세), `research/`(조사), `agent/`(에이전트 설계), `git-convention.md` |
 | `logs/` | 덧붙이기만 하는 기록: `dev_log.md`·`dev_log_detail.md`(개발 로그, 자동), `conversations/`(대화 기록) |
