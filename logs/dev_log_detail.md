@@ -2854,3 +2854,16 @@
 - 미확인
     - | 4 | Supabase에서 SQL이 실행되고 실제 요청에서 줄이 쌓인다 | 실행하지 않음 | 미확인 |
     - | 5 | 실제 Gemini 응답에서 토큰 수가 들어온다 | 가짜 응답으로만 확인 | 미확인 |
+
+### [#202](https://github.com/LLM-Academy/llm-02-p2-team05/pull/202) docs/plan: 스펙 v2 (UPDATE, 12/14)와 수용 기준 확인표 추가
+
+- `lovechoi527` · `claude/project-thread-r96zbg` → `dev` · 10:02 병합 · 파일 4개 · +350 −0
+- 대화 기록: [20261214_spec_v2_acceptance.md](conversations/20261214_spec_v2_acceptance.md)
+- 변경 내용
+
+    - `docs/plan/service/20261214_spec_v2_update.md` 추가: 스펙 v2 (UPDATE, 12/14). 화면 14개, 데이터 D01~D05, 기능 F01~F13별 수용 기준 A-01~A-17, AI 구성, 제약, 범위 밖, 아직 정할 것. 12/14 소형님 답변 반영.
+    - `docs/plan/service/20261214_acceptance_v2_update.md` 추가: 수용 기준 확인표. 모든 항목 `미확인`으로 시작.
+    - `docs/plan/service/20261214_progress_v1.md` 추가: 진행 기록.
+    - 12/11 초안(`20261211_spec_v2_update.md`)과 12/08 스펙 v1은 고치지 않음.
+- 미확인
+    - | 구현 상태 대조 | 저장소 코드와 화면 | 미확인 (이 PR은 문서만 다룸) |
