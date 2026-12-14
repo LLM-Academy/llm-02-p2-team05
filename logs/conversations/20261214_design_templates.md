@@ -3,7 +3,7 @@
 - 날짜: 2026-12-14
 - 담당: 이소정
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/server-design-prompt-templates` / [확인 필요]
+- 브랜치 / PR: `feat/server-design-prompt-templates` / #207
 
 ## 요청
 - 올라가 있는 카탈로그 틀과 상세페이지 시안을 바탕으로, AI가 상세페이지 HTML을 만들 때 읽는 지시문을 고치자.
