@@ -1,10 +1,10 @@
-// 안경원 웹의 로그인과 내 페이지 (Supabase Auth). 브랜드 웹(apps/web/js/auth.js)과 계정을 같이 씁니다.
+// 안경원 웹의 로그인과 내 매장 (Supabase Auth). 브랜드 웹(apps/web/js/auth.js)과 계정을 같이 씁니다.
 // 비밀번호와 계정은 Supabase가 맡습니다. 여기의 화면 막기는 안내용이라, DB를 붙일 때는 그쪽에서 다시 확인해야 합니다.
 const CONFIG = typeof AUTH_CONFIG === "undefined" ? { url: "", key: "" } : AUTH_CONFIG;
 const demo = new URLSearchParams(location.search).has("demo"); // 예시 안경원으로 둘러보기 (mall_data.js). 실제로 로그인하지 않음
 const authOn = !demo && !!(CONFIG.url && CONFIG.key); // 꺼져 있으면(공개 키 없음) 둘러보기만 됨
 const BRAND_WEB = "https://4sight-eyewear.vercel.app/";
-const NEED_LOGIN = ["proposals", "my", "ask"]; // 로그인해야 보는 화면
+const NEED_LOGIN = ["proposals", "my", "ask", "picks"]; // 로그인해야 보는 화면
 const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
 const returned = back.has("code") || back.has("error"); // 카카오·Google에서 돌아왔는지
 const $ = (q) => document.querySelector(q);
@@ -46,7 +46,7 @@ const AUTH_ERROR = {
 };
 const ALREADY = "이미 가입된 이메일입니다. 로그인해 주세요.";
 const EMAIL_FIRST = "EYEON_EMAIL_FIRST"; // docs/spec/20261211_social_hook_v1.sql의 문구와 같아야 함
-const NOT_LINKED = "아직 연결하지 않은 계정입니다. 이메일로 로그인한 뒤 내 페이지에서 연결해 주세요. 처음이라면 이메일로 회원가입해 주세요.";
+const NOT_LINKED = "아직 연결하지 않은 계정입니다. 이메일로 로그인한 뒤 내 매장에서 연결해 주세요. 처음이라면 이메일로 회원가입해 주세요.";
 function errorText(e) {
   if (AUTH_ERROR[e?.code]) return AUTH_ERROR[e.code];
   if (e?.name === "AuthSessionMissingError") return AUTH_ERROR.session_not_found;
@@ -133,15 +133,20 @@ function drawFinish() {
 function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
-  $("#my").innerHTML = card("join-card", "내 페이지", "맞는 브랜드를 추천받을 때 씁니다. 저장하면 안경원 이름, 지역, 나이대, 가격대, 스타일이 브랜드에 보입니다.",
-    `<form id="my-form" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML(biz)}</fieldset>
+  const sub = [biz.area, ...wants()].filter(Boolean).join(", ");
+  // 위: 인사 배너, 숫자 칸, 보낸 문의와 받은 제안 (mall.js의 paintSent가 채움). 아래: 매장 정보(추천 기준)와 로그인 방법
+  $("#my").innerHTML = `<div class="mall dash"><section class="ban"><div><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1><p>${sub ? esc(sub) : "매장 정보를 적으면 맞는 브랜드와 안경을 추천해 드립니다."}</p></div><button type="button" class="sub" data-jump="my-form">매장 정보 고치기</button></section>
+    <div class="stats" id="my-stats"></div>
+    <div class="dash-grid"><section class="card" id="sent"></section><section class="card" id="my-props"></section></div>
+    <div class="dash-grid auth flat"><section class="card"><div class="sec-h"><h2>매장 정보</h2></div><p class="peek">추천과 브랜드 제안에 씁니다. 저장하면 안경원 이름, 지역, 나이대, 가격대, 스타일이 브랜드에 보입니다. 연락처는 보이지 않습니다.</p>
+    <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML(biz)}</fieldset>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea></label>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
-    ${msgHTML()}<button type="submit" class="main">저장하기</button></form>
-    <section class="links" id="sent"></section><section class="links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section>`);
+    ${msgHTML()}<button type="submit" class="main">저장하기</button></form></section>
+    <section class="card links"><div class="sec-h"><h2>로그인 방법</h2><button type="button" class="sub sm" data-do="logout">로그아웃</button></div><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section></div></div>`;
 }
 
 /* 입력 읽기와 확인 */
@@ -222,7 +227,7 @@ const SUBMIT = {
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
     if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); }
     note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
-    if (d && infoDone()) form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<a class="sub next-go" href="#home">추천 브랜드 보기</a>`);
+    if (d && infoDone()) form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<a class="sub next-go" href="#picks">맞춤 추천 보기</a>`);
   },
 };
 function note(form, text, bad) {
@@ -308,7 +313,8 @@ document.addEventListener("input", (e) => {
 
 /* 로그인 상태 */
 function paintUser() { // 윗줄
-  $("#join").textContent = demo ? "그만 보기" : USER ? "로그아웃" : "로그인";
+  $("#join").textContent = "로그인";
+  $("#join").hidden = !!USER;
   paintTop();
 }
 // 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
@@ -328,7 +334,7 @@ function takeLink() {
   try { const p = sessionStorage.getItem(LINK_KEY); sessionStorage.removeItem(LINK_KEY); return SNS[p] ? p : ""; } catch { return ""; }
 }
 function takeAfter() { // 남의 값이 들어와도 아는 화면으로만 보냄
-  try { const a = sessionStorage.getItem(AFTER_KEY) || ""; sessionStorage.removeItem(AFTER_KEY); return /^(ask\/[\w-]+|proposals|my)$/.test(a) ? `#${a}` : "#login"; } catch { return "#login"; }
+  try { const a = sessionStorage.getItem(AFTER_KEY) || ""; sessionStorage.removeItem(AFTER_KEY); return /^(ask\/[\w-]+|proposals|my|picks)$/.test(a) ? `#${a}` : "#login"; } catch { return "#login"; }
 }
 async function afterLink(provider) {
   const code = back.get("error_code") || back.get("error"), d = code ? null : await ask(() => sb.auth.getUser());
