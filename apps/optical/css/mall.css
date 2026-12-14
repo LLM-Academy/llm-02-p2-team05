@@ -123,7 +123,7 @@ a.main:hover { background: var(--ink-2); }
 .tree-h { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 10px 14px; color: var(--sub); font-size: 14px; }
 .tree .grp { margin: 6px 14px 4px; font-size: 16px; font-weight: 800; }
 .tree a { text-decoration: none; }
-.tree a.top { display: block; padding: 8px 14px; border-radius: var(--r-sm); font-weight: 500; }
+.tree a.tree-top { display: block; padding: 8px 14px; border-radius: var(--r-sm); font-weight: 500; }
 .tree hr { margin: 12px 4px; border: 0; border-top: 1px solid var(--line); }
 .tree .cat > summary { display: flex; justify-content: space-between; padding: 8px 14px; border-radius: var(--r-sm); color: var(--ink-2); font-size: 15px; }
 .tree .cat > summary::after { content: "▾"; color: var(--sub); }
