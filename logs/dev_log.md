@@ -214,3 +214,4 @@
 | 2026-12-14 | `pmj1124` | feat/웹: 내보내기를 판매처별 영업 문구와 파일 화면으로 바꿈 | [#216](https://github.com/LLM-Academy/llm-02-p2-team05/pull/216) | [20261214_pitch_files.md](conversations/20261214_pitch_files.md) |
 | 2026-12-14 | `pmj1124` | fix/웹: 고르는 표시를 모두 네모로 통일 | [#217](https://github.com/LLM-Academy/llm-02-p2-team05/pull/217) | [20261214_square_checks.md](conversations/20261214_square_checks.md) |
 | 2026-12-14 | `so-jung0729` | feat/관리자: 관리자 웹에 EyeOn 파비콘 넣기 | [#218](https://github.com/LLM-Academy/llm-02-p2-team05/pull/218) | [20261214_admin_favicon.md](conversations/20261214_admin_favicon.md) |
+| 2026-12-14 | `so-jung0729` | feat/서버: 강점 모두 찾기, 유형 추천·입력 확인 AI 추가, 판매처 추천 10곳까지 | [#220](https://github.com/LLM-Academy/llm-02-p2-team05/pull/220) | [20261214_ai_recommend_split.md](conversations/20261214_ai_recommend_split.md) |
