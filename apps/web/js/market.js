@@ -8,7 +8,7 @@ let to = { key: "", picked: [], msg: null, busy: false, note: "", bad: false }; 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
 const demoMarket = () => ({ state: "ok", at: Infinity,
-  shops: [["s1", "담빛안경원", "동네 A", ["middle"], "high"], ["s2", "솔결안경", "동네 B", ["young", "middle"], "mid"], ["s3", "오름안경원", "동네 C", ["senior"], "mid"]].map(([id, name, area, ages, price]) => ({ id, name, area, ages, price })),
+  shops: [["s1", "담빛안경원", "동네 A", ["middle"], "high", ["fit", "material"]], ["s2", "솔결안경", "동네 B", ["young", "middle"], "mid", ["design"]], ["s3", "오름안경원", "동네 C", ["senior"], "mid", ["fit"]]].map(([id, name, area, ages, price, styles]) => ({ id, name, area, ages, price, styles })),
   sent: [],
   asks: [
     { id: "a1", shop_id: "s1", shops: { name: "담빛안경원", area: "동네 A" }, item: "무영 M-07", color: "검정", message: "샘플 1장을 먼저 보고 싶습니다.", contact: "010-0000-0000", created_at: ago(2), seen_at: null, replied_at: null },
@@ -22,7 +22,7 @@ async function loadMarket(force) {
   const id = USER.id, now = { ...MK, state: "wait" };
   MK = now;
   const [shops, sent, asks] = await Promise.all([
-    sb.from("shops").select("id,name,area,ages,price").order("name").limit(200),
+    sb.from("shops").select("id,name,area,ages,price,styles").order("name").limit(200),
     sb.from("proposals").select("id,shop_id,item_key,seen_at").eq("maker_id", id),
     sb.from("inquiries").select("id,shop_id,item_key,item,color,message,contact,created_at,seen_at,replied_at,shops(name,area)").eq("maker_id", id).order("created_at", { ascending: false }).limit(200),
   ]).catch((error) => [{ error }, {}, {}]);
@@ -101,20 +101,32 @@ function firstMessage() {
 }
 const itemKey = () => S.id || "";
 const shopLine = (x) => [x.area, (x.ages || []).map((k) => label(TARGETS, k)).filter(Boolean).join(", "), x.price && label(PRICES, x.price)].filter(Boolean).join(" · ");
+// 안경원 추천: 판매처 추천에서 고른 조건(가격대·나이대·스타일)과 안경원이 적은 매장 정보를 견주어, 가입한 곳 전체를 맞는 순서로 보여 줍니다.
+function rankShops() {
+  const w = wants();
+  return MK.shops.map((x) => {
+    const why = [], st = w.style.filter((k) => (x.styles || []).includes(k));
+    if (x.price === w.price) why.push(`가격대 ${label(PRICES, w.price)}`);
+    if ((x.ages || []).includes(w.age)) why.push(`${label(TARGETS, w.age)} 손님`);
+    if (st.length) why.push(`${st.map((k) => label(STYLES, k)).join(", ")} 중시`);
+    return { ...x, why };
+  }).sort((a, b) => b.why.length - a.why.length || a.name.localeCompare(b.name, "ko"));
+}
 const sentTo = (id) => itemKey() && MK.sent.find((p) => p.shop_id === id && p.item_key === itemKey());
 function proposeHTML() {
   if (to.key !== pageKey()) to = { ...to, key: pageKey(), picked: [], msg: null, note: "", bad: false }; // 제품이나 내용이 바뀌면 글을 새로 씀
-  const wrap = (body) => `<section class="propose" id="propose" aria-labelledby="pr-t"><h2 id="pr-t">안경원에 제안 보내기</h2>${body}</section>`;
+  const wrap = (body) => `<section class="propose" id="propose" aria-labelledby="pr-t"><h2 id="pr-t">안경원 추천과 제안 보내기</h2>${body}</section>`;
   if (["fashion", "general"].includes(S.kind)) return wrap(`<p>지금 유형은 온라인몰용입니다. 안경원에는 '안경 전문' 유형으로 만든 상세페이지만 보냅니다.</p><p class="acts"><button type="button" class="sub" data-do="type">유형 바꾸기</button></p>`);
   if (MK.state !== "ok") return wrap(`<p>${marketNote()}</p>${retryHTML()}`);
   if (!DB.site.name) return wrap(`<p>안경원이 누가 보냈는지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="sub" data-do="brand">브랜드 정보 적기</button></p>`);
   if (!MK.shops.length) return wrap("<p>아직 제안을 받을 안경원이 없습니다. 안경원이 매장 정보를 적으면 여기에 나옵니다.</p>");
-  const rows = MK.shops.map((x) => {
+  const rows = rankShops().map((x) => {
     const p = sentTo(x.id), asked = p && MK.asks.some((q) => q.shop_id === x.id && q.item_key === itemKey());
-    return `<li><label><input type="checkbox" data-shopid="${esc(x.id)}"${p ? " disabled" : ""}${to.picked.includes(x.id) ? " checked" : ""}><span><b>${esc(x.name)}</b><small>${esc(shopLine(x))}</small></span>${p ? `<span class="state">${asked ? "문의 옴" : p.seen_at ? "제안을 봄" : "보냄"}</span>` : ""}</label></li>`;
+    const fit = x.why.length ? `<small class="pr-why">맞는 점: ${esc(x.why.join(" · "))}</small>` : "";
+    return `<li><label><input type="checkbox" data-shopid="${esc(x.id)}"${p ? " disabled" : ""}${to.picked.includes(x.id) ? " checked" : ""}><span><b>${esc(x.name)}</b><small>${esc(shopLine(x))}</small>${fit}</span>${p ? `<span class="state">${asked ? "문의 옴" : p.seen_at ? "제안을 봄" : "보냄"}</span>` : x.why.length ? `<span class="state info">맞는 점 ${x.why.length}개</span>` : ""}</label></li>`;
   }).join("");
   const n = to.picked.length;
-  return wrap(`<p>고른 안경원의 '받은 제안'에 나타납니다. 한 번 보낸 제안은 고치거나 취소할 수 없습니다.</p>
+  return wrap(`<p>안경원 웹에 가입한 안경원을 판매처 추천에서 고른 조건(가격대·나이대·스타일)에 맞는 순서로 보여 줍니다. 고른 안경원의 '받은 제안'에 나타나며, 한 번 보낸 제안은 고치거나 취소할 수 없습니다.</p>
     <ul class="pr-shops">${rows}</ul>
     <label class="pr-msg" for="pr-msg">보낼 글</label><textarea id="pr-msg" rows="6" maxlength="600">${esc(to.msg ?? firstMessage())}</textarea>
     ${S.photo ? `<p class="caution">직접 올린 사진이 있는 상세페이지는 아직 함께 보낼 수 없어 글만 갑니다.</p>` : `<p class="pr-hint">승인한 상세페이지 링크가 함께 갑니다.</p>`}
@@ -122,7 +134,7 @@ function proposeHTML() {
     <p class="acts"><button type="button" class="main" data-mk="send"${n && !to.busy ? "" : " disabled"}>${to.busy ? "보내는 중" : n ? `${n}곳에 보내기` : "안경원을 골라 주세요"}</button></p>`);
 }
 async function sendProposals() {
-  const msg = (to.msg ?? firstMessage()).trim(), picked = to.picked.filter((id) => !sentTo(id));
+  const msg = (to.msg ?? firstMessage()).trim(), picked = to.picked.filter((id) => !sentTo(id) && MK.shops.some((x) => x.id === id));
   if (to.busy || !picked.length || !approved()) return;
   if (!msg) { to.note = "보낼 글을 적어 주세요."; to.bad = true; return paintMarket(); }
   const names = MK.shops.filter((x) => picked.includes(x.id)).map((x) => x.name);

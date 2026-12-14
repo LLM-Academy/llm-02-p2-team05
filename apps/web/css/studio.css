@@ -1689,3 +1689,5 @@ body[data-screen="page"] main { position: relative; }
 @keyframes lv-blink { to { opacity: 0; } }
 @media (max-width: 820px) { .lv-body { grid-template-columns: minmax(0, 1fr); } .lv-view { height: 60vh; } .lv-side { border-left: 0; } .lv-head { flex-wrap: wrap; padding: 12px 16px 8px; } .lv-steps { padding-inline: 16px; } }
 @media (prefers-reduced-motion: reduce) { .lv-pic img.lv-made { filter: none; animation-name: lv-fade; } .t-draw .lv-pic::after, .t-check .lv-pic::after { content: none; } .lv-words .typing p::after { animation: none !important; } }
+/* 안경원 추천: 맞는 점 */
+.pr-shops .pr-why { margin-top: 2px; color: #6b5224; }
