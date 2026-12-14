@@ -221,3 +221,4 @@
 | 2026-12-14 | `pmj1124` | feat/웹: 홍보물 편집 화면 넓게 쓰기 | [#224](https://github.com/LLM-Academy/llm-02-p2-team05/pull/224) | [20261214_edit_wide.md](conversations/20261214_edit_wide.md) |
 | 2026-12-14 | `seongjihan-19` | docs/기획: 시연 시나리오 v1 (안경 브랜드·안경원) | [#226](https://github.com/LLM-Academy/llm-02-p2-team05/pull/226) | [20261214_demo_scenario.md](conversations/20261214_demo_scenario.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 첫 화면을 짧게 다시 짜고 설명은 페이지로 나누기 | [#227](https://github.com/LLM-Academy/llm-02-p2-team05/pull/227) | [20261214_home_redesign.md](conversations/20261214_home_redesign.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 메뉴 정리, 카탈로그, 도매몰 미리보기·올리기 | [#229](https://github.com/LLM-Academy/llm-02-p2-team05/pull/229) | [20261214_web_menu_mall.md](conversations/20261214_web_menu_mall.md) |
