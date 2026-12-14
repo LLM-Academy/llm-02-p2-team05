@@ -182,7 +182,7 @@ function elHTML(el, page, edit) {
     if (el.t === "img") {
       const src = srcOf(el.src);
       if (el.blend) st.push("mix-blend-mode:multiply");
-      const cut = { circle: "border-radius:50%", arch: "border-radius:999px 999px 0 0", hexa: "clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)" }[el.mk] || `border-radius:${u(el.rad)}`;
+      const cut = { circle: "border-radius:50%", arch: "border-radius:999px 999px 0 0", hexa: "clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)", diamond: "clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)", leaf: "border-radius:0 50% 0 50%", para: "clip-path:polygon(18% 0,100% 0,82% 100%,0 100%)", blob: "border-radius:62% 38% 46% 54%/54% 48% 52% 46%", flag: "clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)" }[el.mk] || `border-radius:${u(el.rad)}`;
       inner = src ? `<img src="${esc(src)}" alt="" draggable="false" style="object-fit:${el.fit === "contain" ? "contain" : "cover"};${/^[\d.]+% [\d.]+%$/.test(el.at || "") ? `object-position:${el.at};` : ""}${cut}">` : edit !== false || el.id[0] === "t" ? `<span class="ed-empty" style="${cut};font-size:${u(Math.min(numOr(el.w), numOr(el.h)) * 0.1)}">${el.mk === "mark" ? "받은 인증마크" : "사진 넣기"}</span>` : "";
     } else if (el.t === "chart") inner = chartSVG(el);
     else if (/^i:/.test(el.k) && Object.hasOwn(ICONS, el.k.slice(2))) {
