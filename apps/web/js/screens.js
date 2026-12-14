@@ -114,7 +114,7 @@ function homeLowerHTML(start) {
 
   <section class="hm-feat hm-gray" aria-labelledby="hm-f1">
     <p class="hm-no">기능 01 · 찾기와 만들기</p><h2 id="hm-f1">판매처 찾기부터 상세페이지까지, 한 번에.</h2><p class="hm-sub">어디에 팔지 정하고, 그곳에 맞는 소개 자료를 바로 만듭니다.</p>
-    <div class="hm-row"><div class="hm-txt"><h3>맞는 판매처 3곳 추천</h3><p>안경의 가격대·나이대·스타일을 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["국내 편집숍부터 해외 바이어까지", "왜 맞는지 이유를 한 줄로", "마음에 안 들면 다시 추천"])}</div>
+    <div class="hm-row"><div class="hm-txt"><h3>맞는 판매처 추천</h3><p>안경의 가격대·나이대·스타일을 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["국내 편집숍부터 해외 바이어까지", "왜 맞는지 이유를 한 줄로", "마음에 안 들면 다시 추천"])}</div>
       <div class="hm-vis hm-match"><img class="hm-bg" src="${unsplash(EYE.table, 900, 700)}" alt="" loading="lazy">
         <div class="hm-card"><p class="hm-card-h">무영 M-07에 맞는 판매처</p>
           ${[["서울 성수 편집숍", "30~40대 · 미니멀", "94"], ["부산 안경원 체인", "40~60대 · 가벼운 테", "88"], ["일본 도쿄 바이어", "해외 · 수제 아세테이트", "81"]].map(([n, t, s]) => `<div class="hm-m"><span><b>${n}</b><small>${t}</small></span><em>${s}<small>점</small></em></div>`).join("")}
@@ -249,7 +249,7 @@ function setBrandField(k, raw) {
   if (k === "site") { DB.site.name = v || ""; delete DB.site.auto; }
   else if (!v) { delete DB.brand[k]; if (BRAND.includes(k)) DB.items.forEach((p) => delete p.a[k]); }
   else if (BRAND.includes(k)) setBrand(k, v); else DB.brand[k] = v;
-  bLast = k; bSaved = true; save(); look("brand");
+  bLast = k; bSaved = true; save(); look("brand"); liveSoon();
 }
 function brandHTML() {
   const flash = bLast; bLast = null;
@@ -299,7 +299,7 @@ function brandHTML() {
             ${part("year", meta ? `<p class="pv-meta">${meta}</p>` : "", "시작한 해 · 연락처")}
           </div></div>
         ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}
-        ${brandAiHTML()}</aside></div>
+        ${liveHTML()}${brandAiHTML()}</aside></div>
     <p class="acts next"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 다음" : "저장하고 작업실로"}</button></p></div>`;
 }
 
@@ -331,7 +331,7 @@ function setField(k, raw) {
   if (!v) delete S.a[k]; else S.a[k] = v;
   if (k === "photo") { S.photo = null; S.extra = []; }
   if (k === "weight") delete S.a.lenses;
-  render();
+  render(); liveSoon();
 }
 // 올린 사진마다 종류를 고릅니다. 첫 사진은 정면입니다.
 function shotsHTML() {
@@ -370,7 +370,7 @@ function formHTML() {
     <div class="bc"><form id="pform" class="bcards" novalidate aria-label="제품 정보">${FORM.map(([t, ks]) => `<h2 class="pf-group">${t}</h2>${ks.map(card).join("")}`).join("")}</form>
       <aside class="bc-peek" aria-label="적은 내용"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>적은 내용</p>
         <div class="pv-card"><div class="pic">${productImage()}</div><div class="pv-body">${S.a.name ? `<b translate="no">${esc(S.a.name)}</b>` : `<span class="pv-empty">제품 이름</span>`}${rows ? `<ul class="pf-rows">${rows}</ul>` : `<span class="pv-empty">적은 내용이 여기에 모입니다</span>`}</div></div>
-        ${foundHTML()}</aside></div>
+        ${liveHTML()}${foundHTML()}</aside></div>
     <p class="acts next"><button type="button" class="main" data-do="tidy">정리해 주세요</button></p></div>`;
 }
 
@@ -416,18 +416,19 @@ function infoHTML() {
     <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-step="type">유형 고르기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
 }
 
-/* 6. 요약 카드: 강점 3개와 근거, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
+/* 6. 요약 카드: 근거가 있는 강점 모두, 그 강점에 맞춰 꼭 넣을 내용, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
 function sumCardHTML() {
   const x = S.sum, old = x && x.key !== copyKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
   const ev = (n) => `<li><span>${esc(n)}</span>${facts[n] ? `<b>${esc(facts[n])}</b>` : ""}</li>`;
   let strong;
   if (AI.busy.summary) strong = busyHTML("AI가 강점을 정리하고 있습니다.");
-  else if (x && x.strengths.length) strong = `<ol class="sc-str">${x.strengths.slice(0, 3).map((s) => `<li><h3>${esc(s.name)}</h3><p class="sc-ev">근거</p><ul>${s.evidence.map(ev).join("")}</ul></li>`).join("")}</ol>`;
-  else strong = `<div class="sc-none"><b>${x ? "근거가 있는 강점을 아직 찾지 못했습니다" : "아직 정리한 강점이 없습니다"}</b><p>${x ? "정보를 더 적으면 다시 찾아 드립니다." : "AI가 적은 내용에서 판매처에 내세울 강점 3개와 그 근거를 찾아 여기에 보여 드립니다."}</p><ol class="sc-str sc-ghost" aria-hidden="true"><li></li><li></li><li></li></ol></div>`;
+  else if (x && x.strengths.length) strong = `<ol class="sc-str">${x.strengths.map((s) => `<li><h3>${esc(s.name)}</h3><p class="sc-ev">근거</p><ul>${s.evidence.map(ev).join("")}</ul></li>`).join("")}</ol>`;
+  else strong = `<div class="sc-none"><b>${x ? "근거가 있는 강점을 아직 찾지 못했습니다" : "아직 정리한 강점이 없습니다"}</b><p>${x ? "정보를 더 적으면 다시 찾아 드립니다." : "AI가 적은 내용에서 판매처에 내세울 강점과 그 근거를 모두 찾아 여기에 보여 드립니다."}</p><ol class="sc-str sc-ghost" aria-hidden="true"><li></li><li></li><li></li></ol></div>`;
   const redo = AI.text && !AI.busy.summary ? `<button type="button" class="sub" data-ai="summary">${x ? "다시 정리" : "강점 정리하기"}</button>` : "";
   return `<section class="sc" aria-labelledby="sc-t"><div class="sc-top"><h2 id="sc-t">요약 카드</h2>${redo}</div>${errHTML("summary")}${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}
     ${x?.conflicts?.length ? `<p class="sc-warn" role="alert"><b>서로 안 맞는 정보</b>${x.conflicts.map(esc).join(" / ")}</p>` : ""}
-    <div class="sc-grid"><div class="sc-box sc-main"><h3 class="sc-cap">강점 3개</h3>${strong}</div>
+    <div class="sc-grid"><div class="sc-box sc-main"><h3 class="sc-cap">강점${x?.strengths?.length ? ` <em>${x.strengths.length}</em>` : ""}</h3>${strong}</div>
+      <div class="sc-box sc-must"><h3 class="sc-cap">꼭 넣을 내용</h3>${x?.must?.length ? `<ol>${x.must.map((m) => `<li><b>${esc(m.name)}</b><span>${esc(m.why)}</span><small>근거: ${esc(m.evidence.join(", "))}</small></li>`).join("")}</ol><p class="sc-empty">위 강점을 보여 주려면 홍보물에 이 내용이 들어가야 합니다.</p>` : `<p class="sc-empty">${x ? "강점을 받쳐 줄 정보가 아직 적습니다." : "강점을 정리하면 홍보물에 꼭 넣을 내용을 함께 골라 드립니다."}</p>`}</div>
       <div class="sc-side"><div class="sc-box"><h3 class="sc-cap">맞는 고객</h3>${x?.customer ? `<p class="sc-who">${esc(x.customer)}</p>` : `<p class="sc-empty">${x ? "고객 정보가 없어 비워 두었습니다." : "AI가 정리하면 한 줄로 나옵니다."}</p>`}</div>
       <div class="sc-box"><h3 class="sc-cap">빠진 것 <em>${left.length}</em></h3>${left.length ? `<ul class="sc-miss">${left.map((k) => `<li><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 답하기">${esc(Q[k].cap)}<span aria-hidden="true">+</span></button></li>`).join("")}</ul><p class="sc-empty">비워 두면 상세페이지에서 빼거나 'Ask us'(문의 주세요)로 씁니다.</p>` : `<p class="sc-empty">빠진 것이 없습니다.</p>`}</div></div></div></section>`;
 }
@@ -437,10 +438,9 @@ const KINDS = [
   ["fashion", "패션몰", "패션 플랫폼, 셀렉트숍, 편집숍", "디자인 → 색상 → 브랜드", "짧고 감각적으로, 사진을 크게", "입점 신청서용 소개 글", "나오지 않습니다"],
   ["general", "종합몰", "종합 대형몰, 펀딩 연계 스토어", "크기·소재 → 색상 → 공급 조건", "간결하게, 표 중심으로", "입점 신청서용 소개 글", "나오지 않습니다"],
 ];
-let TYPE_AI = null; // { pick: "optician" | "fashion" | "general", why: 한 줄 이유 }. AI(유형 추천)가 채웁니다.
 let kindPick = "";
 function typeHTML() {
-  const ai = TYPE_AI, pick = kindPick || S.kind || "";
+  const ai = aiKind(), pick = kindPick || S.kind || ""; // ai: { pick, why, evidence, others: [{ kind, fit }] } (ai.js)
   const card = ([k, name, where, order, tone, send, note]) => `<li><button type="button" class="kd${pick === k ? " on" : ""}" data-do="kind-${k}" aria-pressed="${pick === k}">
       <span class="kd-top"><strong>${name}</strong>${ai?.pick === k ? `<span class="kd-ai">AI 추천</span>` : ""}</span>
       <span class="kd-where">${where}</span>
@@ -448,13 +448,14 @@ function typeHTML() {
             <dl><div><dt>앞에 오는 내용</dt><dd>${order}</dd></div><div><dt>글</dt><dd>${tone}</dd></div><div><dt>보내는 글</dt><dd>${send}</dd></div><div><dt>안경원 웹</dt><dd>${note}</dd></div></dl></button></li>`;
   const chosen = KINDS.find(([k]) => k === pick);
   return `<div class="wide kpage"><div class="head"><h1>유형 고르기</h1></div>
-    <p class="tip">어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다. ${ai ? "AI가 요약 카드를 보고 하나를 추천했습니다. 다른 것을 골라도 됩니다." : "AI 추천이 아직 없습니다. 세 유형을 보고 직접 골라도 됩니다."}</p>
-    ${ai ? `<p class="kd-why"><b>AI 추천: ${esc(KINDS.find(([k]) => k === ai.pick)?.[1] || "")}</b>${esc(ai.why)}</p>` : ""}
+    <p class="tip">어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다. ${ai ? "AI가 요약 카드를 보고 하나를 추천했습니다. 다른 것을 골라도 됩니다." : AI.busy.kind ? "" : "AI 추천이 아직 없습니다. 세 유형을 보고 직접 골라도 됩니다."}</p>
+    ${AI.busy.kind ? busyHTML("AI가 요약 카드를 보고 맞는 유형을 고르고 있습니다.") : errHTML("kind")}
+    ${ai ? `<div class="kd-why"><p><b>AI 추천: ${esc(KINDS.find(([k]) => k === ai.pick)?.[1] || "")}</b>${esc(ai.why)}${ai.evidence?.length ? `<small>근거: ${esc(ai.evidence.join(", "))}</small>` : ""}</p>${ai.others?.length ? `<ul>${ai.others.map((o) => `<li><b>${esc(KINDS.find(([k]) => k === o.kind)?.[1] || "")}</b>${esc(o.fit)}</li>`).join("")}</ul>` : ""}</div>` : ""}
     <ul class="kinds">${KINDS.map(card).join("")}</ul>
     <div class="kd-bar"><p>한 번에 한 유형만 만듭니다. 다른 유형도 원하면 나중에 같은 요약 카드로 다시 고를 수 있습니다.</p>
       <p class="acts"><button type="button" class="link" data-do="kind-skip">팔 곳이 이미 정해져 있어요</button><button type="button" class="main" data-do="kind-go"${chosen ? "" : " disabled"}>${chosen ? `${chosen[1]}용으로 만들기` : "유형을 골라 주세요"}</button></p></div></div>`;
 }
-/* 9. 판매처 고르기: 홍보물을 승인한 뒤, 고른 유형에 맞는 곳만 최대 3곳 (docs/agent/20261210_agent_plan_v3.md 3-5절).
+/* 9. 판매처 고르기: 홍보물을 승인한 뒤, 고른 유형에 맞는 곳을 모두 맞는 순서로 (docs/agent/20261210_agent_plan_v3.md 3-5절. 처음 기획은 최대 3곳).
    안경원 웹에 매장 정보를 적은 안경원(MK.shops)이 있으면 그곳을, 없으면 가상 판매처를 보여 줍니다.
    가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값이며 실제 업체가 아닙니다. */
 const MALLS = [
@@ -484,8 +485,8 @@ function shopPicks(ai = aiShops()) {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
   });
-  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown }; }).filter(Boolean);
-  return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).slice(0, 3);
+  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
+  return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).map((x) => ({ ...x, fit: x.score === 2 ? "잘 맞음" : "맞음" }));
 }
 const pickedShops = (list = shopPicks()) => (S.shops || []).filter((id) => list.some((x) => x.id === id));
 function shopHTML() {
@@ -497,7 +498,7 @@ function shopHTML() {
     const got = on.includes(x.id), none = [!x.price.length && "가격대", !x.ages.length && "주 손님"].filter(Boolean);
     const unknown = x.unknown || [...none, ...(x.kind === "optician" ? ["찾는 스타일", "거래 조건"] : ["입점 조건", "수수료"])].join(", ");
     return `<li><button type="button" class="kd sp${got ? " on" : ""}" data-do="pick-${esc(x.id)}" aria-pressed="${got}">
-      <span class="kd-top"><strong>${esc(x.name)}</strong></span>
+      <span class="kd-top"><strong>${esc(x.name)}</strong>${x.fit ? `<span class="sp-level${x.fit === "잘 맞음" ? " high" : ""}">${esc(x.fit)}</span>` : ""}</span>
       <span class="kd-where">${esc(x.what)}</span>
       <span class="kd-check" aria-hidden="true"></span>
       <dl><div class="sp-why"><dt>맞는 이유</dt><dd>${x.why ? `<span>${esc(x.why)}</span>` : ""}${fit(x.hit.price, "가격대가 맞습니다", "가격대는 다릅니다", PRICES, x.price)}${fit(x.hit.age, "주 손님이 같습니다", "주 손님은 다릅니다", TARGETS, x.hit.age ? x.both : x.ages)}</dd></div>
@@ -511,7 +512,7 @@ function shopHTML() {
     <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span><span>${esc(label(PRICES, w.price))}</span><span>${esc(labels(TARGETS, w.ages))}</span></p><button type="button" class="link" data-do="want-open" aria-expanded="${wantOpen}">${wantOpen ? "조건 닫기" : "조건 바꾸기"}</button></div>
     ${wantOpen ? `<div class="sp-want">${chips("price", "가격대", PRICES, [w.price])}${chips("age", "주 고객", TARGETS, w.ages)}<div><h2>유형</h2><p>${esc(S.kind === "set" ? "정하지 않음" : kindName())} <button type="button" class="link" data-do="type">유형 바꾸기</button></p></div></div>` : ""}
     ${list.length ? `<ul class="kinds sp-${list.length}">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>위의 조건을 바꾸거나 다른 유형을 골라 주세요. 판매처를 고르지 않아도 링크와 PDF는 받을 수 있습니다.</p></div>`}
-    <div class="kd-bar"><p>${list.length && list.length < 3 ? `맞는 곳이 ${list.length}곳이라 있는 만큼만 보여 드립니다.` : "보낼 글은 다음 화면에서 준비합니다. 아직 아무것도 보내지 않습니다."}</p>
+    <div class="kd-bar"><p>${list.length ? `맞는 곳 ${list.length}곳을 맞는 순서로 보여 드립니다. ` : ""}보낼 글은 다음 화면에서 준비합니다. 아직 아무것도 보내지 않습니다.</p>
       <p class="acts"><button type="button" class="link" data-do="page">홍보물 다시 보기</button><button type="button" class="main" data-do="shops-go"${n || !list.length ? "" : " disabled"}>${n ? `${n}곳에 보낼 글 쓰기` : list.length ? "보낼 곳을 골라 주세요" : "판매처 없이 내보내기"}</button></p></div></div>`;
 }
 

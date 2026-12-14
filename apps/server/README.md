@@ -58,12 +58,14 @@ python -m venv .venv
 | --- | --- |
 | `GET /ai/status` | 어떤 키가 있는지 (값은 보여 주지 않음) |
 | `POST /ai/read` | 파일·글에서 제품·브랜드 정보 뽑기 (PDF, DOCX, XLSX, PPTX, HWPX, TXT, CSV, 사진) |
-| `POST /ai/summary` | 정보 요약 |
-| `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만) |
+| `POST /ai/live` | 적는 동안 확인: 서로 안 맞는 값, 더 적을 칸, 쓸 만한 문구 (작은 모델만) |
+| `POST /ai/summary` | 정보 요약: 근거 있는 강점 모두(8개까지)와 꼭 넣을 내용 |
+| `POST /ai/kind` | 유형(카테고리) 추천: 안경 전문 / 패션몰 / 종합몰 가운데 하나와 이유 |
+| `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만, 맞는 곳 모두 10곳까지) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
 | `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 디자인 틀 8종 중 하나를 골라 그 틀 코드를 바탕으로 씀. 글과 사진은 빈자리만 받고 화면이 채움 |
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
-| `POST /ai/message` | 판매처에 보낼 글 |
+| `POST /ai/message` | 판매처에 보낼 글. 안경원은 샘플 제안, 온라인몰은 입점 신청서용. 함께 넣는 사진은 화면이 정함 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
 
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).

@@ -160,6 +160,84 @@ function summaryHTML() {
     ${x ? `${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}${x.strengths.length ? `<ul>${x.strengths.map((s) => `<li><b>${esc(s.name)}</b><small>근거: ${esc(s.evidence.join(", "))}</small></li>`).join("")}</ul>` : `<p>근거가 있는 강점을 아직 찾지 못했습니다. 정보를 더 적어 주세요.</p>`}${x.customer ? `<p>맞는 고객: ${esc(x.customer)}</p>` : ""}${x.conflicts.length ? `<p class="bf-err">확인해 주세요: ${esc(x.conflicts.join(" / "))}</p>` : ""}` : ""}</section>`;
 }
 
+/* 적는 동안 확인 (브랜드 정보·제품 정보 화면): 값을 바꾸고 1초 쉬면 AI가 값끼리 맞는지, 더 적을 것, 쓸 만한 문구를 알려 줍니다.
+   바뀐 것은 AI 없이 바로 보여 줍니다. 결과가 오면 이 칸만 다시 그려서 적던 글이 지워지지 않습니다.
+   기획: docs/agent/20261210_agent_plan_v3.md 2-1절 "입력을 잠시 멈추거나 칸을 옮길 때". */
+const CHECK = { of: null, base: null, key: "", out: null, changes: [], busy: false, err: "", wait: 0 };
+const diffFacts = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]).map((k) => ({ name: k, from: a[k] || "", to: b[k] || "" }));
+function liveSoon() {
+  if (!AI.text || demo) return;
+  clearTimeout(CHECK.wait);
+  CHECK.wait = setTimeout(liveCheck, 1000);
+}
+async function liveCheck() {
+  const of = S, facts = aiFacts(of), key = JSON.stringify(facts);
+  if (CHECK.of !== of) Object.assign(CHECK, { of, base: null, key: "", out: null, changes: [] });
+  if (key === CHECK.key || CHECK.busy) return;
+  const before = CHECK.base;
+  CHECK.busy = true; CHECK.err = ""; paintLive();
+  try {
+    const out = await callAI("live", { facts, changed: before ? diffFacts(before, facts).map((x) => x.name) : [] });
+    if (CHECK.of === of) Object.assign(CHECK, { key, base: facts, out, changes: before ? diffFacts(before, facts) : [] });
+  } catch (e) { CHECK.err = e.message; CHECK.key = key; }
+  CHECK.busy = false; paintLive();
+  if (CHECK.of === of && JSON.stringify(aiFacts(of)) !== key) liveSoon(); // 기다리는 동안 또 바꿨으면 한 번 더
+}
+function liveHTML() {
+  if (!AI.text || demo) return "";
+  const mine = CHECK.of === S, x = mine ? CHECK.out : null, now = mine && CHECK.base ? diffFacts(CHECK.base, aiFacts()) : [];
+  const ch = (list) => `<ul class="lv-ch">${list.map((c) => `<li><span>${esc(c.name)}</span>${c.from ? `<s>${esc(c.from)}</s>` : `<i>새로 적음</i>`}<b>${c.to ? esc(c.to) : "지움"}</b></li>`).join("")}</ul>`;
+  let body = "";
+  if (now.length) body += `<h3>확인 전에 바뀐 것</h3>${ch(now)}`;
+  else if (mine && CHECK.changes.length) body += `<h3>방금 바뀐 것</h3>${ch(CHECK.changes)}`;
+  if (x) {
+    body += x.problems.length ? `<h3>확인해 주세요</h3><ul class="lv-bad">${x.problems.map((p) => `<li><b>${esc(p.name)}</b>${esc(p.why)}</li>`).join("")}</ul>` : `<p class="lv-ok">적은 값끼리 어긋나는 곳은 찾지 못했습니다.</p>`;
+    if (x.tips.length) body += `<h3>더 적으면 좋은 것</h3><ul class="lv-tip">${x.tips.map((t) => `<li><b>${esc(t.name)}</b>${esc(t.why)}</li>`).join("")}</ul>`;
+    if (x.lines.length) body += `<h3>추천 문구</h3><ul class="lv-line">${x.lines.map((l) => `<li>${esc(l.ko)}<small>근거: ${esc(l.evidence.join(", "))}</small></li>`).join("")}</ul>`;
+  }
+  if (!body) body = `<div class="pf-none"><b>적는 대로 확인해 드립니다</b><p>값을 적고 잠시 멈추면 AI가 서로 맞는지 보고, 더 적을 것과 홍보물에 쓸 만한 문구를 알려 드립니다.</p></div>`;
+  const state = CHECK.busy && mine ? busyHTML("AI가 확인하고 있습니다.") : mine && CHECK.err ? `<p class="bf-err" role="alert">${esc(CHECK.err)}</p>` : "";
+  return `<section class="ai-live" id="ai-live" aria-labelledby="ai-live-t" aria-live="polite"><p class="pv-cap" id="ai-live-t"><span class="pv-dot" aria-hidden="true"></span>적는 동안 AI 확인</p><div class="pf-card">${state}${body}</div></section>`;
+}
+function paintLive() {
+  const old = document.getElementById("ai-live");
+  if (!old) return;
+  const t = document.createElement("template"); t.innerHTML = liveHTML();
+  old.replaceWith(t.content);
+}
+// 칸에 글을 쓰다가 1.5초 멈추면 그 칸을 저장한 것으로 칩니다 (칸을 옮길 때까지 기다리지 않음). 다시 그린 뒤 그 칸에 커서를 돌려놓습니다.
+let typeWait = 0;
+function liveTyping(e) {
+  const f = e.target, form = f.form?.id;
+  if (!["pform", "bcards"].includes(form) || !f.name || f.tagName !== "INPUT" || f.type !== "text") return;
+  clearTimeout(typeWait);
+  typeWait = setTimeout(() => {
+    if (document.activeElement !== f || f.dataset.typing === "1") return;
+    const at = f.selectionStart;
+    (form === "pform" ? setField : setBrandField)(f.name, f.value);
+    const back = document.querySelector(`#${form} [name="${f.name}"]`);
+    if (back) { back.focus(); back.setSelectionRange(at, at); }
+  }, 1500);
+}
+
+/* 유형(카테고리) 추천: 요약 카드를 보고 안경 전문·패션몰·종합몰 가운데 하나를 추천합니다. 고르는 것은 대표님입니다.
+   제품 정보가 바뀔 때만 다시 묻고, 실패하면 추천 없이 세 유형을 그대로 보여 줍니다. */
+const kindKey = (p = S) => withProduct(p, () => JSON.stringify(aiFacts()));
+function aiKind() {
+  const of = S, key = kindKey(of), x = of.kindAI;
+  if (x?.key === key) return x.pick ? x : null;
+  if (!AI.text || demo || AI.busy.kind || AI.busy.summary) return null; // 요약이 끝난 뒤 그 강점으로 묻습니다
+  withAI("kind", async () => {
+    try {
+      const sum = of.sum?.key === copyKey(of) ? of.sum : null;
+      const out = await callAI("kind", { facts: aiFacts(of), strengths: (sum?.strengths || []).map(({ name, evidence }) => ({ name, evidence })), nature: sum?.nature || "" });
+      of.kindAI = { key, ...out };
+    } catch (e) { of.kindAI = { key }; throw e; } // 실패해도 같은 정보로 다시 부르지 않음
+    save();
+  });
+  return null;
+}
+
 /* 판매처 추천: 조건을 바꾸고 1초 쉬면 다시 묻습니다 */
 let shopWait = 0;
 function aiShops() {
@@ -415,7 +493,7 @@ async function aiClick(what, button) {
     pt.at = v; pt.ask = "";
     return withAI("msg", async () => {
       AI.busy.msg = v; render();
-      const about = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []) };
+      const about = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []), 함께보내는것: [...pitchImages(x).map((p) => p.name), "카탈로그 PDF"].join(", "), 형식: forMall(x) ? "입점 신청서용 소개 글" : "샘플 제안 메시지" };
       const out = await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), ...Object.fromEntries(Object.entries(about).filter(([, y]) => y)), 언어: "한국어" } });
       if (pitchKey(of) === key) { setPitch(v, out.body, of); save(); }
     });
@@ -440,7 +518,9 @@ async function startAI() {
     await aiClick(b.dataset.ai, b);
     document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`)?.focus({ preventScroll: true });
   });
-  full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; if (e.target.id === "w-note") AI.wear.note = e.target.value; });
+  full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; if (e.target.id === "w-note") AI.wear.note = e.target.value; liveTyping(e); });
+  full.addEventListener("compositionstart", (e) => { e.target.dataset.typing = "1"; }); // 한글을 조합하는 중에는 저장하지 않음
+  full.addEventListener("compositionend", (e) => { e.target.dataset.typing = ""; liveTyping(e); });
   for (const type of ["dragover", "drop"]) full.addEventListener(type, (e) => {
     const box = e.target.closest("[data-drop-read], [data-drop-wear]");
     if (!box || !e.dataTransfer?.types.includes("Files")) return;

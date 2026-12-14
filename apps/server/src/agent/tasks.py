@@ -55,33 +55,94 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
     return {"files": info, "products": products, "brand": keep(out["brand"], rules.BRAND), "glasses": glasses}
 
 
+MAX_STRENGTHS, MAX_MUST = 8, 6  # 근거가 있는 강점은 모두 (화면이 넘치지 않게 8개까지)
+
+
+def _evidence(x: dict, facts: dict[str, str]) -> list[str]:
+    return [e for e in x.get("evidence") or [] if e in facts]
+
+
 def summary(facts: dict[str, str]) -> dict:
-    """요약 AI: 강점 최대 3개와 근거, 맞는 고객."""
+    """요약 AI: 근거가 있는 강점을 모두 찾고, 그 강점에 맞춰 지금 홍보물에 꼭 넣을 내용을 고릅니다."""
     out = llm.ask("summary", {"facts": facts}, {
         "strengths": [{"name": "강점 이름. 숫자 없이 15자 안쪽", "evidence": ["facts의 이름"]}],
+        "must": [{"name": "꼭 넣을 내용. 15자 안쪽", "why": "넣어야 하는 이유 한 줄 (40자 안쪽)", "evidence": ["facts의 이름"]}],
         "customer": "맞는 고객 한 줄. 근거가 없으면 빈칸", "nature": ("패션", "기능", "둘 다"),
         "conflicts": ["서로 어긋나는 점 한 줄"],
     })
-    good = []
+    good, names = [], set()
     for s in out["strengths"]:
-        ev = [e for e in s.get("evidence", []) if e in facts]
-        if ev and s.get("name") and not rules.bad_line(s["name"], facts):
-            good.append({"name": s["name"], "evidence": ev})
+        ev, name = _evidence(s, facts), str(s.get("name") or "").strip()[:30]
+        if ev and name and name not in names and not rules.bad_line(name, facts):
+            good.append({"name": name, "evidence": ev})
+            names.add(name)
+    must = []
+    for m in out["must"]:
+        ev, name, why = _evidence(m, facts), str(m.get("name") or "").strip()[:30], str(m.get("why") or "").strip()[:80]
+        if ev and name and not rules.bad_line(f"{name} {why}", facts):
+            must.append({"name": name, "why": why, "evidence": ev})
     customer = "" if rules.bad_line(out["customer"], facts) else out["customer"]
-    return {"strengths": good[:3], "customer": customer, "nature": out["nature"], "conflicts": out["conflicts"][:3]}
+    return {"strengths": good[:MAX_STRENGTHS], "must": must[:MAX_MUST], "customer": customer,
+            "nature": out["nature"], "conflicts": out["conflicts"][:3]}
+
+
+KINDS = {"optician": "안경 전문", "fashion": "패션몰", "general": "종합몰"}  # 화면(screens.js의 KINDS)과 같은 키
+
+
+def kind(facts: dict[str, str], strengths: list[dict], nature: str = "") -> dict:
+    """유형(카테고리) 추천 AI: 안경 전문 / 패션몰 / 종합몰 가운데 하나를 추천합니다. 고르는 것은 대표님입니다.
+
+    기획: docs/agent/20261210_agent_plan_v3.md 4절 "입점 유형과 제품, 두 가지를 봅니다"."""
+    out = llm.ask("kind", {"facts": facts, "strengths": strengths, "nature": nature}, {
+        "pick": tuple(KINDS), "why": "이 유형을 추천하는 이유 한 줄 (50자 안쪽)", "evidence": ["facts의 이름"],
+        "others": [{"kind": tuple(KINDS), "fit": "이 유형에도 맞는 점이나 안 맞는 점 한 줄 (40자 안쪽)"}],
+    })
+    why = str(out["why"]).strip()[:100]
+    if rules.bad_line(why, facts):
+        why = ""
+    others = [{"kind": o["kind"], "fit": str(o.get("fit") or "")[:80]} for o in out["others"]
+              if o.get("kind") in KINDS and o["kind"] != out["pick"] and not rules.bad_line(str(o.get("fit") or ""), facts)]
+    return {"pick": out["pick"], "why": why, "evidence": _evidence(out, facts), "others": others[:2]}
+
+
+MAX_SHOPS = 10  # 판매처 추천은 맞는 곳을 모두 (화면이 넘치지 않게 10곳까지)
 
 
 def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
-    """판매처 추천 AI: 목록 안에서만 최대 3곳."""
+    """판매처 추천 AI: 목록 안에서만, 맞는 곳을 모두 맞는 순서로."""
     out = llm.ask("shops", {"facts": facts, "wants": wants, "shops": candidates}, {
-        "picks": [{"id": "shops의 id", "reason": "이유 한 줄 (40자 안쪽)", "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],
+        "picks": [{"id": "shops의 id", "fit": ("잘 맞음", "맞음"), "reason": "이유 한 줄 (40자 안쪽)", "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],
     })
     ids, good = {str(c.get("id")) for c in candidates}, {}
     known = {**facts, "wants": str(wants), "shops": str(candidates)}
     for p in out["picks"]:
-        if p.get("id") in ids and p["id"] not in good and not rules.bad_line(p.get("reason", ""), known):
-            good[p["id"]] = {k: p.get(k, "") for k in ("id", "reason", "unknown")}
-    return {"picks": list(good.values())[:3]}
+        if p.get("id") in ids and p["id"] not in good and not rules.bad_line(f"{p.get('reason', '')} {p.get('unknown', '')}", known):
+            good[p["id"]] = {"id": p["id"], "fit": p.get("fit") if p.get("fit") in ("잘 맞음", "맞음") else "맞음",
+                             **{k: str(p.get(k) or "")[:80] for k in ("reason", "unknown")}}
+    return {"picks": list(good.values())[:MAX_SHOPS]}
+
+
+def live(facts: dict[str, str], changed: list[str]) -> dict:
+    """입력 검사 AI: 브랜드·제품 정보를 적는 동안 맞는지 보고, 더 적을 것과 쓸 만한 문구를 알려 줍니다.
+
+    빨리 답해야 해서 작은 모델만 씁니다. 숫자 범위 같은 정해진 검사는 화면이 먼저 하고, 여기서는 값끼리 맞는지를 봅니다."""
+    if not facts:
+        return {"problems": [], "tips": [], "lines": []}
+    out = llm.ask("live", {"facts": facts, "changed": changed}, {
+        "problems": [{"name": "문제가 있는 facts의 이름", "why": "무엇이 이상한지 한 줄 (40자 안쪽)"}],
+        "tips": [{"name": "더 적으면 좋은 칸 이름", "why": "적으면 무엇이 좋아지는지 한 줄 (40자 안쪽)"}],
+        "lines": [{"ko": "홍보물에 쓸 만한 한국어 문장 하나", "evidence": ["facts의 이름"]}],
+    })
+    problems = [{"name": p["name"], "why": str(p.get("why") or "")[:80]} for p in out["problems"]
+                if p.get("name") in facts and p.get("why")][:3]
+    tips = [{"name": str(t.get("name") or "")[:20], "why": str(t.get("why") or "")[:80]} for t in out["tips"]
+            if t.get("name") and t.get("why") and t["name"] not in facts and not rules.bad_line(str(t["why"]), facts)][:3]
+    lines = []
+    for x in out["lines"]:
+        ev, ko = _evidence(x, facts), str(x.get("ko") or "").strip()[:120]
+        if ev and ko and not rules.bad_line(ko, facts):
+            lines.append({"ko": ko, "evidence": ev})
+    return {"problems": problems, "tips": tips, "lines": lines[:3]}
 
 
 def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str = "") -> dict:
