@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개발자용 관리자 앱: 화면, 배포, AI 에이전트 구조 v1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+  :root { --mist: #e3e8ea; --steel: #566368; --ink: #1f292d; --blue: #3d43a0; --tint: #e9eaf8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--mist); color: var(--ink); font: 400 17px/1.55 "IBM Plex Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
+  main { max-width: 1500px; margin: auto; padding: 24px 28px; }
+  section + section { margin-top: 56px; }
+  h1 { font-size: 30px; line-height: 1.3; margin: 0; font-weight: 600; }
+  p { margin: 4px 0 0; color: var(--steel); }
+  p a { color: var(--blue); }
+  .scroll { overflow-x: auto; margin: 10px 0; }
+  svg.map { display: block; width: 100%; min-width: 1080px; height: auto; font-family: inherit; }
+  .choose { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; background: #fff; padding: 14px 20px; }
+  .choose label { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
+  .choose input { width: 20px; height: 20px; accent-color: var(--blue); }
+  .choose output { margin-left: auto; font-weight: 600; color: var(--blue); }
+  .decide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--mist); margin-top: 10px; }
+  .decide div { background: #fff; padding: 12px 16px; }
+  .decide b { color: var(--blue); margin-right: 6px; }
+  .decide span { display: block; color: var(--steel); font-size: 15px; }
+
+  .map .name { font-size: 19px; font-weight: 600; fill: var(--ink); }
+  .map .desc { font-size: 16px; fill: var(--steel); }
+  .map .state { font-size: 15px; font-weight: 500; fill: var(--blue); }
+  .map .row { font-size: 17px; font-weight: 600; fill: var(--ink); }
+  .map .tiny { font-size: 12px; font-weight: 500; fill: var(--ink); }
+  .map .tiny.w { fill: #fff; }
+  .map .item { font-size: 16px; fill: var(--ink); }
+  .map .item tspan.k { font-weight: 600; }
+  .map .paper { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+  .map .new > .paper { stroke: var(--blue); stroke-width: 2.6; }
+  .map .way { fill: none; stroke: var(--ink); stroke-width: 2.4; marker-end: url(#tip); }
+  .map .side { fill: none; stroke: #7d8a8f; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#tip-off); }
+  .map .detour .paper, .map .detour .way { stroke: #7d8a8f; stroke-dasharray: 6 5; }
+  .map .detour .way { marker-end: url(#tip-off); }
+  .map .detour.on .paper, .map .detour.on .way { stroke: var(--blue); stroke-dasharray: none; stroke-width: 2.4; }
+  .map .detour.on .way { marker-end: url(#tip-on); }
+  .map .rec circle { fill: var(--blue); }
+  .map .rec .tiny { fill: #fff; font-weight: 600; }
+  .map .rec .state { fill: var(--blue); }
+  .map .rec { transition: opacity .2s; }
+  .map.hide-rec .rec { opacity: 0; }
+  /* 작은 화면 그림 */
+  .map .l { stroke: #b4bfc3; stroke-width: 5; stroke-linecap: round; fill: none; }
+  .map .t { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; fill: none; }
+  .map .b { fill: var(--blue); }
+  .map .a { fill: var(--mist); }
+  .map .c { fill: var(--tint); stroke: var(--blue); stroke-width: 1.2; }
+  .map .g { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+  .map .s { fill: #cbd4d7; }
+  .map .miss { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  @media print { @page { size: A4 landscape; margin: 8mm; } body { background: #fff; } main { padding: 0; } svg.map { min-width: 0; } section + section { break-before: page; margin-top: 0; } }
+</style>
+</head>
+<body>
+<main>
+
+<!-- 1. 관리자 앱 화면 맵 -->
+<section>
+  <h1>관리자 앱은 메뉴 3개로 나누고, 화면 11개부터 만듭니다</h1>
+  <p>개발자용 관리자 앱 화면 맵 v1. 2026-12-14, 팀 논의용 초안. 화면 안의 그림은 배치만 보여 주는 예시입니다. 글로 된 설명: <a href="20261214_admin_page_needs_v1.md">20261214_admin_page_needs_v1.md</a></p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="관리자 앱 화면 맵">
+  <svg class="map" viewBox="0 0 1440 920" role="img" aria-labelledby="admin-title">
+    <title id="admin-title">관리자 확인을 지나면 메뉴 세 개로 나뉜다. AI 기록(상태판, 호출 기록, 사용량·한도), 데이터 관리(표 둘러보기, 정리 작업, 시험 데이터, 작업 기록), 테스트 실행(실행하기, 실행 목록, 실행 상세). 품질·비용 분석과 하네스 비교는 나중에 더할 수 있다.</title>
+    <defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1f292d"/></marker>
+      <marker id="tip-off" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7d8a8f"/></marker>
+      <marker id="tip-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3d43a0"/></marker>
+      <g id="glasses"><circle cx="-17" r="13"/><circle cx="17" r="13"/><path d="M-5 -3Q0 -8 5 -3M-30 -4h-5M30 -4h5"/></g>
+    </defs>
+
+    <text class="row" x="316" y="42">메뉴 1. AI 기록</text>
+    <text class="row" x="28" y="352">들어가기</text>
+    <text class="row" x="316" y="352">메뉴 2. 데이터 관리</text>
+    <text class="row" x="316" y="662">메뉴 3. 테스트 실행 (e2e · AI 하네스)</text>
+
+    <!-- 들어가기 -->
+    <path class="way" d="M260 441H288V131H314"/><path class="way" d="M260 441H314"/><path class="way" d="M260 441H288V751H314"/>
+    <g transform="translate(28 370)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="1" y="1" width="96" height="140"/><path class="g" d="M38 66v-10a11 11 0 0 1 22 0v10"/><rect class="b" x="30" y="64" width="38" height="30" rx="4"/>
+      <path class="t" d="M116 30h60"/><rect class="c" x="114" y="48" width="102" height="18" rx="3"/><rect class="c" x="114" y="74" width="102" height="18" rx="3"/><rect class="b" x="114" y="104" width="60" height="20" rx="10"/></g>
+    <text class="name" x="28" y="538">0. 관리자 확인</text><text class="desc" x="28" y="562">같은 로그인 + 관리자 id</text><text class="state" x="28" y="586">없음. 환경 변수로 시작</text>
+
+    <!-- 메뉴 1. AI 기록 -->
+    <path class="way" d="M548 131H602"/>
+    <g transform="translate(316 60)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="16" y="14" width="62" height="54"/><rect class="a" x="85" y="14" width="62" height="54"/><rect class="a" x="154" y="14" width="62" height="54"/>
+      <rect class="a" x="16" y="76" width="62" height="54"/><rect class="a" x="85" y="76" width="62" height="54"/><rect class="a" x="154" y="76" width="62" height="54"/>
+      <circle class="b" cx="32" cy="32" r="7"/><circle class="b" cx="101" cy="32" r="7"/><circle class="miss" cx="170" cy="32" r="7"/><circle class="b" cx="32" cy="94" r="7"/><circle class="b" cx="101" cy="94" r="7"/><circle class="b" cx="170" cy="94" r="7"/>
+      <path class="l" d="M26 54h40M95 54h40M164 54h40M26 116h40M95 116h40M164 116h40"/></g>
+    <text class="name" x="316" y="228">1. 상태판</text><text class="desc" x="316" y="252">서버, 키(이름만), 모델</text><text class="state" x="316" y="276">P0. 일부는 지금도 됨</text>
+
+    <g transform="translate(604 60)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="1" y="1" width="230" height="24"/><path class="t" d="M14 13h40M78 13h40"/>
+      <path class="l" d="M14 44h50M78 44h64M14 68h50M78 68h48M14 92h50M78 92h70M14 116h50M78 116h56"/>
+      <rect class="c" x="170" y="38" width="46" height="12" rx="6"/><rect class="c" x="170" y="62" width="46" height="12" rx="6"/><rect class="b" x="170" y="86" width="46" height="12" rx="6"/><rect class="c" x="170" y="110" width="46" height="12" rx="6"/></g>
+    <text class="name" x="604" y="228">2. 호출 기록</text><text class="desc" x="604" y="252">목록, 누르면 상세</text><text class="state" x="604" y="276">P0. ai_calls 표가 먼저</text>
+
+    <g transform="translate(892 60)"><rect class="paper" width="232" height="142"/>
+      <path class="t" d="M16 22h50"/><rect class="a" x="16" y="32" width="200" height="14"/><rect class="b" x="16" y="32" width="96" height="14"/>
+      <path class="l" d="M16 62h40"/><rect class="a" x="16" y="72" width="200" height="14"/><rect class="b" x="16" y="72" width="176" height="14"/>
+      <rect class="s" x="16" y="110" width="18" height="22"/><rect class="s" x="46" y="102" width="18" height="30"/><rect class="s" x="76" y="114" width="18" height="18"/><rect class="s" x="106" y="98" width="18" height="34"/><rect class="s" x="136" y="106" width="18" height="26"/><rect class="s" x="166" y="100" width="18" height="32"/><rect class="b" x="196" y="96" width="18" height="36"/></g>
+    <text class="name" x="892" y="228">3. 사용량·한도</text><text class="desc" x="892" y="252">오늘 n/500, 사람별 n/100</text><text class="state" x="892" y="276">P0. ai_usage 표 있음</text>
+
+    <g class="detour" id="m4">
+      <path class="way" d="M1124 131H1178"/>
+      <g transform="translate(1180 60)"><rect class="paper" width="232" height="142"/>
+        <path class="t" d="M16 24h60"/>
+        <rect class="b" x="16" y="70" width="16" height="56"/><rect class="b" x="40" y="50" width="16" height="76"/><rect class="s" x="64" y="90" width="16" height="36"/><rect class="b" x="88" y="62" width="16" height="64"/>
+        <path d="M120 126H216" stroke="#cbd4d7" stroke-width="2"/><path class="g" d="M122 112L150 98L176 104L200 70L216 60"/></g>
+      <text class="name" x="1180" y="228">4. 품질·비용 분석</text><text class="desc" x="1180" y="252">다시 물은 비율, 토큰×단가</text><text class="state" x="1180" y="276">P1. 기록이 쌓이면</text>
+    </g>
+
+    <!-- 메뉴 2. 데이터 관리 -->
+    <path class="side" d="M836 400H864V362H1152V400H1178"/><path class="side" d="M1124 441H1178"/>
+    <g transform="translate(316 370)"><rect class="paper" width="232" height="142"/>
+      <rect class="c" x="14" y="12" width="52" height="20" rx="4"/><rect class="a" x="70" y="12" width="44" height="20" rx="4"/><rect class="a" x="118" y="12" width="44" height="20" rx="4"/>
+      <text class="tiny" x="40" y="26" text-anchor="middle">안경원</text><text class="tiny" x="92" y="26" text-anchor="middle">제안</text><text class="tiny" x="140" y="26" text-anchor="middle">문의</text>
+      <path d="M14 40H218" stroke="#1f292d" stroke-width="1.5"/>
+      <path class="l" d="M14 56h60M90 56h50M14 80h60M90 80h50M14 104h60M90 104h50M14 128h60M90 128h50"/>
+      <g class="s"><rect x="156" y="51" width="60" height="10"/><rect x="156" y="75" width="60" height="10"/><rect x="156" y="99" width="60" height="10"/><rect x="156" y="123" width="60" height="10"/></g></g>
+    <text class="name" x="316" y="538">5. 표 둘러보기</text><text class="desc" x="316" y="562">안경원·제안·문의·사용량</text><text class="state" x="316" y="586">P0. 연락처는 가려서</text>
+
+    <g transform="translate(604 370)"><rect class="paper" width="232" height="142"/>
+      <rect class="miss" x="16" y="14" width="16" height="16"/><path class="l" d="M44 22h90"/><rect class="b" x="160" y="12" width="56" height="20" rx="10"/><text class="tiny w" x="188" y="27" text-anchor="middle">지우기</text>
+      <rect class="miss" x="16" y="50" width="16" height="16"/><path class="l" d="M44 58h70"/><rect class="b" x="160" y="48" width="56" height="20" rx="10"/><text class="tiny w" x="188" y="63" text-anchor="middle">지우기</text>
+      <rect class="miss" x="16" y="86" width="16" height="16"/><path class="l" d="M44 94h100"/><rect class="b" x="160" y="84" width="56" height="20" rx="10"/><text class="tiny w" x="188" y="99" text-anchor="middle">풀기</text>
+      <rect class="c" x="16" y="114" width="200" height="20"/><text class="tiny" x="26" y="128">3개를 지웁니다. 맞나요?</text></g>
+    <text class="name" x="604" y="538">6. 정리 작업</text><text class="desc" x="604" y="562">남은 업로드 파일, 오래된 기록</text><text class="state" x="604" y="586">P0. 누르기 전에 한 번 더 확인</text>
+
+    <g transform="translate(892 370)"><rect class="paper" width="232" height="142"/>
+      <path class="paper" d="M20 34v70a34 10 0 0 0 68 0v-70"/><ellipse class="paper" cx="54" cy="34" rx="34" ry="10"/>
+      <rect class="c" x="30" y="60" width="48" height="18" rx="4"/><text class="tiny" x="54" y="73" text-anchor="middle">시험</text>
+      <rect class="b" x="106" y="30" width="112" height="26" rx="13"/><text class="tiny w" x="162" y="47" text-anchor="middle">시험 데이터 넣기</text>
+      <rect class="c" x="106" y="68" width="112" height="26" rx="13"/><text class="tiny" x="162" y="85" text-anchor="middle">모두 지우기</text>
+      <path class="l" d="M110 118h80"/></g>
+    <text class="name" x="892" y="538">7. 시험 데이터</text><text class="desc" x="892" y="562">지어낸 공장·안경원 넣고 지우기</text><text class="state" x="892" y="586">P0. 시연과 e2e가 씀</text>
+
+    <g transform="translate(1180 370)"><rect class="paper" width="232" height="142"/>
+      <g class="g"><circle cx="26" cy="24" r="8"/><circle cx="26" cy="54" r="8"/><circle cx="26" cy="84" r="8"/><circle cx="26" cy="114" r="8"/></g>
+      <path d="M26 19v5h4M26 49v5h4M26 79v5h4M26 109v5h4" stroke="#1f292d" stroke-width="1.6" fill="none"/>
+      <path class="l" d="M46 24h60M120 24h90M46 54h60M120 54h70M46 84h60M120 84h96M46 114h60M120 114h56"/></g>
+    <text class="name" x="1180" y="538">8. 작업 기록</text><text class="desc" x="1180" y="562">누가 언제 무엇을 지웠나</text><text class="state" x="1180" y="586">P0. 관리자도 고칠 수 없게</text>
+
+    <!-- 메뉴 3. 테스트 실행 -->
+    <path class="way" d="M548 751H602"/><path class="way" d="M836 751H890"/>
+    <g transform="translate(316 680)"><rect class="paper" width="232" height="142"/>
+      <circle class="b" cx="24" cy="26" r="7"/><text class="tiny" x="38" y="30">e2e</text><circle class="miss" cx="96" cy="26" r="7"/><text class="tiny" x="110" y="30">AI 하네스</text>
+      <rect class="c" x="16" y="48" width="150" height="24" rx="3"/><text class="tiny" x="26" y="64">미리보기 주소</text><path class="g" d="M146 56l6 6l6 -6"/>
+      <rect class="b" x="16" y="94" width="96" height="30" rx="15"/><path d="M40 101v16l12 -8z" fill="#fff"/><text class="tiny w" x="60" y="114">실행</text>
+      <path class="l" d="M132 109h80"/></g>
+    <text class="name" x="316" y="848">9. 실행하기</text><text class="desc" x="316" y="872">종류와 주소 고르기</text><text class="state" x="316" y="896">P0. GitHub Actions로 돌림</text>
+
+    <g transform="translate(604 680)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="1" y="1" width="230" height="24"/><path class="t" d="M14 13h30M70 13h40"/>
+      <circle class="b" cx="20" cy="44" r="6"/><circle class="b" cx="20" cy="68" r="6"/><circle class="miss" cx="20" cy="92" r="6"/><circle class="b" cx="20" cy="116" r="6"/>
+      <path class="l" d="M36 44h40M90 44h70M36 68h40M90 68h56M36 92h40M90 92h80M36 116h40M90 116h50"/></g>
+    <text class="name" x="604" y="848">10. 실행 목록</text><text class="desc" x="604" y="872">커밋, 결과, 걸린 시간</text><text class="state" x="604" y="896">P0. 지금은 pytest만 있음</text>
+
+    <g transform="translate(892 680)"><rect class="paper" width="232" height="142"/>
+      <path class="g" d="M14 24l5 5l9 -9M14 54l5 5l9 -9M15 80l12 12M27 80l-12 12"/><path class="l" d="M38 24h56M38 54h48M38 86h60M38 116h40"/>
+      <rect class="c" x="112" y="12" width="106" height="118"/><rect x="122" y="22" width="86" height="56" fill="#fff"/><use class="g" href="#glasses" transform="translate(165 50) scale(.7)"/><path class="l" d="M124 96h70M124 112h50"/></g>
+    <text class="name" x="892" y="848">11. 실행 상세</text><text class="desc" x="892" y="872">단계별 통과·실패, 스크린샷</text><text class="state" x="892" y="896">P0. 실패 화면은 Actions 기록</text>
+
+    <g class="detour" id="m12">
+      <path class="way" d="M1124 751H1178"/>
+      <g transform="translate(1180 680)"><rect class="paper" width="232" height="142"/>
+        <rect class="a" x="14" y="14" width="96" height="114"/><rect class="c" x="122" y="14" width="96" height="114"/>
+        <path class="t" d="M26 32h30M134 32h30"/>
+        <rect class="s" x="30" y="70" width="18" height="48"/><rect class="s" x="62" y="88" width="18" height="30"/><rect class="b" x="138" y="54" width="18" height="64"/><rect class="b" x="170" y="80" width="18" height="38"/></g>
+      <text class="name" x="1180" y="848">12. 하네스 비교</text><text class="desc" x="1180" y="872">지시문 고치기 전·후 점수</text><text class="state" x="1180" y="896">P1. 하네스가 쌓이면</text>
+    </g>
+  </svg>
+  </div>
+
+  <div class="choose">
+    <strong>더할 화면 골라 보기</strong>
+    <label><input type="checkbox" value="m4">4. 품질·비용 분석</label>
+    <label><input type="checkbox" value="m12">12. 하네스 비교</label>
+    <output id="sum">만들 화면 11개</output>
+  </div>
+
+  <div class="decide" aria-label="팀이 정할 것">
+    <div><b>D1</b>AI 기록을 어떻게 쓰나<span>제안: AI 서버는 사용자 토큰으로 RPC</span></div>
+    <div><b>D2</b>사용자가 넣은 글과 AI 답을 남기나<span>제안: 처음엔 호출 정보만</span></div>
+    <div><b>D3</b>기록 보관 기간<span>제안: 30일</span></div>
+    <div><b>D4</b>관리자 판단 방법<span>제안: ADMIN_USER_IDS 환경 변수</span></div>
+    <div><b>D5</b>관리자 앱 위치·배포<span>제안: apps/admin, 새 Vercel 프로젝트</span></div>
+    <div><b>D6</b>e2e 도구<span>후보: Playwright (Python으로도 씀)</span></div>
+    <div><b>D7</b>하네스를 언제, 어떤 키로<span>제안: 지시문 PR + 하루 1번, 전용 키</span></div>
+    <div><b>D8</b>시험 데이터 표시<span>제안: 시험 계정이 만든 줄만</span></div>
+    <div><b>D9</b>모델 설정·서버 배포 한 갈래로<span>제안: 관리자 앱과 다른 PR</span></div>
+  </div>
+</section>
+
+<!-- 2. 배포 구조 -->
+<section>
+  <h1>관리자 앱은 사용자 웹과 따로 배포하고, 강한 키는 그쪽에만 둡니다</h1>
+  <p>배포 구조 v1. 안경원 웹을 따로 올린 방식(<code>deploy-optical.yml</code>)을 그대로 따릅니다. 파란 테두리는 새로 만들 것입니다.</p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="배포 구조">
+  <svg class="map" viewBox="0 0 1440 660" role="img" aria-labelledby="deploy-title">
+    <title id="deploy-title">사용자는 사용자 웹과 AI 서버를 쓰고, AI 서버만 밖의 AI를 부른다. 개발자는 따로 배포한 관리자 앱을 쓰고, 관리자 앱이 GitHub Actions로 e2e와 AI 하네스를 돌린다. 두 줄 모두 같은 Supabase를 쓰며, Supabase 비밀 키와 GitHub 토큰은 관리자 앱에만 있다.</title>
+
+    <rect x="1166" y="18" width="260" height="634" fill="#cfd7da"/>
+    <text class="row" x="28" y="40">사용자가 쓰는 곳 (지금 있음)</text>
+    <text class="row" x="28" y="378">개발자만 쓰는 곳 (새로, 따로 배포)</text>
+    <text class="row" x="1180" y="40">함께 쓰는 곳</text>
+
+    <!-- 사용자 줄 -->
+    <path class="way" d="M260 131H314"/><path class="way" d="M548 131H602"/><path class="way" d="M836 131H890"/>
+    <path class="way" d="M836 180H864V306H1152V120H1178"/>
+
+    <g transform="translate(28 60)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="20" y="26" width="120" height="76"/><path class="g" d="M8 110h144"/><use class="g" href="#glasses" transform="translate(80 64) scale(.8)"/>
+      <rect class="paper" x="164" y="22" width="52" height="96" rx="8"/><path class="l" d="M174 70h32M174 84h22"/><use class="g" href="#glasses" transform="translate(190 46) scale(.5)"/></g>
+    <text class="name" x="28" y="228">1. 브랜드·안경원</text><text class="desc" x="28" y="252">사용자</text><text class="state" x="28" y="276">로그인해서 씀</text>
+
+    <g transform="translate(316 60)"><rect class="paper" width="232" height="142"/>
+      <rect class="c" x="14" y="14" width="140" height="84"/><rect class="a" x="15" y="15" width="138" height="14"/><text class="tiny" x="20" y="46">브랜드</text>
+      <rect class="paper" x="78" y="46" width="140" height="84"/><rect class="a" x="79" y="47" width="138" height="14"/><text class="tiny" x="90" y="84">안경원 웹</text><path class="l" d="M90 102h80M90 116h56"/></g>
+    <text class="name" x="316" y="228">2. 사용자 웹</text><text class="desc" x="316" y="252">브랜드 웹, 안경원 웹</text><text class="state" x="316" y="276">공개 키만 (로그인용)</text>
+
+    <g transform="translate(604 60)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="56" y="16" width="120" height="30"/><rect class="a" x="56" y="54" width="120" height="30"/><rect class="a" x="56" y="92" width="120" height="30"/>
+      <circle class="b" cx="72" cy="31" r="5"/><circle class="b" cx="72" cy="69" r="5"/><circle class="b" cx="72" cy="107" r="5"/><path class="l" d="M88 31h60M88 69h60M88 107h60"/></g>
+    <text class="name" x="604" y="228">3. AI 서버 (/ai/*)</text><text class="desc" x="604" y="252">Gemini·Cloudflare 키</text><text class="state" x="604" y="276">비밀 키 없음. 기록은 RPC로</text>
+
+    <g transform="translate(892 60)"><rect class="paper" width="232" height="142"/>
+      <path class="a" stroke="#1f292d" stroke-width="1.6" d="M30 100h86a20 20 0 0 0 -2 -40a30 30 0 0 0 -56 -8a22 22 0 0 0 -28 48z"/>
+      <path class="b" d="M176 34C179 56 185 62 206 66C185 70 179 76 176 98C173 76 167 70 146 66C167 62 173 56 176 34Z"/></g>
+    <text class="name" x="892" y="228">4. 밖의 AI</text><text class="desc" x="892" y="252">Gemini, Cloudflare</text><text class="state" x="892" y="276">AI 서버만 부름</text>
+
+    <!-- 개발자 줄 -->
+    <path class="way" d="M260 469H314"/><path class="way" d="M548 469H602"/><path class="way" d="M836 469H1178"/>
+    <path class="way" d="M540 396V340H1140V170H1178"/>
+    <text class="desc" x="576" y="328">비밀 키로 모두의 데이터를 읽음</text>
+
+    <g transform="translate(28 398)"><rect class="paper" width="232" height="142"/>
+      <circle class="s" cx="56" cy="52" r="18"/><path class="s" d="M24 120q32 -50 64 0z"/>
+      <rect class="a" x="112" y="30" width="104" height="70"/><path class="g" d="M100 108h128"/><path class="l" d="M124 48h40M134 62h56M134 76h40"/></g>
+    <text class="name" x="28" y="566">5. 팀 개발자</text><text class="desc" x="28" y="590">ADMIN_USER_IDS에 든 사람</text><text class="state" x="28" y="614">같은 로그인 + 관리자 확인</text>
+
+    <g class="new" transform="translate(316 398)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="2" y="2" width="70" height="138"/><rect class="b" x="2" y="16" width="4" height="20"/>
+      <text class="tiny" x="14" y="31">AI 기록</text><text class="tiny" x="14" y="57">데이터</text><text class="tiny" x="14" y="83">테스트</text>
+      <rect class="a" x="84" y="14" width="64" height="50"/><rect class="a" x="156" y="14" width="62" height="50"/><circle class="b" cx="100" cy="32" r="6"/><circle class="miss" cx="172" cy="32" r="6"/>
+      <path class="l" d="M94 52h40M166 52h40M86 86h120M86 104h100M86 122h120"/></g>
+    <text class="name" x="316" y="566">6. 관리자 앱 (새 프로젝트)</text><text class="desc" x="316" y="590">apps/admin, deploy-admin.yml</text><text class="state" x="316" y="614">강한 키는 여기에만</text>
+    <text class="desc" x="316" y="638">Supabase 비밀 키, GitHub 토큰(Actions 실행만)</text>
+
+    <g class="new" transform="translate(604 398)"><rect class="paper" width="232" height="142"/>
+      <path class="g" d="M40 50H190"/><circle class="b" cx="40" cy="50" r="12"/><circle class="b" cx="115" cy="50" r="12"/><circle class="miss" cx="190" cy="50" r="12"/>
+      <path d="M34 50l4 4l8 -8M109 50l4 4l8 -8" stroke="#fff" stroke-width="2" fill="none"/>
+      <text class="tiny" x="40" y="84" text-anchor="middle">pytest</text><text class="tiny" x="115" y="84" text-anchor="middle">e2e</text><text class="tiny" x="190" y="84" text-anchor="middle">하네스</text>
+      <path class="l" d="M20 112h120"/></g>
+    <text class="name" x="604" y="566">7. GitHub Actions</text><text class="desc" x="604" y="590">e2e.yml, ai-harness.yml 새로</text><text class="state" x="604" y="614">e2e는 미리보기 주소를 엶</text>
+
+    <!-- 함께 쓰는 곳 -->
+    <g transform="translate(1180 60)"><rect class="paper" width="232" height="142"/>
+      <path class="paper" d="M70 30v80a46 14 0 0 0 92 0v-80"/><ellipse class="paper" cx="116" cy="30" rx="46" ry="14"/>
+      <path class="l" d="M88 62h56M88 80h56M88 98h36"/></g>
+    <text class="name" x="1180" y="228">8. Supabase</text><text class="desc" x="1180" y="252">로그인, 표, 업로드 파일</text><text class="state" x="1180" y="276">두 줄이 같이 씀</text>
+
+    <g transform="translate(1180 398)"><rect class="paper" width="232" height="142"/>
+      <circle class="g" cx="80" cy="34" r="9"/><circle class="g" cx="80" cy="108" r="9"/><circle class="g" cx="150" cy="60" r="9"/><path class="g" d="M80 43v56M150 69c0 20 -70 16 -70 30"/></g>
+    <text class="name" x="1180" y="566">9. GitHub</text><text class="desc" x="1180" y="590">저장소, 실행 기록·스크린샷</text><text class="state" x="1180" y="614">관리자 앱이 결과를 읽음</text>
+  </svg>
+  </div>
+</section>
+
+<!-- 3. AI 에이전트 구조 -->
+<section>
+  <h1>AI 호출은 두 곳으로 모이므로, 그 두 곳에서 기록하면 됩니다</h1>
+  <p>EyeOn AI 에이전트 구조 v1. 2026-12-14 <code>dev</code>(61125bc)의 <code>apps/server</code> 코드 기준. 파란 점은 관리자 페이지용 기록을 남길 자리입니다.</p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="AI 에이전트 구조">
+  <svg class="map" id="agent" viewBox="0 0 1440 690" role="img" aria-labelledby="agent-title">
+    <title id="agent-title">웹 화면에서 버튼을 누르면 로그인과 하루 횟수를 확인하고, 작업이 지시문을 골라 글 AI(llm.ask)를 부르고 Gemini가 답한다. 착샷은 wearing.py가 이미지 AI(llm.draw)를 불러 Cloudflare가 그린다. 만드는 과정은 한 줄씩 화면으로 흘려보낸다.</title>
+    <defs>
+      <marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1f292d"/></marker>
+      <marker id="tip2-off" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7d8a8f"/></marker>
+    </defs>
+    <style>#agent .way { marker-end: url(#tip2); } #agent .side { marker-end: url(#tip2-off); }</style>
+
+    <rect x="1166" y="18" width="260" height="664" fill="#cfd7da"/>
+
+    <text class="row" x="28" y="28">지시문 10개 (prompts/*.md, 모두 common.md를 앞에 붙임)</text>
+    <text class="row" x="604" y="28">착샷: 사진으로 그림</text>
+    <text class="row" x="28" y="346">글: 파일 읽기·요약·추천·문구·디자인·말로 고치기</text>
+    <text class="row" x="1180" y="40">밖의 AI 서비스</text>
+
+    <!-- 지시문 목록 -->
+    <rect x="28" y="44" width="536" height="196" fill="#fff"/>
+    <text class="item" x="48" y="80"><tspan class="k">read_files</tspan> 파일 읽기</text>
+    <text class="item" x="48" y="114"><tspan class="k">summary</tspan> 한눈에 요약</text>
+    <text class="item" x="48" y="148"><tspan class="k">shops</tspan> 판매처 추천</text>
+    <text class="item" x="48" y="182"><tspan class="k">copy</tspan> 문구 쓰기</text>
+    <text class="item" x="48" y="216"><tspan class="k">check</tspan> 문구 검수</text>
+    <text class="item" x="300" y="80"><tspan class="k">message</tspan> 보낼 글</text>
+    <text class="item" x="300" y="114"><tspan class="k">design</tspan> 상세페이지 디자인</text>
+    <text class="item" x="300" y="148"><tspan class="k">planner</tspan> 말로 고치기 계획</text>
+    <text class="item" x="300" y="182"><tspan class="k">wearing_plan</tspan> 착샷 계획</text>
+    <text class="item" x="300" y="216"><tspan class="k">wearing_check</tspan> 착샷 검수</text>
+    <g class="rec"><circle cx="44" cy="282" r="9"/><text class="state" x="62" y="288">파란 점 = 관리자 페이지용 기록을 남길 자리</text></g>
+
+    <!-- 착샷 줄 -->
+    <path class="way" d="M828 360V192"/>
+    <path class="way" d="M836 115H890"/>
+    <path class="way" d="M1124 115H1178"/>
+    <path class="side" d="M836 160H862V400H888"/>
+
+    <g transform="translate(604 44)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="14" y="14" width="136" height="114"/><path class="s" d="M36 128Q40 104 82 102Q124 104 128 128Z"/><ellipse class="s" cx="82" cy="66" rx="32" ry="40"/><use class="g" href="#glasses" transform="translate(82 62) scale(.8)"/>
+      <rect class="c" x="162" y="14" width="56" height="33"/><rect class="a" x="162" y="54" width="56" height="33"/><rect class="a" x="162" y="94" width="56" height="33"/>
+      <circle class="s" cx="190" cy="31" r="10"/><circle class="s" cx="190" cy="71" r="10"/><circle class="s" cx="190" cy="111" r="10"/></g>
+    <text class="name" x="604" y="212">5. 착샷 만들기</text><text class="desc" x="604" y="236">wearing.py</text><text class="state" x="604" y="260">계획·검수는 글 AI로</text>
+
+    <g transform="translate(892 44)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="14" y="20" width="56" height="46"/><use class="g" href="#glasses" transform="translate(42 44) scale(.55)"/>
+      <rect class="a" x="14" y="76" width="56" height="46"/><ellipse class="s" cx="42" cy="99" rx="14" ry="17"/>
+      <path class="g" d="M80 71h34M106 63l8 8l-8 8"/>
+      <rect class="c" x="124" y="14" width="94" height="114"/><path class="s" d="M140 128Q144 108 171 106Q198 108 202 128Z"/><ellipse class="s" cx="171" cy="74" rx="22" ry="28"/><use class="g" href="#glasses" transform="translate(171 70) scale(.55)"/></g>
+    <text class="name" x="892" y="212">6. 이미지 AI 부르기</text><text class="desc" x="892" y="236">llm.draw(), 400이면 1번 더</text><text class="state" x="892" y="260">하루 무료 10,000뉴런</text>
+    <g class="rec"><circle cx="1124" cy="44" r="18"/><text class="tiny" x="1124" y="48" text-anchor="middle">기록</text>
+      <text class="state" x="892" y="290">● 그림 1번마다 1줄</text></g>
+
+    <!-- 밖의 AI 서비스 -->
+    <g transform="translate(1180 64)"><rect class="paper" width="232" height="122"/>
+      <path class="a" stroke="#1f292d" stroke-width="1.6" d="M74 92h86a20 20 0 0 0 -2 -40a30 30 0 0 0 -56 -8a22 22 0 0 0 -28 48z"/></g>
+    <text class="name" x="1180" y="212">7. Cloudflare Workers AI</text><text class="desc" x="1180" y="236">착샷 그림 (flux-2-klein-4b)</text><text class="state" x="1180" y="260">무료 계정</text>
+
+    <!-- 글 줄 -->
+    <path class="way" d="M260 433H314"/><path class="way" d="M548 433H602"/><path class="way" d="M836 433H890"/><path class="way" d="M1124 433H1178"/>
+
+    <g transform="translate(28 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="a" x="1" y="1" width="230" height="18"/><circle class="s" cx="12" cy="10" r="4"/><circle class="s" cx="24" cy="10" r="4"/><circle class="s" cx="36" cy="10" r="4"/>
+      <path class="t" d="M16 46h70"/><path class="l" d="M16 64h80M16 78h60"/><rect class="b" x="16" y="98" width="84" height="22" rx="11"/>
+      <rect class="a" x="116" y="32" width="102" height="96"/><use class="g" href="#glasses" transform="translate(167 80)"/></g>
+    <text class="name" x="28" y="530">1. 웹 화면</text><text class="desc" x="28" y="554">브랜드가 버튼을 누름</text><text class="state" x="28" y="578">apps/web/js/ai.js</text>
+
+    <g transform="translate(316 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="c" x="16" y="20" width="92" height="60" rx="6"/><circle class="s" cx="40" cy="44" r="10"/><path class="s" d="M24 72q16 -18 32 0z"/><path class="l" d="M68 40h28M68 56h20"/>
+      <path class="g" d="M30 108l12 12l24 -24"/>
+      <path class="l" d="M124 24h40"/><rect class="a" x="124" y="34" width="92" height="14"/><rect class="b" x="124" y="34" width="34" height="14"/>
+      <path class="l" d="M124 70h40"/><rect class="a" x="124" y="80" width="92" height="14"/><rect class="b" x="124" y="80" width="58" height="14"/></g>
+    <text class="name" x="316" y="530">2. 로그인·횟수 확인</text><text class="desc" x="316" y="554">/ai/* 주소, use_ai()</text><text class="state" x="316" y="578">하루 한 사람 100, 모두 500</text>
+    <g class="rec"><circle cx="548" cy="362" r="18"/><text class="tiny" x="548" y="366" text-anchor="middle">기록</text>
+      <text class="state" x="316" y="612">● 요청 묶음 id·사용자를 넘김</text></g>
+
+    <g transform="translate(604 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="b" x="14" y="60" width="44" height="22" rx="4"/>
+      <path class="g" d="M58 71C84 71 84 26 106 26M58 71H106M58 71C84 71 84 116 106 116"/>
+      <rect class="c" x="108" y="15" width="110" height="22" rx="4"/><rect class="c" x="108" y="60" width="110" height="22" rx="4"/><rect class="c" x="108" y="105" width="110" height="22" rx="4"/>
+      <text class="tiny" x="118" y="30">문구 → 검수</text><text class="tiny" x="118" y="75">디자인</text><text class="tiny" x="118" y="120">말로 고치기</text></g>
+    <text class="name" x="604" y="530">3. 작업 나누기</text><text class="desc" x="604" y="554">tasks.py가 지시문을 고름</text><text class="state" x="604" y="578">한 요청에 AI를 여러 번 부름</text>
+
+    <g transform="translate(892 362)"><rect class="paper" width="232" height="142"/>
+      <rect class="b" x="16" y="16" width="130" height="26" rx="13"/><text class="tiny w" x="81" y="33" text-anchor="middle">큰 모델</text>
+      <path class="g" d="M81 46v10M75 50l6 6l6 -6"/>
+      <rect class="c" x="16" y="60" width="130" height="26" rx="13"/><text class="tiny" x="81" y="77" text-anchor="middle">작은 모델</text>
+      <path class="g" d="M170 30a22 22 0 1 1 0 44"/><path class="g" d="M176 68l-6 6l6 6"/><text class="tiny" x="196" y="56" text-anchor="middle">×3</text>
+      <rect class="a" x="16" y="100" width="200" height="28"/><text class="tiny" x="116" y="118" text-anchor="middle">답의 모양(JSON) 확인</text></g>
+    <text class="name" x="892" y="530">4. 글 AI 부르기</text><text class="desc" x="892" y="554">llm.ask(), 틀리면 다시 물음</text><text class="state" x="892" y="578">큰 모델이 붐비면 5분 작은 모델</text>
+    <g class="rec"><circle cx="1124" cy="362" r="18"/><text class="tiny" x="1124" y="366" text-anchor="middle">기록</text>
+      <text class="state" x="892" y="612">● 시도마다 ai_calls에 1줄 (RPC)</text></g>
+
+    <g transform="translate(1180 362)"><rect class="paper" width="232" height="142"/>
+      <path class="b" d="M116 26C120 56 128 64 158 71C128 78 120 86 116 116C112 86 104 78 74 71C104 64 112 56 116 26Z"/></g>
+    <text class="name" x="1180" y="530">8. Gemini</text><text class="desc" x="1180" y="554">글 AI (3.5-flash-lite 등)</text><text class="state" x="1180" y="578">무료 키. Claude는 설정만</text>
+
+    <!-- 과정 흘려보내기 -->
+    <path class="side" d="M1008 626V646H144V598"/>
+    <text class="desc" x="576" y="672" text-anchor="middle">만드는 과정을 한 줄씩 화면으로 흘려보냄 (llm.tell → /ai/* 응답)</text>
+  </svg>
+  </div>
+
+  <div class="choose">
+    <label><input type="checkbox" id="show-rec" checked>기록을 남길 자리 보기</label>
+    <output>기록 지점: 요청 1곳 + AI 호출 2곳</output>
+  </div>
+</section>
+
+</main>
+<script>
+  const boxes = [...document.querySelectorAll(".choose input[value]")];
+  const draw = () => {
+    boxes.forEach((b) => document.getElementById(b.value).classList.toggle("on", b.checked));
+    document.getElementById("sum").textContent = `만들 화면 ${11 + boxes.filter((b) => b.checked).length}개`;
+  };
+  boxes.forEach((b) => b.addEventListener("change", draw));
+  draw();
+  const rec = document.getElementById("show-rec");
+  rec.addEventListener("change", () => document.getElementById("agent").classList.toggle("hide-rec", !rec.checked));
+</script>
+</body>
+</html>
