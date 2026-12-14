@@ -63,6 +63,7 @@
 | 📘 **카탈로그 (PDF)** | 판매처 상담용. 상세페이지로 가는 QR 포함 | ⚪ |
 | ✅ **말로 고치기와 검수** | 글·디자인·숫자를 말로 고침. 정보에 없는 숫자와 과장 표현은 뺌 | 🟢 |
 | ✉️ **보낼 글** | 판매처에 보낼 글 초안. 보내는 것은 대표가 직접 | 🟢 |
+| 🧪 **e2e·AI 하네스** (개발자용) | 배포본을 브라우저로 열어 화면 흐름 확인(6개), 지어낸 입력으로 AI 답을 규칙대로 채점(5개). GitHub Actions에서 돌고 결과는 관리자 앱으로. 첫 실행 전 | ⚪ |
 | 🧾 **AI 호출 기록** (개발자용) | AI를 부를 때마다 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 남김. 사용자가 넣은 글과 AI 답은 남기지 않음. Supabase에 [ai_calls_v1.sql](apps/server/sql/ai_calls_v1.sql)을 실행한 뒤부터 쌓임 ([설계](docs/plan/20261214_admin_page_needs_v1.md)) | 🟢 |
 
 하지 않는 것: 판매처에 대신 연락하기, 계약 중개, 광고 집행, 결제·쇼핑몰 자동 등록.
@@ -124,6 +125,7 @@
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
 - 카탈로그 레이아웃 틀 5종 (4면·8면, 빈 칸): `apps/web/templates/catalog/`의 HTML 파일을 브라우저로 엽니다. 사진과 시연 값은 넣지 않은 틀입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "카탈로그 틀"
 - 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (로그인과 도매몰. 안경은 예시 값). 배포본: <https://4sight-optical.vercel.app/> (브랜드 웹과 다른 Vercel 프로젝트).
+- 테스트: 서버 단위 테스트는 `apps/server`에서 `pytest`. 배포본에 돌리는 e2e(브랜드 웹 화면 흐름, Playwright)와 AI 하네스(정해 둔 입력으로 AI 답 채점)는 GitHub Actions `e2e.yml`·`ai-harness.yml`에서 돌고, 관리자 앱에서 실행·결과를 봅니다. e2e: [apps/web/tests/e2e/run_e2e.py](apps/web/tests/e2e/run_e2e.py), 하네스: [apps/server/README.md](apps/server/README.md#ai-하네스)
 - 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 로그인 없이 시험하려면 `AI_LOGIN=off`도 넣습니다. 설치·실행·배포: [apps/server/README.md](apps/server/README.md)
 
 ---

@@ -1,0 +1,96 @@
+name: e2e (브랜드 웹 화면 흐름)
+
+# 관리자 앱(apps/admin) "테스트 실행"이 workflow_dispatch로 부릅니다. Actions 화면에서 직접 실행해도 됩니다 (그때는 run_id 비움).
+# 배포된 브랜드 웹(미리보기·운영)을 Chromium으로 열어 확인하고, 결과를 관리자 앱에 보냅니다. 실패 화면은 artifact로 남깁니다.
+# 필요한 Secrets: ADMIN_URL, ADMIN_REPORT_TOKEN (결과 보내기), TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD (없으면 로그인 시험만 건너뜀)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '시험할 주소 (https://...vercel.app)'
+        required: true
+        default: 'https://4sight-eyewear.vercel.app'
+      run_id:
+        description: '관리자 앱 실행 id (직접 실행이면 비움)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # 입력값은 run: 안에 직접 넣지 않고 환경 변수로만 넘깁니다.
+      TARGET: ${{ inputs.target }}
+      RUN_ID: ${{ inputs.run_id }}
+      ADMIN_URL: ${{ secrets.ADMIN_URL }}
+      ADMIN_REPORT_TOKEN: ${{ secrets.ADMIN_REPORT_TOKEN }}
+      GH_RUN_ID: ${{ github.run_id }}
+      COMMIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 입력 확인
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          ok_target = re.fullmatch(r"https://[a-z0-9.-]+\.vercel\.app[A-Za-z0-9/_.\-]{0,100}", os.environ["TARGET"])
+          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f-]{36}", os.environ["RUN_ID"])
+          if not (ok_target and ok_run):
+              sys.exit("시험할 주소는 https://...vercel.app 이어야 하고, run_id는 uuid여야 합니다.")
+          EOF
+
+      - name: 시작 알림
+        run: python3 .github/scripts/report_tests.py running
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright 설치
+        run: |
+          pip install -r apps/web/tests/e2e/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: e2e 실행
+        env:
+          TEST_ACCOUNT_EMAIL: ${{ secrets.TEST_ACCOUNT_EMAIL }}
+          TEST_ACCOUNT_PASSWORD: ${{ secrets.TEST_ACCOUNT_PASSWORD }}
+        run: python apps/web/tests/e2e/run_e2e.py --target "$TARGET" --out e2e.json --shots e2e-shots
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("e2e.json")
+          if not p.exists():
+              print("결과 파일이 없습니다."); raise SystemExit
+          r = json.loads(p.read_text(encoding="utf-8"))
+          print(f"## e2e: {r['status']}\n\n| 시험 | 결과 | ms | 이유 |\n| --- | --- | --- | --- |")
+          for c in r["cases"]:
+              print(f"| {c['name']} | {c['status']} | {c.get('ms', '')} | {c.get('message', '').replace('|', '/')[:200]} |")
+          EOF
+
+      - name: 관리자 앱에 결과 보내기
+        if: always()
+        run: python3 .github/scripts/report_tests.py e2e.json
+
+      - name: 실패 화면 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shots
+          path: e2e-shots/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: 실패하면 워크플로도 실패
+        run: python3 -c "import json,sys; sys.exit(json.load(open('e2e.json'))['status'] != 'passed')"

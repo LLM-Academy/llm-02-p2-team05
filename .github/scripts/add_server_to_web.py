@@ -19,7 +19,7 @@ from src.main import app  # noqa: E402, F401
 '''
 CONFIG = {
     "$schema": "https://openapi.vercel.sh/vercel.json",
-    "functions": {"api/index.py": {"maxDuration": 300, "excludeFiles": "{assets,css,js,templates}/**"}},
+    "functions": {"api/index.py": {"maxDuration": 300, "excludeFiles": "{assets,css,js,templates,tests}/**"}},
     "rewrites": [{"source": "/ai/(.*)", "destination": "/api/index"}, {"source": "/health", "destination": "/api/index"}],
 }
 
