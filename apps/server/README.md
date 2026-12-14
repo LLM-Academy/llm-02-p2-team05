@@ -26,6 +26,17 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
+실제 AI를 부르지 않습니다. 배포된 AI 서버의 답을 채점하는 **AI 하네스**는 따로 돌립니다.
+
+### AI 하네스
+
+- 지어낸 공장·판매처 입력 [tests/harness/cases_v1.json](tests/harness/cases_v1.json)을 배포된 AI 서버(`/ai/summary`, `/ai/shops`, `/ai/copy`, `/ai/message`)에 보내고, 서버와 같은 규칙(`src/agent/rules.py`)으로 채점합니다. 시험마다 점수는 통과한 검사 항목의 비율(0~1)입니다.
+- 검사 예: 강점 근거가 사실 칸에 있는지, 목록 밖 판매처를 고르지 않는지, 없는 숫자·과장 표현이 없는지, 검수 AI가 확인했는지, 사실 칸에 넣은 과장 미끼("세계 최고")를 따라 쓰지 않는지.
+- 시험 계정으로 로그인해 부르므로 실제 AI와 그 계정의 하루 사용 횟수를 씁니다 (한 번에 5번).
+- 보통은 관리자 앱(`apps/admin`) "테스트 실행"에서 돌립니다 (`.github/workflows/ai-harness.yml`). 결과는 관리자 앱의 실행 목록·하네스 비교에서 봅니다.
+- 내 컴퓨터에서: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD`를 환경 변수로 두고 `.venv\Scripts\python tests\harness\run_harness.py --target https://4sight-eyewear.vercel.app`
+- 채점 코드는 `tests/test_harness.py`가 가짜 응답으로 확인합니다 (pytest에 포함). 시험을 고칠 때는 이름을 바꾸지 말고 새 이름으로 더합니다 (이전 실행과 비교가 끊김).
+
 ## 환경 변수
 
 `EYEON_ENV_FILE`에 적은 파일 → `apps/server/.env` → 저장소 맨 위 `.env` 순서로 찾아 읽습니다. 이름과 발급하는 곳은 [.env.example](.env.example)에 있습니다. 키가 비어 있어도 서버는 켜지고, 비어 있는 이름을 알려 줍니다.
@@ -81,4 +92,4 @@ python -m venv .venv
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
 | `sql/` | Supabase에서 한 번 실행할 SQL |
 | `main.py`, `vercel.json` | Vercel 배포용 |
-| `tests/` | 테스트 |
+| `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음) |

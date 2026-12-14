@@ -169,9 +169,10 @@ def wear(
     shot: Literal["zoom", "close", "face", "half", "wide", "full"] = Form("face"),
     pose: Literal["front", "tilt", "turn", "temple", "chin", "cup", "pocket", "walk"] = Form("front"),
     scene: Literal["studio", "beige", "sky", "white", "cafe", "street", "office", "dark"] = Form("studio"),
+    angle: Literal["front", "a45", "side", "zoom"] = Form("front"),
     seed: int = Form(1, ge=1, le=1_000_000), note: str = Form("", max_length=300), accept: str = Header(""),
 ):
     data = photo.file.read(MAX_FILE + 1)
     if len(data) > MAX_FILE:
         raise HTTPException(400, "사진이 10MB보다 큽니다.")
-    return answer(req, accept, wearing.make, data, mode, model, pose, scene, seed, shot, note)
+    return answer(req, accept, wearing.make, data, mode, model, pose, scene, seed, shot, note, angle)
