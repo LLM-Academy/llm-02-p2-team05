@@ -124,10 +124,10 @@ function homeWhyHTML() {
 
 // 주요 기능 세 가지에 쓰는 작은 그림: 안경원, 맞음 표시, 편지, 보내기
 const HV_ART = {
-  shop: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#efede8" d="M8 20h32v21H8z"/><path fill="#111" d="M4 7h8v13a4 4 0 0 1-8 0zM20 7h8v13a4 4 0 0 1-8 0zM36 7h8v13a4 4 0 0 1-8 0z"/><path fill="#bca060" d="M12 7h8v13a4 4 0 0 1-8 0zM28 7h8v13a4 4 0 0 1-8 0z"/><path fill="#fff" d="M12 26h14v10H12z"/><path fill="#111" d="M30 26h7v15h-7z"/><g fill="none" stroke="#111" stroke-width="1.5"><circle cx="16" cy="31" r="2.4"/><circle cx="22" cy="31" r="2.4"/><path d="M18.4 31h1.2"/></g></svg>',
-  ok: '<svg class="hv-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#bca060"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  mail: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="29" rx="4" fill="#111"/><path d="M10 5h28v21l-14 9-14-9z" fill="#efede8"/><path d="M4 18l20 13 20-13v17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#bca060"/><g fill="none" stroke="#111" stroke-width="1.6"><circle cx="19" cy="14" r="3.6"/><circle cx="29" cy="14" r="3.6"/><path d="M22.6 14h2.8"/></g></svg>',
-  send: '<svg class="hv-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6 18-3.6-7.4z" fill="#bca060"/><path d="M21 3l-9.6 10.6" stroke="#111" stroke-width="1.4"/></svg>',
+  shop: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--sky)" d="M8 20h32v21H8z"/><path fill="#111" d="M4 7h8v13a4 4 0 0 1-8 0zM20 7h8v13a4 4 0 0 1-8 0zM36 7h8v13a4 4 0 0 1-8 0z"/><path fill="var(--gold)" d="M12 7h8v13a4 4 0 0 1-8 0zM28 7h8v13a4 4 0 0 1-8 0z"/><path fill="#fff" d="M12 26h14v10H12z"/><path fill="#111" d="M30 26h7v15h-7z"/><g fill="none" stroke="#111" stroke-width="1.5"><circle cx="16" cy="31" r="2.4"/><circle cx="22" cy="31" r="2.4"/><path d="M18.4 31h1.2"/></g></svg>',
+  ok: '<svg class="hv-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="var(--gold)"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mail: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="29" rx="4" fill="#111"/><path d="M10 5h28v21l-14 9-14-9z" fill="var(--sky)"/><path d="M4 18l20 13 20-13v17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="var(--gold)"/><g fill="none" stroke="#111" stroke-width="1.6"><circle cx="19" cy="14" r="3.6"/><circle cx="29" cy="14" r="3.6"/><path d="M22.6 14h2.8"/></g></svg>',
+  send: '<svg class="hv-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6 18-3.6-7.4z" fill="#fff"/><path d="M21 3l-9.6 10.6" stroke="#111" stroke-width="1.4"/></svg>',
 };
 
 function homeLowerHTML(start) {
