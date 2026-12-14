@@ -56,7 +56,9 @@ async function api(path, body) {
   if (!r.ok) {
     if (r.status === 401) showLogin();
     const d = data.detail;
-    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(", ") : `오류 ${r.status}`);
+    const err = new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(", ") : `오류 ${r.status}`);
+    err.status = r.status;
+    throw err;
   }
   return data;
 }
@@ -70,8 +72,12 @@ async function enter() {
   try {
     await api("/api/status");
   } catch (e) {
-    showLogin(e.message);
-    return;
+    // 로그인·권한 문제(4xx)만 로그인 화면에 둡니다. 서버·DB 오류(5xx, 예: SQL을 아직 안 돌림)는
+    // 로그인 문제가 아니므로 화면에 들어가고, 각 화면이 자기 오류를 보여 줍니다.
+    if (!(e.status >= 500)) {
+      showLogin(e.message);
+      return;
+    }
   }
   const { data } = sb ? await sb.auth.getUser() : { data: {} };
   $("#who").textContent = data?.user?.email || (CFG.loginOff ? "내 컴퓨터 (로그인 끔)" : "");

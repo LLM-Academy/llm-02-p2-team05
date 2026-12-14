@@ -75,6 +75,9 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 
 `main`에 들어가면 `.github/workflows/deploy-admin.yml`이 테스트를 돌린 뒤 운영으로 배포합니다. `dev`로 가는 PR은 미리보기로 배포합니다.
 
+- `dev → main` 자동 승격의 push는 다른 워크플로를 깨우지 않으므로, `promote-dev-to-main.yml`이 브랜드·안경원 웹과 함께 `deploy-admin.yml`도 직접 실행합니다.
+- 바로 운영에 올리려면 GitHub Actions → "관리자 앱 배포 (Vercel)" → Run workflow에서 브랜치를 `main`으로 실행합니다. 운영 주소는 그 실행의 요약(Summary)에 나옵니다.
+
 ## 환경 변수
 
 [.env.example](.env.example)에 이름과 설명이 있습니다. 아직 팀이 정하지 않은 값(관리자 정하는 방법 D4, 기록 보관 기간 D3, 시험 계정 도메인 D8, 서버가 비밀 키를 쓸지 D1)은 `[결정 필요]`로 표시했습니다.
