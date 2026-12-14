@@ -239,13 +239,6 @@ function aiRevise(text) {
   });
 }
 
-/* 판매처에 보낼 글 */
-function messageHTML() {
-  const x = S.msg, ok = x && x.key === copyKey();
-  if (!AI.text && !ok) return "";
-  return `<section class="ai-msg"><h2>보낼 글</h2>${AI.busy.msg ? busyHTML("보낼 글을 쓰고 있습니다.") : `<p>AI가 ${esc(shopNames() || "판매처")}에 보낼 글을 씁니다. 보내는 것은 대표님이 직접 하십니다.</p>${errHTML("msg")}${ok ? `<label class="sr" for="ai-msg">보낼 글</label><textarea id="ai-msg" rows="9">${esc(`${x.subject}\n\n${x.body}`)}</textarea>` : ""}<p class="acts"><button type="button" class="${ok ? "sub" : "main"}" data-ai="msg">${ok ? "다시 쓰기" : "보낼 글 쓰기"}</button>${ok ? `<button type="button" class="main" data-ai="msg-copy">글 복사하기</button>` : ""}</p>`}</section>`;
-}
-
 /* 착샷 만들기 */
 const MODELS = [["7", "밝은 여학생", "10대"], ["8", "씩씩한 남학생", "10대"], ["1", "도시적인 단발", "20대"], ["2", "산뜻한 짧은 머리", "20대"], ["3", "청순한 긴 머리", "30대"], ["4", "단정한 재킷", "30대"], ["5", "차분한 묶음 머리", "40대"], ["6", "멋진 은발", "60대"]];
 const PAIR = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", 7: "8", 8: "7" }; // 상세페이지에 함께 나오는 다른 성별 모델
@@ -416,11 +409,17 @@ async function aiClick(what, button) {
   if (name === "read-close") { AI.read = null; return render(); }
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
-  if (name === "msg") {
-    const of = S, key = copyKey();
-    return withAI("msg", async () => { of.msg = { key, ...(await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), 언어: "한국어" } })) }; if (!S.photo && of === S) of.msg.body += "\n\n" + shareLink(); });
+  if (name === "msg") { // 판매처에 보낼 글. 매장 이름은 보내지 않고 어떤 곳인지만 알려 줍니다
+    const of = S, x = pitchShops().find((y) => y.id === v), key = pitchKey();
+    if (!x || AI.busy.msg) return;
+    pt.at = v; pt.ask = "";
+    return withAI("msg", async () => {
+      AI.busy.msg = v; render();
+      const about = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []) };
+      const out = await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), ...Object.fromEntries(Object.entries(about).filter(([, y]) => y)), 언어: "한국어" } });
+      if (pitchKey(of) === key) { setPitch(v, out.body, of); save(); }
+    });
   }
-  if (name === "msg-copy") return copy($("#ai-msg").value, button);
   if (name === "wear") return makeShot();
   if (name === "w-file") return pickAny("image/*", false, (f) => wearFile(f[0]));
   if (name === "w-item") { w.item = Number(v); w.shots = []; return render(); }

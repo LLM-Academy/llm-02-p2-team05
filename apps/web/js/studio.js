@@ -258,7 +258,7 @@ function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 function exampleItems(ready) {
   return EXAMPLES.map((a, i) => {
     const p = { ...fresh(), ex: true, a: { ...structuredClone(a), ...DB.brand }, cur: null };
-    if (i || ready) { p.kind = "optician"; p.shops = [ready ? "s2" : "R2"]; p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "share"; }
+    if (i || ready) { p.kind = "optician"; p.shops = ready ? ["s2", "s1"] : ["R2"]; p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "share"; }
     return p;
   });
 }
