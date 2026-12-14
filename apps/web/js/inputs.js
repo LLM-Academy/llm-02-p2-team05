@@ -1,0 +1,160 @@
+// 정보 받기: 파일 올리기와 세부 정보를 다른 페이지로 나누고, 세부 정보는 적는 대로 옆의 정보 확인에 바로 보여 줍니다. 브랜드 정보와 제품 정보가 같은 방식입니다.
+// 질문 칸은 screens.js의 brandFormHTML(), productFormHTML()이 그립니다. w는 어느 쪽인지: "b" 브랜드, "p" 제품
+const IN = { db: null, of: null, brand: "", from: new WeakMap(), was: {}, at: "", hold: 0 };
+// 꼭 채워야 하는 항목. 근거: docs/agent/20261211_prompts_v3.md 1-2절 표, docs/plan/20261210_data_spec_v2.md 2절
+const MUST = ["photo", "name", "size", "colors", "material", "weight", "lenses", "b-site", "b-target"];
+const MUST_HTML = ` <em class="in-must">필수</em>`, mustTag = (k) => (MUST.includes(k) ? MUST_HTML : "");
+const mustLeft = (w) => MUST.filter((k) => k.startsWith("b-") === (w === "b")).filter((k) => { const v = w === "b" ? bGet(k.slice(2)) : S.a[k]; return (w === "b" || needed(k)) && (v === undefined || v === null || v === "" || v === "skip" || v.length === 0); });
+const inKeys = () => FORM.flatMap((g) => g[1]).filter(needed);
+// 파일에서 찾아 채운 칸. 고치면 빠집니다
+const inFrom = (w) => { const of = w === "b" ? DB.brand : S; if (!IN.from.has(of)) IN.from.set(of, new Set()); return IN.from.get(of); };
+
+/* 강점 직접 쓰기. 보기에 없는 것을 한 줄씩 더합니다 */
+const own = (w) => (w === "b" ? DB.brand : S).own || [];
+const setOwn = (w, list) => { const of = w === "b" ? DB.brand : S; if (list.length) of.own = list; else delete of.own; };
+const ownHTML = (w) => `<div class="in-own"><label class="sr" for="own-${w}">강점 직접 쓰기</label><input id="own-${w}" data-own="${w}" type="text" maxlength="40" autocomplete="off" placeholder="${w === "b" ? "직접 쓰기. 예: 수리를 오래 맡아 드려요" : "직접 쓰기. 예: 코받침을 손으로 맞춰요"}"><button type="button" class="sub" data-in="own" data-v="${w}">추가</button></div>`;
+function inAddOwn(w) {
+  const f = document.querySelector(`#own-${w}`), t = f.value.trim();
+  f.value = "";
+  if (t && !own(w).includes(t)) { setOwn(w, [...own(w), t]); save(); liveSoon(); }
+  inPaint(w); f.focus();
+}
+
+/* 1. 파일 올리기 */
+function formHTML() {
+  const has = S.a.photo !== undefined;
+  return `<div class="wide in"><div class="head"><h1>파일 올리기</h1></div>
+    <section class="in-photo"><div class="pic">${has ? productImage() : "<span>정면 사진</span>"}</div><div><h2>안경 정면 사진${MUST_HTML}</h2><p>흰 종이 위에서 휴대폰으로 찍은 사진이면 됩니다.</p>
+      <p class="acts"><button type="button" class="${has ? "sub" : "main"}" data-do="upload">${has ? "사진 바꾸기" : "사진 올리기"}</button><button type="button" class="link" data-fset="photo" data-v="sample" aria-pressed="${S.a.photo === "sample"}">예시 안경으로 해 보기</button></p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}${shotsHTML()}</div></section>
+    ${readHTML()}<div class="kd-bar"><p>${has ? "" : "정면 사진은 홍보물을 만들 때 꼭 필요합니다."}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
+}
+
+/* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
+const inRow = (k, cap, v, w) => {
+  const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, none = MUST.includes(k) ? "필수, 아직 없음" : "아직 없음"; IN.was[k] = v;
+  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : ""}</dd></div>`;
+};
+// 강점: 적은 값에서 바로 뽑습니다. 근거가 없는 말은 근거를 적어 달라고 알립니다. [강점, 근거, 직접 적은 것의 번호]
+function inStrong() {
+  const a = S.a, out = [], w = a.weight ? `${a.weight}g${a.lenses === "no" ? ", 렌즈 빼고" : a.lenses === "yes" ? ", 렌즈 포함" : ""}` : "";
+  if (["ti", "tiall", "mix"].includes(a.material)) out.push(["티타늄 소재", show("material")]);
+  if (a.origin === "ok") out.push(["Made in Korea", "원산지 기준 확인함"]);
+  if (a.colors?.length > 1) out.push([`색상 ${a.colors.length}가지`, show("colors")]);
+  for (const p of a.pride || []) if (!FOLLOW[p]) out.push([label(PRIDES, p), p === "light" ? w : p === "flex" && a.material === "ti" ? "다리 베타티타늄" : ""]);
+  return [...out, ...own("p").map((t, i) => [t, "직접 적음", i])];
+}
+function inStr(list, w) {
+  const text = document.querySelector(`#own-${w}`)?.value.trim() || "", seen = IN.was["str" + w];
+  IN.was["str" + w] = list.map((x) => x[0]);
+  const row = ([t, ev, i]) => `<li class="${seen && !seen.includes(t) ? "new" : ""}"><b>${esc(t)}</b>${ev ? `<span>${esc(ev)}</span>` : ev === "" ? `<span class="need">근거를 적어 주세요</span>` : ""}${i === undefined ? "" : `<button type="button" class="link" data-in="unown" data-v="${w}:${i}" aria-label="${esc(t)} 빼기">빼기</button>`}</li>`;
+  return `<h3 data-row="${w === "b" ? "b-strengths" : "pride"}">강점 <small>${list.length}개</small></h3>${list.length || text ? `<ul class="in-str">${list.map(row).join("")}${text ? `<li class="typing"><b>${esc(text)}</b><span>적는 중</span></li>` : ""}</ul>` : `<p class="in-none">적거나 고르면 여기에 바로 더해집니다.</p>`}`;
+}
+// 바이어가 믿지 않는 자랑("피부에도 좋아요", "절대 안 부러져요")은 어떻게 할지 먼저 정합니다
+const inAsk = () => (S.a.pride || []).find((x) => FOLLOW[x]);
+const inAskHTML = () => { const k = inAsk(); return k ? `<div class="in-ask" role="group" aria-label="확인할 것"><p>${esc(FOLLOW[k].ask)}</p><div class="bf-chips">${FOLLOW[k].chips.map(([v, t]) => `<button type="button" data-in="ask" data-v="${k}:${v}">${esc(t)}</button>`).join("")}</div></div>` : ""; };
+function inLive(w) {
+  const must = mustLeft(w).length;
+  if (w === "b") {
+    const rows = [["site", "이름"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"]], q = Object.fromEntries(BQ());
+    const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
+    const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
+    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button>${must ? `<p class="in-left">필수 ${must}개가 남았습니다.</p>` : ""}${liveHTML()}`;
+  }
+  const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
+  return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
+    <button type="button" class="main" data-do="confirm">맞아요, 유형 고르기</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+}
+const inBox = () => document.querySelector("#in-live");
+const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); };
+
+const inTwo = (form, w, cap) => `<div class="in-two">${form}<aside id="in-live" aria-label="${cap}">${inLive(w)}</aside></div>`;
+const inHead = (t) => `<div class="head"><h1>${t}</h1><p class="in-sub">적으면 정보 확인에 바로 나옵니다. 필수가 아닌 것은 비워 두어도 됩니다.</p></div>`;
+function infoHTML() {
+  if (IN.of !== S) { IN.of = S; IN.was = {}; } // 다른 제품으로 바꾸면 "방금 적음" 표시를 처음부터
+  return `<div class="wide in brandchat">${inHead("세부 정보")}${inTwo(productFormHTML(), "p", "정보 확인")}${AI.text || S.sum ? sumCardHTML() : ""}</div>`;
+}
+function brandHTML() {
+  if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
+  if (!IN.brand) IN.brand = BMAIN.some((k) => k !== "site" && bGet(k)) ? "detail" : "file";
+  const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
+  if (IN.brand === "detail") return `<div class="wide in brandchat">${inHead("브랜드 정보")}${tabs}${inTwo(brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
+  return `<div class="wide in"><div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}${readHTML()}<div class="kd-bar"><p></p><p class="acts"><button type="button" class="main" data-in="brand" data-v="detail">${inFrom("b").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
+}
+
+/* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */
+const inKeyOf = (bf) => { // 질문 칸 → 정보 확인의 줄
+  if (bf.id) return "b-" + bf.id.replace("bf-", "");
+  const f = bf.querySelector("[name], [data-fset], [data-ftog]"), k = f && (f.name || f.dataset.fset || f.dataset.ftog);
+  return k === "lenses" ? "weight" : k;
+};
+function inMark() {
+  const box = inBox(); let on = null;
+  for (const r of box?.querySelectorAll("[data-row]") || []) { r.classList.toggle("on", r.dataset.row === IN.at); if (r.dataset.row === IN.at) on = r; }
+  return [box, on];
+}
+function inGo(key, smooth) {
+  IN.at = key; const [box, on] = inMark();
+  if (!on) return;
+  const top = on.tagName === "H3" ? (innerWidth > 900 ? 0 : on.offsetTop - 8) : on.offsetTop - (box.clientHeight - box.querySelector(":scope > .main").offsetHeight - on.offsetHeight) / 2; // 아래 단추에 가리지 않는 가운데
+  box.scrollTo({ top, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+function inSync(smooth) {
+  const full = $("#full"), box = inBox(), two = document.querySelector(".in-two");
+  if (!box) return;
+  // 맨 위에서는 첫 질문, 맨 아래에서는 마지막 질문이 잡히도록 읽는 선을 조금씩 내립니다
+  const r = full.getBoundingClientRect(), max = two.offsetTop + two.offsetHeight - full.clientHeight, part = max > 0 ? Math.min(1, full.scrollTop / max) : 0;
+  const end = innerWidth > 900 ? r.bottom : box.getBoundingClientRect().top, line = r.top + (end - r.top) * (0.3 + 0.65 * part ** 4);
+  const all = [...document.querySelectorAll(".in-two .bf")].filter((x) => x.checkVisibility());
+  const bf = all.filter((x) => x.getBoundingClientRect().top <= line).pop() || all[0], key = bf && inKeyOf(bf);
+  if (key && (key !== IN.at || !smooth)) inGo(key, smooth);
+}
+function inAfter() { if (inBox()) inMark()[1] ? inGo(IN.at) : inSync(); } // 화면을 다시 그린 뒤 보던 줄로
+
+/* 정보 확인의 줄 → 그 질문으로 */
+function inTo(v) {
+  const k = v.replace("b-", ""), f = v.startsWith("b-") ? document.querySelector(`#bf-${k}`) : document.querySelector(`#pform [name="${k}"], #pform [data-fset="${k}"], #pform [data-ftog="${k}"]`)?.closest(".bf");
+  f?.closest("details")?.setAttribute("open", ""); f?.scrollIntoView({ block: "center" });
+  f?.querySelector("input, textarea, .bf-chips button")?.focus({ preventScroll: true });
+  IN.hold = Date.now() + 300; inGo(v === "lenses" ? "weight" : v, true);
+}
+// 필수가 비어 있거나 정할 것이 남았으면 true. 그 질문으로 데려갑니다
+function inStop(w) {
+  const left = mustLeft(w);
+  if (left[0] === "photo") { error = ""; go("form"); error = "정면 사진을 올려 주세요. 필수 항목입니다."; render(); document.querySelector(".in-photo button")?.focus(); return true; }
+  if (!left.length && (w === "b" || !inAsk())) return false;
+  if (!left.length) { inPaint("p"); inBox().scrollTop = 0; document.querySelector(".in-ask button").focus(); return true; }
+  for (const k of left) (w === "b" ? bErr : fErr)[k.replace("b-", "")] = "필수 항목입니다. 고르거나 적어 주세요.";
+  render(); inTo(left[0]);
+  return true;
+}
+
+function startInputs() {
+  $("#full").addEventListener("scroll", (e) => { if (e.target === $("#full") && Date.now() > IN.hold) inSync(true); }, { passive: true });
+  document.addEventListener("focusin", (e) => { const bf = e.target.closest?.(".in-two .bf"), k = bf && inKeyOf(bf); if (k) { IN.hold = Date.now() + 300; if (k !== IN.at) inGo(k, true); } }); // 칸을 누르면 잠깐은 그 칸이 먼저
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-in]");
+  if (!b) return;
+  const { in: what, v } = b.dataset, [w, i] = v.split(":");
+  if (what === "own") return inAddOwn(v);
+  if (what === "unown") { setOwn(w, own(w).filter((_, n) => n !== Number(i))); save(); liveSoon(); return inPaint(w); }
+  if (what === "to") return inTo(v);
+  if (what === "ask") { // 성적서가 있어도 확인하기 전까지는 홍보물에 쓰지 않습니다
+    const rest = S.a.pride.filter((x) => x !== w);
+    return setField("pride", i === "swap" && !rest.includes("flex") ? [...rest, "flex"] : rest);
+  }
+  if (what === "brand") { IN.brand = v; render(); $("#full").scrollTop = 0; document.querySelector(`.in-tabs [data-v="${v}"]`)?.focus({ preventScroll: true }); }
+});
+document.addEventListener("change", (e) => { if (e.target.dataset?.own) e.stopPropagation(); }, true); // 강점 칸은 "추가"를 눌러야 저장
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.target.dataset?.own) { e.preventDefault(); e.stopPropagation(); inAddOwn(e.target.dataset.own); } }, true);
+document.addEventListener("input", (e) => { // 글자를 칠 때마다 오른쪽만 다시 그립니다
+  const f = e.target, id = f.form?.id, k = f.name;
+  if (f.dataset?.own) return inPaint(f.dataset.own);
+  if (!["pform", "bcards"].includes(id) || !k) return;
+  const t = f.value.trim(), w = id === "pform" ? "p" : "b";
+  inFrom(w).delete(k);
+  if (w === "p") { const v = t && Q[k].parse(t); if (v) S.a[k] = v; else if (!t) delete S.a[k]; return inPaint("p"); }
+  const v = t && BQ().find(([x]) => x === k)[1].parse(t);
+  if (k === "site") DB.site.name = v || ""; else if (v) DB.brand[k] = v; else if (!t) delete DB.brand[k];
+  inPaint("b");
+});

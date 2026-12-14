@@ -1,35 +1,49 @@
-// 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기), 상세페이지 만들기(제품마다). 카탈로그 만들기는 catalog.js
-// 전에는 제품 정보·상세페이지·카탈로그가 모두 같은 6단계 화면으로 들어갔습니다. 이제 메뉴마다 첫 화면이 다릅니다.
-const MENU = [["list", "내 작업실"], ["brand", "브랜드 정보"], ["goods", "내 제품"], ["pages", "상세페이지 만들기"], ["cata", "카탈로그 만들기"], ["wear", "착샷 만들기"], ["biz", "업체 정보"]];
-const MENU_IN = { biz: [["mall", "안경원 도매몰"], ["asks", "받은 문의"], ["logout", "로그아웃"]] }; // 업체 정보 안
+// 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기). 상세페이지는 page_list.js, 카탈로그는 catalog.js, 보내기는 send_flow.js
+// 메뉴는 하는 순서대로 큰 제목을 두고, 그 아래 세부 메뉴마다 한 줄 설명을 붙입니다. 처음 온 사람과 쓰던 사람에게 똑같이 보입니다.
+const MENU_SETS = [
+  ["정보 넣기", "한 번 적어 두면 계속 씁니다.", [["brand", "브랜드 정보", "브랜드 이름, 주 고객층, 소개 글", true], ["goods", "내 제품", "안경 사진과 크기, 소재, 가격", true]]],
+  ["홍보물 만들기", "적은 정보로 만듭니다.", [["pages", "상세페이지", "제품과 판매처별로 만든 페이지"], ["cata", "카탈로그", "브랜드 소개와 여러 제품을 담은 책자"], ["wear", "착샷", "모델이 우리 안경을 쓴 사진"]]],
+  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["sent", "보낸 기록", "어디에 무엇을 보냈는지"], ["asks", "받은 문의", "안경원이 보낸 샘플 문의"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
+  ["내 계정", "", [["biz", "업체 정보", "가입할 때 적은 내용 고치기"], ["login", "로그인 방법", "카카오, 구글 로그인 연결"]]],
+];
 const MENU_IC = {
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
+  send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
   biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
 };
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
-// 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기"
-const menuAt = (screen) => (["list", "brand", "goods", "pages", "cata", "wear", "biz", "mall", "asks"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
+// 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지"
+const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "sent", "biz", "mall", "asks"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 function menuHTML(screen, skip = []) {
-  const at = menuAt(screen), mine = USER || demo;
-  const item = ([k, t]) => `<button type="button" ${["biz", "logout"].includes(k) ? "data-do" : "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${menuIcon(k)}<span>${k === "asks" ? asksLabel() : t}</span></button>`;
-  return MENU.filter(([k]) => !skip.includes(k) && (k !== "biz" || mine)).map((m) => item(m) + (MENU_IN[m[0]] ? `<div class="mn-in" role="group" aria-label="${m[1]} 안">${MENU_IN[m[0]].map(item).join("")}</div>` : "")).join("");
+  const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
+  const item = ([k, name, what, must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong><small>${what}</small></span></button>`;
+  return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실<small>이어서 할 일과 새 문의</small></span></button>`)
+    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, why, items], i) => `<section class="mg-set" aria-label="${t}"><h2>${i < 3 ? `<b>${i + 1}</b>` : ""}${t}</h2>${why ? `<p>${why}</p>` : ""}${items.map(item).join("")}</section>`).join("")
+    + (mine ? `<button type="button" class="mg-out" data-mg="logout">${menuIcon("logout")}<span>로그아웃</span></button>` : "");
+}
+function menuGo(k) {
+  menuLogin = k === "login";
+  if (k === "logout") return demo ? look("home") : logout();
+  if (k === "send") return sfOpen();
+  if (k === "biz" || k === "login") { act("biz"); return menuLogin ? $("#full .links")?.scrollIntoView({ block: "center" }) : undefined; }
+  if (k === "goods") mnItem = null; // 늘 목록부터
+  look(k);
 }
 
+const nameOf = (p) => p.a.name || "이름 없는 제품";
 const goodsList = () => DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
 const goodsEmpty = (title) => `<div class="wide"><div class="head"><h1>${title}</h1></div><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">제품 추가</button></p></div></div>`;
-const mnShow = { goods: "all", pages: "all" }; // 목록에서 골라 보는 상태
+const mnShow = { goods: "all" }; // 목록에서 골라 보는 상태
 const mnTabs = (kind, tabs) => `<div class="bf-chips mn-tabs" role="group" aria-label="골라 보기">${tabs.map(([k, t, n]) => `<button type="button" data-mn="show" data-v="${kind}:${k}" aria-pressed="${mnShow[kind] === k}">${t} ${n}</button>`).join("")}</div>`;
 const mnPick = (kind, list, test) => (mnShow[kind] === "all" ? list : list.filter(([p]) => test(p) === mnShow[kind]));
 const mnNone = `<p class="mn-none">여기에 해당하는 제품이 없습니다.</p>`;
 
 /* 내 제품: 추가하고, 고치고, 지우는 곳. 제품을 누르면 자세히 봅니다. */
 let mnItem = null; // 자세히 보는 제품
-const GD_GROUPS = () => [...FORM.filter(([t]) => t !== "사진"), ["자랑할 점과 원산지", ["pride", "origin"]]];
-const gdKeys = (p) => withProduct(p, () => [...FORM.flatMap((g) => g[1]), "pride", "origin"].filter(needed));
+const gdKeys = (p) => withProduct(p, () => ["photo", ...FORM.flatMap((g) => g[1])].filter(needed));
 const gdLeft = (p) => gdKeys(p).filter((k) => p.a[k] === undefined);
-// 상세페이지 상태: [이름표, 할 일]
-const pageState = (p) => withProduct(p, () => (!confirmed() ? ["before", "정보 확인 전", "정보부터 적기"] : !p.kind ? ["none", "아직 안 만듦", "만들기"] : approved() ? ["ok", "승인함", "보고 고치기"] : ["edit", "승인 전", "이어서 고치기"]));
 
 function goodsHTML() {
   const list = goodsList();
@@ -53,7 +67,7 @@ function goodsHTML() {
 // 제품 하나 자세히: 사진, 적은 정보, 이 제품으로 만든 것
 function goodHTML(p, i) {
   return withProduct(p, () => {
-    const name = esc(p.a.name || "이름 없는 제품"), left = gdLeft(p), [st, page, todo] = pageState(p), at = catItems().indexOf(p), ml = mallState(p);
+    const name = esc(p.a.name || "이름 없는 제품"), left = gdLeft(p), vers = kvMade(p), at = catItems().indexOf(p), ml = mallState(p);
     const row = (k) => { const v = show(k); return `<li><span>${Q[k].cap}</span><b${v ? "" : ' class="none"'}>${esc(v || "아직 안 적음")}</b><button type="button" class="link" data-mn="fix" data-v="${k}" aria-label="${Q[k].cap} ${v ? "고치기" : "적기"}">${v ? "고치기" : "적기"}</button></li>`; };
     const made = (t, now, btn) => `<li><b>${t}</b><span>${now}</span>${btn}</li>`;
     return `<div class="wide mn gd"><button type="button" class="link gd-back" data-look="goods">← 내 제품</button>
@@ -65,34 +79,15 @@ function goodHTML(p, i) {
           <p class="mn-acts"><button type="button" class="link" data-mn="copy" data-v="${i}">복사해서 새 제품 만들기</button><button type="button" class="del" data-remove="${i}">지우기</button></p></div>
         <div class="gd-info">${left.length ? `<p class="gd-miss"><b>빠진 정보 ${left.length}개</b> ${left.map((k) => Q[k].cap).join(", ")}</p>` : ""}
           ${!confirmed() ? `<p class="mn-acts"><button type="button" class="main" data-item="${i}" data-to="info">정보 확인하기</button></p>` : ""}
-          ${GD_GROUPS().map(([t, ks]) => `<section><h2>${t}</h2><ul class="gd-rows">${ks.filter(needed).map(row).join("")}</ul></section>`).join("")}
+          ${FORM.map(([t, ks]) => `<section><h2>${t}</h2><ul class="gd-rows">${ks.filter(needed).map(row).join("")}</ul></section>`).join("")}
           ${confirmed() ? `<p class="cat-note">정보를 고치면 정보 확인과 홍보물 승인을 다시 받습니다.</p>` : ""}
           <section><h2>이 제품으로 만든 것</h2><ul class="gd-made">
-            ${made("상세페이지", page, `<button type="button" class="sub" data-mn="page" data-v="${i}">${todo}</button>`)}
-            ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : st === "before" ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
+            ${made("상세페이지", vers.length ? vers.map((k) => `${kvName(k)}용 ${kvOk(p, k) ? "승인함" : "승인 전"}`).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
+            ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : !confirmed() ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
             ${made("착샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착샷 만들기</button>`)}
             ${made("안경원 도매몰", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">도매몰에서 보기</button>`)}
           </ul></section></div></div></div>`;
   });
-}
-
-/* 상세페이지 만들기: 제품 하나에 한 장씩 */
-function pagesHTML() {
-  const list = goodsList();
-  if (!list.length) return goodsEmpty("상세페이지 만들기");
-  const test = (p) => (pageState(p)[0] === "before" ? "none" : pageState(p)[0]), count = (k) => list.filter(([p]) => test(p) === k).length;
-  const card = ([p, i]) => withProduct(p, () => {
-    const name = esc(p.a.name || "이름 없는 제품"), [st, now, todo] = pageState(p), has = ["ok", "edit"].includes(st), ok = st === "ok", left = gdLeft(p), todoList = has ? checks() : [];
-    const why = st === "before" ? (left.length ? `<p class="mn-why">빠진 정보: ${left.map((k) => Q[k].cap).join(", ")}</p>` : `<p class="mn-why">적은 정보를 확인하면 만들 수 있습니다.</p>`)
-      : st === "none" ? `<p class="mn-why">어디에 쓸지 유형을 고르면 만들어집니다.</p>`
-      : `<p class="mn-why">${esc(madeText())}${p.history.length ? ` · ${p.history.length}번 고침` : ""}${p.extra.length ? ` · 추가 사진 ${p.extra.length}장` : ""}</p>${todoList.length ? `<details class="mn-check"><summary>확인할 것 ${todoList.length}개</summary><ul>${todoList.map(([, t]) => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}`;
-    return `<li><div class="mn-sheet${has ? "" : " none"}" inert aria-hidden="true">${has ? `<div>${viewHTML("page")}</div>` : productImage("")}</div><div class="what"><strong>${name}</strong><span class="state${ok ? " share" : " info"}">${now}</span></div>${why}
-      <p class="mn-acts"><button type="button" class="${ok ? "sub" : "main"}" data-mn="page" data-v="${i}" aria-label="${name} 상세페이지 ${todo}">${todo}</button>${ok ? `<button type="button" class="link" data-mn="share" data-v="${i}" aria-label="${name} 내보내기">내보내기</button>` : ""}</p></li>`;
-  });
-  const cards = mnPick("pages", list, test);
-  return `<div class="wide mn"><div class="head"><h1>상세페이지 만들기</h1></div><p class="tip">제품 하나를 소개하는 긴 페이지입니다. 만들 제품을 골라 주세요.</p>
-    ${mnTabs("pages", [["all", "전체", list.length], ["none", "아직 안 만듦", count("none")], ["edit", "승인 전", count("edit")], ["ok", "승인함", count("ok")]])}
-    ${cards.length ? `<ul class="mn-cards">${cards.map(card).join("")}</ul>` : mnNone}</div>`;
 }
 
 /* 업체 정보 안: 도매몰과 로그아웃 */
@@ -103,7 +98,8 @@ const bizMoreHTML = () => {
 };
 
 function startMenu() {
-  // 메뉴에서 "내 제품"을 누르면 늘 목록부터
+  document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-mg]"); if (b) menuGo(b.dataset.mg); });
+  // "내 제품"을 누르면 늘 목록부터
   document.addEventListener("click", (e) => { if (e.target.closest?.('[data-look="goods"]')) mnItem = null; }, true);
   $("#full").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-mn]");
@@ -114,11 +110,8 @@ function startMenu() {
     if (mn === "cata") { catOpen.add("goods"); return look("cata"); }
     if (mn === "fix") {
       pick(DB.items.indexOf(mnItem));
-      if (["pride", "origin"].includes(v)) return go("info");
-      go("form");
-      const at = document.querySelector(`#pf-${v}, [data-fset="${v}"], [data-ftog="${v}"]`);
-      at?.closest(".bf")?.scrollIntoView({ block: "center" });
-      return at?.focus({ preventScroll: true });
+      open(v);
+      return;
     }
     if (mn === "copy") { // 사진과 승인은 빼고 적은 정보만 가져옵니다
       const a = structuredClone(DB.items[Number(v)].a);
@@ -130,7 +123,6 @@ function startMenu() {
     pick(Number(v));
     if (mn === "wear") { if (photoOf(S)) Object.assign(AI.wear, { item: DB.at, src: "", shots: [] }); return look("wear"); }
     if (mn === "mall") return look("mall");
-    return mn === "page" ? goMake("page") : go(shopDone() ? "share" : "shop");
   });
   startCatalog();
 }

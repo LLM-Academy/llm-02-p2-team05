@@ -41,7 +41,8 @@ function mallBody(p) {
 const mallNow = (p) => JSON.stringify([mallBody(p), p.photo ? p.photo.length : p.a.photo || "", p.extra.map((x) => [x.src.length, x.kind])]);
 
 // 상태: none(올리기 전), live(보임), edit(고친 내용을 아직 안 올림), off(내려 둠), wait(앞 단계가 남음)
-const mallState = (p) => (!p.mall ? (mlReady(p) ? "none" : "wait") : p.mall.off ? "off" : p.mall.now === mallNow(p) ? "live" : "edit");
+const mallState = (p) => (p.kind !== "optician" && kvHas(p, "optician") ? withVer(p, "optician", () => mlState(p)) : mlState(p));
+const mlState = (p) => (!p.mall ? (mlReady(p) ? "none" : "wait") : p.mall.off ? "off" : p.mall.now === mallNow(p) ? "live" : "edit");
 const MALL_STATE = { none: "올리기 전", live: MALL_OPEN ? "도매몰에 보임" : "올림", edit: "고친 내용 안 올림", off: "내려 둠", wait: "승인 전" };
 const mallBadge = (p) => { const s = mallState(p); return `<span class="state mls-${s}">${MALL_STATE[s]}</span>`; };
 
@@ -62,7 +63,7 @@ function mlText(k, v = mlVal(k)) {
 }
 // 값을 바꿉니다. 대표님이 직접 고친 것이라 정보 확인은 이어지고, 홍보물 승인은 "올리기"를 누를 때 다시 받습니다.
 function mlPut(values) {
-  const was = DB.items.map((p) => [p, confirmed(p), approved(p) || p.mallOk]);
+  const was = DB.items.map((p) => [p, confirmed(p), kvOk(p, "optician") || p.mallOk]);
   for (const [k, v] of Object.entries(values)) {
     if (!mlIsBrand(k)) { if (v === undefined) delete S.a[k]; else S.a[k] = v; }
     else if (v === undefined) { delete DB.brand[k]; if (BRAND.includes(k)) DB.items.forEach((p) => delete p.a[k]); }
@@ -102,6 +103,7 @@ function mallHTML() {
 }
 function mlPaint() {
   if (!$(".ml-grid")) return;
+  if (kvHas(S, "optician")) kvUse(S, "optician");
   const focus = document.activeElement?.dataset?.key;
   $(".ml-items").innerHTML = mlShown().map(([p, i]) => `<button type="button" data-ml="pick" data-v="${i}" data-key="pick${i}" aria-pressed="${p === S}"><span class="ml-pic">${withProduct(p, () => productImage(""))}</span><span><b>${esc(p.a.name || "이름 없는 제품")}</b>${mallBadge(p)}</span></button>`).join("");
   document.querySelectorAll('[data-ml="tab"]').forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === mlTab));
@@ -120,7 +122,7 @@ function mlGoHTML(st) {
   if (st === "wait") {
     if (!DB.site.name) return `<h2>아직 올릴 수 없습니다</h2><p>안경원이 어느 브랜드인지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="main" data-look="brand">브랜드 정보 적기</button></p>`;
     const [why, todo, to] = !confirmed() ? ["제품 정보를 먼저 확인해 주세요.", "정보 확인하기", "info"]
-      : S.kind !== "optician" ? [S.kind ? "도매몰에는 '안경 전문' 유형만 나옵니다. 지금은 다른 유형으로 만들었습니다." : "어디에 팔지 먼저 골라 주세요. '안경 전문'을 고르면 도매몰에 올릴 수 있습니다.", "유형 고르기", "type"]
+      : S.kind !== "optician" ? [S.kind ? "도매몰에는 '안경 전문'용만 나옵니다. 안경 전문용 상세페이지를 하나 더 만들어 주세요." : "어디에 팔지 먼저 골라 주세요. '안경 전문'을 고르면 도매몰에 올릴 수 있습니다.", "유형 고르기", "type"]
       : ["홍보물을 승인하면 올릴 수 있습니다.", "홍보물 보기", "page"];
     return `<h2>아직 올릴 수 없습니다</h2><p>${why}</p><p class="acts"><button type="button" class="main" data-item="${DB.at}" data-to="${to}">${todo}</button></p>`;
   }
@@ -212,7 +214,7 @@ async function mlPublish() {
   } catch (e) { error = e; }
   mlBusy = null;
   if (USER?.id !== me) return; // 올리는 사이에 로그아웃함
-  if (!error) { p.okPage = ok; delete p.mallOk; p.mall = { now, item, was }; save(); }
+  if (!error) { inVer(p, "optician", () => { p.okPage = ok; }); delete p.mallOk; p.mall = { now, item, was }; save(); }
   if (S === p) {
     if (error) mlBad = mlWhy(error);
     else mlDone = (first ? "도매몰에 올렸습니다." : again ? "다시 올렸습니다." : "고친 내용을 올렸습니다.") + (mlMock() ? " 예시 화면이라 실제로 올라가지는 않습니다." : "");
@@ -245,13 +247,6 @@ async function mlRemove(p) {
   DB.items.splice(at, 1);
   if (!DB.items.length) DB.items.push(newProduct());
   DB.at = 0; S = DB.items[0]; look(view || "list");
-}
-
-// 내보내기 화면의 안내 줄
-function mallStripHTML() {
-  if (S.kind !== "optician") return "";
-  const st = mallState(S), [text, go] = { none: ["이 안경을 안경원 도매몰에도 올릴 수 있습니다.", "미리 보고 올리기"], live: [MALL_OPEN ? "안경원이 이 안경을 볼 수 있습니다." : "도매몰에 올려 둔 안경입니다.", "도매몰 화면 보기"], edit: ["도매몰에는 고치기 전 내용이 있습니다.", "보고 올리기"], off: ["지금은 안경원이 볼 수 없습니다.", "보고 다시 올리기"], wait: ["승인하면 올릴 수 있습니다.", "미리보기"] }[st];
-  return `<div class="ml-strip"><p><b>안경원 도매몰</b>${mallBadge(S)}<span>${text}</span></p><button type="button" class="sub" data-look="mall">${go}</button></div>`;
 }
 
 function startMallLink() {

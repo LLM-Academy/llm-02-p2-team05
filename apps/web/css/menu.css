@@ -1,11 +1,27 @@
-/* 왼쪽 메뉴 아이콘과 내 제품·상세페이지 만들기·카탈로그 만들기 (js/menu.js). 색은 studio.css 값을 그대로 씁니다. */
-.side nav button:has(> svg) { display: flex; align-items: center; gap: 11px; padding-inline: 12px 6px; font-size: 17px; white-space: nowrap; }
-.side nav svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.side .mn-in { margin: 2px 0 6px 22px; padding-left: 8px; border-left: 1px solid rgb(255 255 255 / .28); }
-.side .mn-in button { min-height: 44px; font-size: 16px; }
-.side .mn-in svg { width: 20px; height: 20px; }
-.fm .mn-in { margin: 2px 0 0 22px; padding-left: 8px; border-left: 1px solid var(--line); }
-.fm .mn-in button { min-height: 42px; font-size: 16px; }
+/* 왼쪽 메뉴, 내 제품, 카탈로그 (js/menu.js, js/catalog.js). 색은 studio.css 값을 그대로 씁니다. */
+.side { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
+.side nav button { display: flex; align-items: flex-start; gap: 11px; min-height: 44px; padding: 9px 10px 9px 12px; border-radius: 4px; font-size: 17px; line-height: 1.4; white-space: normal; word-break: keep-all; }
+.side nav button > span { flex: 1; min-width: 0; }
+.side nav svg, #float-menu svg { flex: none; width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.side nav strong { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; }
+.side nav small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; line-height: 1.45; color: #c4cbcf; }
+.side nav [aria-current] strong { color: #14181b; font-weight: 700; }
+.side nav [aria-current] small { color: #525557; }
+.mg-set { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); }
+.mg-set h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; font-size: 18px; font-weight: 700; line-height: 1.5; color: #fff; }
+.mg-set h2 b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #14181b; font-size: 14px; }
+.mg-set > p { margin: 2px 0 6px; padding: 0 12px 0 44px; font-size: 14px; line-height: 1.45; color: #c4cbcf; word-break: keep-all; }
+.mg-must { flex: none; padding: 1px 7px; border-radius: 4px; background: #fff; color: #14181b; font-size: 13px; font-style: normal; font-weight: 700; }
+.side nav [aria-current] .mg-must, #float-menu .mg-must { background: #51626f; color: #fff; }
+.side nav .mg-out { margin-top: 10px; color: #c4cbcf; }
+@media (min-width: 821px) { body:has(.side:not([hidden])):not(.side-off) { grid-template-columns: 308px minmax(0, 1fr); } .side nav { width: 272px; } }
+/* 수정 화면에서 펼치는 메뉴: 흰 바탕이라 글자를 어둡게 */
+#float-menu .mg-set { border-top-color: #d5dadd; }
+#float-menu .mg-set :is(h2, button, strong) { color: #14181b; }
+#float-menu .mg-set h2 b { background: #14181b; color: #fff; }
+#float-menu .mg-set > p { color: #525557; }
+#float-menu :is(.mg-set, .mg-home) small { display: block; font-size: 14px; font-weight: 400; color: #525557; }
+#float-menu .mg-set strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 
 .mn .head h1 small, .mn h2 small { font-size: .55em; font-weight: 400; color: var(--steel); }
 .mn h2 small { font-size: 16px; }
@@ -152,9 +168,10 @@
 @media (max-width: 560px) { .gd-rows li, .gd-made li { grid-template-columns: 88px minmax(0, 1fr) auto; } .gd-made li { grid-template-columns: minmax(0, 1fr) auto; } .gd-made span { grid-row: 2; } .gd-made button { grid-area: 1 / 2 / 3; } .cat-view { padding-inline: 16px; } }
 @media (max-width: 820px) {
   .side nav { position: relative; } /* 읽기용 숨은 글자가 화면 폭을 늘리지 않게 */
-  .side nav button:has(> svg) { gap: 7px; padding: 6px 10px; font-size: 16px; }
-  .side nav svg, .side .mn-in svg { width: 19px; height: 19px; }
-  .side .mn-in { display: flex; margin: 0 0 0 6px; padding-left: 6px; }
+  .side nav button { align-items: center; gap: 7px; padding: 6px 10px; font-size: 16px; white-space: nowrap; }
+  .side nav svg { width: 19px; height: 19px; margin: 0; }
+  .side .mg-set { display: flex; margin: 0; padding: 0; border: 0; }
+  .side :is(.mg-set h2, .mg-set > p, small) { display: none; }
   .mn-rows > li { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 16px; }
   .mn-fill { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
   .mn-rows .mn-acts { grid-column: 1 / -1; }

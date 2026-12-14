@@ -256,7 +256,8 @@ function homeHTML() {
 }
 
 /* 메뉴: 왼쪽은 menu.js, 위쪽은 지금 만드는 제품과 순서 */
-const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"], ["shop", "판매처 고르기"], ["share", "내보내기"]];
+// 만들기(제품마다). 보내기는 따로 send_flow.js
+const STEPS = [["form", "파일 올리기"], ["info", "세부 정보"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
   if (!started(S)) { const i = DB.items.findIndex(started); if (i >= 0) { DB.at = i; S = DB.items[i]; } }
@@ -265,37 +266,35 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz", "sent", "ready"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
-  const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: approved() && shopDone(), page: approved(), share: false };
+  const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
   const which = items.length > 1 ? `<select aria-label="제품 고르기">${items.map(([p, i]) => `<option value="${i}"${p === S ? " selected" : ""}>${name(p)}</option>`).join("")}</select>` : `<b>${name(S)}</b>`;
   $(".steps").hidden = !making;
-  $(".steps").innerHTML = `<p class="crumb">${which}</p><ol class="top-steps">${STEPS.map(([k, t]) => `<li><button type="button" data-step="${k}"${k === step ? ' aria-current="step"' : ""}${done[k] && k !== step ? ' class="done"' : ""}${canOpen(k) ? "" : " disabled"}>${t}${done[k] && k !== step ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`).join("")}</ol>${goal ? `<p class="goal">${goal === "book" ? "카탈로그를" : "상세페이지를"} 만들려면 이 단계를 먼저 해 주세요.</p>` : ""}`;
+  if (screen !== "cata") catOnly = null;
+  $(".steps").innerHTML = screen === "send" ? sfStepsHTML() : `<p class="crumb">${which}</p><ol class="top-steps">${STEPS.map(([k, t]) => `<li><button type="button" data-step="${k}"${k === step ? ' aria-current="step"' : ""}${done[k] && k !== step ? ' class="done"' : ""}${canOpen(k) ? "" : " disabled"}>${t}${done[k] && k !== step ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`).join("")}</ol>${goal ? `<p class="goal">${goal === "book" ? "카탈로그를" : "상세페이지를"} 만들려면 이 단계를 먼저 해 주세요.</p>` : ""}${screen === "page" && S.kind ? kvSwitchHTML() : ""}`;
   if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-/* 내 작업실 */
+/* 내 작업실: 이어서 할 일과 새 문의만. 제품 목록은 "내 제품"에 있습니다. */
 function listHTML() {
-  const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
-  const brandLeft = BRAND.filter((k) => DB.brand[k] === undefined);
-  const state = (p) => withProduct(p, () => {
-    const left = ORDER.filter(isOpen).length;
-    if (!confirmed()) return S.step === "form" ? ["정보 입력 중", "이어서 적기", "form"] : left ? [`질문 ${left}개 남음`, "이어서 답하기", "info"] : ["내용 확인 필요", "확인하기", "info"];
-    if (!S.kind) return ["유형 고르기 전", "유형 고르기", "type"];
-    if (!approved()) return ["승인 전", "홍보물 보기", "page"];
-    return shopDone() ? ["승인함", "내보내기", "share"] : ["판매처 고르기 전", "판매처 고르기", "shop"];
-  });
-  const cards = items.map(([p, i]) => {
-    const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
-    const at = STEPS.findIndex(([k]) => k === step);
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}${p.mall ? `<small class="ml-line">${mallBadge(p)}</small>` : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
-  }).join("");
-  return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
-    ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
-    ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}
-    ${asksHTML()}</div>`;
+  const list = goodsList();
+  const banner = `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div>`;
+  if (!list.length) return `${banner}<div class="wide"><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>${asksHTML()}</div>`;
+  const todo = [], add = (t, x, btn, at) => todo.push(`<li><div><b>${t}</b><small>${x}</small></div><button type="button" class="${todo.length ? "sub" : "main"}" ${at}>${btn}</button></li>`);
+  const brandLeft = mustLeft("b").length;
+  if (brandLeft) add("브랜드 정보 채우기", `필수 ${brandLeft}개가 비어 있습니다. 한 번만 적으면 모든 제품에 들어갑니다.`, "채우기", `data-do="brand"`);
+  for (const [p, i] of list) {
+    const n = esc(nameOf(p));
+    if (!confirmed(p)) { add(`${n} 정보 마저 적기`, "제품 정보를 확인하면 상세페이지를 만들 수 있습니다.", "이어서 적기", `data-item="${i}" data-to="${p.step === "form" ? "form" : "info"}"`); continue; }
+    if (!kvMade(p).length) add(`${n} 상세페이지 만들기`, "어디에 팔지 유형을 골라 주세요.", "유형 고르기", `data-item="${i}" data-to="type"`);
+    for (const k of kvMade(p).filter((x) => !kvOk(p, x))) add(`${n} ${kvName(k)}용 승인하기`, "만든 상세페이지가 승인을 기다립니다.", "보고 승인하기", `data-kv="${i}:${k}"`);
+  }
+  const idle = sfReady().filter((p) => !sfEver(p));
+  if (idle.length) add(`승인한 제품 ${idle.length}개 보내기`, `${idle.map((p) => esc(nameOf(p))).join(", ")}: 아직 판매처에 보내지 않았습니다.`, "판매처에 보내기", `data-kv-send="${idle.map((p) => DB.items.indexOf(p)).join(",")}"`);
+  return `${banner}<div class="wide kv-home"><h2>이어서 할 일 ${todo.length ? `<small>${todo.length}개</small>` : ""}</h2>${todo.length ? `<ul class="sf-last kv-todo">${todo.join("")}</ul>` : `<p class="mn-none">지금 할 일이 없습니다.</p>`}${asksHTML()}</div>`;
 }
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
@@ -313,7 +312,6 @@ const STRENGTHS = [
   ["few", "적게 만들어 특별함", "Made in small batches", /적게|한정|소량/],
 ];
 const TARGETS = [["young", "20~30대", "For people in their 20s and 30s"], ["middle", "40~50대", "For people in their 40s and 50s"], ["senior", "60대 이상", "For people 60 and over"], ["kids", "어린이·학생", "For kids and students"]];
-const enOf = (list, v) => (list.find((x) => x[0] === v) || [])[2];
 const BQ = () => [
   ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영 또는 무영안경", show: (v) => v }],
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
@@ -325,8 +323,8 @@ const BQ = () => [
   ["email", Q.email],
 ];
 // 한 화면 카드형: 질문을 모두 보여 주고, 순서 없이 채우면 바로 저장합니다.
-let bErr = {}, bLast = null, bSaved = false, bMore = false;
-const BMAIN = ["site", "motto", "target", "story"]; // 순서도의 브랜드명, 가치, 고객층, 소개 글. 나머지는 '더 적기'에 접어 둡니다.
+let bErr = {}, bSaved = false, bMore = false;
+const BMAIN = ["site", "motto", "target", "story", "strengths"]; // 브랜드명, 가치, 고객층, 소개 글, 강점. 나머지는 '더 적기'에 접어 둡니다.
 const bGet = (k) => { const v = k === "site" ? DB.site.name : DB.brand[k]; return Array.isArray(v) ? (v.length ? v : "") : v || ""; };
 function setBrandField(k, raw) {
   const q = BQ().find(([x]) => x === k)[1];
@@ -339,11 +337,10 @@ function setBrandField(k, raw) {
   if (k === "site") { DB.site.name = v || ""; delete DB.site.auto; }
   else if (!v) { delete DB.brand[k]; if (BRAND.includes(k)) DB.items.forEach((p) => delete p.a[k]); }
   else if (BRAND.includes(k)) setBrand(k, v); else DB.brand[k] = v;
-  bLast = k; bSaved = true; save(); look("brand"); liveSoon();
+  bSaved = true; save(); look("brand"); liveSoon();
 }
-function brandHTML() {
-  const flash = bLast; bLast = null;
-  const total = BMAIN.length, answered = BMAIN.filter((k) => bGet(k) && bGet(k) !== "skip").length;
+// 질문 칸. 화면은 inputs.js의 brandHTML()이 그립니다.
+function brandFormHTML() {
   const optional = ["quote"];
   const card = ([k, q]) => {
     const val = bGet(k), picked = Array.isArray(val) ? val : [];
@@ -356,60 +353,21 @@ function brandHTML() {
       : k === "quote" ? `<textarea name="quote" rows="2" maxlength="120" placeholder="${esc(q.place)}…">${val && val !== "skip" ? esc(val) : ""}</textarea>`
       : `<input name="${k}" type="${k === "email" ? "email" : "text"}"${k === "year" ? ' inputmode="numeric"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""}${k === "email" ? ' autocomplete="email"' : ' autocomplete="off"'} value="${esc(k === "motto" ? own : k === "story" && known ? label(STORIES, val) : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}…">`;
     const done = val && val !== "skip";
-    return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
-      ${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}${chips}${input.replace("<input ", `<input id="bfi-${k}" `).replace("<textarea ", `<textarea id="bfi-${k}" `)}
+    return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}${mustTag("b-" + k)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
+      ${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}${chips}${input.replace("<input ", `<input id="bfi-${k}" `).replace("<textarea ", `<textarea id="bfi-${k}" `)}${k === "strengths" ? ownHTML("b") : ""}
       ${bErr[k] ? `<p class="bf-err" role="alert">${esc(bErr[k])}</p>` : ""}</div>`;
   };
-
-  // 오른쪽: 브랜드 소개 미리보기. 아직 채우지 않은 곳은 빈 자리로 보여 줍니다.
-  const b = DB.brand, ownTxt = (v) => `<span class="ko">${esc(v)}</span>`;
-  const part = (k, html, empty) => `<div class="pv-${k}${flash === k ? " flash" : ""}">${html || `<span class="pv-empty">${empty}</span>`}</div>`;
-  const motto = b.motto ? (enOf(MOTTOS, b.motto) ? esc(enOf(MOTTOS, b.motto)) : ownTxt(b.motto)) : "";
-  const tale = b.story ? (enOf(STORIES, b.story) ? esc(enOf(STORIES, b.story)) : ownTxt(b.story)) : "";
-  const who = b.target?.length ? `<p class="pv-meta">${b.target.map((k) => esc(enOf(TARGETS, k))).join(" · ")}</p>` : "";
-  const tags = b.strengths?.length ? `<ul>${b.strengths.map((k) => `<li>${esc(enOf(STRENGTHS, k))}</li>`).join("")}</ul>` : "";
-  const quote = b.quote && b.quote !== "skip" ? `<blockquote>${ownTxt(b.quote)}</blockquote>` : "";
-  const meta = [b.year && `Since ${esc(b.year)}`, b.email && esc(b.email)].filter(Boolean).join(`<span aria-hidden="true"> · </span>`);
-  const korean = [b.motto, b.story, b.quote].some((v) => v && v !== "skip" && !enOf(MOTTOS, v) && !enOf(STORIES, v));
-  const site = bGet("site");
-
-  return `<div class="wide brandchat"><div class="bc-head"><div><h1>브랜드 정보</h1><p>처음 한 번만 적으면 모든 제품에 들어갑니다. 비워 두어도 다음으로 갈 수 있습니다.</p></div>
-      <p class="bc-saved" role="status">${bSaved ? "자동 저장됨 · " : ""}${total}개 중 ${answered}개 채움</p></div>
-    ${readHTML()}
-    <div class="bc"><form id="bcards" class="bcards" novalidate aria-label="브랜드 정보">${BQ().filter(([k]) => BMAIN.includes(k)).map(card).join("")}
-        <details class="bmore" id="bmore"${bMore ? " open" : ""}><summary>더 적기 (선택)</summary><p class="bf-hint">우리만의 강점, 대표님 한마디, 시작한 해, 연락받을 이메일. 비워 두면 AI가 필요할 때 여쭤봅니다.</p>${BQ().filter(([k]) => !BMAIN.includes(k)).map(card).join("")}</details></form>
-      <aside class="bc-peek" aria-label="브랜드 소개 미리보기"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>브랜드 소개 미리보기</p>
-        <div class="pv-card"><div class="pv-body" lang="en">
-            ${part("site", site ? `<b translate="no">${esc(site)}</b>` : "", "브랜드 이름")}
-            ${part("motto", motto ? `<h2>${motto}</h2>` : "", "한 줄 철학")}
-            ${part("target", who, "고객층")}
-            ${part("story", tale ? `<p>${tale}</p>` : "", "시작한 이야기")}
-            ${part("strengths", tags, "우리만의 강점")}
-            ${quote ? part("quote", quote) : ""}
-            ${part("year", meta ? `<p class="pv-meta">${meta}</p>` : "", "시작한 해 · 연락처")}
-          </div></div>
-        ${korean ? `<p class="pv-note">한국어로 직접 쓴 문장은 AI를 연결하면 영어로 옮깁니다.</p>` : ""}
-        ${liveHTML()}${brandAiHTML()}</aside></div>
-    <p class="acts next"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 다음" : "저장하고 작업실로"}</button></p></div>`;
+  return `<form id="bcards" class="bcards" novalidate aria-label="브랜드 정보">${BQ().filter(([k]) => BMAIN.includes(k)).map(card).join("")}
+        <details class="bmore" id="bmore"${bMore ? " open" : ""}><summary>더 적기 (선택)</summary><p class="bf-hint">대표님 한마디, 시작한 해, 연락받을 이메일. 비워 두어도 됩니다.</p>${BQ().filter(([k]) => !BMAIN.includes(k)).map(card).join("")}</details></form>`;
 }
 
-// 4번 브랜드 정보: AI가 적은 내용을 이야기·주 고객·말투로 정리한 결과. 서버(AI)와 이으면 채웁니다. 지금은 비어 있습니다.
-let BRAND_AI = null; // { story: 한 줄 이야기, who: 주 고객, tone: 말투, words: [말투 예시 낱말] }
-function brandAiHTML() {
-  const a = BRAND_AI, rows = [["story", "이야기"], ["who", "주 고객"], ["tone", "말투"]];
-  const body = a
-    ? `<dl class="bai-list">${rows.map(([k, t]) => `<div><dt>${t}</dt><dd>${esc(a[k] || "")}${k === "tone" && a.words?.length ? `<span class="bai-words">${a.words.map((w) => `<i>${esc(w)}</i>`).join("")}</span>` : ""}</dd></div>`).join("")}</dl>
-      <p class="bai-foot">상세페이지와 영업 문구를 이 말투로 씁니다. 다르면 왼쪽 내용을 고쳐 주세요.</p>`
-    : `<div class="bai-none"><b>아직 정리한 내용이 없습니다</b><p>왼쪽을 채우면 AI가 이야기, 주 고객, 말투로 정리해 여기에 보여 드립니다.</p><ul>${rows.map(([, t]) => `<li>${t}</li>`).join("")}</ul></div>`;
-  return `<section class="bai" aria-labelledby="bai-t"><p class="pv-cap" id="bai-t"><span class="pv-dot" aria-hidden="true"></span>AI 정리</p><div class="bai-card">${body}</div></section>`;
-}
-
-/* 5. 제품 정보: 폼으로 먼저 받고, 빠진 것은 다음 화면(정보 확인)에서 대화로 묻습니다 */
+/* 5. 제품 정보: 사진은 "파일 올리기"에서, 나머지 질문은 "세부 정보"에서 받습니다 (화면은 inputs.js) */
 const FORM = [
-  ["사진", ["photo"]],
-  ["사양", ["name", "type", "shape", "rim", "size", "material", "weight", "lenses", "colors"]],
-  ["가격대", ["price"]],
+  ["기본", ["name", "type", "price", "origin"]],
+  ["모양과 크기", ["shape", "rim", "size", "colors"]],
+  ["소재와 무게", ["material", "weight", "lenses"]],
   ["공급 조건", ["moq", "lead", "sample"]],
+  ["강점", ["pride"]],
 ];
 const TYPED = ["name", "size", "material", "weight", "moq", "lead"]; // 보기 말고 직접 쓸 칸이 있는 것
 let fErr = {};
@@ -430,17 +388,14 @@ function shotsHTML() {
   return `<ul class="shots">${one(S.photo, "정면 사진", "")}${S.extra.map((x, i) => one(x.src, `추가 사진 ${i + 1}`, `<div class="bf-chips" role="group" aria-label="추가 사진 ${i + 1} 종류">${PHOTO_KINDS.map(([v, t]) => `<button type="button" data-xkind="${i}:${v}" aria-pressed="${x.kind === v}">${t}</button>`).join("")}</div>${x.kind ? "" : `<p class="bf-err">사진 종류를 골라 주세요.</p>`}<button type="button" class="link" data-drop="${i}" aria-label="추가 사진 ${i + 1} 빼기">빼기</button>`)).join("")}</ul>
     ${S.extra.length < MAX_EXTRA ? `<button type="button" class="sub" data-more="1">사진 더 올리기 (${S.extra.length}/${MAX_EXTRA})</button>` : ""}`;
 }
-function formHTML() {
-  const keys = FORM.flatMap((g) => g[1]).filter(needed), filled = keys.filter((k) => S.a[k] !== undefined).length;
+function productFormHTML() {
   const card = (k) => {
     if (!needed(k)) return "";
     const q = Q[k], picked = Array.isArray(S.a[k]) ? S.a[k] : [];
     // 이름 칸: 브랜드 이름은 칸 밖에 고정 글씨로 두고, 칸 안에는 모델 이름만 보여 줍니다.
     const brand = k === "name" ? (DB.site.name || "").trim() : "";
     const val = brand && typeof S.a[k] === "string" && S.a[k].toLowerCase().startsWith(brand.toLowerCase() + " ") ? S.a[k].slice(brand.length + 1) : S.a[k];
-    const chips = k === "photo"
-      ? `<div class="bf-chips"><button type="button" data-do="upload">사진 올리기</button><button type="button" data-fset="photo" data-v="sample" aria-pressed="${val === "sample"}">예시 안경으로 해 보기</button></div>${shotsHTML()}`
-      : q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
+    const chips = q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-ftog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-fset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>` : "";
     const chipVal = q.chips.some(([c]) => c === val);
@@ -450,60 +405,10 @@ function formHTML() {
       : input + `<p class="bf-hint">브랜드 정보에 브랜드 이름을 적으면 앞에 자동으로 붙습니다.</p>`;
     const hint = k === "name" ? "" : q.hint;
     const done = val !== undefined;
-    return `<div class="bf${done ? " done" : ""}"><div class="bf-top"><label${input ? ` for="pf-${k}"` : ""}>${esc(q.ask)}</label>${done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
-      ${hint ? `<p class="bf-hint">${esc(hint)}</p>` : ""}${chips}${input}${fErr[k] ? `<p class="bf-err" role="alert">${esc(fErr[k])}</p>` : ""}</div>`;
+    return `<div class="bf${done ? " done" : ""}"><div class="bf-top"><label${input ? ` for="pf-${k}"` : ""}>${esc(q.ask)}${mustTag(k)}</label>${done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
+      ${hint ? `<p class="bf-hint">${esc(hint)}</p>` : ""}${chips}${input}${k === "pride" ? ownHTML("p") : ""}${fErr[k] ? `<p class="bf-err" role="alert">${esc(fErr[k])}</p>` : ""}</div>`;
   };
-  const rows = keys.filter((k) => k !== "photo" && S.a[k] !== undefined).map((k) => `<li><span>${esc(Q[k].cap)}</span>${esc(show(k))}</li>`).join("");
-  return `<div class="wide brandchat"><div class="bc-head"><div><h1>제품 정보</h1><p>아는 것만 적어 주세요. 빠진 것은 다음 단계에서 AI가 여쭤봅니다.</p></div>
-      <p class="bc-saved" role="status">${keys.length}개 중 ${filled}개 채움</p></div>
-    ${readHTML()}
-    <div class="bc"><form id="pform" class="bcards" novalidate aria-label="제품 정보">${FORM.map(([t, ks]) => `<h2 class="pf-group">${t}</h2>${ks.map(card).join("")}`).join("")}</form>
-      <aside class="bc-peek" aria-label="적은 내용"><p class="pv-cap"><span class="pv-dot" aria-hidden="true"></span>적은 내용</p>
-        <div class="pv-card"><div class="pic">${productImage()}</div><div class="pv-body">${S.a.name ? `<b translate="no">${esc(S.a.name)}</b>` : `<span class="pv-empty">제품 이름</span>`}${rows ? `<ul class="pf-rows">${rows}</ul>` : `<span class="pv-empty">적은 내용이 여기에 모입니다</span>`}</div></div>
-        ${liveHTML()}${foundHTML()}</aside></div>
-    <p class="acts next"><button type="button" class="main" data-do="tidy">정리해 주세요</button></p></div>`;
-}
-
-// 5번 제품 정보: AI가 사진·올린 파일에서 찾은 정보. 서버(AI)와 이으면 채웁니다. 지금은 비어 있습니다.
-let FOUND = []; // { key: 칸 이름(Q의 키), value: 칸에 넣을 값, text: 보여 줄 글, from: 어디서 찾았는지 }
-function foundHTML() {
-  const groups = [["사진에서", ["shape", "rim", "colors", "type"]], ["크기·소재", ["size", "material", "weight", "lenses"]], ["공급 조건", ["moq", "lead", "sample", "price"]]];
-  const row = (f) => {
-    const same = JSON.stringify(S.a[f.key]) === JSON.stringify(f.value);
-    return `<li><span class="pf-cap">${esc(Q[f.key]?.cap || f.key)}</span><span class="pf-val">${esc(f.text)}<small>${esc(f.from)}</small></span>${same ? `<span class="pf-in" aria-label="넣음">넣음 ✓</span>` : `<button type="button" class="sub" data-fset="${f.key}" data-v="${esc(f.value)}">넣기</button>`}</li>`;
-  };
-  const body = FOUND.length
-    ? groups.map(([t, ks]) => { const got = FOUND.filter((f) => ks.includes(f.key)); return got.length ? `<h3>${t}</h3><ul>${got.map(row).join("")}</ul>` : ""; }).join("") + `<p class="pf-foot">맞는 것만 넣어 주세요. 넣으면 왼쪽 칸에 채워집니다.</p>`
-    : `<div class="pf-none"><b>아직 찾은 정보가 없습니다</b><p>사진이나 파일을 올리면 AI가 모양, 크기, 소재, 공급 조건을 찾아 여기에 보여 드립니다.</p></div>`;
-  return `<section class="pfound" aria-labelledby="pfound-t"><p class="pv-cap" id="pfound-t"><span class="pv-dot" aria-hidden="true"></span>AI가 찾은 정보</p><div class="pf-card">${body}</div></section>`;
-}
-
-/* 6. 정보 확인: AI가 정리한 카드 한 장. 빠진 것은 카드 안 주황 상자에서 하나씩 묻습니다. */
-const CARD = ["name", "type", "shape", "rim", "size", "material", "weight", "colors", "pride", "origin", "price"];
-function infoHTML() {
-  const ok = confirmed(), left = ORDER.filter(isOpen).length;
-  const row = (k) => (S.a[k] === undefined ? "" : `<dt>${esc(Q[k].cap)}</dt><dd><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 다시 답하기">${esc(show(k))}</button></dd>`);
-  const terms = ["moq", "lead", "sample"].filter((k) => S.a[k] !== undefined).map((k) => `${Q[k].cap} ${show(k)}`).join(" · ");
-  const err = error ? `<p class="bf-err" role="alert">${esc(error)}</p>` : "";
-  let box = "";
-  if (S.follow.length) {
-    const f = FOLLOW[S.follow[0]];
-    box = `<div class="imiss"><strong><small>확인할 것</small>${esc(f.ask)}</strong><div class="bf-chips">${f.chips.map(([v, t]) => `<button type="button" data-qv="${esc(v)}">${esc(t)}</button>`).join("")}</div>${err}</div>`;
-  } else if (S.cur) {
-    const q = Q[S.cur], after = ORDER.find((k) => k !== S.cur && isOpen(k) && !S.skip.includes(k));
-    const chips = q.chips.map(([v, t]) => `<button type="button" data-qv="${esc(v)}"${q.multi ? ` aria-pressed="${picked.includes(v)}"` : ""}>${esc(t)}</button>`).join("")
-      + (q.multi && picked.length ? `<button type="button" class="pick-done" data-qv="done">${picked.length}개 선택 완료</button>` : "")
-      + (["photo", "name"].includes(S.cur) ? "" : `<button type="button" class="later" data-qv="skip">나중에 답할게요</button>`);
-    const typed = !["photo", "origin"].includes(S.cur) ? `<form id="qform" class="iask"><label class="sr" for="qtext">직접 쓰기</label><input id="qtext" type="text" autocomplete="off" placeholder="${esc(q.place || "직접 쓰기")}…"><button type="submit" class="sub">입력</button></form>` : "";
-    box = `<div class="imiss"><strong><small>빠진 항목 ${left}개</small>${esc(q.ask)}</strong>${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}<div class="bf-chips">${chips}</div>${typed}${err}${after ? `<p class="bf-hint">다음 질문: ${esc(Q[after].cap)}</p>` : ""}</div>`;
-  } else if (!ok) {
-    box = `<p class="inote">${left ? `답하지 않은 ${left}개는 빼거나 'Ask us'(문의 주세요)로 씁니다.` : "빠진 것이 없습니다."} 값을 누르면 다시 답할 수 있습니다.</p>`;
-  }
-  if (noKind()) box += `<p class="inote">종류를 고르지 않은 사진이 ${noKind()}장 있습니다. <button type="button" class="link" data-do="form">사진 종류 고르기</button></p>`;
-  return `<div class="wide"><div class="head"><h1>정보 확인</h1></div><p class="tip">${ok ? "확인한 제품 정보입니다. 값을 누르면 고칠 수 있고, 고치면 한 번 더 확인합니다." : "AI가 적어 주신 내용을 이렇게 정리했습니다. 맞는지 봐 주세요."}</p>
-    <div class="icard"><div class="pic">${productImage()}</div><div>
-      <dl class="irows">${CARD.map(row).join("")}${terms ? `<dt>공급 조건</dt><dd>${esc(terms)}</dd>` : ""}</dl></div></div>${box}${sumCardHTML()}
-    <p class="acts next"><button type="button" class="link" data-do="form">${ok ? "입력한 내용 고치기" : "틀린 곳이 있어요"} (5번으로)</button>${ok ? `<button type="button" class="main" data-step="type">유형 고르기</button>` : `<button type="button" class="main" data-do="confirm"${S.follow.length ? " disabled" : ""}>맞아요</button>`}</p></div>`;
+  return `<form id="pform" class="bcards" novalidate aria-label="제품 정보">${FORM.map(([t, ks]) => `<h2 class="pf-group">${t}</h2>${ks.map(card).join("")}`).join("")}</form>`;
 }
 
 /* 6. 요약 카드: 근거가 있는 강점 모두, 그 강점에 맞춰 꼭 넣을 내용, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
@@ -522,52 +427,45 @@ function sumCardHTML() {
       <div class="sc-side"><div class="sc-box"><h3 class="sc-cap">맞는 고객</h3>${x?.customer ? `<p class="sc-who">${esc(x.customer)}</p>` : `<p class="sc-empty">${x ? "고객 정보가 없어 비워 두었습니다." : "AI가 정리하면 한 줄로 나옵니다."}</p>`}</div>
       <div class="sc-box"><h3 class="sc-cap">빠진 것 <em>${left.length}</em></h3>${left.length ? `<ul class="sc-miss">${left.map((k) => `<li><button type="button" data-open="${k}" aria-label="${esc(Q[k].cap)} 답하기">${esc(Q[k].cap)}<span aria-hidden="true">+</span></button></li>`).join("")}</ul><p class="sc-empty">비워 두면 상세페이지에서 빼거나 'Ask us'(문의 주세요)로 씁니다.</p>` : `<p class="sc-empty">빠진 것이 없습니다.</p>`}</div></div></div></section>`;
 }
-/* 7. 유형 고르기: 안경 전문 / 패션몰 / 종합몰. AI가 하나를 추천하고 대표님이 고릅니다 (docs/agent/20261210_agent_plan_v3.md 3-3절, 4절 표). */
+/* 7. 유형: 화면은 kinds.js. 이름은 docs/research/matching/20261210_daegu_matching_criteria_v8.md 3-1절에서 왔습니다.
+   순서와 말투는 docs/agent/20261210_agent_plan_v3.md 4절의 세 묶음(안경 전문 / 패션몰 / 종합몰)을 그대로 씁니다. */
+const KIND_HOW = {
+  optician: ["맞는 손님 → 공급 조건 → 착용감", "근거를 들어 쉽게", "샘플 제안 메시지"],
+  fashion: ["디자인 → 색상 → 브랜드", "짧고 감각적으로, 사진을 크게", "입점 신청서용 소개 글"],
+  general: ["크기·소재 → 색상 → 공급 조건", "간결하게, 표 중심으로", "입점 신청서용 소개 글"],
+};
+const KIND_GROUP = { optician: "optician", highend: "fashion", select: "fashion", fashion: "fashion", general: "general", funding: "general" }; // 서버 AI는 아직 이 세 묶음만 압니다
+const GROUP_NAME = { optician: "안경 전문", fashion: "패션몰", general: "종합몰" };
 const KINDS = [
-  ["optician", "안경 전문", "안경원, 안경 전문 멀티브랜드", "맞는 손님 → 공급 조건 → 착용감", "근거를 들어 쉽게", "샘플 제안 메시지", "승인하면 맞는 브랜드에 나옵니다"],
-  ["fashion", "패션몰", "패션 플랫폼, 셀렉트숍, 편집숍", "디자인 → 색상 → 브랜드", "짧고 감각적으로, 사진을 크게", "입점 신청서용 소개 글", "나오지 않습니다"],
-  ["general", "종합몰", "종합 대형몰, 펀딩 연계 스토어", "크기·소재 → 색상 → 공급 조건", "간결하게, 표 중심으로", "입점 신청서용 소개 글", "나오지 않습니다"],
-];
-let kindPick = "";
-function typeHTML() {
-  const ai = aiKind(), pick = kindPick || S.kind || ""; // ai: { pick, why, evidence, others: [{ kind, fit }] } (ai.js)
-  const card = ([k, name, where, order, tone, send, note]) => `<li><button type="button" class="kd${pick === k ? " on" : ""}" data-do="kind-${k}" aria-pressed="${pick === k}">
-      <span class="kd-top"><strong>${name}</strong>${ai?.pick === k ? `<span class="kd-ai">AI 추천</span>` : ""}</span>
-      <span class="kd-where">${where}</span>
-      <span class="kd-check" aria-hidden="true"></span>
-            <dl><div><dt>앞에 오는 내용</dt><dd>${order}</dd></div><div><dt>글</dt><dd>${tone}</dd></div><div><dt>보내는 글</dt><dd>${send}</dd></div><div><dt>안경원 웹</dt><dd>${note}</dd></div></dl></button></li>`;
-  const chosen = KINDS.find(([k]) => k === pick);
-  return `<div class="wide kpage"><div class="head"><h1>유형 고르기</h1></div>
-    <p class="tip">어떤 곳에 팔지 고르면 상세페이지의 순서와 말투가 정해집니다. ${ai ? "AI가 요약 카드를 보고 하나를 추천했습니다. 다른 것을 골라도 됩니다." : AI.busy.kind ? "" : "AI 추천이 아직 없습니다. 세 유형을 보고 직접 골라도 됩니다."}</p>
-    ${AI.busy.kind ? busyHTML("AI가 요약 카드를 보고 맞는 유형을 고르고 있습니다.") : errHTML("kind")}
-    ${ai ? `<div class="kd-why"><p><b>AI 추천: ${esc(KINDS.find(([k]) => k === ai.pick)?.[1] || "")}</b>${esc(ai.why)}${ai.evidence?.length ? `<small>근거: ${esc(ai.evidence.join(", "))}</small>` : ""}</p>${ai.others?.length ? `<ul>${ai.others.map((o) => `<li><b>${esc(KINDS.find(([k]) => k === o.kind)?.[1] || "")}</b>${esc(o.fit)}</li>`).join("")}</ul>` : ""}</div>` : ""}
-    <ul class="kinds">${KINDS.map(card).join("")}</ul>
-    <div class="kd-bar"><p>한 번에 한 유형만 만듭니다. 다른 유형도 원하면 나중에 같은 요약 카드로 다시 고를 수 있습니다.</p>
-      <p class="acts"><button type="button" class="link" data-do="kind-skip">팔 곳이 이미 정해져 있어요</button><button type="button" class="main" data-do="kind-go"${chosen ? "" : " disabled"}>${chosen ? `${chosen[1]}용으로 만들기` : "유형을 골라 주세요"}</button></p></div></div>`;
-}
-/* 9. 판매처 고르기: 홍보물을 승인한 뒤, 고른 유형에 맞는 곳을 모두 맞는 순서로 (docs/agent/20261210_agent_plan_v3.md 3-5절. 처음 기획은 최대 3곳).
+  ["optician", "안경 전문", "안경원, 안경 전문 멀티브랜드"],
+  ["highend", "하이엔드 편집숍", "디자이너 브랜드 편집숍"],
+  ["select", "셀렉트숍", "국내 큐레이션 셀렉트숍"],
+  ["fashion", "패션 플랫폼", "위탁으로 입점하는 플랫폼"],
+  ["general", "종합 대형몰", "온라인 종합몰"],
+  ["funding", "펀딩 스토어", "펀딩 연계 메이커 스토어"],
+].map(([k, name, where]) => [k, name, where, ...KIND_HOW[KIND_GROUP[k]]]);
+/* 9. 판매처 고르기(화면은 send_flow.js): 승인한 유형에 맞는 곳을 모두 맞는 순서로 (docs/agent/20261210_agent_plan_v3.md 3-5절. 처음 기획은 최대 3곳).
    안경원 웹에 매장 정보를 적은 안경원(MK.shops)이 있으면 그곳을, 없으면 가상 판매처를 보여 줍니다.
-   가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값이며 실제 업체가 아닙니다. */
+   가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값(P1, F1은 화면용으로 더한 것)이며 실제 업체가 아닙니다. */
 const MALLS = [
-  { id: "R1", kind: "fashion", name: "소소편집숍", what: "패션 편집숍", price: ["low", "mid"], ages: ["young"], first: "착용 컷, 색상" },
-  { id: "R3", kind: "fashion", name: "루아셀렉트", what: "고가 편집숍", price: ["high"], ages: ["young", "middle"], first: "만듦새, 소재" },
+  { id: "R1", kind: "select", name: "소소편집숍", what: "패션 편집숍", price: ["low", "mid"], ages: ["young"], first: "착용 컷, 색상" },
+  { id: "R3", kind: "highend", name: "루아셀렉트", what: "고가 편집숍", price: ["high"], ages: ["young", "middle"], first: "만듦새, 소재" },
   { id: "R2", kind: "optician", name: "해온안경유통", what: "안경 체인 납품 유통", price: ["low", "mid"], ages: ["young", "middle"], first: "착용감, 무게, 납기" },
   { id: "R4", kind: "optician", name: "로하안경센터", what: "안경 전문점", price: ["high"], ages: ["middle", "senior"], first: "착용감, 부위 사진" },
   { id: "E1", kind: "optician", name: "눈결몰", what: "온라인 안경 전문몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 착용감" },
   { id: "R5", kind: "general", name: "아이모아몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 최소 주문" },
   { id: "E2", kind: "general", name: "한바구니몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 최소 주문" },
+  { id: "P1", kind: "fashion", name: "결스타일", what: "패션 플랫폼", price: ["low", "mid"], ages: ["young", "middle"], first: "착용 컷, 색상" },
+  { id: "F1", kind: "funding", name: "모아펀딩", what: "펀딩 스토어", price: ["mid", "high"], ages: ["young", "middle"], first: "만든 이야기, 사양" },
 ];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
 const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매처"])[1];
-const madeText = () => `${kindName()}용`;
-const shopDone = () => !!(S.shops?.length || S.shop || S.kind === "set"); // S.shop: 순서를 바꾸기 전에 저장한 제품
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
 const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?.age ? [S.want.age] : DB.brand.target?.length ? DB.brand.target : ["young"] });
-let wantOpen = false; // "조건 바꾸기"를 펼쳤는지
 // 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
 function shopPool() {
   const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: "", send: true }));
-  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => S.kind === "set" || x.kind === S.kind);
+  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === S.kind);
 }
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
 function shopPicks(ai = aiShops()) {
@@ -577,33 +475,6 @@ function shopPicks(ai = aiShops()) {
   });
   const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
   return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).map((x) => ({ ...x, fit: x.score === 2 ? "잘 맞음" : "맞음" }));
-}
-const pickedShops = (list = shopPicks()) => (S.shops || []).filter((id) => list.some((x) => x.id === id));
-function shopHTML() {
-  const head = `<div class="head"><h1>판매처 고르기</h1></div>`;
-  if (S.kind === "optician" && marketWaiting()) return `<div class="wide kpage spage">${head}<div class="tip">${busyHTML("안경원 목록을 불러오고 있습니다.")}</div></div>`;
-  const w = wants(), ai = aiShops(), list = shopPicks(ai), on = pickedShops(list), n = on.length, real = !demo && list.some((x) => x.send);
-  const fit = (ok, yes, no, list, vs) => vs.length ? `<span class="sp-fit${ok ? " ok" : ""}">${ok ? yes : no}<small>${esc(labels(list, vs))}</small></span>` : "";
-  const card = (x) => {
-    const got = on.includes(x.id), none = [!x.price.length && "가격대", !x.ages.length && "주 손님"].filter(Boolean);
-    const unknown = x.unknown || [...none, ...(x.kind === "optician" ? ["찾는 스타일", "거래 조건"] : ["입점 조건", "수수료"])].join(", ");
-    return `<li><button type="button" class="kd sp${got ? " on" : ""}" data-do="pick-${esc(x.id)}" aria-pressed="${got}">
-      <span class="kd-top"><strong>${esc(x.name)}</strong>${x.fit ? `<span class="sp-level${x.fit === "잘 맞음" ? " high" : ""}">${esc(x.fit)}</span>` : ""}</span>
-      <span class="kd-where">${esc(x.what)}</span>
-      <span class="kd-check" aria-hidden="true"></span>
-      <dl><div class="sp-why"><dt>맞는 이유</dt><dd>${x.why ? `<span>${esc(x.why)}</span>` : ""}${fit(x.hit.price, "가격대가 맞습니다", "가격대는 다릅니다", PRICES, x.price)}${fit(x.hit.age, "주 손님이 같습니다", "주 손님은 다릅니다", TARGETS, x.hit.age ? x.both : x.ages)}</dd></div>
-        <div><dt>아직 모름</dt><dd>${esc(unknown)}</dd></div>
-        <div><dt>보내는 방법</dt><dd>${x.send ? "여기서 바로 보냅니다" : "글과 파일을 받아 직접 보냅니다"}</dd></div></dl></button></li>`;
-  };
-  const chips = (k, t, opts, cur) => `<div><h2>${t}</h2><div class="bf-chips" role="group" aria-label="${t}">${opts.map(([v, name]) => `<button type="button" data-want="${k}" data-v="${esc(v)}" aria-pressed="${cur.includes(v)}">${esc(name)}</button>`).join("")}</div></div>`;
-  return `<div class="wide kpage spage">${head}
-    <p class="tip">승인한 홍보물을 보낼 곳을 골라 주세요. 여러 곳을 골라도 됩니다.${real ? "" : " 예시 판매처이며 실제 업체가 아닙니다."}</p>
-    ${ai?.wait ? busyHTML("AI가 맞는 판매처를 고르고 있습니다.") : checkNote(ai)}
-    <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span><span>${esc(label(PRICES, w.price))}</span><span>${esc(labels(TARGETS, w.ages))}</span></p><button type="button" class="link" data-do="want-open" aria-expanded="${wantOpen}">${wantOpen ? "조건 닫기" : "조건 바꾸기"}</button></div>
-    ${wantOpen ? `<div class="sp-want">${chips("price", "가격대", PRICES, [w.price])}${chips("age", "주 고객", TARGETS, w.ages)}<div><h2>유형</h2><p>${esc(S.kind === "set" ? "정하지 않음" : kindName())} <button type="button" class="link" data-do="type">유형 바꾸기</button></p></div></div>` : ""}
-    ${list.length ? `<ul class="kinds sp-${list.length}">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>위의 조건을 바꾸거나 다른 유형을 골라 주세요. 판매처를 고르지 않아도 링크와 PDF는 받을 수 있습니다.</p></div>`}
-    <div class="kd-bar"><p>${list.length ? `맞는 곳 ${list.length}곳을 맞는 순서로 보여 드립니다. ` : ""}보낼 글은 다음 화면에서 준비합니다. 아직 아무것도 보내지 않습니다.</p>
-      <p class="acts"><button type="button" class="link" data-do="page">홍보물 다시 보기</button><button type="button" class="main" data-do="shops-go"${n || !list.length ? "" : " disabled"}>${n ? `${n}곳에 보낼 글 쓰기` : list.length ? "보낼 곳을 골라 주세요" : "판매처 없이 내보내기"}</button></p></div></div>`;
 }
 
 /* 카탈로그 */
@@ -619,7 +490,7 @@ function bookHTML() {
   return `<div class="book page" lang="en" style="${lookStyle(lookOf())}">${pages.join("")}</div>`;
 }
 const moreHTML = () => `<div class="wide ${S.korean ? "korean" : ""}">
-    <div class="head"><h1>카탈로그</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="share">내보내기로</button></div>
+    <div class="head"><h1>카탈로그</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="page">돌아가기</button></div>
     <div class="more"><div class="book-box"><h2>영문 카탈로그 4쪽</h2>${viewHTML("book")}</div></div>
   </div>`;
 
@@ -649,30 +520,19 @@ function qrSVG() {
   try { const q = qrcode(0, "L"); q.addData(shareLink().replace(/(#b=[^.]*)\..*$/, "$1")); q.make(); return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); } catch { return ""; /* 인터넷이 없어 QR 도구를 못 불러옴 */ }
 }
 
+// 보내기 전에 확인할 것
+const warnHTML = (p = S) => withProduct(p, () => { const list = checks(); return list.length ? `<ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}" data-of="${DB.items.indexOf(p)}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul>` : ""; });
+// 직접 올린 사진이 있는 제품은 승인할 때 쓸 권리를 한 번 더 확인합니다
 function shareHTML() {
-  const list = checks(), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
-  const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></div>` : "";
-  if (!approved()) return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn}
+  const warn = warnHTML();
+  return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn ? `<div class="warn"><strong>보내기 전에 확인할 것 ${checks().length}개</strong>${warn}</div>` : ""}
     <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
       ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
       <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>보내도 됩니다</button><button type="button" class="sub" data-do="buyer">판매처 담당자 화면 보기</button><button type="button" class="sub" data-do="page">고치러 가기</button></p></div></div></div>`;
-  const shops = pitchShops(), none = shops[0].id === "any", real = shops.filter((x) => x.send), qr = S.photo ? "" : qrSVG();
-  const file = (kind, name, what, act) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${viewHTML(kind)}</div></div><div><h3>${name}</h3><p>${what}</p><button type="button" class="sub" data-do="${act}" aria-label="${name} PDF 받기">PDF 받기</button></div></li>`;
-  return `<div class="wide kpage pt"><div class="head"><h1>영업 문구와 파일</h1></div>
-    <p class="tip">${none ? "보낼 글과 파일을 준비했습니다." : "판매처마다 보낼 글을 준비했습니다."} 읽어 보고 고친 뒤 보내 주세요. 대표님이 누르기 전에는 아무것도 나가지 않습니다.</p>${warn}
-    <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span>${none ? "" : `<span>고른 곳 ${shops.length}곳${real.length ? `, 보냄 ${real.filter((x) => sentTo(x.id)).length}곳` : ""}</span>`}</p><button type="button" class="link" data-do="shop">판매처 ${none ? "" : "다시 "}고르기</button></div>
-    ${mallStripHTML()}
-    <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${pitchTextHTML(shops)}</section>
-    <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 파일</h2>
-      <ul>${file("page", "상세페이지", "승인한 상세페이지", "pdf-page")}${file("book", "카탈로그", "같은 정보로 만든 책자", "pdf-book")}</ul>
-      <p class="pt-tip">인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
-      <div class="pt-link"><h3>상세페이지 링크</h3>${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. PDF로 보내 주세요.</p>" : `<p>받는 분은 로그인 없이 볼 수 있습니다. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${freeOn() ? `<p class="caution">QR에는 AI 디자인을 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>` : ""}`}${local && !S.photo ? `<p class="caution">지금은 이 컴퓨터에서만 열립니다.</p>` : ""}
-        <p class="acts">${S.photo ? "" : `<button type="button" class="sub" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="link" data-do="buyer">받는 분 화면 보기</button></p>
-        ${S.photo ? "" : `<details><summary>QR 보기</summary>${qr ? `<div class="qr">${qr}</div>` : `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</details>`}</div></aside></div></div>`;
 }
 
 /* 바이어 페이지 */
-const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">판매처 담당자에게는 이렇게 보입니다. <button type="button" class="sub" data-do="share">돌아가기</button></p>`}${viewHTML("page")}</div>`;
+const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">판매처 담당자에게는 이렇게 보입니다. <button type="button" class="sub" data-do="buyer-back">돌아가기</button></p>`}${viewHTML("page")}</div>`;
 
 // 링크 내용은 누구나 바꿀 수 있으므로 아는 값만 받습니다.
 function unpack(d) {
@@ -695,13 +555,6 @@ async function copy(text, button) {
   setTimeout(() => { button.textContent = old; }, 1800);
 }
 
-function printView(screen) {
-  const back = S.step;
-  go(screen);
-  addEventListener("afterprint", () => go(back), { once: true });
-  setTimeout(() => window.print(), 100);
-}
-
 let brandThenNew = false; // 새 제품 등록을 눌렀는데 브랜드 정보가 없어 먼저 받는 중
 const hasBrand = () => (!!DB.site.name && !DB.site.auto) || Object.keys(DB.brand).length > 0;
 function newItem() {
@@ -710,7 +563,7 @@ function newItem() {
 }
 function act(what, button) {
   if (what === "new") { if (hasBrand()) return newItem(); brandThenNew = true; return look("brand"); }
-  if (what === "brand-next") { delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
+  if (what === "brand-next") { if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
   if (what.startsWith("mail-")) return mailCheck(what, document.querySelector(`#sform [data-do="${what}"]`));
@@ -718,49 +571,33 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
-  if (what === "kind-go" || what === "kind-skip") { // 유형을 바꾸면 순서와 말투가 달라지므로 다시 승인받고 판매처도 다시 고릅니다
-    const kind = what === "kind-skip" ? "set" : kindPick || S.kind;
-    if (kind !== S.kind) { S.kind = kind; S.shop = ""; S.shops = []; S.okPage = ""; }
-    kindPick = ""; return act("page");
+  if (what === "kind-go") { // 고른 유형마다 한 장씩 만들고, 첫 장부터 엽니다
+    const ks = KINDS.map(([k]) => k).filter((k) => kvPick.has(k));
+    if (!ks.length) return;
+    for (const k of ks) kvUse(S, k);
+    kvUse(S, ks[0]); kvPick.clear();
+    return act("page");
   }
-  if (what === "want-open") { wantOpen = !wantOpen; render(); return document.querySelector('[data-do="want-open"]')?.focus(); }
-  if (what === "shops-go") {
-    S.shops = pickedShops();
-    pt = { ...NO_PITCH };
-    return go("share");
+  if (what.startsWith("kind-")) { const k = what.slice(5); kvPick.has(k) ? kvPick.delete(k) : kvPick.add(k); render(); return document.querySelector(`[data-do="${what}"]`)?.focus(); }
+  if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
+    if (inStop("p")) return;
+    S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
+    say("제품 정보를 확인했습니다.");
+    if (AI.text && !demo && S.sum?.key !== kindKey()) aiSummary(); // 먼저 시작해야 유형 추천이 이 강점을 기다립니다
+    return go("type");
   }
-  if (what.startsWith("pick-")) {
-    const id = what.slice(5), cur = S.shops || [];
-    S.shops = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-    render(); return [...document.querySelectorAll(".sp")].find((x) => x.dataset.do === what)?.focus();
-  }
-  if (what.startsWith("kind-")) { kindPick = what.slice(5); return render(); }
-  if (what === "confirm") { // 남은 질문은 'Ask us'로 두고 확인합니다
-    if (S.follow.length) return;
-    S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.okInfo = infoKey();
-    say("제품 정보를 확인했습니다."); return go("type");
-  }
-  if (what === "tidy") {
-    next();
-    const left = ORDER.filter(isOpen).length;
-    say(left ? `정리했습니다. 빠진 ${left}개만 여쭤보겠습니다.` : "정리했습니다. 빠진 것은 없습니다.");
-    go("info");
-    if (AI.text && S.sum?.key !== copyKey()) aiSummary();
-    return;
-  }
+  if (what === "tidy") return go("info");
   if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 홍보물 → 판매처 고르기 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
     const i = DB.items.findIndex((p) => started(p));
     if (i < 0) return act("new");
     const at = started(S) ? DB.at : i, p = DB.items[at];
-    return openItem(at, !p.kind ? "type" : what === "feat-shop" && approved(p) ? "shop" : "page");
+    return what === "feat-shop" && kvOks(p).length ? sfOne(p) : openItem(at, p.kind ? "page" : "type");
   }
-  if (what === "page") { goal = ""; go("page"); aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
-  if (what === "approve") { S.okPage = pageKey(); return go(shopDone() ? "share" : "shop"); }
-  if (what === "copy-link") return copy(shareLink(), button);
-  if (what === "pdf-page") return printView("buyer");
-  if (what === "pdf-book") return printView("more");
+  if (what === "page") { goal = ""; go("page"); if (view || S.step !== "page") return; aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
+  if (what === "approve") { S.okPage = pageKey(); S.step = "page"; return look("ready"); }
+  if (what === "buyer-back") { S.step = "page"; if (buyerBack) { buyerBack = false; return look("send"); } return go(S.photo && !approved() ? "share" : "page"); }
   go(what);
 }
 
