@@ -223,3 +223,4 @@
 | 2026-12-14 | `pmj1124` | feat/웹: 첫 화면을 짧게 다시 짜고 설명은 페이지로 나누기 | [#227](https://github.com/LLM-Academy/llm-02-p2-team05/pull/227) | [20261214_home_redesign.md](conversations/20261214_home_redesign.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 메뉴 정리, 카탈로그, 도매몰 미리보기·올리기 | [#229](https://github.com/LLM-Academy/llm-02-p2-team05/pull/229) | [20261214_web_menu_mall.md](conversations/20261214_web_menu_mall.md) |
 | 2026-12-14 | `so-jung0729` | feat/안경원: 도매몰 브랜드·안경 AI 추천과 모든 글 AI 검수 | [#230](https://github.com/LLM-Academy/llm-02-p2-team05/pull/230) | [20261214_optical_brand_recommend_ai.md](conversations/20261214_optical_brand_recommend_ai.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 편집 화면 요소·블록·텍스트 302가지로 늘리기 | [#231](https://github.com/LLM-Academy/llm-02-p2-team05/pull/231) | [20261214_editor_library.md](conversations/20261214_editor_library.md) |
