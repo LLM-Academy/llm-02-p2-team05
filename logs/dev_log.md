@@ -218,3 +218,4 @@
 | 2026-12-14 | `so-jung0729` | docs/기획: 강점 개수와 판매처 추천 개수를 바뀐 동작에 맞춤 | [#221](https://github.com/LLM-Academy/llm-02-p2-team05/pull/221) | [20261214_plan_ai_limits.md](conversations/20261214_plan_ai_limits.md) |
 | 2026-12-14 | `so-jung0729` | feat/관리자: AI 실행 현황 대시보드 추가 | [#222](https://github.com/LLM-Academy/llm-02-p2-team05/pull/222) | 없음 |
 | 2026-12-14 | `so-jung0729` | fix/관리자: 운영 배포와 오류 화면 보완 | [#223](https://github.com/LLM-Academy/llm-02-p2-team05/pull/223) | 없음 |
+| 2026-12-14 | `pmj1124` | feat/웹: 홍보물 편집 화면 넓게 쓰기 | [#224](https://github.com/LLM-Academy/llm-02-p2-team05/pull/224) | [20261214_edit_wide.md](conversations/20261214_edit_wide.md) |
