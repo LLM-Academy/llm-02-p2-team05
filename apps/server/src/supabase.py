@@ -1,4 +1,4 @@
-"""Supabase에 묻는 일: 로그인과 AI 사용 횟수 확인, 큰 파일 가져오기.
+"""Supabase에 묻는 일: 로그인과 AI 사용 횟수 확인, 큰 파일 가져오기, AI 호출 기록 남기기.
 
 비밀 키를 쓰지 않습니다. 사용자의 로그인 토큰을 그대로 넘겨, 본인 것만 다루는지는 Supabase가 판단합니다 (sql/ai_server_v1.sql).
 """
@@ -8,7 +8,7 @@ import os
 import re
 
 import httpx
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 
 from src.agent.files import FileError
 
@@ -62,3 +62,24 @@ def take_file(token: str, path: str) -> bytes:
     if not gone:
         log.warning("올린 파일을 지우지 못했습니다.")  # 웹도 끝나면 한 번 더 지움
     return r.content
+
+
+def token_of(req: Request) -> str:
+    """요청에 담긴 로그인 토큰. 없으면 빈 글자."""
+    kind, _, token = req.headers.get("authorization", "").partition(" ")
+    return token if kind.lower() == "bearer" else ""
+
+
+def save_calls(token: str, rows: list[dict]) -> None:
+    """AI 호출 기록(agent/calls.py)을 한 번에 남깁니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다.
+
+    비밀 키 없이 사용자 토큰으로 부르고, 누가 불렀는지는 Supabase가 토큰으로 정합니다 (sql/ai_calls_v1.sql).
+    """
+    if not token or not rows:
+        return
+    try:
+        r = _call("POST", "/rest/v1/rpc/log_ai_call", token, json={"rows": rows})
+        if r.status_code != 200:
+            log.warning("AI 호출 기록을 남기지 못했습니다 (%s). sql/ai_calls_v1.sql을 실행했는지 확인하세요.", r.status_code)
+    except Exception:  # noqa: BLE001 기록 때문에 AI 답을 막지 않음
+        log.warning("AI 호출 기록을 남기지 못했습니다 (연결 실패).")

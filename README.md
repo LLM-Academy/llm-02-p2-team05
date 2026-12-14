@@ -63,6 +63,7 @@
 | 📘 **카탈로그 (PDF)** | 판매처 상담용. 상세페이지로 가는 QR 포함 | ⚪ |
 | ✅ **말로 고치기와 검수** | 글·디자인·숫자를 말로 고침. 정보에 없는 숫자와 과장 표현은 뺌 | 🟢 |
 | ✉️ **보낼 글** | 판매처에 보낼 글 초안. 보내는 것은 대표가 직접 | 🟢 |
+| 🧾 **AI 호출 기록** (개발자용) | AI를 부를 때마다 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 남김. 사용자가 넣은 글과 AI 답은 남기지 않음. Supabase에 [ai_calls_v1.sql](apps/server/sql/ai_calls_v1.sql)을 실행한 뒤부터 쌓임 ([설계](docs/plan/20261214_admin_page_needs_v1.md)) | 🟢 |
 | 🛠️ **관리자 앱** (개발자용) | AI 호출 기록·사용량·품질, 데이터 둘러보기·정리·시험 데이터, 테스트 실행 결과. 사용자 웹과 따로 배포 ([apps/admin](apps/admin/README.md)). 내 컴퓨터에서 동작, 배포 전 | 🟢 |
 
 하지 않는 것: 판매처에 대신 연락하기, 계약 중개, 광고 집행, 결제·쇼핑몰 자동 등록.
@@ -106,7 +107,7 @@
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
 | **브랜드 웹** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, AI 서버도 같은 주소로 배포할 예정이고 지금 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
-| **안경원 웹** (Vercel) | 안경원 사장님용 화면 (`apps/optical/`, 로그인과 내 페이지. 나머지는 예시 값만 있는 시안) | `main`에 들어가면 자동으로 할 예정. 지금은 자동 배포가 실패해 손으로 배포함 (2026-12-11, GitHub Secrets 확인 중) | [4sight-optical.vercel.app](https://4sight-optical.vercel.app/) |
+| **안경원 웹** (Vercel) | 안경원 사장님용 화면 (`apps/optical/`, 로그인과 도매몰. 안경은 예시 값) | `main`에 들어가면 자동으로 할 예정. 지금은 자동 배포가 실패해 손으로 배포함 (2026-12-11, GitHub Secrets 확인 중) | [4sight-optical.vercel.app](https://4sight-optical.vercel.app/) |
 | **관리자 앱** (Vercel, 개발자용) | AI 호출 기록·사용량, 데이터 관리, 테스트 실행 (`apps/admin/`) | `main`에 들어가면 자동 (Vercel 프로젝트를 만든 뒤) | 배포 전 `[확인 필요]` |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
@@ -119,12 +120,12 @@
 
 - 배포본: <https://4sight-eyewear.vercel.app/> (`apps/web/index.html`과 같은 화면)
 - 웹: `apps/web/index.html`을 브라우저로 엽니다. 지금은 설치할 것이 없습니다.
-- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 화면(첫 화면부터 내보내기까지. 왼쪽 메뉴는 내 작업실 · 받은 문의 · 브랜드 정보 · 제품 정보 · 제품 상세페이지 · 카탈로그 · 착샷 만들기; 첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 디자인을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). 입력 내용은 브라우저에만 저장됩니다. 내보내기 화면의 "안경원에 제안 보내기"와 "받은 문의"(`apps/web/js/market.js`)는 Supabase에 `apps/server/sql/proposals_v1.sql`을 실행하고 안경원 웹을 이은 뒤에 동작합니다. 예시 값으로 보려면 주소 끝에 `?screen=share`나 `?screen=asks`를 붙입니다. AI 기능은 아래 서버를 함께 켜야 동작합니다 (웹 주소는 <http://localhost:5173/> 또는 8797). 로그인은 Supabase를 쓰고, Vercel 환경 변수에 공개 키를 넣기 전까지는 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 가입은 이메일로만 하고 카카오·Google은 가입한 뒤 연결해서 로그인에 씁니다. 회원가입은 화면 안에서 이메일 인증번호를 먼저 확인해야 마칠 수 있고, 비밀번호 찾기도 메일로 받은 인증번호로 확인합니다. 로그인 화면에서 아이디·비밀번호 찾기로 갈 수 있습니다. 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원)을 고르고 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 같은 화면에서 받습니다. 업체 정보는 역할과 함께 Supabase 계정 정보에 저장하고, 상호는 브랜드 정보에 미리 채웁니다. 나중에 고칠 때는 작업실 왼쪽 메뉴의 "업체 정보"를 씁니다. 같은 화면에서 카카오·Google을 계정에 연결할 수 있습니다(Supabase에서 Manual linking을 켜야 함).
+- 화면 시안: `apps/web/`에서 `python -m http.server 5173`을 실행하고 <http://localhost:5173/>을 엽니다. 순서도의 화면(첫 화면부터 내보내기까지. 왼쪽 메뉴는 내 작업실 · 받은 문의 · 브랜드 정보 · 제품 정보 · 제품 상세페이지 · 카탈로그 · 착샷 만들기; 첫 화면 → 로그인 → 내 작업실 → 브랜드 정보 → 제품 정보 → 정보 확인 → 판매처 추천 → 홍보물 확인·수정 → 내보내기)과 판매처 담당자 화면을 한눈에 보려면 `/screens.html`을 엽니다. 사진·글꼴·3D 안경·QR은 인터넷이 있어야 나옵니다. 홍보물 확인·수정 화면에서는 AI가 만든 글자·사진·배경을 끌어서 옮기고 고칩니다 (`apps/web/js/editor.js`). 왼쪽에서 디자인을 바꾸고 블록·미니블록·이미지·요소·텍스트를 넣으며, 오른쪽 작은 화면에서 블록 순서를 바꿉니다 (`apps/web/js/blocks.js`). 입력 내용은 브라우저에만 저장됩니다. 내보내기 화면의 "안경원에 제안 보내기"와 "받은 문의"(`apps/web/js/market.js`)는 Supabase에 `apps/server/sql/proposals_v1.sql`을 실행하고 안경원 웹을 이은 뒤에 동작합니다. 예시 값으로 보려면 주소 끝에 `?screen=share`나 `?screen=asks`를 붙입니다. 첫 화면의 "예시로 해 보기"는 로그인 없이 입력 → 판매처 추천 → 홍보물 확인 → 내보내기 화면까지 엽니다. 예시 내용은 저장하지 않으며, 로그인한 뒤에만 저장합니다 (`apps/web/js/screens.js`, `apps/web/js/auth.js`). AI 기능은 아래 서버를 함께 켜야 동작합니다 (웹 주소는 <http://localhost:5173/> 또는 8797). 로그인은 Supabase를 쓰고, Vercel 환경 변수에 공개 키를 넣기 전까지는 시안으로 동작합니다 ([로그인 v1](docs/spec/20261211_login_v1.md)). 가입은 이메일로만 하고 카카오·Google은 가입한 뒤 연결해서 로그인에 씁니다. 회원가입은 화면 안에서 이메일 인증번호를 먼저 확인해야 마칠 수 있고, 비밀번호 찾기도 메일로 받은 인증번호로 확인합니다. 로그인 화면에서 아이디·비밀번호 찾기로 갈 수 있습니다. 위쪽 메뉴(모든 화면 검정)의 "회원가입"과 "로그인"은 서로 다른 화면을 엽니다. 회원가입은 하시는 일(안경 브랜드 / 안경원)을 고르고 이메일(아이디 @ 주소 고르기), 비밀번호, 업체 정보, 약관 동의를 같은 화면에서 받습니다. 업체 정보는 역할과 함께 Supabase 계정 정보에 저장하고, 상호는 브랜드 정보에 미리 채웁니다. 나중에 고칠 때는 작업실 왼쪽 메뉴의 "업체 정보"를 씁니다. 같은 화면에서 카카오·Google을 계정에 연결할 수 있습니다(Supabase에서 Manual linking을 켜야 함).
 - 상세페이지 틀 v0: `apps/web/templates/detail_page.html`을 브라우저로 엽니다 (시연용 지어낸 데이터). 주소 끝에 `?view=maker`를 붙이면 한국어 대조문과 규칙 점검 결과가 보입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md)
 - 한국어 시연 화면: `apps/web/templates/detail_page_ko.html`을 브라우저로 엽니다 (시연용 지어낸 데이터, 명세 v2 기준). 영어판 틀과 따로 둡니다.
 - 상세페이지 디자인 시안 3종: `apps/web`에서 서버를 띄우고 `/templates/mockups/`를 엽니다. 한글판·영어판을 나란히 비교합니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "디자인 시안"
 - 카탈로그 레이아웃 틀 5종 (4면·8면, 빈 칸): `apps/web/templates/catalog/`의 HTML 파일을 브라우저로 엽니다. 사진과 시연 값은 넣지 않은 틀입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "카탈로그 틀"
-- 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (로그인과 내 페이지. 나머지는 예시 값만 있는 시안). 배포본: <https://4sight-optical.vercel.app/> (브랜드 웹과 다른 Vercel 프로젝트).
+- 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (로그인과 도매몰. 안경은 예시 값). 배포본: <https://4sight-optical.vercel.app/> (브랜드 웹과 다른 Vercel 프로젝트).
 - 관리자 앱(개발자용): `apps/admin`에서 실행합니다. 로그인 없이 화면만 보려면 `.env`에 `ADMIN_LOGIN=off`. 설치·실행·배포: [apps/admin/README.md](apps/admin/README.md)
 - 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 로그인 없이 시험하려면 `AI_LOGIN=off`도 넣습니다. 설치·실행·배포: [apps/server/README.md](apps/server/README.md)
 
@@ -140,7 +141,7 @@
 ├── apps/
 │   ├── web/              브랜드용 웹페이지 (화면, 에이전트 대화 화면)   [결정 필요]
 │   │   └── templates/    홍보물 틀 (상세페이지 v0, 시연 데이터 영어판·한국어판, 한국어 화면 detail_page_ko, mockups/ 디자인 시안 3종, catalog/ 카탈로그 빈 틀 5종 × 4면·8면)
-│   ├── optical/          안경원용 웹페이지 (시안, 따로 배포)
+│   ├── optical/          안경원용 도매몰 (따로 배포)
 │   ├── admin/            개발자용 관리자 앱 (따로 배포)
 │   └── server/           API 서버와 AI 에이전트 (FastAPI, 팀 확인 전)
 ├── docs/                 고쳐 쓰는 문서 (git 규칙, 기획, 조사, 에이전트 설계)
