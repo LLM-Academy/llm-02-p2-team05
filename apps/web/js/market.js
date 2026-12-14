@@ -41,7 +41,7 @@ function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; pt = { ..
 function paintMarket() {
   const asks = $("#asks");
   if (asks) asks.outerHTML = asksHTML(asks.dataset.page === "1");
-  const tab = document.querySelector('.side [data-look="asks"]');
+  const tab = document.querySelector('.side [data-look="asks"] > span');
   if (tab) tab.innerHTML = asksLabel();
 }
 const marketWaiting = () => !!(sb && USER && !demo && role() === "maker" && ["idle", "wait"].includes(MK.state)); // 안경원 목록을 아직 못 받음

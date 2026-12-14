@@ -252,8 +252,7 @@ function homeHTML() {
   </div>`;
 }
 
-/* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
-const MENU = [["list", "내 작업실"], ["asks", "받은 문의"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
+/* 메뉴: 왼쪽은 menu.js, 위쪽은 지금 만드는 제품과 순서 */
 const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"], ["shop", "판매처 고르기"], ["share", "내보내기"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
@@ -263,10 +262,8 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
-  const at = !making ? screen : goal || (["page", "share"].includes(step) ? (screen === "more" ? "book" : tabNow()) : "form");
-  const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
-  $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${k === "asks" ? asksLabel() : t}</button>`).join("");
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: approved() && shopDone(), page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
@@ -290,7 +287,7 @@ function listHTML() {
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
     const at = STEPS.findIndex(([k]) => k === step);
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}${p.mall ? `<small class="ml-line">${mallBadge(p)}</small>` : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
@@ -661,6 +658,7 @@ function shareHTML() {
   return `<div class="wide kpage pt"><div class="head"><h1>영업 문구와 파일</h1></div>
     <p class="tip">${none ? "보낼 글과 파일을 준비했습니다." : "판매처마다 보낼 글을 준비했습니다."} 읽어 보고 고친 뒤 보내 주세요. 대표님이 누르기 전에는 아무것도 나가지 않습니다.</p>${warn}
     <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span>${none ? "" : `<span>고른 곳 ${shops.length}곳${real.length ? `, 보냄 ${real.filter((x) => sentTo(x.id)).length}곳` : ""}</span>`}</p><button type="button" class="link" data-do="shop">판매처 ${none ? "" : "다시 "}고르기</button></div>
+    ${mallStripHTML()}
     <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${pitchTextHTML(shops)}</section>
     <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 파일</h2>
       <ul>${file("page", "상세페이지", "승인한 상세페이지", "pdf-page")}${file("book", "카탈로그", "같은 정보로 만든 책자", "pdf-book")}</ul>
@@ -1017,7 +1015,7 @@ function bizPageHTML() {
       ${bizHTML(sRole)}
       <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
       ${msg}<button type="submit" class="main">저장하기</button>
-    </form>${linksHTML()}</div></div>`;
+    </form>${linksHTML()}${role() === "shop" ? "" : bizMoreHTML()}</div></div>`;
 }
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌

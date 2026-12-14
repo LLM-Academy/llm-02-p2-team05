@@ -1,0 +1,64 @@
+/* 안경원 도매몰 (js/mall_link.js). 색은 studio.css 값을 그대로 씁니다. */
+.ml { max-width: 1440px; }
+.ml .head { margin-bottom: 20px; }
+.ml a.sub, .ml-strip .sub { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 8px 18px; color: var(--ink); text-decoration: none; }
+.ml a.sub:hover { color: var(--anodised); }
+.ml .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.ml-items { display: flex; gap: 10px; padding: 2px; margin-bottom: 20px; overflow-x: auto; }
+.ml-items > button { flex: none; display: flex; align-items: center; gap: 12px; min-width: 220px; padding: 10px 16px 10px 10px; border-radius: 4px; box-shadow: inset 0 0 0 1px #e4dfd4; text-align: left; }
+.ml-items > button:hover { box-shadow: inset 0 0 0 1px #c2a163; }
+.ml-items > button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #111; }
+.ml-items b { display: block; margin-bottom: 4px; font-size: 16px; line-height: 1.3; }
+.ml-pic { width: 72px; height: 54px; overflow: hidden; border-radius: 4px; background: var(--mist); }
+.ml-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.state[class*="mls-"] { padding: 2px 8px; font-size: 14px; background: #f3f0ea; color: #4a443a; }
+.state.mls-live { background: #111; color: #fff; }
+.state.mls-edit { background: #fbefdc; color: var(--check); }
+
+.ml-grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 20px; align-items: start; }
+.ml-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ml-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 4px; background: #f3f0ea; }
+.ml-seg button { min-height: 40px; padding: 6px 16px; border-radius: 4px; font-size: 16px; color: #5d5648; }
+.ml-seg button[aria-pressed="true"] { background: #fff; color: #2b2110; font-weight: 600; box-shadow: 0 1px 3px rgb(43 33 16 / .16); }
+.ml-frame { position: relative; height: max(520px, calc(100dvh - 330px)); overflow: hidden; border-radius: 4px; background: #fff; }
+.ml-frame::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px #dddad4; pointer-events: none; }
+.ml-frame.phone { background: #efede8; }
+.ml-frame iframe { position: absolute; border: 0; transform-origin: 0 0; background: #fff; }
+.ml-note, .ml-hint { margin-top: 10px; font-size: 15px; color: var(--steel); }
+
+.ml-side { display: grid; gap: 16px; }
+.ml-go, .ml-edit { min-width: 0; padding: 20px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #e4dfd4; }
+.ml-go { background: #f6efdf; box-shadow: none; }
+.ml .ml-side h2 { margin: 0 0 6px; font-size: 19px; }
+.ml-go p { font-size: 16px; }
+.ml-go .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 16px; }
+.ml-go .acts .main { flex: 1; }
+.ml-go .ml-ok { margin-bottom: 10px; padding: 8px 12px; border-radius: 4px; background: #111; color: #fff; font-weight: 600; }
+.ml-right { display: flex; gap: 10px; margin-top: 14px; font-size: 15px; line-height: 1.5; }
+.ml-right input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--anodised); }
+.ml-diff { list-style: none; max-height: 190px; margin: 12px 0 0; padding: 0; overflow-y: auto; border-top: 1px solid #e2d5b4; font-size: 15px; }
+.ml-diff li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid #e2d5b4; }
+.ml-diff s { color: #6b6455; }
+.ml-diff i { font-style: normal; }
+.ml-rows { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid #e4dfd4; }
+.ml-rows > li { border-bottom: 1px solid #e4dfd4; }
+.ml-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 0; text-align: left; font-size: 16px; line-height: 1.4; }
+.ml-row > span { color: var(--steel); font-size: 15px; }
+.ml-row b { font-weight: 600; }
+.ml-row b.none { color: #6b6455; font-weight: 400; }
+.ml-row em { font-style: normal; font-size: 15px; color: #6b5224; text-decoration: underline; text-underline-offset: 4px; }
+.ml-field { padding: 0 0 18px; }
+.ml-field .bf-chips { margin-top: 0; }
+.ml-sub { margin: 14px 0 6px; font-size: 15px; color: var(--steel); }
+.ml-in { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ml-in input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid #857f81; border-radius: 4px; background: #fff; font-size: 16px; }
+.ml-edit > .link { margin-top: 6px; font-size: 16px; }
+
+.ml-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 12px; padding: 14px 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px #e4dfd4; background: #fff; }
+.ml-strip p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.goods .ml-line { display: block; margin-top: 6px; }
+
+@media (max-width: 1180px) { .ml-grid { grid-template-columns: minmax(0, 1fr); } .ml-frame { height: 560px; } }
+@media (max-width: 720px) { .ml-items > button { min-width: 200px; } .ml-seg button { padding: 6px 12px; font-size: 15px; } .ml-go .acts > * { flex: 1 1 auto; justify-content: center; } }
+.ml-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--steel); pointer-events: none; }
+.ml-wait[hidden] { display: none; }

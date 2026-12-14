@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -93,7 +93,7 @@ function loadDB() {
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [], cat: db.cat };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -409,12 +409,13 @@ function render() {
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER;
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    if (screen === "mall") mlPaint();
     if (screen === "home") homeMotion();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
@@ -442,7 +443,6 @@ $(".steps").addEventListener("change", (e) => {
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
 // 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴를 접고 펴며, 그 상태를 이 브라우저에 기억합니다.
 // 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
-const FM_ICONS = { list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", asks: "M4 5h16v12H11l-4 3v-3H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", form: "M6 3h9l4 4v14H6zM9 11h7M9 15h7", page: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", book: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0", biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500" };
 const onPage = () => document.body.dataset.screen === "page";
 function foldSide(off) {
   const b = $(".side-tog"), was = document.body.classList.contains("side-off");
@@ -462,12 +462,10 @@ function floatMenu(on) {
   if (!onPage()) return;
   b.setAttribute("aria-controls", "float-menu"); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "메뉴 닫기" : "메뉴 열기"); b.title = on ? "메뉴 닫기" : "메뉴 열기";
   if (!on) return;
-  const n = STEPS.findIndex(([k]) => k === "page"), now = tabNow(), names = Object.fromEntries([...MENU, ["biz", "업체 정보"]]), to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
-  const item = (k) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === now ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS[k]}"/></svg><span>${k === "asks" ? asksLabel() : names[k]}</span></button>`;
+  const n = STEPS.findIndex(([k]) => k === "page");
   box.innerHTML = `<div class="fm-head"><div class="fm-pic">${productImage()}</div><p><b>${esc(S.a.name || "새 제품")}</b><span>${STEPS.length}단계 중 ${n + 1}. ${STEPS[n][1]}</span></p></div>
-    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS.list}"/></svg><span>내 작업실로 이동</span></button>
-    <div>${["form", "page", "book", "wear"].map(item).join("")}</div>
-    <div>${["asks", "brand", ...(USER || demo ? ["biz"] : [])].map(item).join("")}</div>${USER ? `<div><button type="button" data-do="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS.logout}"/></svg><span>로그아웃</span></button></div>` : ""}`;
+    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC.list}"/></svg><span>내 작업실로 이동</span></button>
+    <div>${menuHTML("page", ["list"])}</div>`;
 }
 $(".side-tog").addEventListener("click", () => {
   if (onPage()) return floatMenu($("#float-menu").hidden);
@@ -568,10 +566,8 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.want) { S.want = { ...S.want, [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
-  if (b.dataset.remove && confirm("이 제품을 지울까요? 되돌릴 수 없습니다.")) {
-    DB.items.splice(Number(b.dataset.remove), 1);
-    if (!DB.items.length) DB.items.push(newProduct());
-    DB.at = 0; S = DB.items[0]; look("list");
+  if (b.dataset.remove && confirm(`이 제품을 지울까요? 되돌릴 수 없습니다.${DB.items[Number(b.dataset.remove)].mall ? " 안경원 도매몰에서도 내려갑니다." : ""}`)) {
+    mlRemove(DB.items[Number(b.dataset.remove)]);
   }
 });
 $("#full").addEventListener("change", (e) => {
@@ -626,9 +622,11 @@ if (location.hash.startsWith("#b=")) {
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "asks", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
+startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
+startMallLink(); // 안경원 도매몰 (mall_link.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인
