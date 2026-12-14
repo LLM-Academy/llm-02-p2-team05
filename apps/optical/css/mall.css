@@ -67,6 +67,9 @@ a.main:hover { background: var(--ink-2); }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-size: 17px; font-weight: 700; }
 .mark.lg { width: 72px; height: 72px; font-size: 26px; }
+.mark.logo { width: auto; min-width: 48px; height: 48px; padding: 0 10px; border-radius: 10px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.mark.logo.lg { height: 72px; min-width: 72px; }
+.mark.logo img { display: block; height: 100%; width: auto; max-width: 120px; object-fit: contain; }
 .peek { color: var(--sub); font-size: 15px; }
 .blank, .wait { padding: 32px; border-radius: var(--r); background: var(--warm); color: var(--sub); }
 .empty { margin-top: 20px; padding: 64px 24px; border-radius: var(--r-lg); background: var(--warm); text-align: center; }

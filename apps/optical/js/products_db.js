@@ -77,6 +77,9 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         detail: (() => {
           const c = (Array.isArray(p.pages) ? p.pages : []).find((g) => g.listing_type === "optician" && g.approved_at)?.copy || null;
           if (c?.brand_page?.logo) c.brand_page.logo = pubUrl(c.brand_page.logo);
+          // 브랜드 로고: 승인된 상세 문구에 있는 로고를 브랜드 목록에도 씁니다 (글자 원 대신)
+          const bo = brands.find((x) => x.id === brandIds.get(key));
+          if (bo && !bo.logo && c?.brand_page?.logo) bo.logo = c.brand_page.logo;
           return c;
         })(),
       });
