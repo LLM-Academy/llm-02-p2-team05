@@ -206,3 +206,18 @@ def test_one_key_still_works_like_before(gemini):
     with pytest.raises(llm.AIError):
         llm.ask("summary", {}, {"a": ""})
     llm._key_rest.clear()
+
+
+def test_log_sql_allows_every_name_the_server_uses():
+    """기록 SQL의 허용 목록에 없는 이름이 섞이면 그 요청의 기록이 통째로 거부됩니다 (sql/ai_calls_v3.sql)."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sql = (root / "sql" / "ai_calls_v3.sql").read_text(encoding="utf-8")
+    code = "\n".join(p.read_text(encoding="utf-8") for p in (root / "src").rglob("*.py"))
+    prompts = set(re.findall(r'(?:llm\.ask|review)\(\s*"([a-z_]+)"', code))
+    routes = {"/ai" + r for r in re.findall(r'@router\.post\("(/[a-z]+)"', (root / "src" / "api" / "ai.py").read_text(encoding="utf-8"))}
+    allowed = set(re.findall(r"'([a-z_/]+)'", sql))
+    assert prompts and routes
+    assert prompts <= allowed, prompts - allowed
+    assert routes <= allowed, routes - allowed
