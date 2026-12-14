@@ -194,3 +194,4 @@
 | 2026-12-11 | `so-jung0729` | feat/웹: 안경원에 제안 보내기와 받은 문의 추가 | [#195](https://github.com/LLM-Academy/llm-02-p2-team05/pull/195) | [20261211_web_proposals.md](conversations/20261211_web_proposals.md) |
 | 2026-12-11 | `seongjihan-19` | feat/웹: 카탈로그 레이아웃 틀 10종 추가 | [#196](https://github.com/LLM-Academy/llm-02-p2-team05/pull/196) | [20261211_catalog_layout_templates.md](conversations/20261211_catalog_layout_templates.md) |
 | 2026-12-14 | `lovechoi527` | feat/웹: 예시 버튼을 로그인 없이 열기 | [#197](https://github.com/LLM-Academy/llm-02-p2-team05/pull/197) | [20261214_example_no_login.md](conversations/20261214_example_no_login.md) |
+| 2026-12-14 | `so-jung0729` | docs/기획: 개발자용 관리자 앱에 필요한 것 정리 (화면 맵·배포 구조·에이전트 구조) | [#198](https://github.com/LLM-Academy/llm-02-p2-team05/pull/198) | [20261214_admin_page_needs.md](conversations/20261214_admin_page_needs.md) |
