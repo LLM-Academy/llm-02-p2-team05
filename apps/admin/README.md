@@ -37,6 +37,8 @@ copy .env.example .env
 .venv\Scripts\python -m uvicorn src.main:app --reload --port 8810
 ```
 
+파비콘(EyeOn 로고)은 브랜드 웹 것을 복사해 씁니다. 저장소 맨 위에서 `python .github/scripts/add_shared_to_admin.py`를 한 번 실행합니다 (복사본은 git에 올리지 않음, 배포할 때는 워크플로가 실행).
+
 <http://localhost:8810/>을 엽니다. 로그인 없이 화면만 보려면 `.env`에 `ADMIN_LOGIN=off`를 넣습니다 (Vercel에서는 무시). 키가 비어 있으면 각 화면이 어떤 키가 없는지 알려 줍니다.
 
 테스트 (실제 Supabase·GitHub를 부르지 않음):

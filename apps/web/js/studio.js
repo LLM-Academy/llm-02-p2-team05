@@ -66,16 +66,16 @@ const FOLLOW = {
   skin: { ask: "'피부에 좋다'는 시험 성적서가 있어야 쓸 수 있습니다. 성적서가 있나요?", chips: [["drop", "없어요, 빼 주세요"], ["keep", "있어요"]] },
   unbreak: { ask: "'절대 안 부러진다'는 바이어가 믿지 않는 표현입니다. '탄성이 좋다'로 바꿀까요?", chips: [["swap", "네, 바꿔 주세요"], ["drop", "그냥 빼 주세요"]] },
 };
-const EXAMPLE = { photo: "sample", name: "MUYEONG M-07", type: "optical", shape: "oval", rim: "full", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
+const EXAMPLE = { photo: "sample", name: "무영 M-07", type: "optical", shape: "oval", rim: "full", size: "48-21-145", material: "ti", weight: "14", lenses: "no", colors: ["black", "silver", "brown"], pride: ["light", "flex"], origin: "ok", year: "2005", story: "oem", price: "mid", moq: "30", lead: "60", sample: "paid", email: "hello@example.com" };
 const EXAMPLES = [
   EXAMPLE,
-  { ...EXAMPLE, photo: "s2", name: "MUYEONG B-12", shape: "browline", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
-  { ...EXAMPLE, photo: "s3", name: "MUYEONG H-05", shape: "poly", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
-  { ...EXAMPLE, photo: "s4", name: "MUYEONG C-21", shape: "cat", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
+  { ...EXAMPLE, photo: "s2", name: "무영 B-12", shape: "browline", size: "50-20-145", material: "mix", weight: "22", colors: ["brown", "black"], pride: ["flex"] },
+  { ...EXAMPLE, photo: "s3", name: "무영 H-05", shape: "poly", size: "52-18-140", material: "tiall", weight: "15", colors: ["gold", "silver"] },
+  { ...EXAMPLE, photo: "s4", name: "무영 C-21", shape: "cat", size: "53-17-140", material: "tiall", weight: "16", colors: ["black"] },
 ];
 const EDITS = ["더 짧게", "더 미니멀하게", "글자를 더 크게", "다리 길이 148로 변경"];
 
-const fresh = () => ({ step: "form", shop: "", want: null, kinds: ["page", "book"], tab: "page", a: {}, skip: [], cur: "photo", follow: [], log: [], photo: null, extra: [], okInfo: "", okPage: "", page: { craftFirst: false, short: false, minimal: false, big: false }, changed: [], history: [], undo: [], korean: true });
+const fresh = () => ({ step: "form", kind: "", shop: "", shops: [], want: null, kinds: ["page", "book"], tab: "page", a: {}, skip: [], cur: "photo", follow: [], log: [], photo: null, extra: [], okInfo: "", okPage: "", page: { craftFirst: false, short: false, minimal: false, big: false }, changed: [], history: [], undo: [], korean: true });
 let S = fresh();
 let picked = [];
 let error = "";
@@ -84,13 +84,16 @@ let DB = { items: [S], at: 0, brand: {}, site: {} }; // site.name: 브랜드 이
 let view = "home"; // 제품과 상관없는 화면(home, list). null이면 S.step을 보여 줍니다.
 let shared = false; // 바이어가 링크로 연 화면
 let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않습니다.
+// 예전 순서(판매처를 먼저 고름)로 저장한 제품: 고른 판매처에 맞는 유형을 채우고, 승인 전이면 홍보물부터 이어 갑니다.
+const OLD_KIND = { mall: "general", optician: "optician", kids: "optician", select: "fashion", us: "set", jp: "set" };
+const oldShop = (x) => { const kind = x.kind || OLD_KIND[x.shop] || ""; return { kind, ...(x.step === "shop" && !x.okPage ? { step: kind ? "page" : "type" } : {}) }; };
 function loadDB() {
   DB = { items: [fresh()], at: 0, brand: {}, site: {} };
   const key = saveKey(); // 로그인 전이면 null
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -113,7 +116,8 @@ const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.phot
 const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + designKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
-const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (!["page", "share"].includes(step) || !!S.shop));
+// 홍보물은 유형을 고른 뒤에, 판매처 고르기는 홍보물을 승인한 뒤에 엽니다.
+const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (step === "type" || (!!S.kind && (step !== "shop" || approved()))));
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
 const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
@@ -136,7 +140,7 @@ function prompt() {
   if (S.step === "info") {
     if (S.follow.length) return { ...FOLLOW[S.follow[0]], place: "위에서 골라 주세요" };
     if (S.cur) return { ...Q[S.cur], skip: !["photo", "name"].includes(S.cur) };
-    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["shop", "판매처 추천 받기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
+    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["type", "유형 고르기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
     const left = ORDER.filter(isOpen).length;
     return { ask: "AI가 이렇게 정리했습니다. 맞나요?", hint: (left ? `답하지 않은 ${left}개는 빼거나 'Ask us'로 씁니다. ` : "") + "틀린 곳이 있으면 안경 주변의 글을 누르거나, 입력한 내용으로 돌아가 고치세요.", chips: [["ok", "맞아요", "go"], ["fix", "틀린 곳 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
   }
@@ -242,8 +246,8 @@ function go(step) {
 // 승인: 직접 올린 사진은 쓸 권리를 한 번 더 확인합니다 (내보내기 화면의 체크).
 function approvePage() {
   if (S.photo) return go("share");
-  S.okPage = pageKey(); me("승인하기"); say("승인했습니다. 내보낼 수 있습니다.");
-  go("share");
+  S.okPage = pageKey(); me("승인하기"); say(shopDone() ? "승인했습니다. 내보낼 수 있습니다." : "승인했습니다. 보낼 판매처를 골라 주세요.");
+  go(shopDone() ? "share" : "shop");
 }
 
 function look(name) { view = name; error = ""; render(); $("#full").scrollTop = 0; }
@@ -254,7 +258,7 @@ function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 function exampleItems(ready) {
   return EXAMPLES.map((a, i) => {
     const p = { ...fresh(), ex: true, a: { ...structuredClone(a), ...DB.brand }, cur: null };
-    if (i || ready) { p.shop = "mall"; p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "share"; }
+    if (i || ready) { p.kind = "optician"; p.shops = ready ? ["s2", "s1"] : ["R2"]; p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "share"; }
     return p;
   });
 }
@@ -412,7 +416,7 @@ function render() {
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
-  if (["list", "asks", "share"].includes(screen)) loadMarket();
+  if (["list", "asks", "share", "shop"].includes(screen)) loadMarket();
 }
 // 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
 function rerender() { if (!["signup", "role", "biz", "link"].includes(view)) render(); }
@@ -487,9 +491,7 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.qv) choose(b.dataset.qv);
   if (b.dataset.fset) { const k = b.dataset.fset, v = b.dataset.v; setField(k, S.a[k] === v ? "" : v); document.querySelector(`[data-fset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
-  if (b.dataset.wtog) { const k = b.dataset.wtog, v = b.dataset.v, cur = wants()[k]; S.want = { ...wants(), [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; render(); document.querySelector(`[data-wtog="${k}"][data-v="${v}"]`)?.focus(); }
-  if (b.dataset.want) { S.want = { ...wants(), [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
-  if (b.dataset.shop) { S.shop = b.dataset.shop; S.korean = SHOPS.find((x) => x.id === S.shop).where === "국내"; say(`${shopName()}용으로 만들기로 했습니다.`); act("page"); }
+  if (b.dataset.want) { S.want = { ...S.want, [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
   if (b.dataset.remove && confirm("이 제품을 지울까요? 되돌릴 수 없습니다.")) {
     DB.items.splice(Number(b.dataset.remove), 1);
@@ -546,11 +548,11 @@ if (location.hash.startsWith("#b=")) {
   catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>This link is incomplete</h1><p>Please ask the sender for the link again.</p></div>'; }
 } else if (demoScreen) {
   demo = true; MK = demoMarket();
-  DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "MUYEONG" } };
+  DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
   S = DB.items[0];
   S.okPage = pageKey();
   if (["home", "list", "asks", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
-  else go(["form", "info", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
+  else go(["form", "info", "type", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기

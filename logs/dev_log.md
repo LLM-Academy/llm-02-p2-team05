@@ -209,3 +209,8 @@
 | 2026-12-14 | `so-jung0729` | feat/서버: 도매몰 제품 표 5개와 승인 올리기 함수 SQL 추가 | [#211](https://github.com/LLM-Academy/llm-02-p2-team05/pull/211) | [20261214_products_sql.md](conversations/20261214_products_sql.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 옛 시연 화면 이름을 정한 가상 이름으로 맞춤 | [#212](https://github.com/LLM-Academy/llm-02-p2-team05/pull/212) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 가상 이름의 영문 표 추가 (2단계) | [#213](https://github.com/LLM-Academy/llm-02-p2-team05/pull/213) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
+| 2026-12-14 | `lovechoi527` | docs/데이터: 스튜디오 화면의 MUYEONG 표기를 무영으로 변경 | [#214](https://github.com/LLM-Academy/llm-02-p2-team05/pull/214) | [20261214_demo_studio_names.md](conversations/20261214_demo_studio_names.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 판매처 고르기를 홍보물 승인 뒤로 옮기고 여러 곳을 고르게 함 | [#215](https://github.com/LLM-Academy/llm-02-p2-team05/pull/215) | [20261214_shop_pick.md](conversations/20261214_shop_pick.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 내보내기를 판매처별 영업 문구와 파일 화면으로 바꿈 | [#216](https://github.com/LLM-Academy/llm-02-p2-team05/pull/216) | [20261214_pitch_files.md](conversations/20261214_pitch_files.md) |
+| 2026-12-14 | `pmj1124` | fix/웹: 고르는 표시를 모두 네모로 통일 | [#217](https://github.com/LLM-Academy/llm-02-p2-team05/pull/217) | [20261214_square_checks.md](conversations/20261214_square_checks.md) |
+| 2026-12-14 | `so-jung0729` | feat/관리자: 관리자 웹에 EyeOn 파비콘 넣기 | [#218](https://github.com/LLM-Academy/llm-02-p2-team05/pull/218) | [20261214_admin_favicon.md](conversations/20261214_admin_favicon.md) |

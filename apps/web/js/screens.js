@@ -164,13 +164,13 @@ function homeHTML() {
 
 /* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
 const MENU = [["list", "내 작업실"], ["asks", "받은 문의"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
-const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["shop", "판매처 추천"], ["page", "홍보물 확인·수정"], ["share", "내보내기"]];
+const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"], ["shop", "판매처 고르기"], ["share", "내보내기"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
   if (!started(S)) { const i = DB.items.findIndex(started); if (i >= 0) { DB.at = i; S = DB.items[i]; } }
   S.tab = kind; goal = canOpen("page") ? "" : kind;
   if (!goal) return act("page");
-  go(confirmed() && hasMinimum() ? "shop" : started(S) && S.step !== "form" ? "info" : "form");
+  go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
   const making = !["list", "asks", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
@@ -178,7 +178,7 @@ function renderSide(screen) {
   const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
   $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${k === "asks" ? asksLabel() : t}</button>`).join("");
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
-  const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: !!S.shop, page: approved(), share: false };
+  const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: approved() && shopDone(), page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
   const which = items.length > 1 ? `<select aria-label="제품 고르기">${items.map(([p, i]) => `<option value="${i}"${p === S ? " selected" : ""}>${name(p)}</option>`).join("")}</select>` : `<b>${name(S)}</b>`;
   $(".steps").hidden = !making;
@@ -193,13 +193,14 @@ function listHTML() {
   const state = (p) => withProduct(p, () => {
     const left = ORDER.filter(isOpen).length;
     if (!confirmed()) return S.step === "form" ? ["정보 입력 중", "이어서 적기", "form"] : left ? [`질문 ${left}개 남음`, "이어서 답하기", "info"] : ["내용 확인 필요", "확인하기", "info"];
-    if (!S.shop) return ["판매처 고르기 전", "판매처 고르기", "shop"];
-    return approved() ? ["승인함", "내보내기", "share"] : ["승인 전", "홍보물 보기", "page"];
+    if (!S.kind) return ["유형 고르기 전", "유형 고르기", "type"];
+    if (!approved()) return ["승인 전", "홍보물 보기", "page"];
+    return shopDone() ? ["승인함", "내보내기", "share"] : ["판매처 고르기 전", "판매처 고르기", "shop"];
   });
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
     const at = STEPS.findIndex(([k]) => k === step);
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.shop ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
@@ -441,8 +442,9 @@ let kindPick = "";
 function typeHTML() {
   const ai = TYPE_AI, pick = kindPick || S.kind || "";
   const card = ([k, name, where, order, tone, send, note]) => `<li><button type="button" class="kd${pick === k ? " on" : ""}" data-do="kind-${k}" aria-pressed="${pick === k}">
-      <span class="kd-top"><span class="kd-check" aria-hidden="true"></span><strong>${name}</strong>${ai?.pick === k ? `<span class="kd-ai">AI 추천</span>` : ""}</span>
+      <span class="kd-top"><strong>${name}</strong>${ai?.pick === k ? `<span class="kd-ai">AI 추천</span>` : ""}</span>
       <span class="kd-where">${where}</span>
+      <span class="kd-check" aria-hidden="true"></span>
             <dl><div><dt>앞에 오는 내용</dt><dd>${order}</dd></div><div><dt>글</dt><dd>${tone}</dd></div><div><dt>보내는 글</dt><dd>${send}</dd></div><div><dt>안경원 웹</dt><dd>${note}</dd></div></dl></button></li>`;
   const chosen = KINDS.find(([k]) => k === pick);
   return `<div class="wide kpage"><div class="head"><h1>유형 고르기</h1></div>
@@ -452,43 +454,67 @@ function typeHTML() {
     <div class="kd-bar"><p>한 번에 한 유형만 만듭니다. 다른 유형도 원하면 나중에 같은 요약 카드로 다시 고를 수 있습니다.</p>
       <p class="acts"><button type="button" class="link" data-do="kind-skip">팔 곳이 이미 정해져 있어요</button><button type="button" class="main" data-do="kind-go"${chosen ? "" : " disabled"}>${chosen ? `${chosen[1]}용으로 만들기` : "유형을 골라 주세요"}</button></p></div></div>`;
 }
-/* 7. 판매처 추천: 가격대·나이대·스타일·국내외로 3곳. 예시 판매처이며 실제 업체가 아닙니다. */
-const SHOPS = [
-  { id: "mall", name: "국내 온라인 쇼핑몰", where: "국내", price: ["low", "mid"], age: ["young", "middle", "kids"], style: ["design", "price"], does: "손님이 상세페이지를 보고 바로 삽니다." },
-  { id: "optician", name: "동네 안경원 (도매 납품)", where: "국내", price: ["mid", "high"], age: ["middle", "senior"], style: ["fit", "material"], does: "안경원 주인이 카탈로그를 보고 샘플을 주문합니다." },
-  { id: "select", name: "안경 편집숍", where: "국내", price: ["mid", "high"], age: ["young"], style: ["design", "few"], does: "브랜드 이야기와 디자인을 중요하게 봅니다." },
-  { id: "kids", name: "어린이·학생 안경점", where: "국내", price: ["low", "mid"], age: ["kids"], style: ["fit", "price"], does: "튼튼함과 편한 착용감을 먼저 봅니다." },
-  { id: "us", name: "해외 바이어 (미국)", where: "해외", price: ["mid", "high"], age: ["young", "middle"], style: ["design", "material"], does: "영문 카탈로그와 거래 조건을 보고 연락합니다." },
-  { id: "jp", name: "해외 바이어 (일본)", where: "해외", price: ["high"], age: ["middle", "senior"], style: ["material", "fit"], does: "가벼운 소재와 마감을 꼼꼼히 봅니다." },
+/* 9. 판매처 고르기: 홍보물을 승인한 뒤, 고른 유형에 맞는 곳만 최대 3곳 (docs/agent/20261210_agent_plan_v3.md 3-5절).
+   안경원 웹에 매장 정보를 적은 안경원(MK.shops)이 있으면 그곳을, 없으면 가상 판매처를 보여 줍니다.
+   가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값이며 실제 업체가 아닙니다. */
+const MALLS = [
+  { id: "R1", kind: "fashion", name: "소소편집숍", what: "패션 편집숍", price: ["low", "mid"], ages: ["young"], first: "착용 컷, 색상" },
+  { id: "R3", kind: "fashion", name: "루아셀렉트", what: "고가 편집숍", price: ["high"], ages: ["young", "middle"], first: "만듦새, 소재" },
+  { id: "R2", kind: "optician", name: "해온안경유통", what: "안경 체인 납품 유통", price: ["low", "mid"], ages: ["young", "middle"], first: "착용감, 무게, 납기" },
+  { id: "R4", kind: "optician", name: "로하안경센터", what: "안경 전문점", price: ["high"], ages: ["middle", "senior"], first: "착용감, 부위 사진" },
+  { id: "E1", kind: "optician", name: "눈결몰", what: "온라인 안경 전문몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 착용감" },
+  { id: "R5", kind: "general", name: "아이모아몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 최소 주문" },
+  { id: "E2", kind: "general", name: "한바구니몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 최소 주문" },
 ];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
-const WHERE = [["all", "국내·해외 모두"], ["국내", "국내"], ["해외", "해외"]];
-const shopName = (p = S) => (SHOPS.find((x) => x.id === p.shop) || { name: "" }).name;
-const madeText = () => `${shopName()}용`;
+const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매처"])[1];
+const madeText = () => `${kindName()}용`;
+const shopDone = () => !!(S.shops?.length || S.shop || S.kind === "set"); // S.shop: 순서를 바꾸기 전에 저장한 제품
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
-const wants = () => ({ price: S.a.price || "mid", age: (DB.brand.target || ["young"])[0], style: myStyle(), where: "all", ...S.want });
-function shopPicks() {
-  const w = wants(), style = w.style;
-  return SHOPS.filter((x) => w.where === "all" || x.where === w.where).map((x) => {
-    const why = [], st = style.filter((k) => x.style.includes(k));
-    if (x.price.includes(w.price)) why.push(`가격대 ${label(PRICES, w.price)}에 맞습니다`);
-    if (x.age.includes(w.age)) why.push(`${label(TARGETS, w.age)} 손님이 많이 찾습니다`);
-    if (st.length) why.push(`고른 스타일(${st.map((k) => label(STYLES, k)).join(", ")})을 중요하게 봅니다`);
-    if (x.where === "해외" && S.a.origin === "ok") why.push("Made in Korea를 확인해 영문 자료에 쓸 수 있습니다");
-    return { ...x, why, score: why.length };
-  }).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, 3);
+const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?.age ? [S.want.age] : DB.brand.target?.length ? DB.brand.target : ["young"] });
+let wantOpen = false; // "조건 바꾸기"를 펼쳤는지
+// 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
+function shopPool() {
+  const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], styles: x.styles || [], first: "", send: true }));
+  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => S.kind === "set" || x.kind === S.kind);
 }
+// 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
+function shopPicks(ai = aiShops()) {
+  const w = wants(), mine = myStyle(), all = shopPool().map((x) => {
+    // 안경원이 매장 정보에 적은 중시하는 점(styles)과 브랜드 강점이 겹치면 맞는 점으로 셉니다.
+    const both = x.ages.filter((k) => w.ages.includes(k)), same = (x.styles || []).filter((k) => mine.includes(k));
+    const hit = { price: x.price.includes(w.price), age: both.length > 0, style: same.length > 0 };
+    return { ...x, both, same, hit, score: hit.price + hit.age + hit.style };
+  });
+  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown }; }).filter(Boolean);
+  return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).slice(0, 3);
+}
+const pickedShops = (list = shopPicks()) => (S.shops || []).filter((id) => list.some((x) => x.id === id));
 function shopHTML() {
-  const w = wants(), ai = aiShops(), base = shopPicks();
-  // AI가 고른 곳이 있으면 그 순서와 이유로, 없으면 규칙으로 고른 곳을 보여 줍니다.
-  const picks = ai?.picks.length ? ai.picks.map((p) => ({ ...SHOPS.find((x) => x.id === p.id), why: [p.reason, p.unknown && `확인할 것: ${p.unknown}`].filter(Boolean) })) : base;
-  const tip = ai?.wait ? busyHTML("AI가 판매처를 고르고 있습니다.") : ai?.picks.length ? "AI가 안경 정보를 읽고 골랐습니다. 예시 판매처이며 실제 업체가 아닙니다." : "적은 정보로 맞는 판매처를 골랐습니다. 예시 판매처이며 실제 업체가 아닙니다.";
-  const pick = (k, list) => `<div class="bf-chips" role="group" aria-label="${{ price: "가격대", age: "나이대", where: "국내·해외" }[k]}">${list.map(([v, t]) => `<button type="button" data-want="${k}" data-v="${esc(v)}" aria-pressed="${w[k] === v}">${esc(t)}</button>`).join("")}</div>`;
-  return `<div class="wide"><div class="head"><h1>판매처 추천</h1></div><div class="tip">${tip}</div>
-    <div class="want"><div><h2>가격대</h2>${pick("price", PRICES)}</div><div><h2>나이대</h2>${pick("age", TARGETS)}</div><div><h2>스타일</h2><div class="bf-chips" role="group" aria-label="스타일">${STYLES.map(([v, t]) => `<button type="button" data-wtog="style" data-v="${v}" aria-pressed="${w.style.includes(v)}">${t}</button>`).join("")}</div></div><div><h2>국내·해외</h2>${pick("where", WHERE)}</div></div>
-    ${picks.length ? `<ul class="designs shops">${picks.map((x, i) => `<li${S.shop === x.id ? ' class="on"' : ""}><div><small>${i + 1}위 · ${x.where}</small><strong>${esc(x.name)}</strong><span>${esc(x.does)}</span></div><ul>${x.why.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><button type="button" class="${S.shop === x.id ? "main" : "sub"}" data-shop="${x.id}">${S.shop === x.id ? "고른 판매처 (다시 고르기)" : "이 판매처로 선택"}</button></li>`).join("")}</ul>`
-      : `<div class="empty"><h2>맞는 판매처가 없습니다</h2><p>위의 조건을 바꿔 보세요.</p></div>`}
-    <p class="tip below">맞는 곳이 없으면 위의 조건을 바꾸거나, <button type="button" class="link" data-do="form">제품 정보</button>를 고쳐 보세요.</p></div>`;
+  const head = `<div class="head"><h1>판매처 고르기</h1></div>`;
+  if (S.kind === "optician" && marketWaiting()) return `<div class="wide kpage spage">${head}<div class="tip">${busyHTML("안경원 목록을 불러오고 있습니다.")}</div></div>`;
+  const w = wants(), ai = aiShops(), list = shopPicks(ai), on = pickedShops(list), n = on.length, real = !demo && list.some((x) => x.send);
+  const fit = (ok, yes, no, list, vs) => vs.length ? `<span class="sp-fit${ok ? " ok" : ""}">${ok ? yes : no}<small>${esc(labels(list, vs))}</small></span>` : "";
+  const card = (x) => {
+    const got = on.includes(x.id), none = [!x.price.length && "가격대", !x.ages.length && "주 손님"].filter(Boolean);
+    const unknown = x.unknown || [...none, ...(x.kind === "optician" ? [!(x.styles || []).length && "찾는 스타일", "거래 조건"].filter(Boolean) : ["입점 조건", "수수료"])].join(", ");
+    return `<li><button type="button" class="kd sp${got ? " on" : ""}" data-do="pick-${esc(x.id)}" aria-pressed="${got}">
+      <span class="kd-top"><strong>${esc(x.name)}</strong></span>
+      <span class="kd-where">${esc(x.what)}</span>
+      <span class="kd-check" aria-hidden="true"></span>
+      <dl><div class="sp-why"><dt>맞는 이유</dt><dd>${x.why ? `<span>${esc(x.why)}</span>` : ""}${fit(x.hit.price, "가격대가 맞습니다", "가격대는 다릅니다", PRICES, x.price)}${fit(x.hit.age, "주 손님이 같습니다", "주 손님은 다릅니다", TARGETS, x.hit.age ? x.both : x.ages)}${fit(x.hit.style, "중시하는 점이 맞습니다", "중시하는 점은 다릅니다", STYLES, x.hit.style ? x.same : x.styles || [])}</dd></div>
+        <div><dt>아직 모름</dt><dd>${esc(unknown)}</dd></div>
+        <div><dt>보내는 방법</dt><dd>${x.send ? "여기서 바로 보냅니다" : "글과 파일을 받아 직접 보냅니다"}</dd></div></dl></button></li>`;
+  };
+  const chips = (k, t, opts, cur) => `<div><h2>${t}</h2><div class="bf-chips" role="group" aria-label="${t}">${opts.map(([v, name]) => `<button type="button" data-want="${k}" data-v="${esc(v)}" aria-pressed="${cur.includes(v)}">${esc(name)}</button>`).join("")}</div></div>`;
+  return `<div class="wide kpage spage">${head}
+    <p class="tip">승인한 홍보물을 보낼 곳을 골라 주세요. 여러 곳을 골라도 됩니다.${real ? "" : " 예시 판매처이며 실제 업체가 아닙니다."}</p>
+    ${ai?.wait ? busyHTML("AI가 맞는 판매처를 고르고 있습니다.") : ""}
+    <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span><span>${esc(label(PRICES, w.price))}</span><span>${esc(labels(TARGETS, w.ages))}</span></p><button type="button" class="link" data-do="want-open" aria-expanded="${wantOpen}">${wantOpen ? "조건 닫기" : "조건 바꾸기"}</button></div>
+    ${wantOpen ? `<div class="sp-want">${chips("price", "가격대", PRICES, [w.price])}${chips("age", "주 고객", TARGETS, w.ages)}<div><h2>유형</h2><p>${esc(S.kind === "set" ? "정하지 않음" : kindName())} <button type="button" class="link" data-do="type">유형 바꾸기</button></p></div></div>` : ""}
+    ${list.length ? `<ul class="kinds sp-${list.length}">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>위의 조건을 바꾸거나 다른 유형을 골라 주세요. 판매처를 고르지 않아도 링크와 PDF는 받을 수 있습니다.</p></div>`}
+    <div class="kd-bar"><p>${list.length && list.length < 3 ? `맞는 곳이 ${list.length}곳이라 있는 만큼만 보여 드립니다.` : "보낼 글은 다음 화면에서 준비합니다. 아직 아무것도 보내지 않습니다."}</p>
+      <p class="acts"><button type="button" class="link" data-do="page">홍보물 다시 보기</button><button type="button" class="main" data-do="shops-go"${n || !list.length ? "" : " disabled"}>${n ? `${n}곳에 보낼 글 쓰기` : list.length ? "보낼 곳을 골라 주세요" : "판매처 없이 내보내기"}</button></p></div></div>`;
 }
 
 /* 카탈로그 */
@@ -537,19 +563,22 @@ function qrSVG() {
 function shareHTML() {
   const list = checks(), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
   const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></div>` : "";
-  const to = shopName() ? `${esc(shopName())} 담당자` : "판매처 담당자";
   if (!approved()) return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn}
     <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
       ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
       <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>보내도 됩니다</button><button type="button" class="sub" data-do="buyer">판매처 담당자 화면 보기</button><button type="button" class="sub" data-do="page">고치러 가기</button></p></div></div></div>`;
-  return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">다른 판매처용도 만들기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
-    <div class="ways">
-      <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
-        ${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 카탈로그나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}${freeOn() && !S.photo ? "<p class=\"caution\">AI 디자인은 링크와 PDF에 그대로 나옵니다. QR에는 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>" : ""}`}
-        <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
-      <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
-        <p class="acts"><button type="button" class="main" data-do="pdf-page">상세페이지 PDF</button><button type="button" class="sub" data-do="pdf-book">카탈로그 PDF</button></p></section>
-    </div>${proposeHTML()}${messageHTML()}</div>`;
+  const shops = pitchShops(), none = shops[0].id === "any", real = shops.filter((x) => x.send), qr = S.photo ? "" : qrSVG();
+  const file = (kind, name, what, act) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${viewHTML(kind)}</div></div><div><h3>${name}</h3><p>${what}</p><button type="button" class="sub" data-do="${act}" aria-label="${name} PDF 받기">PDF 받기</button></div></li>`;
+  return `<div class="wide kpage pt"><div class="head"><h1>영업 문구와 파일</h1></div>
+    <p class="tip">${none ? "보낼 글과 파일을 준비했습니다." : "판매처마다 보낼 글을 준비했습니다."} 읽어 보고 고친 뒤 보내 주세요. 대표님이 누르기 전에는 아무것도 나가지 않습니다.</p>${warn}
+    <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span>${none ? "" : `<span>고른 곳 ${shops.length}곳${real.length ? `, 보냄 ${real.filter((x) => sentTo(x.id)).length}곳` : ""}</span>`}</p><button type="button" class="link" data-do="shop">판매처 ${none ? "" : "다시 "}고르기</button></div>
+    <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${pitchTextHTML(shops)}</section>
+    <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 파일</h2>
+      <ul>${file("page", "상세페이지", "승인한 상세페이지", "pdf-page")}${file("book", "카탈로그", "같은 정보로 만든 책자", "pdf-book")}</ul>
+      <p class="pt-tip">인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
+      <div class="pt-link"><h3>상세페이지 링크</h3>${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. PDF로 보내 주세요.</p>" : `<p>받는 분은 로그인 없이 볼 수 있습니다. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${freeOn() ? `<p class="caution">QR에는 AI 디자인을 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>` : ""}`}${local && !S.photo ? `<p class="caution">지금은 이 컴퓨터에서만 열립니다.</p>` : ""}
+        <p class="acts">${S.photo ? "" : `<button type="button" class="sub" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="link" data-do="buyer">받는 분 화면 보기</button></p>
+        ${S.photo ? "" : `<details><summary>QR 보기</summary>${qr ? `<div class="qr">${qr}</div>` : `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</details>`}</div></aside></div></div>`;
 }
 
 /* 바이어 페이지 */
@@ -599,8 +628,22 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
-  if (what === "kind-go") { S.kind = kindPick; return go("shop"); }
-  if (what === "kind-skip") { S.kind = "set"; return go("shop"); }
+  if (what === "kind-go" || what === "kind-skip") { // 유형을 바꾸면 순서와 말투가 달라지므로 다시 승인받고 판매처도 다시 고릅니다
+    const kind = what === "kind-skip" ? "set" : kindPick || S.kind;
+    if (kind !== S.kind) { S.kind = kind; S.shop = ""; S.shops = []; S.okPage = ""; }
+    kindPick = ""; return act("page");
+  }
+  if (what === "want-open") { wantOpen = !wantOpen; render(); return document.querySelector('[data-do="want-open"]')?.focus(); }
+  if (what === "shops-go") {
+    S.shops = pickedShops();
+    pt = { ...NO_PITCH };
+    return go("share");
+  }
+  if (what.startsWith("pick-")) {
+    const id = what.slice(5), cur = S.shops || [];
+    S.shops = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    render(); return [...document.querySelectorAll(".sp")].find((x) => x.dataset.do === what)?.focus();
+  }
   if (what.startsWith("kind-")) { kindPick = what.slice(5); return render(); }
   if (what === "confirm") { // 남은 질문은 'Ask us'로 두고 확인합니다
     if (S.follow.length) return;
@@ -615,15 +658,16 @@ function act(what, button) {
     if (AI.text && S.sum?.key !== copyKey()) aiSummary();
     return;
   }
-  if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 판매처 추천 → 홍보물 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
+  if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 홍보물 → 판매처 고르기 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
     const i = DB.items.findIndex((p) => started(p));
     if (i < 0) return act("new");
-    return openItem(started(S) ? DB.at : i, what === "feat-shop" ? "shop" : S.shop ? "page" : "shop");
+    const at = started(S) ? DB.at : i, p = DB.items[at];
+    return openItem(at, !p.kind ? "type" : what === "feat-shop" && approved(p) ? "shop" : "page");
   }
   if (what === "page") { goal = ""; go("page"); aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
-  if (what === "approve") { S.okPage = pageKey(); return go("share"); }
+  if (what === "approve") { S.okPage = pageKey(); return go(shopDone() ? "share" : "shop"); }
   if (what === "copy-link") return copy(shareLink(), button);
   if (what === "pdf-page") return printView("buyer");
   if (what === "pdf-book") return printView("more");
