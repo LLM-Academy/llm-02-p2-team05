@@ -3183,3 +3183,11 @@
 - 변경 내용
 
     (PR 본문에 변경 내용 없음)
+
+### [#223](https://github.com/LLM-Academy/llm-02-p2-team05/pull/223) fix/관리자: 운영 배포와 오류 화면 보완
+
+- `so-jung0729` · `fix/admin-prod-deploy` → `dev` · 12:45 병합 · 파일 4개 · +50 −3
+- 대화 기록: 없음
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
