@@ -239,3 +239,4 @@
 | 2026-12-14 | `seongjihan-19` | fix/안경원: 도매몰 제품을 새 제품 표 구조로 읽기 | [#245](https://github.com/LLM-Academy/llm-02-p2-team05/pull/245) | [20261214_optical_products_schema.md](conversations/20261214_optical_products_schema.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 회원가입을 브랜드만 받고 안경원 도매몰 링크 넣기 | [#246](https://github.com/LLM-Academy/llm-02-p2-team05/pull/246) | [20261214_signup_brand_only.md](conversations/20261214_signup_brand_only.md) |
 | 2026-12-14 | `lovechoi527` | feat/optical: 헤더 EYEON 로고 이미지 적용, 사이드 목록 위 공백 수정 | [#247](https://github.com/LLM-Academy/llm-02-p2-team05/pull/247) | [20261214_optical_category_prototype.md](conversations/20261214_optical_category_prototype.md) |
+| 2026-12-14 | `lovechoi527` | docs/plan: 안경원 카테고리 재구성 프로토타입 v2와 목업 v2 추가 | [#248](https://github.com/LLM-Academy/llm-02-p2-team05/pull/248) | [20261214_optical_category_prototype.md](conversations/20261214_optical_category_prototype.md) |
