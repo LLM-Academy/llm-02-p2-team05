@@ -404,6 +404,7 @@ function render() {
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   document.body.dataset.screen = screen; syncSide();
+  if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
@@ -414,7 +415,7 @@ function render() {
   syncSteps();
   if (full) {
     $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
-    if (screen === "home") homeMotion(); else wallOff?.();
+    if (screen === "home") homeMotion();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
@@ -608,7 +609,7 @@ document.addEventListener("click", (e) => {
   (page ? page.querySelector(".contact") : e.target.closest(".cv-page")).scrollIntoView({ block: page ? "start" : "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-$("#home").addEventListener("click", () => look("home"));
+$("#home").addEventListener("click", () => { if (view === "home") hvGo(""); look("home"); });
 $("#mine").addEventListener("click", () => look("list"));
 $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
 $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
