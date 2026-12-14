@@ -357,3 +357,37 @@ def test_quiet_model_is_given_up(monkeypatch):
     with pytest.raises(llm.AIError, match="시간"):
         llm._gemini_live("m", {}, 45, 15)
     assert next(clock) <= 30
+
+
+@pytest.mark.parametrize(("note", "seen", "school"), [
+    ("17세 여학생", False, True), ("10대 모델", True, True), ("10대 소녀", False, True), ("a teenage girl", False, True),
+    ("대학생 느낌의 25살 여성", False, False), ("30대 남성", False, False), ("19세 여성", False, False),
+])
+def test_teens_written_in_note_wear_school_clothes(monkeypatch, note, seen, school):
+    from src.agent import wearing
+
+    fake(monkeypatch, {"ok": True, "reason": "", "teen": seen, "person": "a person", "place": "", "clothes": "a satin dress", "action": ""})
+    plan = wearing.read_note(note, "1")
+    text = wearing.wear_prompt("1", "half", "front", "dark", plan)
+    assert plan["teen"] is school
+    assert ("school cardigan" in text) is school and ("satin dress" in text) is not school
+
+
+def test_product_cuts_follow_angle_and_mark_guesses(monkeypatch):
+    from src.agent import wearing
+
+    said = []
+    monkeypatch.setattr(llm, "draw", lambda text, *a: said.append(text) or photo())
+    monkeypatch.setattr(wearing, "look", lambda *a: {"status": "same", "diff": []})
+    for angle in wearing.ANGLES:
+        got = wearing.make(photo(), "product", "1", "front", "studio", 1, angle=angle)
+        assert wearing.ANGLES[angle] in said[-1] and "no person" in said[-1]
+        assert got["guess"] is (angle in ("a45", "side")) is ("plain temples" in said[-1])
+    assert wearing.make(photo(), "wear", "1", "front", "studio", 1, angle="side")["guess"] is False
+    assert client.post("/ai/wear", files={"photo": ("a.jpg", b"x")}, data={"angle": "back"}).status_code == 422
+
+
+def photo() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (600, 400), "white").save(buf, "JPEG")
+    return buf.getvalue()
