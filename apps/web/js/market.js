@@ -124,10 +124,17 @@ const pitchFirst = (x) => (forMall(x) ? mallMessage() : firstMessage(x.id === "a
 // 고친 글은 제품에 저장합니다(S.pitch). 홍보물이나 유형이 바뀌면 사실이 달라질 수 있어 처음 글부터 다시 씁니다.
 const pitchKey = (p = S) => JSON.stringify([pageKey(p), p.kind]);
 const pitchOwn = (id) => (S.pitch?.key === pitchKey() ? S.pitch.text[id] : undefined);
+const pitchCheck = (id, p = S) => (p.pitch?.key === pitchKey(p) ? p.pitch.check?.[id] : undefined);
 const pitchText = (x) => pitchOwn(x.id) ?? pitchFirst(x);
-function setPitch(id, text, p = S) {
-  if (p.pitch?.key !== pitchKey(p)) p.pitch = { key: pitchKey(p), text: {} };
-  if (text === undefined) delete p.pitch.text[id]; else p.pitch.text[id] = text;
+function setPitch(id, text, p = S, check) {
+  if (p.pitch?.key !== pitchKey(p)) p.pitch = { key: pitchKey(p), text: {}, check: {} };
+  p.pitch.check ||= {};
+  if (text === undefined) { delete p.pitch.text[id]; delete p.pitch.check[id]; }
+  else {
+    p.pitch.text[id] = text;
+    if (check === undefined) delete p.pitch.check[id];
+    else p.pitch.check[id] = { dropped: check.dropped || [], checked: check.checked !== false };
+  }
 }
 const sentState = (x) => { const p = x.send && sentTo(x.id); return p && (MK.asks.some((q) => q.shop_id === x.id && q.item_key === itemKey()) ? "문의 옴" : p.seen_at ? "제안을 봄" : "보냄"); };
 // 전체를 다시 그리되, 글을 적던 중이면 커서 자리를 지킵니다.
@@ -168,7 +175,7 @@ function pitchTextHTML(list) {
     <h2><label for="pt-text">${any ? "보낼 글" : `${esc(x.name)}에 보낼 글`}</label><small>${mall ? "입점 신청서용 소개 글" : "샘플 제안 메시지"}</small></h2>
     ${writing ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="pt-text" data-id="${id}" rows="7"${x.send ? ' maxlength="600"' : ""}${st || busy || pt.ask === x.id ? " readonly" : ""}>${esc(text)}</textarea>
     <p class="pt-info"><span>승인한 홍보물에 있는 사실만 썼습니다. 도매가는 넣지 않습니다.</span><span id="pt-n">${text.length}자</span></p>
-    ${pitchImagesHTML(x)}<p class="pt-how">${how}</p>${pt.bad[x.id] ? `<p class="error" role="alert">${esc(pt.bad[x.id])}</p>` : ""}${st ? "" : errHTML("msg")}${acts}`}</div>`;
+    ${checkNote(pitchCheck(x.id))}${pitchImagesHTML(x)}<p class="pt-how">${how}</p>${pt.bad[x.id] ? `<p class="error" role="alert">${esc(pt.bad[x.id])}</p>` : ""}${st ? "" : errHTML("msg")}${acts}`}</div>`;
 }
 async function sendPitch(id) {
   const x = pitchShops().find((y) => y.id === id), item = S, me = USER?.id, msg = x ? pitchText(x).trim() : "";

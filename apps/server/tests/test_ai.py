@@ -14,8 +14,14 @@ FACTS = {"무게": "14g, 렌즈 빼고", "크기": "48-21-145", "시작한 해":
 
 
 def fake(monkeypatch, *answers):
-    it = iter(answers)
-    monkeypatch.setattr(llm, "ask", lambda *a, **k: next(it))
+    """AI 답을 차례로 돌려줍니다. 검수 AI(review)에는 다음 답이 problems가 아니면 '문제 없음'을 돌려줍니다."""
+    left = list(answers)
+
+    def ask(name, *a, **k):
+        if name == "review" and not (left and "problems" in left[0]):
+            return {"problems": []}
+        return left.pop(0)
+    monkeypatch.setattr(llm, "ask", ask)
 
 
 @pytest.mark.parametrize("key, raw, want", [
@@ -80,7 +86,7 @@ def test_shops_returns_more_than_three(monkeypatch):
     shops = [{"id": str(i)} for i in range(12)]
     fake(monkeypatch, {"picks": [{"id": str(i), "fit": "잘 맞음" if i < 2 else "모름", "reason": "착용감을 봅니다"} for i in range(12)]})
     picks = tasks.shops({}, {}, shops)["picks"]
-    assert len(picks) == tasks.MAX_SHOPS
+    assert len(picks) == len(shops)  # 맞는 판매처는 개수로 자르지 않음
     assert [p["fit"] for p in picks[:3]] == ["잘 맞음", "잘 맞음", "맞음"]  # 정해진 값이 아니면 "맞음"
 
 
@@ -95,6 +101,13 @@ def test_summary_keeps_all_strengths_with_evidence(monkeypatch):
     out = tasks.summary(FACTS)
     assert [x["name"] for x in out["strengths"]] == ["가벼움", "오랜 경험", "작은 얼굴에 맞음"]  # 3개를 넘어도 남기고, 근거 없음·과장·겹침은 뺌
     assert [x["name"] for x in out["must"]] == ["무게와 착용감"]  # 없는 숫자, 근거 없음은 뺌
+
+
+def test_summary_does_not_limit_strength_count(monkeypatch):
+    facts = {f"근거 {i}": str(i) for i in range(12)}
+    fake(monkeypatch, {"strengths": [{"name": f"강점 {i}", "evidence": [f"근거 {i}"]} for i in range(12)],
+                       "must": [], "customer": "", "nature": "기능", "conflicts": []})
+    assert len(tasks.summary(facts)["strengths"]) == 12
 
 
 def test_kind_picks_one_of_three(monkeypatch):
@@ -128,6 +141,83 @@ def test_live_without_facts_does_not_call_ai(monkeypatch):
     assert tasks.live({}, []) == {"problems": [], "tips": [], "lines": []}
 
 
+BRANDS = [{"id": "F01", "items": [{"id": "G01", "name": "모델 A", "material": "티타늄", "weight": 20}, {"id": "G02", "name": "모델 B", "weight": 31}]},
+          {"id": "F02", "items": [{"id": "G03", "name": "모델 C", "weight": 14}]}, {"id": "F03", "items": []}]
+
+
+def ev(*pairs):
+    return [{"id": i, "key": k} for i, k in pairs]
+
+
+def test_brands_checks_list_numbers_and_evidence(monkeypatch):
+    seen = {}
+
+    def ask(name, data, shape, **k):
+        if name == "review":
+            return {"problems": []}
+        seen.update(data)
+        return {"picks": [
+            {"id": "F09", "reason": "없는 곳", "evidence": ev(("G01", "weight"))},
+            {"id": "F01", "reason": "소재를 보신다면 모델 A가 티타늄이고 20g입니다.", "evidence": ev(("G01", "material"), ("G01", "weight"), ("G03", "weight")), "want": "소재", "unknown": ""},
+            {"id": "F02", "reason": "12g이라 가볍습니다", "evidence": ev(("G03", "weight"))},  # 없는 숫자
+            {"id": "F03", "reason": "근거 없는 곳", "evidence": []}],
+            "items": [{"id": "G01", "reason": "티타늄이라 20g입니다", "evidence": ev(("G01", "weight")), "want": "모르는 기준"},
+                      {"id": "G02", "reason": "31g입니다", "evidence": ev(("G01", "weight"))},  # 다른 안경을 근거로 댐
+                      {"id": "G03", "reason": "14g입니다", "evidence": ev(("G03", "colors"))}],  # 없는 값
+            "sets": [{"id": "F01", "items": ["G02", "G01", "G03"], "reason": "모델 A부터 들이기 좋습니다", "evidence": ev(("G01", "material")), "want": "소재"},
+                     {"id": "F02", "items": ["G01"], "reason": "다른 브랜드 안경", "evidence": ev(("G01", "material"))}]}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.brands({"style": ["소재"], "intro": "연락 010-1234-5678"}, BRANDS)
+    assert "5678" not in seen["shop"]["intro"]
+    assert [p["id"] for p in out["picks"]] == ["F01"]  # 목록 밖, 없는 숫자, 근거 없는 곳은 뺌
+    assert [e["text"] for e in out["picks"][0]["evidence"]] == ["소재 티타늄", "무게 20g"]  # 다른 브랜드 안경(G03)은 근거가 아님
+    assert out["picks"][0]["want"] == "소재" and out["picks"][0]["evidence"][0]["name"] == "모델 A"
+    assert [(x["id"], x["want"]) for x in out["items"]] == [("G01", "")]  # 매장에 없는 기준은 비움
+    assert out["sets"] == [{"id": "F01", "items": ["G02", "G01"], "reason": "모델 A부터 들이기 좋습니다", "want": "소재",
+                            "evidence": [{"id": "G01", "name": "모델 A", "key": "material", "text": "소재 티타늄"}]}]
+
+
+def test_brands_keeps_all_and_ignores_id_numbers(monkeypatch):
+    brands = [{"id": f"F0{n}", "items": [{"id": f"G0{n}", "weight": 14}]} for n in range(1, 6)]
+    fake(monkeypatch, {"picks": [{"id": b["id"], "reason": "색이 3가지입니다" if b["id"] == "F03" else "14g으로 가볍습니다",
+                                  "evidence": ev((b["items"][0]["id"], "weight"))} for b in brands],
+                       "items": [{"id": f"G0{n}", "reason": "14g입니다", "evidence": ev((f"G0{n}", "weight"))} for n in range(1, 6)], "sets": []})
+    out = tasks.brands({}, brands)
+    assert len(out["items"]) == 5  # 개수를 자르지 않음
+    assert [p["id"] for p in out["picks"]] == ["F01", "F02", "F04", "F05"]  # F03의 3은 근거가 아님
+
+
+def test_brands_review_drops_flagged(monkeypatch):
+    def ask(name, data, shape, **k):
+        if name == "review":
+            assert [x["n"] for x in data["lines"]] == [0, 1] and "intro" not in data["facts"]["shop"]
+            return {"problems": [{"n": "1", "why": "튼튼하다는 근거 없음"}, {"n": "9", "why": "없는 번호"}]}
+        return {"picks": [{"id": "F01", "reason": "모델 A는 티타늄입니다.", "evidence": ev(("G01", "material"))}],
+                "items": [{"id": "G01", "reason": "모델 A는 튼튼합니다.", "evidence": ev(("G01", "material"))}], "sets": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.brands({"style": ["소재"], "intro": "소개"}, BRANDS)
+    assert [p["id"] for p in out["picks"]] == ["F01"] and out["items"] == [] and out["checked"] is True
+    assert out["dropped"] == [{"id": "G01", "text": "모델 A는 튼튼합니다.", "why": "튼튼하다는 근거 없음"}]
+
+
+def test_brands_without_review_is_not_passed(monkeypatch):
+    def ask(name, *a, **k):
+        if name == "review":
+            raise llm.AIError("x")
+        return {"picks": [{"id": "F01", "reason": "모델 A는 티타늄입니다.", "evidence": ev(("G01", "material"))}], "items": [], "sets": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.brands({}, BRANDS)
+    assert out["checked"] is False and len(out["picks"]) == 1
+
+
+def test_brands_route(monkeypatch):
+    fake(monkeypatch, {"picks": [{"id": "F01", "reason": "가벼운 테가 있습니다", "evidence": ev(("G01", "weight")), "want": "", "unknown": "도매가는 아직 모름"}],
+                       "items": [], "sets": []})
+    r = client.post("/ai/brands", json={"shop": {"style": ["착용감"]}, "brands": [{"id": "F01", "items": [{"id": "G01", "weight": 14}]}]})
+    assert r.status_code == 200 and r.json()["picks"][0]["unknown"] == "도매가는 아직 모름"
+    assert client.post("/ai/brands", json={"shop": {}, "brands": []}).status_code == 422
+
+
 def test_copy_drops_wrong_lines(monkeypatch):
     def line(t, *e):
         return {"en": t, "ko": t, "evidence": list(e)}
@@ -144,7 +234,7 @@ def test_copy_without_check_is_not_passed(monkeypatch):
     line = {"en": "Light", "ko": "가벼움", "evidence": ["무게"]}
 
     def ask(name, *a, **k):
-        if name == "check":
+        if name == "review":
             raise llm.AIError("x")
         return {"lead": line, "sub": line, "points": [], "brand": []}
     monkeypatch.setattr(llm, "ask", ask)
@@ -231,7 +321,7 @@ PICK = {"tpl": "c", "why": ""}
 def test_design_writes_html(monkeypatch):
     fake(monkeypatch, PICK, PAGE)
     assert tasks.design({}, {}, "차분하게") == {"look": LOOK, "css": CSS, "html": tasks.mark_template(HTML, "c"), "why": "차분하게",
-                                              "missed": "", "tpl": "c"}
+                                              "missed": "", "tpl": "c", "dropped": [], "checked": True}
     for bad in ({"bg": "red"}, {"ink": "#fff;x:1"}, {"hero": "basic"}):
         fake(monkeypatch, PICK, {**PAGE, **bad})
         with pytest.raises(llm.AIError):
@@ -500,3 +590,59 @@ def photo() -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (600, 400), "white").save(buf, "JPEG")
     return buf.getvalue()
+
+
+def flag(*ns):
+    return {"problems": [{"n": str(n), "why": "근거 없음"} for n in ns]}
+
+
+def test_review_runs_for_every_text_ai(monkeypatch):
+    asked = []
+
+    def ask(name, data, shape, **k):
+        asked.append(name)
+        if name == "review":
+            return flag(*[x["n"] for x in data["lines"] if "튼튼" in str(x)])
+        return {"summary": {"strengths": [{"name": "가벼운 테", "evidence": ["무게"]}, {"name": "튼튼한 테", "evidence": ["무게"]}],
+                            "must": [], "customer": "", "nature": "기능", "conflicts": []},
+                "shops": {"picks": [{"id": "S1", "reason": "가벼운 테를 찾는 곳", "unknown": ""}, {"id": "S2", "reason": "튼튼한 테를 찾는 곳", "unknown": ""}]},
+                "message": {"subject": "튼튼한 안경 소개", "lines": ["가벼운 테입니다.", "튼튼합니다."]}}[name]
+    monkeypatch.setattr(llm, "ask", ask)
+    facts = {"무게": "14", "이름": "모델 A"}
+    s = tasks.summary(facts)
+    assert [x["name"] for x in s["strengths"]] == ["가벼운 테"] and s["checked"] and len(s["dropped"]) == 1
+    sh = tasks.shops(facts, {}, [{"id": "S1"}, {"id": "S2"}])
+    assert [p["id"] for p in sh["picks"]] == ["S1"] and sh["dropped"][0]["text"] == "튼튼한 테를 찾는 곳"
+    m = tasks.message(facts, {})
+    assert m["subject"] == "모델 A" and m["body"] == "가벼운 테입니다." and len(m["dropped"]) == 2
+    assert asked.count("review") == 3
+
+
+def test_review_failure_is_not_passed(monkeypatch):
+    def ask(name, *a, **k):
+        if name == "review":
+            raise llm.AIError("x")
+        return {"subject": "소개", "lines": ["가벼운 테입니다."]}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.message({"이름": "모델 A"}, {})
+    assert out["checked"] is False and out["body"] == "가벼운 테입니다."
+
+
+def test_design_review_flags_page_text(monkeypatch):
+    page = {**PAGE, "html": HTML + "<section><p>튼튼한 티타늄</p><p>가벼운 테</p></section>"}
+    fake(monkeypatch, PICK, page, flag(0))
+    out = tasks.design({}, {}, "차분하게")
+    assert out["dropped"] == [{"text": "튼튼한 티타늄", "why": "근거 없음"}] and "튼튼한 티타늄" in out["html"]  # 페이지는 그대로, 알리기만
+
+
+def test_chat_reply_is_reviewed(monkeypatch):
+    fake(monkeypatch, {"tool": "finish", "key": "", "value": "이 테는 10년을 씁니다", "why": ""}, flag(0))
+    out = tasks.chat("어때?", {}, {}, {}, None)
+    assert out["reply"] == "" and out["dropped"][0]["text"] == "이 테는 10년을 씁니다"
+
+
+def test_read_review_drops_flagged_value(monkeypatch):
+    fake(monkeypatch, {"products": [{"fields": [{"key": "weight", "value": "14", "quote": "무게는 14그램"},
+                                                {"key": "lead", "value": "7", "quote": "14그램"}]}], "brand": [], "glasses": []}, flag(1))
+    out = tasks.read_files([("a.txt", "이 안경의 무게는  14그램입니다.".encode())], "")
+    assert [f["key"] for f in out["products"][0]] == ["weight"] and out["dropped"][0]["text"] == "lead: 7"

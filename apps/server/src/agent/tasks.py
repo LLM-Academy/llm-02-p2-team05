@@ -5,6 +5,7 @@ from pathlib import Path
 
 from src.agent import files as docs
 from src.agent import llm, rules
+from src.agent.review import review
 
 FOUND = {"key": rules.PRODUCT, "value": "화면에서 쓰는 값", "quote": "이 값을 찾은 원문 그대로. 사진에서 봤으면 빈칸"}
 BRAND_FOUND = {**FOUND, "key": rules.BRAND}
@@ -47,15 +48,24 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
         return list(got.values())
 
     products = [p for p in (keep(p.get("fields"), rules.PRODUCT) for p in out["products"][:10]) if p]
+    brand = keep(out["brand"], rules.BRAND)
+    # 검수: 읽은 값이 원문·파일과 맞는지. 걸린 값은 뺍니다.
+    found = [f for p in products for f in p] + brand
+    bad, checked = review("read_files", {"원문": source[:8000]}, [{"key": f["key"], "value": f["value"], "quote": f["quote"]} for f in found],
+                          how="값이 원문(quote)이나 파일에 실제로 있는지만 봅니다. 단위나 표기만 다른 것은 문제가 아닙니다.", parts=parts or None)
+    gone = {id(found[n]) for n in bad}
+    dropped = [{"text": f"{found[n]['key']}: {found[n]['value']}", "why": why} for n, why in bad.items()]
+    products = [q for q in ([f for f in p if id(f) not in gone] for p in products) if q]
+    brand = [f for f in brand if id(f) not in gone]
     glasses = []
     for g in out["glasses"]:
         n = str(g.get("file", "")).strip()
         if n.isdigit() and 1 <= int(n) <= len(info) and info[int(n) - 1].get("kind") == "photo":
             glasses.append({"file": int(n) - 1, "view": g.get("view")})
-    return {"files": info, "products": products, "brand": keep(out["brand"], rules.BRAND), "glasses": glasses}
+    return {"files": info, "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked}
 
 
-MAX_STRENGTHS, MAX_MUST = 8, 6  # 근거가 있는 강점은 모두 (화면이 넘치지 않게 8개까지)
+MAX_MUST = 6  # 홍보물에 꼭 넣을 내용은 화면이 넘치지 않게 제한합니다. 강점은 근거가 있는 만큼 모두 둡니다.
 
 
 def _evidence(x: dict, facts: dict[str, str]) -> list[str]:
@@ -82,8 +92,19 @@ def summary(facts: dict[str, str]) -> dict:
         if ev and name and not rules.bad_line(f"{name} {why}", facts):
             must.append({"name": name, "why": why, "evidence": ev})
     customer = "" if rules.bad_line(out["customer"], facts) else out["customer"]
-    return {"strengths": good[:MAX_STRENGTHS], "must": must[:MAX_MUST], "customer": customer,
-            "nature": out["nature"], "conflicts": out["conflicts"][:3]}
+    must = must[:MAX_MUST]
+    lines = ([{"text": x["name"], "evidence": x["evidence"]} for x in good]
+             + [{"text": f"{x['name']}: {x['why']}", "evidence": x["evidence"]} for x in must]
+             + ([{"text": f"맞는 고객: {customer}"}] if customer else []))
+    bad, checked = review("summary", facts, lines)
+    dropped = [{"text": lines[n]["text"], "why": why} for n, why in bad.items()]
+    strength_n, must_n = len(good), len(must)
+    if strength_n + must_n in bad:
+        customer = ""
+    return {"strengths": [x for n, x in enumerate(good) if n not in bad],
+            "must": [x for n, x in enumerate(must, strength_n) if n not in bad],
+            "customer": customer, "nature": out["nature"], "conflicts": out["conflicts"][:3],
+            "dropped": dropped, "checked": checked}
 
 
 KINDS = {"optician": "안경 전문", "fashion": "패션몰", "general": "종합몰"}  # 화면(screens.js의 KINDS)과 같은 키
@@ -105,9 +126,6 @@ def kind(facts: dict[str, str], strengths: list[dict], nature: str = "") -> dict
     return {"pick": out["pick"], "why": why, "evidence": _evidence(out, facts), "others": others[:2]}
 
 
-MAX_SHOPS = 10  # 판매처 추천은 맞는 곳을 모두 (화면이 넘치지 않게 10곳까지)
-
-
 def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
     """판매처 추천 AI: 목록 안에서만, 맞는 곳을 모두 맞는 순서로."""
     out = llm.ask("shops", {"facts": facts, "wants": wants, "shops": candidates}, {
@@ -119,7 +137,13 @@ def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
         if p.get("id") in ids and p["id"] not in good and not rules.bad_line(f"{p.get('reason', '')} {p.get('unknown', '')}", known):
             good[p["id"]] = {"id": p["id"], "fit": p.get("fit") if p.get("fit") in ("잘 맞음", "맞음") else "맞음",
                              **{k: str(p.get(k) or "")[:80] for k in ("reason", "unknown")}}
-    return {"picks": list(good.values())[:MAX_SHOPS]}
+    picks = list(good.values())
+    by_id = {str(c.get("id")): c for c in candidates}
+    bad, checked = review("shops", {"제품": facts, "원하는 판매처": wants, "판매처": [by_id[p["id"]] for p in picks]},
+                          [{"shop": p["id"], "text": p["reason"], "unknown": p["unknown"]} for p in picks],
+                          how="이유가 그 판매처(shop)의 값과 제품 값으로 뒷받침되는지 봅니다.")
+    return {"picks": [p for n, p in enumerate(picks) if n not in bad],
+            "dropped": [{"text": picks[n]["reason"], "why": why} for n, why in bad.items()], "checked": checked}
 
 
 def live(facts: dict[str, str], changed: list[str]) -> dict:
@@ -145,8 +169,80 @@ def live(facts: dict[str, str], changed: list[str]) -> dict:
     return {"problems": problems, "tips": tips, "lines": lines[:3]}
 
 
+# 안경원 도매몰 추천의 근거로 쓸 수 있는 안경 값과 화면에 보일 이름
+EVIDENCE = {"material": ("소재", ""), "weight": ("무게", "g"), "colors": ("색", "가지"), "moq": ("최소 주문", "장"),
+            "lead": ("납기", "영업일"), "sample": ("샘플", "")}
+WHY = {"reason": "추천 이유. 매장 정보와 안경 값을 이어 2~3문장 (120자 안쪽)",
+       "evidence": [{"id": "근거가 된 안경의 id", "key": tuple(EVIDENCE)}],
+       "want": "이 이유가 답하는 매장의 기준. shop.style 가운데 하나. 없으면 빈칸"}
+
+
+def brands(shop: dict, candidates: list[dict]) -> dict:
+    """브랜드·안경 추천 AI (안경원 도매몰): 매장 정보를 보고 목록 안에서만 고릅니다. 한 번 물어 세 가지를 받습니다.
+
+    picks: 맞는 브랜드 / items: 맞는 안경 / sets: 브랜드와 그 브랜드의 맞는 안경 묶음. 개수는 정하지 않고 맞는 만큼.
+    이유마다 근거(어느 안경의 어떤 값)를 받고, 그 값이 정말 있는지 코드가 확인합니다. 근거가 없는 추천은 뺍니다.
+    코드 검사를 지난 이유는 검수 AI(review.py)가 한 번 더 봅니다. 걸린 추천은 빼고, 검수가 안 되면 checked=False로 알립니다.
+    연락처는 화면이 보내지 않고, 소개 글은 한 번 더 가립니다."""
+    shop = {**shop, "intro": rules.mask(str(shop.get("intro") or ""))[:300]}
+    out = llm.ask("brand_match", {"shop": shop, "brands": candidates}, {
+        "picks": [{"id": "brands의 id", **WHY, "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],
+        "items": [{"id": "brands 안 items의 id", **WHY}],
+        "sets": [{"id": "brands의 id", "items": ["그 브랜드 items의 id"], **WHY}]})
+    goods = {str(i.get("id")): (i, str(c.get("id"))) for c in candidates for i in c.get("items") or [] if isinstance(i, dict)}
+    brand_ids, wants = {str(c.get("id")) for c in candidates}, {str(w) for w in shop.get("style") or []}
+
+    def why(x: dict, allowed: set[str]) -> dict | None:
+        """근거를 확인하고, 이유에 든 숫자가 매장 정보나 근거 안경의 값에 있는지 봅니다. 못 쓰면 None."""
+        ev, seen = [], set()
+        for e in x.get("evidence") or []:
+            gid, key = str(e.get("id")), e.get("key")
+            item = goods.get(gid, (None,))[0]
+            if gid in allowed and key in EVIDENCE and item and item.get(key) not in (None, "") and (gid, key) not in seen:
+                seen.add((gid, key))
+                name, unit = EVIDENCE[key]
+                ev.append({"id": gid, "name": str(item.get("name") or gid), "key": key, "text": f"{name} {item[key]}{unit}"})
+        known = {"shop": str(shop), **{g: str({k: v for k, v in goods[g][0].items() if k != "id"}) for g, _ in seen}}
+        reason = str(x.get("reason") or "").strip()
+        if not ev or not reason or rules.bad_line(f"{reason} {x.get('unknown', '')}", known):
+            return None
+        want = str(x.get("want") or "")
+        return {"reason": reason[:200], "evidence": ev, "want": want if want in wants else ""}
+
+    picks, items, sets = {}, {}, {}
+    for p in out["picks"]:
+        mine = {g for g, (_, b) in goods.items() if b == p.get("id")}
+        if p.get("id") in brand_ids and p["id"] not in picks and (w := why(p, mine)):
+            picks[p["id"]] = {"id": p["id"], **w, "unknown": str(p.get("unknown") or "")[:80]}
+    for x in out["items"]:
+        if x.get("id") in goods and x["id"] not in items and (w := why(x, {x["id"]})):
+            items[x["id"]] = {"id": x["id"], **w}
+    for s in out["sets"]:
+        mine = list(dict.fromkeys(i for i in s.get("items") or [] if goods.get(i, (0, None))[1] == s.get("id")))  # 그 브랜드의 안경만
+        if mine and s["id"] not in sets and (w := why(s, set(mine))):
+            sets[s["id"]] = {"id": s["id"], "items": mine, **w}
+    return _check_recs(shop, goods, {"picks": list(picks.values()), "items": list(items.values()), "sets": list(sets.values())})
+
+
+# 안경원 도매몰 추천에서 검수 AI가 더 볼 점
+BRAND_HOW = ("매장 기준(want)과 안경 값은 이렇게 잇습니다: 소재 → 소재, 착용감 → 무게(가벼울수록), 디자인 → 색 수(많을수록), "
+             "한정 생산 → 최소 주문(적을수록). 근거 값이 그 매장 기준에 맞는다고 보기 어려우면 문제입니다 (예: 착용감 기준인데 가장 무거운 테). "
+             "가격은 도매가가 없어 근거가 될 수 없습니다.")
+
+
+def _check_recs(shop: dict, goods: dict, recs: dict[str, list[dict]]) -> dict:
+    """검수 AI: 코드로 못 거르는 것(자료에 없는 성질, 근거와 다른 값, 기준에 안 맞는 근거)을 봅니다."""
+    lines = [(k, x) for k in ("picks", "items", "sets") for x in recs[k]]
+    used = {e["id"] for _, x in lines for e in x["evidence"]}
+    facts = {"shop": {k: v for k, v in shop.items() if k != "intro"}, "goods": [{k: v for k, v in goods[g][0].items() if k != "id"} for g in sorted(used)]}
+    bad, checked = review("brand_match", facts, [{"text": x["reason"], "evidence": [f"{e['name']} · {e['text']}" for e in x["evidence"]], "want": x["want"]}
+                                                 for _, x in lines], how=BRAND_HOW)
+    out = {k: [x for n, (kk, x) in enumerate(lines) if kk == k and n not in bad] for k in recs}
+    return {**out, "dropped": [{"id": lines[n][1]["id"], "text": lines[n][1]["reason"], "why": why} for n, why in bad.items()], "checked": checked}
+
+
 def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str = "") -> dict:
-    """문구 AI → 코드 검사 → 검수 AI. 걸린 문장은 빼고 이유를 알려 줍니다."""
+    """문구 AI → 코드 검사 → 검수 AI (review.py). 걸린 문장은 빼고 이유를 알려 줍니다."""
     out = llm.ask("copy", {"facts": facts, "shop": shop, "now": now, "request": note}, {
         "lead": LINE, "sub": LINE, "points": [LINE], "brand": [LINE],
     }, smart=True)
@@ -166,15 +262,7 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
               "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))]}
     lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"]) if x]
     llm.tell("rules", dropped=dropped)
-    bad, checked = {}, True
-    try:
-        found = llm.ask("check", {"facts": facts, "lines": [{"n": i, "en": x["en"], "ko": x["ko"]} for i, x in enumerate(lines)]},
-                        {"problems": [{"n": "문장 번호 (숫자)", "why": "이유 한 줄"}]}, smart=True)["problems"]
-        for b in found:
-            if str(b.get("n", "")).isdigit() and int(b["n"]) < len(lines):
-                bad[int(b["n"])] = b.get("why") or "근거를 확인하지 못함"
-    except llm.AIError:
-        checked = False  # 검수가 안 되면 통과로 치지 않고 화면에 알립니다
+    bad, checked = review("copy", facts, [{"en": x["en"], "ko": x["ko"], "evidence": x["evidence"]} for x in lines], smart=True)
     dropped += [{"text": lines[i]["ko"], "why": why} for i, why in bad.items()]
     gone = {id(lines[i]) for i in bad}
     live = lambda x: x is not None and id(x) not in gone
@@ -191,9 +279,13 @@ def message(facts: dict[str, str], shop: dict) -> dict:
     known = {**facts, "shop": str(shop)}
     lines = [x for x in out["lines"][:10] if x and not rules.bad_line(x, known)]
     subject = out["subject"] if not rules.bad_line(out["subject"], known) else facts.get("이름", "")
+    bad, checked = review("message", known, [{"text": subject}] + [{"text": x} for x in lines], smart=True)
+    dropped = [{"text": ([subject] + lines)[n], "why": why} for n, why in bad.items()]
+    subject = facts.get("이름", "") if 0 in bad else subject
+    lines = [x for n, x in enumerate(lines, 1) if n not in bad]
     if not lines:
         raise llm.AIError("쓸 수 있는 글이 나오지 않았습니다. 다시 해 주세요.")
-    return {"subject": subject, "body": "\n".join(lines)}
+    return {"subject": subject, "body": "\n".join(lines), "dropped": dropped, "checked": checked}
 
 
 LOOK = {
@@ -280,8 +372,19 @@ def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None =
     css, html, missed = str(out["css"]), str(out["html"]), str(out["missed"]).strip()[:200]
     if rules.bad_page(css, html):
         css, html, out["why"], missed = "", "", "", "새 배치는 만들지 못해 색과 글꼴만 바꿨습니다. 다시 해 주세요."
+    # 검수: 페이지에 보이는 글. HTML은 고치지 않고, 걸린 글을 알려 대표님이 고치게 합니다.
+    texts = page_texts(html)
+    bad, checked = review("design", {**facts, "shop": str(shop), "slots": str(slots or {})}, [{"text": x} for x in texts])
     return {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html else "",
-            "why": str(out["why"])[:120], "missed": missed, "tpl": key}
+            "why": str(out["why"])[:120], "missed": missed, "tpl": key,
+            "dropped": [{"text": texts[n], "why": why} for n, why in bad.items()], "checked": checked}
+
+
+def page_texts(html: str) -> list[str]:
+    """HTML에서 화면에 보이는 글. 겹친 것과 숫자·기호만 있는 것은 뺍니다."""
+    html = re.sub(r"<(style|script)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    parts = (re.sub(r"\s+", " ", x).strip() for x in re.split(r"<[^>]+>", html))
+    return list(dict.fromkeys(x for x in parts if re.search(r"[가-힣a-zA-Z]{2}", x)))[:60]
 
 
 TOOLS = ("write_copy", "set_design", "toggle", "set_fact", "ask_owner", "finish")
@@ -321,4 +424,9 @@ def chat(text: str, facts: dict[str, str], shop: dict, page: dict, now: dict | N
         else:
             note = "할 수 없는 일"
         log.append({"tool": tool, "value": value, "why": step["why"], "result": note})
+    if reply:  # 대표님께 하는 말도 검수합니다. 걸리면 그 말은 빼고 화면이 기본 말을 씁니다
+        bad, ok = review("planner", {**facts, "요청": text}, [{"text": reply}], smart=True)
+        checked = checked and ok
+        if bad:
+            dropped, reply = dropped + [{"text": reply, "why": bad[0]}], ""
     return {"actions": actions, "log": log, "reply": reply, "dropped": dropped, "checked": checked}

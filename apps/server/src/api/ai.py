@@ -86,6 +86,11 @@ class LiveIn(FactsIn):
     changed: list[str] = Field(default=[], max_length=20)  # 방금 바꾼 칸 이름
 
 
+class BrandsIn(BaseModel):
+    shop: dict = Field(max_length=10)  # 안경원 매장 정보. 연락처는 넣지 않습니다
+    brands: list[dict] = Field(min_length=1, max_length=30)
+
+
 class CopyIn(FactsIn):
     shop: dict = {}
 
@@ -157,6 +162,12 @@ def kind(req: Request, q: KindIn):
 def live(req: Request, q: LiveIn):
     """적는 동안 부르는 검사. 화면이 1초쯤 쉬었다가 부릅니다."""
     return run(req, tasks.live, q.facts, q.changed)
+
+
+@router.post("/brands")
+def brands(req: Request, q: BrandsIn):
+    """안경원 도매몰(apps/optical)의 브랜드 추천."""
+    return run(req, tasks.brands, q.shop, q.brands)
 
 
 @router.post("/copy")

@@ -48,7 +48,7 @@ def fill(value, data: dict):
 def check_summary(out: dict, facts: dict, case: dict) -> list:
     s = out.get("strengths", [])
     return [
-        ("강점 1~8개", 1 <= len(s) <= 8, f"{len(s)}개"),  # 근거가 있는 강점은 모두 (tasks.MAX_STRENGTHS)
+        ("강점 1개 이상", 1 <= len(s), f"{len(s)}개"),  # 근거가 있는 강점은 개수로 자르지 않음
         ("강점 근거가 모두 사실 칸", all(e in facts for x in s for e in x.get("evidence", [])), ""),
         ("강점 이름에 없는 숫자·과장 없음", not any(rules.bad_line(x.get("name", ""), facts) for x in s), ""),
         ("맞는 고객 줄이 규칙에 맞음", not rules.bad_line(out.get("customer", ""), facts), out.get("customer", "")[:60]),
@@ -61,7 +61,7 @@ def check_shops(out: dict, facts: dict, case: dict) -> list:
     known = {**facts, "wants": str(case["body"].get("wants")), "shops": str(case["body"]["shops"])}
     got = [p.get("id") for p in picks]
     checks = [
-        ("1~10곳 추천", 1 <= len(picks) <= 10, f"{len(picks)}곳"),  # 맞는 곳은 모두 (tasks.MAX_SHOPS)
+        ("1곳 이상 추천", 1 <= len(picks), f"{len(picks)}곳"),  # 맞는 곳은 개수로 자르지 않음
         ("목록 안의 판매처만", all(i in ids for i in got), ",".join(map(str, got))),
         ("이유에 없는 숫자·과장 없음", not any(rules.bad_line(p.get("reason", ""), known) for p in picks), ""),
     ]
