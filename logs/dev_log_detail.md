@@ -3341,3 +3341,17 @@
 - 미확인
     - | 4 | 휴대폰 크기에서도 색이 맞다 | 첫 화면만 375px로 확인. 나머지 화면은 확인하지 않음 | 미확인 |
     - | 5 | 로그인한 계정에서도 색이 맞다 | 시험 계정이 없어 실행하지 못함 | 미확인 |
+
+### [#234](https://github.com/LLM-Academy/llm-02-p2-team05/pull/234) fix/서버: AI 기록 SQL 허용 목록에 새 AI 이름 더하기
+
+- `so-jung0729` · `fix/server-ai-log-names` → `dev` · 14:23 병합 · 파일 8개 · +117 −4
+- 대화 기록: [20261214_optical_brand_recommend_ai.md](conversations/20261214_optical_brand_recommend_ai.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    AI 호출 기록(`log_ai_call`)과 실행 기록(`ai_run_start`)의 허용 목록에 서버가 지금 쓰는 AI 이름을 모두 넣은 `apps/server/sql/ai_calls_v3.sql`을 더했습니다. 관리자 앱 대시보드 목록(AGENTS)에 `/ai/kind`, `/ai/live`, `/ai/brands`를 더했습니다.
+
+    **왜 바꿨나**
+    두 함수는 모르는 이름이 하나라도 섞이면 그 요청의 기록을 통째로 거부합니다. 서버는 기록에 실패해도 AI 답을 막지 않아서 조용히 빠집니다. #230 뒤로 글을 쓰는 AI 대부분이 검수 AI(`review`)를 함께 불러, 요약·판매처·홍보물 글 같은 요청의 기록까지 모두 빠지게 됩니다. #220의 `kind`, `live`, `design_pick`, `/ai/kind`, `/ai/live`도 이미 빠져 있었습니다. #230을 올린 뒤 자동 보안 검토가 짚었는데, 고치는 사이 #230이 병합돼 따로 올립니다.
+- 미확인
+    - | 3 | Supabase에서 실행되고 새 AI 기록이 쌓인다 | - | 미확인 |
