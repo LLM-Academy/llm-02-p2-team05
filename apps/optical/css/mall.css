@@ -368,3 +368,80 @@ li.set > .sub { align-self: flex-start; }
 }
 @media (max-width: 360px) { .tools > :is(a, button) { padding: 0 4px; font-size: 13px; } .logo { max-width: 96px; height: auto; } }
 @media print { #search, .cats, #foot, .buy, .tree, .side-rail { display: none; } }
+
+/* 상세페이지 (긴 구성) */
+.pdp { max-width: 880px; margin: 0 auto; }
+.pdp-hero { text-align: center; padding: 56px 24px; border-radius: var(--r-lg); background: var(--warm); margin-bottom: 28px; }
+.pdp-hero .motto { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.pdp-hero .quote { font-size: 18px; color: var(--ink-2); margin: 8px 0 14px; }
+.pdp h3 { margin: 40px 0 12px; font-size: 20px; }
+.pdp .lead { font-size: 18px; line-height: 1.6; margin: 28px 0 12px; }
+.pdp .dph { margin: 28px 0; border-radius: var(--r-lg); overflow: hidden; background: var(--warm); }
+.pdp .dph img { display: block; width: 100%; height: auto; }
+.pdp .ck-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 28px 0; }
+.pdp .ck { padding: 24px; border: 1px solid var(--line, #e5e0d6); border-radius: var(--r-md, 12px); }
+.pdp .ck b { color: var(--brass, #b08d57); font-size: 13px; }
+.pdp .ck h4 { margin: 6px 0; font-size: 17px; }
+.pdp .tip { padding: 16px 20px; border-left: 3px solid var(--brass, #b08d57); background: var(--warm); }
+.pdp .credit { margin-top: 36px; font-size: 12px; color: var(--ink-3, #888); }
+@media (max-width: 640px) { .pdp .ck-row { grid-template-columns: 1fr; } .pdp-hero .motto { font-size: 22px; } }
+
+/* 브랜드별 상세페이지 템플릿 (apps/web/templates 의 8개 틀과 같은 이름) */
+.pdp .dim { margin: 28px 0 8px; }
+.pdp .dim svg { width: 100%; height: auto; display: block; }
+.pdp .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid currentColor; margin: 20px 0 36px; }
+.pdp .strip > div { padding: 18px 14px 6px 0; border-right: 1px solid rgba(0,0,0,.12); }
+.pdp .strip > div:last-child { border-right: 0; }
+.pdp .strip small { display: block; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .6; margin-bottom: 8px; }
+.pdp .strip b { display: block; font-size: 15px; }
+.pdp .strip span { display: block; font-size: 12px; opacity: .6; margin-top: 4px; }
+@media (max-width: 640px) { .pdp .strip { grid-template-columns: 1fr 1fr; } }
+
+/* 상세페이지 레이아웃 (템플릿마다 다름, 색은 넣지 않음) */
+.pdp .dph img { display: block; width: 100%; height: auto; }
+.pdp .dph { margin: 14px 0; }
+.pdp .wide { grid-column: 1 / -1; }
+.pdp .grid-2, .pdp .grid-3, .pdp .bento-p, .pdp .rail { display: grid; gap: 12px; }
+.pdp .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pdp .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pdp .bento-p { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pdp .bento-p .span2 { grid-column: span 2; }
+.pdp .rail { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; }
+.pdp .rail .dph { margin: 0; scroll-snap-align: start; }
+.pdp .arch .dph { border-radius: 999px 999px 8px 8px; overflow: hidden; }
+.pdp .zig { padding: 8px 0 20px; }
+.pdp .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 28px; align-items: start; }
+.pdp .idx .cell { position: relative; }
+.pdp .idx .cell b { position: absolute; top: 8px; left: 8px; z-index: 1; background: #fff; padding: 2px 8px; font-size: 12px; }
+.pdp .ck-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 24px 0; }
+.pdp .ck { padding: 20px; border: 1px solid rgba(0,0,0,.12); }
+.pdp .ck b { font-size: 12px; }
+.pdp .ck h4 { margin: 6px 0; font-size: 16px; }
+.pdp .dim { margin: 24px 0 8px; }
+.pdp .dim svg { width: 100%; height: auto; display: block; }
+.pdp .strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid currentColor; margin: 20px 0 32px; }
+.pdp .strip > div { padding: 16px 12px 6px 0; border-right: 1px solid rgba(0,0,0,.12); }
+.pdp .strip > div:last-child { border-right: 0; }
+.pdp .strip small { display: block; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .6; margin-bottom: 6px; }
+.pdp .strip b { display: block; font-size: 15px; }
+.pdp .strip span { display: block; font-size: 12px; opacity: .6; margin-top: 4px; }
+.pdp-hero { text-align: center; padding: 40px 20px; margin-bottom: 20px; }
+.pdp-hero .motto { font-size: 26px; font-weight: 700; }
+.pdp-hero .quote { margin: 6px 0 10px; }
+.pdp h3 { margin: 34px 0 10px; font-size: 19px; }
+.pdp .lead { font-size: 17px; line-height: 1.6; margin: 24px 0 10px; }
+.pdp .tip { padding: 14px 18px; border-left: 3px solid currentColor; }
+.pdp .credit { margin-top: 30px; font-size: 12px; opacity: .6; }
+@media (max-width: 640px) {
+  .pdp .grid-3, .pdp .bento-p { grid-template-columns: 1fr 1fr; }
+  .pdp .split, .pdp .ck-row { grid-template-columns: 1fr; }
+  .pdp .strip { grid-template-columns: 1fr 1fr; }
+}
+
+/* 사진: 배경을 잘라 낸 제품 사진을 원래 비율대로 보임 (빈 회색 칸 없음) */
+.pdp .dph, .pdp .idx .cell, .pdp .rail .dph { background: transparent; }
+.pdp .dph img { width: 100%; height: auto; object-fit: contain; }
+.pdp .grid-2, .pdp .grid-3, .pdp .bento-p, .pdp .rail { align-items: start; }
+.pdp .arch .dph { background: transparent; }
+
+.pdp .brand-logo { display: block; max-width: 220px; width: 60%; margin: 0 auto 18px; }

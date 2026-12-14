@@ -252,7 +252,7 @@ const PAGE = {
     const spec = `<dl class="spec">${opt("용도", esc(x.use || ""))}<dt>소재</dt><dd>${g ? `${g}<small>${esc(x.material)}</small>` : esc(known(x.material))}</dd>${opt("테 모양", esc(x.frame || ""))}${opt("림 형태", esc(x.rim || ""))}<dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭, 코 다리, 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd>${opt("색상", x.color ? `${esc(x.color)}${x.colors > 1 ? ` 외 ${x.colors - 1}가지` : ""}` : "")}${opt("생산지", esc(x.origin || ""))}<dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${esc(known(x.sample))}</dd><dt>도매가</dt><dd>문의</dd></dl>`;
     return side("item", {}, `${crumb}${from}<div class="detail"><div><div class="big-art">${art(x)}</div>${colors}${x.photo ? "" : `<p class="peek">사진을 준비하고 있어 그림으로 보여 드립니다. 색은 예시입니다.</p>`}</div>
       <aside class="buybox"><p class="by">${link(`brand/${x.brand}`, esc(x.brandName), "")}</p><h1>${esc(x.name)}</h1>${rank >= 0 ? pill(`맞춤 안경 ${rank + 1}위`, "new") : ""}${fit ? `<div class="why"><b>추천 이유</b>${reasonHTML(fit)}</div>` : ""}${spec}${buy}</aside></div>
-      ${sec("브랜드가 만든 상세페이지", "", x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", link(`brand/${x.brand}`, "브랜드관"), cards(rest)) : ""}`);
+      ${sec("상세페이지", "", x.detail ? detailBody(x.detail, x.photos || [], x) : x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", link(`brand/${x.brand}`, "브랜드관"), cards(rest)) : ""}`);
   },
   proposals(_, q) {
     const w = waiting(), n = newCount();
@@ -421,3 +421,57 @@ function startMall() {
   show();
 }
 startMall();
+
+// 상세페이지 본문(pages.copy). 브랜드별 템플릿(brand_page.template)마다 레이아웃이 다릅니다.
+// 사진은 상품의 사진을 모두 씁니다. 사양은 치수 그림 + 5칸 띠.
+function specFigure(spec) {
+  const num = (v) => { const m = String(v || "").match(/[\d.]+/); return m ? m[0] : ""; };
+  const lens = num(spec?.["렌즈 폭"]), bridge = num(spec?.["브릿지"]), temple = num(spec?.["다리 길이"]);
+  if (!lens || !bridge || !temple) return "";
+  return `<figure class="dim"><svg viewBox="0 0 640 400" fill="none" stroke="currentColor" stroke-width="2.2" role="img" aria-label="치수 그림">
+    <rect x="70" y="70" width="190" height="130" rx="44"/><rect x="380" y="70" width="190" height="130" rx="44"/>
+    <path d="M260 108 Q320 80 380 108"/><path d="M70 98 L28 92"/><path d="M570 98 L612 92"/>
+    <g stroke-width="1.2" opacity=".75"><line x1="70" y1="228" x2="260" y2="228"/><line x1="260" y1="42" x2="380" y2="42"/></g>
+    <path d="M70 310 H470 Q520 310 548 330 L578 352"/>
+    <g stroke-width="1.2" opacity=".75"><line x1="69" y1="372" x2="578" y2="372"/></g>
+    <g stroke="none" text-anchor="middle" fill="currentColor" font-size="22" font-weight="600">
+    <text x="165" y="262">렌즈 폭 ${esc(lens)} mm</text><text x="320" y="24">브릿지 ${esc(bridge)} mm</text><text x="323" y="398">다리 길이 ${esc(temple)} mm</text></g></svg></figure>`;
+}
+function detailBody(d, photos, x) {
+  const bp = d.brand_page || {};
+  const tpl = (bp.template || "").split("/").pop() || "default";
+  const sp = d.spec || {}, o = d.order || {};
+  const img = (i, cls = "") => (photos[i] ? `<figure class="dph ${cls}"><img src="${esc(photos[i])}" alt="제품 사진 ${i + 1}" loading="lazy"></figure>` : "");
+  const imgs = (from = 0, cls = "") => photos.slice(from).map((_, k) => img(from + k, cls)).join("");
+  const ck = (c, i) => `<div class="ck"><b>0${i + 1}</b><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p></div>`;
+  const cks = (bp.checkpoints || []).map(ck).join("");
+  const hero = `<div class="pdp-hero">${bp.logo ? `<img class="brand-logo" src="${esc(bp.logo)}" alt="${esc(x?.brand || "")} 로고" loading="lazy">` : ""}<p class="motto">${esc(bp.motto || "")}</p>${bp.quote ? `<p class="quote">${esc(bp.quote)}</p>` : ""}${bp.story ? `<p>${esc(bp.story)}</p>` : ""}</div>`;
+  const strip = `<div class="strip">
+    <div><small>크기</small><b>${esc(sp["렌즈 폭"] || "")} / ${esc(sp["브릿지"] || "")} / ${esc(sp["다리 길이"] || "")}</b><span>렌즈 폭 / 브릿지 / 다리 길이</span></div>
+    <div><small>소재</small><b>${esc(sp["소재(앞)"] || "")}</b><span>다리 ${esc(sp["소재(다리)"] || "")}</span></div>
+    <div><small>무게</small><b>${esc(sp["무게"] || "")}</b></div>
+    <div><small>색상</small><b>${x?.colorNames?.length ? esc(x.colorNames.join(" · ")) : "문의"}</b></div>
+    <div><small>최소 주문</small><b>${esc(o["최소 주문 수량(MOQ)"] || "")}</b><span>납기 ${esc(o["납기"] || "")}</span></div></div>`;
+  const dl = (obj) => `<dl class="spec">${Object.entries(obj || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  const care = `<h3>관리와 보증</h3><p>${esc(d.care || "")}</p>${Object.values(d.policy || {}).length ? `<p>${esc(Object.values(d.policy).join(" · "))}</p>` : ""}<p class="credit">${esc(d.photo_credit || "")}</p>`;
+  const lead = `${d.intro ? `<p class="lead">${esc(d.intro)}</p>` : ""}${d.material_note ? `<p>${esc(d.material_note)}</p>` : ""}${d.fit_tip ? `<p class="tip">${esc(d.fit_tip)}</p>` : ""}`;
+  const body = {
+    // 가온아이: 큰 치수 그림, 띠, 체크포인트 2열, 사진 2열
+    c_night_spec: () => `${hero}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div><div class="grid-2">${imgs()}</div>${lead}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 루미나: 사진과 체크포인트를 번갈아 한 줄씩
+    d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${lead}${specFigure(sp)}${strip}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 다솜광학: 왼쪽에 글, 오른쪽 3열 사진 (시스템 느낌)
+    a_swiss_mono: () => `${hero}<div class="split"><div class="side">${lead}${specFigure(sp)}${strip}</div><div class="grid-3">${imgs()}</div></div><h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${cks ? `<div class="ck-row">${cks}</div>` : ""}${care}`,
+    // 모아프레임: 가로로 넘겨 보는 사진 띠, 체크포인트는 알약형
+    b_cobalt_pop: () => `${hero}<div class="rail">${imgs()}</div><div class="ck-row">${cks}</div>${lead}${specFigure(sp)}${strip}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 빛결아이: 위쪽이 둥근 사진 2열
+    c_atelier: () => `${hero}<div class="grid-2 arch">${imgs()}</div>${lead}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div><h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 소나무안경: 설계도 타일 (첫 사진은 가로 2칸, 나머지 3열)
+    b_blueprint: () => `${hero}<div class="bento-p">${photos.map((_, i) => img(i, i === 0 ? "span2" : "")).join("")}</div>${specFigure(sp)}${strip}<div class="ck-row">${cks}</div>${lead}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 하늘결: 번호 목록 타일 3열
+    e_terra_index: () => `${hero}<div class="grid-3 idx">${photos.map((_, i) => `<div class="cell"><b>${String(i + 1).padStart(2, "0")}</b>${img(i)}</div>`).join("")}</div>${(bp.checkpoints || []).map(ck).join("")}${lead}${specFigure(sp)}${strip}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+    // 유채아이웨어: 사진 한 장씩 전체 폭, 그다음 두 장씩
+    a_gallery: () => `${hero}${photos.map((_, i) => img(i, i % 3 === 0 ? "wide" : "")).join("")}${lead}${specFigure(sp)}${strip}<h3>사양</h3>${dl(sp)}<h3>주문 정보</h3>${dl(o)}${care}`,
+  }[tpl] || (() => `${hero}${imgs()}${lead}${strip}${dl(sp)}${dl(o)}${care}`);
+  return `<div class="pdp lay-${esc(tpl)}">${body()}</div>`;
+}
