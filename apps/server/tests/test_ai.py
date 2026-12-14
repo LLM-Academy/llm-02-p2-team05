@@ -76,6 +76,58 @@ def test_shops_only_from_list(monkeypatch):
     assert [p["id"] for p in tasks.shops({}, {}, [{"id": "a"}])["picks"]] == ["a"]
 
 
+def test_shops_returns_more_than_three(monkeypatch):
+    shops = [{"id": str(i)} for i in range(12)]
+    fake(monkeypatch, {"picks": [{"id": str(i), "fit": "잘 맞음" if i < 2 else "모름", "reason": "착용감을 봅니다"} for i in range(12)]})
+    picks = tasks.shops({}, {}, shops)["picks"]
+    assert len(picks) == tasks.MAX_SHOPS
+    assert [p["fit"] for p in picks[:3]] == ["잘 맞음", "잘 맞음", "맞음"]  # 정해진 값이 아니면 "맞음"
+
+
+def test_summary_keeps_all_strengths_with_evidence(monkeypatch):
+    s = lambda n, *e: {"name": n, "evidence": list(e)}
+    fake(monkeypatch, {
+        "strengths": [s("가벼움", "무게"), s("오랜 경험", "시작한 해"), s("작은 얼굴에 맞음", "크기"), s("튼튼함", "없는 칸"),
+                      s("최고의 착용감", "무게"), s("가벼움", "무게")],
+        "must": [{"name": "무게와 착용감", "why": "가벼움을 받쳐 줌", "evidence": ["무게"]},
+                 {"name": "30g 강조", "why": "가벼움", "evidence": ["무게"]}, {"name": "보증", "why": "", "evidence": []}],
+        "customer": "", "nature": "기능", "conflicts": []})
+    out = tasks.summary(FACTS)
+    assert [x["name"] for x in out["strengths"]] == ["가벼움", "오랜 경험", "작은 얼굴에 맞음"]  # 3개를 넘어도 남기고, 근거 없음·과장·겹침은 뺌
+    assert [x["name"] for x in out["must"]] == ["무게와 착용감"]  # 없는 숫자, 근거 없음은 뺌
+
+
+def test_kind_picks_one_of_three(monkeypatch):
+    fake(monkeypatch, {"pick": "optician", "why": "14g이라 착용감을 보는 안경원에 맞습니다", "evidence": ["무게", "없는 칸"],
+                       "others": [{"kind": "fashion", "fit": "색 정보가 적습니다"}, {"kind": "optician", "fit": "겹침"},
+                                  {"kind": "general", "fit": "99g이라 무겁습니다"}]})
+    out = tasks.kind(FACTS, [], "기능")
+    assert out["pick"] == "optician" and out["evidence"] == ["무게"]
+    assert [o["kind"] for o in out["others"]] == ["fashion"]  # 고른 유형, 없는 숫자는 뺌
+
+
+def test_kind_drops_made_up_reason(monkeypatch):
+    fake(monkeypatch, {"pick": "general", "why": "최고의 가성비", "evidence": [], "others": []})
+    assert tasks.kind(FACTS, [])["why"] == ""
+
+
+def test_live_checks_only_what_was_written(monkeypatch):
+    fake(monkeypatch, {
+        "problems": [{"name": "무게", "why": "가벼움을 자랑하기엔 무겁습니다"}, {"name": "없는 칸", "why": "?"}],
+        "tips": [{"name": "최소 주문", "why": "판매처가 먼저 봅니다"}, {"name": "무게", "why": "이미 있음"}],
+        "lines": [{"ko": "14g이라 하루 종일 편합니다", "evidence": ["무게"]}, {"ko": "20g입니다", "evidence": ["무게"]},
+                  {"ko": "근거 없음", "evidence": []}]})
+    out = tasks.live(FACTS, ["무게"])
+    assert [p["name"] for p in out["problems"]] == ["무게"]
+    assert [t["name"] for t in out["tips"]] == ["최소 주문"]  # 이미 적은 칸은 다시 권하지 않음
+    assert [x["ko"] for x in out["lines"]] == ["14g이라 하루 종일 편합니다"]
+
+
+def test_live_without_facts_does_not_call_ai(monkeypatch):
+    monkeypatch.setattr(llm, "ask", lambda *a, **k: pytest.fail("AI를 부르면 안 됨"))
+    assert tasks.live({}, []) == {"problems": [], "tips": [], "lines": []}
+
+
 def test_copy_drops_wrong_lines(monkeypatch):
     def line(t, *e):
         return {"en": t, "ko": t, "evidence": list(e)}

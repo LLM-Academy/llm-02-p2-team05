@@ -137,6 +137,21 @@ function paintPitch() {
   render();
   if (at && $("#pt-text")) { $("#pt-text").focus(); $("#pt-text").setSelectionRange(...at); }
 }
+/* 글과 함께 넣을 사진. 조사(docs/research/reference/20261214_sales_message_images_v1.md): 첫 연락은 짧은 글에 사진 1~2장,
+   카탈로그는 첨부나 링크 하나. 패션몰은 착용 사진을, 안경 전문·종합몰은 제품 정면 사진을 앞에 둡니다. AI 없이 정해진 규칙으로 고릅니다. */
+function pitchImages(x) {
+  const front = S.photo || sampleOf(), worn = S.extra.find((e) => e.kind === "wear")?.src || (DB.shots || [])[0];
+  const pics = [front && { src: front, name: "제품 정면 사진", file: "product_front.jpg" }, worn && { src: worn, name: "착용 사진", file: "wearing.jpg", ai: !S.extra.some((e) => e.kind === "wear") }].filter(Boolean);
+  if (x.kind === "fashion") pics.reverse();
+  return pics.slice(0, 2);
+}
+function pitchImagesHTML(x) {
+  const pics = pitchImages(x);
+  if (!pics.length) return "";
+  const where = x.send ? "안경원 웹으로 보낼 때는 사진이 함께 가지 않습니다. 문자나 메일로 보낼 때 본문에 넣어 주세요." : forMall(x) ? "입점 신청서의 사진 칸에 올려 주세요." : "메일 본문(글 바로 아래)에 넣어 주세요. 메신저라면 사진 한 장만 먼저 보내세요.";
+  return `<div class="pt-pics"><h3>글과 함께 넣을 사진 <small>${pics.length}장</small></h3><ul>${pics.map((p, i) => `<li><img src="${esc(p.src)}" alt="${esc(p.name)}"><div><b>${i + 1}. ${esc(p.name)}</b>${p.ai ? `<small>AI로 만든 착용 사진입니다. 받는 분께도 알려 주세요.</small>` : ""}<a class="link" href="${esc(p.src)}" download="${p.file}" target="_blank" rel="noopener">사진 받기</a></div></li>`).join("")}</ul>
+    <p>${where} 카탈로그는 오른쪽 PDF를 첨부하거나 링크로 보내 주세요.</p></div>`;
+}
 function pitchTextHTML(list) {
   if (marketWaiting()) return busyHTML("고른 판매처를 불러오고 있습니다.");
   const x = pitchNow(list), id = esc(x.id), mall = forMall(x), st = sentState(x), any = x.id === "any", busy = pt.busy === x.id, writing = AI.busy.msg === x.id;
@@ -153,7 +168,7 @@ function pitchTextHTML(list) {
     <h2><label for="pt-text">${any ? "보낼 글" : `${esc(x.name)}에 보낼 글`}</label><small>${mall ? "입점 신청서용 소개 글" : "샘플 제안 메시지"}</small></h2>
     ${writing ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="pt-text" data-id="${id}" rows="7"${x.send ? ' maxlength="600"' : ""}${st || busy || pt.ask === x.id ? " readonly" : ""}>${esc(text)}</textarea>
     <p class="pt-info"><span>승인한 홍보물에 있는 사실만 썼습니다. 도매가는 넣지 않습니다.</span><span id="pt-n">${text.length}자</span></p>
-    <p class="pt-how">${how}</p>${pt.bad[x.id] ? `<p class="error" role="alert">${esc(pt.bad[x.id])}</p>` : ""}${st ? "" : errHTML("msg")}${acts}`}</div>`;
+    ${pitchImagesHTML(x)}<p class="pt-how">${how}</p>${pt.bad[x.id] ? `<p class="error" role="alert">${esc(pt.bad[x.id])}</p>` : ""}${st ? "" : errHTML("msg")}${acts}`}</div>`;
 }
 async function sendPitch(id) {
   const x = pitchShops().find((y) => y.id === id), item = S, me = USER?.id, msg = x ? pitchText(x).trim() : "";

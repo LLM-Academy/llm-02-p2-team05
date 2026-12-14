@@ -1585,8 +1585,12 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 /* 7. 유형 고르기: 세 카드를 같은 구성(이름, 어떤 곳, 4줄)으로 두고 글자는 가운데 */
 .kpage { max-width: 1120px; }
 .kpage .tip { font-size: 17px; }
-p.kd-why { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 24px 0 0; padding: 14px 18px; border-radius: 4px; background: #efe9dd; font-size: 16px; line-height: 1.5; }
-p.kd-why b { font-weight: 700; }
+.kd-why { margin: 24px 0 0; padding: 14px 18px; border-radius: 4px; background: #efe9dd; font-size: 16px; line-height: 1.5; }
+.kd-why p { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0; }
+.kd-why b { font-weight: 700; }
+.kd-why small { font-size: 14px; color: #736c5d; }
+.kd-why ul { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid #ddd3c0; display: grid; gap: 4px; font-size: 15px; color: #5f594c; }
+.kd-why ul b { margin-right: 8px; font-weight: 600; color: #2b2110; }
 .kinds { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .kinds > li { display: flex; }
 .kd { position: relative; display: flex; flex-direction: column; align-items: stretch; width: 100%; min-height: 100%; padding: 28px 24px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px #ece8df; text-align: center; color: var(--ink); }
@@ -1716,3 +1720,43 @@ body[data-screen="page"] main { position: relative; }
 @media (max-width: 720px) { .pt-tabs { grid-template-columns: minmax(0, 1fr); } .pt-body, .pt-files { padding: 20px 16px; } .pt-body > .acts > * { flex: 1 1 auto; } }
 .pt-tip { margin: 14px 0 0; font-size: 15px; color: var(--steel); }
 .pt-body > .ai-busy, .pt-main > .ai-busy { padding: 24px; }
+
+/* 요약 카드: 꼭 넣을 내용 */
+.sc-must { grid-column: 1 / -1; }
+.sc-must ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.sc-must li b { display: block; font-size: 16px; }
+.sc-must li span { display: block; font-size: 15px; color: #5f594c; }
+.sc-must li small { font-size: 13px; color: #8a826f; }
+.sc-cap em { font-style: normal; font-size: 14px; color: #8a826f; margin-left: 4px; }
+
+/* 판매처: 맞는 정도 */
+.sp-level { margin-left: 8px; padding: 2px 8px; border-radius: 4px; font-size: 13px; font-weight: 600; background: #f1ede4; color: #5f594c; }
+.sp-level.high { background: #bca060; color: #111; }
+
+/* 적는 동안 AI 확인 */
+.ai-live { margin-top: 24px; }
+.ai-live .pf-card { padding: 16px 20px; }
+.ai-live .pf-card h3 { margin: 14px 0 6px; padding: 0; font-size: 14px; font-weight: 700; color: #736c5d; }
+.ai-live .pf-card ul { display: grid; gap: 6px; padding: 0; border: 0; }
+.ai-live .pf-card li { display: block; padding: 0; }
+.ai-live .pf-card .lv-ch li { display: flex; }
+.ai-live .pf-card .lv-bad li, .ai-live .pf-card .lv-line li { padding: 8px 10px; }
+.ai-live .pf-none { padding: 0; }
+.ai-live .pf-card h3:first-child, .ai-live .ai-busy + h3 { margin-top: 0; }
+.ai-live ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; line-height: 1.5; }
+.lv-ch li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.lv-ch span { color: #736c5d; } .lv-ch s { color: #a39b89; } .lv-ch i { font-style: normal; font-size: 13px; color: #8a826f; } .lv-ch b::before { content: "→ "; font-weight: 400; color: #a39b89; }
+.lv-bad li { padding: 8px 10px; border-radius: 4px; background: #fbeee6; } .lv-bad b { margin-right: 8px; color: #a2401c; }
+.lv-tip b { margin-right: 8px; }
+.lv-line li { padding: 8px 10px; border-left: 2px solid #bca060; background: #f8f6f1; } .lv-line small { display: block; font-size: 13px; color: #8a826f; }
+.lv-ok { margin: 0; font-size: 15px; color: #3f6b3a; }
+
+/* 영업 문구: 함께 넣을 사진 */
+.pt-pics { margin: 16px 0 0; padding: 14px 16px; border-radius: 4px; background: #f8f8f6; }
+.pt-pics h3 { margin: 0 0 10px; font-size: 16px; } .pt-pics h3 small { font-weight: 400; color: #8a826f; }
+.pt-pics ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pt-pics li { display: flex; gap: 10px; align-items: flex-start; }
+.pt-pics img { width: 88px; height: 66px; object-fit: cover; border-radius: 4px; flex: none; background: #eee; }
+.pt-pics li div { display: grid; gap: 2px; font-size: 14px; } .pt-pics li small { color: #8a826f; }
+.pt-pics > p { margin: 10px 0 0; font-size: 14px; color: #5f594c; }
+@media (max-width: 900px) { .pt-pics ul { grid-template-columns: minmax(0, 1fr); } }
