@@ -3426,3 +3426,15 @@
 - 미확인
     - | 3 | DB 안경이 화면에 그려진다 | 공개 키를 넣은 상태에서 확인 | 미확인 |
     - | 4 | 가격 칸 표기가 맞다 | DB `price` 값 확인 | 미확인 (`high` 등 등급 코드) |
+
+### [#242](https://github.com/LLM-Academy/llm-02-p2-team05/pull/242) feat/웹: DL 제품 사진 9장 추가 (DL-01~06, 직접 촬영)
+
+- `seongjihan-19` · `feat/web-dalion-product-images` → `dev` · 15:51 병합 · 파일 11개 · +46 −0
+- 대화 기록: [20261214_dalion_product_images.md](conversations/20261214_dalion_product_images.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - Dalion 제품 사진 9장을 `apps/web/assets/products/dalion/`에 추가했습니다. 이름은 DL-01~DL-06 기준입니다.
+
+    **왜 바꿨나**
+    - 웹 화면에서 DL 제품 사진을 쓰기 위해서입니다. 사진은 직접 찍은 것입니다.
