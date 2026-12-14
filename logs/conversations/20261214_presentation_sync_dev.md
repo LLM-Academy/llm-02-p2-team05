@@ -3,7 +3,7 @@
 - 날짜: 2026-12-14
 - 담당: 이소정
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/presentation-sync-20261214` / #(PR 번호는 연 뒤 채움)
+- 브랜치 / PR: `docs/presentation-sync-20261214` / #232
 
 ## 요청
 - dev 기준으로 발표 자료(`presentation/`)를 보고 싶다.
