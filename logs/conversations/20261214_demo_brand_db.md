@@ -22,7 +22,10 @@
 | 추가 | `apps/server/sql/demo/brands.csv`, `products.csv`, `product_colors.csv`, `product_images.csv` | 같은 내용 CSV |
 | 추가 | `apps/server/sql/demo/README.md` | 출처, 파일 설명, 빈 칸 목록 |
 | 수정 | `apps/server/README.md` | Supabase 실행 순서에 시연 시드 한 줄 추가 |
+| 추가 | `apps/server/sql/demo/dalion_brand_seed_v1.sql` | 기존 Dalion 브랜드 1행과 제품 6행(옛 표에서 옮김), 색상, 도매몰용 상세페이지 (사진 제외, 개인 이메일 제외) |
 | 추가 | `logs/conversations/20261214_demo_brand_db.md` | 이 기록 |
+
+Dalion 옮기기 결정: 옛 표 `brands_old_20261214`·`products_old_20261214`에서 조회한 값을 씀. 옛 표 이름 바꾸기 → `products_v1.sql` 실행 → 이 파일 실행 순서로 Supabase에 적용. 도매몰 코드(`apps/optical/js/products_db.js`)는 아직 옛 구조를 읽으므로 이 PR에서 고치지 않음.
 
 ## 검증
 | 확인 | 방법 | 결과 |
