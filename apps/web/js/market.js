@@ -31,6 +31,7 @@ async function loadMarket(force) {
   // PGRST205·42P01: 표가 아직 없음
   MK = e ? { ...MK, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", at: Date.now() }
     : { state: "ok", at: Date.now(), shops: shops.data.filter((x) => x.id !== id), sent: sent.data, asks: asks.data };
+  if (!view && S.step === "shop") return render(); // 판매처 고르기는 안경원 목록을 받아야 그릴 수 있음
   paintMarket();
 }
 function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; to = { key: "", picked: [], msg: null, busy: false, note: "", bad: false }; }
@@ -42,6 +43,7 @@ function paintMarket() {
   const tab = document.querySelector('.side [data-look="asks"]');
   if (tab) tab.innerHTML = asksLabel();
 }
+const marketWaiting = () => !!(sb && USER && !demo && role() === "maker" && ["idle", "wait"].includes(MK.state)); // 안경원 목록을 아직 못 받음
 const marketNote = () => ({ none: "안경원과 주고받는 기능을 준비하고 있습니다.", fail: "불러오지 못했습니다. 인터넷 연결을 확인해 주세요.", wait: "불러오는 중입니다.", idle: authOn ? "불러오는 중입니다." : "로그인 설정이 없어 예시 화면에서만 볼 수 있습니다." })[MK.state];
 const retryHTML = () => (MK.state === "fail" ? `<p class="acts"><button type="button" class="sub" data-mk="retry">다시 시도</button></p>` : "");
 

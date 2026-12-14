@@ -62,8 +62,9 @@ function aiFacts(p = S) {
     return out;
   });
 }
-const shopFacts = () => { const x = SHOPS.find((y) => y.id === S.shop); return x ? { 이름: x.name, 지역: x.where, 설명: x.does, 중요하게보는것: labels(STYLES, x.style) } : {}; };
-const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.shop]));
+// 글과 디자인은 판매처를 고르기 전에 만들므로, 고른 유형에 맞춥니다.
+const shopFacts = () => { const x = KINDS.find(([k]) => k === S.kind); return x ? { 유형: x[1], 설명: x[2], 중요하게보는것: x[3], 글투: x[4] } : {}; };
+const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.shop || S.kind])); // S.shop: 순서를 바꾸기 전에 저장한 제품의 글을 그대로 씀
 // 정보가 바뀌면 예전 글은 쓰지 않습니다 (틀린 숫자가 남지 않게).
 const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : null);
 
@@ -163,15 +164,15 @@ function summaryHTML() {
 let shopWait = 0;
 function aiShops() {
   if (!AI.text || demo) return null;
-  const w = wants(), list = SHOPS.filter((x) => w.where === "all" || x.where === w.where);
-  const key = JSON.stringify([aiFacts(), w]), got = AI.shops[key];
-  if (got) return got;
+  const w = wants(), list = shopPool();
+  const key = JSON.stringify([aiFacts(), w, list.map((x) => x.id)]), got = AI.shops[key];
+  if (got || !list.length) return got || null;
   clearTimeout(shopWait);
   shopWait = setTimeout(async () => {
     if (view || S.step !== "shop" || AI.shops[key]) return;
     const body = {
-      facts: aiFacts(), wants: { 가격대: label(PRICES, w.price), 나이대: label(TARGETS, w.age), 스타일: labels(STYLES, w.style), 지역: label(WHERE, w.where) },
-      shops: list.map((x) => ({ id: x.id, 이름: x.name, 지역: x.where, 가격대: labels(PRICES, x.price), 나이대: labels(TARGETS, x.age), 중요하게보는것: labels(STYLES, x.style), 설명: x.does })),
+      facts: aiFacts(), wants: { 유형: kindName(), 가격대: label(PRICES, w.price), 나이대: labels(TARGETS, w.ages), 스타일: labels(STYLES, myStyle()) },
+      shops: list.slice(0, 50).map((x) => ({ id: x.id, 설명: x.what, 가격대: labels(PRICES, x.price) || "모름", 나이대: labels(TARGETS, x.ages) || "모름", 중요하게보는것: x.first || "모름" })), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다
     };
     try { AI.shops[key] = await callAI("shops", body); } catch { AI.shops[key] = { picks: [], failed: true }; }
     if (!view && S.step === "shop") render();
@@ -189,7 +190,7 @@ function aiCopy() {
     j.dropped = r.dropped;
     of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"];
     if (was) of.okInfo = infoKey(of);
-    of.log.push({ who: "agent", text: `${withProduct(of, () => shopName())}에 맞춰 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
+    of.log.push({ who: "agent", text: `${withProduct(of, madeText)}으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   }));
 }
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
@@ -242,7 +243,7 @@ function aiRevise(text) {
 function messageHTML() {
   const x = S.msg, ok = x && x.key === copyKey();
   if (!AI.text && !ok) return "";
-  return `<section class="ai-msg"><h2>보낼 글</h2>${AI.busy.msg ? busyHTML("보낼 글을 쓰고 있습니다.") : `<p>AI가 ${esc(shopName())}에 보낼 글을 씁니다. 보내는 것은 대표님이 직접 하십니다.</p>${errHTML("msg")}${ok ? `<label class="sr" for="ai-msg">보낼 글</label><textarea id="ai-msg" rows="9">${esc(`${x.subject}\n\n${x.body}`)}</textarea>` : ""}<p class="acts"><button type="button" class="${ok ? "sub" : "main"}" data-ai="msg">${ok ? "다시 쓰기" : "보낼 글 쓰기"}</button>${ok ? `<button type="button" class="main" data-ai="msg-copy">글 복사하기</button>` : ""}</p>`}</section>`;
+  return `<section class="ai-msg"><h2>보낼 글</h2>${AI.busy.msg ? busyHTML("보낼 글을 쓰고 있습니다.") : `<p>AI가 ${esc(shopNames() || "판매처")}에 보낼 글을 씁니다. 보내는 것은 대표님이 직접 하십니다.</p>${errHTML("msg")}${ok ? `<label class="sr" for="ai-msg">보낼 글</label><textarea id="ai-msg" rows="9">${esc(`${x.subject}\n\n${x.body}`)}</textarea>` : ""}<p class="acts"><button type="button" class="${ok ? "sub" : "main"}" data-ai="msg">${ok ? "다시 쓰기" : "보낼 글 쓰기"}</button>${ok ? `<button type="button" class="main" data-ai="msg-copy">글 복사하기</button>` : ""}</p>`}</section>`;
 }
 
 /* 착샷 만들기 */
@@ -416,8 +417,8 @@ async function aiClick(what, button) {
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
   if (name === "msg") {
-    const of = S, key = copyKey(), lang = SHOPS.find((x) => x.id === S.shop)?.where === "해외" ? "영어" : "한국어";
-    return withAI("msg", async () => { of.msg = { key, ...(await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), 언어: lang } })) }; if (!S.photo && of === S) of.msg.body += "\n\n" + shareLink(); });
+    const of = S, key = copyKey();
+    return withAI("msg", async () => { of.msg = { key, ...(await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), 언어: "한국어" } })) }; if (!S.photo && of === S) of.msg.body += "\n\n" + shareLink(); });
   }
   if (name === "msg-copy") return copy($("#ai-msg").value, button);
   if (name === "wear") return makeShot();
