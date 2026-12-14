@@ -3569,3 +3569,16 @@
     Supabase에 시드를 넣은 뒤 확인하니 제품이 508개(기대 518개), 숨김이 100개(기대 512개)였습니다. 파일 자체가 이렇게 되어 있었기 때문입니다. Supabase에는 이미 숨김 처리를 적용했고, 이 PR은 저장소 파일을 같은 상태로 맞춥니다.
 - 미확인
     - | 3 | Supabase에서 시드 파일을 처음부터 다시 실행해도 오류가 없다 | 사람이 실행 | 미확인 |
+
+## 2026-12-15
+
+### [#252](https://github.com/LLM-Academy/llm-02-p2-team05/pull/252) feat/안경원: 도매몰을 프로토타입에 맞춤 (카테고리 서랍, 제안·문의, 맞춤 추천)
+
+- `lovechoi527` · `feat/optical-category-layout` → `dev` · 03:22 병합 · 파일 6개 · +746 −114
+- 대화 기록: [20261215_optical_category_layout.md](conversations/20261215_optical_category_layout.md)
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+- 미확인
+    - | 휴대폰(375px) 레이아웃 | - | 미확인 |
+    - | 실제 Supabase 로그인·저장 | 데모 모드(`?demo`)만 확인 | 미확인 |
