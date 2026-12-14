@@ -809,6 +809,10 @@ function paintBiz(who) { // 적던 내용은 두고 글만 바꿈
   box.querySelector("[data-name]").textContent = name; box.querySelector('[name="shopName"]').placeholder = ph; box.querySelector("small").textContent = why;
 }
 const req = `<span class="req" aria-hidden="true">*</span>`;
+// 새로 정하는 비밀번호의 규칙: 안내 글과 확인 (로그인할 때는 보지 않음)
+const pwHint = `<p class="pw-hint" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</p>`;
+const missPw = (pw) => pw.length < 8 || pw.length > 20 ? "비밀번호를 8~20자로 정해 주세요."
+  : /[a-z]/i.test(pw) && /[0-9]/.test(pw) && /[!-/:-@[-`{-~]/.test(pw) ? "" : "비밀번호에 영문, 숫자, 특수문자를 모두 넣어 주세요.";
 // 이메일은 "아이디 @ 주소 고르기"로 나눠 받습니다. 목록에 없는 주소는 "직접 입력"
 const MAIL_DOMAINS = ["naver.com", "gmail.com", "daum.net", "hanmail.net", "kakao.com", "nate.com"];
 let sDomain = ""; // 고른 주소 (다시 그릴 때 유지)
@@ -818,7 +822,7 @@ function mailHTML(must) {
   const off = must && sCheck?.step; // 인증하는 동안에는 이메일을 바꾸지 못하게 함
   return `<div class="f full mail-f"><span>이메일 ${must ? req : ""}</span>
     <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"${off ? " readonly" : ""}><span class="at" aria-hidden="true">@</span>
-    <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>주소 고르기</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
+    <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>이메일</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
 }
 // 가입 화면의 이메일 인증 칸
@@ -881,8 +885,9 @@ function findHTML() {
   }
   if (sMode === "newpw") return card("새 비밀번호 정하기", "앞으로 쓸 비밀번호를 넣어 주세요.",
     `<form id="sform" novalidate>
-      <label class="f">새 비밀번호<input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
-      <label class="f">새 비밀번호 확인<input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label>
+      <label class="f">새 비밀번호<input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
+      ${pwHint}
+      <label class="f">새 비밀번호 확인<input name="pw2" type="password" autocomplete="new-password"></label>
       ${err}<button type="submit" class="main">비밀번호 바꾸기</button></form>`);
   if (sMode === "changed") return card("비밀번호를 바꿨습니다", "다음부터 새 비밀번호로 로그인해 주세요.", `<p class="acts"><button type="button" class="main" data-do="start">작업실로 가기</button></p>`);
   return card("아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다.",
@@ -927,8 +932,9 @@ function signupHTML() {
       <div class="cols"><div>
         <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
           ${mailHTML(true)}
-          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" placeholder="8자 이상…"></label>
-          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력…"></label>
+          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
+          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"></label>
+          ${pwHint}
         </div></fieldset>
       </div><div>
         ${bizHTML(sRole)}
@@ -950,7 +956,7 @@ function submitSignup(form) {
     return checkCode(code);
   }
   if (sMode === "newpw") {
-    sError = pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요." : pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요." : "";
+    sError = missPw(pw) ? missPw(pw) : pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요." : "";
     if (sError) return look("signup");
     form.querySelector("[type=submit]").disabled = true;
     if (!authOn) { sMode = "changed"; return look("signup"); }
@@ -962,7 +968,7 @@ function submitSignup(form) {
   sError = sMode === "signup" && !who ? "하시는 일을 골라 주세요."
     : mail.err ? mail.err
     : sMode === "signup" && sCheck?.step !== "done" ? (sCheck?.step === "sent" ? "인증번호를 적고 \"확인\"을 눌러 주세요." : "\"이메일 인증하기\"를 눌러 이메일을 먼저 확인해 주세요.")
-    : sMode === "signup" && pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요."
+    : sMode === "signup" && missPw(pw) ? missPw(pw)
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
     : sMode === "signup" ? missBiz() : "";
