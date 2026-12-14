@@ -292,7 +292,7 @@ function listHTML() {
     const at = STEPS.findIndex(([k]) => k === step);
     return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}${p.mall ? `<small class="ml-line">${mallBadge(p)}</small>` : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
-  return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
+  return `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1><button type="button" class="main" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
     ${cards && brandLeft.length ? `<div class="todo"><p><b>브랜드 정보를 채워 주세요.</b> 한 번만 적으면 모든 제품에 들어갑니다.</p><button type="button" class="sub" data-do="brand">채우기</button></div>` : ""}
     ${asksHTML()}</div>`;
