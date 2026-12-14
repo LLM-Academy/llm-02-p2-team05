@@ -2,7 +2,11 @@
 "use strict";
 
 const CFG = window.ADMIN_CONFIG || {};
-const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null;
+// 브랜드 웹과 같은 주소(/admin)에 붙으므로, 브랜드 웹의 로그인(localStorage 기본 키)과 섞이지 않게
+// 관리자 로그인은 다른 이름으로 이 탭의 sessionStorage에만 둡니다. 탭을 닫으면 다시 로그인합니다.
+const sb = CFG.url && CFG.key && window.supabase
+  ? window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: "eyeon-admin-auth", storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } })
+  : null;
 const $ = (s) => document.querySelector(s);
 const view = $("#view");
 let MENU = "ai", TAB = "status";
