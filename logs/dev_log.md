@@ -210,3 +210,4 @@
 | 2026-12-14 | `lovechoi527` | docs/데이터: 옛 시연 화면 이름을 정한 가상 이름으로 맞춤 | [#212](https://github.com/LLM-Academy/llm-02-p2-team05/pull/212) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 가상 이름의 영문 표 추가 (2단계) | [#213](https://github.com/LLM-Academy/llm-02-p2-team05/pull/213) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 스튜디오 화면의 MUYEONG 표기를 무영으로 변경 | [#214](https://github.com/LLM-Academy/llm-02-p2-team05/pull/214) | [20261214_demo_studio_names.md](conversations/20261214_demo_studio_names.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 판매처 고르기를 홍보물 승인 뒤로 옮기고 여러 곳을 고르게 함 | [#215](https://github.com/LLM-Academy/llm-02-p2-team05/pull/215) | [20261214_shop_pick.md](conversations/20261214_shop_pick.md) |
