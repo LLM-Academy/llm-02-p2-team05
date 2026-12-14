@@ -1760,3 +1760,93 @@ body[data-screen="page"] main { position: relative; }
 .pt-pics li div { display: grid; gap: 2px; font-size: 14px; } .pt-pics li small { color: #8a826f; }
 .pt-pics > p { margin: 10px 0 0; font-size: 14px; color: #5f594c; }
 @media (max-width: 900px) { .pt-pics ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* 왼쪽 메뉴 접기·펴기 (PC). 로고 앞 단추로 접고, 접힌 사이 새 문의가 있으면 단추에 금색 점이 보입니다 */
+.side-tog { display: none; }
+@media (min-width: 821px) {
+  body:has(.side:not([hidden])) { transition: grid-template-columns .2s ease; }
+  body.side-off:has(.side:not([hidden])) { grid-template-columns: 0 minmax(0, 1fr); }
+  body.side-off[data-screen="page"]:has(.side:not([hidden])) { grid-template-columns: 76px minmax(0, 1fr); }
+  .side { overflow-x: hidden; padding-top: 14px; }
+  .side nav, .side .logout { width: 192px; transition: opacity .15s, visibility .15s; }
+  .side-off .side { padding-inline: 0; }
+  .side-off .side :is(nav, .logout) { opacity: 0; visibility: hidden; }
+  body:has(.side:not([hidden])) .top { grid-template-columns: auto 1fr auto; gap: 14px; padding-left: 14px; }
+  body:has(.side:not([hidden])) .top .service { justify-self: start; }
+  body:has(.side:not([hidden])) .side-tog { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 4px; color: #fff; }
+  .side-tog:hover { background: rgb(255 255 255 / .12); }
+  .side-off:has(.side .ask-n) .side-tog::after { content: ""; position: absolute; top: 8px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #c2a163; }
+}
+/* 홍보물을 고칠 때 메뉴를 접으면 편집 도구(디자인, 블록…)가 검은 띠 안으로 들어갑니다 */
+@media (min-width: 821px) {
+  .side-off[data-screen="page"] .ed-rail { position: fixed; z-index: 4; top: 68px; bottom: 0; left: 0; width: 76px; padding: 12px 6px; border: 0; background: var(--deep); scrollbar-width: none; }
+  .side-off[data-screen="page"] .ed-rail button { color: #fff; font-size: 13px; }
+  .side-off[data-screen="page"] .ed-rail button:hover { background: rgb(255 255 255 / .12); color: #fff; }
+  .side-off[data-screen="page"] .ed-rail [aria-pressed="true"] { background: #fff; color: var(--deep); font-weight: 700; box-shadow: inset 4px 0 #c2a163; }
+  .side-off[data-screen="page"] .ed-rail :focus-visible { outline-color: #e2c98f; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) { body:has(.side:not([hidden])), .side nav, .side .logout { transition: none; } }
+
+/* 홍보물을 고칠 때 대화창은 오른쪽 아래 단추를 눌러 엽니다 (PC). 닫혀 있으면 홍보물이 아래 끝까지 보입니다 */
+.ct-open, .ct-head { display: none; }
+@media (min-width: 821px) {
+  body[data-screen="page"] main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  body[data-screen="page"] .ct-open { position: absolute; z-index: 6; right: 134px; bottom: 16px; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px 0 16px; border-radius: 4px; background: #111; color: #fff; font-size: 17px; font-weight: 600; box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+  body[data-screen="page"] .ct-open:hover { background: #2b2b2b; }
+  .ct-open svg { fill: none; stroke: #c2a163; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .ct-open.new::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: #c2a163; }
+  body[data-screen="page"].ct-on .ct-open, body.live-on .ct-open { display: none !important; }
+  body[data-screen="page"] .ed-zoom { right: auto; left: 22px; }
+  body[data-screen="page"]:has(.ed-panel) .ed-zoom { left: 302px; }
+  body[data-screen="page"]:not(.side-off) .ed-zoom { left: 94px; }
+  body[data-screen="page"]:not(.side-off):has(.ed-panel) .ed-zoom { left: 374px; }
+  body[data-screen="page"] .ed-view { padding-bottom: 88px; }
+
+  body[data-screen="page"] .chat { display: none; }
+  body[data-screen="page"].ct-on:not(.live-on) .chat { position: absolute; z-index: 7; right: 134px; bottom: 16px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 372px; height: min(520px, calc(100% - 128px)); border: 0; border-radius: 4px; overflow: hidden; background: #fff; box-shadow: 0 10px 40px rgb(0 0 0 / .26); }
+  body[data-screen="page"] .ct-head { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 4px 0 16px; background: #111; color: #fff; font-size: 17px; }
+  .ct-x { width: 44px; height: 44px; font-size: 17px; }
+  .ct-head :focus-visible { outline-color: #e2c98f; outline-offset: -4px; }
+  body[data-screen="page"] .log { display: flex; max-height: none; gap: 10px; padding: 16px; font-size: 16px; }
+  body[data-screen="page"] .log > :first-child { margin-top: 0; }
+  body[data-screen="page"] .log p { margin: 0; line-height: 1.5; }
+  body[data-screen="page"] .log :is(.agent, .now) { align-self: flex-start; max-width: 88%; padding: 10px 14px; border-radius: 4px; background: #f8f8f6; color: var(--ink); font-size: 16px; font-weight: 400; }
+  body[data-screen="page"] .log .me { display: block; max-width: 88%; margin: 0; padding: 10px 14px; background: #efe9dd; }
+  body[data-screen="page"] .answer { padding: 12px 16px 16px; }
+  body[data-screen="page"] .chips { flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; overflow: visible; }
+  body[data-screen="page"] .chips button { min-height: 36px; padding: 4px 12px; border: 1px solid #cfc9bd; background: #fff; font-size: 15px; }
+  body[data-screen="page"] .chips button:hover { border-color: #111; color: #111; }
+  body[data-screen="page"] #form { padding: 4px; border: 1px solid #cfc9bd; border-radius: 4px; background: #fff; }
+  body[data-screen="page"] #form:focus-within { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+  body[data-screen="page"] #form input { height: 42px; padding: 0 12px; font-size: 16px; outline: 0; }
+  body[data-screen="page"] #form button { min-height: 42px; padding: 0 18px; border-radius: 4px; background: #c2a163; color: #111; }
+}
+
+/* 되돌리기·다시 하기: 왼쪽 도구와 같은 선 그림 */
+.ed .ed-hist { display: flex; gap: 4px; }
+.ed .ed-hist button { display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 4px; color: var(--ink); }
+.ed .ed-hist button:hover:not(:disabled) { background: var(--tint); color: var(--anodised); }
+.ed .ed-hist svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+/* 위쪽 순서 줄 올리기·내리기 (PC). 올리면 줄이 사라지고 검은 띠 가운데에 지금 단계와 진행 막대가 남습니다 */
+.st-tog { display: none; }
+@media (min-width: 821px) {
+  .steps { padding-right: 76px; transition: margin-top .2s ease, visibility .2s; }
+  body .top { z-index: 3; }
+  .steps:not([hidden]) + .st-tog { grid-area: 2 / 2; z-index: 2; place-self: center end; display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin-right: 16px; border-radius: 4px; color: var(--ink); }
+  .st-tog:hover { background: var(--tint); color: var(--anodised); }
+  .st-tog svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .st-tog > span { display: none; }
+  .steps-off .steps { margin-top: -61px; visibility: hidden; }
+  .steps-off .steps:not([hidden]) + .st-tog { grid-area: 1 / 1 / 2 / 3; z-index: 4; place-self: center; gap: 14px; max-width: 44vw; min-height: 52px; margin: 0; padding: 0 12px; color: #fff; font-size: 16px; line-height: 1.4; }
+  .steps-off .st-tog > span { display: grid; gap: 7px; min-width: 190px; }
+  .steps-off .st-tog:hover { background: none; color: #e2c98f; }
+  .st-now { display: flex; justify-content: center; gap: 12px; min-width: 0; white-space: nowrap; }
+  .st-now small { overflow: hidden; text-overflow: ellipsis; color: #b9b2a4; font-size: inherit; } .st-now b { flex: none; font-weight: 600; }
+  .st-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .st-bar i { height: 3px; border-radius: 2px; background: rgb(255 255 255 / .22); } .st-bar .past { background: #7a6a48; } .st-bar .on { background: #c2a163; }
+  .steps-off .st-tog svg { stroke: #c2a163; transform: rotate(180deg); }
+  .steps-off .st-tog:focus-visible { outline-color: #e2c98f; }
+}
+@media (prefers-reduced-motion: reduce) { .steps { transition: none; } }
+@media print { .st-tog { display: none !important; } }

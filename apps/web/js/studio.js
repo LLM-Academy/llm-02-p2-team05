@@ -164,6 +164,7 @@ function renderChat() {
     (p.skip ? `<button type="button" class="quiet" data-v="skip">나중에 답할게요</button>` : "");
   $("#text").placeholder = p.place;
   $("#log").scrollTop = 1e6;
+  syncChat();
 }
 
 function next() {
@@ -402,7 +403,7 @@ function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
-  document.body.dataset.screen = screen;
+  document.body.dataset.screen = screen; syncSide();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
@@ -410,6 +411,7 @@ function render() {
   $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
+  syncSteps();
   if (full) {
     $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
     if (screen === "home") homeMotion(); else wallOff?.();
@@ -437,6 +439,58 @@ $(".steps").addEventListener("change", (e) => {
   if (back) goMake(S.tab);
 });
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
+// 왼쪽 메뉴 접기·펴기. 홍보물을 고치는 화면은 크게 보이도록 처음부터 접혀 있고, 나머지는 펴져 있습니다. 바꾼 상태는 이 브라우저에 따로 기억합니다.
+const sideKey = () => (document.body.dataset.screen === "page" ? "eyeon-side-page" : "eyeon-side");
+function foldSide(off) {
+  const b = $(".side-tog"), was = document.body.classList.contains("side-off");
+  document.body.classList.toggle("side-off", off);
+  b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? "메뉴 펴기" : "메뉴 접기"); b.title = off ? "메뉴 펴기" : "메뉴 접기";
+  if (was !== off) setTimeout(() => dispatchEvent(new Event("resize")), 240); // 폭이 바뀐 뒤 미리보기 크기를 다시 맞춤
+}
+function syncSide() {
+  let saved = null;
+  try { saved = localStorage.getItem(sideKey()); } catch {}
+  foldSide(saved ? saved === "off" : document.body.dataset.screen === "page");
+}
+$(".side-tog").addEventListener("click", () => {
+  const off = !document.body.classList.contains("side-off");
+  try { localStorage.setItem(sideKey(), off ? "off" : "on"); } catch {}
+  foldSide(off);
+});
+// 위쪽 순서 줄 올리기·내리기 (PC). 올리면 맨 위 검은 띠에 제품 이름, 지금 단계, 진행 막대만 남습니다. 먼저 할 단계를 안내하는 중에는 늘 내려와 있습니다.
+function syncSteps() {
+  let off = false;
+  try { off = localStorage.getItem("eyeon-steps") === "off"; } catch {}
+  off = off && !goal;
+  const b = $(".st-tog"), now = $(".steps [aria-current]"), n = now ? [...document.querySelectorAll(".steps li")].indexOf(now.parentNode) + 1 : 0;
+  const name = $(".steps select")?.selectedOptions[0]?.text || "";
+  document.body.classList.toggle("steps-off", off);
+  b.firstElementChild.innerHTML = now ? `<span class="st-now">${name ? `<small>${esc(name)}</small>` : ""}<b>${esc(now.textContent)}</b></span><span class="st-bar">${STEPS.map((_, i) => `<i class="${i + 1 === n ? "on" : i + 1 < n ? "past" : ""}"></i>`).join("")}</span>` : "";
+  b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? `순서 줄 내리기. ${name ? `${name}, ` : ""}${STEPS.length}단계 중 ${n}단계 ${now?.textContent || ""}` : "순서 줄 올리기"); b.title = off ? "순서 줄 내리기" : "순서 줄 올리기";
+}
+$(".st-tog").addEventListener("click", () => {
+  try { localStorage.setItem("eyeon-steps", document.body.classList.contains("steps-off") ? "on" : "off"); } catch {}
+  syncSteps();
+});
+// 홍보물을 고치는 화면의 대화창: 오른쪽 아래 "채팅창"을 누르면 열립니다 (PC). 휴대폰은 전처럼 아래에 늘 있습니다.
+let chatSeen = 0; // 대화창에서 본 말의 수. 닫은 사이에 온 답이 있으면 단추에 점을 보여 줍니다
+function openChat(on) {
+  document.body.classList.toggle("ct-on", on);
+  $(".ct-open").setAttribute("aria-expanded", String(on));
+  syncChat();
+  if (on) $("#log").scrollTop = 1e6;
+  $(on ? "#text" : ".ct-open").focus();
+}
+function syncChat() {
+  const on = document.body.classList.contains("ct-on"), busy = AI.busy.chat || AI.busy.copy || AI.busy.design || AI.busy.shots;
+  if (on || chatSeen > S.log.length || syncChat.of !== S) chatSeen = S.log.length;
+  syncChat.of = S;
+  $(".ct-open span").textContent = busy ? "AI가 작업하는 중" : "채팅창";
+  $(".ct-open").classList.toggle("new", S.log.length > chatSeen);
+}
+$(".ct-open").addEventListener("click", () => openChat(true));
+$(".ct-x").addEventListener("click", () => openChat(false));
+$("#chat").addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("ct-on")) { e.stopPropagation(); openChat(false); } });
 $(".side").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
