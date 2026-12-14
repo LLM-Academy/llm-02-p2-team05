@@ -13,6 +13,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       "price_band", "moq", "lead_time_days", "sample_policy", "created_at",
       "brands(id,name,motto,story,founded_year)",
       "product_colors(color_name,color_group,sort)",
+      "product_images(image_url,image_type,sort)",
     ].join(",");
     const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc&limit=200`;
     const r = await fetch(url, { headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` } });
@@ -42,8 +43,13 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         .sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0))
         .map((c) => c.color_name || c.color_group)
         .filter(Boolean);
+      // 사진: 정면(front)을 먼저, 없으면 순서대로 첫 장. 상자는 공개이므로 공개 주소를 만듭니다.
+      const pics = (Array.isArray(p.product_images) ? p.product_images : []).slice().sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0));
+      const pic = pics.find((x) => x.image_type === "front") || pics[0];
+      const photo = pic ? `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/product-photos/${pic.image_url.split("/").map(encodeURIComponent).join("/")}` : undefined;
       items.push({
         id: p.id,
+        photo,
         brand: brandIds.get(key),
         name: p.model_name || "이름 없음",
         material: p.front_material || "",
