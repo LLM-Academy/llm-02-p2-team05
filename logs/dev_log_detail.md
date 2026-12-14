@@ -3397,3 +3397,17 @@
     글 AI(Gemini)만 키를 돌려 쓰고 착샷은 한 계정이라 한도가 차면 바로 막혔습니다. 쉼표 개수가 두 값에서 다르면 엉뚱한 계정을 부를 수 있어, 그때는 착샷을 만들지 않고 이유를 알립니다.
 - 미확인
     - | 3 | 실제 Cloudflare 여러 계정에서 429 전환이 동작한다 | 실제 키로 호출 | 미확인 |
+
+### [#239](https://github.com/LLM-Academy/llm-02-p2-team05/pull/239) feat/optical: 내 매장 대시보드와 매장 정보 카드 폭 수정
+
+- `so-jung0729` · `feat/optical-mall-nav` → `dev` · 15:16 병합 · 파일 8개 · +677 −311
+- 대화 기록: [20261214_optical_dashboard_commit.md](conversations/20261214_optical_dashboard_commit.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    내 페이지 대시보드(요약 카드, 보낸 샘플 문의, 받은 제안)와 매장 정보 카드 폭을 고쳤습니다. Supabase 공개 키를 로컬 설정에 연결할 수 있게 했습니다.
+
+    **왜 바꿨나**
+    매장 정보 카드가 `.dash-grid`의 1.6fr 열에 갇혀 좁아 보였습니다. 한 칸 전체 폭으로 바꿨습니다.
+- 미확인
+    - | 2 | 브랜드·안경원 DB 값이 화면에 나온다 | Supabase REST 익명 조회 | 미확인 (`brands` 401, `products` 칼럼 불일치 `[확인 필요]`) |

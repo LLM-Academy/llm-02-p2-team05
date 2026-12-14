@@ -230,3 +230,4 @@
 | 2026-12-14 | `so-jung0729` | fix/관리자: 키 화면에 한도만 적은 모델도 0 / 한도로 보이기 | [#236](https://github.com/LLM-Academy/llm-02-p2-team05/pull/236) | [20261214_admin_keys_limits.md](conversations/20261214_admin_keys_limits.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 회원가입 비밀번호 규칙을 칸 아래에 안내하고 확인하기 | [#237](https://github.com/LLM-Academy/llm-02-p2-team05/pull/237) | [20261214_signup_password_hint.md](conversations/20261214_signup_password_hint.md) |
 | 2026-12-14 | `so-jung0729` | feat/서버: 착샷 Cloudflare 계정 여러 개 돌려 쓰기 | [#238](https://github.com/LLM-Academy/llm-02-p2-team05/pull/238) | [20261214_cloudflare_key_rotation.md](conversations/20261214_cloudflare_key_rotation.md) |
+| 2026-12-14 | `so-jung0729` | feat/optical: 내 매장 대시보드와 매장 정보 카드 폭 수정 | [#239](https://github.com/LLM-Academy/llm-02-p2-team05/pull/239) | [20261214_optical_dashboard_commit.md](conversations/20261214_optical_dashboard_commit.md) |
