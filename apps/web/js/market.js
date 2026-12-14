@@ -3,7 +3,8 @@
 const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], at: 0 }; // state: idle, wait, ok, none(표 없음), fail
 let MK = { ...NO_MARKET };
 let askTab = "all", askOpen = "", askErr = "";
-let to = { key: "", picked: [], msg: null, busy: false, note: "", bad: false }; // 내보내기 화면에서 고르고 적던 것
+const NO_PITCH = { at: "", ask: "", busy: "", bad: {} }; // 내보내기 화면. at: 보고 있는 판매처, ask: "보낼까요?"를 물은 곳, busy: 보내는 중인 곳, bad: 곳마다 실패한 까닭
+let pt = { ...NO_PITCH };
 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
@@ -23,7 +24,7 @@ async function loadMarket(force) {
   MK = now;
   const [shops, sent, asks] = await Promise.all([
     sb.from("shops").select("id,name,area,ages,price").order("name").limit(200),
-    sb.from("proposals").select("id,shop_id,item_key,seen_at").eq("maker_id", id),
+    sb.from("proposals").select("id,shop_id,item_key,message,seen_at").eq("maker_id", id),
     sb.from("inquiries").select("id,shop_id,item_key,item,color,message,contact,created_at,seen_at,replied_at,shops(name,area)").eq("maker_id", id).order("created_at", { ascending: false }).limit(200),
   ]).catch((error) => [{ error }, {}, {}]);
   if (USER?.id !== id || MK !== now) return; // 묻는 사이에 로그아웃함
@@ -32,13 +33,13 @@ async function loadMarket(force) {
   MK = e ? { ...MK, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", at: Date.now() }
     : { state: "ok", at: Date.now(), shops: shops.data.filter((x) => x.id !== id), sent: sent.data, asks: asks.data };
   if (!view && S.step === "shop") return render(); // 판매처 고르기는 안경원 목록을 받아야 그릴 수 있음
+  paintPitch();
   paintMarket();
 }
-function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; to = { key: "", picked: [], msg: null, busy: false, note: "", bad: false }; }
+function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; pt = { ...NO_PITCH }; }
 // 전체를 다시 그리면 적던 글이 사라지므로, 이 파일이 맡은 칸만 다시 그립니다.
 function paintMarket() {
-  const send = $("#propose"), asks = $("#asks");
-  if (send) send.outerHTML = proposeHTML();
+  const asks = $("#asks");
   if (asks) asks.outerHTML = asksHTML(asks.dataset.page === "1");
   const tab = document.querySelector('.side [data-look="asks"]');
   if (tab) tab.innerHTML = asksLabel();
@@ -90,62 +91,87 @@ async function saveAsk(id, patch) {
   paintMarket();
 }
 
-/* 안경원에 제안 보내기 */
+/* 10. 영업 문구: 고른 판매처마다 보낼 글 (docs/agent/20261210_agent_plan_v3.md 3-6절) */
 // 승인한 내용에 있는 사실만 쓰고, 도매가와 확인하지 않은 말은 넣지 않습니다.
-function firstMessage() {
+function firstMessage(hello = "사장님") {
   const a = S.a, brand = DB.site.name || "", mat = { ti: "티타늄", tiall: "티타늄", ac: "아세테이트", mix: "아세테이트와 티타늄" }[a.material];
   const shape = SHAPES.find((x) => x[0] === a.shape && x[2])?.[1], kind = TYPES.find((x) => x[0] === a.type)?.[1] || "안경";
   const [, bridge] = size();
-  return [`안녕하세요, 사장님.${a.year ? ` ${a.year}년부터 안경을 만들고 있는` : ""} ${brand}입니다.`,
+  return [`안녕하세요, ${hello}.${brand ? `${a.year ? ` ${a.year}년부터 안경을 만들고 있는` : ""} ${brand}입니다.` : a.year ? ` ${a.year}년부터 안경을 만들고 있습니다.` : ""}`,
     `${[mat, shape, kind].filter(Boolean).join(" ")} '${a.name || "새 제품"}'을 소개합니다.`,
     a.weight && a.lenses ? `무게는 ${a.lenses === "no" ? "렌즈 빼고" : "렌즈 포함"} ${a.weight}g${a.size ? `, 렌즈 폭은 ${size()[0]}mm, 코 다리는 ${bridge}mm` : ""}입니다.` : "",
     `샘플을 보내 드려도 될까요?${S.photo ? "" : " 자세한 내용은 함께 보내는 상세페이지에 있습니다."}`].filter(Boolean).join("\n");
 }
 const itemKey = () => S.id || "";
-const shopLine = (x) => [x.area, (x.ages || []).map((k) => label(TARGETS, k)).filter(Boolean).join(", "), x.price && label(PRICES, x.price)].filter(Boolean).join(" · ");
 const sentTo = (id) => itemKey() && MK.sent.find((p) => p.shop_id === id && p.item_key === itemKey());
-function proposeHTML() {
-  if (to.key !== pageKey()) to = { ...to, key: pageKey(), picked: [], msg: null, note: "", bad: false }; // 제품이나 내용이 바뀌면 글을 새로 씀
-  const wrap = (body) => `<section class="propose" id="propose" aria-labelledby="pr-t"><h2 id="pr-t">안경원에 제안 보내기</h2>${body}</section>`;
-  if (["fashion", "general"].includes(S.kind)) return wrap(`<p>지금 유형은 온라인몰용입니다. 안경원에는 '안경 전문' 유형으로 만든 상세페이지만 보냅니다.</p><p class="acts"><button type="button" class="sub" data-do="type">유형 바꾸기</button></p>`);
-  if (MK.state !== "ok") return wrap(`<p>${marketNote()}</p>${retryHTML()}`);
-  if (!DB.site.name) return wrap(`<p>안경원이 누가 보냈는지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="sub" data-do="brand">브랜드 정보 적기</button></p>`);
-  if (!MK.shops.length) return wrap("<p>아직 제안을 받을 안경원이 없습니다. 안경원이 매장 정보를 적으면 여기에 나옵니다.</p>");
-  const rows = MK.shops.map((x) => {
-    const p = sentTo(x.id), asked = p && MK.asks.some((q) => q.shop_id === x.id && q.item_key === itemKey());
-    return `<li><label><input type="checkbox" data-shopid="${esc(x.id)}"${p ? " disabled" : ""}${to.picked.includes(x.id) ? " checked" : ""}><span><b>${esc(x.name)}</b><small>${esc(shopLine(x))}</small></span>${p ? `<span class="state">${asked ? "문의 옴" : p.seen_at ? "제안을 봄" : "보냄"}</span>` : ""}</label></li>`;
-  }).join("");
-  const n = to.picked.length;
-  return wrap(`<p>고른 안경원의 '받은 제안'에 나타납니다. 한 번 보낸 제안은 고치거나 취소할 수 없습니다.</p>
-    <ul class="pr-shops">${rows}</ul>
-    <label class="pr-msg" for="pr-msg">보낼 글</label><textarea id="pr-msg" rows="6" maxlength="600">${esc(to.msg ?? firstMessage())}</textarea>
-    ${S.photo ? `<p class="caution">직접 올린 사진이 있는 상세페이지는 아직 함께 보낼 수 없어 글만 갑니다.</p>` : `<p class="pr-hint">승인한 상세페이지 링크가 함께 갑니다.</p>`}
-    ${to.note ? `<p class="${to.bad ? "error" : "pr-ok"}" role="status">${esc(to.note)}</p>` : ""}
-    <p class="acts"><button type="button" class="main" data-mk="send"${n && !to.busy ? "" : " disabled"}>${to.busy ? "보내는 중" : n ? `${n}곳에 보내기` : "안경원을 골라 주세요"}</button></p>`);
+// 온라인몰 입점 신청서에 붙여 넣을 소개 글: 브랜드 → 제품 → 특징 → 확인한 공급 조건
+function mallMessage() {
+  const a = S.a, f = aiFacts(), brand = DB.site.name;
+  const good = [a.weight && a.lenses && `${a.lenses === "no" ? "렌즈를 뺀" : "렌즈를 포함한"} 무게 ${a.weight}g`, f["소재"] && `소재 ${f["소재"]}`, f["색상"] && `색상 ${f["색상"]}`].filter(Boolean);
+  const deal = [["최소 주문", a.moq], ["납기", a.lead], ["샘플", a.sample]].filter(([k, v]) => v && v !== "ask" && f[k]).map(([k]) => `${k} ${f[k]}`);
+  return [brand && `[브랜드] ${a.year ? `${a.year}년부터 안경을 만들고 있는 ` : ""}${brand}입니다.`, `[제품] ${a.name || "새 제품"}${a.origin === "ok" ? " (Made in Korea)" : ""}`,
+    good.length && `[특징] ${good.join(" / ")}`, deal.length && `[공급 조건] ${deal.join(" / ")}`].filter(Boolean).join("\n");
 }
-async function sendProposals() {
-  const msg = (to.msg ?? firstMessage()).trim(), picked = to.picked.filter((id) => !sentTo(id));
-  if (to.busy || !picked.length || !approved()) return;
-  if (!msg) { to.note = "보낼 글을 적어 주세요."; to.bad = true; return paintMarket(); }
-  const names = MK.shops.filter((x) => picked.includes(x.id)).map((x) => x.name);
-  if (!confirm(`${names.join(", ")}에 제안을 보낼까요? 보낸 뒤에는 취소할 수 없습니다.`)) return;
-  const item = S, me = USER?.id;
+// 9번에서 고른 곳. 고르지 않고 넘어왔으면 어디에나 쓸 글 하나만 보여 줍니다.
+function pitchShops() {
+  const real = MK.shops.map((x) => ({ ...x, kind: "optician", what: ["안경원", x.area].filter(Boolean).join(" · "), send: true })), all = [...real, ...MALLS];
+  const got = (S.shops || []).map((id) => all.find((x) => x.id === id)).filter(Boolean);
+  return got.length ? got : [{ id: "any", kind: S.kind }];
+}
+const pitchNow = (list = pitchShops()) => list.find((x) => x.id === pt.at) || list[0];
+const forMall = (x) => ["fashion", "general"].includes(x.kind);
+const pitchFirst = (x) => (forMall(x) ? mallMessage() : firstMessage(x.id === "any" ? "사장님" : `${x.name} ${x.send ? "사장님" : "담당자님"}`));
+// 고친 글은 제품에 저장합니다(S.pitch). 홍보물이나 유형이 바뀌면 사실이 달라질 수 있어 처음 글부터 다시 씁니다.
+const pitchKey = (p = S) => JSON.stringify([pageKey(p), p.kind]);
+const pitchOwn = (id) => (S.pitch?.key === pitchKey() ? S.pitch.text[id] : undefined);
+const pitchText = (x) => pitchOwn(x.id) ?? pitchFirst(x);
+function setPitch(id, text, p = S) {
+  if (p.pitch?.key !== pitchKey(p)) p.pitch = { key: pitchKey(p), text: {} };
+  if (text === undefined) delete p.pitch.text[id]; else p.pitch.text[id] = text;
+}
+const sentState = (x) => { const p = x.send && sentTo(x.id); return p && (MK.asks.some((q) => q.shop_id === x.id && q.item_key === itemKey()) ? "문의 옴" : p.seen_at ? "제안을 봄" : "보냄"); };
+// 전체를 다시 그리되, 글을 적던 중이면 커서 자리를 지킵니다.
+function paintPitch() {
+  if (view || S.step !== "share") return;
+  const t = $("#pt-text"), at = document.activeElement === t && t ? [t.selectionStart, t.selectionEnd] : null;
+  render();
+  if (at && $("#pt-text")) { $("#pt-text").focus(); $("#pt-text").setSelectionRange(...at); }
+}
+function pitchTextHTML(list) {
+  if (marketWaiting()) return busyHTML("고른 판매처를 불러오고 있습니다.");
+  const x = pitchNow(list), id = esc(x.id), mall = forMall(x), st = sentState(x), any = x.id === "any", busy = pt.busy === x.id, writing = AI.busy.msg === x.id;
+  const text = (st && sentTo(x.id).message) || pitchText(x), lost = !["ok", "idle"].includes(MK.state) && (S.shops || []).some((k) => !list.some((y) => y.id === k));
+  const tabs = list.length > 1 ? `<div class="pt-tabs" role="group" aria-label="판매처">${list.map((y) => { const now = sentState(y); return `<button type="button" class="pt-tab" data-mk="pt-at" data-id="${esc(y.id)}" aria-pressed="${y.id === x.id}"><b>${esc(y.name)}</b><small>${esc(y.what)}</small><span class="state${now ? " share" : ""}">${y.send ? now || "보내기 전" : "직접 보냄"}</span></button>`; }).join("")}</div>` : "";
+  const how = x.send ? (S.photo ? "안경원 웹의 '받은 제안'에 글만 올라갑니다. 직접 올린 사진이 있는 상세페이지는 아직 함께 보낼 수 없습니다." : "안경원 웹의 '받은 제안'에 글과 상세페이지 링크가 함께 올라갑니다.")
+    : mall ? "글을 복사해 입점 신청서에 붙여 넣고, PDF를 함께 올려 주세요." : "글을 복사해 문자나 메일에 붙여 넣고, 링크나 PDF를 함께 보내 주세요.";
+  const edits = `${pitchOwn(x.id) !== undefined ? `<button type="button" class="link" data-mk="pt-reset" data-id="${id}">처음 글로 되돌리기</button>` : ""}${AI.text ? `<button type="button" class="link" data-ai="msg:${id}">AI로 다시 쓰기</button>` : ""}`;
+  const acts = st ? `<p class="pt-ok" role="status">${esc(x.name)}의 '받은 제안'에 올렸습니다.${demo ? " 예시 화면이라 실제로 가지는 않습니다." : ""} 문의가 오면 '받은 문의'에 나옵니다.</p>`
+    : x.send && !DB.site.name ? `<div class="pt-sure"><p>안경원이 누가 보냈는지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="main" data-do="brand">브랜드 정보 적기</button></p></div>`
+    : pt.ask === x.id ? `<div class="pt-sure" role="alert"><p><b>${esc(x.name)}에 보낼까요?</b> 보낸 뒤에는 고치거나 취소할 수 없습니다.</p><p class="acts"><button type="button" class="sub" data-mk="pt-no" data-id="${id}">취소</button><button type="button" class="main" data-mk="pt-send" data-id="${id}">네, 보냅니다</button></p></div>`
+    : `<p class="acts">${busy ? "" : edits}${x.send ? `<button type="button" class="sub" data-mk="pt-copy">글 복사하기</button><button type="button" class="main" data-mk="pt-ask" data-id="${id}"${busy ? " disabled" : ""}>${busy ? "보내는 중" : `${esc(x.name)}에 보내기`}</button>` : `<button type="button" class="main" data-mk="pt-copy">글 복사하기</button>`}</p>`;
+  return `${tabs}<div class="pt-body">${lost ? `<p class="error" role="alert">고른 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}
+    <h2><label for="pt-text">${any ? "보낼 글" : `${esc(x.name)}에 보낼 글`}</label><small>${mall ? "입점 신청서용 소개 글" : "샘플 제안 메시지"}</small></h2>
+    ${writing ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="pt-text" data-id="${id}" rows="7"${x.send ? ' maxlength="600"' : ""}${st || busy || pt.ask === x.id ? " readonly" : ""}>${esc(text)}</textarea>
+    <p class="pt-info"><span>승인한 홍보물에 있는 사실만 썼습니다. 도매가는 넣지 않습니다.</span><span id="pt-n">${text.length}자</span></p>
+    <p class="pt-how">${how}</p>${pt.bad[x.id] ? `<p class="error" role="alert">${esc(pt.bad[x.id])}</p>` : ""}${st ? "" : errHTML("msg")}${acts}`}</div>`;
+}
+async function sendPitch(id) {
+  const x = pitchShops().find((y) => y.id === id), item = S, me = USER?.id, msg = x ? pitchText(x).trim() : "";
+  if (pt.busy || !x?.send || sentTo(id) || !approved() || !DB.site.name) return;
+  pt.ask = ""; delete pt.bad[id];
+  if (!msg || msg.length > 600) { pt.bad[id] = msg ? `글은 600자까지 보낼 수 있습니다. 지금은 ${msg.length}자입니다.` : "보낼 글을 적어 주세요."; return paintPitch(); }
   if (!S.id) { S.id = crypto.randomUUID(); save(); } // 같은 제품을 두 번 보내지 않게 하는 번호
-  const base = { brand: DB.site.name.slice(0, 60), item_key: S.id, item: (S.a.name || "이름 없는 제품").slice(0, 80), message: msg, link: S.photo ? "" : shareLink() };
-  const done = [], failed = [];
-  to.busy = true; to.note = ""; to.msg = msg; paintMarket();
-  for (const shop_id of picked) {
-    let error = null;
-    if (!demo) try { ({ error } = await sb.from("proposals").insert({ ...base, shop_id })); } catch (e) { error = e; }
-    if (USER?.id !== me) return; // 보내는 사이에 로그아웃함. 남은 곳에는 보내지 않음
-    if (error && error.code !== "23505") { failed.push(shop_id); continue; } // 23505: 이미 보냄
-    done.push(shop_id); MK.sent.push({ shop_id, item_key: base.item_key, seen_at: null });
-  }
-  to.busy = false;
-  if (S !== item) return paintMarket();
-  to.picked = failed; to.bad = failed.length > 0;
-  to.note = [done.length && `${done.length}곳에 보냈습니다.${demo ? " (예시 화면이라 실제로 가지는 않습니다)" : ""}`, failed.length && `${failed.length}곳에는 보내지 못했습니다. 다시 눌러 주세요.`].filter(Boolean).join(" ");
-  paintMarket();
+  const row = { shop_id: id, brand: DB.site.name.slice(0, 60), item_key: S.id, item: (S.a.name || "이름 없는 제품").slice(0, 80), message: msg, link: S.photo ? "" : shareLink() };
+  let error = null;
+  pt.busy = id; paintPitch();
+  if (!demo) try { ({ error } = await sb.from("proposals").insert(row)); } catch (e) { error = e; }
+  if (USER?.id !== me) return; // 보내는 사이에 로그아웃함
+  pt.busy = "";
+  const before = error?.code === "23505"; // 전에 이미 보냄. 그때 보낸 글은 목록을 다시 받아야 압니다
+  if (error && !before) pt.bad[id] = "보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+  else MK.sent.push({ shop_id: id, item_key: row.item_key, message: before ? "" : msg, seen_at: null });
+  if (S === item) paintPitch();
+  if (before) loadMarket(true);
 }
 
 function startMarket() {
@@ -154,19 +180,22 @@ function startMarket() {
     const b = e.target.closest("[data-mk]");
     if (!b) return;
     const { mk, id } = b.dataset;
-    if (mk === "send") sendProposals();
-    if (mk === "retry") { MK.state = "idle"; paintMarket(); loadMarket(true); }
+    if (mk === "pt-copy") copy($("#pt-text").value, b);
+    if (mk === "pt-send") sendPitch(id);
+    if (["pt-at", "pt-ask", "pt-no", "pt-reset"].includes(mk)) {
+      if (mk === "pt-at") pt.at = id;
+      if (mk === "pt-reset") setPitch(id);
+      pt.ask = mk === "pt-ask" ? id : "";
+      delete pt.bad[id]; AI.err.msg = "";
+      render();
+      [...document.querySelectorAll("[data-mk]")].find((x) => x.dataset.id === id && x.dataset.mk === { "pt-at": "pt-at", "pt-ask": "pt-no", "pt-no": "pt-ask" }[mk])?.focus();
+    }
+    if (mk === "retry") { MK.state = "idle"; paintPitch(); paintMarket(); loadMarket(true); }
     if (mk === "tab") { askTab = id; askOpen = ""; paintMarket(); document.querySelector(`[data-mk="tab"][data-id="${id}"]`)?.focus(); }
     if (mk === "reply") { const x = MK.asks.find((y) => y.id === id), now = new Date().toISOString(); if (x) saveAsk(id, { seen_at: x.seen_at || now, replied_at: x.replied_at ? null : now }); }
   });
-  full.addEventListener("change", (e) => {
-    const id = e.target.dataset.shopid;
-    if (!id) return;
-    to.picked = e.target.checked ? [...to.picked, id] : to.picked.filter((x) => x !== id);
-    to.note = "";
-    paintMarket(); document.querySelector(`[data-shopid="${id}"]`)?.focus();
-  });
-  full.addEventListener("input", (e) => { if (e.target.id === "pr-msg") to.msg = e.target.value; });
+  full.addEventListener("input", (e) => { if (e.target.id === "pt-text") { setPitch(e.target.dataset.id, e.target.value); $("#pt-n").textContent = e.target.value.length + "자"; } });
+  full.addEventListener("change", (e) => { if (e.target.id === "pt-text") save(); });
   // 문의를 펼치면 확인한 것으로 표시합니다
   full.addEventListener("toggle", (e) => {
     const id = e.target.dataset?.ask;

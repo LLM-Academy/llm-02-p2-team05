@@ -478,7 +478,6 @@ function shopPool() {
   const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: "", send: true }));
   return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => S.kind === "set" || x.kind === S.kind);
 }
-const shopNames = () => { const all = [...MK.shops, ...MALLS]; return (S.shops || []).map((id) => all.find((x) => x.id === id)?.name).filter(Boolean).join(", "); };
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
 function shopPicks(ai = aiShops()) {
   const w = wants(), all = shopPool().map((x) => {
@@ -562,19 +561,22 @@ function qrSVG() {
 function shareHTML() {
   const list = checks(), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname);
   const warn = list.length ? `<div class="warn"><strong>보내기 전에 확인할 것 ${list.length}개</strong><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></div>` : "";
-  const to = shopNames() ? `${esc(shopNames())} 담당자` : "판매처 담당자";
   if (!approved()) return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn}
     <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
       ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
       <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>보내도 됩니다</button><button type="button" class="sub" data-do="buyer">판매처 담당자 화면 보기</button><button type="button" class="sub" data-do="page">고치러 가기</button></p></div></div></div>`;
-  return `<div class="wide share"><div class="head"><h1>내보내기</h1><span class="state share">대표님이 승인했습니다</span><button type="button" class="sub" data-do="shop">판매처 다시 고르기</button></div><p class="tip">${to}에게 링크와 PDF를 직접 보내 주세요. 담당자는 로그인 없이 볼 수 있습니다.</p>${warn}
-    <div class="ways">
-      <section class="link"><div class="qr">${S.photo ? productImage() : qrSVG() || `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</div><div><h2>링크와 QR</h2>
-        ${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. 서버를 만든 뒤에 링크로 보낼 수 있습니다. 지금은 PDF로 보내 주세요.</p>" : `<p>메일이나 메시지에는 링크를 넣고, 카탈로그나 부스에는 QR을 붙이세요. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() || S.extra.length ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${local ? "<p class=\"caution\">지금은 이 컴퓨터에서만 열립니다. 웹에 배포하면 판매처 담당자도 열 수 있습니다.</p>" : ""}${freeOn() && !S.photo ? "<p class=\"caution\">AI 디자인은 링크와 PDF에 그대로 나옵니다. QR에는 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>" : ""}`}
-        <p class="acts">${S.photo ? "" : `<button type="button" class="main" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="${S.photo ? "main" : "sub"}" data-do="buyer">담당자 화면 보기</button></p></div></section>
-      <section><h2>PDF 내려받기</h2><p>인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
-        <p class="acts"><button type="button" class="main" data-do="pdf-page">상세페이지 PDF</button><button type="button" class="sub" data-do="pdf-book">카탈로그 PDF</button></p></section>
-    </div>${proposeHTML()}${messageHTML()}</div>`;
+  const shops = pitchShops(), none = shops[0].id === "any", real = shops.filter((x) => x.send), qr = S.photo ? "" : qrSVG();
+  const file = (kind, name, what, act) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${viewHTML(kind)}</div></div><div><h3>${name}</h3><p>${what}</p><button type="button" class="sub" data-do="${act}" aria-label="${name} PDF 받기">PDF 받기</button></div></li>`;
+  return `<div class="wide kpage pt"><div class="head"><h1>영업 문구와 파일</h1></div>
+    <p class="tip">${none ? "보낼 글과 파일을 준비했습니다." : "판매처마다 보낼 글을 준비했습니다."} 읽어 보고 고친 뒤 보내 주세요. 대표님이 누르기 전에는 아무것도 나가지 않습니다.</p>${warn}
+    <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span>${none ? "" : `<span>고른 곳 ${shops.length}곳${real.length ? `, 보냄 ${real.filter((x) => sentTo(x.id)).length}곳` : ""}</span>`}</p><button type="button" class="link" data-do="shop">판매처 ${none ? "" : "다시 "}고르기</button></div>
+    <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${pitchTextHTML(shops)}</section>
+    <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 파일</h2>
+      <ul>${file("page", "상세페이지", "승인한 상세페이지", "pdf-page")}${file("book", "카탈로그", "같은 정보로 만든 책자", "pdf-book")}</ul>
+      <p class="pt-tip">인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p>
+      <div class="pt-link"><h3>상세페이지 링크</h3>${S.photo || S.extra.length ? "<p>직접 올린 사진과 착샷은 링크에 담기지 않습니다. PDF로 보내 주세요.</p>" : `<p>받는 분은 로그인 없이 볼 수 있습니다. 나중에 내용을 고치면 링크도 새로 보내야 합니다.</p>${hasOwnPhotos() ? `<p class="caution">홍보물에 직접 올린 사진은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.</p>` : ""}${freeOn() ? `<p class="caution">QR에는 AI 디자인을 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.</p>` : ""}`}${local && !S.photo ? `<p class="caution">지금은 이 컴퓨터에서만 열립니다.</p>` : ""}
+        <p class="acts">${S.photo ? "" : `<button type="button" class="sub" data-do="copy-link">링크 복사하기</button>`}<button type="button" class="link" data-do="buyer">받는 분 화면 보기</button></p>
+        ${S.photo ? "" : `<details><summary>QR 보기</summary>${qr ? `<div class="qr">${qr}</div>` : `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</details>`}</div></aside></div></div>`;
 }
 
 /* 바이어 페이지 */
@@ -630,9 +632,9 @@ function act(what, button) {
     kindPick = ""; return act("page");
   }
   if (what === "want-open") { wantOpen = !wantOpen; render(); return document.querySelector('[data-do="want-open"]')?.focus(); }
-  if (what === "shops-go") { // 고른 안경원은 내보내기의 "안경원에 제안 보내기"에 미리 체크합니다
+  if (what === "shops-go") {
     S.shops = pickedShops();
-    to = { ...to, key: pageKey(), picked: S.shops.filter((id) => MK.shops.some((x) => x.id === id) && !sentTo(id)), msg: null, note: "", bad: false };
+    pt = { ...NO_PITCH };
     return go("share");
   }
   if (what.startsWith("pick-")) {
