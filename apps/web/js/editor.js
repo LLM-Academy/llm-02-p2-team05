@@ -747,6 +747,7 @@ function startEditor() {
     if (b.dataset.ed) edAct(b.dataset.ed);
     if (b.dataset.skin !== undefined) useSkin(b.dataset.skin);
     if (b.dataset.slot) addPhotos(b.dataset.slot);
+    if (b.dataset.cutmake) openCut(b.dataset.cutmake);
     if (b.dataset.lookai !== undefined) aiDesign(AI.lookNote || "");
     if (b.dataset.lookreset !== undefined) change(() => { S.look = null; });
     if (b.dataset.go) pageNode(b.dataset.go).scrollIntoView({ block: "start" });

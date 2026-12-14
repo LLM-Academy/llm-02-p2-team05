@@ -81,13 +81,13 @@ const SLOTS = {
   colors: ["color", "색상별 사진", "파는 색을 한 장씩 올려 주세요."],
   pack: ["case", "구성품·케이스 사진", "케이스, 안경닦이처럼 함께 보내는 것을 찍어 주세요."],
 };
-const slotHTML = (name) => { const [, t, why, ai] = SLOTS[name]; return `<section class="${name} slot"><p class="slot-t">${t}</p><p class="slot-x">${why} 비워 두면 판매처에는 보이지 않습니다.</p><p class="slot-add">사진 넣기</p>${ai ? `<p class="slot-ai">착샷 만들기</p>` : ""}</section>`; };
+const slotHTML = (name) => { const [, t, why, ai] = SLOTS[name]; return `<section class="${name} slot"><p class="slot-t">${t}</p><p class="slot-x">${why} 비워 두면 판매처에는 보이지 않습니다.</p><p class="slot-add">사진 넣기</p>${ai ? `<p class="slot-ai">AI로 한 장 만들기</p>` : ""}</section>`; };
 // 편집 화면의 빈칸을 눌렀을 때
 function slotClick(id) {
   const [sec, at] = id.split("/"), s = SLOTS[sec];
   if (!s || !baseOf("page")[0].slots.includes(sec)) return false;
   if (at === "p2") addPhotos(s[0]);
-  if (at === "p3") { AI.wear.item = DB.items.indexOf(S); AI.wear.mode = s[0] === "wear" ? "wear" : "product"; look("wear"); }
+  if (at === "p3") openCut(s[0]);
   return true;
 }
 function addPhotos(kind) {
@@ -103,7 +103,7 @@ function addPhotos(kind) {
     render();
   });
 }
-const photoKindsHTML = () => `<p>구역별 사진 (추가 ${S.extra.length}/${MAX_EXTRA})</p><div class="ed-kinds">${PHOTO_KINDS.map(([k, t]) => { const n = picsOf(k).length; return `<button type="button" data-slot="${k}"${S.extra.length >= MAX_EXTRA ? " disabled" : ""}><b>${t}</b><small${n ? ' class="on"' : ""}>${n ? n + "장" : "없음"}</small></button>`; }).join("")}</div>`;
+const photoKindsHTML = () => `<p>구역별 사진 (추가 ${S.extra.length}/${MAX_EXTRA})</p><div class="ed-kinds">${PHOTO_KINDS.map(([k, t]) => { const n = picsOf(k).length; return `<button type="button" data-slot="${k}"${S.extra.length >= MAX_EXTRA ? " disabled" : ""}><b>${t}</b><small${n ? ' class="on"' : ""}>${n ? n + "장" : "없음"}</small></button>`; }).join("")}</div><p>AI로 한 장 만들기</p><div class="ed-kinds">${Object.entries(CUT_KINDS).map(([k, t]) => `<button type="button" data-cutmake="${k}"${S.extra.length >= MAX_EXTRA ? " disabled" : ""}><b>${t}</b></button>`).join("")}</div>`;
 
 /* 3. 치수 그림. 모양은 크기를 보여 주려는 것이고 실제 테와 다를 수 있습니다. */
 function sizeSVG() {
@@ -133,10 +133,10 @@ function pageHTML(korean, slots) {
   const img = (src, alt) => `<img src="${src}" alt="${esc(alt)}">`;
   const sec = (name, html) => `<section class="${name}${mark(name)}">${html}</section>`;
   const gap = (name) => (slots ? slotHTML(name) : "");
-  const aiNote = (kind) => (S.extra.some((e) => e.ai && e.kind === kind) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : "");
+  const aiNote = (srcs) => (S.extra.some((e) => e.ai && srcs.includes(e.src)) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : "");
 
   const wears = S.extra.filter((x) => x.kind === "wear").sort((p, q) => (q.cut === "half") - (p.cut === "half")).map((x) => x.src), moods = picsOf("mood"), colorPics = picsOf("color"), cases = picsOf("case");
-  const mood = moods[0] || (wears.length >= 3 ? wears.pop() : ""), moodNote = aiNote(moods[0] ? "mood" : "wear");
+  const mood = moods[0] || (wears.length >= 3 ? wears.pop() : ""), moodNote = aiNote([mood]);
   const points = pointsOf(x);
   // 특징 사진: 올린 45도·측면 사진부터, 모자라면 정면 사진을 잘라 씁니다. 남은 사진은 확대 구역으로 보냅니다.
   const side = picsOf("a45", "side", ""), shown = [...side, ...autoCrops(points.length - side.length, 0.5)].slice(0, points.length);
@@ -148,10 +148,10 @@ function pageHTML(korean, slots) {
     <section class="hero h-${l.hero}${mark("hero")}">${l.hero === "title" ? text + pic : pic + text}</section>
     ${x.maker.length || mood ? sec(mood ? "mood over" : "mood", `${mood ? img(mood, "Lifestyle") + '<i class="shade"></i>' : ""}<div class="msay">${x.maker.map((m, i) => line(m[0], m[1], i ? "p" : "h2")).join("")}</div>${mood ? moodNote : ""}`) : ""}
     ${mood ? "" : gap("moodslot")}
-    ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "Worn")).join("")}${aiNote("wear")}`) : gap("wear")}
-    ${points.length ? `<section class="design f-${l.feat}${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}${points.map((p, i) => `<div class="feat">${shown[i] ? img(shown[i], "Product detail") : ""}<div class="ft"><p class="no">0${i + 1}</p><div class="pt">${line(p[0], p[1])}</div></div></div>`).join("")}</section>` : ""}
+    ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "Worn")).join("")}${aiNote(wears)}`) : gap("wear")}
+    ${points.length ? `<section class="design f-${l.feat}${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}${points.map((p, i) => `<div class="feat">${shown[i] ? img(shown[i], "Product detail") : ""}<div class="ft"><p class="no">0${i + 1}</p><div class="pt">${line(p[0], p[1])}</div></div></div>`).join("")}${aiNote(shown)}</section>` : ""}
     ${colorPics.length ? sec("colors", `${line("Colors", "색상", "h3")}${x.colors.length ? line(x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")) : ""}<div class="two">${colorPics.map((s) => img(s, "Color option")).join("")}</div>`) : x.colors.length > 1 ? gap("colors") : ""}
-    ${close.length ? sec("zoom", `${line("Up close", "자세히 보기", "h3")}<div class="two first">${close.map((s) => img(s, "Close-up")).join("")}</div>${aiNote("zoom")}`) : ""}
+    ${close.length ? sec("zoom", `${line("Up close", "자세히 보기", "h3")}<div class="two first">${close.map((s) => img(s, "Close-up")).join("")}</div>${aiNote(close)}`) : ""}
     ${a.size ? sec("size", `${line("Size", "치수", "h3")}<div class="dims">${sizeSVG()}</div>${line("Drawing shows measurements only.", "크기를 보여 주는 그림이며 실제 테 모양과 다를 수 있습니다.")}`) : ""}
     ${cases.length ? sec("pack", `${line("What's included", "구성품", "h3")}<div class="two">${cases.map((s) => img(s, "What's included")).join("")}</div>`) : gap("pack")}
     ${sec("specs", `${line("Key specs", "핵심 사양", "h3")}<dl>${x.specs}${a.origin === "ok" ? row("Country of origin", "원산지", "Korea", "한국") : ""}</dl>`)}
