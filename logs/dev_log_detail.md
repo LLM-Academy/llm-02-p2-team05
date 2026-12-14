@@ -2912,3 +2912,15 @@
     - 화면은 모든 값을 글자로만 넣습니다. CSP와 frame-ancestors none, noindex 헤더를 붙였습니다.
 - 미확인
     - | 8 | 실제 Supabase·GitHub로 동작하고 Vercel에 배포된다 | 키·프로젝트 없음 | 미확인 |
+
+### [#204](https://github.com/LLM-Academy/llm-02-p2-team05/pull/204) docs/발표: 중간 발표 구성안, 원고, 예상 질문 초안
+
+- `lovechoi527` · `docs/pitch-draft-1213` → `dev` · 10:31 병합 · 파일 5개 · +316 −0
+- 대화 기록: [20261213_pitch_draft.md](conversations/20261213_pitch_draft.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    중간 발표 구성안(`docs/pitch/outline.md`), 원고(`docs/pitch/script.md`), 예상 질문(`docs/pitch/qa.md`) 초안을 추가하고, `docs/README.md`에 `pitch/` 행을 추가했습니다. 모두 팀 확인 전 초안입니다.
+
+    **왜 바꿨나**
+    12/14 중간 발표 준비. 근거가 없는 시장 규모와 BM은 `[근거 없음]`으로 표시하고 숫자를 넣지 않았습니다. 대구 사업체 수 900개는 멘토링 발언이며 공식 통계가 아니라 `[확인 필요]`입니다.
