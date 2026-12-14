@@ -16,6 +16,7 @@
 - `demo_brand_db_v1.json`: 표 4개(brands, products, product_colors, product_images)를 한 파일로.
 - `brands.csv`, `products.csv`, `product_colors.csv`, `product_images.csv`: 같은 내용 CSV (UTF-8 BOM, 엑셀에서 열림).
 - `demo_brand_seed_v1.sql`: `apps/server/sql/products_v1.sql` 표 모양에 맞춘 INSERT. 먼저 products_v1.sql을 실행하고 이 파일을 실행합니다.
+- `dalion_brand_seed_v1.sql`: Dalion 브랜드와 제품 6개를 옛 표에서 옮기는 INSERT. 위 시드와 별개로, 한 번만 실행합니다. 사진은 없습니다.
 - `images/<브랜드>/<모델>-<id>/NN.jpg`: 사진. SQL의 image_url은 `demo/images/...` 경로입니다. Storage 'product-photos' 상자에 올릴 때 이 폴더를 그대로 올립니다.
 
 ## 규칙
