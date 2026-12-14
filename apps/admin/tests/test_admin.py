@@ -146,6 +146,10 @@ def test_audit_log_failure_stops_the_action(client, db, monkeypatch):
     ("https://evil.example.com", False),
     ("https://vercel.app.evil.com", False),
     ("https://user:pw@4sight-eyewear.vercel.app", False),
+    ("https://4sight-eyewear.vercel.app/path?x=$(id)", False),
+    ("https://4sight-eyewear.vercel.app/a$(id)", False),
+    ("https://4sight-eyewear.vercel.app/#x", False),
+    ("https://4sight-eyewear.vercel.app/screens.html", True),
 ])
 def test_run_only_allowed_targets(client, db, target, ok):
     r = client.post("/api/tests/run", json={"kind": "e2e", "target": target})

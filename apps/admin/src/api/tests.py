@@ -5,6 +5,7 @@ Actions가 끝나면 /api/tests/report로 결과를 보냄(TEST_REPORT_TOKEN) �
 실패 스크린샷은 Supabase에 올리지 않고 그 Actions 실행의 artifact에 둡니다 (실행 상세에 링크).
 """
 
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -15,6 +16,9 @@ from src import actions, auth, config, github, supabase
 
 router = APIRouter(prefix="/api/tests")
 admin = Depends(auth.admin)
+
+
+SAFE_PATH = re.compile(r"[A-Za-z0-9/_.\-]{0,100}")  # 워크플로에 넘기는 값이라 글자를 좁게 받습니다
 
 
 def _host_ok(host: str) -> bool:
@@ -30,6 +34,8 @@ def _target_ok(kind: str, url: str) -> str:
     u = urlparse(url.strip())
     if u.scheme != "https" or not u.hostname or u.username or u.password or u.port:
         raise HTTPException(400, "https 주소만 시험할 수 있습니다.")
+    if u.query or u.fragment or u.params or not SAFE_PATH.fullmatch(u.path):
+        raise HTTPException(400, "주소에는 영문·숫자와 / _ - . 만 쓸 수 있습니다 (? # 없이).")
     host = u.hostname.lower()
     if not (_host_ok(host) or (kind == "harness" and host == urlparse(config.ai_server()).hostname)):
         raise HTTPException(400, f"시험할 수 없는 주소입니다: {host}. 관리자 앱의 E2E_HOSTS에 넣어야 합니다.")
