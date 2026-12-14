@@ -2,11 +2,7 @@
 "use strict";
 
 const CFG = window.ADMIN_CONFIG || {};
-// 브랜드 웹과 같은 주소(/admin)에 붙으므로, 브랜드 웹의 로그인(localStorage 기본 키)과 섞이지 않게
-// 관리자 로그인은 다른 이름으로 이 탭의 sessionStorage에만 둡니다. 탭을 닫으면 다시 로그인합니다.
-const sb = CFG.url && CFG.key && window.supabase
-  ? window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: "eyeon-admin-auth", storage: window.sessionStorage, persistSession: true, detectSessionInUrl: false } })
-  : null;
+const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null;
 const $ = (s) => document.querySelector(s);
 const view = $("#view");
 let MENU = "ai", TAB = "status";
@@ -72,7 +68,7 @@ function showLogin(text = "") {
 }
 async function enter() {
   try {
-    await api("api/status");
+    await api("/api/status");
   } catch (e) {
     showLogin(e.message);
     return;
@@ -116,7 +112,7 @@ async function go(menu, tab, arg) {
 // 화면
 const SCREENS = {
   async status() {
-    const s = await api("api/status");
+    const s = await api("/api/status");
     const keys = Object.entries(s.keys).map(([k, v]) => el("div", {}, yes(v), " ", k));
     const models = Object.entries(s.answered_models);
     return el("div", {},
@@ -135,7 +131,7 @@ const SCREENS = {
   async calls(arg = {}) {
     const f = { route: "", status: "", prompt: "", model: "", days: "1", ...arg };
     const q = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
-    const { rows } = await api(`api/calls?${q}`);
+    const { rows } = await api(`/api/calls?${q}`);
     const input = (name, ph) => el("input", { name, placeholder: ph, value: f[name] || "", size: 14 });
     const statusSel = el("select", { name: "status" }, ["", "ok", "rate_limit", "busy", "timeout", "bad_shape", "low_quality", "error"]
       .map((s) => el("option", { value: s, selected: s === f.status }, s || "결과 전부")));
@@ -160,7 +156,7 @@ const SCREENS = {
   },
 
   async usage() {
-    const u = await api("api/usage");
+    const u = await api("/api/usage");
     const max = Math.max(1, ...u.days.map((d) => d.calls));
     return el("div", {},
       el("div", { class: "grid" },
@@ -177,7 +173,7 @@ const SCREENS = {
   },
 
   async quality() {
-    const q = await api("api/quality?days=7");
+    const q = await api("/api/quality?days=7");
     return card("지시문별 품질과 비용 (지난 7일)",
       el("p", { class: "hint" }, `${num(q.rows_read)}줄을 읽었습니다. 비용은 ${q.price_note}. "다시 물은 비율"은 형식 오류·쓸 수 없는 답 때문에 다시 부른 비율입니다.`),
       table([
@@ -191,12 +187,12 @@ const SCREENS = {
   },
 
   async tables(name) {
-    const { tables } = await api("api/data/tables");
+    const { tables } = await api("/api/data/tables");
     const list = card("표", el("p", { class: "hint" }, "표를 누르면 최근 50줄을 봅니다. 문의 연락처는 가립니다. 고치기는 여기서 하지 않습니다."),
       table([{ label: "표", key: "name", mono: true }, { label: "줄 수", get: (r) => (r.rows == null ? r.error : num(r.rows)), num: true }],
         tables, (r) => go("data", "tables", r.name)));
     if (!name) return list;
-    const t = await api(`api/data/table/${encodeURIComponent(name)}`);
+    const t = await api(`/api/data/table/${encodeURIComponent(name)}`);
     const cols = [...new Set(t.rows.flatMap((r) => Object.keys(r)))].map((k) => ({
       label: k, mono: true, get: (r) => (r[k] != null && typeof r[k] === "object" ? JSON.stringify(r[k]) : r[k]),
     }));
@@ -214,11 +210,11 @@ const SCREENS = {
         run.textContent = "지우기";
         run.addEventListener("click", async () => {
           if (!confirm(`${label}: ${count}개를 지웁니다. 되돌릴 수 없습니다.`)) return;
-          try { const r = await api("api/data/cleanup/run", { job, expected: count }); say(`${label}: ${r.done}개를 지웠습니다.`, true); run.disabled = true; }
+          try { const r = await api("/api/data/cleanup/run", { job, expected: count }); say(`${label}: ${r.done}개를 지웠습니다.`, true); run.disabled = true; }
           catch (e) { say(e.message); }
         });
         const look = el("button", { class: "ghost", onclick: async () => {
-          try { const r = await api("api/data/cleanup/preview", { job }); count = r.count; out.textContent = `${num(r.count)}개`; run.disabled = !r.count; run.textContent = `${num(r.count)}개 지우기`; }
+          try { const r = await api("/api/data/cleanup/preview", { job }); count = r.count; out.textContent = `${num(r.count)}개`; run.disabled = !r.count; run.textContent = `${num(r.count)}개 지우기`; }
           catch (e) { say(e.message); }
         } }, "몇 개인지 보기");
         return el("div", { class: "row" }, el("b", {}, label), look, out, run);
@@ -226,7 +222,7 @@ const SCREENS = {
   },
 
   async seed() {
-    const s = await api("api/data/seed");
+    const s = await api("/api/data/seed");
     const brands = el("input", { type: "number", min: 0, max: 3, value: 1, size: 3 });
     const shops = el("input", { type: "number", min: 0, max: 5, value: 3, size: 3 });
     return el("div", {},
@@ -234,14 +230,14 @@ const SCREENS = {
         el("p", { class: "hint" }, `지어낸 브랜드·안경원 계정을 만듭니다. 메일 주소는 @${s.domain}으로 끝나고, 안경원 정보도 함께 넣습니다.`),
         el("div", { class: "row" }, "브랜드", brands, "안경원", shops,
           el("button", { onclick: async () => {
-            try { const r = await api("api/data/seed", { brands: +brands.value, shops: +shops.value });
+            try { const r = await api("/api/data/seed", { brands: +brands.value, shops: +shops.value });
               say(`${r.made.length}개 계정을 만들었습니다.${r.password_set ? "" : " 비밀번호는 임의로 만들어 보여 주지 않습니다 (TEST_ACCOUNT_PASSWORD 없음)."}`, true); go("data", "seed"); }
             catch (e) { say(e.message); }
           } }, "만들기"))),
       card(`시험 계정 (${s.accounts.length}개)`,
         el("div", { class: "row" }, el("button", { class: "danger", disabled: !s.accounts.length, onclick: async () => {
           if (!confirm(`@${s.domain} 계정 ${s.accounts.length}개와 그 계정의 안경원·제안·문의·사용 횟수를 모두 지웁니다.`)) return;
-          try { const r = await api("api/data/seed/clear", { expected: s.accounts.length }); say(`${r.done}개 계정을 지웠습니다.`, true); go("data", "seed"); }
+          try { const r = await api("/api/data/seed/clear", { expected: s.accounts.length }); say(`${r.done}개 계정을 지웠습니다.`, true); go("data", "seed"); }
           catch (e) { say(e.message); }
         } }, "시험 데이터 모두 지우기")),
         table([{ label: "메일", key: "email", mono: true }, { label: "역할", key: "role" }, { label: "이름", key: "name" }, { label: "만든 때", get: (r) => time(r.created_at) }], s.accounts)),
@@ -249,7 +245,7 @@ const SCREENS = {
   },
 
   async actions() {
-    const { rows } = await api("api/data/actions");
+    const { rows } = await api("/api/data/actions");
     return card("작업 기록 (덧붙이기만 함)", table([
       { label: "시각", get: (r) => time(r.at) }, { label: "누가", key: "admin_email" }, { label: "작업", key: "action", mono: true },
       { label: "대상", key: "target" }, { label: "내용", get: (r) => JSON.stringify(r.detail), mono: true },
@@ -263,14 +259,14 @@ const SCREENS = {
     return card("테스트 실행",
       el("p", { class: "hint" }, "GitHub Actions에서 돌립니다. 끝나면 실행 목록에 결과가 들어옵니다 (몇 분 걸림). 미리보기 주소는 PR 댓글에 있습니다."),
       el("div", { class: "row" }, kind, target, note, el("button", { onclick: async () => {
-        try { const r = await api("api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("tests", "runs"); }
+        try { const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("tests", "runs"); }
         catch (e) { say(e.message); }
       } }, "실행")));
   },
 
   async runs(id) {
     if (id) {
-      const d = await api(`api/tests/runs/${id}`);
+      const d = await api(`/api/tests/runs/${id}`);
       return el("div", {},
         el("div", { class: "row" }, el("button", { class: "ghost", onclick: () => go("tests", "runs") }, "목록으로"),
           d.run.actions_url ? el("a", { href: d.run.actions_url, target: "_blank", rel: "noopener noreferrer" }, "GitHub Actions 실행 (스크린샷·로그)") : null),
@@ -281,7 +277,7 @@ const SCREENS = {
           { label: "점수", get: (r) => (r.score == null ? "-" : Number(r.score).toFixed(2)), num: true }, { label: "이유", key: "message" },
         ], d.cases)));
     }
-    const { rows } = await api("api/tests/runs");
+    const { rows } = await api("/api/tests/runs");
     return card("실행 목록", el("p", { class: "hint" }, "줄을 누르면 항목별 결과를 봅니다."), table([
       { label: "시작", get: (r) => time(r.started_at) }, { label: "종류", key: "kind" }, { label: "주소", key: "target" },
       { label: "결과", get: (r) => pill(r.status) }, { label: "통과", key: "passed", num: true }, { label: "실패", key: "failed", num: true },
@@ -290,14 +286,14 @@ const SCREENS = {
   },
 
   async compare(arg) {
-    const { rows } = await api("api/tests/runs?kind=harness");
+    const { rows } = await api("/api/tests/runs?kind=harness");
     const done = rows.filter((r) => ["passed", "failed"].includes(r.status));
     const opt = (sel) => done.map((r) => el("option", { value: r.id, selected: r.id === sel }, `${time(r.started_at)} ${r.note || ""}`));
     const a = el("select", {}, opt(arg?.a || done[1]?.id)), b = el("select", {}, opt(arg?.b || done[0]?.id));
     const head = card("하네스 비교 (지시문을 고치기 전·후)", el("div", { class: "row" }, "전", a, "후", b,
       el("button", { onclick: () => go("tests", "compare", { a: a.value, b: b.value }) }, "비교")));
     if (!arg?.a || !arg?.b) return head;
-    const c = await api(`api/tests/compare?a=${encodeURIComponent(arg.a)}&b=${encodeURIComponent(arg.b)}`);
+    const c = await api(`/api/tests/compare?a=${encodeURIComponent(arg.a)}&b=${encodeURIComponent(arg.b)}`);
     return el("div", {}, head, card("항목별", table([
       { label: "항목", key: "name" }, { label: "전", get: (r) => pill(r.a) }, { label: "후", get: (r) => pill(r.b) },
       { label: "전 점수", get: (r) => (r.a_score == null ? "-" : Number(r.a_score).toFixed(2)), num: true },

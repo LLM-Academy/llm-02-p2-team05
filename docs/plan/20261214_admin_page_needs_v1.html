@@ -192,7 +192,7 @@
     <div><b>D2</b>사용자가 넣은 글과 AI 답을 남기나<span>제안: 처음엔 호출 정보만</span></div>
     <div><b>D3</b>기록 보관 기간<span>제안: 30일</span></div>
     <div><b>D4</b>관리자 판단 방법<span>제안: ADMIN_USER_IDS 환경 변수</span></div>
-    <div><b>D5</b>관리자 앱 위치·배포<span>정함: apps/admin을 브랜드 웹 배포에 실어 /admin으로</span></div>
+    <div><b>D5</b>관리자 앱 위치·배포<span>제안: apps/admin, 새 Vercel 프로젝트</span></div>
     <div><b>D6</b>e2e 도구<span>후보: Playwright (Python으로도 씀)</span></div>
     <div><b>D7</b>하네스를 언제, 어떤 키로<span>제안: 지시문 PR + 하루 1번, 전용 키</span></div>
     <div><b>D8</b>시험 데이터 표시<span>제안: 시험 계정이 만든 줄만</span></div>
@@ -202,7 +202,7 @@
 
 <!-- 2. 배포 구조 -->
 <section>
-  <h1>관리자 앱은 사용자 웹과 따로 배포하고, 강한 키는 그쪽에만 둡니다 (처음 제안. 2026-12-14에 브랜드 웹 안 /admin으로 바꿈)</h1>
+  <h1>관리자 앱은 사용자 웹과 따로 배포하고, 강한 키는 그쪽에만 둡니다</h1>
   <p>배포 구조 v1. 안경원 웹을 따로 올린 방식(<code>deploy-optical.yml</code>)을 그대로 따릅니다. 파란 테두리는 새로 만들 것입니다.</p>
 
   <div class="scroll" tabindex="0" role="region" aria-label="배포 구조">
