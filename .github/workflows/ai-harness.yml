@@ -4,6 +4,7 @@ name: AI 하네스 (정해 둔 입력으로 AI 답 채점)
 # 배포된 AI 서버에 지어낸 공장·판매처 입력(apps/server/tests/harness/cases_v1.json)을 보내고, 서버와 같은 규칙으로 채점합니다.
 # 실제 AI와 시험 계정의 하루 사용 횟수를 씁니다 (한 번에 시험 5개).
 # 필요한 Secrets: ADMIN_URL, ADMIN_REPORT_TOKEN, TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD, SUPABASE_PUBLISHABLE_KEY
+# 저장소 변수(선택): AI_HARNESS_HOSTS — 하네스를 돌려도 되는 AI 서버 주소 (쉼표로 여럿, 기본 4sight-eyewear.vercel.app)
 on:
   workflow_dispatch:
     inputs:
@@ -37,14 +38,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 시험 계정의 로그인 토큰을 그 주소로 보내므로, 정해 둔 주소(저장소 변수 AI_HARNESS_HOSTS, 기본은 운영 주소)만 받습니다.
       - name: 입력 확인
+        env:
+          ALLOWED: ${{ vars.AI_HARNESS_HOSTS || '4sight-eyewear.vercel.app' }}
         run: |
           python3 - <<'EOF'
           import os, re, sys
-          ok_target = re.fullmatch(r"https://[a-z0-9.-]+\.vercel\.app", os.environ["TARGET"])
-          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f-]{36}", os.environ["RUN_ID"])
+          from urllib.parse import urlsplit
+          u = urlsplit(os.environ["TARGET"])
+          host = (u.hostname or "").lower()
+          allowed = {h.strip().lower() for h in os.environ["ALLOWED"].split(",")}
+          ok_target = (u.scheme == "https" and host in allowed and u.path in ("", "/")
+                       and not (u.username or u.password or u.port or u.query or u.fragment))
+          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", os.environ["RUN_ID"])
           if not (ok_target and ok_run):
-              sys.exit("AI 서버 주소는 https://...vercel.app 이어야 하고, run_id는 uuid여야 합니다.")
+              sys.exit(f"AI 서버 주소는 {sorted(allowed)} 중 하나여야 하고(저장소 변수 AI_HARNESS_HOSTS), run_id는 uuid여야 합니다.")
           EOF
 
       - name: 시작 알림

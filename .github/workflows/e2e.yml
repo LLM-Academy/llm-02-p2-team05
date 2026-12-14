@@ -3,6 +3,7 @@ name: e2e (브랜드 웹 화면 흐름)
 # 관리자 앱(apps/admin) "테스트 실행"이 workflow_dispatch로 부릅니다. Actions 화면에서 직접 실행해도 됩니다 (그때는 run_id 비움).
 # 배포된 브랜드 웹(미리보기·운영)을 Chromium으로 열어 확인하고, 결과를 관리자 앱에 보냅니다. 실패 화면은 artifact로 남깁니다.
 # 필요한 Secrets: ADMIN_URL, ADMIN_REPORT_TOKEN (결과 보내기), TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD (없으면 로그인 시험만 건너뜀)
+# 저장소 변수(선택): E2E_LOGIN_HOSTS — 시험 계정으로 로그인해도 되는 주소 (쉼표로 여럿, 기본 4sight-eyewear.vercel.app)
 on:
   workflow_dispatch:
     inputs:
@@ -37,14 +38,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 주소를 해석해 확인합니다. *.vercel.app은 누구나 만들 수 있으므로, 시험 계정 비밀번호는
+      # LOGIN_HOSTS(저장소 변수 E2E_LOGIN_HOSTS, 기본은 운영 주소)에 있는 주소일 때만 넘깁니다.
       - name: 입력 확인
+        id: check
+        env:
+          LOGIN_HOSTS: ${{ vars.E2E_LOGIN_HOSTS || '4sight-eyewear.vercel.app' }}
         run: |
           python3 - <<'EOF'
           import os, re, sys
-          ok_target = re.fullmatch(r"https://[a-z0-9.-]+\.vercel\.app[A-Za-z0-9/_.\-]{0,100}", os.environ["TARGET"])
-          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f-]{36}", os.environ["RUN_ID"])
+          from urllib.parse import urlsplit
+          u = urlsplit(os.environ["TARGET"])
+          host = (u.hostname or "").lower()
+          ok_target = (u.scheme == "https" and not (u.username or u.password or u.port or u.query or u.fragment)
+                       and re.fullmatch(r"[a-z0-9-]+\.vercel\.app", host) and re.fullmatch(r"(/[A-Za-z0-9/_.\-]{0,100})?", u.path))
+          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", os.environ["RUN_ID"])
           if not (ok_target and ok_run):
-              sys.exit("시험할 주소는 https://...vercel.app 이어야 하고, run_id는 uuid여야 합니다.")
+              sys.exit("시험할 주소는 https://<이름>.vercel.app(/경로) 이어야 하고, run_id는 uuid여야 합니다.")
+          login = host in {h.strip().lower() for h in os.environ["LOGIN_HOSTS"].split(",")}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"login={'yes' if login else 'no'}\n")
+          if not login:
+              print("::notice::정해 둔 주소가 아니어서 시험 계정 로그인 시험은 건너뜁니다.")
           EOF
 
       - name: 시작 알림
@@ -61,8 +76,8 @@ jobs:
 
       - name: e2e 실행
         env:
-          TEST_ACCOUNT_EMAIL: ${{ secrets.TEST_ACCOUNT_EMAIL }}
-          TEST_ACCOUNT_PASSWORD: ${{ secrets.TEST_ACCOUNT_PASSWORD }}
+          TEST_ACCOUNT_EMAIL: ${{ steps.check.outputs.login == 'yes' && secrets.TEST_ACCOUNT_EMAIL || '' }}
+          TEST_ACCOUNT_PASSWORD: ${{ steps.check.outputs.login == 'yes' && secrets.TEST_ACCOUNT_PASSWORD || '' }}
         run: python apps/web/tests/e2e/run_e2e.py --target "$TARGET" --out e2e.json --shots e2e-shots
 
       - name: 결과 요약
