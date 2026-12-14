@@ -240,3 +240,4 @@
 | 2026-12-14 | `pmj1124` | feat/웹: 회원가입을 브랜드만 받고 안경원 도매몰 링크 넣기 | [#246](https://github.com/LLM-Academy/llm-02-p2-team05/pull/246) | [20261214_signup_brand_only.md](conversations/20261214_signup_brand_only.md) |
 | 2026-12-14 | `lovechoi527` | feat/optical: 헤더 EYEON 로고 이미지 적용, 사이드 목록 위 공백 수정 | [#247](https://github.com/LLM-Academy/llm-02-p2-team05/pull/247) | [20261214_optical_category_prototype.md](conversations/20261214_optical_category_prototype.md) |
 | 2026-12-14 | `lovechoi527` | docs/plan: 안경원 카테고리 재구성 프로토타입 v2와 목업 v2 추가 | [#248](https://github.com/LLM-Academy/llm-02-p2-team05/pull/248) | [20261214_optical_category_prototype.md](conversations/20261214_optical_category_prototype.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 내 작업실을 화이트톤으로 바꾸기 (윗줄만 검정) | [#249](https://github.com/LLM-Academy/llm-02-p2-team05/pull/249) | [20261214_workspace_white.md](conversations/20261214_workspace_white.md) |
