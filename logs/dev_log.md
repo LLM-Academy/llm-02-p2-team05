@@ -231,3 +231,4 @@
 | 2026-12-14 | `pmj1124` | feat/웹: 회원가입 비밀번호 규칙을 칸 아래에 안내하고 확인하기 | [#237](https://github.com/LLM-Academy/llm-02-p2-team05/pull/237) | [20261214_signup_password_hint.md](conversations/20261214_signup_password_hint.md) |
 | 2026-12-14 | `so-jung0729` | feat/서버: 착샷 Cloudflare 계정 여러 개 돌려 쓰기 | [#238](https://github.com/LLM-Academy/llm-02-p2-team05/pull/238) | [20261214_cloudflare_key_rotation.md](conversations/20261214_cloudflare_key_rotation.md) |
 | 2026-12-14 | `so-jung0729` | feat/optical: 내 매장 대시보드와 매장 정보 카드 폭 수정 | [#239](https://github.com/LLM-Academy/llm-02-p2-team05/pull/239) | [20261214_optical_dashboard_commit.md](conversations/20261214_optical_dashboard_commit.md) |
+| 2026-12-14 | `so-jung0729` | feat/optical: 안경원 도매몰이 Supabase 제품 표를 읽어 보여 줌 | [#240](https://github.com/LLM-Academy/llm-02-p2-team05/pull/240) | [20261214_optical_products_db.md](conversations/20261214_optical_products_db.md) |
