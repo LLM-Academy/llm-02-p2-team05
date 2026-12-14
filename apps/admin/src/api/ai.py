@@ -252,8 +252,11 @@ def keys():
         return out.setdefault((provider, n), {"provider": provider, "slot": n, "calls": 0, "ok": 0, "limited": 0,
                                               "last_limited": None, "last": None, "models": {}})
     for n in range(1, (n_keys or 1) + 1):  # 쓰지 않은 키도 줄을 보임
-        slot("gemini", n)
-    slot("cloudflare", 1)
+        k = slot("gemini", n)
+        for name in limits:  # 한도를 적어 둔 모델은 호출이 없어도 "0 / 한도"로 보임
+            if name != "cloudflare":
+                k["models"][name] = {"model": name, "calls": 0, "limited": 0}
+    slot("cloudflare", 1)["models"]["(그림)"] = {"model": "(그림)", "calls": 0, "limited": 0}
     no_slot = 0
     for r in rows:
         at = _ts(r["at"])
@@ -268,13 +271,14 @@ def keys():
         if r["status"] == "rate_limit":
             k["limited"] += 1
             k["last_limited"] = max(k["last_limited"] or "", r["at"])
-        m = k["models"].setdefault(r["model"], {"model": r["model"], "calls": 0, "limited": 0})
+        name = "(그림)" if r["provider"] == "cloudflare" else r["model"]  # Cloudflare는 모델이 아니라 하루 그림 장수로 셈
+        m = k["models"].setdefault(name, {"model": name, "calls": 0, "limited": 0})
         m["calls"] += 1
         m["limited"] += r["status"] == "rate_limit"
     result = []
     for (provider, n), k in sorted(out.items(), key=lambda x: (x[0][0] != "gemini", x[0][1])):  # Gemini 키부터
         models = []
-        for m in sorted(k["models"].values(), key=lambda m: -m["calls"]):
+        for m in sorted(k["models"].values(), key=lambda m: (-m["calls"], m["model"])):
             limit = limits.get("cloudflare" if provider == "cloudflare" else m["model"])
             models.append(m | {"limit": limit, "left": None if limit is None else max(0, limit - m["calls"])})
         unused = provider == "gemini" and n_keys is not None and n > n_keys
