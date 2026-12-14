@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Reque
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from src import supabase
+from src import config, supabase
 from src.agent import calls, llm, tasks, wearing
 from src.agent.files import FileError
 
@@ -20,17 +20,27 @@ open_router = APIRouter(prefix="/ai")  # 로그인 없이
 MAX_FILE, MAX_ALL, MAX_FILES = 10_000_000, 14_000_000, 6
 
 
-def run(req: Request, fn, *args):
-    """일을 하고, 그동안 부른 AI의 기록을 남깁니다 (agent/calls.py)."""
+def run(req: Request, fn, *args, track: bool = True):
+    """일을 하고, 그동안 부른 AI의 기록을 남깁니다 (agent/calls.py).
+
+    track이면 시작·끝도 남깁니다 (ai_runs, 관리자 앱 대시보드). 한 요청 안의 준비 일(큰 파일 가져오기)은 track=False.
+    """
     rows = calls.start(req.url.path)
+    token = supabase.token_of(req)
+    started = track and supabase.run_start(token, calls.request_id(), req.url.path)
+    ok = False
     try:
-        return fn(*args)
+        out = fn(*args)
+        ok = True
+        return out
     except FileError as e:
         raise HTTPException(400, str(e)) from None
     except llm.AIError as e:
         raise HTTPException(503, str(e)) from None
     finally:
-        supabase.save_calls(supabase.token_of(req), rows)
+        supabase.save_calls(token, rows)
+        if started:
+            supabase.run_end(token, calls.request_id(), ok)
 
 
 LIVE = "application/x-ndjson"
@@ -47,6 +57,7 @@ def answer(req: Request, accept: str, fn, *args):
     def work():
         llm.watch.set(q.put)
         rows = calls.start(route)
+        started = supabase.run_start(token, calls.request_id(), route)
         try:
             last = {"t": "done", "out": fn(*args)}
         except (FileError, llm.AIError) as e:
@@ -55,6 +66,8 @@ def answer(req: Request, accept: str, fn, *args):
             log.exception("AI 작업 실패")
             last = {"t": "error", "detail": "AI가 처리하지 못했습니다. 다시 해 주세요."}
         supabase.save_calls(token, rows)  # 마지막 줄을 보내기 전에. 응답이 끝나면 서버가 멈출 수 있음
+        if started:
+            supabase.run_end(token, calls.request_id(), last["t"] == "done")
         q.put(last)
 
     def lines():
@@ -107,7 +120,7 @@ class ChatIn(CopyIn):
 @open_router.get("/status")
 def status():
     """어떤 AI를 쓸 수 있는지. 키 값은 돌려주지 않습니다."""
-    return {"text": llm.has_text(), "image": llm.has_image()}
+    return {"text": llm.has_text(), "image": llm.has_image(), "text_keys": len(config.gemini_keys())}  # 키 개수만 (관리자 앱 대시보드)
 
 
 @router.post("/read")
@@ -129,7 +142,7 @@ def read(
             raise HTTPException(400, f"{f.filename}: 10MB보다 큽니다.")
         uploads.append((f.filename or "", data))
     for path, name in zip(paths, names):
-        data = run(req, supabase.take_file, token, path)
+        data = run(req, supabase.take_file, token, path, track=False)
         if len(data) > MAX_FILE:
             raise HTTPException(400, f"{name}: 10MB보다 큽니다.")
         uploads.append((name, data))

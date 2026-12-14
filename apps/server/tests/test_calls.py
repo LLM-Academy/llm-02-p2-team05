@@ -155,3 +155,54 @@ def test_save_calls_needs_token_and_never_raises(monkeypatch):
     assert sent == []
     supabase.save_calls("t", [{"a": 1}])  # 연결이 안 돼도 오류를 내지 않음
     assert sent == [("https://db.example/rest/v1/rpc/log_ai_call", {"rows": [{"a": 1}]})]
+
+
+# Gemini 키 여러 개: 429면 다음 키로, 어느 키인지 기록
+@pytest.fixture
+def three_keys(monkeypatch, gemini):
+    monkeypatch.setenv("GEMINI_API_KEY_2", "y")
+    monkeypatch.setenv("GEMINI_API_KEY_3", "z")
+    llm._key_rest.clear()
+    used = []
+    replies = gemini
+
+    def once(model, body, wait):
+        used.append(llm._key_value())
+        return replies.pop(0)
+    monkeypatch.setattr(llm, "_gemini_once", once)
+    yield replies, used
+    llm._key_rest.clear()
+
+
+def test_rate_limited_key_hands_over_to_the_next(three_keys):
+    replies, used = three_keys
+    replies.extend([httpx.Response(429), httpx.Response(200, json=ANSWER)])
+    rows = calls.start("/ai/summary")
+    assert llm.ask("summary", {}, {"a": ""}) == {"a": "1"}
+    assert used == ["x", "y"]
+    assert [(r["status"], r["key_slot"]) for r in rows] == [("rate_limit", 1), ("ok", 2)]
+
+
+def test_resting_key_is_skipped_on_the_next_question(three_keys):
+    replies, used = three_keys
+    replies.extend([httpx.Response(429), httpx.Response(200, json=ANSWER), httpx.Response(200, json=ANSWER)])
+    llm.ask("summary", {}, {"a": ""})
+    llm.ask("summary", {}, {"a": ""})
+    assert used == ["x", "y", "y"]  # 1번은 쉬는 중
+
+
+def test_all_keys_rate_limited_gives_the_usual_message(three_keys):
+    replies, used = three_keys
+    replies.extend([httpx.Response(429)] * 3)
+    rows = calls.start("/ai/summary")
+    with pytest.raises(llm.AIError, match="횟수를 다 썼습니다"):
+        llm.ask("summary", {}, {"a": ""})
+    assert used == ["x", "y", "z"] and [r["key_slot"] for r in rows] == [1, 2, 3]
+
+
+def test_one_key_still_works_like_before(gemini):
+    llm._key_rest.clear()
+    gemini.append(httpx.Response(429))
+    with pytest.raises(llm.AIError):
+        llm.ask("summary", {}, {"a": ""})
+    llm._key_rest.clear()
