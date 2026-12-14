@@ -22,6 +22,12 @@ def start(route: str) -> list[dict]:
     return rows
 
 
+def request_id() -> str | None:
+    """지금 요청의 id (ai_calls·ai_runs의 request_id). 기록을 시작하지 않았으면 None."""
+    now = _now.get()
+    return now["id"] if now else None
+
+
 def phash(text: str) -> str:
     """지시문을 고쳤는지 알아보는 짧은 값."""
     return hashlib.sha256(text.encode()).hexdigest()[:12]
@@ -29,7 +35,7 @@ def phash(text: str) -> str:
 
 def add(provider: str, model: str, status: str, began: float, *, prompt: str | None = None, attempt: int = 1,
         first: float | None = None, http_status: int | None = None, error: str | None = None,
-        tokens: tuple | None = None, prompt_hash: str | None = None) -> None:
+        tokens: tuple | None = None, prompt_hash: str | None = None, key_slot: int | None = None) -> None:
     """한 줄 남깁니다. began·first는 time.monotonic() 값. 기록을 시작하지 않은 곳(테스트 등)에서는 아무것도 하지 않습니다."""
     now = _now.get()
     if now is None or len(now["rows"]) >= MAX:
@@ -42,6 +48,7 @@ def add(provider: str, model: str, status: str, began: float, *, prompt: str | N
         "ms_first": max(0, round((first - began) * 1000)) if first else None,
         "status": status if status in STATUS else "error", "http_status": http_status,
         "error": (error or "")[:300] or None, "tokens_in": tokens_in, "tokens_out": tokens_out, "prompt_hash": prompt_hash,
+        "key_slot": key_slot,  # 몇 번째 키로 불렀는지 (키 값은 담지 않음)
     })
 
 

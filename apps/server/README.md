@@ -46,7 +46,7 @@ python -m venv .venv
 | `GEMINI_API_KEY` | 글 AI 전부 (필수) |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | 착샷 (없으면 착샷만 꺼짐) |
 | `GEMINI_MODEL_SMART`, `GEMINI_MODEL_FAST`, `GEMINI_MODEL_DESIGN`(디자인만), `CLOUDFLARE_IMAGE_MODEL` | 모델을 바꿀 때만 |
-| `LLM_PROVIDERS`, `GEMINI_API_KEY_2`…, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_*` | LLM 고르기. 설정(`src/config.py`)만 있고 AI 코드와 연결 전 |
+| `LLM_PROVIDERS`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_*` | LLM 고르기. 설정(`src/config.py`)만 있고 AI 코드와 연결 전 |
 | `SUPABASE_*`, `KAKAO_*`, `GOOGLE_*` | 로그인 키 보관용. 실제 설정은 Supabase에서 함 |
 | `GEMINI_IMAGE_*`, `FASHN_*`, `PHOTTA_API_KEY`, `TAVILY_API_KEY`, `NAVER_*`, `DATA_GO_KR_SERVICE_KEY` | 나중에 쓸 키. 아직 안 씀 |
 
@@ -73,6 +73,8 @@ python -m venv .venv
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
 - AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
+- 화면 요청 하나마다 시작할 때 `ai_runs`에 running 한 줄을 넣고, 끝나면 ok·error로 바꿉니다 (`src/api/ai.py`의 `run`·`answer`, `sql/ai_runs_v1.sql`). 관리자 앱 대시보드가 이것으로 지금 도는 AI를 봅니다. Vercel에서는 요청마다 서버가 따로 떠서 메모리로는 알 수 없기 때문입니다. 요청마다 Supabase를 두 번 더 부르며(각 3초까지 기다림), 남기지 못해도 AI 답은 막지 않습니다. 큰 파일 가져오기는 따로 세지 않습니다.
+- Gemini 키는 `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `_3`… 순서로 씁니다 (`src/agent/llm.py`). 한 키가 429를 받으면 그 키를 60초 쉬게 하고 같은 질문을 다음 키로 다시 부릅니다 (다시 묻기 횟수에 넣지 않음). 모든 키가 429면 전처럼 "횟수를 다 썼습니다"를 보여 줍니다. 쉬는 키는 서버가 켜져 있는 동안만 기억합니다. 무료 한도는 키가 아니라 Google 프로젝트마다 세므로, 키를 서로 다른 프로젝트에서 만들어야 한도가 늘어납니다 (https://aistudio.google.com/docs/rate-limits, 2026-12-14 확인). 호출 기록에는 키 값이 아니라 번호(`key_slot`)만 남습니다. `/ai/status`는 키 개수(`text_keys`)만 알려 줍니다.
 - 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
 - Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.
 
@@ -80,7 +82,7 @@ python -m venv .venv
 
 웹과 **같은 Vercel 프로젝트(`4sight`), 같은 주소**에 올립니다. `main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 `.github/scripts/add_server_to_web.py`로 이 폴더를 웹의 `api/`에 복사해 함께 배포합니다 (복사본은 git에 올리지 않음). 아래는 사람이 한 번만 합니다.
 
-1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. 브랜드 웹에서 승인한 안경을 도매몰에 올리려면 그다음 [sql/products_v1.sql](sql/products_v1.sql)을 실행합니다 (표 5개와 사진 상자 `product-photos`, 설계는 `docs/spec/20261214_products_table_v1.md`). AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을 실행합니다.
+1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. 브랜드 웹에서 승인한 안경을 도매몰에 올리려면 그다음 [sql/products_v1.sql](sql/products_v1.sql)을 실행합니다 (표 5개와 사진 상자 `product-photos`, 설계는 `docs/spec/20261214_products_table_v1.md`). AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을, 관리자 앱 대시보드를 쓰려면 [sql/ai_runs_v1.sql](sql/ai_runs_v1.sql)과 [sql/ai_calls_v2.sql](sql/ai_calls_v2.sql)(호출 기록에 키 번호)을 실행합니다.
 2. Vercel `4sight` 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 있는지 봅니다. 값을 바꾸면 다시 배포해야 적용됩니다.
 
 배포 뒤 <https://4sight-eyewear.vercel.app/ai/status>에서 `text`와 `image`가 `true`인지 봅니다. PR 미리보기에는 키가 없어 AI가 꺼져 있습니다.

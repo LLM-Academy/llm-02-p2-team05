@@ -5,7 +5,8 @@ const CFG = window.ADMIN_CONFIG || {};
 const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null;
 const $ = (s) => document.querySelector(s);
 const view = $("#view");
-let MENU = "ai", TAB = "status";
+let MENU = "ai", TAB = "dashboard";
+let tick = null; // 대시보드를 다시 부르는 타이머
 
 // 작은 도우미
 function el(tag, attrs = {}, ...kids) {
@@ -96,6 +97,7 @@ document.querySelectorAll("#menu button").forEach((b) => b.addEventListener("cli
 document.querySelectorAll(".sub button").forEach((b) => b.addEventListener("click", () => go(b.closest(".sub").dataset.for, b.dataset.tab)));
 async function go(menu, tab, arg) {
   MENU = menu; TAB = tab;
+  clearTimeout(tick);
   document.querySelectorAll("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.menu === menu));
   document.querySelectorAll(".sub").forEach((s) => { s.hidden = s.dataset.for !== menu; });
   document.querySelectorAll(".sub button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
@@ -110,7 +112,112 @@ async function go(menu, tab, arg) {
 }
 
 // 화면
+// 대시보드: 몇 초마다 조용히 다시 불러옵니다 (화면을 보고 있을 때만). 키·사용량은 무거워서 30초마다.
+const LIVE_SEC = 5, KEYS_SEC = 30;
+let keysCache = null;
+function liveAgain() {
+  clearTimeout(tick);
+  tick = setTimeout(async () => {
+    if (TAB !== "dashboard") return;
+    if (document.hidden) { liveAgain(); return; }
+    try { view.replaceChildren(await SCREENS.dashboard()); say(""); } catch (e) { say(e.message); liveAgain(); }
+  }, LIVE_SEC * 1000);
+}
+const secs = (n) => (n < 60 ? `${n}초` : `${Math.floor(n / 60)}분 ${n % 60}초`);
+const ago = (v, now) => (v ? secs(Math.max(0, Math.round((new Date(now) - new Date(v)) / 1000))) + " 전" : "-");
+const chip = (text, kind) => el("span", { class: `chip ${kind === true ? "on" : kind || ""}`.trim() }, text);
+const meter = (used, limit) => el("div", { class: `bar ${limit && used >= limit * 0.8 ? "near" : ""}` },
+  el("i", { style: `width:${limit ? Math.min(100, (used / limit) * 100) : 0}%` }));
+const KEY_STATE = { ok: ["정상", "on"], limited: ["한도 걸림", "bad"], unknown: ["미사용", ""] };
+
+async function keysAndUsage() {
+  if (!keysCache || Date.now() - keysCache.at > KEYS_SEC * 1000) {
+    const [k, u] = await Promise.all([api("/api/keys").catch((e) => ({ error: e.message })), api("/api/usage").catch((e) => ({ error: e.message }))]);
+    keysCache = { at: Date.now(), k, u };
+  }
+  return keysCache;
+}
+
+function keysCard(k, u) {
+  if (k.error) return card("키", el("p", { class: "msg" }, k.error));
+  const rows = [];
+  for (const key of k.keys) {
+    const [label, kind] = KEY_STATE[key.state] || [key.state, ""];
+    rows.push({ _group: true, key: el("b", { class: "mono" }, key.name), state: chip(label, kind), calls: key.calls, ok: key.ok,
+      limited: key.limited, use: key.last ? `마지막 ${time(key.last)}` : "오늘 안 씀" });
+    for (const m of key.models) {
+      rows.push({ key: el("span", { class: "mono hint" }, `└ ${m.model}`), calls: m.calls, limited: m.limited,
+        use: el("div", {}, el("span", {}, m.limit == null ? `${num(m.calls)} / 한도 모름` : `${num(m.calls)} / ${num(m.limit)} · 남음 ${num(m.left)}`), m.limit == null ? null : meter(m.calls, m.limit)) });
+    }
+  }
+  const app = u.error ? null : el("div", { class: "grid" },
+    el("div", {}, el("p", { class: "hint" }, `앱 한도 · 오늘 모두 (${u.today})`), el("div", { class: "stat" }, `${num(u.all_today)} / ${num(u.all_limit)}`), meter(u.all_today, u.all_limit)),
+    el("div", {}, el("p", { class: "hint" }, "앱 한도 · 한 사람"), el("div", { class: "stat" }, `${num(u.top[0]?.calls || 0)} / ${num(u.per_user_limit)}`),
+      el("p", { class: "hint" }, u.top[0] ? `가장 많이 쓴 사람 ${u.top[0].user}` : "오늘 쓴 사람 없음")));
+  return card("키",
+    el("p", { class: "hint" }, "AI 키마다 오늘 쓴 횟수와 하루 한도입니다. Gemini 무료 한도는 키가 아니라 Google 프로젝트마다 세므로, 같은 프로젝트에서 만든 키는 한도를 나눠 씁니다. Gemini의 오늘은 태평양 시간 0시(한국 오후 4~5시)부터, Cloudflare는 UTC 0시(한국 오전 9시)부터입니다. 1번 키가 429를 받으면 서버가 다음 키로 넘깁니다."),
+    k.limits_set.length ? null : el("p", { class: "hint" }, "Gemini 모델별 하루 한도를 아직 넣지 않았습니다. 관리자 앱 GEMINI_RPD에 AI Studio Rate Limit 화면의 값을 넣으면 남은 횟수가 나옵니다 [확인 필요]."),
+    k.server_keys == null ? el("p", { class: "hint" }, "AI 서버가 키 개수를 알려 주지 않아, 기록에 나온 키만 보입니다.") : null,
+    k.no_slot ? el("p", { class: "hint" }, `키 번호 없이 남은 기록 ${num(k.no_slot)}건은 1번 키로 셌습니다 (ai_calls_v2.sql 전 기록).`) : null,
+    app,
+    table([
+      { label: "키", key: "key" }, { label: "상태", key: "state" }, { label: "호출", key: "calls", num: true },
+      { label: "성공", key: "ok", num: true }, { label: "429", key: "limited", num: true }, { label: "사용 / 한도", key: "use" },
+    ], rows));
+}
+
 const SCREENS = {
+  async dashboard() {
+    const [s, { k, u }] = await Promise.all([api("/api/live"), keysAndUsage()]);
+    liveAgain();
+    const agentCard = (a) => el("div", { class: ["agent", a.running ? "live" : "", a.today ? "" : "idle"].join(" ").trim() },
+      el("div", { class: "agent-head" }, el("i", { class: "dot", "aria-hidden": "true" }), el("b", {}, a.name)),
+      el("div", { class: "row" },
+        a.running ? chip(`실행 ${a.running}`, true) : null,
+        chip(`오늘 ${num(a.today)}`),
+        a.errors ? chip(`오류 ${a.errors}`, "bad") : null,
+        a.lost ? chip(`끊김 ${a.lost}`, "warn") : null),
+      el("p", { class: "hint mono" }, a.route));
+    const doing = (x) => (x.running.length
+      ? el("div", {}, x.running.map((r) => el("div", {}, el("i", { class: "dot on", "aria-hidden": "true" }), " ", r.name, el("span", { class: "hint" }, ` · ${secs(r.secs)}`))))
+      : el("span", { class: "hint" }, "대기"));
+    return el("div", {},
+      el("div", { class: "row" },
+        chip(`실행 중 ${s.running}건`, s.running > 0),
+        chip(`실행 사용자 ${s.running_users}명`, s.running_users > 0),
+        chip(`접속 ${s.active_users}명`),
+        chip(`오늘 ${num(s.today)}건 · ${s.users_today}명`),
+        s.errors_today ? chip(`오늘 오류 ${s.errors_today}`, "bad") : null,
+        el("span", { class: "hint" }, `${LIVE_SEC}초마다 새로 봅니다 · ${time(s.now)}`)),
+      card("접속자",
+        el("p", { class: "hint" }, `최근 ${s.active_min}분 안에 AI 서버를 쓴 사람입니다. 사용자 id 앞 8자만 보입니다. 브랜드 웹의 AI 기능을 쓸 때만 기록됩니다.`),
+        table([
+          { label: "사용자", key: "user", mono: true },
+          { label: "실행 중", get: doing },
+          { label: "오늘", key: "today", num: true },
+          { label: "오류", key: "errors", num: true },
+          { label: "마지막", get: (x) => ago(x.last, s.now) },
+        ], s.users)),
+      card("에이전트",
+        el("p", { class: "hint" }, `깜빡이는 카드가 지금 실행 중인 기능입니다. 끊김은 ${Math.round(s.stale_sec / 60)}분이 넘도록 끝을 남기지 못한 실행입니다 (서버가 중간에 멈춘 경우). 카드를 누르면 오늘 호출 기록을 봅니다.`),
+        el("div", { class: "agents" }, s.agents.map((a) => {
+          const c = agentCard(a);
+          c.addEventListener("click", () => go("ai", "calls", { route: a.route }));
+          return c;
+        }))),
+      keysCard(k, u),
+      card("최근 실행",
+        el("p", { class: "hint" }, "줄을 누르면 그 요청에 딸린 AI 호출(다시 묻기, 다음 모델)을 봅니다."),
+        table([
+          { label: "시작", get: (r) => time(r.started_at) },
+          { label: "사용자", key: "user", mono: true },
+          { label: "기능", key: "name" },
+          { label: "걸린 시간", get: (r) => (r.ms_total == null ? (r.status === "running" ? "실행 중" : "-") : secs(Math.round(r.ms_total / 1000))), num: true },
+          { label: "결과", get: (r) => pill(r.status) },
+        ], s.recent, (r) => go("ai", "calls", { request_id: r.request_id, days: "30" }))),
+    );
+  },
+
   async status() {
     const s = await api("/api/status");
     const keys = Object.entries(s.keys).map(([k, v]) => el("div", {}, yes(v), " ", k));
@@ -119,10 +226,10 @@ const SCREENS = {
       el("div", { class: "grid" },
         card("AI 서버", el("div", { class: "stat" }, s.server.up ? "켜짐" : "응답 없음"), el("p", { class: "hint" }, s.server.url),
           el("div", {}, "글 AI ", yes(s.server.text)), el("div", {}, "이미지 AI ", yes(s.server.image))),
-        card("관리자 앱 키 (이름만)", ...keys),
-        card("마지막 성공 호출", el("div", { class: "stat" }, time(s.last_ok)), el("p", { class: "hint" }, `기록은 ${s.keep_days}일 둡니다`)),
+        card("환경 변수", ...keys),
+        card("마지막 성공", el("div", { class: "stat" }, time(s.last_ok)), el("p", { class: "hint" }, `기록은 ${s.keep_days}일 둡니다`)),
       ),
-      card("최근 하루 실제로 답한 모델",
+      card("응답 모델",
         el("p", { class: "hint" }, "설정한 모델과 다르면, 큰 모델이 느리거나 막혀 작은 모델로 넘어간 것입니다."),
         table([{ label: "지시문", key: 0 }, { label: "모델", key: 1, mono: true }], models)),
     );
@@ -160,12 +267,12 @@ const SCREENS = {
     const max = Math.max(1, ...u.days.map((d) => d.calls));
     return el("div", {},
       el("div", { class: "grid" },
-        card(`오늘 (${u.today}) 모두`, el("div", { class: "stat" }, `${num(u.all_today)} / ${num(u.all_limit)}`),
+        card("전체", el("p", { class: "hint" }, `오늘 ${u.today}`), el("div", { class: "stat" }, `${num(u.all_today)} / ${num(u.all_limit)}`),
           el("div", { class: `bar ${u.all_today >= u.all_limit * 0.8 ? "near" : ""}` }, el("i", { style: `width:${Math.min(100, (u.all_today / u.all_limit) * 100)}%` }))),
-        card("오늘 쓴 사람", el("div", { class: "stat" }, num(u.users_today)), el("p", { class: "hint" }, `한 사람 하루 ${u.per_user_limit}번까지`)),
+        card("사용자 수", el("div", { class: "stat" }, num(u.users_today)), el("p", { class: "hint" }, `한 사람 하루 ${u.per_user_limit}번까지`)),
       ),
-      card("날짜별 사용", el("div", { class: "cols" }, u.days.map((d) => el("div", { style: `height:${(d.calls / max) * 100}%`, title: `${d.day}: ${d.calls}` }, el("span", {}, d.day.slice(5)))))),
-      card("오늘 많이 쓴 사람 (한도 80% 넘으면 빨강)", table([
+      card("날짜별", el("div", { class: "cols" }, u.days.map((d) => el("div", { style: `height:${(d.calls / max) * 100}%`, title: `${d.day}: ${d.calls}` }, el("span", {}, d.day.slice(5)))))),
+      card("사용자별", el("p", { class: "hint" }, "오늘 많이 쓴 순서. 한도 80%를 넘으면 빨강."), table([
         { label: "사용자", key: "user", mono: true }, { label: "횟수", key: "calls", num: true },
         { label: "", get: (r) => el("div", { class: `bar ${r.near ? "near" : ""}` }, el("i", { style: `width:${Math.min(100, (r.calls / u.per_user_limit) * 100)}%` })) },
       ], u.top)),
@@ -174,7 +281,7 @@ const SCREENS = {
 
   async quality() {
     const q = await api("/api/quality?days=7");
-    return card("지시문별 품질과 비용 (지난 7일)",
+    return card("지시문별",
       el("p", { class: "hint" }, `${num(q.rows_read)}줄을 읽었습니다. 비용은 ${q.price_note}. "다시 물은 비율"은 형식 오류·쓸 수 없는 답 때문에 다시 부른 비율입니다.`),
       table([
         { label: "지시문", key: "prompt" }, { label: "호출", key: "calls", num: true }, { label: "요청", key: "requests", num: true },
@@ -200,8 +307,8 @@ const SCREENS = {
   },
 
   async cleanup() {
-    const jobs = [["uploads", "지우지 못하고 남은 업로드 파일 (1시간 넘음)"], ["ai_calls", "오래된 AI 호출 기록"], ["test_usage", "시험 계정의 오늘 사용 횟수 되돌리기"]];
-    return card("정리 작업",
+    const jobs = [["uploads", "지우지 못하고 남은 업로드 파일 (1시간 넘음)"], ["ai_calls", "오래된 AI 호출·실행 기록"], ["test_usage", "시험 계정의 오늘 사용 횟수 되돌리기"]];
+    return card("정리",
       el("p", { class: "hint" }, "먼저 \"몇 개인지 보기\"를 누르고, 숫자를 확인한 뒤 지웁니다. 지우기 전에 작업 기록에 남습니다. 지운 것은 되돌릴 수 없습니다."),
       ...jobs.map(([job, label]) => {
         const out = el("span", { class: "hint" });
@@ -226,7 +333,7 @@ const SCREENS = {
     const brands = el("input", { type: "number", min: 0, max: 3, value: 1, size: 3 });
     const shops = el("input", { type: "number", min: 0, max: 5, value: 3, size: 3 });
     return el("div", {},
-      card("시험 데이터 넣기",
+      card("시험 계정",
         el("p", { class: "hint" }, `지어낸 브랜드·안경원 계정을 만듭니다. 메일 주소는 @${s.domain}으로 끝나고, 안경원 정보도 함께 넣습니다.`),
         el("div", { class: "row" }, "브랜드", brands, "안경원", shops,
           el("button", { onclick: async () => {
@@ -246,7 +353,7 @@ const SCREENS = {
 
   async actions() {
     const { rows } = await api("/api/data/actions");
-    return card("작업 기록 (덧붙이기만 함)", table([
+    return card("작업 기록", table([
       { label: "시각", get: (r) => time(r.at) }, { label: "누가", key: "admin_email" }, { label: "작업", key: "action", mono: true },
       { label: "대상", key: "target" }, { label: "내용", get: (r) => JSON.stringify(r.detail), mono: true },
     ], rows));
@@ -256,7 +363,7 @@ const SCREENS = {
     const kind = el("select", {}, el("option", { value: "e2e" }, "e2e (브라우저로 화면 흐름)"), el("option", { value: "harness" }, "AI 하네스 (정해 둔 입력으로 AI 답 채점)"));
     const target = el("input", { size: 50, value: "https://4sight-eyewear.vercel.app", placeholder: "https://...vercel.app" });
     const note = el("input", { size: 30, placeholder: "메모 (예: 지시문 copy 고친 뒤)" });
-    return card("테스트 실행",
+    return card("실행",
       el("p", { class: "hint" }, "GitHub Actions에서 돌립니다. 끝나면 실행 목록에 결과가 들어옵니다 (몇 분 걸림). 미리보기 주소는 PR 댓글에 있습니다."),
       el("div", { class: "row" }, kind, target, note, el("button", { onclick: async () => {
         try { const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("tests", "runs"); }
@@ -278,7 +385,7 @@ const SCREENS = {
         ], d.cases)));
     }
     const { rows } = await api("/api/tests/runs");
-    return card("실행 목록", el("p", { class: "hint" }, "줄을 누르면 항목별 결과를 봅니다."), table([
+    return card("결과", el("p", { class: "hint" }, "줄을 누르면 항목별 결과를 봅니다."), table([
       { label: "시작", get: (r) => time(r.started_at) }, { label: "종류", key: "kind" }, { label: "주소", key: "target" },
       { label: "결과", get: (r) => pill(r.status) }, { label: "통과", key: "passed", num: true }, { label: "실패", key: "failed", num: true },
       { label: "Actions", get: (r) => (r.actions ? r.actions.status : "-") }, { label: "누가", key: "requested_email" }, { label: "메모", key: "note" },
@@ -290,7 +397,7 @@ const SCREENS = {
     const done = rows.filter((r) => ["passed", "failed"].includes(r.status));
     const opt = (sel) => done.map((r) => el("option", { value: r.id, selected: r.id === sel }, `${time(r.started_at)} ${r.note || ""}`));
     const a = el("select", {}, opt(arg?.a || done[1]?.id)), b = el("select", {}, opt(arg?.b || done[0]?.id));
-    const head = card("하네스 비교 (지시문을 고치기 전·후)", el("div", { class: "row" }, "전", a, "후", b,
+    const head = card("비교", el("p", { class: "hint" }, "지시문을 고치기 전·후 하네스 결과를 항목별로 봅니다."), el("div", { class: "row" }, "전", a, "후", b,
       el("button", { onclick: () => go("tests", "compare", { a: a.value, b: b.value }) }, "비교")));
     if (!arg?.a || !arg?.b) return head;
     const c = await api(`/api/tests/compare?a=${encodeURIComponent(arg.a)}&b=${encodeURIComponent(arg.b)}`);

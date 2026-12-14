@@ -14,9 +14,9 @@
   <header class="top">
     <b>EyeOn 관리자</b><span class="tag">개발자용</span>
     <nav id="menu" hidden>
-      <button data-menu="ai" class="on">AI 기록</button>
-      <button data-menu="data">데이터 관리</button>
-      <button data-menu="tests">테스트 실행</button>
+      <button data-menu="ai" class="on">AI</button>
+      <button data-menu="data">데이터</button>
+      <button data-menu="tests">테스트</button>
     </nav>
     <span id="who" class="who"></span>
     <button id="out" class="ghost" hidden>로그아웃</button>
@@ -36,21 +36,22 @@
 
     <div id="app" hidden>
       <div class="sub" data-for="ai">
-        <button data-tab="status" class="on">상태판</button>
-        <button data-tab="calls">호출 기록</button>
-        <button data-tab="usage">사용량·한도</button>
-        <button data-tab="quality">품질·비용</button>
+        <button data-tab="dashboard" class="on">대시보드</button>
+        <button data-tab="status">상태</button>
+        <button data-tab="calls">호출</button>
+        <button data-tab="usage">사용량</button>
+        <button data-tab="quality">품질</button>
       </div>
       <div class="sub" data-for="data" hidden>
-        <button data-tab="tables" class="on">표 둘러보기</button>
-        <button data-tab="cleanup">정리 작업</button>
-        <button data-tab="seed">시험 데이터</button>
+        <button data-tab="tables" class="on">표</button>
+        <button data-tab="cleanup">정리</button>
+        <button data-tab="seed">시험 계정</button>
         <button data-tab="actions">작업 기록</button>
       </div>
       <div class="sub" data-for="tests" hidden>
-        <button data-tab="run" class="on">실행하기</button>
-        <button data-tab="runs">실행 목록</button>
-        <button data-tab="compare">하네스 비교</button>
+        <button data-tab="run" class="on">실행</button>
+        <button data-tab="runs">결과</button>
+        <button data-tab="compare">비교</button>
       </div>
       <p id="msg" class="msg"></p>
       <div id="view"></div>

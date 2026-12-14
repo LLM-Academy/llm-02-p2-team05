@@ -17,6 +17,17 @@ PATH = re.compile(r"[0-9a-f-]{36}/[0-9a-f-]{36}")  # 사용자 id/파일 id
 log = logging.getLogger("uvicorn.error")
 
 
+RUN_WAIT = 3  # 실행 기록은 짧게 기다립니다 (못 남겨도 AI 답은 그대로)
+
+
+def _url() -> str:
+    return os.getenv("SUPABASE_URL", "").rstrip("/")
+
+
+def _headers(token: str) -> dict:
+    return {"apikey": os.getenv("SUPABASE_PUBLISHABLE_KEY", ""), "Authorization": f"Bearer {token}"}
+
+
 def _call(method: str, path: str, token: str, **more) -> httpx.Response:
     url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
     if not (url and key):
@@ -83,3 +94,35 @@ def save_calls(token: str, rows: list[dict]) -> None:
             log.warning("AI 호출 기록을 남기지 못했습니다 (%s). sql/ai_calls_v1.sql을 실행했는지 확인하세요.", r.status_code)
     except Exception:  # noqa: BLE001 기록 때문에 AI 답을 막지 않음
         log.warning("AI 호출 기록을 남기지 못했습니다 (연결 실패).")
+
+
+def run_start(token: str, request_id: str | None, route: str) -> bool:
+    """AI 일을 시작했다고 남깁니다 (sql/ai_runs_v1.sql). 관리자 앱이 "지금 도는 중"을 봅니다.
+
+    남기지 못해도 AI 답은 막지 않습니다. 남겼으면 True (그때만 run_end를 부름).
+    """
+    if not token or not request_id or not _url():
+        return False
+    try:
+        r = httpx.post(_url() + "/rest/v1/rpc/ai_run_start", headers=_headers(token),
+                       json={"p_id": request_id, "p_route": route}, timeout=RUN_WAIT)
+    except Exception:  # noqa: BLE001 기록 때문에 AI 답을 막지 않음
+        log.warning("AI 실행 시작을 남기지 못했습니다 (연결 실패).")
+        return False
+    if r.status_code not in (200, 204):
+        log.warning("AI 실행 시작을 남기지 못했습니다 (%s). sql/ai_runs_v1.sql을 실행했는지 확인하세요.", r.status_code)
+        return False
+    return True
+
+
+def run_end(token: str, request_id: str | None, ok: bool) -> None:
+    """AI 일이 끝났다고 남깁니다. 남기지 못하면 관리자 앱이 시간이 지나 "끊김"으로 봅니다."""
+    if not token or not request_id:
+        return
+    try:
+        r = httpx.post(_url() + "/rest/v1/rpc/ai_run_end", headers=_headers(token),
+                       json={"p_id": request_id, "p_status": "ok" if ok else "error"}, timeout=RUN_WAIT)
+        if r.status_code not in (200, 204):
+            log.warning("AI 실행 끝을 남기지 못했습니다 (%s).", r.status_code)
+    except Exception:  # noqa: BLE001
+        log.warning("AI 실행 끝을 남기지 못했습니다 (연결 실패).")

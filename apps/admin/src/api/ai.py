@@ -132,3 +132,162 @@ def quality(days: int = Query(7, ge=1, le=30)):
             "versions": sorted({r["prompt_hash"] for r in rs if r.get("prompt_hash")}),
         })
     return {"days": days, "prompts": out, "rows_read": len(rows), "price_note": "무료로 쓰는 중. 유료일 때의 값 [확인 필요]"}
+
+
+# 지금: 누가 어느 AI를 돌리고 있는지 (ai_runs, apps/server/sql/ai_runs_v1.sql)
+AGENTS = {  # 기능 주소 → 화면에 보일 이름 (apps/server/src/agent/tasks.py)
+    "/ai/read": "파일 읽기 (제품·브랜드 정보)",
+    "/ai/summary": "요약 (강점·고객)",
+    "/ai/shops": "판매처 추천",
+    "/ai/copy": "문구 쓰기·검수",
+    "/ai/design": "상세페이지 디자인",
+    "/ai/message": "영업 문구",
+    "/ai/chat": "대화 (기획 AI)",
+    "/ai/wear": "착용 사진",
+}
+ACTIVE_MIN = 5   # 최근 몇 분 안에 AI를 쓴 사람을 "접속"으로 봄
+STALE_SEC = 330  # AI 서버 최대 실행 300초(apps/server/vercel.json) + 여유. 넘도록 running이면 끝을 못 남긴 것 ("끊김")
+
+
+def _ts(v: str) -> datetime:
+    return datetime.fromisoformat(v.replace("Z", "+00:00"))
+
+
+@router.get("/live")
+def live():
+    """지금 도는 AI 실행, 최근 접속한 사람, 기능별 오늘 횟수. 화면이 몇 초마다 다시 부릅니다."""
+    now = datetime.now(timezone.utc)
+    start = datetime.combine(datetime.now(KST).date(), datetime.min.time(), KST).astimezone(timezone.utc)
+    rows = supabase.select("ai_runs", {"select": "request_id,user_id,route,started_at,ended_at,status,ms_total",
+                                       "started_at": f"gte.{start.isoformat()}", "order": "started_at.desc", "limit": "5000"})
+    # 오늘 이전에 시작해 아직 도는 것 (자정을 넘긴 실행)
+    rows += [r for r in supabase.select("ai_runs", {"select": "request_id,user_id,route,started_at,ended_at,status,ms_total",
+                                                    "status": "eq.running", "started_at": f"lt.{start.isoformat()}",
+                                                    "order": "started_at.desc", "limit": "100"})
+             if (now - _ts(r["started_at"])).total_seconds() < STALE_SEC]
+
+    def state(r: dict) -> str:
+        if r["status"] != "running":
+            return r["status"]
+        return "running" if (now - _ts(r["started_at"])).total_seconds() < STALE_SEC else "lost"
+
+    agents = {route: {"route": route, "name": name, "running": 0, "today": 0, "errors": 0, "lost": 0} for route, name in AGENTS.items()}
+    users: dict[str, dict] = {}
+    recent_cut = now - timedelta(minutes=ACTIVE_MIN)
+    for r in rows:
+        st = state(r)
+        a = agents.setdefault(r["route"], {"route": r["route"], "name": r["route"], "running": 0, "today": 0, "errors": 0, "lost": 0})
+        a["today"] += 1
+        a["running"] += st == "running"
+        a["errors"] += st == "error"
+        a["lost"] += st == "lost"
+        u = users.setdefault(short(r.get("user_id")) or "-", {"user": short(r.get("user_id")) or "-", "running": [], "today": 0,
+                                                              "errors": 0, "last": None})
+        u["today"] += 1
+        u["errors"] += st == "error"
+        last = r.get("ended_at") or r["started_at"]
+        if u["last"] is None or last > u["last"]:
+            u["last"] = last
+        if st == "running":
+            u["running"].append({"route": r["route"], "name": AGENTS.get(r["route"], r["route"]),
+                                 "secs": int((now - _ts(r["started_at"])).total_seconds())})
+    active = [u for u in users.values() if u["running"] or (u["last"] and _ts(u["last"]) >= recent_cut)]
+    active.sort(key=lambda u: u["last"] or "", reverse=True)  # 최근에 쓴 사람부터
+    active.sort(key=lambda u: -len(u["running"]))  # 지금 돌리는 사람을 맨 위로 (위 순서는 유지)
+    recent = [{"user": short(r.get("user_id")), "route": r["route"], "name": AGENTS.get(r["route"], r["route"]),
+               "started_at": r["started_at"], "ms_total": r.get("ms_total"), "status": state(r), "request_id": r["request_id"]}
+              for r in sorted(rows, key=lambda r: r["started_at"], reverse=True)[:30]]
+    return {
+        "now": now.isoformat(), "active_min": ACTIVE_MIN, "stale_sec": STALE_SEC,
+        "running": sum(a["running"] for a in agents.values()),
+        "active_users": len(active), "running_users": sum(1 for u in active if u["running"]),
+        "today": len(rows), "users_today": len(users), "errors_today": sum(a["errors"] for a in agents.values()),
+        "agents": list(agents.values()), "users": active, "recent": recent,
+    }
+
+
+# 키: AI 키별 오늘 사용량과 한도 (ai_calls.key_slot, apps/server/sql/ai_calls_v2.sql)
+def _pacific(now: datetime) -> timezone:
+    """미국 태평양 시간 (Gemini 하루 한도가 다시 차는 시간대, https://aistudio.google.com/docs/rate-limits).
+
+    Windows에는 시간대 자료가 없어 규칙으로 셈: 3월 둘째 일요일 2시 ~ 11월 첫째 일요일 2시는 UTC-7, 나머지는 UTC-8.
+    """
+    def sunday(month: int, nth: int) -> datetime:
+        d = datetime(now.year, month, 1)
+        return d + timedelta(days=(6 - d.weekday()) % 7 + 7 * (nth - 1), hours=2)
+    local = now.astimezone(timezone(timedelta(hours=-8))).replace(tzinfo=None)
+    return timezone(timedelta(hours=-7 if sunday(3, 2) <= local < sunday(11, 1) - timedelta(hours=1) else -8))
+
+
+def _day_start(tz) -> datetime:
+    """그 시간대의 오늘 0시 (UTC로)."""
+    return datetime.combine(datetime.now(tz).date(), datetime.min.time(), tz).astimezone(timezone.utc)
+
+
+def _server_keys() -> int | None:
+    """AI 서버에 넣어 둔 Gemini 키 개수 (값은 받지 않음). 모르면 None."""
+    try:
+        r = httpx.get(config.ai_server() + "/ai/status", timeout=8)
+        n = r.json().get("text_keys") if r.status_code == 200 else None
+        return n if isinstance(n, int) else None
+    except (httpx.HTTPError, ValueError):
+        return None
+
+
+@router.get("/keys")
+def keys():
+    """키(공급자·번호)마다 오늘 호출·성공·429, 모델별 사용량과 하루 한도, 남은 횟수.
+
+    Gemini의 "오늘"은 태평양 시간, Cloudflare는 UTC 기준입니다 (각자 한도가 다시 차는 때).
+    """
+    gem_start, cf_start = _day_start(_pacific(datetime.now(timezone.utc))), _day_start(timezone.utc)
+    start = min(gem_start, cf_start)
+    rows = supabase.select("ai_calls", {"select": "at,provider,model,status,key_slot", "at": f"gte.{start.isoformat()}",
+                                        "provider": "in.(gemini,cloudflare)", "order": "at.desc", "limit": "20000"})
+    limits = config.daily_limits()
+    n_keys = _server_keys()
+    out: dict[tuple, dict] = {}
+
+    def slot(provider: str, n: int) -> dict:
+        return out.setdefault((provider, n), {"provider": provider, "slot": n, "calls": 0, "ok": 0, "limited": 0,
+                                              "last_limited": None, "last": None, "models": {}})
+    for n in range(1, (n_keys or 1) + 1):  # 쓰지 않은 키도 줄을 보임
+        slot("gemini", n)
+    slot("cloudflare", 1)
+    no_slot = 0
+    for r in rows:
+        at = _ts(r["at"])
+        if at < (gem_start if r["provider"] == "gemini" else cf_start):
+            continue
+        if r.get("key_slot") is None:
+            no_slot += 1  # 키 번호를 남기기 전(ai_calls_v2.sql 전)의 기록. 1번 키로 셈
+        k = slot(r["provider"], r.get("key_slot") or 1)
+        k["calls"] += 1
+        k["ok"] += r["status"] == "ok"
+        k["last"] = max(k["last"] or "", r["at"])
+        if r["status"] == "rate_limit":
+            k["limited"] += 1
+            k["last_limited"] = max(k["last_limited"] or "", r["at"])
+        m = k["models"].setdefault(r["model"], {"model": r["model"], "calls": 0, "limited": 0})
+        m["calls"] += 1
+        m["limited"] += r["status"] == "rate_limit"
+    result = []
+    for (provider, n), k in sorted(out.items(), key=lambda x: (x[0][0] != "gemini", x[0][1])):  # Gemini 키부터
+        models = []
+        for m in sorted(k["models"].values(), key=lambda m: -m["calls"]):
+            limit = limits.get("cloudflare" if provider == "cloudflare" else m["model"])
+            models.append(m | {"limit": limit, "left": None if limit is None else max(0, limit - m["calls"])})
+        unused = provider == "gemini" and n_keys is not None and n > n_keys
+        result.append({
+            "provider": provider, "slot": n, "name": ("GEMINI_API_KEY" + ("" if n == 1 else f"_{n}")) if provider == "gemini" else "CLOUDFLARE_API_TOKEN",
+            "calls": k["calls"], "ok": k["ok"], "limited": k["limited"], "last": k["last"], "last_limited": k["last_limited"],
+            # limited: 마지막 호출이 429 / unknown: 오늘 안 씀(또는 서버에 없는 번호) / ok
+            "state": "limited" if k["last_limited"] and k["last_limited"] == k["last"] else ("unknown" if unused or not k["calls"] else "ok"),
+            "models": models,
+        })
+    return {
+        "keys": result, "server_keys": n_keys, "no_slot": no_slot,
+        "gemini_day_start": gem_start.isoformat(), "cloudflare_day_start": cf_start.isoformat(),
+        "limits_set": sorted(k for k in limits if k != "cloudflare"),
+        "app": {"per_user": config.PER_USER, "all": config.PER_ALL},
+    }

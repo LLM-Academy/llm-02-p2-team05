@@ -9,6 +9,7 @@ from pathlib import Path
 
 import httpx
 
+from src import config
 from src.agent import calls
 
 PROMPTS = Path(__file__).parent / "prompts"
@@ -30,7 +31,25 @@ class AIError(Exception):
 
 
 def has_text() -> bool:
-    return bool(os.getenv("GEMINI_API_KEY"))
+    return bool(config.gemini_keys())
+
+
+# Gemini 키 여러 개 (GEMINI_API_KEY, _2, _3 ...). 한 키가 429면 잠시 쉬게 하고 다음 키로 다시 부릅니다.
+# 무료 한도는 키가 아니라 Google 프로젝트마다 셉니다. 키를 서로 다른 프로젝트에서 만들어야 한도가 늘어납니다
+# (https://aistudio.google.com/docs/rate-limits, 2026-12-14 확인).
+KEY_REST = 60  # 429를 받은 키를 쉬게 하는 초 (분당 한도는 1분이면 풀림. 하루 한도면 다시 429를 받고 또 쉼)
+_key_rest: dict[int, float] = {}  # 키 번호(1부터) → 이때까지 쉼. 서버가 켜져 있는 동안만 기억
+_key: ContextVar = ContextVar("key", default=1)  # 지금 부르는 키 번호
+
+
+def _pick_key(skip: set[int] = frozenset()) -> int | None:
+    """쉬지 않는 키 가운데 앞 번호. 모두 쉬면 쉬는 시간이 가장 먼저 끝나는 키. skip에 든 키는 고르지 않음."""
+    n = len(config.gemini_keys())
+    free = [k for k in range(1, n + 1) if k not in skip and _key_rest.get(k, 0) <= time.monotonic()]
+    if free:
+        return free[0]
+    left = [k for k in range(1, n + 1) if k not in skip]
+    return min(left, key=lambda k: _key_rest.get(k, 0)) if left else None
 
 
 def has_image() -> bool:
@@ -106,13 +125,16 @@ _rest_until = 0.0
 
 
 def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, quiet: float | None = None) -> dict:
-    for turn in range(turns):
+    tried: set[int] = set()  # 이 질문에서 429를 받은 키
+    _key.set(_pick_key() or 1)
+    turn = 0
+    while turn < turns:
         tell("model", model=model)  # 화면은 여기서부터 새로 받아 적습니다
-        began, note = time.monotonic(), {}
+        began, note, key = time.monotonic(), {}, _key.get()
 
         def log(status: str, **more):
             calls.add("gemini", model, status, began, attempt=turn + 1, first=note.get("first"), tokens=note.get("tokens"),
-                      **_asking.get(), **more)
+                      key_slot=key, **_asking.get(), **more)
         try:
             if watch.get():
                 status, text = _gemini_live(model, body, wait, quiet or wait, note)
@@ -126,10 +148,17 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
         if status == 429:
             e = AIError("무료 AI를 쓸 수 있는 횟수를 다 썼습니다. 잠시 뒤 다시 해 주세요.")
             log("rate_limit", http_status=429, error=str(e))
-            raise e
+            _key_rest[key] = time.monotonic() + KEY_REST
+            tried.add(key)
+            nxt = _pick_key(tried)
+            if nxt is None:
+                raise e
+            _key.set(nxt)  # 다음 키로 같은 질문을 다시 (횟수에 넣지 않음)
+            continue
         if status == 503 and turn < turns - 1 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
             log("busy", http_status=503)
             time.sleep(2 + turn * 3)
+            turn += 1
             continue
         if status != 200:
             e = AIError(f"AI가 답하지 못했습니다 ({status}). 잠시 뒤 다시 해 주세요.")
@@ -147,6 +176,7 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
         except (KeyError, IndexError, ValueError):
             pass
         log("bad_shape", http_status=200)
+        turn += 1
     raise AIError("AI의 답을 읽지 못했습니다. 다시 해 주세요.")
 
 
@@ -163,7 +193,14 @@ LATE = "AI가 시간 안에 답하지 못했습니다. 잠시 뒤 다시 해 주
 
 def _address(model: str, how: str) -> dict:
     return {"url": f"https://generativelanguage.googleapis.com/v1beta/models/{model}:{how}",
-            "headers": {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}}
+            "headers": {"x-goog-api-key": _key_value()}}
+
+
+def _key_value() -> str:
+    keys = config.gemini_keys()
+    if not keys:
+        raise AIError("AI 키가 없습니다. 서버의 .env에 GEMINI_API_KEY를 넣어 주세요.")
+    return keys[min(_key.get(), len(keys)) - 1]
 
 
 def _said(answer: dict) -> str:
@@ -229,21 +266,21 @@ def draw(text: str, images: list[bytes], seed: int, size: tuple[int, int] = (768
             )
             if r.status_code != 400 or turn:
                 break
-            calls.add("cloudflare", model, "error", began, attempt=1, http_status=400)
+            calls.add("cloudflare", model, "error", began, attempt=1, http_status=400, key_slot=1)
             began = time.monotonic()
     except httpx.HTTPError:
         e = AIError("착샷 AI가 시간 안에 답하지 못했습니다. 다시 해 주세요.")
-        calls.add("cloudflare", model, "timeout", began, attempt=turn + 1, error=str(e))
+        calls.add("cloudflare", model, "timeout", began, attempt=turn + 1, error=str(e), key_slot=1)
         raise e from None
     if r.status_code == 429:
         e = AIError("오늘 무료로 만들 수 있는 착샷을 다 썼습니다.")
-        calls.add("cloudflare", model, "rate_limit", began, attempt=turn + 1, http_status=429, error=str(e))
+        calls.add("cloudflare", model, "rate_limit", began, attempt=turn + 1, http_status=429, error=str(e), key_slot=1)
         raise e
     try:
         out = base64.b64decode(r.json()["result"]["image"])
     except (KeyError, TypeError, ValueError):
         e = AIError(f"착샷을 만들지 못했습니다 ({r.status_code}). 다른 사진으로 해 주세요.")
-        calls.add("cloudflare", model, "error", began, attempt=turn + 1, http_status=r.status_code, error=str(e))
+        calls.add("cloudflare", model, "error", began, attempt=turn + 1, http_status=r.status_code, error=str(e), key_slot=1)
         raise e from None
-    calls.add("cloudflare", model, "ok", began, attempt=turn + 1, http_status=r.status_code)
+    calls.add("cloudflare", model, "ok", began, attempt=turn + 1, http_status=r.status_code, key_slot=1)
     return out

@@ -30,6 +30,7 @@ TABLES = {  # 둘러볼 표: 사용자 id가 들어 있는 칸, 정렬할 칸
     "inquiries": (("maker_id", "shop_id"), "created_at"),
     "ai_usage": (("user_id",), "day"),
     "ai_calls": (("user_id",), "at"),
+    "ai_runs": (("user_id",), "started_at"),
     "admin_actions": (("admin_id",), "at"),
     "test_runs": (("requested_by",), "started_at"),
 }
@@ -55,6 +56,25 @@ def login_off() -> bool:
 
 def ai_server() -> str:
     return env("AI_SERVER_URL", "https://4sight-eyewear.vercel.app").rstrip("/")
+
+
+def daily_limits() -> dict[str, int]:
+    """AI 키(=Google 프로젝트) 하나의 모델별 하루 무료 횟수. AI Studio "Rate Limit" 화면에서 보고 넣습니다 [확인 필요].
+
+    GEMINI_RPD=gemini-3.5-flash-lite=1000,gemini-3.8-flash=250 처럼 씁니다. 비우면 화면에 "한도 모름"으로 나옵니다.
+    cloudflare 줄은 하루 그림 장수 (10,000뉴런, flux-2-klein-4b에 사진 2장이면 약 68장: apps/server/.env.example).
+    """
+    out = {}
+    for part in env("GEMINI_RPD", "").split(","):
+        name, _, n = part.strip().rpartition("=")
+        if name and n.strip().isdigit():
+            out[name.strip()] = int(n)
+    if "cloudflare" not in out:
+        try:
+            out["cloudflare"] = int(env("CLOUDFLARE_DAILY_IMAGES", "68"))
+        except ValueError:
+            out["cloudflare"] = 68
+    return out
 
 
 def test_domain() -> str:
