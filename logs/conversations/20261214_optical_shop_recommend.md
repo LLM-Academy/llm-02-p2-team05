@@ -3,7 +3,7 @@
 - 날짜: 2026-12-14
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/web-shop-routes` / #[PR 번호는 PR을 연 뒤 확인]
+- 브랜치 / PR: `feat/web-shop-routes` / #219
 
 ## 요청
 - 판매처 추천에서 안경원을 안경원 웹(안경원 API)에서 가져와 볼 수 없는지.
