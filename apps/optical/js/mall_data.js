@@ -3,12 +3,12 @@
 // 분류는 docs/research/category/20261210_eyewear_category_v1.md(테 모양, 림, 소재, 크기, 착용감, 색상)와
 // docs/research/matching/20261211_daegu_matching_criteria_v1.md(용도, 생산지, 가격대)를 따릅니다.
 // use: 용도, frame: 테 모양, rim: 림 형태, color: 대표색, origin: 생산지. fit: 업체가 확인한 착용감 (예시라 비어 있음)
-const BRANDS = [
+let BRANDS = [
   { id: "F01", name: "예시 공장 가", origin: "대구 생산", price: "15만~30만 원", motto: "가볍고 오래 쓰는 티타늄 테", year: 2004 },
   { id: "F02", name: "예시 공장 나", origin: "대구 생산", price: "5만~15만 원", motto: "매일 쓰기 편한 가벼운 테", year: 2011 },
   { id: "F03", name: "예시 공장 다", origin: "국내 생산", price: "5만~15만 원", motto: "코와 귀에 닿는 곳을 부드럽게", year: 2016 },
 ];
-const ITEMS = [ // size: 렌즈 폭, 코 다리, 다리 길이(mm). lead: 영업일. shape: 그림 모양
+let ITEMS = [ // size: 렌즈 폭, 코 다리, 다리 길이(mm). lead: 영업일. shape: 그림 모양
   { id: "G01", brand: "F01", name: "예시 모델 A", material: "티타늄", weight: 20, size: [46, 18, 140], colors: 3, moq: 30, lead: 28, sample: "유료 10,000원", shape: "round", use: "시력교정 안경", frame: "라운드", rim: "풀림", color: "블랙", origin: "대구 생산" },
   { id: "G02", brand: "F01", name: "예시 모델 B", material: "아세테이트", weight: 31, size: [50, 19, 145], colors: 4, moq: 30, lead: 30, sample: "1회 무료", shape: "square", use: "시력교정 안경", frame: "스퀘어", rim: "풀림", color: "호피", origin: "대구 생산" },
   { id: "G03", brand: "F02", name: "예시 모델 C", material: "TR90", weight: 14, size: [44, 17, 135], colors: 2, moq: 30, shape: "oval", use: "시력교정 안경", frame: "오벌", rim: "풀림", color: "투명", origin: "대구 생산" },
