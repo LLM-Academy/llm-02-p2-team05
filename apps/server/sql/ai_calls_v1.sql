@@ -31,13 +31,18 @@ create index if not exists ai_calls_user on public.ai_calls (user_id, at desc);
 alter table public.ai_calls enable row level security;
 revoke all on public.ai_calls from anon, authenticated;
 
--- 서버가 사용자 토큰으로 부릅니다. 누가 불렀는지는 토큰으로 정하고, 오늘 AI를 쓴 사람만 남길 수 있습니다.
--- 한계: 로그인한 사람이 이 함수를 직접 불러 가짜 줄을 넣을 수 있습니다 (한 번에 50줄, 오늘 AI를 쓴 사람만).
+-- 서버가 사용자 토큰으로 부릅니다. 누가 불렀는지는 토큰으로 정합니다.
+-- 한계: 로그인한 사람이 이 함수를 직접 불러 가짜 줄을 넣을 수 있습니다. 그래서 아래로 줄입니다.
+--   - 오늘 AI를 쓴 사람만, 하루 줄 수는 오늘 AI 사용 횟수 × 20까지 (한 요청에 다시 묻기·모델 바꾸기를 합쳐 20번이면 넉넉함)
+--   - 기능 주소·공급자·지시문 이름·결과는 정해 둔 값만
+--   - 관리자 앱은 오류 문구 등 모든 값을 글자로만 보여 줍니다 (HTML로 해석하지 않음)
 create or replace function public.log_ai_call(rows jsonb) returns int
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
   today date := (now() at time zone 'Asia/Seoul')::date;
+  used int;
+  kept int;
   n int;
 begin
   if me is null or coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) then
@@ -46,8 +51,24 @@ begin
   if jsonb_typeof(rows) is distinct from 'array' or jsonb_array_length(rows) > 50 then
     raise exception 'rows must be an array of at most 50' using errcode = '22023';
   end if;
-  if not exists (select 1 from public.ai_usage u where u.day = today and u.user_id = me) then
+  select u.calls into used from public.ai_usage u where u.day = today and u.user_id = me;
+  if used is null then
     raise exception 'no ai use today' using errcode = '42501';
+  end if;
+  select count(*) into kept from public.ai_calls c
+  where c.user_id = me and c.at >= (today::timestamp at time zone 'Asia/Seoul');
+  if kept + jsonb_array_length(rows) > used * 20 then
+    raise exception 'too many rows today' using errcode = '54000';
+  end if;
+  if exists (
+    select 1 from jsonb_array_elements(rows) as r
+    where r ->> 'route' not in ('/ai/read', '/ai/summary', '/ai/shops', '/ai/copy', '/ai/design', '/ai/message', '/ai/chat', '/ai/wear')
+       or r ->> 'provider' not in ('gemini', 'cloudflare', 'claude')
+       or coalesce(r ->> 'prompt', 'read_files') not in ('read_files', 'summary', 'shops', 'copy', 'check', 'message', 'design',
+                                                         'planner', 'wearing_plan', 'wearing_check')
+       or r ->> 'status' is null
+  ) then
+    raise exception 'unknown value' using errcode = '22023';
   end if;
   insert into public.ai_calls (request_id, user_id, route, prompt, provider, model, attempt,
                                ms_total, ms_first, status, http_status, error, tokens_in, tokens_out, prompt_hash)
