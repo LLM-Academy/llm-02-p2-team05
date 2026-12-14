@@ -1,11 +1,20 @@
 // 제품 표(Supabase products)를 읽어 도매몰 목록에 넣습니다. 설명: apps/server/sql/products_v1.sql
 // 공개 읽기 정책(products: read, anon)만 씁니다. 로그인 정보나 비밀 키는 쓰지 않습니다.
+// 브랜드 이름·소개는 brands 표에서, 색상은 product_colors 표에서 같이 읽습니다.
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.
-const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price 등급 코드 (금액은 아직 정하지 않음)
+const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price_band 등급 코드 (금액은 아직 정하지 않음)
+const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_policy 코드
 (async () => {
   if (demo || !CONFIG.url || !CONFIG.key) return;
   try {
-    const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=*&order=updated_at.desc&limit=200`;
+    const select = [
+      "id", "brand_id", "model_name", "product_type", "frame_shape", "rim_type",
+      "lens_width_mm", "bridge_mm", "temple_length_mm", "front_material", "weight_g",
+      "price_band", "moq", "lead_time_days", "sample_policy", "created_at",
+      "brands(id,name,motto,story,founded_year)",
+      "product_colors(color_name,color_group,sort)",
+    ].join(",");
+    const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc&limit=200`;
     const r = await fetch(url, { headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` } });
     if (!r.ok) return;
     const rows = await r.json();
@@ -13,30 +22,43 @@ const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.pric
 
     const brandIds = new Map(), brands = [], items = [];
     for (const p of rows) {
-      const name = p.brand || "브랜드";
-      if (!brandIds.has(name)) {
+      const b = p.brands || {};
+      const key = p.brand_id;
+      if (!brandIds.has(key)) {
         const id = `D${brandIds.size + 1}`;
-        brandIds.set(name, id);
-        brands.push({ id, name, origin: "", price: "", motto: "", year: undefined });
+        brandIds.set(key, id);
+        brands.push({
+          id,
+          name: b.name || "브랜드",
+          origin: "",
+          price: "",
+          motto: b.motto || "",
+          story: b.story || "",
+          year: b.founded_year ?? undefined,
+        });
       }
-      const colors = Array.isArray(p.colors) ? p.colors : [];
+      const colors = (Array.isArray(p.product_colors) ? p.product_colors : [])
+        .slice()
+        .sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0))
+        .map((c) => c.color_name || c.color_group)
+        .filter(Boolean);
       items.push({
-        id: p.item_key || p.id,
-        brand: brandIds.get(name),
-        name: p.name || "이름 없음",
-        material: p.material || "",
+        id: p.id,
+        brand: brandIds.get(key),
+        name: p.model_name || "이름 없음",
+        material: p.front_material || "",
         weight: p.weight_g ?? undefined,
-        size: p.lens_mm ? [p.lens_mm, p.bridge_mm, p.temple_mm] : undefined,
+        size: p.lens_width_mm ? [p.lens_width_mm, p.bridge_mm, p.temple_length_mm] : undefined,
         colors: colors.length,
         colorNames: colors,
         moq: p.moq ?? undefined,
-        lead: p.lead_days ?? undefined,
-        sample: p.sample || "",
-        price: GRADE[p.price] || p.price || "",
-        link: p.link || "",
-        frame: p.shape || "",
-        rim: p.rim || "",
-        kind: p.kind || "",
+        lead: p.lead_time_days ?? undefined,
+        sample: SAMPLE[p.sample_policy] || "",
+        price: GRADE[p.price_band] || "",
+        link: "",
+        frame: p.frame_shape || "",
+        rim: p.rim_type || "",
+        kind: p.product_type || "",
       });
     }
     BRANDS = brands;
