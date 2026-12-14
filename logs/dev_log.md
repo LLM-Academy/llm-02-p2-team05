@@ -205,3 +205,4 @@
 | 2026-12-14 | `so-jung0729` | feat/서버: 디자인 AI가 상세페이지·카탈로그 틀 8종을 불러와 쓰게 함 | [#207](https://github.com/LLM-Academy/llm-02-p2-team05/pull/207) | [20261214_design_templates.md](conversations/20261214_design_templates.md) |
 | 2026-12-14 | `lovechoi527` | docs/데이터: 시연 데이터 점검과 사이트 제품 목록 추가 | [#209](https://github.com/LLM-Academy/llm-02-p2-team05/pull/209) | [20261214_demo_data_check.md](conversations/20261214_demo_data_check.md) |
 | 2026-12-14 | `so-jung0729` | docs/명세: 도매몰 제품 표 5개 설계안 추가 | [#208](https://github.com/LLM-Academy/llm-02-p2-team05/pull/208) | [20261214_products_table.md](conversations/20261214_products_table.md) |
+| 2026-12-14 | `lovechoi527` | docs/plan: 12/11 시연 피드백과 보완 목록 추가 | [#210](https://github.com/LLM-Academy/llm-02-p2-team05/pull/210) | [20261211_demo_feedback_fixes.md](conversations/20261211_demo_feedback_fixes.md) |

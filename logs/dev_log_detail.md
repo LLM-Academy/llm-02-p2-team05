@@ -2999,3 +2999,15 @@
     - | 2 | SQL 초안이 Supabase에서 실행된다 | - | 미확인 `[미검증]` |
     - | 3 | 읽기 규칙의 `in_mall` 함수가 권한 검사를 맴돌게 하지 않는다 | - | 미확인 `[확인 필요]` |
     - | 4 | Storage 파일 크기 한도 | - | 미확인 `[확인 필요]` |
+
+### [#210](https://github.com/LLM-Academy/llm-02-p2-team05/pull/210) docs/plan: 12/11 시연 피드백과 보완 목록 추가
+
+- `lovechoi527` · `claude/project-thread-ma5oan` → `dev` · 10:41 병합 · 파일 2개 · +115 −0
+- 대화 기록: [20261211_demo_feedback_fixes.md](conversations/20261211_demo_feedback_fixes.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/11 시연 피드백을 정리하고, 그에 따른 보완 목록을 새 문서로 추가했습니다.
+
+    **왜 바꿨나**
+    시연 피드백과 보완 항목이 기획 문서로 정리되어 있지 않아, 수정 작업의 기준으로 쓸 수 없었습니다.
