@@ -1,0 +1,8 @@
+/* 브랜드 웹 안의 미리보기(?preview)와 사진이 있는 안경 */
+.preview body:not(.ready) { visibility: hidden; }
+.preview #foot { display: none; }
+.preview [data-ed] { cursor: pointer; }
+.preview [data-ed]:hover { background: #fbf6ea; }
+.preview .ed-on { background: #f6efdf; box-shadow: 0 2px var(--gold); }
+img.art { padding: 0; object-fit: cover; }
+.names span { padding: 6px 14px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; }
