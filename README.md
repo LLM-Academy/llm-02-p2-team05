@@ -43,9 +43,9 @@
 
 | 3. 홍보물 확인·수정 | 4. 내보내기 |
 | --- | --- |
-| <img src="docs/images/readme_screen_page.png" alt="홍보물 화면: 왼쪽 검은 띠의 도구로 직접 고치고, 오른쪽 아래 채팅창에서 말로 고침" width="420"> | <img src="docs/images/readme_screen_share.png" alt="내보내기 화면: 상세페이지 링크와 QR, 책자 PDF" width="420"> |
+| <img src="docs/images/readme_screen_page.png" alt="홍보물 화면: 왼쪽 검은 띠의 도구로 직접 고치고, 오른쪽 아래 채팅창에서 말로 고침" width="420"> | <img src="docs/images/readme_screen_share.png" alt="내보내기 화면: 판매처에 보낼 글과 함께 보낼 파일" width="420"> |
 
-웹 화면 시안입니다 (2026-12-10 캡처, [#134](https://github.com/LLM-Academy/llm-02-p2-team05/pull/134) 기준, AI를 붙이기 전 모습).
+브랜드 웹의 예시 화면입니다 (2026-12-14 캡처, 지어낸 예시 제품. 사이트 색은 티타늄 그레이).
 
 ## 주요 기능
 
