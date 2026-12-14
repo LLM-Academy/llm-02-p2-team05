@@ -21,6 +21,9 @@ coverage/
 /apps/optical/data/
 /apps/optical/favicon.ico
 /apps/optical/js/auth_config.js
+# 관리자 앱이 apps/web에서 복사해 오는 파비콘 (.github/scripts/add_shared_to_admin.py)
+/apps/admin/web/favicon.ico
+/apps/admin/web/assets/
 
 # 파이썬 (서버를 파이썬으로 만들 경우)
 __pycache__/
