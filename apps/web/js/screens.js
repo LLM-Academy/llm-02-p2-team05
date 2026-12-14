@@ -615,7 +615,7 @@ function act(what, button) {
     if (AI.text && S.sum?.key !== copyKey()) aiSummary();
     return;
   }
-  if (what === "demo") { if (wantsLogin()) { afterDemo = true; sMode = "login"; sError = ""; return look("signup"); } return fillExample(); }
+  if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 판매처 추천 → 홍보물 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
     const i = DB.items.findIndex((p) => started(p));
