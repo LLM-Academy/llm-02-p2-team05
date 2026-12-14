@@ -118,9 +118,13 @@ def test_keys_count_each_key_and_model_against_the_limit(client, db, monkeypatch
     lite = next(m for m in one["models"] if m["model"] == "gemini-3.5-flash-lite")
     assert (lite["calls"], lite["limit"], lite["left"]) == (4, 10, 6)
     assert keys[("gemini", 2)]["state"] == "ok" and keys[("gemini", 3)]["state"] == "unknown"
+    # 한도를 적은 모델은 호출이 없어도 0 / 한도로 보임 (3번 키, 2번 키의 flash-lite)
+    three = {m["model"]: m for m in keys[("gemini", 3)]["models"]}
+    assert (three["gemini-3.8-flash"]["calls"], three["gemini-3.8-flash"]["limit"], three["gemini-3.8-flash"]["left"]) == (0, 5, 5)
+    assert [m["model"] for m in keys[("gemini", 2)]["models"]] == ["gemini-3.8-flash", "gemini-3.5-flash-lite"]  # 쓴 것 먼저
     assert [k["provider"] for k in s["keys"]] == ["gemini"] * 3 + ["cloudflare"]
     flux = keys[("cloudflare", 1)]["models"][0]
-    assert flux["limit"] == 68 and flux["left"] == 67
+    assert flux["model"] == "(그림)" and flux["calls"] == 1 and flux["limit"] == 68 and flux["left"] == 67  # 그림은 모델 구분 없이 장수로
     assert s["limits_set"] == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 
 
@@ -133,6 +137,8 @@ def test_keys_without_limits_or_server(client, db, monkeypatch):
     assert s["server_keys"] is None and s["no_slot"] == 1 and s["limits_set"] == []
     one = next(k for k in s["keys"] if k["provider"] == "gemini")
     assert one["slot"] == 1 and one["models"][0]["limit"] is None and one["models"][0]["left"] is None
+    cf = next(k for k in s["keys"] if k["provider"] == "cloudflare")["models"]
+    assert cf == [{"model": "(그림)", "calls": 0, "limited": 0, "limit": 68, "left": 68}]  # 호출 없어도 그림 한도는 보임
 
 
 def test_yesterdays_calls_are_not_counted(client, db, monkeypatch):
