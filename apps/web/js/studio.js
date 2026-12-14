@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -93,7 +93,7 @@ function loadDB() {
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [] };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [], cat: db.cat };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -164,6 +164,7 @@ function renderChat() {
     (p.skip ? `<button type="button" class="quiet" data-v="skip">나중에 답할게요</button>` : "");
   $("#text").placeholder = p.place;
   $("#log").scrollTop = 1e6;
+  syncChat();
 }
 
 function next() {
@@ -402,17 +403,20 @@ function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
-  document.body.dataset.screen = screen;
+  document.body.dataset.screen = screen; syncSide();
+  if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = !USER; $("#signup-go").hidden = !!USER;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER;
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
+  syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
-    if (screen === "home") homeMotion(); else wallOff?.();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    if (screen === "mall") mlPaint();
+    if (screen === "home") homeMotion();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
@@ -437,9 +441,78 @@ $(".steps").addEventListener("change", (e) => {
   if (back) goMake(S.tab);
 });
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
-$(".side").addEventListener("click", (e) => {
+// 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴를 접고 펴며, 그 상태를 이 브라우저에 기억합니다.
+// 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
+const onPage = () => document.body.dataset.screen === "page";
+function foldSide(off) {
+  const b = $(".side-tog"), was = document.body.classList.contains("side-off");
+  document.body.classList.toggle("side-off", off);
+  if (!onPage()) { b.setAttribute("aria-controls", "side-nav"); b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? "메뉴 펴기" : "메뉴 접기"); b.title = off ? "메뉴 펴기" : "메뉴 접기"; }
+  if (was !== off) setTimeout(() => dispatchEvent(new Event("resize")), 240); // 폭이 바뀐 뒤 미리보기 크기를 다시 맞춤
+}
+function syncSide() {
+  let saved = null;
+  try { saved = localStorage.getItem("eyeon-side"); } catch {}
+  foldSide(onPage() || saved === "off");
+  floatMenu(onPage() && !$("#float-menu").hidden);
+}
+function floatMenu(on) {
+  const box = $("#float-menu"), b = $(".side-tog");
+  box.hidden = !on;
+  if (!onPage()) return;
+  b.setAttribute("aria-controls", "float-menu"); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "메뉴 닫기" : "메뉴 열기"); b.title = on ? "메뉴 닫기" : "메뉴 열기";
+  if (!on) return;
+  const n = STEPS.findIndex(([k]) => k === "page");
+  box.innerHTML = `<div class="fm-head"><div class="fm-pic">${productImage()}</div><p><b>${esc(S.a.name || "새 제품")}</b><span>${STEPS.length}단계 중 ${n + 1}. ${STEPS[n][1]}</span></p></div>
+    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC.list}"/></svg><span>내 작업실로 이동</span></button>
+    <div>${menuHTML("page", ["list"])}</div>`;
+}
+$(".side-tog").addEventListener("click", () => {
+  if (onPage()) return floatMenu($("#float-menu").hidden);
+  const off = !document.body.classList.contains("side-off");
+  try { localStorage.setItem("eyeon-side", off ? "off" : "on"); } catch {}
+  foldSide(off);
+});
+document.addEventListener("pointerdown", (e) => { if (!$("#float-menu").hidden && !e.target.closest("#float-menu, .side-tog")) floatMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#float-menu").hidden) { floatMenu(false); $(".side-tog").focus(); } });
+// 위쪽 순서 줄 올리기·내리기 (PC). 올리면 맨 위 검은 띠에 제품 이름, 지금 단계, 진행 막대만 남습니다. 먼저 할 단계를 안내하는 중에는 늘 내려와 있습니다.
+function syncSteps() {
+  let off = false;
+  try { off = localStorage.getItem("eyeon-steps") === "off"; } catch {}
+  off = off && !goal;
+  const b = $(".st-tog"), now = $(".steps [aria-current]"), n = now ? [...document.querySelectorAll(".steps li")].indexOf(now.parentNode) + 1 : 0;
+  const name = $(".steps select")?.selectedOptions[0]?.text || "";
+  document.body.classList.toggle("steps-off", off);
+  b.firstElementChild.innerHTML = now ? `<span class="st-now">${name ? `<small>${esc(name)}</small>` : ""}<b>${esc(now.textContent)}</b></span><span class="st-bar">${STEPS.map((_, i) => `<i class="${i + 1 === n ? "on" : i + 1 < n ? "past" : ""}"></i>`).join("")}</span>` : "";
+  b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? `순서 줄 내리기. ${name ? `${name}, ` : ""}${STEPS.length}단계 중 ${n}단계 ${now?.textContent || ""}` : "순서 줄 올리기"); b.title = off ? "순서 줄 내리기" : "순서 줄 올리기";
+}
+$(".st-tog").addEventListener("click", () => {
+  try { localStorage.setItem("eyeon-steps", document.body.classList.contains("steps-off") ? "on" : "off"); } catch {}
+  syncSteps();
+});
+// 홍보물을 고치는 화면의 대화창: 오른쪽 아래 "채팅창"을 누르면 열립니다 (PC). 휴대폰은 전처럼 아래에 늘 있습니다.
+let chatSeen = 0; // 대화창에서 본 말의 수. 닫은 사이에 온 답이 있으면 단추에 점을 보여 줍니다
+function openChat(on) {
+  document.body.classList.toggle("ct-on", on);
+  $(".ct-open").setAttribute("aria-expanded", String(on));
+  syncChat();
+  if (on) $("#log").scrollTop = 1e6;
+  $(on ? "#text" : ".ct-open").focus();
+}
+function syncChat() {
+  const on = document.body.classList.contains("ct-on"), busy = AI.busy.chat || AI.busy.copy || AI.busy.design || AI.busy.shots;
+  if (on || chatSeen > S.log.length || syncChat.of !== S) chatSeen = S.log.length;
+  syncChat.of = S;
+  $(".ct-open span").textContent = busy ? "AI가 작업하는 중" : "채팅창";
+  $(".ct-open").classList.toggle("new", S.log.length > chatSeen);
+}
+$(".ct-open").addEventListener("click", () => openChat(true));
+$(".ct-x").addEventListener("click", () => openChat(false));
+$("#chat").addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("ct-on")) { e.stopPropagation(); openChat(false); } });
+for (const box of [$(".side"), $("#float-menu")]) box.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (box.id === "float-menu") floatMenu(false);
   if (b.dataset.look) look(b.dataset.look);
   if (b.dataset.do) act(b.dataset.do, b);
   if (b.dataset.step) { goal = ""; go(b.dataset.step); }
@@ -493,10 +566,8 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.want) { S.want = { ...S.want, [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
-  if (b.dataset.remove && confirm("이 제품을 지울까요? 되돌릴 수 없습니다.")) {
-    DB.items.splice(Number(b.dataset.remove), 1);
-    if (!DB.items.length) DB.items.push(newProduct());
-    DB.at = 0; S = DB.items[0]; look("list");
+  if (b.dataset.remove && confirm(`이 제품을 지울까요? 되돌릴 수 없습니다.${DB.items[Number(b.dataset.remove)].mall ? " 안경원 도매몰에서도 내려갑니다." : ""}`)) {
+    mlRemove(DB.items[Number(b.dataset.remove)]);
   }
 });
 $("#full").addEventListener("change", (e) => {
@@ -534,7 +605,7 @@ document.addEventListener("click", (e) => {
   (page ? page.querySelector(".contact") : e.target.closest(".cv-page")).scrollIntoView({ block: page ? "start" : "end", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
-$("#home").addEventListener("click", () => look("home"));
+$("#home").addEventListener("click", () => { if (view === "home") hvGo(""); look("home"); });
 $("#mine").addEventListener("click", () => look("list"));
 $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
 $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
@@ -551,9 +622,11 @@ if (location.hash.startsWith("#b=")) {
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "asks", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
+startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
+startMallLink(); // 안경원 도매몰 (mall_link.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인

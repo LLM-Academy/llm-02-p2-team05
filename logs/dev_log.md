@@ -216,3 +216,9 @@
 | 2026-12-14 | `so-jung0729` | feat/관리자: 관리자 웹에 EyeOn 파비콘 넣기 | [#218](https://github.com/LLM-Academy/llm-02-p2-team05/pull/218) | [20261214_admin_favicon.md](conversations/20261214_admin_favicon.md) |
 | 2026-12-14 | `so-jung0729` | feat/서버: 강점 모두 찾기, 유형 추천·입력 확인 AI 추가, 판매처 추천 10곳까지 | [#220](https://github.com/LLM-Academy/llm-02-p2-team05/pull/220) | [20261214_ai_recommend_split.md](conversations/20261214_ai_recommend_split.md) |
 | 2026-12-14 | `so-jung0729` | docs/기획: 강점 개수와 판매처 추천 개수를 바뀐 동작에 맞춤 | [#221](https://github.com/LLM-Academy/llm-02-p2-team05/pull/221) | [20261214_plan_ai_limits.md](conversations/20261214_plan_ai_limits.md) |
+| 2026-12-14 | `so-jung0729` | feat/관리자: AI 실행 현황 대시보드 추가 | [#222](https://github.com/LLM-Academy/llm-02-p2-team05/pull/222) | 없음 |
+| 2026-12-14 | `so-jung0729` | fix/관리자: 운영 배포와 오류 화면 보완 | [#223](https://github.com/LLM-Academy/llm-02-p2-team05/pull/223) | 없음 |
+| 2026-12-14 | `pmj1124` | feat/웹: 홍보물 편집 화면 넓게 쓰기 | [#224](https://github.com/LLM-Academy/llm-02-p2-team05/pull/224) | [20261214_edit_wide.md](conversations/20261214_edit_wide.md) |
+| 2026-12-14 | `seongjihan-19` | docs/기획: 시연 시나리오 v1 (안경 브랜드·안경원) | [#226](https://github.com/LLM-Academy/llm-02-p2-team05/pull/226) | [20261214_demo_scenario.md](conversations/20261214_demo_scenario.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 첫 화면을 짧게 다시 짜고 설명은 페이지로 나누기 | [#227](https://github.com/LLM-Academy/llm-02-p2-team05/pull/227) | [20261214_home_redesign.md](conversations/20261214_home_redesign.md) |
+| 2026-12-14 | `pmj1124` | feat/웹: 메뉴 정리, 카탈로그, 도매몰 미리보기·올리기 | [#229](https://github.com/LLM-Academy/llm-02-p2-team05/pull/229) | [20261214_web_menu_mall.md](conversations/20261214_web_menu_mall.md) |

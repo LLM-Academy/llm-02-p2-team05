@@ -50,7 +50,7 @@ tr.group td { border-top: 2px solid var(--ink); }
 
 .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; border: 1px solid currentColor; }
 .s-ok, .s-passed { color: var(--ok); }
-.s-rate_limit, .s-busy, .s-timeout, .s-queued, .s-running, .s-skipped { color: var(--warn); }
+.s-rate_limit, .s-busy, .s-timeout, .s-queued, .s-running, .s-skipped, .s-lost { color: var(--warn); }
 .s-bad_shape, .s-low_quality { color: var(--blue); }
 .s-error, .s-failed { color: var(--bad); }
 .yes { color: var(--ok); font-weight: 700; }
@@ -63,3 +63,28 @@ tr.group td { border-top: 2px solid var(--ink); }
 .cols div { flex: 1; background: var(--accent); min-height: 2px; position: relative; }
 .cols span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--steel); }
 pre { background: var(--mist); padding: 8px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font-size: 12px; margin: 0; }
+
+/* 지금 (실시간) */
+.chip { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; background: var(--mist); border: 1px solid var(--line); color: var(--steel); }
+.chip.on { background: #e9f4ee; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.chip.bad { color: var(--bad); border-color: var(--bad); background: #fff; }
+.chip.warn { color: var(--warn); border-color: var(--warn); background: #fff; }
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.agent { border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; background: #fff; }
+.agent:hover { border-color: var(--steel); }
+.agent.idle { opacity: .65; }
+.agent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.agent .row { margin-bottom: 0; }
+.agent .hint { margin: 6px 0 0; }
+.mono { font-family: Consolas, monospace; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.on, .agent.live .dot { background: var(--ok); }
+.agent.live { border-color: var(--ok); animation: live-glow 1.4s ease-in-out infinite; }
+.agent.live .dot, .dot.on { animation: live-dot 1.4s ease-in-out infinite; }
+@keyframes live-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 111, 67, .35); } 50% { box-shadow: 0 0 0 5px rgba(31, 111, 67, .12); } }
+@keyframes live-dot { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+/* 움직임 줄이기 설정: 테두리 번짐은 끄고, 점은 자리를 지킨 채 밝기만 천천히 바꿉니다 (도는 중인 건 알아야 하므로) */
+@media (prefers-reduced-motion: reduce) {
+  .agent.live { animation: none; box-shadow: 0 0 0 3px rgba(31, 111, 67, .25); }
+  .agent.live .dot, .dot.on { animation-duration: 2.4s; }
+}

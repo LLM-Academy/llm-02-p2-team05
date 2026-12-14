@@ -11,7 +11,7 @@ const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0
 /* 안경 그림. 예시 안경은 사진이 없어 그림으로 보여 줍니다. */
 const SHADES = ["#2b2a28", "#8a6a3b", "#4a5a6b", "#7b3f35", "#5c6b4f"];
 const LENS = { round: `<circle cx="62" cy="62" r="31"/>`, square: `<rect x="26" y="36" width="72" height="52" rx="9"/>`, oval: `<rect x="28" y="40" width="68" height="44" rx="22"/>`, boston: `<path d="M34 36q28-7 56 0q10 2 6 18q-6 36-34 36t-34-36q-4-16 6-18z"/>`, half: `<path d="M26 56q0-20 20-20h32q20 0 20 20"/><path class="thin" d="M26 56q0 34 36 34t36-34"/>` };
-const art = (x, color = 0) => `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape]}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape]}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
+const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape]}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape]}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
 
 /* 받은 제안과 보낸 문의 */
 const NO_DB = { state: "idle", proposals: [], asks: [] }; // state: idle, wait, ok, none(표 없음), fail
@@ -53,9 +53,9 @@ async function saveShop() {
 
 /* 화면 조각 */
 // why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
-const cards = (list, why = {}) => `<ul class="goods">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand).name)}</span><span>${esc(x.material)}, ${x.weight}g</span><span class="price">도매가 문의</span></a>${why[x.id] ? `<div class="fit">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
+const cards = (list, why = {}) => `<ul class="goods">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand).name)}</span><span>${esc([x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(", "))}</span><span class="price">도매가 문의</span></a>${why[x.id] ? `<div class="fit">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
 const badge = (name) => `<span class="mark" aria-hidden="true">${firstOf(name)}</span>`;
-const kindsOf = (id) => [...new Set(itemsOf(id).map((x) => x.material))].join("·");
+const kindsOf = (id) => [...new Set(itemsOf(id).map((x) => x.short || x.material))].join("·");
 const sec = (title, more, body) => `<section class="sec-m"><div class="sec-h"><h2>${title}</h2>${more}</div>${body}</section>`;
 const link = (href, text, cls = "more") => `<a class="${cls}" href="#${href}">${text}</a>`;
 const empty = (title, text, buttons = "") => `<div class="empty"><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}${buttons ? `<p class="go">${buttons}</p>` : ""}</div>`;
@@ -147,7 +147,7 @@ const PAGE = {
   },
   items(_, q) {
     const m = groupName(q.get("m")) ? q.get("m") : "", word = (q.get("q") || "").trim().slice(0, 40), low = word.toLowerCase();
-    const hit = (...t) => t.some((x) => x.toLowerCase().includes(low));
+    const hit = (...t) => t.some((x) => (x || "").toLowerCase().includes(low));
     const list = ITEMS.filter((x) => (!m || x.group === m) && (!low || hit(x.name, x.material, groupName(x.group), brandOf(x.brand).name)));
     const brands = low ? BRANDS.filter((b) => hit(b.name)) : [];
     const address = (k) => { const s = new URLSearchParams({ ...(k ? { m: k } : {}), ...(word ? { q: word } : {}) }).toString(); return `items${s ? `?${s}` : ""}`; };
@@ -174,7 +174,7 @@ const PAGE = {
       <nav class="filter" aria-label="브랜드관 안에서 이동"><button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-items">안경 ${list.length}</button><button type="button" data-jump="b-terms">거래 조건</button></nav>
       <section class="b-about" id="b-about" tabindex="-1">${art(list[0])}<div><h2>브랜드 소개</h2>${about.length ? `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : `<p>${kindsOf(id)} 안경테를 만듭니다.</p>`}</div></section>
       <section class="sec-m" id="b-items" tabindex="-1"><h2>안경</h2>${cards(list)}</section>
-      <section class="sec-m" id="b-terms" tabindex="-1"><h2>거래 조건</h2><dl class="spec"><dt>최소 주문</dt><dd>${span("moq", "장")}</dd><dt>납기</dt><dd>${span("lead", "영업일")}</dd><dt>샘플</dt><dd>${samples.length === 1 ? known(samples[0]) : "상품마다 다름"}</dd><dt>도매가</dt><dd>문의</dd></dl></section>`;
+      <section class="sec-m" id="b-terms" tabindex="-1"><h2>거래 조건</h2><dl class="spec"><dt>최소 주문</dt><dd>${span("moq", "장")}</dd><dt>납기</dt><dd>${span("lead", list[0].colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${samples.length === 1 ? known(samples[0]) : "상품마다 다름"}</dd><dt>도매가</dt><dd>문의</dd></dl></section>`;
   },
   item(id, q) {
     const x = findItem(id);
@@ -187,10 +187,10 @@ const PAGE = {
       return `${from}<div class="detail one"><div><p class="by">${esc(x.brandName)}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>도매가</dt><dd>문의</dd></dl>${page}${buy}</div></div>`;
     }
     const rest = itemsOf(x.brand).filter((i) => i.id !== id), fit = itemPicks().find((p) => p.x.id === id);
-    const colors = x.colors > 1 ? `<div class="colors" role="group" aria-label="색 고르기">${Array.from({ length: x.colors }, (_, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}">${art(x, i)}C${i + 1}</button>`).join("")}</div>` : "";
-    return `${from}<div class="detail"><div><div class="big-art">${art(x)}</div>${colors}<p class="peek">사진을 준비하고 있어 그림으로 보여 드립니다. 색은 예시입니다.</p></div>
-      <div><p class="by">${link(`brand/${x.brand}`, esc(x.brandName))}</p><h1>${esc(x.name)}</h1>${fit ? `<div class="why"><b>추천 이유</b>${reasonHTML(fit)}</div>` : ""}<dl class="spec"><dt>크기</dt><dd>${x.size.join(" / ")} mm<small>렌즈 폭 / 코 다리 / 다리 길이</small></dd><dt>무게</dt><dd>${known(x.weight, "g")}<small>렌즈 뺀 값</small></dd><dt>소재</dt><dd>${esc(known(x.material))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, "영업일")}</dd><dt>샘플</dt><dd>${known(x.sample)}</dd><dt>도매가</dt><dd>문의</dd></dl>${buy}</div></div>
-      ${sec("브랜드가 만든 상세페이지", "", `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", "", cards(rest)) : ""}`;
+    const colors = x.colorNames ? (x.colorNames.length ? `<div class="colors names">${x.colorNames.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : "") : x.colors > 1 ? `<div class="colors" role="group" aria-label="색 고르기">${Array.from({ length: x.colors }, (_, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}">${art(x, i)}C${i + 1}</button>`).join("")}</div>` : "";
+    return `${from}<div class="detail"><div><div class="big-art">${art(x)}</div>${colors}${x.photo ? "" : `<p class="peek">사진을 준비하고 있어 그림으로 보여 드립니다. 색은 예시입니다.</p>`}</div>
+      <div><p class="by">${link(`brand/${x.brand}`, esc(x.brandName))}</p><h1>${esc(x.name)}</h1>${fit ? `<div class="why"><b>추천 이유</b>${reasonHTML(fit)}</div>` : ""}<dl class="spec"><dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭 / 코 다리 / 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd><dt>소재</dt><dd>${esc(known(x.material))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${known(x.sample)}</dd><dt>도매가</dt><dd>문의</dd></dl>${buy}</div></div>
+      ${sec("브랜드가 만든 상세페이지", "", x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", "", cards(rest)) : ""}`;
   },
   proposals(_, q) {
     const w = waiting();

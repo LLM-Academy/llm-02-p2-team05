@@ -25,145 +25,234 @@ const FEATURES = [
   ["상세페이지·카탈로그", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
 ];
 const featuresHTML = () => `<ul class="feats">${FEATURES.map(([t, x, at, go, d]) => `<li><button type="button" ${at}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><strong>${t}</strong><span>${x}</span><em>${go}</em></button></li>`).join("")}</ul>`;
-// 누르면 새 탭에서 예시가 열립니다 (?screen= 예시 화면, 저장하지 않음).
-const MODEL = "1513673054901-2b5f51551112"; // 안경 쓴 모델 (Unsplash 무료 사진)
-const RESULTS = [["상세페이지", "page", "result_detail.png", 410, 273, "안경 사진과 제품 설명이 담긴 상세페이지 예시"], ["영문 카탈로그", "more", "result_catalog.png", 252, 280, "해외 바이어에게 보여 주는 영문 안경 카탈로그 예시"]];
-// 첫 화면 아래: 사진 벽 → 기능 01 찾기·만들기, 02 고치기, 03 보내기 → 마지막 권유
-// 안경 사진은 Unsplash 무료 사진입니다. 업체·제품 이름과 문구는 모두 지어낸 예시입니다.
-const unsplash = (id, w = 640, h) => `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}&fit=crop` : ""}&q=80&auto=format`;
-const EYE = {
-  silver: "1614715838608-dd527c46231d", lot: "1534078477103-9f6a18b3a5e2", wood: "1760446032123-f66e0c7a005b",
-  three: "1722303165074-acba5cd2f3cd", black: "1556306510-31ca015374b0", cup: "1761896883591-0f3e5c9bfba7",
-  tort: "1608539733377-5557e02926b5", table: "1591076482161-42ce6da69f67", dark3: "1758552322632-ba288778c770",
-  brown: "1603578119639-798b8413d8d7", shelf: "1486250944723-86bca2b15b06", clear: "1574258495973-f010dfbb5371",
-};
-const checkList = (items) => `<ul class="hm-check">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+// 첫 화면 구성: 안경 사진 → 만든 이유 → 눌러 보는 창 → 숫자 → 무엇을 만들까요 → 주요 기능 세 가지 → 마지막 권유
+// 이용 순서, 주요 기능 전체, 자주 묻는 질문은 따로 페이지(?p=steps|can|faq)로 봅니다
+// 화면 그림(assets/home_*.webp)은 예시 화면(?screen=)을 찍은 것입니다. 업체·제품 이름과 문구는 모두 지어낸 예시입니다.
+const checkList = (items) => `<ul class="hv-check">${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 
-// 사진 벽: 상세페이지 한 토막씩 (사진 / 큰 문구 / 결과물 그림)
-const WALL = [
-  [["p", EYE.silver, 520, "무영 M-07", "0.9mm 티타늄,<br>하루 종일 가볍게"], ["t", "다리가 잘 휘어서<br>안 부러져요", "손님이 걱정하는 것부터 먼저 말합니다."], ["i", "assets/result_instagram.png", "인스타 게시물"]],
-  [["i", "assets/result_detail.png", "상세페이지"], ["p", EYE.tort, 600, "대모 아세테이트", "따뜻한 갈색,<br>어떤 옷에도"], ["p", EYE.cup, 420, "", ""]],
-  [["p", EYE.dark3, 440, "COLLECTION 01", "세 가지 색,<br>같은 편안함"], ["i", "assets/result_catalog.png", "영문 카탈로그"], ["t", "Flexible temples,<br>made in Daegu", "해외 바이어에게는 영어로 씁니다."]],
-  [["t", "코받침 자국이<br>덜 남아요", "실리콘 코받침을 크게 보여 줍니다."], ["p", EYE.wood, 560, "", ""], ["p", EYE.shelf, 480, "판매처 맞춤", "편집숍에는 감도 있게,<br>안경원에는 꼼꼼하게"]],
-];
-const wallTile = ([kind, a, b, c, d]) => {
-  if (kind === "p") return `<figure class="hm-tile hm-p" style="--h:${b}px"><img src="${unsplash(a, 600)}" alt="" loading="lazy">${d ? `<figcaption><small>${c}</small><b>${d}</b></figcaption>` : ""}</figure>`;
-  if (kind === "t") return `<figure class="hm-tile hm-t"><b>${a}</b><small>${b}</small></figure>`;
-  return `<figure class="hm-tile hm-i"><img src="${a}" alt="" loading="lazy"><figcaption>${b}</figcaption></figure>`;
+// 눌러 보는 창: 가격대와 나이대를 고르면 예시 판매처 순서와 보낼 첫 화면이 바뀝니다. 저장하지 않습니다.
+let hv = { name: "무영 M-07", price: "mid", age: "young", asked: ["mid", "young"], shop: "" };
+const HV_PAGE = { // 판매처마다 먼저 보여 줄 말
+  s1: ["앞테는 순티타늄,<br>다리는 베타티타늄", "소재와 탄성을 먼저 보여 줍니다."],
+  s2: ["하루 종일 가벼운<br>14g 티타늄", "렌즈 빼고 14g. 무게를 먼저 보여 줍니다."],
+  s3: ["가볍고 편한<br>오벌 안경테", "크기와 무게를 먼저 보여 줍니다."],
 };
+const hvChips = (key, list) => `<div class="hv-chips">${list.map(([v, t]) => `<button type="button" data-hv="${key}:${v}" aria-pressed="${hv[key] === v}">${t}</button>`).join("")}</div>`;
+function hvShops() {
+  const [price, age] = hv.asked, fit = (s) => [s.price === price, s.ages.includes(age)];
+  return demoMarket().shops.map((s) => ({ ...s, fit: fit(s) })).sort((a, b) => b.fit.filter(Boolean).length - a.fit.filter(Boolean).length);
+}
+function hvResultHTML() {
+  const shops = hvShops(), now = shops.find((s) => s.id === hv.shop) || shops[0], [head, why] = HV_PAGE[now.id];
+  const line = (ok, yes, no) => `<span${ok ? ' class="yes"' : ""}>${ok ? yes : no}</span>`;
+  return `<h3>맞는 판매처</h3>
+    <div class="hv-picks">${shops.map((s) => `<button type="button" data-hv="shop:${s.id}" aria-pressed="${s === now}"><b>${s.name}</b><small>안경원 · ${s.area}</small>${line(s.fit[0], "가격대가 맞습니다", "가격대는 다릅니다")}${line(s.fit[1], "주 손님이 같습니다", "주 손님은 다릅니다")}</button>`).join("")}</div>
+    <h3>${now.name}에 보낼 첫 화면</h3>
+    <div class="hv-first"><img src="${samplePhoto("sample", 900)}" alt=""><div><strong>${head}</strong><p>${esc(hv.name.trim() || "제품 이름")}. ${why}</p></div></div>`;
+}
+const hvDemoHTML = () => `<section class="hv-demo" aria-labelledby="hv-demo-t"><div class="hv-win">
+    <p class="hv-bar">예시 화면 · 눌러 보세요</p>
+    <div class="hv-app">
+      <div class="hv-in"><h2 id="hv-demo-t">제품 정보</h2><img src="${samplePhoto("sample", 900)}" alt="무영 M-07 안경">
+        <label for="hv-name">제품 이름</label><input id="hv-name" maxlength="24" value="${esc(hv.name)}" autocomplete="off">
+        <p class="hv-lab">가격대</p>${hvChips("price", PRICES)}
+        <p class="hv-lab">손님 나이대</p>${hvChips("age", TARGETS)}
+        <button type="button" class="main" data-hv="ask">판매처 추천 받기</button></div>
+      <div class="hv-out" aria-live="polite">${hvResultHTML()}</div>
+    </div></div></section>`;
 
-// 사진 벽 모션: 화면에 들어오면 사진이 채워지고 이름이 쳐진 뒤 "AI로 내용 채우기"가 눌립니다.
-// 그다음 스크롤하는 만큼 입력 카드가 사라지고 결과물 벽이 커지며 위로 흘러갑니다.
-let wallOff = null;
-function homeMotion() {
-  wallOff?.();
-  const sec = document.querySelector(".hm-wall");
-  if (!sec) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const run = sec.querySelector(".hm-run"), ask = sec.querySelector(".hm-ask"), cols = sec.querySelector(".hm-cols"), stage = sec.querySelector(".hm-stage"), typed = sec.querySelector(".hm-typed");
-  const timers = [];
-  const play = () => {
-    if (sec.classList.contains("played")) return;
-    sec.classList.add("played");
-    if (still) { typed.textContent = typed.dataset.text; sec.classList.add("filled"); return; }
-    const text = typed.dataset.text;
-    [...text].forEach((_, i) => timers.push(setTimeout(() => { typed.textContent = text.slice(0, i + 1); }, 900 + i * 70)));
-    timers.push(setTimeout(() => sec.classList.add("filled"), 900 + text.length * 70 + 300));
-  };
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { play(); seen.disconnect(); } }, { threshold: 0.35 });
-  seen.observe(ask);
-  const ease = (a, b, p) => { const t = Math.min(1, Math.max(0, (p - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const move = () => {
-    if (still) return;
-    const r = run.getBoundingClientRect(), room = run.offsetHeight - stage.offsetHeight;
-    const p = room > 0 ? Math.min(1, Math.max(0, -r.top / room)) : 0;
-    const out = ease(0.18, 0.4, p), grow = ease(0.2, 0.48, p), flow = ease(0.3, 1, p);
-    ask.style.opacity = 1 - out;
-    ask.style.transform = `translateY(${-40 * out}px) scale(${1 - 0.06 * out})`;
-    cols.style.opacity = grow;
-    cols.style.transform = `scale(${1.3 - 0.22 * grow})`;
-    const span = Math.max(0, cols.scrollHeight / 2 - stage.offsetHeight * 0.4);
-    cols.querySelectorAll(".hm-col").forEach((c, i) => { c.style.transform = `translateY(${-span * flow * (i % 2 ? 0.72 : 1)}px)`; });
-  };
-  const box = document.querySelector("#full");
-  let ticking = false;
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; move(); }); } };
-  box.addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  move();
-  wallOff = () => { timers.forEach(clearTimeout); seen.disconnect(); box.removeEventListener("scroll", onScroll); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); wallOff = null; };
+// 흐르는 띠. 출처는 팀 조사 자료(대구안경홈페이지_메인_v5)에 적힌 그대로입니다.
+const HV_NUMS = [["약 70%", "전국 안경 제조업체 중 대구", "이코노미스트 2026.7"], ["63%", "전국 안경테 수출 중 대구", "매일신문 2025.3"], ["90.1% → 79.8%", "줄어드는 OEM 비중", "매일신문 2025.3"], ["15.7% → 20.6%", "늘어나는 자체 브랜드 판매", "매일신문 2025.3"], ["85.9%", "10인 이하 소공인", "매일신문 2020.11"]];
+const HV_WORDS = ["파일로 정보 채우기", "착샷 만들기", "판매처 추천", "상세페이지", "영문 카탈로그", "말로 고치기", "보낼 글", "링크와 QR", "PDF", "안경원", "패션몰", "종합몰"];
+function hvBand(items, back) { // 같은 묶음을 네 번 이어 끊기지 않게. 화면 읽기에는 첫 묶음만
+  const li = items.map((x) => `<li>${x}</li>`).join("");
+  return `<div class="hv-track${back ? " hv-back" : ""}">${[0, 1, 2, 3].map((i) => `<ul${i ? ' aria-hidden="true"' : ""}>${li}</ul>`).join("")}</div>`;
 }
 
+const HV_STEPS = [
+  ["정보 넣기", "제품 사진과 사양을 적으면 카드 한 장으로 정리합니다.", "info", "정보 확인 화면"],
+  ["홍보물 만들기", "상세페이지가 나오면 말로 고치거나 직접 고칩니다.", "page", "홍보물 확인·수정 화면"],
+  ["판매처 고르기", "맞는 이유를 보고 보낼 곳을 대표님이 고릅니다.", "shop", "판매처 고르기 화면"],
+  ["내보내기", "판매처마다 보낼 글과 PDF를 준비합니다.", "share", "내보내기 화면"],
+];
+// 기사에 실린 말 그대로입니다 (docs/research/voc, 2026-12-14 원문 대조). 이름은 가리고 매체와 때만 적습니다. 고쳐 쓰지 마세요.
+const HV_VOICES = [
+  ["안경 브랜드 ○○ 대표님", "기술력은 뛰어나지만 브랜드 홍보와 시장 진출 전략이 부족했다", "세계일보 2025.1"],
+  ["대구 안경 생산업체 관계자", "지역에 안경 디자인·생산·마케팅 인력이 많이 부족하다.", "매일신문 2025.3"],
+  ["안경렌즈 업체 ○○ 대표님", "김서림 렌즈를 출시한 이후에 판로를 개척하는 것도 매우 어려웠다.", "한국안경신문 2023.3"],
+  ["안경 브랜드 ○○ 대표님", "한국 안경하면 떠오르는 브랜드가 없다.", "뉴스투데이 2015.5"],
+];
+const HV_FAQ = [
+  ["무엇을 준비해야 하나요?", "제품 사진과 크기, 소재, 무게, 색상이면 됩니다. 카탈로그 PDF나 엑셀이 있으면 올리기만 해도 칸이 채워집니다."],
+  ["없는 숫자나 과장된 말을 쓰지 않나요?", "정보 카드에 없는 숫자와 과장 표현은 검수에서 뺍니다. 대표님이 승인해야 밖으로 나갑니다."],
+  ["착샷의 모델은 실제 사람인가요?", "AI로 만든 가상 인물입니다. 안경은 대표님이 올린 실제 제품 사진을 씁니다."],
+  ["추천하는 판매처는 실제 업체인가요?", "이 화면과 예시에 나오는 판매처는 모두 지어낸 곳입니다. 실제 업체가 아닙니다."],
+];
+// 결과물 예시 그림. 주소가 있으면 누를 때 새 탭에서 예시가 열립니다 (?screen=, 저장하지 않음).
+const HV_RESULTS = [["상세페이지", "result_detail.png", "page"], ["인스타", "result_instagram.png", ""], ["카탈로그", "result_catalog.png", "more"]];
+
+// 아래에 떠 있는 줄: 첫 화면에 딸린 페이지. 지금 페이지는 주소의 ?p= 에 둡니다 (새로 고침과 뒤로 가기가 되도록)
+const HV_NAV = [["", "첫 화면"], ["steps", "이용 순서"], ["can", "주요 기능"], ["faq", "자주 묻는 질문"]];
+const hvPage = () => { const p = new URLSearchParams(location.search).get("p"); return HV_NAV.some(([k]) => k === p) ? p : ""; };
+const hvURL = (p) => { const u = new URL(location.href); if (p) u.searchParams.set("p", p); else u.searchParams.delete("p"); return u; };
+let hvBack = 0; // 페이지로 들어가기 전에 보던 자리
+function hvShow(top) {
+  const home = document.querySelector(".home"), now = hvPage();
+  home.dataset.page = now;
+  home.querySelectorAll(".hv-nav button").forEach((b, i) => { const k = HV_NAV[i][0]; if (!k) b.hidden = !now; if (k && k === now) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelector("#full").scrollTo({ top, behavior: "instant" });
+}
+function hvGo(p) {
+  if (p === hvPage()) return;
+  if (!hvPage()) hvBack = document.querySelector("#full").scrollTop;
+  history.pushState(null, "", hvURL(p));
+  hvShow(p ? 0 : hvBack);
+}
+// 다른 화면으로 가면 ?p= 를 지워, 다시 왔을 때 첫 화면부터 보이게 합니다. 뒤로 가면 보던 페이지가 나옵니다
+function homeLeave() { homeOff?.(); hvBack = 0; if (hvPage()) history.pushState(null, "", hvURL("")); }
+addEventListener("popstate", () => {
+  if (shared || location.hash) return;
+  if (!document.querySelector(".home")) look("home");
+  hvShow(hvPage() ? 0 : hvBack);
+});
+
+function homeWhyHTML() {
+  return `<section class="hv-sec" id="h-why" aria-labelledby="hv-why-t"><div class="hv-why"><div><p class="hv-small">만든 이유</p><h2 id="hv-why-t">현장에서 들은 이야기</h2><p class="hv-lead">안경을 만드는 분들이 신문 인터뷰에서 하신 말씀입니다.</p></div>
+    <div class="hv-arrows"><button type="button" data-hv="voice:-1" aria-label="이전 이야기">←</button><button type="button" data-hv="voice:1" aria-label="다음 이야기">→</button></div></div>
+    <ul class="hv-voices" tabindex="0" aria-label="현장 이야기">${HV_VOICES.map(([who, said, src]) => `<li><p>${who}</p><blockquote>“${said}”</blockquote><small>${src}</small></li>`).join("")}</ul></section>`;
+}
+
+// 주요 기능 세 가지에 쓰는 작은 그림: 안경원, 맞음 표시, 편지, 보내기
+const HV_ART = {
+  shop: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#efede8" d="M8 20h32v21H8z"/><path fill="#111" d="M4 7h8v13a4 4 0 0 1-8 0zM20 7h8v13a4 4 0 0 1-8 0zM36 7h8v13a4 4 0 0 1-8 0z"/><path fill="#bca060" d="M12 7h8v13a4 4 0 0 1-8 0zM28 7h8v13a4 4 0 0 1-8 0z"/><path fill="#fff" d="M12 26h14v10H12z"/><path fill="#111" d="M30 26h7v15h-7z"/><g fill="none" stroke="#111" stroke-width="1.5"><circle cx="16" cy="31" r="2.4"/><circle cx="22" cy="31" r="2.4"/><path d="M18.4 31h1.2"/></g></svg>',
+  ok: '<svg class="hv-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#bca060"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mail: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="29" rx="4" fill="#111"/><path d="M10 5h28v21l-14 9-14-9z" fill="#efede8"/><path d="M4 18l20 13 20-13v17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#bca060"/><g fill="none" stroke="#111" stroke-width="1.6"><circle cx="19" cy="14" r="3.6"/><circle cx="29" cy="14" r="3.6"/><path d="M22.6 14h2.8"/></g></svg>',
+  send: '<svg class="hv-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L21 3l-6 18-3.6-7.4z" fill="#bca060"/><path d="M21 3l-9.6 10.6" stroke="#111" stroke-width="1.4"/></svg>',
+};
+
 function homeLowerHTML(start) {
+  const head = (id, small, title, lead) => `<div class="hv-head">${small ? `<p class="hv-small">${small}</p>` : ""}<h2 id="${id}">${title}</h2>${lead ? `<p class="hv-lead">${lead}</p>` : ""}</div>`;
+  const shot = (file, alt) => `<img src="assets/home_${file}.webp" alt="${alt}" loading="lazy">`;
   return `
-  <section class="hm-wall" aria-labelledby="hm-wall-t">
-    <div class="hm-run"><div class="hm-stage">
-      <div class="hm-ask"><h2 id="hm-wall-t">안경 사진만 올리면</h2>
-        <div class="hm-form" aria-hidden="true">
-          <p class="hm-lab">제품 이름 <i>*</i></p>
-          <div class="hm-name"><span class="hm-field"><span class="hm-typed" data-text="무영 M-07 티타늄 하금테"></span><span class="hm-caret"></span></span><span class="hm-fill"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI로 내용 채우기</span></div>
-          <p class="hm-lab">안경 사진 <i>*</i></p>
-          <div class="hm-shots">${[EYE.silver, EYE.black, EYE.brown, EYE.clear].map((id, i) => `<span>${i ? "" : "<b>대표</b>"}<img src="${unsplash(id, 240, 240)}" alt="" loading="lazy"></span>`).join("")}<span class="hm-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
-        </div>
-      </div>
-      <div class="hm-cols" aria-hidden="true">${WALL.map((col) => `<div class="hm-col">${col.map(wallTile).join("")}${col.map(wallTile).join("")}</div>`).join("")}</div>
-    </div></div>
-    <div class="hm-done"><h2 class="hm-ta">짠, 이렇게 나와요.</h2><p class="hm-sub">위 그림은 예시 업체로 만든 예시입니다.</p></div>
-  </section>
+  <section class="hv-nums" aria-labelledby="hv-nums-t"><h2 id="hv-nums-t">대구 안경, 숫자로 보면</h2><p class="hv-lead">기술은 있는데, 맞는 판매처와 보낼 자료가 부족합니다.</p>
+    <div class="hv-band">${hvBand(HV_NUMS.map(([n, t, s]) => `<strong>${n}</strong>${t}<small>${s}</small>`))}${hvBand(HV_WORDS, true)}</div></section>
 
-  <section class="hm-feat hm-gray" aria-labelledby="hm-f1">
-    <p class="hm-no">기능 01 · 찾기와 만들기</p><h2 id="hm-f1">판매처 찾기부터 상세페이지까지, 한 번에.</h2><p class="hm-sub">어디에 팔지 정하고, 그곳에 맞는 소개 자료를 바로 만듭니다.</p>
-    <div class="hm-row"><div class="hm-txt"><h3>맞는 판매처 추천</h3><p>안경의 가격대·나이대·스타일을 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["국내 편집숍부터 해외 바이어까지", "왜 맞는지 이유를 한 줄로", "마음에 안 들면 다시 추천"])}</div>
-      <div class="hm-vis hm-match"><img class="hm-bg" src="${unsplash(EYE.table, 900, 700)}" alt="" loading="lazy">
-        <div class="hm-card"><p class="hm-card-h">무영 M-07에 맞는 판매처</p>
-          ${[["서울 성수 편집숍", "30~40대 · 미니멀", "94"], ["부산 안경원 체인", "40~60대 · 가벼운 테", "88"], ["일본 도쿄 바이어", "해외 · 수제 아세테이트", "81"]].map(([n, t, s]) => `<div class="hm-m"><span><b>${n}</b><small>${t}</small></span><em>${s}<small>점</small></em></div>`).join("")}
-          <p class="hm-note">예시 판매처입니다</p></div></div></div>
-    <div class="hm-row hm-rev"><div class="hm-txt"><h3>판매처에 맞춘 상세페이지</h3><p>같은 안경이라도 편집숍과 안경원에 보여 줄 말은 다릅니다. 판매처마다 문구와 순서를 바꿉니다.</p>${checkList(["사진 한 장으로 여러 장면", "손님이 궁금한 것부터 먼저", "PC·휴대폰 화면 모두"])}</div>
-      <div class="hm-vis hm-beige"><img class="hm-shot" src="assets/result_detail.png" alt="안경 상세페이지 예시" loading="lazy"></div></div>
-    <div class="hm-row"><div class="hm-txt"><h3>해외 바이어용 영문 카탈로그</h3><p>대표님이 한국말로 말씀하시면 바이어가 읽는 영어로 정리합니다.</p>${checkList(["제품 사양을 표로 정리", "브랜드 소개 한 쪽", "PDF로 바로 첨부"])}</div>
-      <div class="hm-vis hm-dark"><img class="hm-bg" src="${unsplash(EYE.dark3, 900, 700)}" alt="" loading="lazy"><img class="hm-shot hm-book" src="assets/result_catalog.png" alt="영문 안경 카탈로그 예시" loading="lazy"></div></div>
-  </section>
+  <section class="hv-sec hv-mist" id="h-make" aria-labelledby="h-feats">${head("h-feats", "", "무엇을 만들까요?")}${featuresHTML()}</section>
 
-  <section class="hm-feat" aria-labelledby="hm-f2">
-    <p class="hm-no">기능 02 · 고치기</p><h2 id="hm-f2">말 한마디로 고쳐집니다</h2><p class="hm-sub">디자이너에게 다시 부탁할 필요 없이, 고칠 곳을 말하면 그 부분만 바뀝니다.</p>
-    <div class="hm-row"><div class="hm-txt"><h3>평소 말투 그대로</h3><p>전문 용어를 몰라도 됩니다. 대표님 말씀을 손님 문장과 바이어 문장으로 바꿔 드립니다.</p>${checkList(["‘글씨 더 크게’ ‘사진 바꿔’처럼 말로", "고친 곳만 바뀌고 나머지는 그대로", "마음에 안 들면 이전으로"])}</div>
-      <div class="hm-vis hm-chat"><img class="hm-bg" src="${unsplash(EYE.clear, 900, 700)}" alt="" loading="lazy">
-        <div class="hm-card hm-talk"><p class="hm-me">다리가 잘 휘어서 안 부러져요</p><p class="hm-ai"><small>손님이 읽는 문장</small>다리 탄성이 좋아 편하게 휘어집니다</p><p class="hm-ai" lang="en"><small>바이어가 읽는 문장</small>Flexible temples that bend, not break</p></div></div></div>
-  </section>
+  <section class="hv-sec hv-mist" id="h-best" aria-labelledby="hv-best-t">${head("hv-best-t", "주요 기능", "판매처 찾기부터<br>상세페이지까지, 한 번에")}
+    <div class="hv-three">
+      <div class="hv-half"><div class="hv-vis hv-talk"><p class="me">10만 원대, 20~30대 안경이에요</p><p class="hv-pic">${HV_ART.shop}<span><small>잘 맞는 판매처</small>솔결안경</span>${HV_ART.ok}</p><p class="hv-pic hv-dim">${HV_ART.shop}<span>오름안경원</span></p></div><h3>맞는 판매처 추천</h3><p>가격대와 손님 나이대를 보고 골라 드립니다.</p></div>
+      <div class="hv-half"><div class="hv-vis hv-talk"><p class="me">다리가 잘 휘어서 안 부러져요</p><p><small>손님이 읽는 문장</small>다리 탄성이 좋아 편하게 휘어집니다</p></div><h3>말로 고치기</h3><p>평소 말투로 말하면 그 부분만 바뀝니다.</p></div>
+      <div class="hv-half"><div class="hv-vis hv-talk"><p class="hv-pic hv-mail">${HV_ART.mail}<span><small>솔결안경에 보낼 글</small>안녕하세요, 사장님.<br>무영 M-07을 소개합니다</span></p><p class="me hv-pic">승인하고 보내기${HV_ART.send}</p></div><h3>보낼 글까지 준비</h3><p>확인하고 승인한 것만 보냅니다.</p></div>
+    </div>
+    <p class="hv-more"><button type="button" class="sub" data-hv="page:can">주요 기능 모두 보기</button></p></section>
 
-  <section class="hm-feat hm-gray" aria-labelledby="hm-f3">
-    <p class="hm-no">기능 03 · 보내기</p><h2 id="hm-f3">만든 그대로 바로 보냅니다</h2><p class="hm-sub">판매처마다 다시 만들 필요 없이, 승인하면 링크와 PDF로 나갑니다.</p>
-    <div class="hm-two">
-      <article><div class="hm-vis hm-beige hm-sizes">${[["assets/result_detail.png", "상세페이지"], ["assets/result_instagram.png", "인스타 1:1"], ["assets/result_catalog.png", "카탈로그 A4"]].map(([s, t]) => `<figure><img src="${s}" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("")}</div>
-        <h3>판매처마다 맞는 모양으로</h3><p>같은 정보에서 상세페이지, 인스타 게시물, 카탈로그가 함께 나옵니다.</p></article>
-      <article><div class="hm-vis hm-white"><div class="hm-card hm-send"><p class="hm-card-h">보낼 곳</p>
-          ${[["서울 성수 편집숍", "링크"], ["부산 안경원 체인", "링크 + PDF"], ["일본 도쿄 바이어", "영문 PDF"]].map(([n, k]) => `<div class="hm-m"><b>${n}</b><span class="hm-tag">${k}</span></div>`).join("")}
-          <button type="button" class="hm-ok" tabindex="-1">확인했어요, 보내 주세요</button></div></div>
-        <h3>승인해야 나갑니다</h3><p>대표님이 확인하기 전에는 아무것도 밖으로 나가지 않습니다.</p></article>
+  <section class="hv-story" id="h-steps" aria-labelledby="hv-steps-t"><div class="hv-stage">
+    <div><p class="hv-small">이용 순서</p><h2 id="hv-steps-t">넣고, 만들고,<br>고르고, 보내면 끝</h2>
+      ${HV_STEPS.map(([t, x], i) => `<button type="button" class="hv-step" data-hv="step:${i}" aria-pressed="${!i}"><b>${t}</b><span>${x}</span></button>`).join("")}
+      <button type="button" class="hv-auto" data-hv="auto:"></button></div>
+    <div class="hv-screen">${HV_STEPS.map(([, , s, alt], i) => `<img src="assets/home_${s}.webp" alt="${alt}"${i ? "" : ' class="on"'} loading="lazy">`).join("")}<i class="hv-prog"></i></div>
+  </div></section>
+
+  <section class="hv-sec hv-mist" id="h-can" aria-labelledby="hv-f1">
+    ${head("hv-f1", "찾기와 만들기", "판매처 찾기부터<br>상세페이지까지, 한 번에", "어디에 팔지 정하고, 그곳에 맞는 소개 자료를 바로 만듭니다.")}
+    <div class="hv-card"><div><h3>맞는 판매처 추천</h3><p>안경의 가격대와 손님 나이대를 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["왜 맞는지 이유를 함께", "맞지 않는 점도 그대로 표시", "여러 곳을 한 번에 선택"])}</div>
+      <div class="hv-vis hv-shot">${shot("shop_cut", "추천 판매처 3곳과 맞는 이유")}</div></div>
+    <div class="hv-card hv-flip"><div><h3>판매처에 맞춘 상세페이지</h3><p>같은 안경이라도 판매처마다 보여 줄 말은 다릅니다. 문구와 순서를 바꿉니다.</p>${checkList(["사진 한 장으로 여러 장면", "손님이 궁금한 것부터 먼저", "PC·휴대폰 화면 모두"])}</div>
+      <div class="hv-vis hv-mid"><img src="assets/result_detail.png" alt="안경 상세페이지 예시" loading="lazy"></div></div>
+    <div class="hv-card"><div><h3>착샷 만들기</h3><p>안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>${checkList(["AI로 만든 가상 모델", "나이대와 분위기에 맞는 모델 선택", "상세페이지에 바로 넣기"])}</div>
+      <div class="hv-vis hv-faces">${[1, 2, 3, 4, 5, 6].map((n) => `<img src="assets/models/model_${n}.jpg" alt="" loading="lazy">`).join("")}</div></div>
+
+    ${head("hv-f2", "고치기", "말 한마디로 고쳐집니다", "디자이너에게 다시 부탁할 필요 없이, 말한 부분만 바뀝니다.")}
+    <div class="hv-card"><div><h3>평소 말투 그대로</h3><p>대표님 말씀을 손님 문장과 바이어 문장으로 바꿔 드립니다.</p>${checkList(["‘글씨 더 크게’처럼 말로", "고친 곳만 바뀌고 나머지는 그대로", "마음에 안 들면 이전으로"])}</div>
+      <div class="hv-vis hv-talk"><p class="me">다리가 잘 휘어서 안 부러져요</p><p><small>손님이 읽는 문장</small>다리 탄성이 좋아 편하게 휘어집니다</p><p><small>바이어가 읽는 문장</small><span lang="en">Flexible temples that bend with ease</span></p></div></div>
+
+    ${head("hv-f3", "보내기", "승인한 그대로 보냅니다", "대표님이 확인하기 전에는 아무것도 밖으로 나가지 않습니다.")}
+    <div class="hv-two">
+      <div class="hv-half"><div class="hv-vis hv-trio">${HV_RESULTS.map(([t, img, s]) => { const inner = `<img src="assets/${img}" alt="" loading="lazy"><span>${t}${s ? " 예시" : ""}</span>`; return s ? `<a href="?screen=${s}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`; }).join("")}</div>
+        <h3>판매처마다 맞는 모양으로</h3><p>같은 정보에서 상세페이지, 인스타 게시물, 카탈로그가 함께 나옵니다.</p></div>
+      <div class="hv-half"><div class="hv-vis hv-plain">${shot("share_cut", "판매처에 보낼 글을 고치는 화면")}</div>
+        <h3>보낼 글까지 준비</h3><p>판매처마다 보낼 글을 써 드립니다. 읽어 보고 고친 뒤 보내시면 됩니다.</p></div>
     </div>
   </section>
 
-  <section class="hm-end"><img src="${unsplash(EYE.black, 1800)}" alt="" loading="lazy"><div><h2>손님도 바이어도<br>눈여겨보는 안경으로</h2><p>안경 사진 한 장으로 지금 시작해 보세요.</p><p class="acts">${start}</p></div></section>`;
+  <section class="hv-sec hv-mist" id="h-faq" aria-labelledby="hv-faq-t">${head("hv-faq-t", "", "자주 묻는 질문")}
+    <div class="hv-faq">${HV_FAQ.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></section>
+
+  <section class="hv-end"><img src="assets/hero_eyewear.jpg" alt="" loading="lazy"><h2>손님도 바이어도<br>눈여겨보는 안경으로</h2><p>안경 사진 한 장으로 지금 시작해 보세요.</p><p class="acts">${start}</p></section>`;
+}
+
+// 첫 화면에서 움직이는 것: 저절로 넘어가는 이용 순서, 누르는 버튼. 다른 화면으로 가면 homeOff로 끕니다.
+let homeOff = null;
+const HV_WAIT = 2000; // 이용 순서가 저절로 넘어가기까지 기다리는 시간(ms)
+function homeMotion() {
+  homeOff?.();
+  const home = document.querySelector(".home"), box = document.querySelector("#full");
+  const steps = [...home.querySelectorAll(".hv-step")], shots = [...home.querySelectorAll(".hv-screen img")], prog = home.querySelector(".hv-prog");
+  const voices = home.querySelector(".hv-voices");
+  const how = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  const autoBtn = home.querySelector(".hv-auto");
+  let step = 0, auto = how === "smooth", seen = false, timer = 0; // 움직임 줄이기를 켠 사람에게는 저절로 넘기지 않습니다
+  const show = (i) => {
+    if (i !== step) shots.forEach((m, j) => m.classList.toggle("out", j === step)); // 보던 그림은 왼쪽으로 밀려 나갑니다
+    step = i;
+    steps.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    shots.forEach((m, j) => m.classList.toggle("on", i === j));
+  };
+  // 화면에 보이는 동안 계속 다음 순서로 넘깁니다. 마지막 다음은 처음. 스크롤은 건드리지 않습니다
+  const play = () => {
+    clearTimeout(timer);
+    const width = (n) => { prog.style.width = `${n / steps.length * 100}%`; };
+    autoBtn.textContent = auto ? "자동 넘김 멈추기" : "자동으로 넘기기";
+    prog.style.transition = "none";
+    width(auto ? step : step + 1);
+    if (!auto || !seen) return;
+    prog.getBoundingClientRect(); // 막대를 처음 자리에서 다시 채우기
+    prog.style.transition = `width ${HV_WAIT}ms linear`;
+    width(step + 1);
+    timer = setTimeout(() => { show((step + 1) % steps.length); play(); }, HV_WAIT);
+  };
+  const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting !== seen) { seen = e.isIntersecting; play(); } }, { root: box, threshold: 0.3 });
+  const press = (e) => {
+    const b = e.target.closest("[data-hv]");
+    if (!b) return;
+    const [key, v] = b.dataset.hv.split(":");
+    if (key === "step") { show(Number(v)); return play(); } // 고른 순서부터 이어서 넘어갑니다
+    if (key === "auto") { auto = !auto; return play(); }
+    if (key === "page") return hvGo(v);
+    if (key === "voice") return voices.scrollBy({ left: Number(v) * (voices.firstElementChild.offsetWidth + 20), behavior: how });
+    if (key === "ask") { hv.asked = [hv.price, hv.age]; hv.shop = ""; } else hv[key] = v;
+    if (key === "price" || key === "age") return home.querySelectorAll(`[data-hv^="${key}:"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
+    const out = home.querySelector(".hv-out");
+    out.innerHTML = hvResultHTML();
+    out.classList.toggle("hv-new", key === "ask");
+    if (key === "shop") out.querySelector(`[data-hv="shop:${v}"]`).focus();
+  };
+  const type = (e) => { if (e.target.id === "hv-name") hv.name = e.target.value; };
+  show(0);
+  play();
+  eye.observe(home.querySelector(".hv-screen"));
+  home.addEventListener("click", press);
+  home.addEventListener("input", type);
+  homeOff = () => { clearTimeout(timer); eye.disconnect(); homeOff = null; };
 }
 
 function homeHTML() {
   const start = `<button type="button" class="main" data-do="start">시작하기</button>`;
-  return `<div class="home">
+  const now = hvPage();
+  return `<div class="home" data-page="${now}">
     <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
-      <div class="words"><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
+      <div class="words"><span class="hv-badge">대구의 안경 브랜드를 위해</span><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
     </section>
-    <section class="home-feats" aria-labelledby="h-feats"><h2 id="h-feats">무엇을 만들까요?</h2>${featuresHTML()}</section>
-    <section class="results" id="h-results" aria-labelledby="h-results-t"><div class="results-copy"><h2 id="h-results-t">사진 한 장이,<br>이렇게 달라집니다</h2><span class="results-rule" aria-hidden="true"></span></div>
-      ${RESULTS.map(([t, s, img, w, h, alt]) => `<a class="result" href="?screen=${s}" target="_blank" rel="noopener"><span class="result-img"><img src="assets/${img}" width="${w}" height="${h}" alt="${alt}" loading="lazy"></span><h3>${t}</h3></a>`).join("")}
-    </section>
+    ${homeWhyHTML()}
+    ${hvDemoHTML()}
     ${homeLowerHTML(start)}
-    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
+    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 제품 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림, 모델은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
+    <div class="hv-dock"><nav class="hv-nav" aria-label="첫 화면 메뉴">${HV_NAV.map(([k, t]) => `<button type="button" data-hv="page:${k}"${k ? (k === now ? ' aria-current="page"' : "") : (now ? "" : " hidden")}>${t}</button>`).join("")}</nav></div>
   </div>`;
 }
 
-/* 메뉴: 왼쪽은 하는 일 6가지, 위쪽은 지금 만드는 제품과 순서 */
-const MENU = [["list", "내 작업실"], ["asks", "받은 문의"], ["brand", "브랜드 정보"], ["form", "제품 정보"], ["page", "제품 상세페이지"], ["book", "카탈로그"], ["wear", "착샷 만들기"]];
+/* 메뉴: 왼쪽은 menu.js, 위쪽은 지금 만드는 제품과 순서 */
 const STEPS = [["form", "정보 적기"], ["info", "정보 확인"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"], ["shop", "판매처 고르기"], ["share", "내보내기"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
@@ -173,10 +262,8 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "brand", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
-  const at = !making ? screen : goal || (["page", "share"].includes(step) ? (screen === "more" ? "book" : tabNow()) : "form");
-  const to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
-  $(".side nav").innerHTML = [...MENU, ...(USER || demo ? [["biz", "업체 정보"]] : [])].map(([k, t]) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === at ? ' aria-current="page"' : ""}>${k === "asks" ? asksLabel() : t}</button>`).join("");
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz"].includes(screen), step = { buyer: "share", more: "share" }[screen] || screen;
+  $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, shop: approved() && shopDone(), page: approved(), share: false };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
@@ -200,7 +287,7 @@ function listHTML() {
   const cards = items.map(([p, i]) => {
     const [now, todo, step] = state(p), name = esc(p.a.name || "이름 없는 제품");
     const at = STEPS.findIndex(([k]) => k === step);
-    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
+    return `<li><div class="pic">${withProduct(p, () => productImage())}</div><div class="what"><strong>${name}</strong><span class="state ${step}">${now}</span></div><small class="at">${STEPS.length}단계 중 ${at + 1}. ${STEPS[at][1]}</small>${p.kind ? `<small>${withProduct(p, () => esc(madeText()))}</small>` : ""}${p.ex ? "<small>예시 제품</small>" : ""}${p.mall ? `<small class="ml-line">${mallBadge(p)}</small>` : ""}<div class="do"><button type="button" class="${step === "share" ? "sub" : "main"}" data-item="${i}" data-to="${step}" aria-label="${name} ${todo}">${todo}</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></div></li>`;
   }).join("");
   return `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div><div class="wide">
     ${cards ? `<ul class="goods">${cards}</ul>` : `<div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>`}
@@ -571,6 +658,7 @@ function shareHTML() {
   return `<div class="wide kpage pt"><div class="head"><h1>영업 문구와 파일</h1></div>
     <p class="tip">${none ? "보낼 글과 파일을 준비했습니다." : "판매처마다 보낼 글을 준비했습니다."} 읽어 보고 고친 뒤 보내 주세요. 대표님이 누르기 전에는 아무것도 나가지 않습니다.</p>${warn}
     <div class="sp-band"><p><b>${esc(S.a.name || "새 제품")}</b><span>${esc(madeText())}</span>${none ? "" : `<span>고른 곳 ${shops.length}곳${real.length ? `, 보냄 ${real.filter((x) => sentTo(x.id)).length}곳` : ""}</span>`}</p><button type="button" class="link" data-do="shop">판매처 ${none ? "" : "다시 "}고르기</button></div>
+    ${mallStripHTML()}
     <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${pitchTextHTML(shops)}</section>
     <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 파일</h2>
       <ul>${file("page", "상세페이지", "승인한 상세페이지", "pdf-page")}${file("book", "카탈로그", "같은 정보로 만든 책자", "pdf-book")}</ul>
@@ -927,7 +1015,7 @@ function bizPageHTML() {
       ${bizHTML(sRole)}
       <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
       ${msg}<button type="submit" class="main">저장하기</button>
-    </form>${linksHTML()}</div></div>`;
+    </form>${linksHTML()}${role() === "shop" ? "" : bizMoreHTML()}</div></div>`;
 }
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌
