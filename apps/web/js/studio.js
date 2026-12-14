@@ -439,24 +439,43 @@ $(".steps").addEventListener("change", (e) => {
   if (back) goMake(S.tab);
 });
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
-// 왼쪽 메뉴 접기·펴기. 홍보물을 고치는 화면은 크게 보이도록 처음부터 접혀 있고, 나머지는 펴져 있습니다. 바꾼 상태는 이 브라우저에 따로 기억합니다.
-const sideKey = () => (document.body.dataset.screen === "page" ? "eyeon-side-page" : "eyeon-side");
+// 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴를 접고 펴며, 그 상태를 이 브라우저에 기억합니다.
+// 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
+const FM_ICONS = { list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", asks: "M4 5h16v12H11l-4 3v-3H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", form: "M6 3h9l4 4v14H6zM9 11h7M9 15h7", page: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", book: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0", biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500" };
+const onPage = () => document.body.dataset.screen === "page";
 function foldSide(off) {
   const b = $(".side-tog"), was = document.body.classList.contains("side-off");
   document.body.classList.toggle("side-off", off);
-  b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? "메뉴 펴기" : "메뉴 접기"); b.title = off ? "메뉴 펴기" : "메뉴 접기";
+  if (!onPage()) { b.setAttribute("aria-controls", "side-nav"); b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? "메뉴 펴기" : "메뉴 접기"); b.title = off ? "메뉴 펴기" : "메뉴 접기"; }
   if (was !== off) setTimeout(() => dispatchEvent(new Event("resize")), 240); // 폭이 바뀐 뒤 미리보기 크기를 다시 맞춤
 }
 function syncSide() {
   let saved = null;
-  try { saved = localStorage.getItem(sideKey()); } catch {}
-  foldSide(saved ? saved === "off" : document.body.dataset.screen === "page");
+  try { saved = localStorage.getItem("eyeon-side"); } catch {}
+  foldSide(onPage() || saved === "off");
+  floatMenu(onPage() && !$("#float-menu").hidden);
+}
+function floatMenu(on) {
+  const box = $("#float-menu"), b = $(".side-tog");
+  box.hidden = !on;
+  if (!onPage()) return;
+  b.setAttribute("aria-controls", "float-menu"); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "메뉴 닫기" : "메뉴 열기"); b.title = on ? "메뉴 닫기" : "메뉴 열기";
+  if (!on) return;
+  const n = STEPS.findIndex(([k]) => k === "page"), now = tabNow(), names = Object.fromEntries([...MENU, ["biz", "업체 정보"]]), to = { form: "data-step", page: "data-make", book: "data-make", biz: "data-do" };
+  const item = (k) => `<button type="button" ${to[k] || "data-look"}="${k}"${k === now ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS[k]}"/></svg><span>${k === "asks" ? asksLabel() : names[k]}</span></button>`;
+  box.innerHTML = `<div class="fm-head"><div class="fm-pic">${productImage()}</div><p><b>${esc(S.a.name || "새 제품")}</b><span>${STEPS.length}단계 중 ${n + 1}. ${STEPS[n][1]}</span></p></div>
+    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS.list}"/></svg><span>내 작업실로 이동</span></button>
+    <div>${["form", "page", "book", "wear"].map(item).join("")}</div>
+    <div>${["asks", "brand", ...(USER || demo ? ["biz"] : [])].map(item).join("")}</div>${USER ? `<div><button type="button" data-do="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${FM_ICONS.logout}"/></svg><span>로그아웃</span></button></div>` : ""}`;
 }
 $(".side-tog").addEventListener("click", () => {
+  if (onPage()) return floatMenu($("#float-menu").hidden);
   const off = !document.body.classList.contains("side-off");
-  try { localStorage.setItem(sideKey(), off ? "off" : "on"); } catch {}
+  try { localStorage.setItem("eyeon-side", off ? "off" : "on"); } catch {}
   foldSide(off);
 });
+document.addEventListener("pointerdown", (e) => { if (!$("#float-menu").hidden && !e.target.closest("#float-menu, .side-tog")) floatMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#float-menu").hidden) { floatMenu(false); $(".side-tog").focus(); } });
 // 위쪽 순서 줄 올리기·내리기 (PC). 올리면 맨 위 검은 띠에 제품 이름, 지금 단계, 진행 막대만 남습니다. 먼저 할 단계를 안내하는 중에는 늘 내려와 있습니다.
 function syncSteps() {
   let off = false;
@@ -491,9 +510,10 @@ function syncChat() {
 $(".ct-open").addEventListener("click", () => openChat(true));
 $(".ct-x").addEventListener("click", () => openChat(false));
 $("#chat").addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("ct-on")) { e.stopPropagation(); openChat(false); } });
-$(".side").addEventListener("click", (e) => {
+for (const box of [$(".side"), $("#float-menu")]) box.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (box.id === "float-menu") floatMenu(false);
   if (b.dataset.look) look(b.dataset.look);
   if (b.dataset.do) act(b.dataset.do, b);
   if (b.dataset.step) { goal = ""; go(b.dataset.step); }

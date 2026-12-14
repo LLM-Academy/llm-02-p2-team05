@@ -1798,8 +1798,6 @@ body[data-screen="page"] main { position: relative; }
   body[data-screen="page"].ct-on .ct-open, body.live-on .ct-open { display: none !important; }
   body[data-screen="page"] .ed-zoom { right: auto; left: 22px; }
   body[data-screen="page"]:has(.ed-panel) .ed-zoom { left: 302px; }
-  body[data-screen="page"]:not(.side-off) .ed-zoom { left: 94px; }
-  body[data-screen="page"]:not(.side-off):has(.ed-panel) .ed-zoom { left: 374px; }
   body[data-screen="page"] .ed-view { padding-bottom: 88px; }
 
   body[data-screen="page"] .chat { display: none; }
@@ -1850,3 +1848,21 @@ body[data-screen="page"] main { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) { .steps { transition: none; } }
 @media print { .st-tog { display: none !important; } }
+
+/* 홍보물을 고치는 화면의 메뉴: 화면을 밀지 않고 카드로 떠서 열립니다 (PC) */
+.fm, .side-tog .i-x { display: none; }
+@media (min-width: 821px) {
+  [data-screen="page"] .side-tog[aria-expanded="true"] .i-x { display: inline; } [data-screen="page"] .side-tog[aria-expanded="true"] .i-bars { display: none; }
+  [data-screen="page"] .side-tog[aria-expanded="true"]::after { display: none; }
+  .fm:not([hidden]) { position: fixed; z-index: 40; top: 76px; left: 14px; display: block; width: 304px; max-height: calc(100dvh - 92px); overflow-y: auto; padding: 16px; border-radius: 4px; background: #fff; box-shadow: 0 12px 44px rgb(0 0 0 / .28); }
+  .fm-head { display: flex; align-items: center; gap: 14px; }
+  .fm-pic { flex: none; width: 56px; height: 56px; border-radius: 4px; overflow: hidden; background: #f8f8f6; } .fm-pic > * { width: 100%; height: 100%; object-fit: cover; }
+  .fm-head p { min-width: 0; margin: 0; line-height: 1.4; } .fm-head b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 18px; } .fm-head span { font-size: 15px; color: var(--steel); }
+  .fm button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 6px 12px; border-radius: 4px; text-align: left; font-size: 17px; color: var(--ink); }
+  .fm button:hover { background: #f8f8f6; }
+  .fm [aria-current] { background: #f8f8f6; font-weight: 700; box-shadow: inset 3px 0 #c2a163; }
+  .fm svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .fm .fm-home { justify-content: center; margin-top: 14px; background: #efe9dd; font-weight: 600; } .fm .fm-home:hover { background: #e6dcc8; }
+  .fm > div:not(.fm-head) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+}
+@media (min-width: 821px) and (prefers-reduced-motion: no-preference) { .fm:not([hidden]) { animation: fm-in .16s ease-out; } @keyframes fm-in { from { opacity: 0; transform: translateY(-6px); } } }

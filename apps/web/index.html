@@ -16,7 +16,7 @@
 </head>
 <body>
   <header class="top">
-    <button type="button" class="side-tog" aria-expanded="true" aria-controls="side-nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
+    <button type="button" class="side-tog" aria-expanded="true" aria-controls="side-nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-bars" d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/><path class="i-x" d="M5.500 5.500l13 13M18.500 5.500l-13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></button>
     <button type="button" class="service" id="home"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></button>
     <div class="tools">
       <button type="button" id="mine">내 작업실</button>
@@ -24,6 +24,7 @@
       <button type="button" id="join" class="join-btn">로그인</button>
     </div>
   </header>
+  <nav class="fm" id="float-menu" aria-label="작업실 메뉴" hidden></nav>
   <aside class="side" hidden><button type="button" class="service" data-look="home"><img class="logo" src="assets/logo_eyeon_horizontal.png" alt="EyeOn" width="137" height="28"></button><nav id="side-nav" aria-label="작업실 메뉴"></nav><button type="button" class="logout" data-do="logout" hidden>로그아웃</button></aside>
   <nav class="steps" id="steps" aria-label="제품 만드는 순서" hidden></nav>
   <button type="button" class="st-tog" aria-expanded="true" aria-controls="steps"><span></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 14.500l6-6 6 6"/></svg></button>
