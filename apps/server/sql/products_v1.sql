@@ -139,7 +139,10 @@ alter table public.pages enable row level security;
 
 -- 읽기만 줍니다. 쓰기는 아래 함수로만 합니다.
 revoke all on public.brands, public.products, public.product_colors, public.product_images, public.pages from anon, authenticated;
-grant select on public.brands, public.products, public.product_colors, public.product_images, public.pages to anon, authenticated;
+grant select on public.products, public.product_colors, public.product_images, public.pages to anon, authenticated;
+-- 브랜드 이메일은 로그인한 사람에게만 보입니다 (모르는 사람이 모아 가지 못하게). 로그인 안 한 사람은 이메일 칸을 빼고 골라 읽어야 합니다.
+grant select on public.brands to authenticated;
+grant select (id, name, target_ages, sales_channels, makes_own, monthly_capacity, story, founded_year, motto, strengths, quote, updated_at) on public.brands to anon;
 
 drop policy if exists "brands: read" on public.brands;
 drop policy if exists "products: read" on public.products;
@@ -198,8 +201,14 @@ begin
 
   pid := (body #>> '{product,id}')::uuid;
   if pid is null then raise exception 'product.id is required' using errcode = '22023'; end if;
+  -- 같은 번호를 동시에 올리는 것을 막으려고 이 번호로 잠급니다 (트랜잭션이 끝나면 풀림).
+  perform pg_advisory_xact_lock(hashtextextended(pid::text, 0));
   select x.brand_id into owner from public.products x where x.id = pid;
   if found and owner <> me then raise exception 'not your product' using errcode = '42501'; end if;
+  -- 제품 번호는 브랜드 웹이 만들어 제안(item_key)으로 안경원에 보낸 적이 있습니다. 그 번호를 본 다른 사람이 먼저 차지하지 못하게 합니다.
+  if not found and exists (select 1 from public.proposals q where q.item_key = pid::text and q.maker_id <> me) then
+    raise exception 'not your product' using errcode = '42501';
+  end if;
 
   -- 브랜드: 웹이 보낸 칸을 표의 형식으로 읽고, 번호와 시각은 서버가 정합니다.
   b := jsonb_populate_record(null::public.brands, body -> 'brand');
@@ -238,7 +247,10 @@ begin
     lead_time_days = excluded.lead_time_days, sample_policy = excluded.sample_policy, return_policy = excluded.return_policy,
     warranty = excluded.warranty, reorder_parts = excluded.reorder_parts, info_confirmed_at = excluded.info_confirmed_at,
     summary_card = excluded.summary_card, hidden_at = null
-  where t.brand_id = me;
+  where t.brand_id = me
+  returning t.brand_id into owner;
+  -- 덮어쓰지 못했으면(남의 제품) 색·사진을 지우기 전에 멈춥니다.
+  if owner is distinct from me then raise exception 'not your product' using errcode = '42501'; end if;
 
   -- 색과 사진은 모두 지우고 새로 넣습니다.
   delete from public.product_images where product_id = pid;
@@ -292,14 +304,18 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('product-photos', 'product-photos', true, 5000000, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set public = true, file_size_limit = 5000000, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
+-- 익명 로그인(Supabase anonymous sign-in) 계정은 올리지 못합니다. publish_product와 같은 조건입니다.
+-- 폴더 둘째 칸(제품 번호)은 확인하지 않습니다: 처음 승인할 때는 사진을 먼저 올리고 제품을 나중에 만들기 때문입니다.
 drop policy if exists "product photos: own insert" on storage.objects;
 drop policy if exists "product photos: own update" on storage.objects;
 drop policy if exists "product photos: own delete" on storage.objects;
 create policy "product photos: own insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not coalesce(((select auth.jwt()) ->> 'is_anonymous')::boolean, false));
 create policy "product photos: own update" on storage.objects for update to authenticated
   using (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text)
-  with check (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
+    and not coalesce(((select auth.jwt()) ->> 'is_anonymous')::boolean, false));
 create policy "product photos: own delete" on storage.objects for delete to authenticated
   using (bucket_id = 'product-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
