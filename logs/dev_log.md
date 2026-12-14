@@ -238,3 +238,4 @@
 | 2026-12-14 | `seongjihan-19` | feat/서버: Dalion 브랜드·제품 6개 옮기기 SQL 추가 | [#244](https://github.com/LLM-Academy/llm-02-p2-team05/pull/244) | [20261214_demo_brand_db.md](conversations/20261214_demo_brand_db.md) |
 | 2026-12-14 | `seongjihan-19` | fix/안경원: 도매몰 제품을 새 제품 표 구조로 읽기 | [#245](https://github.com/LLM-Academy/llm-02-p2-team05/pull/245) | [20261214_optical_products_schema.md](conversations/20261214_optical_products_schema.md) |
 | 2026-12-14 | `pmj1124` | feat/웹: 회원가입을 브랜드만 받고 안경원 도매몰 링크 넣기 | [#246](https://github.com/LLM-Academy/llm-02-p2-team05/pull/246) | [20261214_signup_brand_only.md](conversations/20261214_signup_brand_only.md) |
+| 2026-12-14 | `lovechoi527` | feat/optical: 헤더 EYEON 로고 이미지 적용, 사이드 목록 위 공백 수정 | [#247](https://github.com/LLM-Academy/llm-02-p2-team05/pull/247) | [20261214_optical_category_prototype.md](conversations/20261214_optical_category_prototype.md) |
