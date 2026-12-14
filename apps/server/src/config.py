@@ -55,7 +55,9 @@ def gemini_keys() -> list[str]:
 # 이 서버를 불러도 되는 웹 주소
 WEB_ORIGINS = [
     "https://4sight-eyewear.vercel.app",
+    "https://4sight-optical.vercel.app",  # 안경원 도매몰 (브랜드 추천)
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:8798",
     "http://localhost:8797",
 ]

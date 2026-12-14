@@ -57,6 +57,14 @@ a.main, .sub { display: inline-flex; align-items: center; justify-content: cente
 .picks { padding: 36px 40px; background: var(--sky); }
 .picks h1 { margin-bottom: 2px; }
 .want { display: inline-block; margin-bottom: 18px; padding: 10px 0; color: var(--steel); }
+.ai-by { margin: -8px 0 18px; color: var(--steel); font-size: 15px; }
+.goods .fit { padding: 10px 2px 0; }
+.reason { margin: 4px 0 6px; color: #3d3221; line-height: 1.55; }
+.proof { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.proof span { padding: 3px 8px; border-radius: 4px; background: #fff; border: 1px solid #e3dccb; color: #6b5224; font-size: 13px; }
+.proof .want-tag { background: #f3ecdc; }
+div.why { margin-top: 8px; color: #6b5224; }
+div.why b { display: block; margin-bottom: 2px; font-size: 15px; }
 .pick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 .pick-list article { display: flex; flex-direction: column; gap: 18px; padding: 24px; background: #fff; }
 .pick-list h2 { margin: 0; }
