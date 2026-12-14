@@ -1,9 +1,10 @@
 // 안경원 웹의 로그인과 내 페이지 (Supabase Auth). 브랜드 웹(apps/web/js/auth.js)과 계정을 같이 씁니다.
 // 비밀번호와 계정은 Supabase가 맡습니다. 여기의 화면 막기는 안내용이라, DB를 붙일 때는 그쪽에서 다시 확인해야 합니다.
 const CONFIG = typeof AUTH_CONFIG === "undefined" ? { url: "", key: "" } : AUTH_CONFIG;
-const authOn = !!(CONFIG.url && CONFIG.key); // 꺼져 있으면(공개 키 없음) 예시 화면만 보여 줌
+const demo = new URLSearchParams(location.search).has("demo"); // 예시 안경원으로 둘러보기 (mall_data.js). 실제로 로그인하지 않음
+const authOn = !demo && !!(CONFIG.url && CONFIG.key); // 꺼져 있으면(공개 키 없음) 둘러보기만 됨
 const BRAND_WEB = "https://4sight-eyewear.vercel.app/";
-const NEED_LOGIN = ["11", "12", "13"]; // 로그인해야 보는 화면
+const NEED_LOGIN = ["proposals", "my", "ask"]; // 로그인해야 보는 화면
 const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
 const returned = back.has("code") || back.has("error"); // 카카오·Google에서 돌아왔는지
 const $ = (q) => document.querySelector(q);
@@ -63,22 +64,27 @@ async function ask(fn) {
 
 /* 어느 화면을 보여 줄지 */
 function gate(want) {
-  if (!ready) return want === "14" ? "14" : ""; // 로그인 확인 중: 잠깐 비워 둠
+  const { base } = readHash(want), need = NEED_LOGIN.includes(base);
+  if (!ready) return need || base === "login" ? "" : "page"; // 로그인 확인 중: 잠깐 비워 둠
   if (!USER) {
-    const at = want || (authOn ? "14" : "11");
-    if (authOn && NEED_LOGIN.includes(at)) { after = at; drawLogin(); return "login"; }
-    if (at === "login") drawLogin();
-    return at;
+    if (need) after = want; else if (base !== "login") { after = ""; return "page"; }
+    drawLogin();
+    return "login";
   }
   if (["code", "newpw"].includes(mode)) { drawLogin(); return "login"; } // 새 비밀번호를 정하는 중
-  if (!joined() && want !== "14") { drawFinish(); return "login"; }
-  const at = !want || want === "login" ? after || "11" : want;
+  if (!joined() && (need || base === "login")) { if (need) after = want; drawFinish(); return "login"; }
+  if (base === "login") { // 로그인을 마침: 하던 일로 돌려보냄
+    const next = after || (infoDone() ? "home" : "my");
+    history.replaceState(null, "", `#${next}`);
+    return gate(next);
+  }
   after = "";
-  if (at !== "11") return at;
+  if (base !== "my") return "page";
   if (!dirty) drawMy(); // 저장하지 않은 내용이 있으면 그대로 둠
   return "my";
 }
-const toMy = () => history.replaceState(null, "", "#11"); // 가입하면 어디서 왔든 내 페이지부터
+// 가입하면 내 페이지부터. 샘플 문의를 하다가 왔으면 그 안경의 문의로
+const toMy = () => history.replaceState(null, "", `#${[after, here()].find((x) => x.startsWith("ask/")) || "my"}`);
 function go(screen) { if (location.hash === `#${screen}`) show(); else location.hash = screen; }
 
 /* 화면 조각 */
@@ -104,7 +110,7 @@ function drawLogin() {
   else box.innerHTML = card("login-card", "로그인", "이메일이나 연결해 둔 카카오·Google로 로그인해 주세요.",
     `${social.length ? `<div class="sns">${social.map((k) => `<button type="button" class="${k}" data-sns="${k}">${SNS[k]}로 로그인</button>`).join("")}</div><p class="or"><span>또는 이메일로</span></p>` : ""}
     <form id="login" novalidate>${mailHTML()}${pwHTML("pw", "비밀번호", "current-password")}${msgHTML()}<button type="submit" class="main">로그인</button></form>
-    <p class="switch">${to("find", "비밀번호 찾기")}</p><p class="switch">아직 계정이 없나요? ${to("join", "회원가입")}</p>${authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버에 연결하기 전이라 로그인되지 않습니다.</p>`}`);
+    <p class="switch">${to("find", "비밀번호 찾기")}</p><p class="switch">아직 계정이 없나요? ${to("join", "회원가입")}</p>${authOn ? "" : `<p class="note">화면 시안입니다. 로그인 서버에 연결하기 전이라 로그인되지 않습니다. <a href="?demo">예시 안경원으로 둘러보기</a></p>`}`);
 }
 function drawJoin(box) {
   const step = check?.step, m = check?.msg ? `<p class="${check.bad ? "error" : "info"}" role="status">${esc(check.msg)}</p>` : "";
@@ -127,7 +133,7 @@ function drawFinish() {
 function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
-  $("#my").innerHTML = card("join-card", "내 페이지", "여기 적은 내용은 맞는 브랜드를 추천받을 때 씁니다.",
+  $("#my").innerHTML = card("join-card", "내 페이지", "맞는 브랜드를 추천받을 때 씁니다. 저장하면 안경원 이름, 지역, 나이대, 가격대, 스타일이 브랜드에 보입니다.",
     `<form id="my-form" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML(biz)}</fieldset>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
@@ -135,7 +141,7 @@ function drawMy() {
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea></label>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form>
-    <section class="links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section>`);
+    <section class="links" id="sent"></section><section class="links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section>`);
 }
 
 /* 입력 읽기와 확인 */
@@ -182,7 +188,7 @@ const SUBMIT = {
     if (bad) return fail(bad);
     if (!await ask(() => sb.auth.updateUser({ password: pw }))) return fail(error);
     await ask(() => sb.auth.signOut({ scope: "others" })); // 다른 기기에 남아 있는 로그인을 끊음
-    mode = "login"; error = ""; after = "11"; info = "비밀번호를 바꿨습니다."; go("11");
+    mode = "login"; error = ""; after = "my"; info = "비밀번호를 바꿨습니다."; go("my");
   },
   async "join-form"(f) {
     const pw = String(f.get("pw"));
@@ -211,15 +217,17 @@ const SUBMIT = {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
     const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim() };
-    const id = USER.id, d = await ask(() => sb.auth.updateUser({ data: { biz, shop, news: !!f.get("news") } }));
+    const data = { biz, shop, news: !!f.get("news") }, id = USER.id;
+    const d = demo ? { user: { ...USER, user_metadata: { ...meta(), ...data } } } : await ask(() => sb.auth.updateUser({ data }));
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
-    if (d) { USER = d.user; dirty = false; paintUser(); }
-    note(form, d ? "저장했습니다." : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
+    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); }
+    note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
+    if (d && infoDone()) form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<a class="sub next-go" href="#home">추천 브랜드 보기</a>`);
   },
 };
 function note(form, text, bad) {
   error = info = "";
-  form.querySelectorAll(":scope > .error, :scope > .info").forEach((x) => x.remove());
+  form.querySelectorAll(":scope > .error, :scope > .info, :scope > .next-go").forEach((x) => x.remove());
   form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(text)}</p>`);
 }
 const ACT = {
@@ -247,17 +255,18 @@ const ACT = {
     show();
   },
   "mail-edit"() { check = null; show(); },
-  async logout() { if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
+  async logout() { if (demo) { location.href = location.pathname; return; } if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
 };
 // Supabase 기본값은 카카오에 이메일까지 요청해 막히므로(KOE205) 동의 항목을 비워 요청합니다. 설명: docs/spec/20261211_login_v1.md
 const socialOptions = (provider) => ({ redirectTo: location.origin + location.pathname, ...(provider === "kakao" ? { queryParams: { scope: "" } } : {}) });
 const LINK_KEY = "eyeon-link"; // 연결하러 나갔다는 표시
+const AFTER_KEY = "eyeon-after"; // 카카오·Google로 나가기 전에 하려던 일
 
 document.addEventListener("click", async (e) => {
+  if (e.target.closest('a[href^="#"]')) error = info = "";
   const b = e.target.closest("button");
   if (!b) return;
   if (b.id === "join") { if (USER) return ACT.logout(); mode = "login"; error = info = ""; return go("login"); }
-  if (b.dataset.tab) error = info = "";
   if (b.dataset.mode) {
     if (["code", "newpw"].includes(mode) && USER) return ACT.logout();
     mode = b.dataset.mode; error = info = ""; check = null; draft = {}; return show();
@@ -266,6 +275,7 @@ document.addEventListener("click", async (e) => {
   if (b.dataset.sns) {
     const bad = offline();
     if (bad) return fail(bad);
+    try { sessionStorage.setItem(AFTER_KEY, after); } catch { /* 첫 화면으로 돌아옴 */ }
     if (!await ask(() => sb.auth.signInWithOAuth({ provider: b.dataset.sns, options: socialOptions(b.dataset.sns) }))) fail(error);
   }
   if (b.dataset.link) {
@@ -297,10 +307,9 @@ document.addEventListener("input", (e) => {
 });
 
 /* 로그인 상태 */
-function paintUser() { // 위쪽 버튼과 샘플 문의 칸
-  $("#join").textContent = USER ? "로그아웃" : "로그인";
-  const { biz = {} } = joined() ? meta() : {};
-  $("#nm").value = biz.person || ""; $("#tel").value = biz.phone || "";
+function paintUser() { // 윗줄
+  $("#join").textContent = demo ? "그만 보기" : USER ? "로그아웃" : "로그인";
+  paintTop();
 }
 // 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
 function onUser(user) {
@@ -310,12 +319,16 @@ function onUser(user) {
   USER = user || null;
   if (before) { draft = {}; check = vsb = null; error = info = ""; mode = "login"; email = ""; after = ""; $("#my").innerHTML = ""; } // 앞사람의 내용이 남지 않게
   dirty = false;
+  clearMall();
   paintUser();
-  if (before && !USER) return go("14");
+  if (before && !USER) return go("home");
   show();
 }
 function takeLink() {
   try { const p = sessionStorage.getItem(LINK_KEY); sessionStorage.removeItem(LINK_KEY); return SNS[p] ? p : ""; } catch { return ""; }
+}
+function takeAfter() { // 남의 값이 들어와도 아는 화면으로만 보냄
+  try { const a = sessionStorage.getItem(AFTER_KEY) || ""; sessionStorage.removeItem(AFTER_KEY); return /^(ask\/[\w-]+|proposals|my)$/.test(a) ? `#${a}` : "#login"; } catch { return "#login"; }
 }
 async function afterLink(provider) {
   const code = back.get("error_code") || back.get("error"), d = code ? null : await ask(() => sb.auth.getUser());
@@ -324,7 +337,7 @@ async function afterLink(provider) {
   const ok = (USER.identities || []).some((x) => x.provider === provider);
   error = ok && !code ? "" : AUTH_ERROR[code] || "연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
   info = `${SNS[provider]} 계정을 연결했습니다.`;
-  go("11");
+  go("my");
 }
 async function loadSocial() { // 실패하면 버튼 없이 이메일만
   try {
@@ -349,7 +362,7 @@ function startAuth() {
       return go("login");
     }
     const first = event === "INITIAL_SESSION";
-    if (first && returned) history.replaceState(null, "", location.pathname);
+    if (first && returned) history.replaceState(null, "", location.pathname + takeAfter());
     if (first && returned && !session) {
       ready = true; takeLink();
       error = (back.get("error_description") || "").includes(EMAIL_FIRST) ? NOT_LINKED : "로그인을 마치지 못했습니다. 다시 시도해 주세요.";
