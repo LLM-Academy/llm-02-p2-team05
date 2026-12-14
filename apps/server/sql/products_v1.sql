@@ -140,9 +140,9 @@ alter table public.pages enable row level security;
 -- 읽기만 줍니다. 쓰기는 아래 함수로만 합니다.
 revoke all on public.brands, public.products, public.product_colors, public.product_images, public.pages from anon, authenticated;
 grant select on public.products, public.product_colors, public.product_images, public.pages to anon, authenticated;
--- 브랜드 이메일은 로그인한 사람에게만 보입니다 (모르는 사람이 모아 가지 못하게). 로그인 안 한 사람은 이메일 칸을 빼고 골라 읽어야 합니다.
-grant select on public.brands to authenticated;
-grant select (id, name, target_ages, sales_channels, makes_own, monthly_capacity, story, founded_year, motto, strengths, quote, updated_at) on public.brands to anon;
+-- 브랜드 이메일 칸은 아무도 표에서 바로 읽지 못합니다 (모르는 사람이 모아 가지 못하게). 그래서 brands는 이메일 칸을 빼고 골라 읽어야 합니다.
+-- 이메일은 아래 brand_email()로 한 브랜드씩 읽습니다. 익명 로그인 계정도 authenticated 역할이라, 역할만으로는 막지 못하기 때문입니다.
+grant select (id, name, target_ages, sales_channels, makes_own, monthly_capacity, story, founded_year, motto, strengths, quote, updated_at) on public.brands to anon, authenticated;
 
 drop policy if exists "brands: read" on public.brands;
 drop policy if exists "products: read" on public.products;
@@ -159,6 +159,17 @@ create policy "product_colors: read" on public.product_colors for select to anon
   using (public.in_mall(product_id) or public.owns_product(product_id));
 create policy "product_images: read" on public.product_images for select to anon, authenticated
   using (public.in_mall(product_id) or public.owns_product(product_id));
+-- 브랜드 이메일: 정식으로 로그인한 사람(익명 계정 아님)에게, 본인 브랜드나 도매몰에 안경이 나오는 브랜드만 돌려줍니다. 아니면 빈 값.
+create or replace function public.brand_email(brand uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select b.email from public.brands b
+  where b.id = brand and (select auth.uid()) is not null
+    and not coalesce(((select auth.jwt()) ->> 'is_anonymous')::boolean, false)
+    and (b.id = (select auth.uid()) or exists (select 1 from public.products x where x.brand_id = b.id and public.in_mall(x.id)))
+$$;
+revoke execute on function public.brand_email(uuid) from public, anon;
+grant execute on function public.brand_email(uuid) to authenticated;
+
 -- 판: 도매몰용(optician)으로 승인한 판, 또는 본인 것(패션몰·종합몰용 포함)
 create policy "pages: read" on public.pages for select to anon, authenticated
   using ((listing_type = 'optician' and approved_at is not null and public.in_mall(product_id)) or public.owns_product(product_id));
@@ -205,9 +216,11 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(pid::text, 0));
   select x.brand_id into owner from public.products x where x.id = pid;
   if found and owner <> me then raise exception 'not your product' using errcode = '42501'; end if;
-  -- 제품 번호는 브랜드 웹이 만들어 제안(item_key)으로 안경원에 보낸 적이 있습니다. 그 번호를 본 다른 사람이 먼저 차지하지 못하게 합니다.
-  if not found and exists (select 1 from public.proposals q where q.item_key = pid::text and q.maker_id <> me) then
-    raise exception 'not your product' using errcode = '42501';
+  -- 제품 번호는 브랜드 웹이 만들어 제안(item_key)으로 안경원에 보낸 적이 있습니다. 그 번호를 본 다른 사람이 먼저 차지하지 못하게,
+  -- 그 번호로 가장 먼저 제안을 보낸 사람만 처음 올릴 수 있게 합니다. 보낸 때(sent_at)는 서버가 정하므로, 번호를 나중에 안 사람이 제안을 더 보내도 주인이 되지 못합니다.
+  if not found then
+    select q.maker_id into owner from public.proposals q where q.item_key = pid::text order by q.sent_at, q.id limit 1;
+    if found and owner <> me then raise exception 'not your product' using errcode = '42501'; end if;
   end if;
 
   -- 브랜드: 웹이 보낸 칸을 표의 형식으로 읽고, 번호와 시각은 서버가 정합니다.
