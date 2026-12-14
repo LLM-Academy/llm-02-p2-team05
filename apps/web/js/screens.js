@@ -41,7 +41,7 @@ const checkList = (items) => `<ul class="hm-check">${items.map((x) => `<li>${x}<
 
 // 사진 벽: 상세페이지 한 토막씩 (사진 / 큰 문구 / 결과물 그림)
 const WALL = [
-  [["p", EYE.silver, 520, "MUYEONG M-07", "0.9mm 티타늄,<br>하루 종일 가볍게"], ["t", "다리가 잘 휘어서<br>안 부러져요", "손님이 걱정하는 것부터 먼저 말합니다."], ["i", "assets/result_instagram.png", "인스타 게시물"]],
+  [["p", EYE.silver, 520, "무영 M-07", "0.9mm 티타늄,<br>하루 종일 가볍게"], ["t", "다리가 잘 휘어서<br>안 부러져요", "손님이 걱정하는 것부터 먼저 말합니다."], ["i", "assets/result_instagram.png", "인스타 게시물"]],
   [["i", "assets/result_detail.png", "상세페이지"], ["p", EYE.tort, 600, "대모 아세테이트", "따뜻한 갈색,<br>어떤 옷에도"], ["p", EYE.cup, 420, "", ""]],
   [["p", EYE.dark3, 440, "COLLECTION 01", "세 가지 색,<br>같은 편안함"], ["i", "assets/result_catalog.png", "영문 카탈로그"], ["t", "Flexible temples,<br>made in Daegu", "해외 바이어에게는 영어로 씁니다."]],
   [["t", "코받침 자국이<br>덜 남아요", "실리콘 코받침을 크게 보여 줍니다."], ["p", EYE.wood, 560, "", ""], ["p", EYE.shelf, 480, "판매처 맞춤", "편집숍에는 감도 있게,<br>안경원에는 꼼꼼하게"]],
@@ -102,7 +102,7 @@ function homeLowerHTML(start) {
       <div class="hm-ask"><h2 id="hm-wall-t">안경 사진만 올리면</h2>
         <div class="hm-form" aria-hidden="true">
           <p class="hm-lab">제품 이름 <i>*</i></p>
-          <div class="hm-name"><span class="hm-field"><span class="hm-typed" data-text="MUYEONG M-07 티타늄 하금테"></span><span class="hm-caret"></span></span><span class="hm-fill"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI로 내용 채우기</span></div>
+          <div class="hm-name"><span class="hm-field"><span class="hm-typed" data-text="무영 M-07 티타늄 하금테"></span><span class="hm-caret"></span></span><span class="hm-fill"><svg viewBox="0 0 24 24"><path d="M12 3l1.6 4.6L18 9l-4.4 1.4L12 15l-1.6-4.6L6 9l4.4-1.4zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI로 내용 채우기</span></div>
           <p class="hm-lab">안경 사진 <i>*</i></p>
           <div class="hm-shots">${[EYE.silver, EYE.black, EYE.brown, EYE.clear].map((id, i) => `<span>${i ? "" : "<b>대표</b>"}<img src="${unsplash(id, 240, 240)}" alt="" loading="lazy"></span>`).join("")}<span class="hm-plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
         </div>
@@ -116,7 +116,7 @@ function homeLowerHTML(start) {
     <p class="hm-no">기능 01 · 찾기와 만들기</p><h2 id="hm-f1">판매처 찾기부터 상세페이지까지, 한 번에.</h2><p class="hm-sub">어디에 팔지 정하고, 그곳에 맞는 소개 자료를 바로 만듭니다.</p>
     <div class="hm-row"><div class="hm-txt"><h3>맞는 판매처 3곳 추천</h3><p>안경의 가격대·나이대·스타일을 보고 잘 맞는 판매처를 골라 드립니다.</p>${checkList(["국내 편집숍부터 해외 바이어까지", "왜 맞는지 이유를 한 줄로", "마음에 안 들면 다시 추천"])}</div>
       <div class="hm-vis hm-match"><img class="hm-bg" src="${unsplash(EYE.table, 900, 700)}" alt="" loading="lazy">
-        <div class="hm-card"><p class="hm-card-h">MUYEONG M-07에 맞는 판매처</p>
+        <div class="hm-card"><p class="hm-card-h">무영 M-07에 맞는 판매처</p>
           ${[["서울 성수 편집숍", "30~40대 · 미니멀", "94"], ["부산 안경원 체인", "40~60대 · 가벼운 테", "88"], ["일본 도쿄 바이어", "해외 · 수제 아세테이트", "81"]].map(([n, t, s]) => `<div class="hm-m"><span><b>${n}</b><small>${t}</small></span><em>${s}<small>점</small></em></div>`).join("")}
           <p class="hm-note">예시 판매처입니다</p></div></div></div>
     <div class="hm-row hm-rev"><div class="hm-txt"><h3>판매처에 맞춘 상세페이지</h3><p>같은 안경이라도 편집숍과 안경원에 보여 줄 말은 다릅니다. 판매처마다 문구와 순서를 바꿉니다.</p>${checkList(["사진 한 장으로 여러 장면", "손님이 궁금한 것부터 먼저", "PC·휴대폰 화면 모두"])}</div>
@@ -224,7 +224,7 @@ const STRENGTHS = [
 const TARGETS = [["young", "20~30대", "For people in their 20s and 30s"], ["middle", "40~50대", "For people in their 40s and 50s"], ["senior", "60대 이상", "For people 60 and over"], ["kids", "어린이·학생", "For kids and students"]];
 const enOf = (list, v) => (list.find((x) => x[0] === v) || [])[2];
 const BQ = () => [
-  ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["MUYEONG", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: MUYEONG, 무영안경", place: "예: MUYEONG 또는 무영안경", show: (v) => v }],
+  ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영 또는 무영안경", show: (v) => v }],
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요. (소개 글)", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
@@ -924,7 +924,7 @@ function submitBiz(form) {
   form.querySelector("[type=submit]").disabled = true;
   saveBiz();
 }
-// 안경원(위탁업체 사장님) 화면 11~14. 값은 지어낸 예시입니다 (가상 안경원 "예시 전문점 D", 가상 브랜드 "무영").
+// 안경원(위탁업체 사장님) 화면 11~14. 값은 지어낸 예시입니다 (가상 안경원 "담빛안경원", 가상 브랜드 "무영").
 // 강점·고객 문구는 apps/web/templates/summary_card_example_v1.json과 같습니다. 샘플 문의 제출은 아직 연결하지 않았습니다.
 const RETAIL_MENU = [["11", "매장 정보"], ["12", "받은 제안"], ["13", "맞는 브랜드"], ["14", "제품 보기·샘플 문의"]];
 const RETAIL_STRENGTHS = [
@@ -944,8 +944,8 @@ function retailHTML(screen) {
   const sec = (k, head, body) => `<section class="wide" data-retail="${k}"${k === at ? "" : " hidden"}><div class="head"><h1>${head}</h1><span class="state">예시 값</span></div>${body}</section>`;
   const why = RETAIL_STRENGTHS.map(([t]) => `<li>${esc(t)}</li>`).join("");
   return [
-    sec("11", "매장 정보", `<p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 예시 전문점 D (가상 안경원)입니다.</p>
-      <ul class="designs shops"><li><div><small>매장 이름</small><strong>예시 전문점 D</strong><span>(가상, 시연용)</span></div>
+    sec("11", "매장 정보", `<p class="tip">여기 적은 내용으로 맞는 브랜드를 찾습니다. 담빛안경원 (가상 안경원)입니다.</p>
+      <ul class="designs shops"><li><div><small>매장 이름</small><strong>담빛안경원</strong><span>(가상, 시연용)</span></div>
       <ul><li>지역: 국내</li><li>주 고객: 40대 이상</li><li>가격대: 고가</li><li>매장 성격: 착용감 상담 안경 전문점 (기능)</li></ul></li></ul>
       <p class="tip" style="margin-top:24px">위치 정보는 아직 없습니다 [확인 필요].</p>`),
     sec("12", "받은 제안", `<p class="tip">브랜드가 보낸 제안입니다. 내용을 보고 샘플을 문의할 수 있습니다.</p>
