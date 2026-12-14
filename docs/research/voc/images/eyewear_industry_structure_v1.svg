@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="eyewear-structure-title eyewear-structure-desc">
+  <title id="eyewear-structure-title">안경 산업 구조도</title>
+  <desc id="eyewear-structure-desc">제작과 국내 생산, 중국산 수입이 도매몰, 도매상, 영업을 거쳐 안경원과 손님에게 가는 길과, 직판·수출로 바로 가는 길을 보여 줍니다.</desc>
+  <style>
+    .name { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 15px; font-weight: 700; fill: #2d3142; }
+    .sub { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #4f5d75; }
+    .head { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #4f5d75; letter-spacing: 0.08em; }
+    .lbl { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #2d3142; }
+    .legend { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #4f5d75; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <!-- Column headers -->
+  <text x="40" y="36" class="head">만들기</text>
+  <text x="300" y="36" class="head">유통 · 영업</text>
+  <text x="580" y="36" class="head">판매</text>
+  <text x="820" y="36" class="head">소비</text>
+
+  <!-- Arrows (drawn before nodes) -->
+  <g stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M130 164 V220"/>
+    <path d="M220 236 H240 Q248 236 248 228 V100 Q248 92 256 92 H300"/>
+    <path d="M220 252 H252 Q260 252 260 244 V220 Q260 212 268 212 H300"/>
+    <path d="M220 268 H264 Q272 268 272 276 V308 Q272 316 280 316 H300"/>
+    <path d="M220 372 H276 Q284 372 284 364 V356 Q284 348 292 348 H300"/>
+    <path d="M500 212 H532 Q540 212 540 220 V308 Q540 316 548 316 H580"/>
+    <path d="M500 332 H580"/>
+    <path d="M500 452 H544 Q552 452 552 444 V356 Q552 348 560 348 H580"/>
+    <path d="M760 332 H820"/>
+    <path d="M500 92 H872 Q880 92 880 100 V300"/>
+  </g>
+
+  <!-- Arrow labels on paper masks -->
+  <rect x="138" y="184" width="30" height="16" fill="#f5f5f5"/>
+  <text x="140" y="196" class="lbl">제작</text>
+  <rect x="650" y="68" width="60" height="16" fill="#f5f5f5"/>
+  <text x="654" y="80" class="lbl">직접 구매</text>
+  <rect x="506" y="338" width="30" height="16" fill="#f5f5f5"/>
+  <text x="508" y="350" class="lbl">외상</text>
+  <rect x="774" y="308" width="30" height="16" fill="#f5f5f5"/>
+  <text x="776" y="320" class="lbl">추천</text>
+
+  <!-- 만들기 -->
+  <rect x="40" y="100" width="180" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-dasharray="4,3"/>
+  <text x="54" y="126" class="name">기획 · 3D 스캔 · CAD</text>
+  <text x="54" y="148" class="sub">도안 → 스캔 → 2D 촬영 [인터뷰]</text>
+
+  <rect x="40" y="220" width="180" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="54" y="246" class="name">국내 생산</text>
+  <text x="54" y="268" class="sub">대구 = 안경테 수출 55%</text>
+
+  <rect x="40" y="340" width="180" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="54" y="366" class="name">중국산 수입</text>
+  <text x="54" y="388" class="sub">안경테 수입 56%, +25.5%</text>
+
+  <!-- 유통·영업 -->
+  <rect x="300" y="60" width="200" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="314" y="86" class="name">자사몰 · 무신사 · 해외</text>
+  <text x="314" y="108" class="sub">직판 / 수출 (일본 40%)</text>
+
+  <rect x="300" y="180" width="200" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="314" y="206" class="name">온라인 도매몰</text>
+  <text x="314" y="228" class="sub">아이엔샵 · 플럼몰 · 안경도매몰</text>
+
+  <rect x="300" y="300" width="200" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="314" y="326" class="name">도매상 · 유통사</text>
+  <text x="314" y="348" class="sub">소규모, 외상 2개월 (2013)</text>
+
+  <rect x="300" y="420" width="200" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="314" y="446" class="name">영업 · 수주회 · 전시회</text>
+  <text x="314" y="468" class="sub">실물을 보고 주문</text>
+
+  <!-- 판매 (focal) -->
+  <rect x="580" y="300" width="180" height="64" rx="6" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+  <text x="594" y="326" class="name">안경원</text>
+  <text x="594" y="348" class="sub">브랜드 고르고 손님에게 권함</text>
+
+  <!-- 소비 -->
+  <rect x="820" y="300" width="120" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="834" y="326" class="name">손님</text>
+  <text x="834" y="348" class="sub">안경원에서 구매</text>
+
+  <!-- Legend -->
+  <g transform="translate(40,532)">
+    <rect x="0" y="-10" width="14" height="12" rx="2" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+    <text x="22" y="0" class="legend">힘이 모이는 곳</text>
+    <rect x="140" y="-10" width="14" height="12" rx="2" fill="#ffffff" stroke="#4f5d75" stroke-dasharray="4,3"/>
+    <text x="162" y="0" class="legend">인터뷰만 확인 (미검증)</text>
+    <text x="340" y="0" class="legend">수치: KOIA 2026년 1~10월 수출입동향 (출처 한국무역협회)</text>
+  </g>
+</svg>

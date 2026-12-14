@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620" role="img" aria-labelledby="eyewear-type-title eyewear-type-desc">
+  <title id="eyewear-type-title">안경 업체 유형별 흐름</title>
+  <desc id="eyewear-type-desc">순수 OEM 공장, 공장 겸 자체 브랜드, 자체 브랜드 중심, 수입 유통사, 안경 체인 PB 다섯 유형이 각각 어디서 만들고 어떤 길로 누구에게 파는지 보여 줍니다.</desc>
+  <style>
+    .name { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #2d3142; }
+    .sub { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #4f5d75; }
+    .lane { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 14px; font-weight: 700; fill: #2d3142; }
+    .ex { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 11px; fill: #4f5d75; }
+    .head { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; font-weight: 700; fill: #4f5d75; letter-spacing: 0.08em; }
+    .legend { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 12px; fill: #4f5d75; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <!-- Column headers -->
+  <text x="20" y="36" class="head">유형</text>
+  <text x="196" y="36" class="head">만드는 곳</text>
+  <text x="420" y="36" class="head">파는 길</text>
+  <text x="704" y="36" class="head">누구에게</text>
+
+  <!-- Lane separators -->
+  <g stroke="#d9dce3" stroke-width="1">
+    <line x1="20" y1="56" x2="940" y2="56"/>
+    <line x1="20" y1="156" x2="940" y2="156"/>
+    <line x1="20" y1="256" x2="940" y2="256"/>
+    <line x1="20" y1="356" x2="940" y2="356"/>
+    <line x1="20" y1="456" x2="940" y2="456"/>
+    <line x1="20" y1="556" x2="940" y2="556"/>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+    <path d="M386 106 H420"/><path d="M670 106 H704"/>
+    <path d="M386 206 H420"/><path d="M670 206 H704"/>
+    <path d="M386 306 H420"/><path d="M670 306 H704"/>
+    <path d="M386 406 H420"/><path d="M670 406 H704"/>
+    <path d="M386 506 H420"/><path d="M670 506 H704"/>
+  </g>
+
+  <!-- Lane 1: pure OEM -->
+  <text x="20" y="100" class="lane">순수 OEM 공장</text>
+  <text x="20" y="118" class="ex">대구 공장, H2C디자인</text>
+  <rect x="196" y="74" width="190" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="208" y="96" class="name">대구 공장</text>
+  <text x="208" y="114" class="sub">주문받아 생산</text>
+  <text x="208" y="128" class="sub">[S011, S150]</text>
+  <rect x="420" y="74" width="250" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="432" y="96" class="name">브랜드 · 체인 · 해외 브랜드</text>
+  <text x="432" y="114" class="sub">남의 이름으로 납품</text>
+  <text x="432" y="128" class="sub">납품가 = 판매가 1/10~1/20 [S033, 2016]</text>
+  <rect x="704" y="74" width="236" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="716" y="96" class="name">안경원 · 손님</text>
+  <text x="716" y="114" class="sub">공장 이름은 손님에게 안 보임</text>
+  <text x="716" y="128" class="sub">(판단)</text>
+
+  <!-- Lane 2: factory + own brand (focal) -->
+  <text x="20" y="200" class="lane">공장 + 자체 브랜드</text>
+  <text x="20" y="218" class="ex">팬텀옵티칼, 휴브, 정스, JS</text>
+  <rect x="196" y="174" width="190" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="208" y="196" class="name">자기 공장</text>
+  <text x="208" y="214" class="sub">OEM 하다가 자체 브랜드 시작</text>
+  <text x="208" y="228" class="sub">[S015, S020]</text>
+  <rect x="420" y="174" width="250" height="64" rx="6" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+  <text x="432" y="196" class="name">OEM + 자기 도매몰 + 전시회</text>
+  <text x="432" y="214" class="sub">안목·플럼몰, 대구안경전 수주</text>
+  <text x="432" y="228" class="sub">[S084, S019, 원문]</text>
+  <rect x="704" y="174" width="236" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="716" y="196" class="name">안경원 · 해외 · 면세점</text>
+  <text x="716" y="214" class="sub">휴브 자체 브랜드 매출 70%+</text>
+  <text x="716" y="228" class="sub">[S020, S119, S140]</text>
+
+  <!-- Lane 3: brand-led -->
+  <text x="20" y="300" class="lane">자체 브랜드 중심</text>
+  <text x="20" y="318" class="ex">카린</text>
+  <rect x="196" y="274" width="190" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-dasharray="4,3"/>
+  <text x="208" y="296" class="name">브랜드 본사</text>
+  <text x="208" y="314" class="sub">생산 방식</text>
+  <text x="208" y="328" class="sub">[확인 필요]</text>
+  <rect x="420" y="274" width="250" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="432" y="296" class="name">입점 안경원을 직접 고름</text>
+  <text x="432" y="314" class="sub">물건 못 받는 안경원이 있음</text>
+  <text x="432" y="328" class="sub">[S042]</text>
+  <rect x="704" y="274" width="236" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="716" y="296" class="name">안경원 560곳</text>
+  <text x="716" y="314" class="sub">180곳(2015) → 560곳(2025)</text>
+  <text x="716" y="328" class="sub">[S074]</text>
+
+  <!-- Lane 4: importer -->
+  <text x="20" y="400" class="lane">수입 유통사</text>
+  <text x="20" y="418" class="ex">서울·남대문 유통사</text>
+  <rect x="196" y="374" width="190" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="208" y="396" class="name">중국 · 해외 공장</text>
+  <text x="208" y="414" class="sub">국산보다 원가 10~30% 쌈</text>
+  <text x="208" y="428" class="sub">[S010, 2017]</text>
+  <rect x="420" y="374" width="250" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="432" y="396" class="name">수입 · 유통사 (서울)</text>
+  <text x="432" y="414" class="sub">안경테 수입의 63%가 서울로</text>
+  <text x="432" y="428" class="sub">[원문, 2026년 1~10월]</text>
+  <rect x="704" y="374" width="236" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="716" y="396" class="name">안경원 · 체인</text>
+  <text x="716" y="414" class="sub">인기 수입 브랜드는 선결제</text>
+  <text x="716" y="428" class="sub">[S030]</text>
+
+  <!-- Lane 5: chain PB -->
+  <text x="20" y="500" class="lane">안경 체인 (PB)</text>
+  <text x="20" y="518" class="ex">다비치, 룩옵티컬, 토마토</text>
+  <rect x="196" y="474" width="190" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="208" y="496" class="name">여러 공장 (주로 대구)</text>
+  <text x="208" y="514" class="sub">약 100곳이 디자인 제안</text>
+  <text x="208" y="528" class="sub">[S102]</text>
+  <rect x="420" y="474" width="250" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="432" y="496" class="name">본사가 골라 자체 상표로</text>
+  <text x="432" y="514" class="sub">룩옵티컬 약 3,000종</text>
+  <text x="432" y="528" class="sub">[S104, S114]</text>
+  <rect x="704" y="474" width="236" height="64" rx="6" fill="#ffffff" stroke="#4f5d75"/>
+  <text x="716" y="496" class="name">가맹점 · 손님</text>
+  <text x="716" y="514" class="sub">본사 장려금과 판매 목표 연동</text>
+  <text x="716" y="528" class="sub">[S103, 공정위 2026]</text>
+
+  <!-- Legend -->
+  <g transform="translate(20,588)">
+    <rect x="0" y="-10" width="14" height="12" rx="2" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+    <text x="22" y="0" class="legend">우리 서비스가 들어갈 자리 (판단)</text>
+    <rect x="230" y="-10" width="14" height="12" rx="2" fill="#ffffff" stroke="#4f5d75" stroke-dasharray="4,3"/>
+    <text x="252" y="0" class="legend">확인 필요</text>
+    <text x="340" y="0" class="legend">[S번호] = 20261210_eyewear_sales_methods_v1.csv / [원문] = KOIA 수출입동향</text>
+  </g>
+</svg>

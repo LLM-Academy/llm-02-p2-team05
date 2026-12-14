@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>안경 업계 흐름도 v1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #f5f5f5; --ink: #2d3142; --muted: #4f5d75; --accent: #bf4520; --accent-tint: #fbeee8;
+      --font-sans: 'Geist', 'Noto Sans KR', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Sans KR', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); padding: 3rem 2rem; }
+    .frame { max-width: 1000px; margin: 0 auto; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-weight: 400; font-size: 2rem; line-height: 1.15; margin-bottom: 0.5rem; }
+    .lede { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.25rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    .n-name { font-family: var(--font-sans); font-size: 15px; font-weight: 600; fill: var(--ink); }
+    .n-sub { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); }
+    .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+    .lbl-k { font-family: 'Noto Sans KR', var(--font-sans); font-size: 11px; fill: var(--ink); }
+    .legend { font-family: 'Noto Sans KR', var(--font-sans); font-size: 12px; fill: var(--muted); }
+    .cards { display: grid; grid-template-columns: 1.1fr 1fr 0.9fr; gap: 0.9rem; margin-top: 1.25rem; }
+    .card { background: #fff; border: 1px solid #d9dce3; border-radius: 6px; padding: 0.9rem 1rem; font-size: 0.84rem; line-height: 1.55; }
+    .card h2 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .card ul { padding-left: 1.1rem; }
+    .tag { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+    @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Diagram Design · 2026-12-15</p>
+    <h1>안경 업계 흐름: 제작에서 손님까지</h1>
+    <p class="lede">제작 단계는 인터뷰에서 들은 내용이고, 나머지 단계는 조사 자료([S번호])에서 확인한 내용입니다.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="eyewear-industry-flow-title eyewear-industry-flow-desc">
+        <title id="eyewear-industry-flow-title">안경 업계 흐름도</title>
+        <desc id="eyewear-industry-flow-desc">제작 단계에서 제조사, 도매상, 안경원, 손님으로 이어지는 기본 흐름과, 영업사원과 직접 판매로 가는 두 갈래를 보여 줍니다.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Arrows first -->
+        <g stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)">
+          <line x1="140" y1="160" x2="140" y2="200"/>
+          <line x1="140" y1="260" x2="140" y2="300"/>
+          <line x1="240" y1="330" x2="300" y2="330"/>
+          <line x1="500" y1="330" x2="560" y2="330"/>
+          <line x1="760" y1="330" x2="800" y2="330"/>
+          <line x1="660" y1="440" x2="660" y2="360"/>
+          <line x1="870" y1="440" x2="870" y2="360"/>
+        </g>
+
+        <!-- Arrow labels on opaque masks -->
+        <rect x="148" y="174" width="64" height="14" fill="#f5f5f5"/>
+        <text x="150" y="185" class="lbl">스캔·촬영</text>
+        <rect x="148" y="274" width="56" height="14" fill="#f5f5f5"/>
+        <text x="150" y="285" class="lbl">CAD·2D</text>
+        <rect x="252" y="308" width="36" height="14" fill="#f5f5f5"/>
+        <text x="256" y="319" class="lbl-k">출하</text>
+        <rect x="516" y="308" width="28" height="14" fill="#f5f5f5"/>
+        <text x="519" y="319" class="lbl-k">외상</text>
+        <rect x="766" y="308" width="28" height="14" fill="#f5f5f5"/>
+        <text x="769" y="319" class="lbl-k">구매</text>
+        <rect x="668" y="390" width="28" height="14" fill="#f5f5f5"/>
+        <text x="671" y="401" class="lbl-k">주문</text>
+        <rect x="796" y="390" width="66" height="14" fill="#f5f5f5"/>
+        <text x="800" y="401" class="lbl-k">직접 구매</text>
+
+        <!-- Node 1: design -->
+        <rect x="40" y="100" width="200" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="56" y="126" class="n-name">디자인 도안·제작물</text>
+        <text x="56" y="146" class="n-sub">제작 출발점 [인터뷰]</text>
+
+        <!-- Node 2: scan (unverified, dashed) -->
+        <rect x="40" y="200" width="200" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="56" y="226" class="n-name">3D 스캔 → 2D 촬영</text>
+        <text x="56" y="246" class="n-sub">CAD·2D 사진 활용 [인터뷰·미검증]</text>
+
+        <!-- Node 3: maker -->
+        <rect x="40" y="300" width="200" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="56" y="326" class="n-name">제조사</text>
+        <text x="56" y="346" class="n-sub">소규모 [인터뷰·미검증]</text>
+
+        <!-- Node 4: wholesaler -->
+        <rect x="300" y="300" width="200" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="316" y="326" class="n-name">도매상·유통사</text>
+        <text x="316" y="346" class="n-sub">직원 10명 이하 62.5% [S005]</text>
+
+        <!-- Node 5: optician shop (focal) -->
+        <rect x="560" y="300" width="200" height="60" rx="6" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+        <text x="576" y="326" class="n-name">안경원</text>
+        <text x="576" y="346" class="n-sub">안경사가 테 추천 [S063, S064]</text>
+
+        <!-- Node 6: customer -->
+        <rect x="800" y="300" width="140" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="816" y="326" class="n-name">손님</text>
+        <text x="816" y="346" class="n-sub">안경원에서 구매</text>
+
+        <!-- Node 7: sales route -->
+        <rect x="560" y="440" width="200" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="576" y="466" class="n-name">영업사원·수주회</text>
+        <text x="576" y="486" class="n-sub">방문 영업·전시회 [S079, S049]</text>
+
+        <!-- Node 8: direct sales -->
+        <rect x="800" y="440" width="140" height="60" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1"/>
+        <text x="816" y="466" class="n-name">자사몰·무신사</text>
+        <text x="816" y="486" class="n-sub">직판 [S126, S119]</text>
+
+        <!-- Legend -->
+        <g transform="translate(40,548)">
+          <rect x="0" y="-9" width="14" height="12" rx="2" fill="#fbeee8" stroke="#bf4520" stroke-width="1.5"/>
+          <text x="22" y="1" class="legend">핵심 결정 지점</text>
+          <rect x="150" y="-9" width="14" height="12" rx="2" fill="#ffffff" stroke="#4f5d75" stroke-dasharray="4,3"/>
+          <text x="172" y="1" class="legend">인터뷰만 확인, 미검증</text>
+          <text x="340" y="1" class="legend">[S번호] = 인터넷 조사 자료 번호 (20261210_eyewear_sales_methods_v1.csv)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <section class="card">
+        <h2>업계 상황</h2>
+        <ul>
+          <li>하향 산업: 업계 매체의 매출 하락 보도 (2024~2026, 근거 보통~약함) <span class="tag">[VOC]</span></li>
+          <li>소규모: 도매상 62.5%가 직원 10명 이하 (2013) <span class="tag">[S005]</span></li>
+          <li>아는 사람 중심: 새 회사는 거래처 거절 (젠틀몬스터 사례) <span class="tag">[S176]</span></li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>근거 구분</h2>
+        <ul>
+          <li><strong>인터넷 자료:</strong> 도매 구조, 판매 방식, 안경사 추천 (2009~2025)</li>
+          <li><strong>직접 조사(인터뷰):</strong> 3D 스캔·CAD 제작 단계, 하향·소규모·아는 사람 중심 (미검증)</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>확인이 덜 된 것</h2>
+        <ul>
+          <li>결제·반품 수치는 2013년 자료</li>
+          <li>최근 마진, 도매상 전체 수 못 찾음</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
