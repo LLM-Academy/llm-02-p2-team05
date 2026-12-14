@@ -3,7 +3,7 @@
 - 날짜: 2026-12-15
 - 담당: LEE SOJUNG (사용자), Claude Code
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `fix/optical-photo-fallback` / (PR 생성 후 채움)
+- 브랜치 / PR: `fix/optical-photo-fallback` / #253
 
 ## 요청
 - 실제 안경 브랜드·상품 데이터를 숨기고, 공개 데이터셋(HF `shravya11/eyeglasses-dataset`, CC BY 4.0)의 상품 사진과 지어낸 값으로 시연 데이터를 만들어 달라.
