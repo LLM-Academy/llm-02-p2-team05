@@ -13,9 +13,9 @@
 - 고르지 않은 것: 국민연금 사업장 데이터(API 키 없음, 파일 내려받기 승인 안 받음)는 넣지 않았다. 도매몰 운영사 순이익은 공시 대상이 아니어서 확인하지 못했다.
 
 ## 바꾼 파일
-- `docs/research/voc/20261215_eyewear_industry_analysis_v1.md`, `.html`: 산업 분석 본문.
-- `docs/research/voc/20261215_eyewear_industry_flow_v1.html`: 첫 흐름도.
-- `docs/research/voc/images/`: 구조도 SVG 3개 (산업 구조, 업체 유형별 흐름, 가치사슬과 돈의 흐름).
+- `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md`, `.html`: 산업 분석 본문.
+- `docs/research/valuechain/20261215_eyewear_industry_flow_v1.html`: 첫 흐름도.
+- `docs/research/valuechain/images/`: 구조도 SVG 3개 (산업 구조, 업체 유형별 흐름, 가치사슬과 돈의 흐름).
 
 ## 검증
 - 공시 수치는 DART 감사보고서와 증권신고서 원문, 통계는 KOSIS 통계표를 직접 조회해 옮겼다.
@@ -27,3 +27,6 @@
 - KOIA의 OEM·자체 브랜드 비중 원 통계표 확인.
 - 국민연금 사업장 직원 수 (API 키 또는 파일 내려받기 승인 필요).
 - 전국 기준 종사자 규모별 사업체 통계.
+
+## 추가 결정
+- 처음에는 `docs/research/voc/`에 넣었으나, VOC(Voice of Customer, 고객의 소리)가 아닌 산업 분석이라 산업 밸류체인 자료가 있는 `docs/research/valuechain/`으로 옮겼다.
