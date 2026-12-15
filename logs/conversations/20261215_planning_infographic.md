@@ -20,17 +20,18 @@
 - 제조 몫 5~10원(2016년 해외 명품 선글라스), 대구 75%(연도 불명) 등 약한 수치는 슬라이드 출처 줄에 한계를 적음.
 - 포지셔닝 맵 배치와 점수는 팀 판단이고 그림용 값. 검색 요약만 본 수치는 표에 그렇게 표시.
 - 고르지 않은 것: 대구 업체 명단 제3자 목록을 그대로 쓰는 것(출처·기준일 불명, 연락처는 옮기지 않음), 안경 전용 AI 도구가 없다는 이전 서술(Photta가 있어 고침).
-- 작업 위치: 발표·문서 파일이 `dev`에서 폴더 구조가 바뀌어 있어(`docs/plan/` 바로 아래는 확정 명세만) 새로 딴 `dev` 기준 브랜치에서 옮겨 놓음. 가설 보강안은 `plan/feedback/`, 수치·Backup 글·원자료는 `research/valuechain/`.
+- 작업 위치: 근거 자료(수치 정리, 가설 보강안, Backup 글, 원자료 CSV)는 발표에 딸린 자료라서 `presentation/20261215/backup/`에 둠. `docs/`는 건드리지 않음. 카톡으로 보낼 수 있게 한 파일(PDF)로 묶은 `planning_evidence_v1`을 추가.
 
 ## 바꾼 파일
 | 구분 | 경로 | 내용 |
 | --- | --- | --- |
 | 추가 | `presentation/20261215/backup/20261215_planning_infographic_v1.html` ~ `_v4.html` | 기획 파트 인포그래픽 (v4가 최신) |
-| 추가 | `docs/plan/feedback/20261215_daegu_hypothesis_v1.md` | 왜 대구, 가설 H1~H6, 검증, 인터뷰 질문, SWOT |
-| 추가 | `docs/research/valuechain/20261215_planning_data_v1.md`, `_v2.md` | 기획 수치 정리 (v2가 최신, 인터넷 추가 조사 18절 포함) |
-| 추가 | `docs/research/valuechain/20261215_planning_backup_v1.md` | Backup 7장 글 정리 |
-| 추가 | `docs/research/valuechain/20261215_planning_raw_v1.csv` | 원자료 214행 |
-| 수정 | `docs/README.md`, `presentation/README.md` | 새 문서·발표 행 추가 |
+| 추가 | `presentation/20261215/backup/20261215_daegu_hypothesis_v1.md` | 왜 대구, 가설 H1~H6, 검증, 인터뷰 질문, SWOT |
+| 추가 | `presentation/20261215/backup/20261215_planning_data_v1.md`, `_v2.md` | 기획 수치 정리 (v2가 최신, 인터넷 추가 조사 18절 포함) |
+| 추가 | `presentation/20261215/backup/20261215_planning_backup_v1.md` | Backup 7장 글 정리 |
+| 추가 | `presentation/20261215/backup/20261215_planning_raw_v1.csv` | 원자료 214행 |
+| 추가 | `presentation/20261215/backup/20261215_planning_evidence_v1.html`, `.pdf` | 근거 자료 전체를 한 파일로 묶은 공유용 |
+| 수정 | `presentation/README.md` | 발표 목록 행 갱신 |
 | 추가 | `logs/conversations/20261215_planning_infographic.md` | 이 대화 기록 |
 
 ## 검증
