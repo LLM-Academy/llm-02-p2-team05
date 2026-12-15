@@ -249,3 +249,4 @@
 | 2026-12-15 | `pmj1124` | feat/웹: 유형별 상세페이지 여러 장과 여러 제품 함께 보내기, 왼쪽 메뉴 정리 | [#250](https://github.com/LLM-Academy/llm-02-p2-team05/pull/250) | [20261214_web_pages_send.md](conversations/20261214_web_pages_send.md) |
 | 2026-12-15 | `seongjihan-19` | feat/서버: 시연 사진을 Storage에 올리는 스크립트 추가 | [#257](https://github.com/LLM-Academy/llm-02-p2-team05/pull/257) | [20261215_demo_photo_upload.md](conversations/20261215_demo_photo_upload.md) |
 | 2026-12-15 | `seongjihan-19` | feat/optical: 홈 브랜드 카드 소재 칸을 알약 안에서 줄바꿈하고 주요 소재 2개만 표시 | [#258](https://github.com/LLM-Academy/llm-02-p2-team05/pull/258) | [20261215_optical_home_brand_card.md](conversations/20261215_optical_home_brand_card.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 첫 화면에서 떠 있는 메뉴, EyeOn 소개 링크, 예시로 해 보기 단추 지우기 | [#259](https://github.com/LLM-Academy/llm-02-p2-team05/pull/259) | [20261215_web_home_trim.md](conversations/20261215_web_home_trim.md) |
