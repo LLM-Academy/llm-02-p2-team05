@@ -40,6 +40,23 @@ const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정
 const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
 const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
+// 지금 들이는 안경(stock)과 더 필요한 안경(want). 값은 브랜드 웹의 안경 항목과 같아야 비교됩니다 (apps/web/js/studio.js, match.js)
+const WANT = [
+  ["type", "종류", [["optical", "안경테"], ["sun", "선글라스"], ["blue", "블루라이트 안경"], ["sport", "스포츠 고글"]]],
+  ["shape", "테 모양", [["round", "라운드"], ["oval", "오벌"], ["square", "스퀘어"], ["rect", "직사각"], ["cat", "캣아이"], ["poly", "다각"], ["aviator", "보잉"], ["browline", "하금테"]]],
+  ["rim", "림 형태", [["full", "풀림"], ["half", "반무테"], ["rimless", "무테"]]],
+  ["material", "소재", [["ti", "티타늄"], ["ac", "아세테이트"], ["metal", "금속"], ["tr", "TR90·울템"]]],
+  ["color", "색상", [["black", "검정"], ["silver", "은색"], ["brown", "브라운"], ["gold", "금색"], ["navy", "네이비"]]],
+  ["weight", "무게", [["14", "14g 이하"], ["18", "18g 이하"], ["22", "22g 이하"], ["", "상관없음"]], true],
+  ["moq", "최소 주문", [["30", "30장 이하"], ["50", "50장 이하"], ["100", "100장 이하"], ["", "상관없음"]], true],
+  ["lead", "납기", [["30", "30일 이하"], ["60", "60일 이하"], ["90", "90일 이하"], ["", "상관없음"]], true],
+  ["sample", "샘플", [["free", "무료만"], ["any", "유료도 괜찮음"], ["", "상관없음"]], true],
+];
+const wantHTML = (want = {}) => `<fieldset class="sec"><legend>더 필요한 안경 <small>고른 것만 브랜드와 비교합니다</small></legend>${WANT.map(([k, t, list, one]) => `<div class="want-row"><b>${t}</b>${chipsHTML(`w_${k}`, one ? "radio" : "checkbox", list, [want[k] || ""].flat())}</div>`).join("")}</fieldset>`;
+const readWant = (f) => Object.fromEntries(WANT.map(([k, , , one]) => [k, one ? f.get(`w_${k}`) || "" : f.getAll(`w_${k}`)]).filter(([, v]) => v.length));
+const STOCK = WANT.slice(0, 5); // 종류, 테 모양, 림 형태, 소재, 색상
+const stockHTML = (stock = {}) => `<fieldset class="sec"><legend>지금 들이는 안경 <small>매장에 있는 것을 모두 골라 주세요</small></legend>${STOCK.map(([k, t, list]) => `<div class="want-row"><b>${t}</b>${chipsHTML(`s_${k}`, "checkbox", list, stock[k] || [])}</div>`).join("")}</fieldset>`;
+const readStock = (f) => Object.fromEntries(STOCK.map(([k]) => [k, f.getAll(`s_${k}`)]).filter(([, v]) => v.length));
 const SNS = { kakao: "카카오", google: "Google" };
 
 const AUTH_ERROR = {
@@ -154,7 +171,9 @@ function drawMy() {
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
-    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea></label>
+    ${stockHTML(shop.stock)}
+    ${wantHTML(shop.want)}
+    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다. 브랜드 회원에게도 보이니 연락처는 적지 마세요.</small></label>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
     <details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
@@ -231,7 +250,7 @@ const SUBMIT = {
   async "my-form"(f, form) {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
-    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim() };
+    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim(), want: readWant(f), stock: readStock(f) };
     const news = !!f.get("news"), id = USER.id;
     // 업체 정보는 members 표(join_site), 추천 기준은 계정의 user_metadata.shop에 저장합니다
     const m = demo || await ask(() => saveMember(biz, news));

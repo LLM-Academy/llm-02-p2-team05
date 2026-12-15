@@ -342,7 +342,7 @@ function aiShops() {
     shopAsked.add(key);
     callAI("shops", {
       facts: aiFacts(), wants: { 유형: kindName(), 가격대: label(PRICES, w.price), 나이대: labels(TARGETS, w.ages), 스타일: labels(STYLES, myStyle()) },
-      shops: list.slice(0, 50).map((x) => ({ id: x.id, 설명: x.what, 가격대: labels(PRICES, x.price) || "모름", 나이대: labels(TARGETS, x.ages) || "모름", 중요하게보는것: x.first || "모름" })), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다
+      shops: list.slice(0, 50).map(shopRow), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다 (shopRow: match.js)
     }).catch(() => ({ picks: [], failed: true })).then((r) => { AI.shops[key] = r; if (view === "send" && DB.send?.at === 2) render(); });
   }
   return { wait: true, picks: [] };

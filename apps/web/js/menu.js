@@ -3,19 +3,19 @@
 const MENU_SETS = [
   ["정보 넣기", "한 번 적어 두면 계속 씁니다.", [["brand", "브랜드 정보", "브랜드 이름, 주 고객층, 소개 글", true], ["goods", "내 제품", "안경 사진과 크기, 소재, 가격", true]]],
   ["홍보물 만들기", "적은 정보로 만듭니다.", [["pages", "상세페이지", "제품과 판매처별로 만든 페이지"], ["cata", "카탈로그", "브랜드 소개와 여러 제품을 담은 책자"], ["wear", "착샷", "모델이 우리 안경을 쓴 사진"]]],
-  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
+  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["match", "AI 안경원 매칭", "맞는 안경원 찾아 제안하기"], ["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
   ["내 계정", "", [["biz", "업체 정보", "소식 받기, 로그인 방법"], ["login", "로그인 방법", "카카오, 구글 로그인 연결"]]],
 ];
 const MENU_IC = {
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
-  send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
+  match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
   biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
 };
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지"
-const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
   const item = ([k, name, , must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong></span></button>`;

@@ -75,7 +75,11 @@ function findItem(id) {
 async function saveShop() {
   const { biz = {}, shop = {} } = meta();
   try {
-    return (await sb.from("shops").upsert({ name: biz.shopName.slice(0, 60), area: (biz.area || "").slice(0, 60), ages: shop.ages || [], price: shop.price || "", styles: shop.style || [] }, { onConflict: "id" })).error;
+    const row = { name: biz.shopName.slice(0, 60), area: (biz.area || "").slice(0, 60), ages: shop.ages || [], price: shop.price || "", styles: shop.style || [] };
+    const put = (x) => sb.from("shops").upsert(x, { onConflict: "id" });
+    const { error } = await put({ ...row, intro: (shop.intro || "").slice(0, 200), want: shop.want || {}, stock: shop.stock || {} });
+    // 소개 글·들이는 안경·필요한 안경 칸(apps/server/sql/shops_match_v1.sql)이 아직 없으면 빼고 저장합니다
+    return ["PGRST204", "42703"].includes(error?.code) ? (await put(row)).error : error;
   } catch (e) { return e; }
 }
 
