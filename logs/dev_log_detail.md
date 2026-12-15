@@ -4242,3 +4242,17 @@
 - 미확인
     - | 6 | 자동 테스트 | `apps/web/tests/e2e` | 미확인 |
     - | 7 | 로그인한 실제 계정과 실제로 올린 사진 | - | 미확인 |
+
+### [#294](https://github.com/LLM-Academy/llm-02-p2-team05/pull/294) docs/발표: 기획 근거 자료 공유용 PDF 추가
+
+- `so-jung0729` · `docs/planning-evidence-pdf` → `dev` · 18:17 병합 · 파일 4개 · +2367 −1
+- 대화 기록: [20261215_planning_evidence_pdf.md](conversations/20261215_planning_evidence_pdf.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    기획 근거 자료(수치 정리 v2, 왜 대구·가설·검증, Backup 7장 글, 원자료 CSV)를 한 파일로 묶은 공유용 `planning_evidence_v1`(html, pdf 36쪽)을 추가했다.
+
+    **왜 바꿨나**
+    근거 자료를 카카오톡으로 보내야 하는데 md와 CSV는 폰에서 서식이 풀린다. PDF 한 파일이면 바로 열린다. 근거 자료 파일의 이동은 별도 PR(#293)로 나눴다.
+- 미확인
+    - | 3 | PDF가 깨지지 않고 열린다(그림, 표 폭, 쪽 나눔) | 직접 열어 확인하지 못함 | 미확인 |
