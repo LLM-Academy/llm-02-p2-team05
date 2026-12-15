@@ -913,7 +913,7 @@ function bizPageHTML() {
     <form id="bizform" novalidate>
       <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
       ${msg}<button type="submit" class="main">저장하기</button>
-    </form>${linksHTML()}${role() === "shop" ? "" : bizMoreHTML()}</div></div>`;
+    </form>${linksHTML()}${role() === "shop" ? "" : bizMoreHTML()}${USER ? `<section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}</div></div>`;
 }
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌

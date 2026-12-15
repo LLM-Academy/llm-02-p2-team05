@@ -4,7 +4,6 @@ const MENU_SETS = [
   ["정보 넣기", "한 번 적어 두면 계속 씁니다.", [["brand", "브랜드 정보", "브랜드 이름, 주 고객층, 소개 글", true], ["goods", "내 제품", "안경 사진과 크기, 소재, 가격", true]]],
   ["홍보물 만들기", "적은 정보로 만듭니다.", [["pages", "상세페이지", "제품과 판매처별로 만든 페이지"], ["cata", "카탈로그", "브랜드 소개와 여러 제품을 담은 책자"], ["wear", "착샷", "모델이 우리 안경을 쓴 사진"]]],
   ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
-  ["내 계정", "", [["biz", "업체 정보", "소식 받기, 로그인 방법"], ["login", "로그인 방법", "카카오, 구글 로그인 연결"]]],
 ];
 const MENU_IC = {
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
@@ -17,11 +16,11 @@ let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지"
 const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 function menuHTML(screen, skip = []) {
-  const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
+  const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
   const item = ([k, name, , must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong></span></button>`;
-  return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실</span></button>`)
-    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("")
-    + (mine ? `<button type="button" class="mg-out" data-mg="logout">${menuIcon("logout")}<span>로그아웃</span></button>` : "");
+  return (skip.includes("list") || !USER ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실</span></button>`)
+    + MENU_SETS.map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("")
+    ;
 }
 function menuGo(k) {
   menuLogin = k === "login";
@@ -93,8 +92,7 @@ function goodHTML(p, i) {
 /* 업체 정보 안: 도매몰과 로그아웃 */
 const bizMoreHTML = () => {
   const up = mlUp().length;
-  return `<section class="links"><h2>안경원 도매몰</h2><p>안경원 사장님이 우리 안경을 보는 곳입니다.</p><ul><li><b>올린 안경</b><span>${up ? `${up}개` : "아직 없음"}</span><button type="button" data-look="mall">보고 고치기</button></li><li><b>받은 문의</b><span>${newAsks() ? `새 문의 ${newAsks()}개` : "새 문의 없음"}</span><button type="button" data-look="asks">문의 보기</button></li></ul></section>
-    <section class="links mn-out"><button type="button" data-do="logout">로그아웃</button></section>`;
+  return `<section class="links"><h2>안경원 도매몰</h2><p>안경원 사장님이 우리 안경을 보는 곳입니다.</p><ul><li><b>올린 안경</b><span>${up ? `${up}개` : "아직 없음"}</span><button type="button" data-look="mall">보고 고치기</button></li><li><b>받은 문의</b><span>${newAsks() ? `새 문의 ${newAsks()}개` : "새 문의 없음"}</span><button type="button" data-look="asks">문의 보기</button></li></ul></section>`;
 };
 
 function startMenu() {
