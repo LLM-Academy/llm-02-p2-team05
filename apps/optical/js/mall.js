@@ -228,7 +228,7 @@ function listPage(view, q) {
   const pool = (word ? ITEMS.filter((x) => hit(x.name, x.material, x.short, x.frame, x.use, brandOf(x.brand)?.name)) : allOf(view)).filter((o) => !st.ini || iniOf(o.name) === st.ini).filter((o) => !st.bq || String(o.name).toLowerCase().includes(st.bq.toLowerCase()));
   // 브랜드 가나다·알파벳 칸: 브랜드가 없는 글자도 모두 보여 줌
   const iniChip = (k, t) => `<a class="fchip${st.ini === k ? " on" : ""}" href="${esc(listHref(view, { ...st, ini: k, page: 1 }))}"${st.ini === k ? ' aria-current="true"' : ""}>${t}</a>`;
-  const iniBar = view === "brands" && !st.cat ? `<nav class="ini-bar" aria-label="가나다 찾기"><div class="ini-row">${iniChip("", "전체")}${INI_ORDER.map((k) => iniChip(k, k)).join("")}</div><div class="ini-row alpha">${iniChip("기타", "기타")}${ALPHA.map((k) => iniChip(k, k)).join("")}</div><form class="bsearch" id="brand-find" role="search"><input name="bq" type="search" maxlength="40" value="${esc(st.bq)}" aria-label="브랜드명 검색" placeholder="브랜드명 검색"><button type="submit">검색</button></form></nav>` : "";
+  const iniBar = view === "brands" && !st.cat ? `<nav class="ini-bar" aria-label="가나다 찾기"><div class="ini-row">${iniChip("", "전체")}${INI_ORDER.map((k) => iniChip(k, k)).join("")}</div><div class="ini-row alpha">${iniChip("기타", "기타")}${ALPHA.map((k) => iniChip(k, k)).join("")}</div></nav>` : "";
   const list = sortBy(view, sortKeyOf(st), pool.filter((o) => Object.entries(st.sel).every(([k, vs]) => vs.some((v) => ofOf(view, k)(o).includes(v)))));
   const brandHits = word ? BRANDS.filter((b) => hit(b.name)) : [];
   const home = view === "items" ? "제품" : "브랜드";
@@ -445,6 +445,8 @@ const PAGE = {
       ${sec("상세페이지", "", x.detail ? detailBody(x.detail, x.photos || [], x) : x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", link(`brand/${x.brand}`, "브랜드관"), cards(rest)) : ""}`);
   },
   proposals(_, q) {
+    // 제안 목록(왼쪽 목록 화면)은 제안·문의의 "받은 제안" 탭과 같으므로 그쪽으로 보냄. 제안 한 건(p)만 여기서 보여 줌
+    if (!q.get("p")) { location.hash = "#inbox?tab=new"; return ""; }
     const w = waiting(), n = newCount();
     const head = ban("받은 제안", MD.state === "ok" && MD.proposals.length ? `브랜드가 매장에 보낸 안경 제안입니다.${n ? ` 새 제안 ${n}개.` : ""}` : "브랜드가 매장에 보낸 안경 제안입니다.");
     if (w) return head + w;
@@ -622,7 +624,6 @@ function startMall() {
     if (SORT_OPEN && !e.target.closest(".sortwrap")) { SORT_OPEN = false; paintMall(); }
   });
   document.addEventListener("submit", async (e) => {
-    if (e.target.id === "brand-find") { e.preventDefault(); const w = e.target.elements.bq.value.trim().slice(0, 40); location.hash = w ? `brands?${new URLSearchParams({ bq: w })}` : "brands"; }
     if (e.target.id === "search") { e.preventDefault(); const w = e.target.elements.q.value.trim(); go(w ? `items?${new URLSearchParams({ q: w })}` : "items"); }
     if (e.target.id !== "ask-form") return;
     e.preventDefault();
