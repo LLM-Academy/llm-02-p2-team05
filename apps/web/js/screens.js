@@ -366,8 +366,9 @@ function makePage(list) {
     <div class="mk-go"><button type="button" class="main" data-mkgo${go ? "" : " disabled"}>제작하기</button></div>
   </section>`;
 }
-function hello() {
-  const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || mockEmail.split("@")[0] || "";
+function hello() { // 로그인한 아이디(이메일 앞부분)로 인사합니다. 시안에서는 마지막으로 로그인한 값을 씁니다.
+  let saved = ""; try { saved = localStorage.getItem("eyeon-mock-email") || ""; } catch {}
+  const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || (mockEmail || saved).split("@")[0] || "";
   return id ? `${esc(id)} 님, ` : "";
 }
 document.addEventListener("input", (e) => { // 전화번호 입력: 숫자만 받고 000-0000-0000 형식으로 하이픈을 넣습니다
@@ -962,7 +963,7 @@ function submitSignup(form) {
     : sMode === "signup" ? missAgree() : "";
   if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
-  if (!authOn) { mockEmail = email; if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
+  if (!authOn) { mockEmail = email; try { localStorage.setItem("eyeon-mock-email", email); } catch {} if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
   if (sMode === "signup") return finishSignup(pw, "maker");
