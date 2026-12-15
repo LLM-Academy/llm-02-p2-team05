@@ -659,22 +659,28 @@ function mailHTML(must) {
     <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>이메일</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
 }
-// 가입 화면의 이메일 인증 칸
+// 가입 화면의 이메일 인증 칸. 인증번호 칸은 늘 같은 자리에 두고 버튼만 바뀜: 인증하기 → 확인 → 인증완료
+// 메시지와 링크는 줄 아래 따로 둠 (.check-note)
 function checkHTML() {
   const { step = "", msg = "", bad } = sCheck || {};
+  const sent = step === "sent", done = step === "done";
   const text = msg ? `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(msg)}</p>` : "";
-  if (step === "done") return `<div class="check">${text}<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></div>`;
-  if (step === "sent") return `<div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"><button type="button" data-do="mail-check">확인</button></div>${text}
-    <p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p></div>`;
-  return `<div class="check${msg ? "" : " idle"}"><button type="button" class="wide-btn" data-do="mail-send">이메일 인증하기</button>${text}</div>`;
+  const acts = sent ? `<p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p>`
+    : done ? `<p class="check-acts"><button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></p>` : "";
+  const button = done ? `<button type="button" class="done" disabled>인증완료</button>`
+    : sent ? `<button type="button" data-do="mail-check">확인</button>`
+    : `<button type="button" data-do="mail-send">인증하기</button>`;
+  return `<div class="check-wrap"><div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"${sent ? "" : " disabled"}>${button}</div>${acts}</div>${text ? `<div class="check-note">${text}</div>` : ""}</div>`;
 }
 // 다른 칸에 적던 내용은 두고 인증 칸만 바꿈
 function paintCheck() {
-  const box = document.querySelector("#sform .check"), form = document.querySelector("#sform"), off = !!sCheck?.step;
-  if (!box) return;
-  box.outerHTML = checkHTML();
+  const wrap = document.querySelector("#sform .check-wrap"), form = document.querySelector("#sform"), off = !!sCheck?.step;
+  if (!wrap) return;
+  const code = form.elements.mailCode?.value || ""; // 다시 그려도 적던 인증번호는 남김
+  wrap.outerHTML = checkHTML();
   for (const k of ["emailId", "emailOwn"]) form.elements[k].readOnly = off;
   form.elements.emailDomain.disabled = off;
+  if (form.elements.mailCode) form.elements.mailCode.value = code;
   if (sCheck?.step === "sent") form.elements.mailCode.focus();
 }
 // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
@@ -735,7 +741,7 @@ function bizHTML(who, title = "업체 정보") {
   const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? name : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
   return `<fieldset class="sec biz"><legend>${title} <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
 }
-const agreeHTML = () => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
+const agreeHTML = () => `<fieldset class="sec agree-sec"><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 업체 정보와 약관에서 빠진 것을 알려 주는 문구. 다 채웠으면 ""
 function missBiz() {
   const miss = BIZ.find(([k, , , must]) => must && !sBiz[k]);
@@ -765,10 +771,11 @@ function signupHTML() {
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
   return `<div class="auth"><div class="auth-card join-card"><h1>브랜드 회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
-      <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
+      <fieldset class="sec"><div class="grid acct">
           ${mailHTML(true)}
           <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
           <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"></label>
+          <p class="pw-warn" role="alert" hidden>비밀번호가 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요.</p>
           ${pwHint}
         </div></fieldset>
       ${agreeHTML()}
@@ -776,6 +783,20 @@ function signupHTML() {
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${shopLine()}${note}</div></div>`;
 }
+// 비밀번호 확인이 다르면 칸 아래에 바로 알려 줌 (가입 화면)
+document.addEventListener("input", (e) => {
+  const f = e.target.form;
+  if (!f || f.id !== "sform" || !["pw", "pw2"].includes(e.target.name) || !f.elements.pw2) return;
+  const w = f.querySelector(".pw-warn");
+  if (!w) return;
+  const pw = f.elements.pw.value, v2 = f.elements.pw2.value, same = v2 === pw;
+  const rule = pw ? missPw(pw) : ""; // 규칙이 안 맞으면 먼저 알려 줌
+  const msg = rule ? rule : !v2 ? "" : same ? "비밀번호가 일치합니다." : "비밀번호가 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요.";
+  w.hidden = !msg; // 비워 두면 문구도 숨김
+  w.classList.toggle("ok", !rule && same && !!v2);
+  w.textContent = msg;
+  w.setAttribute("role", !rule && same && v2 ? "status" : "alert");
+});
 function submitSignup(form) {
   const f = new FormData(form), pw = String(f.get("pw"));
   const val = (k) => String(f.get(k) || "").trim();
