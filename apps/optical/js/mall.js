@@ -382,7 +382,7 @@ const PAGE = {
     const count = { new: MD.state === "ok" ? newCount() : 0, sent: MD.asks.length };
     return `<div class="ib-head"><h1>제안·문의</h1><a class="back-btn" href="#my">내 매장으로</a></div>`
       + `<div class="dash"><nav class="ib-tabs" aria-label="제안·문의 구분">${INBOX_TABS.map(([k, tt, body]) => `<a class="ib-tab${k === cur[0] ? " on" : ""}" href="#inbox?tab=${k}"${k === cur[0] ? ' aria-current="page"' : ""}><span>${tt}</span><b>${count[k]}</b></a>`).join("")}</nav>`
-      + `<section class="ib-body">${cur[2]()}</section></div>`;
+      + `<section class="ib-body"><div class="inbox-cards">${cur[2]()}</div></section></div>`;
   },
   brands(_, q) { return listPage("brands", q); },
   items(_, q) { return listPage("items", q); },
@@ -457,9 +457,11 @@ const PAGE = {
     if (p) {
       const x = findItem(p.itemId), asked = askOf(p.itemId), ex = ITEMS.find((i) => i.id === p.itemId);
       const to = p.maker_id ? `item/${p.id}` : `item/${p.itemId}?from=${p.id}`;
-      const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "안경 자세히", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
+      const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "제품 정보", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
       read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p><div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
     }
+    // 받은 제안 한 건을 열었을 때: 왼쪽 목록 없이 그 제안의 내용만 보임 (목록으로 돌아가는 링크만 둠)
+    if (q.get("p") && p) return `<p class="back-row"><a class="back-btn" href="#inbox?tab=new">제안·문의 목록으로</a></p><div class="mail one">${read}</div>`;
     return head + `<div class="mail"><div class="lst"><nav class="tabs" aria-label="나눠 보기">${tabs.map(([k, name]) => `<a href="#proposals${k ? `?t=${k}` : ""}"${k === t ? ' aria-current="true"' : ""}>${name} ${pick(k).length}</a>`).join("")}</nav><ul>${list.map((x) => proposalRow(x, p?.id, t)).join("")}</ul></div>${read}</div>`;
   },
   ask(id) {
@@ -482,20 +484,23 @@ const MAIL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const MATCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.1 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function paintSent() { // 내 매장: 받은 제안, 보낸 샘플 문의 칸을 채움 (매장 정보 위쪽)
   const pr = $("#my-proposals"), as = $("#my-asks");
-  if (pr) pr.innerHTML = propList();
-  if (as) as.innerHTML = sentList();
+  if (pr) pr.innerHTML = propList(PREVIEW, "new");
+  if (as) as.innerHTML = sentList(PREVIEW, "sent");
 }
 // 검색창은 홈에서만 카드 아래로 옮기고, 다른 화면에서는 위쪽 줄(헤더)에 둠
 function restoreSearch() { const f = $("#search"), tools = $(".tools"); if (f && tools && f.parentElement !== tools.parentElement) tools.before(f); }
 function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (!f) return; f.hidden = base !== "home"; if (base === "home" && slot) slot.appendChild(f); } // 검색창은 메인화면에만
-const sentList = () => {
+const sentList = (limit = Infinity, key = "") => {
   const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "ok") : pill("안읽음")}</span></li>`;
-  return MD.asks.length ? `<ul class="sent">${MD.asks.map(row).join("")}</ul>` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
+  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>${key ? moreBtn(key, MD.asks.length) : ""}` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
 };
-const propList = () => MD.proposals.length ? `<ul class="plist">${MD.proposals.map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
+// 내 매장 미리보기: 처음에는 2개만 보이고 "더 보기"로 전체를 봄. 제안·문의 페이지는 전부 보임
+const PREVIEW = 2;
+const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기 (${n - PREVIEW}개)</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
+const propList = (limit = Infinity, key = "") => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>${key ? moreBtn(key, MD.proposals.length) : ""}` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
-const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 샘플 문의", sentList]]; // 제안·문의 페이지의 두 구역
+const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 두 구역
 // 제안을 본 것으로 표시. 저장에 실패하면 새 제안으로 되돌립니다.
 async function see(p) {
   if (p.seen_at) return;
