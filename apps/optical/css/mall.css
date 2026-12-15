@@ -961,3 +961,48 @@ h3.sec-h { justify-content: flex-start; }
 
 /* 제품 사진: 칸 비율을 지키며 안에 맞춤 (찌그러짐·확대 차이 줄이기) */
 img.art { object-fit: contain; }
+
+/* 긴 상세 글(sections·faq)이 들어와도 글자가 한 글자씩 꺾이지 않게: 좁은 칸에서는 띠를 2열로, 문단 사이를 띄움 */
+.pdp p { margin: 0 0 14px; line-height: 1.75; word-break: keep-all; overflow-wrap: break-word; }
+.pdp .tip { margin: 6px 0 18px; }
+.pdp .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.pdp .split .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pdp .split .strip > div { border-right: 0; border-bottom: 1px solid rgba(0, 0, 0, .12); padding: 14px 12px 10px 0; }
+.pdp .split .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); position: sticky; top: 84px; }
+.pdp .spec dt { min-width: 7em; word-break: keep-all; }
+.pdp .strip b, .pdp .strip span { overflow-wrap: break-word; word-break: keep-all; }
+@media (max-width: 900px) { .pdp .split { grid-template-columns: 1fr; } .pdp .split .grid-3 { position: static; } }
+
+/* 브랜드 이야기 (브랜드관·제품 상세) */
+.bstory { max-width: 760px; }
+.bstory p { margin: 0 0 14px; line-height: 1.8; }
+.bstory h3 { margin: 34px 0 10px; font-size: 19px; }
+.bstory .bq { margin: 0 0 20px; padding: 6px 0 6px 18px; border-left: 3px solid currentColor; font-size: 18px; line-height: 1.6; font-weight: 500; }
+.bstory .tl, .bstory .steps, .bstory .dots { margin: 0 0 14px; padding: 0; list-style: none; }
+.bstory .tl li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
+.bstory .steps li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
+.bstory .steps li b, .bstory .tl li b { font-weight: 600; }
+.bstory .dots li { position: relative; padding: 4px 0 4px 16px; line-height: 1.6; }
+.bstory .dots li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .5; }
+.bstory details { padding: 12px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
+.bstory summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
+.bstory details p { margin: 8px 0 0; }
+.pdp-brand { margin: 8px 0 28px; padding: 22px 24px; border-radius: var(--r, 12px); background: var(--warm, #f6f3ee); }
+.pdp-brand h3 { margin: 0 0 12px; }
+.pdp-brand .more { margin: 6px 0 0; }
+
+/* 제품 고유 특징 목록 */
+.pdp .pdp-points { margin: 6px 0 22px; padding: 0; list-style: none; }
+.pdp .pdp-points li { position: relative; padding: 8px 0 8px 22px; border-top: 1px solid rgba(0, 0, 0, .1); line-height: 1.6; }
+.pdp .pdp-points li::before { content: ""; position: absolute; left: 4px; top: 17px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
+
+/* 상세페이지 접기 */
+.pdp details.fold{border-top:1px solid var(--line,#e4e0d8);margin:0}
+.pdp details.fold:last-of-type{border-bottom:1px solid var(--line,#e4e0d8)}
+.pdp details.fold>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 2px;font-weight:700;font-size:1.02em}
+.pdp details.fold>summary::-webkit-details-marker{display:none}
+.pdp details.fold>summary::after{content:"+";font-weight:400;font-size:1.3em;line-height:1;color:#6b665c}
+.pdp details.fold[open]>summary::after{content:"\2212"}
+.pdp details.fold>.fold-b{padding:0 2px 14px}
+.pdp .fold-all{display:flex;gap:8px;justify-content:flex-end;margin:10px 0 4px}
+.pdp .fold-all button{font:inherit;font-size:.82em;padding:5px 11px;border:1px solid var(--line,#d9d4c9);background:#fff;border-radius:999px;cursor:pointer}

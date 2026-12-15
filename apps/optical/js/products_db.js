@@ -14,12 +14,36 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       "brands(id,name,motto,story,founded_year,target_ages)",
       "product_colors(color_name,color_group,sort)",
       "product_images(image_url,image_type,sort,rights_confirmed)",
-      "pages(copy,listing_type,approved_at)",
+      "pages(logo:copy->brand_page->>logo,listing_type,approved_at)",
     ].join(",");
-    const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc&limit=1000`;
-    const r = await fetch(url, { headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` } });
-    if (!r.ok) return;
-    const rows = await r.json();
+    // 제품이 1000개를 넘어도 다 읽도록 400개씩 나눠 한꺼번에 받는다 (서버가 한 번에 주는 행 수 제한 때문)
+    const base = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc,id.asc&product_images.image_type=eq.front`; // 목록에는 대표(정면) 사진만. 나머지는 상세를 열 때 읽음
+    const hdr = { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` };
+    const PAGE = 300, GROUP = 3, MAXP = 20;
+    const one = async (k) => {
+      for (let t = 0; t < 3; t++) {   // 한꺼번에 몰리면 실패할 수 있어 세 번까지 다시 시도
+        try {
+          const r = await fetch(`${base}&limit=${PAGE}&offset=${k * PAGE}`, { headers: hdr });
+          if (r.ok) return await r.json();
+        } catch { /* 다시 시도 */ }
+        await new Promise((res) => setTimeout(res, 400 * (t + 1)));
+      }
+      return null;
+    };
+    const profP = fetch(`${CONFIG.url.replace(/\/$/, "")}/rest/v1/brands?select=id,public_profile&limit=300`, { headers: hdr }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const rows = [];
+    for (let g = 0; g < MAXP; g += GROUP) {
+      const got = await Promise.all(Array.from({ length: GROUP }, (_, i) => one(g + i)));
+      let end = false;
+      for (const part of got) {
+        if (!part) continue;
+        rows.push(...part.filter((x) => x && x.id));
+        if (part.length < PAGE) end = true;
+      }
+      if (end) break;
+    }
+    if (!rows.length) return;
+    const profOf = new Map((await profP).map((b) => [b.id, b.public_profile]));
     // 제품별 문의 수 (DB 함수 product_inquiry_counts: 개수만 줌). 권한이 없으면 0으로 둠
     const inqCount = {};
     try {
@@ -44,6 +68,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
           price: "",
           motto: b.motto || "",
           story: b.story || "",
+          profile: profOf.get(key) || null, // 브랜드 이야기(긴 글). 없으면 null
           year: b.founded_year ?? undefined,
           // 고객층: 브랜드 웹의 주 손님 나이대 (young 20~30대, middle 40~50대, senior 60대 이상, kids 어린이·학생)
           ages: (Array.isArray(b.target_ages) ? b.target_ages : []).map((k) => ({ young: "20~30대", middle: "40~50대", senior: "60대 이상", kids: "어린이·학생" })[k]).filter(Boolean),
@@ -87,19 +112,40 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         frame: p.frame_shape || "",
         rim: p.rim_type || "",
         kind: p.product_type || "",
-        // 승인된 안경원용 상세페이지 문구(pages.copy). 없으면 null이고 mall.js가 기본 문구를 보여 줍니다.
-        detail: (() => {
-          const c = (Array.isArray(p.pages) ? p.pages : []).find((g) => g.listing_type === "optician" && g.approved_at)?.copy || null;
-          if (c?.brand_page?.logo) c.brand_page.logo = pubUrl(c.brand_page.logo);
-          // 브랜드 로고: 승인된 상세 문구에 있는 로고를 브랜드 목록에도 씁니다 (글자 원 대신)
+        // 승인된 안경원용 상세페이지 문구(pages.copy)는 목록에서 읽지 않고, 상세를 열 때 loadItemDetail로 읽습니다.
+        detail: undefined,
+        hasPage: (Array.isArray(p.pages) ? p.pages : []).some((g) => g.listing_type === "optician" && g.approved_at),
+        pageLogo: (() => {
+          const lg = (Array.isArray(p.pages) ? p.pages : []).find((g) => g.listing_type === "optician" && g.approved_at)?.logo || "";
+          const url = lg ? pubUrl(lg) : "";
           const bo = brands.find((x) => x.id === brandIds.get(key));
-          if (bo && !bo.logo && c?.brand_page?.logo) bo.logo = c.brand_page.logo;
-          return c;
+          if (bo && !bo.logo && url) bo.logo = url; // 브랜드 로고: 목록에도 씁니다 (글자 원 대신)
+          return url;
         })(),
       });
     }
     BRANDS = brands;
     ITEMS = items;
+    // 상세페이지 글과 사진 전부를 제품 하나만 읽어 옵니다 (목록은 가볍게 두기 위해)
+    const pubOf = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
+    window.loadItemDetail = async (id) => {
+      const it = ITEMS.find((i) => i.id === id);
+      if (!it || it.detail !== undefined) return;
+      it.detail = null; // 중복 요청 방지
+      try {
+        const base2 = `${CONFIG.url.replace(/\/$/, "")}/rest/v1`;
+        const [pg, im] = await Promise.all([
+          fetch(`${base2}/pages?product_id=eq.${id}&listing_type=eq.optician&approved_at=not.is.null&select=copy&limit=1`, { headers: hdr }).then((r) => (r.ok ? r.json() : [])),
+          fetch(`${base2}/product_images?product_id=eq.${id}&rights_confirmed=eq.true&select=image_url,image_type,sort&order=sort.asc`, { headers: hdr }).then((r) => (r.ok ? r.json() : [])),
+        ]);
+        const c = pg[0]?.copy || null;
+        if (c?.brand_page?.logo) c.brand_page.logo = pubOf(c.brand_page.logo);
+        it.detail = c;
+        const pics = im.filter((x) => x.image_url);
+        if (pics.length) it.photos = pics.map((x) => pubOf(x.image_url));
+      } catch { it.detail = null; }
+      if (typeof show === "function") show();
+    };
     const foot = document.querySelector("#foot");
     if (foot) foot.textContent = "지금 보이는 안경은 제품 표(DB)에서 읽어 왔습니다.";
     if (typeof show === "function") show();

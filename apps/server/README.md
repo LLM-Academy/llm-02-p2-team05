@@ -99,6 +99,6 @@ python -m venv .venv
 | `src/api/` | 웹이 부르는 주소 |
 | `src/agent/` | AI 기능. `prompts/`는 지시문, `designs/`는 디자인 AI가 불러 보는 틀 8종(`apps/web/templates/`의 상세페이지 시안 3종·카탈로그 틀 5종을 AI 규칙대로 옮긴 것), `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
-| `sql/` | Supabase에서 한 번 실행할 SQL |
+| `sql/` | Supabase에서 한 번 실행할 SQL. `sql/mock/`은 시연용 가상 브랜드·안경 DB를 만들고 넣는 스크립트 (설계 `docs/spec/20261215_db_mock_data_v2.md`) |
 | `main.py`, `vercel.json` | Vercel 배포용 |
 | `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음) |
