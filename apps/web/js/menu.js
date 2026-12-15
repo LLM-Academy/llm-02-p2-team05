@@ -116,11 +116,6 @@ function goodHTML(p, i) {
   });
 }
 
-/* 업체 정보 안: 도매몰과 로그아웃 */
-const bizMoreHTML = () => {
-  const up = mlUp().length;
-  return `<section class="links"><h2>안경원 도매몰</h2><p>안경원 사장님이 우리 안경을 보는 곳입니다.</p><ul><li><b>올린 안경</b><span>${up ? `${up}개` : "아직 없음"}</span><button type="button" data-look="mall">보고 고치기</button></li><li><b>받은 문의</b><span>${newAsks() ? `새 문의 ${newAsks()}개` : "새 문의 없음"}</span><button type="button" data-look="asks">문의 보기</button></li></ul></section>`;
-};
 
 function startMenu() {
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-mg]"); if (b) menuGo(b.dataset.mg); });
