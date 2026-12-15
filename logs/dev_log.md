@@ -282,3 +282,4 @@
 | 2026-12-15 | `so-jung0729` | docs/데일리: 12/15 사용 확인 자료 추가 | [#291](https://github.com/LLM-Academy/llm-02-p2-team05/pull/291) | [20261215_usage_check_daily.md](conversations/20261215_usage_check_daily.md) |
 | 2026-12-15 | `so-jung0729` | docs/기획: 기획 파트 인포그래픽 v4와 수치 데이터 정리 추가 | [#292](https://github.com/LLM-Academy/llm-02-p2-team05/pull/292) | [20261215_planning_infographic.md](conversations/20261215_planning_infographic.md) |
 | 2026-12-15 | `so-jung0729` | rename/발표: 기획 근거 자료 5개를 발표 backup으로 이동 | [#293](https://github.com/LLM-Academy/llm-02-p2-team05/pull/293) | [20261215_planning_files_move.md](conversations/20261215_planning_files_move.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 내 작업실에 카테고리 탭 줄 넣고 내 제품을 가로 블록 2칸과 선명한 사진으로 | [#295](https://github.com/LLM-Academy/llm-02-p2-team05/pull/295) | [20261215_web_workspace_tabs.md](conversations/20261215_web_workspace_tabs.md) |
