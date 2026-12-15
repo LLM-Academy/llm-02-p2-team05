@@ -1919,3 +1919,44 @@ body[data-screen="page"] main { position: relative; }
   .fm > div:not(.fm-head) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 }
 @media (min-width: 821px) and (prefers-reduced-motion: no-preference) { .fm:not([hidden]) { animation: fm-in .16s ease-out; } @keyframes fm-in { from { opacity: 0; transform: translateY(-6px); } } }
+
+/* 보낼 글 확인: 메일로 보내기 (send_flow.js sfMailHTML) */
+.pt-mail { margin: 18px 0 0; padding: 16px 18px; border: 1px solid #dfe4e8; border-radius: 4px; }
+.pt-mail h3 { margin: 0 0 12px; font-size: 17px; }
+.pt-to { display: grid; gap: 6px; font-size: 15px; } .pt-to span { font-weight: 600; }
+.pt-to input { min-height: 44px; padding: 8px 12px; border: 1px solid #c4cbcf; border-radius: 4px; font: inherit; font-size: 16px; }
+.pt-mail-in { margin: 14px 0 4px; font-size: 15px; }
+.pt-mail ul, .pt-mail ol { margin: 0; padding-left: 20px; font-size: 15px; color: #545b60; } .pt-mail li + li { margin-top: 2px; }
+.pt-mail .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-top: 14px; }
+.pt-mail .acts > * { margin: 0; width: auto; }
+.pt-mail .pt-tip { margin: 10px 0 0; font-size: 14px; color: #7a848c; }
+/* 웹 카탈로그 (#c= 링크, catalog.js bookwebHTML): 쪽을 세로로 이어 보여 줍니다 */
+.cat-web { display: grid; gap: 24px; justify-items: center; max-width: 620px; margin: 0 auto; padding: 24px 16px 48px; }
+.cat-web .cat-page { width: 100%; }
+.pt-mail .pt-to + .pt-to { margin-top: 12px; } .pt-mail p.pt-to { margin-bottom: 0; }
+.pt-subj { min-height: 44px; display: flex; align-items: center; padding: 8px 12px; border-radius: 4px; background: #f7f8f9; font-size: 16px; }
+.pt-to textarea { field-sizing: content; min-height: 280px; padding: 14px 16px; border: 1px solid #c4cbcf; border-radius: 4px; font: 400 16px/1.7 var(--kr); resize: vertical; }
+.pt-mail .pt-mail-in .link { margin-left: 8px; font-size: 15px; }
+.cat-web-bar { position: sticky; top: 0; z-index: 2; width: 100%; display: flex; justify-content: flex-end; margin: 0; padding: 8px 0; background: #fff; }
+@media print {
+  .cat-web-bar { display: none !important; }
+  .cat-web { display: block; max-width: none; margin: 0; padding: 0; }
+  .cat-web .cat-page { page: cata; width: 148mm; height: 209.500mm; aspect-ratio: auto; box-shadow: none; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+/* 메일 본문 미리보기 (받는 분이 보는 모양, 고칠 수 있음) */
+.pt-letter { min-height: 280px; padding: 18px 20px; border: 1px solid #c4cbcf; border-radius: 4px; background: #fff; font: 400 15px/1.7 var(--kr); color: var(--ink); overflow-wrap: anywhere; }
+.pt-letter:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pt-letter p { margin: 0 0 14px; } .pt-letter a { color: #1a5fb4; } .pt-letter small { color: #7a848c; }
+.pt-mail .caution { color: var(--check); }
+.pt-gmail { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e4e9ed; } .pt-gmail + .acts { margin-top: 18px; }
+.pt-mail .pt-ok .acts { justify-content: flex-start; margin-top: 8px; } .pt-mail .pt-ok a.main { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; text-decoration: none; }
+/* 보낼 메일 확인: 왼쪽 보내기와 첨부 파일, 오른쪽 메일(붙여 넣을 것) */
+.pt-mailgrid { grid-template-columns: 340px minmax(0, 1fr); }
+@media (max-width: 1100px) { .pt-mailgrid { grid-template-columns: minmax(0, 1fr); } }
+.pt-send > h2 { margin: 0 0 6px; } .pt-send .pt-to { display: grid; gap: 6px; margin: 12px 0 0; }
+.pt-send .pt-att { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid #e4e9ed; font-size: 20px; }
+.pt-send .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .pt-send .acts > * { margin: 0; }
+.pt-send .pt-tip { margin: 10px 0 0; font-size: 14px; color: #7a848c; }
+.pt-main .pt-body > h2 small { margin-left: 10px; font-size: 15px; font-weight: 400; color: var(--steel); }
+.pt-shop { border-top: 1px solid #e4e9ed; }
+.pt-send { position: sticky; top: 96px; max-height: calc(100vh - 112px); overflow: auto; } @media (max-width: 1100px) { .pt-send { position: static; max-height: none; } }

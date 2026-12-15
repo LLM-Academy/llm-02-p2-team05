@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "send", "sent", "ready", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -423,7 +423,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (screen === "home") homeMotion();
     inAfter();
@@ -620,12 +620,17 @@ $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = 
 $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
 
 /* 처음 열 때: 바이어 링크, 전체 화면 보기용 예시, 보통 */
-const demoScreen = new URLSearchParams(location.search).get("screen");
+const demoScreen = new URLSearchParams(location.search).get("screen"), shortId = new URLSearchParams(location.search).get("s");
+function boot() {
 if (location.hash.startsWith("#b=")) {
   shared = true; view = "buyer"; document.documentElement.lang = "en";
   const [link, made] = location.hash.slice(3).split(".");
   try { S = unpack(decode(link)); if (made) unpackFree(made).then((x) => { if (x) { S.look = { ...(cleanLook(S.look) || LOOK0), ...x }; render(); } }); document.title = S.a.name || "Eyewear"; render(); }
   catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>This link is incomplete</h1><p>Please ask the sender for the link again.</p></div>'; }
+} else if (location.hash.startsWith("#c=")) { // 웹 카탈로그 (catalog.js catLink)
+  shared = true; view = "bookweb";
+  try { catFromLink(location.hash.slice(3)); document.title = DB.site.name || "카탈로그"; render(); }
+  catch { $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><h1>링크가 온전하지 않습니다</h1><p>보낸 분께 링크를 다시 받아 주세요.</p></div>'; }
 } else if (demoScreen) {
   demo = true; MK = demoMarket();
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
@@ -635,6 +640,12 @@ if (location.hash.startsWith("#b=")) {
   if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "send", "sent", "ready"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
+}
+// 짧은 링크(?s=번호, share_link.js)로 열면 내용을 받아 온 뒤 엽니다. 못 받으면 안내만 보입니다
+if (shortId && !location.hash) {
+  shared = true; $(".top").hidden = $("#app").hidden = true; $("#full").hidden = false; $("#full").innerHTML = '<div class="wide"><p>여는 중입니다…</p></div>';
+  shortOpen(shortId).then((ok) => { if (ok) { $(".top").hidden = $("#app").hidden = false; $("#full").hidden = true; return boot(); } $("#full").innerHTML = '<div class="wide"><h1>링크를 찾지 못했습니다</h1><p>보낸 분께 링크를 다시 받아 주세요. This link could not be found.</p></div>'; });
+} else boot();
 startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
 startInputs(); // 정보 받기: 정보 확인이 스크롤을 따라 움직이게 (inputs.js)
 startMallLink(); // 안경원 도매몰 (mall_link.js)

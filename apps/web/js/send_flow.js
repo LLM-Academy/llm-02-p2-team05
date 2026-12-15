@@ -1,10 +1,10 @@
 // 보내기: 승인한 제품을 하나 또는 여러 개 골라 판매처마다 글과 파일을 준비합니다. 제품마다 하는 "만들기"와 따로입니다.
 // 준비하던 것은 DB.send, 보낸 기록은 DB.sent에 남습니다. 제품은 번호(p.id)로 적어 둡니다.
 // 안경원 웹의 안경원(send: true)에는 proposals 표로 바로 보내고, 다른 판매처는 글과 파일을 받아 대표님이 직접 보냅니다.
-const SF_STEPS = ["보낼 제품", "판매처 고르기", "보낼 글 확인", "보내기"];
+const SF_STEPS = ["보낼 제품", "판매처 고르기", "보낼 메일 확인", "보내기"];
 const SF_MAX = 600; // proposals.message의 글자 수
 let sfBusy = false, buyerBack = false; // buyerBack: 보내기에서 "받는 분 화면"을 연 상태
-const sfNew = (goods = [], at = 1) => ({ at, goods: goods.map(mlId), cat: false, shops: {}, text: {}, cur: "", one: at > 1, sent: false, bad: {} });
+const sfNew = (goods = [], at = 1) => ({ at, goods: goods.map(mlId), cat: true, shops: {}, text: {}, cur: "", one: at > 1, sent: false, bad: {} });
 const sfReady = () => goodsList().map(([p]) => p).filter((p) => kvOks(p).length);
 const sfItem = (id) => DB.items.find((p) => p.id === id);
 const sfGoods = () => DB.send.goods.map(sfItem);
@@ -64,6 +64,219 @@ function sfAI(id) { // 제품 하나를 보낼 때만. 매장 이름은 보내�
   });
 }
 
+/* 메일로 보내기. 도매몰('받은 제안')로 보내는 안경원에도 따로 메일을 보낼 수 있습니다.
+   실제 영업 메일처럼 씁니다: 인사·소개 → 고른 제품(사양, 상세페이지 링크) → 카탈로그(링크) → 거래 조건 → 부탁 → 서명(연락처).
+   메일 창에 자동으로 넣을 수 있는 것은 글자뿐입니다(mailto·Gmail 작성 주소는 받는 사람·제목·본문 글자만 받음).
+   그래서 두 가지를 같이 합니다: 글자 본문은 메일 창에 바로 넣고, 사진·링크 단추가 든 본문(HTML)은 클립보드에 복사해 두어 붙여 넣으면 되게 합니다.
+   도매가는 넣지 않습니다(승인한 홍보물에 없는 값). */
+const sfMailEdit = {}, sfMailBad = {}, sfMailSaid = {}; // 판매처마다 고친 본문({key, html}), 오류, 연 뒤 안내
+// 받는 사람: 대표님이 이 판매처에 적어 둔 주소(DB.mailTo, 저장됨) → 판매처 정보에 있는 주소(x.email) 순서로 채웁니다.
+// 실제 안경원은 도매몰에 연락처를 공개하지 않아(proposals_v1.sql shops 표) 비어 있습니다. 한 번 적으면 다음부터 채워집니다.
+let sfRcptSave = 0;
+const sfRcpt = (x) => (DB.mailTo?.[x.id] ?? x.email ?? "").trim();
+const sfRcptFrom = (x) => (DB.mailTo?.[x.id] !== undefined ? "지난번에 적은 주소" : x.email ? "판매처 정보의 주소" : "");
+const MAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+// 메일 프로그램은 주소가 길면 잘라 먹을 수 있어, 길면 AI 디자인을 뺀 짧은 링크(QR과 같음)를 씁니다
+const sfMailLink = () => { if (S.photo) return ""; const t = shareLink(); return t.length > 1500 ? t.replace(/(#b=[^.]*)\..*$/, "$1") : t; };
+const sfMailKey = (x) => sfKey(x) + sfHash(JSON.stringify([sfContact(), catNow(), CAT_KEYS.map(catSay)])); // 카탈로그를 바꾸면 고친 메일도 새로 씀
+const obj = (w) => (/[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "을" : "를"); // 받침 있으면 "을"
+// 서명에 넣을 연락처: 업체 정보(가입할 때 적은 담당자·연락처·지역)와 브랜드 정보의 연락받을 이메일. 예시 화면은 지어낸 값
+function sfContact() {
+  const b = USER?.user_metadata?.biz || (demo ? { person: "홍길동", phone: "010-0000-0000", area: "대구 북구" } : {});
+  return { brand: DB.site.name || b.shopName || "", person: b.person || "", phone: b.phone || "", area: b.area || "", email: catShown("email") || DB.brand.email || USER?.email || "" };
+}
+// 메일에는 QR을 넣지 않습니다: 메일은 화면에서 읽으니 링크 단추로 충분합니다. QR은 인쇄 카탈로그·상세페이지 PDF에 둡니다.
+// 거래 조건: 제품마다 같으면 한 번, 다르면 제품별로 적습니다. "문의"는 회신 때 안내로 씁니다
+function sfTerms(ps) {
+  return [["moq", "최소 주문"], ["lead", "납기"], ["sample", "샘플"]].map(([k, t]) => {
+    const vals = ps.map((p) => catFact(p, k)), say = (v) => (v === "문의" || !v ? "회신 주시면 안내드리겠습니다" : k === "lead" ? `주문 후 ${v}` : v);
+    if (vals.every((v) => !v)) return null;
+    return [t, new Set(vals).size === 1 ? say(vals[0]) : ps.map((p, i) => `${nameOf(p)} ${say(vals[i])}`).join(", ")];
+  }).filter(Boolean).concat([["도매가", "회신 주시면 안내드리겠습니다"]]);
+}
+// 받는 분이 볼 본문(HTML). 홍보 뉴스레터처럼 카탈로그가 메일 안에서 바로 보입니다:
+// 짧은 인사 → [표지 사진·브랜드 이름·한 줄 소개] → [브랜드 소개] → [제품마다 사진·설명·사양·상세페이지 단추, 좌우 번갈아] → [카탈로그 전체 보기·QR] → [거래 조건] → [연락처 띠] → 부탁·인사.
+// 사진과 단추는 누르면 그 제품 상세페이지로, 표지는 웹 카탈로그로 갑니다.
+// 메일 프로그램은 <style>을 지우는 곳이 많아 표(table)와 style 속성만 씁니다. 색은 카탈로그에서 고른 색(검정·베이지·흰색)을 따릅니다.
+// data-noplain: 글자 본문(메일 앱 창)에서는 뺄 부분
+const MAIL_LOOK = { dark: { bg: "#111111", ink: "#ffffff", soft: "#c9c9c9", key: "#f2c94c", keyInk: "#111111" }, beige: { bg: "#efede8", ink: "#1f1f1f", soft: "#5c5852", key: "#1f1f1f", keyInk: "#ffffff" }, white: { bg: "#ffffff", ink: "#1f1f1f", soft: "#5c5852", key: "#1f1f1f", keyInk: "#ffffff" } };
+function sfMailFirst(x) {
+  const ps = sfFor(x), c = sfContact(), y = catShown("year"), motto = catShown("motto"), strong = catShown("strengths"), story = catShown("story"), mall = forMall(x), e = esc;
+  const cat = catNow(), L = MAIL_LOOK[cat.look] || MAIL_LOOK.dark, book = shortLink(catLink(DB.send.goods)), brand = catSay("title") || c.brand || "저희 브랜드", end = catSay("end"); // 이름·맺는 말은 카탈로그 글
+  const font = "font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;";
+  const abs = (u) => (!u || u.startsWith("data:") ? u : new URL(u, location.href).href); // 메일 안의 그림 주소는 전체 주소여야 합니다
+  const pic = (p) => abs(withVer(p, x.kind, () => S.photo || sampleOf()));
+  const btn = (href, t, inv) => `<a href="${e(href)}" style="display:inline-block;padding:11px 20px;background:${inv ? L.key : "#1f1f1f"};color:${inv ? L.keyInk : "#ffffff"};text-decoration:none;border-radius:4px;font-weight:700;font-size:15px">${t}</a>`;
+  const specs = (p) => CAT_FACTS.filter(([k]) => cat.facts.includes(k) && !["moq", "lead", "sample"].includes(k)).map(([k, t]) => [t, catFact(p, k)]).filter(([, v]) => v); // 카탈로그 "보여 줄 정보"에서 고른 칸. 최소 주문·납기·샘플은 거래 조건 칸에
+  const card = (p, i) => {
+    const link = shortLink(withVer(p, x.kind, sfMailLink)) || book, src = pic(p), line = (cat.lines[p.id] || "").trim();
+    const img = `<td width="50%" style="width:50%;padding:12px;vertical-align:middle">${src ? `<a href="${e(link)}"><img src="${e(src)}" alt="${e(nameOf(p))} 사진" width="264" style="display:block;width:100%;max-width:264px;height:auto;border-radius:6px;border:0"></a>` : ""}</td>`;
+    const txt = `<td width="50%" style="width:50%;padding:12px;vertical-align:middle;${font}color:#1f1f1f">
+      <p style="margin:0 0 4px;font-size:13px;color:#7a746c">제품 ${i + 1}</p>
+      <p style="margin:0 0 8px;font-size:20px;font-weight:700;line-height:1.35">${e(nameOf(p))}</p>
+      ${line ? `<p style="margin:0 0 10px;font-size:15px;line-height:1.6">${e(line)}</p>` : ""}
+      <table data-kv role="presentation" style="border-collapse:collapse;margin:0 0 14px;font-size:14px;line-height:1.6">${specs(p).map(([k, v]) => `<tr><td style="padding:1px 10px 1px 0;color:#7a746c;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:1px 0">${e(v)}</td></tr>`).join("")}</table>
+      ${btn(link, "상세페이지 보기 →")}</td>`;
+    return `<tr><td style="padding:10px 12px;border-top:1px solid #e6e2dc"><table role="presentation" width="100%" style="border-collapse:collapse"><tr>${i % 2 ? txt + img : img + txt}</tr></table></td></tr>`;
+  };
+  const cover = ps.find((p) => p.id === cat.cover) || ps[0], coverSrc = cover && pic(cover);
+  const why = motto && strong ? ` 늘 "${e(motto)}"${obj(motto)} 목표로 만들고, 특히 ${e(strong)}에 공을 들입니다.` : motto ? ` 늘 "${e(motto)}"${obj(motto)} 목표로 만듭니다.` : strong ? ` 특히 ${e(strong)}에 공을 들입니다.` : "";
+  const who = `${c.area ? `${e(c.area)}에서 ` : ""}${y ? `${e(y)}부터 ` : ""}안경테를 만들고 있는 ${e(brand)}${c.person ? `의 ${e(c.person)}` : ""}입니다.`;
+  const reach = [c.person && `담당 ${e(c.person)}`, c.phone && `전화 ${e(c.phone)}`, c.email && `메일 <a href="mailto:${e(c.email)}" style="color:${L.ink}">${e(c.email)}</a>`].filter(Boolean).join(" &nbsp;|&nbsp; ");
+  const P = (t, more = "") => `<p style="margin:0 0 14px;${font}font-size:15px;line-height:1.7;color:#1f1f1f${more}">${t}</p>`;
+  return `${P(`${e(x.name)} ${x.send ? "사장님" : "담당자님"}, 안녕하세요.<br>${who}${why}`)}
+${P(mall ? `${e(x.name)}에 입점을 제안드리고 싶어 연락드렸습니다. 소개드리고 싶은 제품을 아래 카탈로그로 정리했습니다.` : `사장님 매장 손님들께 잘 맞을 만한 안경테를 ${ps.length > 1 ? `${ps.length}가지 ` : ""}골라, 아래에 카탈로그로 정리했습니다.`)}
+<table role="presentation" width="600" style="width:100%;max-width:600px;border-collapse:collapse;border:1px solid #e6e2dc;background:#ffffff;${font}">
+${coverSrc ? `<tr><td style="padding:0"><a href="${e(book)}"><img src="${e(coverSrc)}" alt="${e(brand)} 카탈로그 표지" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>` : ""}
+<tr><td style="padding:26px 28px 24px;background:${L.bg};color:${L.ink}">
+  <p style="margin:0 0 6px;font-size:13px;letter-spacing:2px;color:${L.soft}">CATALOG${/\d{4}/.test(y) ? ` · SINCE ${y.match(/\d{4}/)[0]}` : ""}</p>
+  <p style="margin:0 0 8px;font-size:30px;font-weight:800;line-height:1.2">${e(brand)}</p>
+  ${motto ? `<p style="margin:0 0 16px;font-size:17px;line-height:1.5">${e(motto)}</p>` : ""}
+  <p data-noplain style="margin:0"><span style="display:inline-block;padding:5px 14px;border-radius:20px;background:${L.key};color:${L.keyInk};font-size:13px;font-weight:700">사진이나 단추를 누르면 상세페이지로 바로 연결됩니다</span></p></td></tr>
+${story || strong ? `<tr><td style="padding:22px 28px;background:#f7f5f1;color:#1f1f1f;font-size:15px;line-height:1.7">${story ? `<p style="margin:0 0 8px">${e(story)}</p>` : ""}${strong ? `<p style="margin:0"><b>우리만의 강점</b> &nbsp;${e(strong)}</p>` : ""}</td></tr>` : ""}
+${ps.map(card).join("\n")}
+<tr><td style="padding:22px 28px;border-top:1px solid #e6e2dc"><table role="presentation" width="100%" style="border-collapse:collapse"><tr>
+  <td style="vertical-align:middle;${font}color:#1f1f1f"><p style="margin:0 0 6px;font-size:17px;font-weight:700">전체 카탈로그</p><p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#5c5852">브랜드 소개와 모든 제품을 한 번에 보실 수 있습니다. 카탈로그 화면에서 PDF로 저장해 인쇄하셔도 됩니다.</p>${btn(book, "카탈로그 전체 보기")}</td></tr></table></td></tr>
+
+<tr><td style="padding:20px 28px;background:#f7f5f1;color:#1f1f1f"><p style="margin:0 0 8px;font-size:16px;font-weight:700">거래 조건</p><table data-kv role="presentation" style="border-collapse:collapse;font-size:14px;line-height:1.7">${sfTerms(ps).map(([k, v]) => `<tr><td style="padding:1px 14px 1px 0;color:#7a746c;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:1px 0">${e(v)}</td></tr>`).join("")}</table></td></tr>
+<tr><td style="padding:18px 28px;background:${L.bg};color:${L.ink};font-size:14px;line-height:1.7;text-align:center">${end ? `<span style="display:block;margin:0 0 8px;font-size:15px">${e(end)}</span>` : ""}<b>${e(brand)}</b>${c.area ? ` · ${e(c.area)}` : ""}${reach ? `<br>${reach}` : ""}</td></tr>
+</table>
+${P(mall ? "입점 절차와 공급 조건을 알려 주시면 맞춰 준비하겠습니다." : "샘플을 먼저 보내 드려도 괜찮을까요? 편하실 때 회신이나 전화 주시면 바로 보내 드리겠습니다.", ";margin-top:20px")}
+${P(`감사합니다.<br>${e(c.person || brand)} 드림`)}`;
+}
+// 붙여 넣은 글에 든 스크립트·이벤트 속성은 지웁니다 (고친 본문을 다시 그릴 때 쓰므로)
+function sfClean(html) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  t.content.querySelectorAll("script,style,iframe,object,embed,link,meta").forEach((n) => n.remove());
+  t.content.querySelectorAll("*").forEach((n) => [...n.attributes].forEach((a) => { if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); }));
+  return t.innerHTML;
+}
+const sfMailHTMLBody = (x) => { const t = sfMailEdit[x.id]; return t && t.key === sfMailKey(x) ? t.html : sfMailFirst(x); };
+// 글자 본문(메일 앱·Gmail 작성 창용): 사진·안내 띠는 빼고, 단추와 링크는 "글씨: 주소"로, 표 칸은 한 칸씩 띄어 씁니다
+function sfMailPlain(html) {
+  const box = document.createElement("div"); box.innerHTML = html;
+  box.querySelectorAll("[data-noplain],img").forEach((n) => n.remove());
+  box.querySelectorAll("a").forEach((a) => { const h = a.getAttribute("href") || "", t = a.textContent.trim(); if (!t) return a.remove(); a.replaceWith(h.startsWith("mailto:") || h === t ? t : `${t.replace(/\s*→$/, "")}: ${h}`); });
+  box.querySelectorAll("table[data-kv] tr").forEach((r) => r.cells.length === 2 && r.cells[0].append(":")); // 이름-값 표(사양, 거래 조건)
+  box.style.cssText = "position:fixed;left:-9999px;top:0;width:600px;white-space:normal";
+  document.body.append(box);
+  const t = box.innerText.replace(/ /g, " ").replace(/\t+/g, " ").replace(/[ ]+\n/g, "\n").replace(/\n[ ]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  box.remove();
+  return t;
+}
+function sfMail(x) {
+  const brand = DB.site.name || "", html = shortSwap(sfMailHTMLBody(x)); // 고친 글 안의 긴 링크도 짧은 링크가 생겼으면 바꿈
+  const subject = forMall(x) ? `${brand ? `[${brand}] ` : ""}${x.name} 입점 제안드립니다` : `${brand ? `[${brand}] ` : ""}매장에 맞을 안경테 샘플 제안드립니다`;
+  return { subject, html, text: sfMailPlain(html) };
+}
+// 오른쪽: 받는 분이 볼 메일 (제목과 본문, 고칠 수 있음)
+function sfLetterHTML(x) {
+  const id = esc(x.id), own = sfMailEdit[x.id]?.key === sfMailKey(x), m = sfMail(x), c = sfContact();
+  const miss = [!c.phone && "연락처", !c.person && "담당자 이름"].filter(Boolean);
+  return `<div class="pt-mail"><p class="pt-to"><span>제목</span><span class="pt-subj">${esc(m.subject)}</span></p>
+    <div class="pt-to"><span id="sf-mail-l">본문 <small>받는 분이 보는 모양입니다. 눌러서 고칠 수 있습니다. 카탈로그 부분은 카탈로그 설정을 따릅니다.</small></span><div id="sf-mail" class="pt-letter" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="sf-mail-l" data-id="${id}">${m.html}</div></div>
+    <p class="pt-mail-in"><button type="button" class="link" data-sf="mail-reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button><button type="button" class="link" data-look="cata">카탈로그 고치기</button></p>
+    ${miss.length ? `<p class="pt-mail-in caution">서명에 ${miss.join("과 ")}이 없습니다. <button type="button" class="link" data-do="biz">업체 정보</button>에 적으면 들어갑니다.</p>` : ""}</div>`;
+}
+// 왼쪽: 받는 사람, 보내기 단추, 첨부 파일
+function sfSendHTML(x, files) {
+  const id = esc(x.id), said = sfMailSaid[x.id];
+  gmailLoad();
+  const btn = (w, cls, t) => `<button type="button" class="${cls}" data-sf="mail" data-v="${id}" data-w="${w}">${t}</button>`;
+  return `<h2>${x.send ? "메일로도 보내기" : "메일 보내기"}</h2>${x.send ? "<p class=\"pt-mail-in\">도매몰 '받은 제안'은 다음 화면에서 보냅니다. 사장님 메일로도 보낼 수 있습니다.</p>" : ""}
+    <label class="pt-to"><span>받는 사람</span><input id="sf-to" data-id="${id}" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="판매처 메일 주소" value="${esc(sfRcpt(x))}"></label>
+    <p class="pt-mail-in pt-from">${sfRcptFrom(x) ? `${sfRcptFrom(x)}를 넣었습니다. 고치면 다음에도 이 주소가 들어갑니다.` : x.send ? "안경원 메일 주소는 도매몰에 공개되지 않습니다. 알고 계시면 적어 주세요. 한 번 적으면 다음부터 들어갑니다." : "이 판매처의 메일 주소가 아직 없습니다. 적어 두면 다음부터 들어갑니다."}</p>
+    ${sfMailBad[x.id] ? `<p class="error" role="alert">${esc(sfMailBad[x.id])}</p>` : ""}
+    ${said?.draft !== undefined ? `<div class="pt-ok" role="status"><p>Gmail 임시보관함에 만들었습니다${said.who ? ` (${esc(said.who)})` : ""}. 열어서 확인한 뒤 보내기를 눌러 주세요.</p><p class="acts"><a class="main" href="${esc(gmailOpenURL(said))}" target="_blank" rel="noopener">Gmail에서 열기</a></p></div>`
+      : said ? `<p class="pt-ok" role="status">${esc(said)}</p>` : ""}
+    ${gmailOn() ? `<div class="pt-gmail"><p class="acts"><button type="button" class="main" data-sf="gmail-draft" data-v="${id}"${gm.busy ? " disabled" : ""}>${gm.busy === x.id ? "Gmail에 만드는 중" : "Gmail 임시보관함에 바로 만들기"}</button></p>
+      <p class="pt-tip">오른쪽 모양 그대로(사진·링크 단추) 대표님 Gmail 임시보관함에 메일이 만들어집니다. 처음 한 번 Google 로그인과 허락 창이 뜹니다. 보내기는 Gmail에서 직접 누릅니다.</p></div>` : ""}
+    <p class="acts">${btn("gmail", gmailOn() ? "sub" : "main", "Gmail로 열기")}${btn("app", "sub", "메일 앱으로 열기")}</p>
+    <p class="pt-tip">받는 사람·제목·본문 글이 들어간 메일 창이 열립니다. 사진과 단추가 든 본문은 클립보드에 복사해 두니, 메일 창 본문을 모두 지우고(Ctrl+A) 붙여 넣으면(Ctrl+V) 오른쪽 모양 그대로 들어갑니다. Gmail은 로그인하지 않았으면 Google 로그인부터 나옵니다. 저절로 보내지지는 않습니다.</p>
+    ${files ? `<h2 class="pt-att">첨부 파일</h2><p class="pt-tip">메일 창에서 클립 단추로 붙여 주세요. 먼저 'PDF 받기'로 저장합니다 (인쇄 창에서 'PDF로 저장'). 메일 창에는 파일을 자동으로 붙일 수 없습니다.</p><ul>${files}</ul>` : ""}`;
+}
+async function sfOpenMail(id, where) {
+  const x = sfPicked().find((y) => y.id === id);
+  if (!x) return;
+  const to = sfRcpt(x);
+  delete sfMailBad[id]; delete sfMailSaid[id];
+  if (to && !MAIL_RE.test(to)) { sfMailBad[id] = "받는 사람 메일 주소를 확인해 주세요. 예: hello@naver.com"; return render(); }
+  const { subject, html, text } = sfMail(x), q = encodeURIComponent;
+  let copied = false;
+  try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]); copied = true; } catch { /* 클립보드를 못 쓰는 브라우저 */ }
+  const body = text.replace(/\r?\n/g, "\r\n"); // 메일 줄바꿈은 CRLF (RFC 6068)
+  if (where === "gmail") window.open(`https://accounts.google.com/ServiceLogin?service=mail&continue=${q(`https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(subject)}&body=${q(body)}`)}`, "_blank", "noopener"); // 로그인 안 했으면 Google 로그인 뒤 작성 창으로 (바로 열면 Gmail 소개 페이지로 감, 2026-12-15 확인)
+  else { const a = document.createElement("a"); a.href = `mailto:${to}?subject=${q(subject)}&body=${q(body)}`; a.click(); } // 주소는 위에서 글자를 거른 뒤라 그대로 넣습니다
+  sfMailSaid[id] = copied ? "메일 창을 열었습니다. 사진과 단추가 든 본문을 복사해 두었으니, 본문을 모두 지우고 붙여 넣어 주세요." : "메일 창을 열었습니다. 이 브라우저는 꾸민 본문을 복사하지 못해 글자 본문만 들어갔습니다.";
+  render();
+}
+
+/* Gmail에 바로 만들기: 대표님 Gmail의 임시보관함에 사진·링크 단추가 든 메일을 그대로 만듭니다. 보내기는 대표님이 Gmail에서 누릅니다.
+   Google 로그인 창(Google Identity Services 토큰 방식)으로 gmail.compose 권한을 받아, 브라우저에서 바로 Gmail API drafts.create를 부릅니다.
+   토큰은 이 창의 메모리에만 두고 저장하지 않으며, 서버로 보내지 않습니다.
+   근거: developers.google.com/workspace/gmail/api/guides/drafts, .../reference/rest/v1/users.drafts/create, developers.google.com/identity/oauth2/web/guides/use-token-model
+   설정과 제약(Restricted 권한, 시험 사용자 100명, 7일 만료): docs/spec/20261215_gmail_draft_v1.md */
+const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.compose";
+const gm = { client: null, token: "", until: 0, wait: null, busy: "" }; // wait: 로그인 창이 끝나면 할 일
+const gmailOn = () => !!(typeof AUTH_CONFIG !== "undefined" && AUTH_CONFIG.googleClientId);
+// 로그인 창은 버튼을 누른 그 순간에 열어야 막히지 않으므로, 메일 칸을 그릴 때 미리 불러 둡니다
+function gmailLoad() {
+  if (!gmailOn() || gm.client || document.getElementById("gsi")) return;
+  const s = Object.assign(document.createElement("script"), { id: "gsi", src: "https://accounts.google.com/gsi/client", async: true });
+  s.onload = () => { gm.client = google.accounts.oauth2.initTokenClient({ client_id: AUTH_CONFIG.googleClientId, scope: GMAIL_SCOPE, callback: gmailGot, error_callback: () => gmailFail("Google 로그인 창이 닫혔습니다.") }); };
+  document.head.append(s);
+}
+function gmailGot(r) {
+  const job = gm.wait; gm.wait = null;
+  if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, GMAIL_SCOPE)) return gmailFail("Gmail 임시보관함에 쓰는 권한을 허락해야 만들 수 있습니다.");
+  gm.token = r.access_token; gm.until = Date.now() + (Number(r.expires_in) || 3000) * 1000 - 60e3;
+  job?.();
+}
+function gmailFail(t) { const id = gm.busy; gm.busy = ""; gm.wait = null; if (id) { sfMailBad[id] = t; render(); } }
+// 글자를 base64로 (UTF-8). MIME 한 줄은 76자까지
+const gmB64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const b64Text = (t) => gmB64(new TextEncoder().encode(t));
+const wrap76 = (t) => t.replace(/.{76}/g, "$&\r\n");
+// 본문 안의 data: 그림(직접 올린 사진)은 메일에 붙인 그림(cid)으로 바꿉니다. 인터넷 주소 그림은 그대로 둡니다
+function gmailMime({ to, subject, html, text }) {
+  const parts = [], rel = `rel_${crypto.randomUUID()}`, alt = `alt_${crypto.randomUUID()}`;
+  const body = html.replace(/src="(data:(image\/[a-z+]+);base64,([^"]+))"/g, (m, all, type, data) => { const cid = `img${parts.length}@eyeon`; parts.push({ cid, type, data }); return `src="cid:${cid}"`; });
+  const page = `<!DOCTYPE html><html><body style="font-family:sans-serif;font-size:15px;line-height:1.7">${body}</body></html>`;
+  return [to && `To: ${to}`, `Subject: =?UTF-8?B?${b64Text(subject)}?=`, "MIME-Version: 1.0", `Content-Type: multipart/related; boundary="${rel}"`, "",
+    `--${rel}`, `Content-Type: multipart/alternative; boundary="${alt}"`, "",
+    `--${alt}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap76(b64Text(text)),
+    `--${alt}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", wrap76(b64Text(page)), `--${alt}--`,
+    ...parts.flatMap((p) => [`--${rel}`, `Content-Type: ${p.type}`, "Content-Transfer-Encoding: base64", `Content-ID: <${p.cid}>`, "Content-Disposition: inline", "", wrap76(p.data)]),
+    `--${rel}--`, ""].filter((l) => l !== false && l !== undefined && l !== null).join("\r\n");
+}
+async function gmailDraft(id) {
+  const x = sfPicked().find((y) => y.id === id);
+  if (!x || gm.busy) return;
+  const to = sfRcpt(x);
+  delete sfMailBad[id]; delete sfMailSaid[id];
+  if (to && !MAIL_RE.test(to)) { sfMailBad[id] = "받는 사람 메일 주소를 확인해 주세요. 예: hello@naver.com"; return render(); }
+  if (!gm.client) { sfMailBad[id] = "Google 로그인 도구를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요."; gmailLoad(); return render(); }
+  gm.busy = id;
+  const run = async () => {
+    render();
+    const raw = b64Text(gmailMime({ to, ...sfMail(x) })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const call = (path, init) => fetch(`https://gmail.googleapis.com/gmail/v1/users/me/${path}`, { ...init, headers: { Authorization: `Bearer ${gm.token}`, "Content-Type": "application/json" } });
+    try {
+      const r = await call("drafts", { method: "POST", body: JSON.stringify({ message: { raw } }) });
+      if (r.status === 401) { gm.token = ""; throw new Error("다시 로그인이 필요합니다. 한 번 더 눌러 주세요."); }
+      if (!r.ok) throw new Error(r.status === 403 ? "Gmail 권한이 없습니다. 이 Google 계정이 시험 사용자로 등록되어 있는지 확인해 주세요." : r.status === 413 ? "사진이 커서 메일을 만들지 못했습니다." : "Gmail에 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
+      const d = await r.json(), me = await call("profile").then((p) => (p.ok ? p.json() : {})).catch(() => ({}));
+      sfMailSaid[id] = { draft: d.message?.id || "", who: me.emailAddress || "" };
+    } catch (e) { sfMailBad[id] = e.message || "Gmail에 만들지 못했습니다."; }
+    gm.busy = ""; render();
+  };
+  if (gm.token && Date.now() < gm.until) return run();
+  gm.wait = run;
+  gm.client.requestAccessToken(gm.token ? { prompt: "" } : {}); // 처음에는 계정 고르기·허락 창, 토큰이 끝난 뒤에는 창 없이 다시 받음
+}
+// 만든 임시 메일을 Gmail에서 엽니다 (누른 계정으로). 주소 형식은 Gmail 화면 주소라 바뀔 수 있습니다 [미검증]
+const gmailOpenURL = (s) => `https://mail.google.com/mail/${s.who ? `?authuser=${encodeURIComponent(s.who)}` : "u/0/"}#drafts${s.draft ? `?compose=${s.draft}` : ""}`;
+
 /* 화면 */
 const sfBar = (say, back, next) => `<div class="kd-bar"><p>${say}</p><p class="acts">${back ? `<button type="button" class="link" data-sf="at" data-v="${back}">이전</button>` : ""}${next}</p></div>`;
 const sfTo = (v, t, ok) => `<button type="button" class="main" data-sf="at" data-v="${v}"${ok ? "" : " disabled"}>${t}</button>`;
@@ -77,7 +290,7 @@ function sfStep1() {
   };
   return `<div class="head"><h1>보낼 제품 고르기</h1></div><p class="tip">상세페이지를 승인한 제품을 하나 또는 여러 개 골라 주세요. 어떤 유형을 보낼지는 판매처에 맞춰 자동으로 정합니다.</p>
     <ul class="sf-rows">${all.map(row).join("")}</ul>
-    <label class="sf-cat"><input type="checkbox" data-sf-cat${d.cat ? " checked" : ""}${n ? "" : " disabled"}><span><b>카탈로그도 함께 보내기</b><small>${n ? `고른 제품 ${n}개와 브랜드 소개를 담은 책자입니다. 직접 보내는 판매처에만 함께 넣습니다.` : "제품을 먼저 골라 주세요."}</small></span></label>
+    <label class="sf-cat"><input type="checkbox" data-sf-cat${d.cat ? " checked" : ""}${n ? "" : " disabled"}><span><b>카탈로그도 함께 보내기</b><small>${n ? `고른 제품 ${n}개와 브랜드 소개를 담은 인쇄용 PDF를 첨부 파일로 준비합니다. 메일 본문에는 이 칸과 상관없이 카탈로그가 늘 들어갑니다.` : "제품을 먼저 골라 주세요."}</small></span></label>
     ${sfBar(n ? `제품 ${n}개${d.cat ? "와 카탈로그 1권을" : "를"} 보냅니다.` : "", 0, sfTo(2, n ? "판매처 고르기" : "제품을 골라 주세요", n))}`;
 }
 /* 2. 판매처 고르기 */
@@ -105,10 +318,11 @@ function sfStep2() {
     ${sfBar("아직 아무것도 보내지 않습니다.", 1, sfTo(3, on.length ? `${on.length}곳에 보낼 글 보기` : "보낼 곳을 골라 주세요", on.length))}`;
 }
 /* 3. 보낼 글 확인 */
-function sfFileHTML(p, k) { // PDF, 링크, QR
+function sfFileHTML(p, k, att) { // PDF, 링크, QR. att: 메일 첨부 칸이라 PDF와 미리보기만 (링크는 메일 본문에 있음)
   const at = `data-i="${DB.items.indexOf(p)}" data-v="${k}"`, name = esc(nameOf(p)), local = /^(localhost|127\.|\[::1\]|$)/.test(location.hostname), note = (t) => `<p class="caution">${t}</p>`;
   const btn = (sf, t) => `<button type="button" class="link" data-sf="${sf}" ${at} aria-label="${name} ${t}">${t}</button>`;
   return withVer(p, k, () => {
+    if (att) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>`;
     if (S.photo) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>${note("직접 올린 사진은 링크에 담기지 않습니다. PDF로 보내 주세요.")}`;
     const qr = qrSVG();
     return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("link", "링크 복사하기")}${btn("see", "받는 분 화면")}</p>
@@ -120,18 +334,19 @@ function sfStep3() {
   const d = DB.send, list = sfPicked(), x = list.find((y) => y.id === d.cur) || list[0], ps = sfFor(x), id = esc(x.id), text = sfText(x), own = sfOwn(x), bad = list.filter(sfWrong);
   const edits = AI.busy.msg ? "" : `<button type="button" class="link" data-sf="reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button>${AI.text && ps.length === 1 ? `<button type="button" class="link" data-ai="msg:${id}">AI로 다시 쓰기</button>` : ""}`;
   const how = x.send ? `안경원 웹의 '받은 제안'에 글${ps.some((p) => !p.photo) ? "과 상세페이지 링크가" : "이"} 올라갑니다.${ps.length > 1 ? " 제품마다 한 건씩 올라가고 글은 같습니다." : ""}${ps.some((p) => p.photo) ? " 직접 올린 사진이 있는 상세페이지는 아직 함께 보낼 수 없습니다." : ""}`
-    : forMall(x) ? "글을 복사해 입점 신청서에 붙여 넣고, PDF를 함께 올려 주세요." : "글을 복사해 문자나 메일에 붙여 넣고, 링크나 PDF를 함께 보내 주세요.";
+    : "";
   const tabs = list.length > 1 ? `<div class="pt-tabs sf-tabs" role="group" aria-label="판매처">${list.map((y) => `<button type="button" class="pt-tab" data-sf="cur" data-v="${esc(y.id)}" aria-pressed="${y === x}"><b>${esc(y.name)}</b><small>제품 ${sfFor(y).length}개</small></button>`).join("")}</div>` : "";
-  const files = ps.map((p) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${withVer(p, x.kind, () => viewHTML("page"))}</div></div><div><h3>${esc(nameOf(p))}</h3><p>${kvName(x.kind)}용 상세페이지</p>${sfFileHTML(p, x.kind)}</div></li>`).join("");
-  const book = sfCat(x) ? `<li><div class="sf-book" inert aria-hidden="true"><div class="cat-page look-${catNow().look}">${catPages()[0][2]}</div></div><div><h3>카탈로그</h3><p>고른 제품 ${d.goods.length}개를 담은 책자</p><p class="sf-get"><button type="button" class="link" data-sf="cat" aria-label="카탈로그 PDF 받기">PDF 받기</button></p></div></li>` : "";
-  return `<div class="head"><h1>보낼 글 확인</h1></div><p class="tip">판매처마다 글을 따로 준비했습니다. 읽어 보고 고쳐 주세요.</p>
-    <div class="pt-grid"><section class="pt-main" aria-label="보낼 글">${tabs}
-      <div class="pt-body"><h2><label for="sf-text">${esc(x.name)}에 보낼 글</label><small>${forMall(x) ? "입점 신청서용 소개 글" : "샘플 제안 메시지"}</small></h2>
-      ${AI.busy.msg ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="sf-text" data-id="${id}" rows="11">${esc(text)}</textarea>`}
+  const files = ps.map((p) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${withVer(p, x.kind, () => viewHTML("page"))}</div></div><div><h3>${esc(nameOf(p))}</h3><p>${kvName(x.kind)}용 상세페이지</p>${sfFileHTML(p, x.kind, true)}</div></li>`).join("");
+  const book = d.cat ? `<li><div class="sf-book" inert aria-hidden="true"><div class="cat-page look-${catNow().look}">${catPages()[0][2]}</div></div><div><h3>카탈로그</h3><p>고른 제품 ${d.goods.length}개를 담은 인쇄용 책자</p><p class="sf-get"><button type="button" class="link" data-sf="cat" aria-label="카탈로그 PDF 받기">PDF 받기</button></p></div></li>` : "";
+  const shop = x.send ? `<section class="pt-body pt-shop"><h2><label for="sf-text">도매몰 '받은 제안'에 올라갈 글</label><small>다음 화면에서 보냄</small></h2>
+      ${AI.busy.msg ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="sf-text" data-id="${id}" rows="8">${esc(text)}</textarea>`}
       <p class="pt-info"><span>승인한 홍보물에 있는 사실만 썼습니다. 도매가는 넣지 않습니다.</span><span id="sf-n">${text.length}자</span></p>
       ${checkNote(own?.check)}${errHTML("msg")}<p class="error" role="alert" id="sf-bad">${esc(sfWrong(x))}</p>${edits ? `<p class="acts">${edits}</p>` : ""}
-      ${withVer(ps[0], x.kind, () => pitchImagesHTML(x))}<p class="pt-how">${how}</p></div></section>
-    <aside class="pt-files" aria-label="함께 보낼 파일"><h2>함께 보낼 것</h2><ul>${files}${book}</ul><p class="pt-tip">인쇄 창이 열리면 프린터에서 'PDF로 저장'을 고르세요.</p></aside></div>
+      ${withVer(ps[0], x.kind, () => pitchImagesHTML(x))}<p class="pt-how">${how}</p></section>` : "";
+  return `<div class="head"><h1>보낼 메일 확인</h1></div><p class="tip">판매처마다 메일을 따로 준비했습니다. 오른쪽 메일을 읽고 고친 뒤, 왼쪽에서 보내 주세요.</p>
+    <div class="pt-grid pt-mailgrid"><aside class="pt-files pt-send" aria-label="보내기">${sfSendHTML(x, files + book)}</aside>
+    <section class="pt-main" aria-label="보낼 메일">${tabs}
+      <div class="pt-body"><h2>${esc(x.name)}에 보낼 메일<small>${forMall(x) ? "입점 제안" : "샘플 제안"}</small></h2>${sfLetterHTML(x)}</div>${shop}</section></div>
     ${sfBar(bad.length ? `${bad.map((y) => esc(y.name)).join(", ")}: 보내기 전에 고쳐 주세요.` : "다음 화면에서 한 번 더 확인하고 보냅니다.", 2, sfTo(4, "보내기 전 확인", true))}`;
 }
 /* 4. 보내기 */
@@ -141,7 +356,7 @@ function sfStep4() {
   const state = (x) => { const ok = !left.includes(x); return `<span class="state${ok ? " share" : ""}">${ok ? "보냄" : sfBusy ? "보내는 중" : "보내기 전"}</span>`; };
   const row = (x) => {
     const err = d.bad[x.id] || (!d.sent && !noName && left.includes(x) ? sfWrong(x) : "");
-    return `<li><div><b>${esc(x.name)}</b><small>${esc(x.what)}</small></div><div><span>${sfFor(x).map((p) => esc(nameOf(p))).join(", ")}</span><small>${sfWith(x)}</small>${err ? `<p class="error" role="alert">${esc(err)}</p>` : ""}</div>${x.send ? state(x) : `<span class="sf-own"><button type="button" class="sub" data-sf="copy" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 글 복사하기">글 복사하기</button><button type="button" class="sub" data-sf="files" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 링크와 PDF 받기">PDF·링크 받기</button></span>`}</li>`;
+    return `<li><div><b>${esc(x.name)}</b><small>${esc(x.what)}</small></div><div><span>${sfFor(x).map((p) => esc(nameOf(p))).join(", ")}</span><small>${sfWith(x)}</small>${err ? `<p class="error" role="alert">${esc(err)}</p>` : ""}</div>${x.send ? `<span class="sf-own">${state(x)}<button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button></span>` : `<span class="sf-own"><button type="button" class="sub" data-sf="copy" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 글 복사하기">글 복사하기</button><button type="button" class="sub" data-sf="files" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 링크와 PDF 받기">PDF·링크 받기</button><button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button></span>`}</li>`;
   };
   const part = (t, why, l) => (l.length ? `<section class="sf-part"><h2>${t}</h2><p>${why}</p><ul class="sf-last">${l.map(row).join("")}</ul></section>` : "");
   const checksOf = new Map(list.flatMap((x) => sfFor(x).map((p) => [p, withVer(p, x.kind, () => warnHTML(p))])));
@@ -247,6 +462,9 @@ document.addEventListener("click", (e) => {
   if (sf === "pdf") return sfPrint(p, v);
   if (sf === "cat") return sfPrintCat();
   if (sf === "send") return sfSend();
+  if (sf === "mail") return sfOpenMail(v, b.dataset.w);
+  if (sf === "gmail-draft") return gmailDraft(v);
+  if (sf === "mail-reset") { delete sfMailEdit[v]; return render(); }
   const d = DB.send;
   if (sf === "reset") { delete d.text[v]; return render(); }
   if (sf === "cur") { d.cur = v; AI.err.msg = ""; render(); return document.querySelector(`[data-sf="cur"][data-v="${CSS.escape(v)}"]`)?.focus(); }
@@ -269,6 +487,8 @@ document.addEventListener("change", (e) => {
   render(); document.querySelector(self)?.focus();
 });
 document.addEventListener("input", (e) => {
+  if (e.target.id === "sf-to") { DB.mailTo = { ...DB.mailTo, [e.target.dataset.id]: e.target.value.trim() }; clearTimeout(sfRcptSave); sfRcptSave = setTimeout(save, 600); return; } // 판매처마다 저장
+  if (e.target.id === "sf-mail") { const m = sfPicked().find((y) => y.id === e.target.dataset.id); sfMailEdit[m.id] = { key: sfMailKey(m), html: sfClean(e.target.innerHTML) }; document.querySelector('[data-sf="mail-reset"]').hidden = false; return; }
   if (e.target.id !== "sf-text") return;
   const x = sfPicked().find((y) => y.id === e.target.dataset.id), v = e.target.value;
   DB.send.text[x.id] = { key: sfKey(x), v };

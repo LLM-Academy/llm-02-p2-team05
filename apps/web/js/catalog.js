@@ -78,6 +78,26 @@ function cataHTML() {
     </div><section class="cat-view" aria-label="카탈로그 미리보기">${catViewHTML()}</section></div></div>`;
 }
 
+/* 웹 카탈로그: 고른 제품과 카탈로그 설정을 주소(#c=)에 담아, 받는 분이 로그인 없이 브라우저에서 봅니다.
+   상세페이지 링크(#b=)와 같은 방식이라 직접 올린 사진은 담기지 않고 견본 사진이나 그림으로 나옵니다. */
+const CAT_KEYS = ["title", ...CAT_PARTS.map(([k]) => k), "end"];
+function catLink(ids) {
+  const c = catNow(), list = ids.map((id) => DB.items.find((p) => p.id === id)).filter(Boolean);
+  const text = Object.fromEntries(CAT_KEYS.map((k) => [k, k === "title" || k === "end" ? catSay(k) : catShown(k)]).filter(([, v]) => v));
+  return location.origin + location.pathname + "#c=" + encode([1, c.look, c.per, c.facts, text, list.map((p) => [pack(p), (c.lines[p.id] || "").trim()])]);
+}
+// 링크 내용은 누구나 바꿀 수 있으므로 아는 값만 받습니다 (unpack과 같음).
+function catFromLink(t) {
+  const [, look, per, facts, text, items] = decode(t), known = (v, l) => l.some(([k]) => k === v);
+  const said = Object.fromEntries(CAT_KEYS.map((k) => [k, typeof text?.[k] === "string" ? text[k].slice(0, 300) : ""]).filter(([, v]) => v));
+  const list = (Array.isArray(items) ? items : []).slice(0, 40).map(([d, line], i) => { const p = unpack(d); p.id = `c${i}`; p.okInfo = infoKey(p); return [p, typeof line === "string" ? line.slice(0, 40) : ""]; });
+  if (!list.length) throw new Error("no items");
+  DB = { items: list.map(([p]) => p), at: 0, brand: {}, site: { name: said.title || "" },
+    cat: { off: [], items: null, cover: "", look: known(look, CAT_LOOKS) ? look : "dark", per: known(per, CAT_PER) ? per : "2", facts: Array.isArray(facts) ? facts.filter((k) => known(k, CAT_FACTS)) : ["material", "size", "weight", "colors"], text: said, lines: Object.fromEntries(list.map(([p, l]) => [p.id, l])) } };
+  S = DB.items[0];
+}
+const bookwebHTML = () => `<div class="cat-web"><p class="cat-web-bar"><button type="button" class="main" data-do="bookweb-print">PDF로 저장·인쇄</button></p>${catPages().map(([t, , html]) => `<section class="cat-page look-${catNow().look}" aria-label="${esc(t)}">${html}</section>`).join("")}</div>`;
+
 function catPaint(focus) { // 적던 자리와 스크롤을 지키며 다시 그림
   const full = $("#full"), top = full.scrollTop, side = $(".cat-view")?.scrollTop || 0;
   render();

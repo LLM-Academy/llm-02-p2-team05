@@ -446,17 +446,18 @@ const KINDS = [
 ].map(([k, name, where]) => [k, name, where, ...KIND_HOW[KIND_GROUP[k]]]);
 /* 9. 판매처 고르기(화면은 send_flow.js): 승인한 유형에 맞는 곳을 모두 맞는 순서로 (docs/agent/20261210_agent_plan_v3.md 3-5절. 처음 기획은 최대 3곳).
    안경원 웹에 매장 정보를 적은 안경원(MK.shops)이 있으면 그곳을, 없으면 가상 판매처를 보여 줍니다.
-   가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값(P1, F1은 화면용으로 더한 것)이며 실제 업체가 아닙니다. */
+   가상 판매처는 docs/research/data/20261211_demo_retailers_v2.csv의 지어낸 값(P1, F1은 화면용으로 더한 것)이며 실제 업체가 아닙니다.
+   email도 지어낸 주소입니다. 실제로 받는 곳이 없게 예시 전용 도메인(.example, RFC 2606)을 씁니다. */
 const MALLS = [
-  { id: "R1", kind: "select", name: "소소편집숍", what: "패션 편집숍", price: ["low", "mid"], ages: ["young"], first: "착용 컷, 색상" },
-  { id: "R3", kind: "highend", name: "루아셀렉트", what: "고가 편집숍", price: ["high"], ages: ["young", "middle"], first: "만듦새, 소재" },
-  { id: "R2", kind: "optician", name: "해온안경유통", what: "안경 체인 납품 유통", price: ["low", "mid"], ages: ["young", "middle"], first: "착용감, 무게, 납기" },
-  { id: "R4", kind: "optician", name: "로하안경센터", what: "안경 전문점", price: ["high"], ages: ["middle", "senior"], first: "착용감, 부위 사진" },
-  { id: "E1", kind: "optician", name: "눈결몰", what: "온라인 안경 전문몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 착용감" },
-  { id: "R5", kind: "general", name: "아이모아몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 최소 주문" },
-  { id: "E2", kind: "general", name: "한바구니몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 최소 주문" },
-  { id: "P1", kind: "fashion", name: "결스타일", what: "패션 플랫폼", price: ["low", "mid"], ages: ["young", "middle"], first: "착용 컷, 색상" },
-  { id: "F1", kind: "funding", name: "모아펀딩", what: "펀딩 스토어", price: ["mid", "high"], ages: ["young", "middle"], first: "만든 이야기, 사양" },
+  { id: "R1", email: "md@sosoedit.example", kind: "select", name: "소소편집숍", what: "패션 편집숍", price: ["low", "mid"], ages: ["young"], first: "착용 컷, 색상" },
+  { id: "R3", email: "buyer@luaselect.example", kind: "highend", name: "루아셀렉트", what: "고가 편집숍", price: ["high"], ages: ["young", "middle"], first: "만듦새, 소재" },
+  { id: "R2", email: "order@haeon.example", kind: "optician", name: "해온안경유통", what: "안경 체인 납품 유통", price: ["low", "mid"], ages: ["young", "middle"], first: "착용감, 무게, 납기" },
+  { id: "R4", email: "shop@rohaoptical.example", kind: "optician", name: "로하안경센터", what: "안경 전문점", price: ["high"], ages: ["middle", "senior"], first: "착용감, 부위 사진" },
+  { id: "E1", email: "md@nungyeol.example", kind: "optician", name: "눈결몰", what: "온라인 안경 전문몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 착용감" },
+  { id: "R5", email: "partner@eyemore.example", kind: "general", name: "아이모아몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 무게, 최소 주문" },
+  { id: "E2", email: "md@hanbaguni.example", kind: "general", name: "한바구니몰", what: "온라인 종합몰", price: ["low", "mid"], ages: ["young", "middle"], first: "사양, 최소 주문" },
+  { id: "P1", email: "brand@gyeolstyle.example", kind: "fashion", name: "결스타일", what: "패션 플랫폼", price: ["low", "mid"], ages: ["young", "middle"], first: "착용 컷, 색상" },
+  { id: "F1", email: "maker@moafunding.example", kind: "funding", name: "모아펀딩", what: "펀딩 스토어", price: ["mid", "high"], ages: ["young", "middle"], first: "만든 이야기, 사양" },
 ];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
 const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매처"])[1];
@@ -597,6 +598,7 @@ function act(what, button) {
   }
   if (what === "page") { goal = ""; go("page"); if (view || S.step !== "page") return; aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
   if (what === "approve") { S.okPage = pageKey(); S.step = "page"; return look("ready"); }
+  if (what === "bookweb-print") return window.print(); // 웹 카탈로그를 받은 분이 PDF로 저장 (인쇄 창에서 "PDF로 저장")
   if (what === "buyer-back") { S.step = "page"; if (buyerBack) { buyerBack = false; return look("send"); } return go(S.photo && !approved() ? "share" : "page"); }
   go(what);
 }
