@@ -2020,6 +2020,8 @@ body[data-screen="page"] main { position: relative; }
 .auth .acct-id + .links { margin-top: 28px; }
 .auth .sub-h { margin: 0 0 4px; font: 700 19px/1.4 var(--kr); }
 .auth .news-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.auth .news-row > * { align-self: center; }
+.auth .news-row .one input[type="checkbox"] { margin: 0; align-self: center; flex: none; }
 .auth .news-row .one { min-height: 44px; gap: 8px; font-size: 16px; align-items: center; line-height: 1.4; }
 .auth .news-row .main { width: 62px; min-width: 0; height: 40px; min-height: 0; margin: 0; padding: 0; font-size: 16px; }
 .auth #bizform { margin-top: 36px; padding-top: 28px; border-top: 1px solid #e0e4e7; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
