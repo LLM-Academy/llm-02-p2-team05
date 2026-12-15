@@ -294,3 +294,4 @@
 | 2026-12-15 | `lovechoi527` | docs/plan: 안경원 카테고리와 내 작업실 메뉴 목업 파일 추가 | [#303](https://github.com/LLM-Academy/llm-02-p2-team05/pull/303) | 없음 |
 | 2026-12-15 | `lovechoi527` | feat/웹: 브랜드 정보 화면 정리와 왼쪽 메뉴 접기 | [#304](https://github.com/LLM-Academy/llm-02-p2-team05/pull/304) | [20261215_web_brand_info_layout.md](conversations/20261215_web_brand_info_layout.md) |
 | 2026-12-15 | `so-jung0729` | fix/서버: 오와미 한글 폴더 사진 57장을 영문 경로로 올리고 DB 경로 변경 SQL 추가 | [#305](https://github.com/LLM-Academy/llm-02-p2-team05/pull/305) | [20261215_owami_photos_ascii.md](conversations/20261215_owami_photos_ascii.md) |
+| 2026-12-15 | `so-jung0729` | docs/에이전트: 에이전트 재구조화 v7과 데이터·기능 확정표 추가 | [#306](https://github.com/LLM-Academy/llm-02-p2-team05/pull/306) | [20261215_agent_redesign_v7.md](conversations/20261215_agent_redesign_v7.md) |
