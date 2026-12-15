@@ -245,13 +245,12 @@ function homeHTML() {
   const now = hvPage();
   return `<div class="home" data-page="${now}">
     <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
-      <div class="words"><span class="hv-badge">대구의 안경 브랜드를 위해</span><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
+      <div class="words"><span class="hv-badge">대구의 안경 브랜드를 위해</span><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}</p></div>
     </section>
     ${homeWhyHTML()}
     ${hvDemoHTML()}
     ${homeLowerHTML(start)}
-    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 제품 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림, 모델은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
-    <div class="hv-dock"><nav class="hv-nav" aria-label="첫 화면 메뉴">${HV_NAV.map(([k, t]) => `<button type="button" data-hv="page:${k}"${k ? (k === now ? ' aria-current="page"' : "") : (now ? "" : " hidden")}>${t}</button>`).join("")}</nav></div>
+    <footer><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 제품 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림, 모델은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
   </div>`;
 }
 
