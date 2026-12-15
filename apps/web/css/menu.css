@@ -37,6 +37,8 @@
 .mn-cards .mn-acts { margin-top: 10px; }
 .mn-sheet { height: 330px; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); container-type: inline-size; }
 .mn-sheet > div { width: 900px; transform-origin: 0 0; transform: scale(calc(100cqw / 900px)); }
+.mn-sheet .page { margin: 0; } /* 편집 화면용 바깥 여백을 빼서 그림이 테두리 선에 딱 맞게 */
+.mn-sheet { position: relative; } .mn-sheet::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; } /* 테두리 선을 그림 위에 그려 끊기지 않게 */
 .mn-sheet.none { display: grid; place-items: center; background: var(--mist); }
 .mn-sheet.none > * { width: 100%; height: auto; opacity: .6; }
 

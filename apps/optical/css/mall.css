@@ -925,4 +925,22 @@ h3.sec-h { justify-content: flex-start; }
 /* 매장 정보: 찾는 안경 조건 (auth.js의 WANT) */
 #my-form .want-row { display: grid; gap: 6px; margin-top: 10px; }
 #my-form .want-row b { font-size: 14px; font-weight: 600; }
->
+
+/* 내 매장: 네 제목(받은 제안, 보낸 문의, 매장 정보, 로그인 방법)을 같은 크기로, 화살표는 제목 옆 */
+#my .inbox-pair h2, #my-info .sec-h h2, #my .links .sec-h h2 { font-size: 20px; }
+#my details.card > summary.sec-h { justify-content: flex-start; align-items: center; }
+/* 내 매장 미리보기의 "더 보기" 버튼 (화면 크기와 상관없이 보임) */
+.my-more { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--white); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
+.my-more:hover { background: var(--warm); }
+/* 제안·문의 페이지: 받은 제안과 보낸 문의를 칸 형식으로 */
+.inbox-cards .plist, .inbox-cards .sent { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.inbox-cards .plist li, .inbox-cards .sent li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
+.inbox-cards .plist li a { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 0; border-bottom: 0; color: inherit; text-decoration: none; }
+.inbox-cards .sent li { padding-bottom: 44px; }
+.inbox-cards .sent li > div { width: 100%; }
+.inbox-cards .sent li .art { width: 100%; }
+.inbox-cards .tag-tr { position: absolute; top: 14px; right: 14px; }
+.inbox-cards .tag-br { position: absolute; bottom: 14px; right: 14px; }
+/* 받은 제안 한 건만 볼 때: 왼쪽 목록 없이 내용만 */
+.mail.one { grid-template-columns: minmax(0, 1fr); }
+.back-row { margin: 0 0 12px; }
