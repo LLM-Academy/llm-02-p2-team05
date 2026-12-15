@@ -331,15 +331,75 @@ function wsTile([k, t, ic], s) {
   const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
   return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
+let mkKind = "pages", mkPick = -1, mkQ = ""; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
+function askPage() {
+  const shopN = MK.asks.filter((x) => (x.kind || "shop") === "shop").length, mallN = MK.asks.filter((x) => x.kind === "mall").length;
+  const tab = (k, t, n) => `<button type="button" class="ws-tab${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
+  return `${wsHead("문의")}<div class="ws-tabs" role="group" aria-label="문의 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
+}
+function sentGallery() {
+  const list = sentList();
+  if (!list.length) return `${wsHead("보낸 제작물")}${wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", "")}`;
+  return `${wsHead("보낸 제작물", `${list.length}건`)}<ul class="sg-grid">${list.map((x) => {
+    const ids = x.goods.map((g) => g.id), n = MK.asks.filter((y) => y.replied_at && y.shop_id === x.shop && ids.includes(y.item_key)).length;
+    return `<li class="sg-card"><div class="sg-img">${n ? `<span class="sg-badge" aria-label="답장 ${n}개">${n}</span>` : ""}</div><b>${x.goods.map((g) => esc(g.name)).join(", ")}</b><small>${esc(x.name)} · ${dayText(x.day)}</small></li>`;
+  }).join("")}</ul>`;
+}
+function makePage(list) {
+  const kinds = [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]];
+  const q = mkQ.trim(), shown = list.filter(([p]) => !q || nameOf(p).includes(q));
+  const go = mkPick >= 0 || mkKind === "cata";
+  return `<section class="mk-page" aria-labelledby="mk-h"><h2 id="mk-h" class="mk-title">제작하기</h2>
+    <div class="mk-kinds" role="group" aria-label="무엇을 만들까요">${kinds.map(([k, t]) => `<button type="button" class="mk-kind${mkKind === k ? " on" : ""}" data-mkkind="${k}" aria-pressed="${mkKind === k}">${t}</button>`).join("")}</div>
+    ${mkKind === "cata" ? "" : `<div class="mk-search"><input type="search" value="${esc(mkQ)}" placeholder="제품 이름으로 찾기" aria-label="제품 이름 검색" data-mkq><button type="button" class="mk-sbtn" aria-label="검색" data-mkq-go><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
+    <ul class="mk-list">${shown.map(([p, i]) => `<li><button type="button" class="mk-item${mkPick === i ? " on" : ""}" data-mkpick="${i}" aria-pressed="${mkPick === i}"><span class="mk-th">${productImage("")}</span><b>${esc(nameOf(p))}</b></button></li>`).join("") || `<li class="mk-none">찾는 제품이 없습니다</li>`}</ul>`}
+    <div class="mk-go"><button type="button" class="main" data-mkgo${go ? "" : " disabled"}>제작하기</button></div>
+  </section>`;
+}
+function hello() {
+  const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || mockEmail.split("@")[0] || "";
+  return id ? `${esc(id)} 님, ` : "";
+}
+document.addEventListener("input", (e) => { // 전화번호 입력: 숫자만 받고 000-0000-0000 형식으로 하이픈을 넣습니다
+  const t = e.target;
+  if (!(t.matches?.('input[name="phone"]') || t.matches?.('input[type="tel"]'))) return;
+  const d = t.value.replace(/\D/g, "").slice(0, 11);
+  const f = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+  if (t.value !== f) t.value = f;
+});
 function listHTML() {
   const list = goodsList();
   if (WS.open) {
-    const area = { goods: () => wsGoods(list), made: () => wsMade(list), trade: () => `${wsHead("보낸 기록과 문의")}<div class="ws-box">${asksHTML(true)}</div><div class="ws-sub">${wsSent()}</div>` }[WS.open];
-    if (area) return `<div class="wide ws ws-in"><button type="button" class="link wv-back" data-wv="">← 내 작업실</button>${area()}</div>`;
+    const area = { goods: () => wsGoods(list), made: () => wsMade(list), asks: askPage, sent: sentGallery, make: () => makePage(list), trade: askPage, asks: askPage }[WS.open];
+    if (area) return `<div class="wide ws ws-in">${area()}</div>`;
     WS.open = "";
   }
-  const banner = `<div class="banner ws-banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
-  return `${banner}<div class="wide"><ul class="wv-tiles">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul></div>`;
+  const s = wsSum(list), fresh = newAsks(), left = mustLeft("b").length;
+  const shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
+  const tiles = [DB.cat && list.length ? `${esc(DB.site.name || "우리 브랜드")} 카탈로그` : null, pgAll()[0] ? `상세페이지 · ${esc(pgAll()[0].name)}` : null, shots ? "착용샷 있음" : null].filter(Boolean);
+  while (tiles.length < 4) tiles.push("아직 없음");
+  const brandRows = [["회사명", bGet("site")], ["담당자", bGet("person")], ["연락처", bGet("phone")], ["주 고객층", (DB.brand.target || []).map((v) => TARGETS.find((t) => t[0] === v)?.[1] || v).join(", ")]];
+  return `<div class="wide ws-home">
+    <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
+      <button type="button" class="ws-qb" data-wv="asks">문의${fresh ? ` <b class="ws-badge">${fresh}</b>` : ""}</button>
+      <button type="button" class="ws-qb" data-sf="new">보내기</button>
+    </div></div>
+    <section class="ws-card ws-made">
+      <div class="ws-head"><h2>제작물</h2><div class="ws-acts"><button type="button" class="ws-btn" data-wv="sent">보낸 제작물</button><button type="button" class="ws-btn on" data-wv="make">제작하러 가기</button></div></div>
+      <div class="ws-tiles">${tiles.map((t) => `<div class="ws-th">${t}</div>`).join("")}</div>
+      <div class="ws-foot"><button type="button" class="ws-open" data-wv="made">제작물 전체</button></div>
+    </section>
+    <div class="ws-two">
+      <section class="ws-card">
+        <div class="ws-brand-top"><h2>브랜드 정보 ${left ? `<span class="ws-tag">입력 필요</span>` : ""}</h2><button type="button" class="ws-open" data-do="brand">열기</button></div>
+        <dl class="ws-form">${brandRows.map(([k, v]) => `<dt>${k}</dt><dd>${v ? esc(v) : "—"}</dd>`).join("")}</dl>
+      </section>
+      <section class="ws-card">
+        <div class="ws-brand-top"><h2>내 제품 <small class="ws-cnt">${list.length}건</small></h2><button type="button" class="ws-open" data-wv="goods">열기</button></div>
+        <div class="ws-thumbs">${list.slice(0, 3).map(([p]) => `<div class="ws-th">${esc(nameOf(p))}</div>`).join("") || `<p class="ws-line">아직 제품이 없습니다</p>`}</div>
+      </section>
+    </div>
+  </div>`;
 }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
 document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
@@ -348,7 +408,21 @@ document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
   WS.open = b.dataset.wv; if (b.dataset.tab) WS.tab = b.dataset.tab;
   if (view === "list") { render(); $("#full").scrollTop = 0; }
 });
-document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true); // 메뉴의 내 작업실은 늘 블록부터
+document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true);
+document.addEventListener("click", (e) => {
+  const k = e.target.closest?.("[data-askkind]");
+  if (k) { askKind = k.dataset.askkind; askOpen = ""; render(); return; }
+  const mk = e.target.closest?.("[data-mkkind]");
+  if (mk) { mkKind = mk.dataset.mkkind; render(); return; }
+  const pk = e.target.closest?.("[data-mkpick]");
+  if (pk) { mkPick = Number(pk.dataset.mkpick); render(); return; }
+  if (e.target.closest?.("[data-mkq-go]")) { mkQ = document.querySelector("[data-mkq]")?.value || ""; render(); return; }
+  if (e.target.closest?.("[data-mkgo]") && !e.target.closest("[disabled]")) {
+    if (mkKind !== "cata") { DB.at = mkPick; S = DB.items[mkPick]; }
+    look(mkKind);
+  }
+});
+document.addEventListener("input", (e) => { if (e.target.matches?.("[data-mkq]")) mkQ = e.target.value; }); // 메뉴의 내 작업실은 늘 블록부터
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)
@@ -366,12 +440,12 @@ const STRENGTHS = [
 ];
 const TARGETS = [["young", "20~30대", "For people in their 20s and 30s"], ["middle", "40~50대", "For people in their 40s and 50s"], ["senior", "60대 이상", "For people 60 and over"], ["kids", "어린이·학생", "For kids and students"]];
 const BQ = () => [
-  ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영 또는 무영안경", show: (v) => v }],
+  ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영, 무영안경", show: (v) => v }],
   ["person", { ask: "담당자 이름을 알려 주세요.", hint: "안경원이 연락할 때 보는 이름입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => t.trim().slice(0, 60) || null, retry: "담당자 이름을 적어 주세요.", place: "예: 홍길동", show: (v) => v }],
   ["phone", { ask: "연락받을 전화번호를 알려 주세요.", hint: "안경원 문의를 받을 번호입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => (t.replace(/\D/g, "").length >= 8 ? t.trim().slice(0, 60) : null), retry: "연락처를 확인해 주세요. 예: 010-1234-5678", place: "010-0000-0000", show: (v) => v }],
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
-  ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요. (소개 글)", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
+  ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요.", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
   ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "적은 브랜드·제품 정보로 추천한 것을 먼저 보여 드립니다. 여러 개 골라도 되고, 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
   ["quote", { ask: "손님에게 꼭 하고 싶은 말이 있나요?", hint: "대표님 한마디로 소개 아래에 들어갑니다. 예: 안경은 얼굴의 일부라고 생각합니다.", chips: [], parse: (t) => t.trim().slice(0, 120) || null, retry: "한두 문장으로 적어 주세요.", place: "하고 싶은 말을 편하게 적어 주세요", show: (v) => (v === "skip" ? "나중에 쓸게요" : v) }],
   ["year", { ...Q.year, ask: "브랜드는 몇 년에 시작했나요?", retry: "시작한 해를 숫자로 알려 주세요. 예: 2005" }],
@@ -410,8 +484,8 @@ function brandFormHTML() {
         ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
     const input = q.multi ? ""
-      : k === "quote" ? `<textarea name="quote" rows="2" maxlength="120" placeholder="${esc(q.place)}…">${val && val !== "skip" ? esc(val) : ""}</textarea>`
-      : `<input name="${k}" type="${k === "email" ? "email" : k === "phone" ? "tel" : "text"}"${k === "year" ? ' inputmode="numeric"' : k === "phone" ? ' inputmode="tel"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""} autocomplete="${{ email: "email", person: "name", phone: "tel", area: "address-level2" }[k] || "off"}" value="${esc(k === "motto" ? own : k === "story" && known ? label(STORIES, val) : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}…">`;
+      : k === "quote" ? `<textarea name="quote" rows="2" maxlength="120" placeholder="${esc(q.place)}">${val && val !== "skip" ? esc(val) : ""}</textarea>`
+      : `<input name="${k}" type="${k === "email" ? "email" : k === "phone" ? "tel" : "text"}"${k === "year" ? ' inputmode="numeric"' : k === "phone" ? ' inputmode="tel"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""} autocomplete="${{ email: "email", person: "name", phone: "tel", area: "address-level2" }[k] || "off"}" value="${esc(k === "motto" ? own : k === "story" && known ? label(STORIES, val) : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}">`;
     const done = val && val !== "skip";
     return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}${mustTag("b-" + k)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
       ${q.hint ? `<p class="bf-hint">${esc(q.hint)}</p>` : ""}${chips}${input.replace("<input ", `<input id="bfi-${k}" `).replace("<textarea ", `<textarea id="bfi-${k}" `)}${k === "strengths" ? ownHTML("b") : ""}
@@ -459,7 +533,7 @@ function productFormHTML() {
         ? `<button type="button" data-ftog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-fset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>` : "";
     const chipVal = q.chips.some(([c]) => c === val);
-    let input = TYPED.includes(k) ? `<input id="pf-${k}" name="${k}" type="text" autocomplete="off"${["weight", "moq", "lead"].includes(k) ? ' inputmode="numeric"' : ""} value="${val !== undefined && !chipVal ? esc(val) : ""}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}…">` : "";
+    let input = TYPED.includes(k) ? `<input id="pf-${k}" name="${k}" type="text" autocomplete="off"${["weight", "moq", "lead"].includes(k) ? ' inputmode="numeric"' : ""} value="${val !== undefined && !chipVal ? esc(val) : ""}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}">` : "";
     if (k === "name") input = brand
       ? `<div class="pf-brand"><span translate="no">${esc(brand)}</span>${input}</div><p class="bf-hint">앞의 브랜드 이름은 브랜드 정보에서 가져옵니다. <button type="button" class="link" data-look="brand">브랜드 정보에서 바꾸기</button></p>`
       : input + `<p class="bf-hint">브랜드 정보에 브랜드 이름을 적으면 앞에 자동으로 붙습니다.</p>`;

@@ -12,7 +12,7 @@ function pgNewHTML() {
   const list = goodsList().filter(([p]) => confirmed(p)), p = DB.items[PG.item], n = PG.ks.size;
   const pics = list.map(([x, i]) => `<button type="button" class="pg-pick" data-pg="item" data-v="${i}" aria-pressed="${PG.item === i}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span>${esc(nameOf(x))}</button>`).join("");
   return `<section class="pg-new" aria-label="새로 만들기"><div><h2>제품${MUST_HTML}${list.length < goodsList().length ? " <small>정보를 확인한 제품만 나옵니다</small>" : ""}</h2><div class="pg-picks">${pics}<button type="button" class="pg-pick pg-plus" data-do="new"><span class="mn-pic">+</span>새 제품</button></div></div>
-    <div><h2>판매처${MUST_HTML} <small>여러 곳을 골라도 됩니다</small></h2><div class="bf-chips">${KINDS.map(([k, t]) => { const has = p && kvHas(p, k); return `<button type="button" data-pg="ks" data-v="${k}" aria-pressed="${PG.ks.has(k)}"${has ? " disabled" : ""}>${t}${has ? " (만듦)" : ""}</button>`; }).join("")}</div></div>
+    <div><h2>판매처${MUST_HTML} <small class="pg-sub">여러 곳을 골라도 됩니다</small></h2><div class="bf-chips">${KINDS.map(([k, t]) => { const has = p && kvHas(p, k); return `<button type="button" data-pg="ks" data-v="${k}" aria-pressed="${PG.ks.has(k)}"${has ? " disabled" : ""}>${t}${has ? " (만듦)" : ""}</button>`; }).join("")}</div></div>
     <button type="button" class="main" data-pg="go"${p && n ? "" : " disabled"}>${!p ? "제품을 골라 주세요" : n ? `상세페이지 ${n}장 만들기` : "판매처를 골라 주세요"}</button></section>`;
 }
 function pgToolsHTML(all) {

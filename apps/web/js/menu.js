@@ -2,12 +2,12 @@
 // 메뉴에는 기능 이름만 둡니다. 묶음(안경원에 제안하기 등)은 누르면 펼쳐지고, 지금 화면이 든 묶음은 늘 펼쳐 둡니다.
 // [키, 이름, 묶음 안 메뉴]. 아직 화면이 없는 "AI 안경원 매칭"은 넣지 않았습니다(판매처 추천은 안경원에 보내기 안에 있음).
 const MENU_MAIN = [
-  ["goods", "내 제품"],
-  ["propose", "안경원에 제안하기", [["cata", "카탈로그 만들기"], ["send", "안경원에 보내기"]]],
-  ["upload", "도매몰에 올리기", [["pages", "상세페이지 만들기"], ["mall", "도매몰 등록"]]],
+  ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
+  ["ship", "보내기", [["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
 ];
-const MENU_EXTRA = [["wear", "착용샷 만들기"]]; // 추가 서비스
+const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
+  make: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", ship: "M4 12l16-8-5 16-4-6zM11 14l9-10",
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
   send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
@@ -32,12 +32,10 @@ function menuHTML(screen, skip = []) {
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
     if (!kids) return leaf([k, name]);
-    const open = !!menuOpen[k], has = kids.some(([c]) => c === at);
-    return `<div class="mg-group"><button type="button" class="mg-top${has ? " has-here" : ""}" data-mgo="${k}" data-tip="${name}" aria-expanded="${open}" aria-controls="mg-${k}">${menuIcon(k)}<span>${name}</span><i class="mg-caret" aria-hidden="true"></i></button>
-      <div class="mg-kids" id="mg-${k}"${open ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
+    return `<div class="mg-group"><p class="mg-glabel">${name}</p><div class="mg-kids">${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };
   return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
-    <div class="mg-extra"><p class="mg-label">추가 서비스</p>${MENU_EXTRA.map(node).join("")}</div>`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
+    ${MENU_EXTRA.length ? `<div class="mg-extra">${MENU_EXTRA.map(node).join("")}</div>` : ""}`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
 }
 // 묶음 열고 닫기
 document.addEventListener("click", (e) => {
