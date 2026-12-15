@@ -57,6 +57,12 @@
 - 첫 화면의 "이용 순서" 그림은 예전 화면 사진 그대로임.
 - 배포한 뒤 실제 계정으로 안경원에 보내기 확인.
 
+## 12/15 dev와 합치기
+- PR을 올린 뒤 "내 작업실 화이트톤"(#249)이 먼저 dev에 들어가 `menu.css`, `screens.js`, README, 화면 사진 4장이 충돌함.
+- 메뉴 구조와 내 작업실 내용은 이번 것을 두고, 색은 화이트톤에 맞춤: 왼쪽 메뉴 흰 바탕·어두운 글자, 번호·필수 표시는 #51626f, 내 작업실 배너는 #249 것.
+- 새로 만든 CSS 3개도 #249와 같이 선택 표시는 #51626f, 표 윗선은 #aeb8bf로 바꿈. 화면 사진 4장은 다시 찍음.
+- 이미 올린 브랜치를 덮어쓰지 않도록 rebase 대신 dev를 합치는 커밋으로 넣음. 합친 뒤 e2e 8개 통과(로그인 시험은 계정이 없어 건너뜀).
+
 ## 출처
 - `apps/server/sql/proposals_v1.sql`, `apps/server/src/agent/tasks.py`, `apps/server/src/agent/prompts/kind.md`
 - `docs/agent/20261211_prompts_v3.md` 1-2절, `docs/plan/20261210_data_spec_v2.md` 2절 (필수 항목)

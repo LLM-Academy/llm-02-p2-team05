@@ -12,11 +12,11 @@
 .pg-picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .pg-pick { display: grid; gap: 6px; padding: 6px 6px 8px; border-radius: 4px; background: #fff; font-size: 15px; text-align: center; box-shadow: inset 0 0 0 1px #c4cbcf; }
 .pg-pick .mn-pic { width: 84px; height: 60px; }
-.pg-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #14181b; font-weight: 700; }
+.pg-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #51626f; font-weight: 700; }
 .pg-plus .mn-pic { display: grid; place-items: center; font-size: 28px; }
 .pg .bf-chips { margin: 0; }
 .pg .bf-chips button { font-size: 16px; }
-.pg .bf-chips button[aria-pressed="true"] { background: #14181b; color: #fff; box-shadow: none; }
+.pg .bf-chips button[aria-pressed="true"] { background: #51626f; color: #fff; box-shadow: none; }
 .pg .bf-chips button:disabled { background: none; color: #5c6469; cursor: default; box-shadow: inset 0 0 0 1px #c4cbcf; }
 
 /* 거르기, 정렬, 보기 */
@@ -25,7 +25,7 @@
 .pg-right select { min-height: 44px; margin-left: 6px; padding: 0 12px; border: 1px solid #c4cbcf; border-radius: 4px; background: #fff; color: #14181b; font: inherit; }
 .pg-seg { display: flex; border-radius: 4px; box-shadow: inset 0 0 0 1px #c4cbcf; overflow: hidden; }
 .pg-seg button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; font-size: 16px; }
-.pg-seg [aria-pressed="true"] { background: #14181b; color: #fff; }
+.pg-seg [aria-pressed="true"] { background: #51626f; color: #fff; }
 .pg-seg svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 
 /* 그림 카드 */
@@ -43,7 +43,7 @@
 .pg-card .pg-open::after { content: ""; position: absolute; inset: 0; }
 
 /* 자세히 */
-.pg-rows { border-top: 1px solid #14181b; }
+.pg-rows { border-top: 1px solid #aeb8bf; }
 .pg-rows li { display: grid; grid-template-columns: 110px minmax(0, 1.4fr) minmax(0, 1.2fr) 100px 90px 116px; align-items: center; gap: 20px; padding: 12px 0; border-bottom: 1px solid #d5dadd; }
 .pg-rows .pg-th { padding: 8px 0; color: #525557; font-size: 15px; }
 .pg-rows .mn-sheet { height: 84px; }

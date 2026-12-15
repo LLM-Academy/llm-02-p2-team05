@@ -281,7 +281,7 @@ function renderSide(screen) {
 /* 내 작업실: 이어서 할 일과 새 문의만. 제품 목록은 "내 제품"에 있습니다. */
 function listHTML() {
   const list = goodsList();
-  const banner = `<div class="banner"><img src="assets/hero_eyewear.jpg" width="1672" height="941" alt=""><h1>내 작업실</h1><button type="button" class="white" data-do="new">새 제품 등록</button></div>`;
+  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1><button type="button" class="main" data-do="new">새 제품 등록</button></div>`;
   if (!list.length) return `${banner}<div class="wide"><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>${asksHTML()}</div>`;
   const todo = [], add = (t, x, btn, at) => todo.push(`<li><div><b>${t}</b><small>${x}</small></div><button type="button" class="${todo.length ? "sub" : "main"}" ${at}>${btn}</button></li>`);
   const brandLeft = mustLeft("b").length;

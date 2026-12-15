@@ -1,24 +1,23 @@
 /* 왼쪽 메뉴, 내 제품, 카탈로그 (js/menu.js, js/catalog.js). 색은 studio.css 값을 그대로 씁니다. */
-.side { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; }
+.side { scrollbar-width: thin; scrollbar-color: #c4cbcf transparent; }
 .side nav button { display: flex; align-items: flex-start; gap: 11px; min-height: 44px; padding: 9px 10px 9px 12px; border-radius: 4px; font-size: 17px; line-height: 1.4; white-space: normal; word-break: keep-all; }
 .side nav button > span { flex: 1; min-width: 0; }
 .side nav svg, #float-menu svg { flex: none; width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-.side nav strong { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #fff; }
-.side nav small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; line-height: 1.45; color: #c4cbcf; }
+.side nav strong { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.side nav small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; line-height: 1.45; color: #525557; }
 .side nav [aria-current] strong { color: #14181b; font-weight: 700; }
 .side nav [aria-current] small { color: #525557; }
-.mg-set { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .2); }
-.mg-set h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; font-size: 18px; font-weight: 700; line-height: 1.5; color: #fff; }
-.mg-set h2 b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #14181b; font-size: 14px; }
-.mg-set > p { margin: 2px 0 6px; padding: 0 12px 0 44px; font-size: 14px; line-height: 1.45; color: #c4cbcf; word-break: keep-all; }
-.mg-must { flex: none; padding: 1px 7px; border-radius: 4px; background: #fff; color: #14181b; font-size: 13px; font-style: normal; font-weight: 700; }
-.side nav [aria-current] .mg-must, #float-menu .mg-must { background: #51626f; color: #fff; }
-.side nav .mg-out { margin-top: 10px; color: #c4cbcf; }
+.mg-set { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mg-set h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.mg-set h2 b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #51626f; color: #fff; font-size: 14px; }
+.mg-set > p { margin: 2px 0 6px; padding: 0 12px 0 44px; font-size: 14px; line-height: 1.45; color: #525557; word-break: keep-all; }
+.mg-must { flex: none; padding: 1px 7px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-style: normal; font-weight: 700; }
+.side nav .mg-out { margin-top: 10px; color: var(--steel); }
 @media (min-width: 821px) { body:has(.side:not([hidden])):not(.side-off) { grid-template-columns: 308px minmax(0, 1fr); } .side nav { width: 272px; } }
-/* 수정 화면에서 펼치는 메뉴: 흰 바탕이라 글자를 어둡게 */
+/* 수정 화면에서 펼치는 메뉴 */
 #float-menu .mg-set { border-top-color: #d5dadd; }
 #float-menu .mg-set :is(h2, button, strong) { color: #14181b; }
-#float-menu .mg-set h2 b { background: #14181b; color: #fff; }
+#float-menu .mg-set h2 b { background: #51626f; color: #fff; }
 #float-menu .mg-set > p { color: #525557; }
 #float-menu :is(.mg-set, .mg-home) small { display: block; font-size: 14px; font-weight: 400; color: #525557; }
 #float-menu .mg-set strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
@@ -29,7 +28,7 @@
 .mn-pic > * { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mn-acts { display: flex; align-items: center; gap: 14px; }
 .mn-acts .link, .cat .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
-.mn-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #14181b; }
+.mn-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #aeb8bf; }
 .mn-rows > li { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto auto; align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .mn-what b { font-size: 19px; }
 .mn-what p { color: var(--steel); font-size: 16px; }
@@ -65,7 +64,7 @@
 .gd-info h2 { margin-bottom: 8px; }
 .gd-info .mn-acts, .gd-info > .cat-note { margin-bottom: 24px; }
 .gd-miss { margin-bottom: 16px; padding: 12px 16px; border-radius: 4px; background: #fbefdc; color: var(--check); }
-.gd-rows, .gd-made { list-style: none; margin: 0; padding: 0; border-top: 1px solid #14181b; }
+.gd-rows, .gd-made { list-style: none; margin: 0; padding: 0; border-top: 1px solid #aeb8bf; }
 .gd-rows li, .gd-made li { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .gd-rows span, .gd-made span { color: var(--steel); }
 .gd-rows b { font-weight: 600; }
@@ -75,7 +74,7 @@
 
 /* 카탈로그 만들기 */
 .cat-grid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; align-items: start; }
-.cat-set { border-top: 1px solid #14181b; }
+.cat-set { border-top: 1px solid #aeb8bf; }
 .cat-set details { border-bottom: 1px solid var(--line); scroll-margin-top: 12px; }
 .cat-set summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
 .cat-set summary::-webkit-details-marker { display: none; }

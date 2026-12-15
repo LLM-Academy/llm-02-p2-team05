@@ -3540,3 +3540,95 @@
     정적 비교안만으로는 화면 흐름과 클릭 동작을 확인하기 어려워서, 실제처럼 누를 수 있는 비교 자료가 필요했습니다.
 - 미확인
     - | 2 | 배너 순환, ☰ 패널, 정렬 드롭다운이 실제로 동작한다 | 브라우저에서 클릭 | 미확인 |
+
+### [#249](https://github.com/LLM-Academy/llm-02-p2-team05/pull/249) feat/웹: 내 작업실을 화이트톤으로 바꾸기 (윗줄만 검정)
+
+- `pmj1124` · `feat/web-workspace-white` → `dev` · 18:22 병합 · 파일 10개 · +84 −46
+- 대화 기록: [20261214_workspace_white.md](conversations/20261214_workspace_white.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 웹의 작업실 화면을 화이트톤으로 바꿨습니다. 맨 윗줄은 검정 그대로 두고 왼쪽 메뉴, 내 작업실 배너, 홍보물 편집 도구 줄, 채팅창을 밝게 했습니다. 검정으로 채우던 이름표와 고른 칸 테두리는 연회색과 티타늄 그레이로 바꿨습니다.
+
+    **왜 바꿨나**
+    윗줄, 왼쪽 메뉴, 배너가 모두 검정이라 화면이 무거워 보였습니다. 시안 세 가지 중 "윗줄만 검정"으로 정했습니다. 메뉴 순서, 글자, 배치와 첫 화면은 그대로입니다.
+- 미확인
+    - | 5 | 로그인한 실제 계정에서도 같게 보인다 | - | 미확인 |
+
+### [#251](https://github.com/LLM-Academy/llm-02-p2-team05/pull/251) fix/서버: 시연 시드의 중복 제품 10개 제거, 숨김 상태 맞추기
+
+- `seongjihan-19` · `fix/server-demo-seed-cleanup` → `dev` · 18:23 병합 · 파일 2개 · +434 −412
+- 대화 기록: [20261214_demo_seed_cleanup.md](conversations/20261214_demo_seed_cleanup.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 시연 시드 파일에서 같은 제품 번호가 두 번 들어간 행 10개를 지웠습니다. 제품은 512행이 아니라 502개입니다.
+    - 시연 제품 502행을 숨김 상태(`hidden_at = now()`)로 맞췄습니다. 원래 계획은 숨김이었습니다.
+
+    **왜 바꿨나**
+    Supabase에 시드를 넣은 뒤 확인하니 제품이 508개(기대 518개), 숨김이 100개(기대 512개)였습니다. 파일 자체가 이렇게 되어 있었기 때문입니다. Supabase에는 이미 숨김 처리를 적용했고, 이 PR은 저장소 파일을 같은 상태로 맞춥니다.
+- 미확인
+    - | 3 | Supabase에서 시드 파일을 처음부터 다시 실행해도 오류가 없다 | 사람이 실행 | 미확인 |
+
+## 2026-12-15
+
+### [#252](https://github.com/LLM-Academy/llm-02-p2-team05/pull/252) feat/안경원: 도매몰을 프로토타입에 맞춤 (카테고리 서랍, 제안·문의, 맞춤 추천)
+
+- `lovechoi527` · `feat/optical-category-layout` → `dev` · 03:22 병합 · 파일 6개 · +746 −114
+- 대화 기록: [20261215_optical_category_layout.md](conversations/20261215_optical_category_layout.md)
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+- 미확인
+    - | 휴대폰(375px) 레이아웃 | - | 미확인 |
+    - | 실제 Supabase 로그인·저장 | 데모 모드(`?demo`)만 확인 | 미확인 |
+
+### [#253](https://github.com/LLM-Academy/llm-02-p2-team05/pull/253) feat/안경원: 가상 브랜드·상품 상세페이지와 사진 표시
+
+- `so-jung0729` · `fix/optical-photo-fallback` → `dev` · 03:23 병합 · 파일 5개 · +214 −5
+- 대화 기록: [20261215_optical_virtual_data.md](conversations/20261215_optical_virtual_data.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 도매몰 상품 상세 화면을 상세페이지 형태로 바꾸고, 상품 사진과 브랜드 로고를 Supabase Storage 공개 주소로 불러오도록 함. 상세 문구는 승인된 `pages.copy`에서 읽음.
+
+    **왜 바꿨나**
+    기존 상세 화면은 사진 한 장과 짧은 정보만 있었음. 브랜드 템플릿 8종별 레이아웃, 사진 여러 장, 치수 그림, 사양 띠를 보여 주려고 함. 실제 브랜드 데이터는 숨김 처리하고, 지어낸 가상 브랜드 12곳·상품 168개로 시연할 수 있게 함.
+
+    **이 PR에 없는 변경 (DB·Storage 직접 변경)**
+    코드가 아니라 Supabase 데이터를 직접 바꿨음. 리뷰어는 아래를 알고 있어야 함.
+    - 실제 브랜드 5곳·상품 508개: `hidden_at`으로 숨김 (삭제 아님)
+    - 실제 사진 2,809개: Storage `product-photos`에서 삭제 (사용자 승인)
+    - 가상 브랜드 12곳, 상품 168개, 색상, 상세 문구, 사진 행 904개, 로고 12개 추가
+    - 가상 사진 904장 중 얼굴 검출·수동 확인을 거쳐 577장만 공개. 나머지 327장은 숨김
+    - 테스트 계정 `test1`~`test13` 추가 (이메일 `testN@example.test`)
+- 미확인
+    - | 4 | 사진 공개 후 8개 템플릿 화면을 다시 본다 | 사진 공개 상태에서 화면 확인 | 미확인 |
+    - | 5 | 신규 브랜드 4곳(베타포인트 등) 상세 화면이 나온다 | 화면 확인 | 미확인 |
+
+### [#254](https://github.com/LLM-Academy/llm-02-p2-team05/pull/254) feat/안경원: 브랜드 목록에 브랜드 로고 표시
+
+- `so-jung0729` · `feat/optical-brand-logo` → `dev` · 04:16 병합 · 파일 4개 · +45 −1
+- 대화 기록: [20261215_optical_brand_logo.md](conversations/20261215_optical_brand_logo.md)
+- 변경 내용
+
+    - 안경원 도매몰 브랜드 목록에서 글자 원 대신 브랜드 로고를 보여 줍니다.
+    - 로고 주소는 승인된 상세 문구(`pages.copy.brand_page.logo`)의 값을 그대로 씁니다. 새 로고 파일은 만들지 않았습니다.
+    - 로고가 없는 브랜드는 기존 글자 원을 씁니다.
+    - 바뀐 파일: `apps/optical/js/products_db.js`, `apps/optical/js/mall.js`, `apps/optical/css/mall.css`
+
+### [#256](https://github.com/LLM-Academy/llm-02-p2-team05/pull/256) docs/조사: 안경 산업 실태 분석
+
+- `so-jung0729` · `docs/research-eyewear-industry-analysis` → `dev` · 09:01 병합 · 파일 8개 · +2373 −1
+- 대화 기록: [20261215_eyewear_industry_analysis.md](conversations/20261215_eyewear_industry_analysis.md)
+- 변경 내용
+
+    - 안경 산업 실태 분석 문서 추가: `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md` (+ 같은 내용 html)
+      - 산업 구조도, 업체 유형별 흐름(순수 OEM / 공장+자체 브랜드 / 브랜드 / 수입 유통 / 체인)
+      - 가치사슬과 돈의 흐름, 막히는 단계
+      - 포터 5가지 힘 (업체 유형별)
+      - KOIA 수출입동향(2026년 1~10월), KOIA 결산 7년치, 브랜드 지원 공고
+      - DART 공시(젠틀몬스터, 블루엘리펀트, 태석광학, 다비치), KOSIS 제조·도매·소매 통계
+      - 우리 웹을 쓸 사람들(대구 10인 미만 공장, 자체 브랜드 전환), 판관비·홍보 방법
+    - 첫 흐름도 `20261215_eyewear_industry_flow_v1.html`, 구조도 SVG 3개 `docs/research/valuechain/images/`
+    - 근거마다 `[원문]`, `[DART]`, `[기사]`, `[블로그]`, `[인터뷰·미검증]`, `(판단)` 표시

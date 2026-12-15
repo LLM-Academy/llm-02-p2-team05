@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 664" width="1040" height="664" role="img" aria-labelledby="eyewear-vc-title eyewear-vc-desc">
+<title id="eyewear-vc-title">안경 가치사슬: 단계별 돈과 막히는 곳</title>
+<desc id="eyewear-vc-desc">기획, 생산, 유통, 판매, 손님 다섯 단계마다 누가 얼마나 남기는지 공시 수치로 보여 주고, 브랜드 없는 공장과 안경원 입점 두 곳이 가장 크게 막히는 곳임을 표시합니다.</desc>
+<style>.name{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:14px;font-weight:700;fill:#2d3142}.sub{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:11px;fill:#4f5d75}.t{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:11.5px;fill:#2d3142}.head{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:12px;font-weight:700;fill:#4f5d75;letter-spacing:0.06em}.bh{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:12.5px;font-weight:700;fill:#2d3142}.bhc{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:12.5px;font-weight:700;fill:#bf4520}.legend{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;font-size:11.5px;fill:#4f5d75}</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker></defs>
+<rect width="100%" height="100%" fill="#f5f5f5"/>
+<text x="20" y="30" class="head">가치사슬 단계</text>
+<text x="20" y="160" class="head">누가 얼마나 남기나 (공시·조사 수치)</text>
+<text x="20" y="384" class="head">어디서 막히나</text>
+<g stroke="#d9dce3" stroke-width="1"><line x1="20" y1="140" x2="1020" y2="140"/><line x1="20" y1="364" x2="1020" y2="364"/></g>
+<path d="M204 80 H224" stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M408 80 H428" stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M612 80 H632" stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M816 80 H836" stroke="#4f5d75" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="20" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="32" y="72" class="name">① 기획·디자인</text>
+<text x="32" y="96" class="sub">브랜드 회사</text>
+<rect x="224" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="236" y="72" class="name">② 생산</text>
+<text x="236" y="96" class="sub">대구 공장 · 중국 OEM</text>
+<rect x="428" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="440" y="72" class="name">③ 유통</text>
+<text x="440" y="96" class="sub">수입벤더 · 도매 · 체인 본사</text>
+<rect x="632" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="644" y="72" class="name">④ 판매</text>
+<text x="644" y="96" class="sub">안경원 · 직영 매장</text>
+<rect x="836" y="44" width="184" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="848" y="72" class="name">⑤ 손님</text>
+<text x="848" y="96" class="sub">구매 · 착용</text>
+<rect x="20" y="172" width="184" height="172" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="32" y="198" class="t">태석광학 영업이익률</text>
+<text x="32" y="228" class="t">18.7% (2025, 전사) [DART]</text>
+<text x="32" y="258" class="t">젠틀몬스터 영업이익률</text>
+<text x="32" y="288" class="t">22.9% (2025) [DART 인용]</text>
+<text x="32" y="318" class="t">→ 마진은 브랜드가 가져감</text>
+<rect x="224" y="172" width="184" height="172" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="236" y="198" class="t">OEM 납품가 = 판매가의</text>
+<text x="236" y="228" class="t">1/10~1/20 (2016) [조사]</text>
+<text x="236" y="258" class="t">태석 안경 매입 132억 원</text>
+<text x="236" y="288" class="t">= 안경 매출 510억의 26%</text>
+<text x="236" y="318" class="t">매입의 94%가 수입 [DART]</text>
+<rect x="428" y="172" width="184" height="172" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="440" y="198" class="t">다비치 본사 (2025) [DART]</text>
+<text x="440" y="228" class="t">매출총이익률 23.0%</text>
+<text x="440" y="258" class="t">영업이익률 12.1%</text>
+<text x="440" y="288" class="t">벤더를 거치면 중간</text>
+<text x="440" y="318" class="t">수수료가 원가에 붙음 [DART]</text>
+<rect x="632" y="172" width="184" height="172" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="644" y="198" class="t">안경원 마진: 공식 자료 없음</text>
+<text x="644" y="228" class="t">도매 1.7만 → 판매 8.9만</text>
+<text x="644" y="258" class="t">사례 [블로그]</text>
+<text x="644" y="288" class="t">브랜드 15~20개 중</text>
+<text x="644" y="318" class="t">골라 들임 (2017) [조사]</text>
+<rect x="836" y="172" width="184" height="172" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="848" y="198" class="t">안경사 추천이 선택에</text>
+<text x="848" y="228" class="t">가장 큰 영향 (2012) [조사]</text>
+<text x="848" y="258" class="t">국내 안경 시장</text>
+<text x="848" y="288" class="t">31.3억 달러 (2024)</text>
+<text x="848" y="318" class="t">[DART 인용 · Grand View]</text>
+<rect x="20" y="396" width="184" height="168" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="32" y="422" class="bh">진입은 쉽고 도산도 잦음</text>
+<text x="32" y="450" class="t">완제품 매입·유통은 설비가</text>
+<text x="32" y="476" class="t">적게 들어 진입이 쉬움</text>
+<text x="32" y="502" class="t">브랜드 자산·마케팅 자본이</text>
+<text x="32" y="528" class="t">진짜 장벽 [DART]</text>
+<rect x="224" y="396" width="184" height="168" rx="6" fill="#fbeee8" stroke="#bf4520" stroke-width="1.6"/>
+<text x="236" y="422" class="bhc">브랜드 없는 공장</text>
+<text x="236" y="450" class="t">납품가만 받음</text>
+<text x="236" y="476" class="t">대구 안경테 수출 -10.4%</text>
+<text x="236" y="502" class="t">중국산 수입 +25.5% [원문]</text>
+<text x="236" y="528" class="t">정부 브랜드 지원도 대상 외</text>
+<rect x="428" y="396" width="184" height="168" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="440" y="422" class="bh">채널 쏠림</text>
+<text x="440" y="450" class="t">태석 매출의 82%가 홈쇼핑</text>
+<text x="440" y="476" class="t">수수료율·편성이 바뀌면</text>
+<text x="440" y="502" class="t">수익이 흔들림 [DART]</text>
+<text x="440" y="528" class="t">수수료율 수치는 미공개</text>
+<rect x="632" y="396" width="184" height="168" rx="6" fill="#fbeee8" stroke="#bf4520" stroke-width="1.6"/>
+<text x="644" y="422" class="bhc">안경원 입점</text>
+<text x="644" y="450" class="t">새 브랜드는 거래 트기 어려움</text>
+<text x="644" y="476" class="t">외상 2개월·반품 요구 (2013)</text>
+<text x="644" y="502" class="t">업계 지인 위주 [인터뷰]</text>
+<text x="644" y="528" class="t">→ 직영·홈쇼핑·무신사로 우회</text>
+<rect x="836" y="396" width="184" height="168" rx="6" fill="#ffffff" stroke="#d9dce3" stroke-width="1"/>
+<text x="848" y="422" class="bh">플랫폼 진입</text>
+<text x="848" y="450" class="t">무신사가 안경 상표 출원</text>
+<text x="848" y="476" class="t">(2025-09), 3만 원대 이상</text>
+<text x="848" y="502" class="t">가격대로 들어옴 [DART]</text>
+<rect x="20" y="590" width="16" height="12" rx="2" fill="#fbeee8" stroke="#bf4520" stroke-width="1.4"/>
+<text x="44" y="600" class="legend">가장 크게 막히는 곳 (판단)</text>
+<text x="20" y="624" class="legend">[DART] 감사보고서·증권신고서 원문 · [DART 인용] 증권신고서가 인용한 타사·조사 수치 · [원문] KOIA 수출입동향 · [조사] 조사 CSV</text>
+<text x="20" y="648" class="legend">출처: 태석광학 증권신고서(2026-12-02 정정) · 다비치안경체인 감사보고서(2025.12) · KOIA 2026년 1~10월 수출입동향</text>
+</svg>

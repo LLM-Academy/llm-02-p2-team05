@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안경 산업 실태 분석</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Noto Sans KR',system-ui,sans-serif;background:#f5f5f5;color:#2d3142;line-height:1.7;margin:0;padding:3rem 1.5rem}
+main{max-width:960px;margin:0 auto;background:#fff;border:1px solid #d9dce3;border-radius:6px;padding:2.5rem 3rem}
+h1{font-size:1.8rem;margin:0 0 1rem} h2{font-size:1.25rem;margin:2.2rem 0 .8rem;padding-top:1rem;border-top:1px solid #e3e5ea}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.88rem;display:block;overflow-x:auto}
+th,td{border:1px solid #d9dce3;padding:.45rem .6rem;vertical-align:top} th{background:#f0f1f4;text-align:left}
+code{background:#f0f1f4;padding:.1rem .3rem;border-radius:3px;font-size:.85em}
+pre{background:#2d3142;color:#f5f5f5;padding:1rem;border-radius:6px;overflow-x:auto} pre code{background:none;color:inherit}
+strong{color:#bf4520} ul{padding-left:1.3rem} a{color:#2e5aa8;word-break:break-all}
+img{max-width:100%;height:auto;display:block;margin:1rem 0;border:1px solid #d9dce3;border-radius:6px}</style></head><body><main>
+<h1>안경 산업 실태 분석 v1: 흐름, 가치사슬, 포터 5가지 힘</h1>
+<p>2026-12-15 작성. 근거 표시 규칙은 아래와 같습니다.</p>
+<ul>
+<li><code>[원문]</code>: 공식 자료 원문을 직접 열어 확인함</li>
+<li><code>[DART]</code>: 전자공시 원문(감사보고서·증권신고서)을 직접 열어 확인함. <code>[DART 인용]</code>: 증권신고서가 다른 회사 공시·언론·시장조사를 인용한 수치</li>
+<li><code>[조사 S번호]</code>: <code>20261210_eyewear_sales_methods_v1.csv</code>의 조사 항목 (조사 도구가 요약, 원문 재확인 필요)</li>
+<li><code>[기사]</code>, <code>[블로그]</code>: 언론·블로그 주장. 수치는 검증 안 됨</li>
+<li><code>[인터뷰·미검증]</code>: 우리 인터뷰에서 들은 말</li>
+<li><code>(판단)</code>: 위 근거를 보고 우리가 내린 평가</li>
+</ul>
+<h2>1. 결론</h2>
+<ul>
+<li><strong>안경테 제조는 줄고 있고, 중국산 수입이 빠르게 늘고 있습니다.</strong> 2026년 1~10월 안경테 수출은 1.0% 줄었고 수입은 14.1% 늘었습니다. 중국산 안경테 수입은 25.5% 늘었습니다. <code>[원문]</code> 국내 생산 중심지인 대구의 안경테 수출은 10.4% 줄었습니다. <code>[원문]</code> "하향 산업"이라는 인터뷰 말은 <strong>안경테 제조</strong>에 대해서는 수치로 뒷받침됩니다.</li>
+<li><strong>선글라스와 콘택트렌즈는 수출이 늘고 있습니다.</strong> 같은 기간 선글라스 수출 +26.2%, 콘택트렌즈 +8.0%. <code>[원문]</code> 산업 전체를 "하향"으로 묶으면 틀립니다.</li>
+<li><strong>힘은 안경원 쪽에 있습니다.</strong> 안경원이 브랜드를 고르고, 외상으로 사고, 손님에게 무엇을 권할지 정합니다. (판단)</li>
+<li><strong>돈은 제조가 아니라 브랜드와 판로에서 남습니다.</strong> 공장 없는 브랜드 운영사 태석광학은 영업이익률 18.7%, 체인 본사 다비치는 12.1%입니다 (2025) <code>[DART]</code>. 반면 OEM 납품가는 판매가의 1/10~1/20이라는 조사가 있습니다 <code>[조사 S033]</code>.</li>
+<li><strong>가장 크게 막히는 곳은 두 군데입니다.</strong> ① 브랜드 없는 공장 (단가 경쟁, 중국산 수입 증가) ② 새 브랜드의 안경원 입점. 신생 브랜드는 안경원 대신 홈쇼핑·직영점·온라인으로 우회해 컸습니다. (판단, 4절)</li>
+<li><strong>정부는 제조(OEM)에서 브랜드·마케팅으로 옮기도록 돈을 쓰고 있습니다.</strong> 다만 해당 사업 예산은 2019~2023년 약 30억 원에서 2025년 20억 원으로 줄었다가 2026년 28억 원으로 돌아오는 중입니다 <code>[원문]</code>. 이 지원은 무료라서, 우리 같은 마케팅 서비스에는 <strong>대체재이자 협력 상대</strong>가 됩니다. (판단)</li>
+</ul>
+<h2>2. 산업이 돌아가는 방식</h2>
+<p><img alt="안경 산업 구조도" src="images/eyewear_industry_structure_v1.svg" /></p>
+<h3>업체 유형별로 다른 흐름</h3>
+<p>위 그림은 전체를 합친 모습입니다. 실제로는 <strong>누가 만들고 누구 이름으로 파는지</strong>에 따라 길이 다섯 가지로 갈립니다.</p>
+<p><img alt="안경 업체 유형별 흐름" src="images/eyewear_structure_by_type_v1.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>유형</th>
+<th>예</th>
+<th>만드는 곳</th>
+<th>파는 길</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>순수 OEM 공장</td>
+<td>대구 공장, H2C디자인</td>
+<td>자기 공장</td>
+<td>브랜드·체인·해외 브랜드에 납품</td>
+<td>대구 안경 대부분이 수도권 대형 업체에 납품돼 수익이 적다 (2016) <code>[조사 S011]</code>. 해외 명품 선글라스 납품가가 판매가의 1/10~1/20 (2016) <code>[조사 S033]</code></td>
+</tr>
+<tr>
+<td><strong>공장 + 자체 브랜드</strong></td>
+<td>팬텀옵티칼, 휴브아이웨어, 정스옵티칼, JS아이웨어</td>
+<td>자기 공장</td>
+<td>OEM을 계속하면서 자기 도매몰·전시회·수출·면세점</td>
+<td>OEM 15년 뒤 자체 브랜드 시작 <code>[조사 S015]</code>, 휴브는 자체 브랜드 매출 70% 넘음 (2024) <code>[조사 S020]</code>, JS는 자기 도매몰 "안목" 운영 <code>[조사 S084]</code>. <strong>우리 조사 업체 대부분이 이 유형</strong></td>
+</tr>
+<tr>
+<td>자체 브랜드 중심</td>
+<td>카린</td>
+<td><code>[확인 필요]</code></td>
+<td>입점 안경원을 직접 고름</td>
+<td>안경원 180곳(2015) → 560곳(2025) <code>[조사 S074]</code>, 물건을 못 받는 안경원이 있음 <code>[조사 S042]</code></td>
+</tr>
+<tr>
+<td>수입 유통사</td>
+<td>서울·남대문 유통사</td>
+<td>중국·해외 공장</td>
+<td>유통사 → 안경원·체인</td>
+<td>중국 공장이 샘플을 들고 직접 영업, 원가 10~30% 쌈 (2017) <code>[조사 S010]</code>, 안경테 수입의 63%가 서울로 <code>[원문]</code></td>
+</tr>
+<tr>
+<td>안경 체인 (PB)</td>
+<td>다비치, 룩옵티컬, 토마토디앤씨</td>
+<td>여러 공장 (주로 대구)</td>
+<td>본사가 골라 자체 상표로 가맹점 공급</td>
+<td>약 100곳이 디자인 제안 <code>[조사 S102]</code>, 룩옵티컬 자체 상표 약 3,000종 <code>[조사 S104]</code>, 본사 장려금과 판매 목표 연동으로 공정위 제재 (2026) <code>[조사 S103]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>읽는 법 (판단)</strong></p>
+<ul>
+<li>같은 대구 공장이라도 <strong>OEM만 하면 손님에게 이름이 안 보이고</strong>, 자체 브랜드를 가지면 안경원·해외·직판 길이 열립니다.</li>
+<li>체인이 자체 상표를 늘리면 공장에는 OEM 주문이 생기지만, 외부 브랜드가 들어갈 자리는 줄어듭니다 <code>[조사 S114 해석]</code>.</li>
+<li>정부 지원은 <strong>브랜드를 가진 업체만</strong> 받을 수 있어(6절), 순수 OEM 공장을 "공장 + 자체 브랜드"로 옮기려는 방향입니다.</li>
+<li>
+<p>우리 서비스가 가장 맞는 곳은 <strong>공장 + 자체 브랜드</strong> 유형의 파는 길입니다. 이 유형은 OEM 경험은 있지만, 자기 브랜드를 안경원·바이어에게 설명할 자료가 필요합니다.</p>
+</li>
+<li>
+<p>제작 단계(도안 → 3D 스캔 → 2D 촬영, CAD·2D 사진 활용)는 <code>[인터뷰·미검증]</code>. 공개 자료에서는 확인하지 못했습니다.</p>
+</li>
+<li>유통은 제조사 → 도매상 → 안경원 → 손님이 기본이고, 제조사가 안경원에 바로 파는 길도 있습니다. <code>[조사 S007, S060, S084]</code></li>
+<li>생산지: 안경테 수출의 55.0%가 대구에서 나갑니다 (2026년 1~10월 32,954천 달러 / 전국 59,954천 달러). <code>[원문]</code></li>
+<li>수입 창구: 안경테 수입의 63.0%가 서울로 들어옵니다 (58,366 / 92,656천 달러). <code>[원문]</code> 수입품은 서울의 수입·유통사를 거쳐 퍼지는 구조로 보입니다. (판단)</li>
+</ul>
+<h2>3. 수출입 수치 (KOIA, 출처 한국무역협회)</h2>
+<p>단위: 천 달러. 출처: 한국안광학산업진흥원 「2026년 10월 안광학산업 수출입동향」 첨부 PDF (2026-11-30 게시). <code>[원문]</code></p>
+<table>
+<thead>
+<tr>
+<th>품목</th>
+<th style="text-align: right;">2025년 수출</th>
+<th style="text-align: right;">2025년 수입</th>
+<th>1~10월 수출 (2025 → 2026)</th>
+<th>1~10월 수입 (2025 → 2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>안경테 (9003)</td>
+<td style="text-align: right;">71,859</td>
+<td style="text-align: right;">100,692</td>
+<td>60,548 → 59,954 (<strong>-1.0%</strong>)</td>
+<td>81,180 → 92,656 (<strong>+14.1%</strong>)</td>
+</tr>
+<tr>
+<td>선글라스 (900410)</td>
+<td style="text-align: right;">87,941</td>
+<td style="text-align: right;">190,852</td>
+<td>71,818 → 90,654 (+26.2%)</td>
+<td>163,410 → 184,722 (+13.0%)</td>
+</tr>
+<tr>
+<td>콘택트렌즈 (900130)</td>
+<td style="text-align: right;">217,606</td>
+<td style="text-align: right;">191,145</td>
+<td>174,576 → 188,486 (+8.0%)</td>
+<td>163,776 → 165,671 (+1.2%)</td>
+</tr>
+<tr>
+<td>안경렌즈 (900150)</td>
+<td style="text-align: right;">35,268</td>
+<td style="text-align: right;">113,828</td>
+<td>29,775 → 29,542 (-0.8%)</td>
+<td>97,703 → 97,208 (-0.5%)</td>
+</tr>
+<tr>
+<td>안광학 전체 합계</td>
+<td style="text-align: right;">545,549</td>
+<td style="text-align: right;">786,221</td>
+<td>450,410 → 472,874 (+5.0%)</td>
+<td>659,082 → 699,934 (+6.2%)</td>
+</tr>
+</tbody>
+</table>
+<p>증감률은 표의 숫자로 우리가 계산했습니다.</p>
+<p><strong>국가별 (안경테, 2026년 1~10월)</strong> <code>[원문]</code></p>
+<ul>
+<li>수입: 중국 52,003 (전체의 56.1%), 2025년 같은 기간 41,434에서 <strong>+25.5%</strong></li>
+<li>수출: 일본 24,251 (40.4%), 미국 6,601, 독일 3,716</li>
+<li>선글라스 수입은 중국 89,023 (48.2%), 이탈리아 56,805 (30.8%)</li>
+</ul>
+<p><strong>지역별 (안경테 수출, 2026년 1~10월)</strong> <code>[원문]</code></p>
+<ul>
+<li>대구 32,954 (2025년 같은 기간 36,775에서 <strong>-10.4%</strong>), 경북 10,719 (+23.3%), 서울 9,621 (+14.6%)</li>
+</ul>
+<p><strong>읽는 법</strong></p>
+<ul>
+<li>안경테는 2025년 한 해 28,833천 달러 적자입니다 (수출 71,859 - 수입 100,692).</li>
+<li>대구 생산 수출이 줄고 중국산 수입이 늘어나는 것은, 국내 제조사가 가격 경쟁에서 밀리고 있다는 신호입니다. (판단)</li>
+<li>국내 매출(내수) 수치는 이 자료에 없습니다. 내수가 줄었는지는 여전히 <code>[확인 필요]</code>.</li>
+</ul>
+<h2>4. 가치사슬: 단계별로 누가 돈을 남기고 어디서 막히나</h2>
+<p><img alt="안경 가치사슬: 단계별 돈과 막히는 곳" src="images/eyewear_value_chain_money_v1.svg" /></p>
+<p>새 근거 표시: <code>[DART]</code>는 전자공시 원문(감사보고서·증권신고서)을 직접 연 것, <code>[DART 인용]</code>은 증권신고서가 다른 회사 공시·언론·시장조사를 인용한 수치입니다.</p>
+<h3>4-1. 브랜드 → 공장 → 유통 → 판매 → 손님, 실제 사례 두 개</h3>
+<p>공시가 있는 회사는 둘뿐이라, 이 두 회사로 단계별 돈을 실제 숫자로 봅니다.</p>
+<p><strong>사례 A. 태석광학 (브랜드 운영사, 공장 없음)</strong> <code>[DART]</code> 2026-12-02 정정 증권신고서</p>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>누가 하나</th>
+<th>실제 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기획·디자인</td>
+<td>태석광학 (자사 브랜드 뷰맵·서포트라이트, 상표 인수·라이선스 브랜드)</td>
+<td>시장조사·상품기획·디자인을 직접 함. 국내 상표 92건 보유</td>
+</tr>
+<tr>
+<td>생산</td>
+<td><strong>중국 제조공장에 위탁생산(OEM)</strong></td>
+<td>"생산설비를 직접 보유하지 아니하고 중국에 소재한 제조공장에 생산을 위탁". 2025년 안경 매입 132.5억 원 중 수입 124.6억 원(94%), 국내 7.8억 원</td>
+</tr>
+<tr>
+<td>유통</td>
+<td>홈쇼핑사·면세점·백화점</td>
+<td>2025년 매출 798억 원 중 <strong>홈쇼핑 82.0%</strong>, 면세점 14.9%, 백화점 1.3%, 직영·가맹점 0.4%, 온라인 0.6%</td>
+</tr>
+<tr>
+<td>판매</td>
+<td>홈쇼핑 방송, 면세점·직영 매장</td>
+<td>홈쇼핑 입점은 MD 제안 → 상품선정위원회 → 계약·이행보증 → 편성 → QC → 생방송 7단계</td>
+</tr>
+<tr>
+<td>손님</td>
+<td>홈쇼핑 시청자, 관광객, MZ (성수 직영점)</td>
+<td>안경원을 거의 거치지 않음</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>돈: 2025년 매출 798억 원, 영업이익 149억 원(<strong>영업이익률 18.7%</strong>, 가방 포함 전사). 안경만 보면 매출 510억 원에 매입 132억 원으로, <strong>매입이 매출의 26%</strong>입니다. 우리 계산.</li>
+<li>회사가 직접 적은 업계 구조: "통상 브랜드사는 수입 벤더 또는 에이전트를 경유하여 해외 공장에 발주하므로 의사결정 단계가 늘어나고 <strong>중간 수수료가 원가에 반영</strong>됩니다." <code>[DART]</code></li>
+<li>진입장벽에 대해: "완제품을 매입하여 유통하는 사업모델 자체는 설비투자 부담이 크지 않아 시장 진입은 비교적 용이한 편이며, 이에 따라 <strong>신규 업체의 진입과 도산이 빈번히 발생</strong>하는 특징" <code>[DART]</code></li>
+<li>위험: 홈쇼핑사가 편성권을 가지므로 "판매수수료율 인상 또는 거래조건 변경"이 있으면 매출과 수익성에 중대한 영향 <code>[DART]</code>. 수수료율 숫자는 공시에 없습니다.</li>
+</ul>
+<p><strong>사례 B. 다비치안경체인 (안경 체인 본사)</strong> <code>[DART]</code> 감사보고서 2020~2025</p>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th style="text-align: right;">매출액</th>
+<th style="text-align: right;">매출총이익률</th>
+<th style="text-align: right;">영업이익</th>
+<th style="text-align: right;">영업이익률</th>
+<th style="text-align: right;">당기순이익</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020</td>
+<td style="text-align: right;">933.7억</td>
+<td style="text-align: right;">22.1%</td>
+<td style="text-align: right;">64.6억</td>
+<td style="text-align: right;">6.9%</td>
+<td style="text-align: right;">53.3억</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align: right;">978.2억</td>
+<td style="text-align: right;">24.1%</td>
+<td style="text-align: right;">98.1억</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">71.2억</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align: right;">1,069.0억</td>
+<td style="text-align: right;">23.0%</td>
+<td style="text-align: right;">113.7억</td>
+<td style="text-align: right;">10.6%</td>
+<td style="text-align: right;">90.9억</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">1,271.4억</td>
+<td style="text-align: right;">22.9%</td>
+<td style="text-align: right;">149.2억</td>
+<td style="text-align: right;">11.7%</td>
+<td style="text-align: right;">126.8억</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">1,459.6억</td>
+<td style="text-align: right;">21.9%</td>
+<td style="text-align: right;">157.9억</td>
+<td style="text-align: right;">10.8%</td>
+<td style="text-align: right;">136.8억</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align: right;">1,582.3억</td>
+<td style="text-align: right;">23.0%</td>
+<td style="text-align: right;">192.1억</td>
+<td style="text-align: right;">12.1%</td>
+<td style="text-align: right;">182.1억</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>2025년 매출 중 상품매출 1,463.3억 원, 기타매출 119.0억 원. 상품 매입이 1,241.9억 원입니다. 본사가 공장·벤더에서 사서 가맹점에 파는 구조로, <strong>본사는 매입가에 약 23%를 얹어 넘기고 12%를 영업이익으로 남깁니다.</strong> (비율은 우리 계산)</li>
+<li>광고선전비 14.9억 → 21.7억 원(2024 → 2025, +45%), 지급수수료 12.7억 → 16.2억 원 <code>[DART]</code></li>
+<li>다비치는 2018년 다비치홀딩스에서 인적분할로 설립됐고 지분 100%가 대표이사 외 특수관계자 소유입니다 <code>[DART]</code>.</li>
+</ul>
+<h3>4-2. 업체 유형별로 돈과 막힘이 어떻게 다른가</h3>
+<table>
+<thead>
+<tr>
+<th>유형</th>
+<th>돈을 어디서 버나</th>
+<th>실제 수치</th>
+<th>막히는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>순수 OEM 공장</td>
+<td>납품 단가</td>
+<td>해외 명품 선글라스 납품가 = 판매가의 1/10~1/20 (2016) <code>[조사 S033]</code>, 대구 안경테 수출 -10.4% (2026년 1~10월) <code>[원문]</code></td>
+<td><strong>브랜드가 없어 가격을 못 정함.</strong> 중국산과 단가로 경쟁. 정부 브랜드 지원도 상표등록증이 있어야 신청 가능 <code>[원문]</code></td>
+</tr>
+<tr>
+<td>공장 + 자체 브랜드</td>
+<td>납품 + 자기 브랜드 판매</td>
+<td>휴브 자체 브랜드 매출 70% 넘음 (2024) <code>[조사 S020]</code></td>
+<td><strong>안경원 입점과 브랜드 설명.</strong> 영업사원·수주회·도매몰로 하나씩 뚫어야 함</td>
+</tr>
+<tr>
+<td>브랜드 운영사 (공장 없음)</td>
+<td>브랜드 마진</td>
+<td>태석광학 영업이익률 18.7%, 젠틀몬스터 22.9% (2025) <code>[DART]</code> <code>[DART 인용]</code></td>
+<td>채널 쏠림 (태석 홈쇼핑 82%), 마케팅 자본</td>
+</tr>
+<tr>
+<td>수입 유통사</td>
+<td>수입 단가 차익</td>
+<td>중국산 안경테 수입 +25.5%, 수입의 63%가 서울로 <code>[원문]</code></td>
+<td>공시 없음 <code>[확인 필요]</code></td>
+</tr>
+<tr>
+<td>안경 체인 본사</td>
+<td>매입 후 가맹점 공급 + 자체 상표</td>
+<td>다비치 매출총이익률 23.0%, 영업이익률 12.1% (2025) <code>[DART]</code></td>
+<td>공정위 제재 (장려금·판매 목표 연동, 2026) <code>[조사 S103]</code></td>
+</tr>
+</tbody>
+</table>
+<h3>4-3. 가치사슬 요약 표</h3>
+<table>
+<thead>
+<tr>
+<th>활동</th>
+<th>누가 하나</th>
+<th>확인된 내용</th>
+<th>막히는 점</th>
+<th>우리와의 관계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기획·디자인</td>
+<td>브랜드 회사, 공장 겸 브랜드</td>
+<td>태석광학은 기획·디자인을 직접 하고 생산은 중국 OEM <code>[DART]</code></td>
+<td>브랜드 자산과 마케팅 자본이 진짜 장벽 <code>[DART]</code></td>
+<td>기획 단계 자료(콘셉트, 스토리)를 받아 씀</td>
+</tr>
+<tr>
+<td>3D 스캔·촬영·CAD</td>
+<td>공장 또는 외주</td>
+<td><code>[인터뷰·미검증]</code>. 3D 스캐닝은 브리즘처럼 <strong>손님 얼굴 맞춤</strong> 용도로 쓰는 회사도 있음 <code>[DART 인용]</code></td>
+<td>비용·외주 여부 모름</td>
+<td><strong>여기서 나온 2D 사진·CAD가 상세페이지 원재료</strong> (판단)</td>
+</tr>
+<tr>
+<td>원자재·생산</td>
+<td>대구 공장, 중국 OEM</td>
+<td>태석 안경 매입의 94%가 수입 <code>[DART]</code>, 중국산 안경테 수입 +25.5% <code>[원문]</code></td>
+<td><strong>브랜드 없는 공장은 단가 경쟁만 남음</strong></td>
+<td>해당 없음</td>
+</tr>
+<tr>
+<td>유통</td>
+<td>수입 벤더, 도매상, 체인 본사, 홈쇼핑</td>
+<td>벤더 경유 시 중간 수수료 <code>[DART]</code>, 다비치 본사 매출총이익률 23% <code>[DART]</code></td>
+<td>채널 쏠림, 중간 단계 수수료</td>
+<td>해당 없음</td>
+</tr>
+<tr>
+<td><strong>영업·마케팅</strong></td>
+<td>영업사원, 수주회, 전시회, 도매몰, 정부 브랜드 쇼</td>
+<td>다비치 광고선전비 +45% (2025) <code>[DART]</code>, 태석은 톱스타 전속 모델 <code>[DART]</code></td>
+<td>작은 회사는 이 돈을 못 씀 (판단)</td>
+<td><strong>우리 서비스가 들어가는 자리</strong></td>
+</tr>
+<tr>
+<td>판매·조제</td>
+<td>안경원</td>
+<td>안경사 추천이 손님 선택에 가장 큰 영향 (2012) <code>[조사 S063]</code></td>
+<td><strong>새 브랜드는 안경원 거래를 트기 어려움</strong> <code>[조사 S176]</code></td>
+<td>안경사에게 줄 설명 자료</td>
+</tr>
+<tr>
+<td>사후 관리</td>
+<td>안경원, 제조사</td>
+<td>반품 불만 40%, 결제 불만 36% (2013) <code>[조사 S027]</code></td>
+<td>외상·반품 부담</td>
+<td>상세페이지 AS 안내</td>
+</tr>
+<tr>
+<td>지원 활동</td>
+<td>KOIA, 정부</td>
+<td>6절 참고</td>
+<td>지원 예산은 줄었다 다시 늘어남</td>
+<td>무료 지원이라 대체재 겸 협력 상대</td>
+</tr>
+</tbody>
+</table>
+<p><strong>마진</strong>: 안경원 단계의 공식 마진 자료는 없습니다. 단계마다 30~50%가 붙는다는 글 <code>[블로그]</code>, 도매가 1만 7천 원 테가 8만 9천 원에 팔렸다는 경험담 <code>[블로그]</code>만 있습니다. 안경원 업종 전체의 매출원가율은 약 46%입니다 (KOSIS 2024, 7절).</p>
+<h3>4-4. 최신 수치: 브랜드 회사 vs OEM 공장 (2024~2025)</h3>
+<p>같은 안경이라도 <strong>브랜드를 가진 쪽과 만들기만 하는 쪽의 숫자가 크게 다릅니다.</strong></p>
+<p><strong>브랜드 회사 (DART 2025년 감사보고서 원문)</strong> <code>[DART]</code></p>
+<table>
+<thead>
+<tr>
+<th>회사</th>
+<th>매출 (전년 대비)</th>
+<th>매출원가율</th>
+<th>영업이익률</th>
+<th>순이익</th>
+<th>마케팅·판매 비용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>아이아이컴바인드 (젠틀몬스터, 연결)</td>
+<td>7,724억 원 (−2.1%)</td>
+<td>16.9%</td>
+<td>22.9% (전년 29.6%)</td>
+<td>1,091억 원</td>
+<td>판매수수료 1,102억, 광고선전비 517억</td>
+</tr>
+<tr>
+<td>블루엘리펀트</td>
+<td>507억 원 (+68.9%)</td>
+<td>24.2%</td>
+<td>6.6% (전년 42.7%)</td>
+<td>15억 원</td>
+<td>광고 53억, 지급수수료 58억, 판매수수료 20억</td>
+</tr>
+<tr>
+<td>태석광학 (홈쇼핑 중심)</td>
+<td>798억 원</td>
+<td>–</td>
+<td>18.7%</td>
+<td>–</td>
+<td>매출의 82%가 홈쇼핑 (4-1 참고)</td>
+</tr>
+<tr>
+<td>다비치안경체인 (체인 본사)</td>
+<td>1,582억 원 (+8.4%)</td>
+<td>77.0%</td>
+<td>12.1%</td>
+<td>182억 원</td>
+<td>광고선전비 21.7억 (+45%)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>아이아이컴바인드는 탬버린즈 등 안경 외 브랜드가 함께 들어간 연결 수치입니다. 안경만의 수치는 아닙니다.</li>
+<li>아이아이컴바인드 매출 7,724억 원 가운데 국내는 4,394억 원, 중국은 1,315억 원입니다 (2025, 감사보고서 주석).</li>
+<li>블루엘리펀트는 매출이 69% 늘었지만 판관비가 104억에서 351억 원으로 3배 넘게 늘어 영업이익률이 42.7%에서 6.6%로 떨어졌습니다. <strong>브랜드가 크려면 마케팅·판매 비용이 먼저 크게 든다</strong>는 사례입니다 (판단).</li>
+<li>공통점: 브랜드 회사는 매출원가율이 17~24%로 낮습니다. 만드는 값보다 <strong>파는 값과 마케팅에 돈이 더 들어갑니다</strong>.</li>
+</ul>
+<p><strong>OEM 공장 쪽 (KOSIS 광업제조업조사, 종사자 10명 이상 사업체만)</strong> <code>[원문]</code></p>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th>사업체</th>
+<th>종사자</th>
+<th>출하액</th>
+<th>부가가치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020</td>
+<td>114곳</td>
+<td>4,544명</td>
+<td>6,444억 원</td>
+<td>3,685억 원</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>114곳</td>
+<td>4,595명</td>
+<td>8,215억 원</td>
+<td>4,679억 원</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>103곳</td>
+<td>4,202명</td>
+<td>7,728억 원</td>
+<td>5,034억 원</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>102곳</td>
+<td>4,497명</td>
+<td>7,375억 원</td>
+<td>4,483억 원</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>업종 이름은 "안경 및 안경렌즈 제조업"이라 <strong>렌즈 공장이 함께 들어 있습니다.</strong> 10명 미만 작은 공장은 이 표에 없습니다.</li>
+<li>품목별로 나누면 (2024년, 10명 이상): <strong>안경테 생산 1,252억 원 (33곳)</strong>, 안경용 렌즈 1,747억 원 (17곳), 기타 안경 347억 원 (8곳), 기타 안경 부품 23억 원 (3곳).</li>
+<li>읽을 수 있는 것 (판단):</li>
+<li><strong>안경테를 만드는 10명 이상 공장 33곳의 생산액 합계(1,252억 원)가 젠틀몬스터 한 회사의 판매수수료(1,102억 원)와 비슷합니다.</strong> 가치사슬에서 돈이 제조가 아니라 브랜드와 판매 쪽에 몰려 있다는 것을 숫자로 보여 줍니다.</li>
+<li>제조업 출하액은 2022년이 가장 높았고 그 뒤 2년 연속 줄었습니다. 같은 기간 중국산 안경테 수입은 늘었습니다 (3절).</li>
+</ul>
+<h2>5. 포터 5가지 힘</h2>
+<p>관점: <strong>국내 안경테 공장과 중소 브랜드</strong>. 같은 산업이라도 위치에 따라 힘이 다르게 작용하므로, 힘마다 요인을 나누고 유형별로 따로 평가합니다. 강도는 (판단)이며, 근거를 함께 적습니다.</p>
+<h3>5-1. 기존 업체 간 경쟁: 높음, 강해지는 중</h3>
+<table>
+<thead>
+<tr>
+<th>요인</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>업체가 작고 많음</td>
+<td>도매상 62.5%가 직원 10명 이하 (2013) <code>[조사 S005]</code></td>
+</tr>
+<tr>
+<td>시장이 커지지 않는 품목에서 경쟁</td>
+<td>안경테 수출 -1.0%, 대구 -10.4% (2026년 1~10월) <code>[원문]</code></td>
+</tr>
+<tr>
+<td>값싼 수입품이 빠르게 늘어남</td>
+<td>중국산 안경테 수입 +25.5%, 수입 중 56% <code>[원문]</code></td>
+</tr>
+<tr>
+<td>들어오기 쉽고 망하기도 쉬움</td>
+<td>"신규 업체의 진입과 도산이 빈번" <code>[DART]</code></td>
+</tr>
+<tr>
+<td>큰 회사가 마케팅에 돈을 더 씀</td>
+<td>다비치 광고선전비 +45% (2025), 태석 톱스타 전속 모델 <code>[DART]</code></td>
+</tr>
+</tbody>
+</table>
+<p>→ 차별화가 없는 범용 안경테는 가격으로만 경쟁합니다. 브랜드를 가진 회사는 영업이익률 12~23%를 내고 있어, <strong>경쟁이 심한 곳은 "브랜드 없는 제조" 구간</strong>입니다. (판단)</p>
+<h3>5-2. 구매자 교섭력: 높음 (안경원·체인 본사·홈쇼핑)</h3>
+<table>
+<thead>
+<tr>
+<th>구매자</th>
+<th>힘의 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>안경원</td>
+<td>브랜드 15~20개를 갖추고 고름 (2017) <code>[조사 S061]</code>, 외상 2개월 안팎 (2013) <code>[조사 S028]</code>, 반품 요구 <code>[조사 S027]</code>, 손님에게 무엇을 권할지 정함 <code>[조사 S063]</code></td>
+</tr>
+<tr>
+<td>체인 본사</td>
+<td>약 100곳의 디자인 제안 중에서 고름 <code>[조사 S102]</code>, 자체 상표 약 3,000종 <code>[조사 S104]</code>, 매출 1,582억 원 규모 <code>[DART]</code></td>
+</tr>
+<tr>
+<td>홈쇼핑사</td>
+<td>편성권을 가짐, 시간당 매출로 편성, 수수료율을 바꿀 수 있음 <code>[DART]</code></td>
+</tr>
+</tbody>
+</table>
+<p>→ 구매자가 적고 크면(체인·홈쇼핑) 공장과 작은 브랜드는 단가와 조건을 따라야 합니다. 단, <strong>카린처럼 브랜드가 강하면 반대로 안경원을 고릅니다</strong> <code>[조사 S042]</code>.</p>
+<h3>5-3. 공급자 교섭력: 낮음 (브랜드 입장)</h3>
+<table>
+<thead>
+<tr>
+<th>요인</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>생산을 맡길 곳이 많음</td>
+<td>태석광학은 중국 공장에 위탁, 매입의 94%가 수입 <code>[DART]</code>. 중국 공장이 샘플을 들고 직접 영업 (2017) <code>[조사 S010]</code></td>
+</tr>
+<tr>
+<td>중간 벤더가 끼면 비용이 붙음</td>
+<td>벤더·에이전트 경유 시 중간 수수료 <code>[DART]</code></td>
+</tr>
+<tr>
+<td>일부 공정은 공공 인프라에 기댐</td>
+<td>안경테표면처리센터, 3D융합 제조기반 (KOIA 운영) <code>[원문]</code></td>
+</tr>
+</tbody>
+</table>
+<p>→ 브랜드 입장에서는 공장을 쉽게 바꿀 수 있어 공급자 힘이 약합니다. 이것을 거꾸로 보면 <strong>공장이 브랜드에게 갖는 힘도 약하다</strong>는 뜻입니다. (판단)</p>
+<h3>5-4. 대체재 위협: 중간, 강해지는 중</h3>
+<table>
+<thead>
+<tr>
+<th>대체재</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>콘택트렌즈</td>
+<td>수출 188,486천 달러로 안경테의 3배, +8.0% <code>[원문]</code></td>
+</tr>
+<tr>
+<td>안경원을 거치지 않는 판매</td>
+<td>태석 매출의 82%가 홈쇼핑, 직영점·온라인 병행 <code>[DART]</code>, 자사몰·무신사 <code>[조사 S119, S126]</code></td>
+</tr>
+<tr>
+<td>맞춤형 안경</td>
+<td>브리즘: 3D 스캐닝·AI 추천 D2C, 2024년 매출 108억 원 (+52.5%) <code>[DART 인용]</code></td>
+</tr>
+</tbody>
+</table>
+<p>→ 안경원 판매를 건너뛰는 길이 실제 매출로 커지고 있습니다. 안경원에 기대는 공장·브랜드에게는 위협이고, 직판 브랜드에게는 기회입니다. (판단)</p>
+<h3>5-5. 신규 진입 위협: 높음 (완제품 유통) / 중간 (안경원 채널)</h3>
+<table>
+<thead>
+<tr>
+<th>요인</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>설비 없이도 들어옴</td>
+<td>완제품 매입·유통은 설비투자가 적어 진입이 쉬움 <code>[DART]</code></td>
+</tr>
+<tr>
+<td>큰 플랫폼의 진입</td>
+<td>무신사 아이웨어 상표 출원 (2025-09, 2026-01), 3만 원대 이상 가격대로 진입 <code>[DART]</code></td>
+</tr>
+<tr>
+<td>빠르게 큰 신생 브랜드</td>
+<td>블루엘리펀트 매출 10억(2022) → 506.9억 원(2025) <code>[DART 인용]</code></td>
+</tr>
+<tr>
+<td>안경원 채널은 닫혀 있음</td>
+<td>새 회사는 거래를 트기 어려움 (젠틀몬스터 초기 거절) <code>[조사 S176]</code>, 업계 지인 위주 <code>[인터뷰·미검증]</code></td>
+</tr>
+</tbody>
+</table>
+<p>→ 신생 브랜드는 안경원을 뚫기보다 <strong>직영점·온라인·면세점으로 우회해서</strong> 성장했습니다. (판단)</p>
+<h3>5-6. 유형별 종합</h3>
+<table>
+<thead>
+<tr>
+<th>힘</th>
+<th>순수 OEM 공장</th>
+<th>공장 + 자체 브랜드</th>
+<th>브랜드 운영사·체인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기존 경쟁</td>
+<td>매우 높음</td>
+<td>높음</td>
+<td>중간</td>
+</tr>
+<tr>
+<td>구매자 교섭력</td>
+<td>매우 높음 (체인·브랜드가 단가 결정)</td>
+<td>높음 (안경원 입점)</td>
+<td>중간 (채널 쏠림 시 높음)</td>
+</tr>
+<tr>
+<td>공급자 교섭력</td>
+<td>확인 안 됨</td>
+<td>낮음</td>
+<td>낮음</td>
+</tr>
+<tr>
+<td>대체재</td>
+<td>중간</td>
+<td>중간</td>
+<td>낮음~중간</td>
+</tr>
+<tr>
+<td>신규 진입</td>
+<td>높음 (중국 공장)</td>
+<td>높음</td>
+<td>높음 (플랫폼·신생 브랜드)</td>
+</tr>
+<tr>
+<td><strong>매력도</strong></td>
+<td><strong>낮음</strong></td>
+<td><strong>중간</strong></td>
+<td><strong>중간~높음</strong> (공시 영업이익률 12~23%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>결론 (판단)</strong>: 이 산업은 "제조"보다 "브랜드와 판로"에서 돈이 남습니다. 가장 큰 두 힘은 <strong>구매자 교섭력</strong>(안경원·체인·홈쇼핑이 조건을 정함)과 <strong>기존 경쟁</strong>(중국산과의 단가 경쟁)입니다. 공장이 살아남는 길은 브랜드를 만들고, 그 브랜드를 안경원·바이어에게 설명하는 자료를 갖추는 것이며, 정부 지원(6절)도 같은 방향입니다.</p>
+<h2>6. 정부 지원 (한국안경산업고도화육성사업)</h2>
+<ul>
+<li>목적: "디자인·글로벌 브랜드 강소기업 육성 및 첨단산업 융복합을 통한 안경산업 고도화 달성" <code>[원문]</code></li>
+<li>브랜드·마케팅 지원: 브랜드 맞춤형 마케팅 지원, K-아이웨어 브랜드 홍보관, 아이웨어 브랜드 쇼 개최 <code>[원문]</code></li>
+<li>그 밖: 해외규격인증 지원, 무역사절단, 글로벌 도약 프로젝트, 숏폼 영상 공모전 (2026) <code>[원문]</code></li>
+<li><strong>왜 브랜드·마케팅인가</strong>: 이 사업 페이지에는 이유가 직접 적혀 있지 않습니다. 같은 기관의 다른 사업은 "제조(OEM) 중심 구조에서 브랜드·마케팅·플랫폼 기반 고부가가치 산업으로의 전환"을 목적으로 적었습니다 <code>[원문]</code>. 3절의 수치(제조 수출 감소, 중국산 수입 증가)와 맞는 방향입니다. (판단)</li>
+</ul>
+<h3>2026년 브랜드 지원 공고 (공고문 PDF 원문)</h3>
+<p>출처: 한국안광학산업진흥원 공고 2026-28호 「글로벌 안경브랜드 육성사업 비즈니스 활성화 지원」 (2026-06-08). <code>[원문]</code></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>K-아이웨어 브랜드 홍보관</th>
+<th>아이웨어 브랜드 쇼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>대상</td>
+<td>일반 소비자</td>
+<td><strong>안경원, 유통 MD (내수 바이어)</strong></td>
+</tr>
+<tr>
+<td>내용</td>
+<td>브랜드 우수성 알리는 홍보관</td>
+<td><strong>내수 수주회</strong> 상담장, 바이어 발굴·매칭·상담</td>
+</tr>
+<tr>
+<td>기간·장소</td>
+<td>2026-10-28 ~ 11-01, 코엑스 밀레니엄광장</td>
+<td>2026-10-28 ~ 10-29, 코엑스 3층 E홀</td>
+</tr>
+<tr>
+<td>규모</td>
+<td>지원 14개사 내외, 모집 8개사 내외</td>
+<td>지원 45개사 내외, 모집 39개사 내외</td>
+</tr>
+<tr>
+<td>지원 방식</td>
+<td>간접지원 (전문 수행사가 서비스 제공)</td>
+<td>간접지원</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>지원 대상</strong>: 국내 소재 브랜드 보유 안광학 완제품 기업. 자체 브랜드 <strong>상표등록증</strong>이 있거나(출원증은 인정 안 함), 국내 독점 상표권과 자체 디자인·제조를 증명해야 합니다. <strong>브랜드 없는 순수 OEM 공장은 신청할 수 없습니다.</strong></li>
+<li><strong>평가 배점</strong>: 기업역량 30, <strong>브랜드역량 30 (브랜드 매출·마케팅 역량·스토리텔링)</strong>, 활용 전략 30, 판로개척 가능성 10.</li>
+<li><strong>제출 서류</strong>: 2023~2025년 재무제표, 수출실적, 고용 인원, 그리고 선택으로 국·영문 기업·브랜드 소개자료(포트폴리오, 카탈로그).</li>
+<li><strong>우리에게 주는 뜻 (판단)</strong>: 정부가 직접 <strong>안경원 대상 수주회</strong>를 열어 주므로, 우리와 겹치는 판로 지원입니다. 동시에 선정 평가에 <strong>스토리텔링과 브랜드 소개자료</strong>가 들어가므로, 이를 만드는 일은 우리 서비스와 이어질 수 있습니다.</li>
+</ul>
+<h3>KOIA 결산 7년치 (2019~2025)와 2026년 예산 (경영공시 원문)</h3>
+<p>출처: 한국안광학산업진흥원 경영공시 게시물 9건의 결산표 이미지 (2026-12-15 내려받아 읽음). 단위: 백만 원. 총계는 전기이월금을 포함한 수입 합계입니다. <code>[원문]</code></p>
+<table>
+<thead>
+<tr>
+<th>연도</th>
+<th style="text-align: right;">총계</th>
+<th style="text-align: right;">고도화육성사업 수입</th>
+<th style="text-align: right;">고도화육성사업 지출</th>
+<th style="text-align: right;">대구국제안경전 수입</th>
+<th style="text-align: right;">임대수입</th>
+<th style="text-align: right;">K-아이웨어메타버스 수입</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2019</td>
+<td style="text-align: right;">12,800</td>
+<td style="text-align: right;">2,942</td>
+<td style="text-align: right;">2,942</td>
+<td style="text-align: right;">1,715</td>
+<td style="text-align: right;">255</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>2020</td>
+<td style="text-align: right;">13,454</td>
+<td style="text-align: right;">2,997</td>
+<td style="text-align: right;">2,997</td>
+<td style="text-align: right;">827</td>
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align: right;">12,970</td>
+<td style="text-align: right;">2,987</td>
+<td style="text-align: right;">2,987</td>
+<td style="text-align: right;">1,003</td>
+<td style="text-align: right;">310</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align: right;">11,867</td>
+<td style="text-align: right;">2,983</td>
+<td style="text-align: right;">2,333</td>
+<td style="text-align: right;">1,388</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">14,017</td>
+<td style="text-align: right;">2,978</td>
+<td style="text-align: right;">2,328</td>
+<td style="text-align: right;">1,325</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">2,000</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">11,869</td>
+<td style="text-align: right;">2,778</td>
+<td style="text-align: right;">2,128</td>
+<td style="text-align: right;">1,247</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">1,130</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align: right;">9,759</td>
+<td style="text-align: right;">1,995</td>
+<td style="text-align: right;">1,395</td>
+<td style="text-align: right;">1,136</td>
+<td style="text-align: right;">329</td>
+<td style="text-align: right;">268</td>
+</tr>
+<tr>
+<td>2026 예산</td>
+<td style="text-align: right;">10,886</td>
+<td style="text-align: right;">2,800</td>
+<td style="text-align: right;">-</td>
+<td style="text-align: right;">1,075</td>
+<td style="text-align: right;">310</td>
+<td style="text-align: right;">-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>읽는 법</strong></p>
+<ul>
+<li><strong>앞에서 "브랜드 지원 예산이 40% 늘었다"고 쓴 것은 고칩니다.</strong> 2025년 대비로는 늘었지만, 길게 보면 고도화육성사업 수입은 2019~2023년 약 30억 원 → 2025년 약 20억 원으로 <strong>줄었다가</strong> 2026년 예산에서 28억 원으로 <strong>예전 수준을 되찾는</strong> 모양입니다. 실제 지출은 29.4억(2019) → 14.0억 원(2025)으로 절반 이하가 됐습니다.</li>
+<li>2022년부터 고도화육성사업의 수입과 지출 사이에 매년 약 6~6.5억 원 차이가 납니다. 어디에 쓰였는지는 표에 없습니다 <code>[확인 필요]</code>.</li>
+<li>기관 총계도 2023년 140억 원에서 2025년 98억 원으로 줄었습니다. K-아이웨어메타버스 사업(2023~2025, 3년 50억 원 규모로 보도됨 <code>[기사]</code>)이 끝나 가는 영향이 큽니다. 이 사업은 안경 디자인 NFT·디지털 트윈 플랫폼으로 보도됐고, <strong>아이엔샵 도매몰과는 다른 사업</strong>입니다 <code>[기사]</code>.</li>
+<li>기관 자체 수입은 매년 임대수입 약 2.5~3.5억 원이 중심입니다. <strong>아이엔샵 도매몰의 수입은 7년 동안 어느 결산표에도 따로 나오지 않습니다.</strong> "사업수입" 항목은 2019년 2.6억 원 → 2022년 1.3억 원으로 줄다가 2023년부터 표에서 사라졌습니다.</li>
+</ul>
+<h4>2025년 결산과 2026년 예산 세부</h4>
+<p>출처: 한국안광학산업진흥원 경영공시 「2025년도 결산 및 2026년도 예산」 (2026-03-26 게시, 표 이미지). 단위: 원. <code>[원문]</code></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th style="text-align: right;">2025년 결산</th>
+<th style="text-align: right;">2026년 예산</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>총계</strong></td>
+<td style="text-align: right;">9,758,645,607</td>
+<td style="text-align: right;">10,886,007,017</td>
+</tr>
+<tr>
+<td>진흥원 자체 수입 합계</td>
+<td style="text-align: right;">2,507,744,573</td>
+<td style="text-align: right;">2,372,071,658</td>
+</tr>
+<tr>
+<td>└ 임대수입</td>
+<td style="text-align: right;">329,362,863</td>
+<td style="text-align: right;">310,000,000</td>
+</tr>
+<tr>
+<td>└ 기타수입</td>
+<td style="text-align: right;">87,333,681</td>
+<td style="text-align: right;">51,000,000</td>
+</tr>
+<tr>
+<td>사업수입 합계</td>
+<td style="text-align: right;">7,250,901,034</td>
+<td style="text-align: right;">8,513,935,359</td>
+</tr>
+<tr>
+<td>└ <strong>한국안경산업고도화육성사업</strong></td>
+<td style="text-align: right;"><strong>1,995,025,319</strong></td>
+<td style="text-align: right;"><strong>2,800,000,040</strong></td>
+</tr>
+<tr>
+<td>└ 대구국제안경전사업</td>
+<td style="text-align: right;">1,136,479,366</td>
+<td style="text-align: right;">1,074,985,300</td>
+</tr>
+<tr>
+<td>└ 아이빌관리위탁사업</td>
+<td style="text-align: right;">875,205,801</td>
+<td style="text-align: right;">900,201,119</td>
+</tr>
+<tr>
+<td>└ 안경테표면처리센터운영위탁사업</td>
+<td style="text-align: right;">766,951,180</td>
+<td style="text-align: right;">767,811,028</td>
+</tr>
+<tr>
+<td>└ 3D융합안경테제조기반구축사업</td>
+<td style="text-align: right;">359,300,577</td>
+<td style="text-align: right;">600,000,000</td>
+</tr>
+<tr>
+<td>└ 안경산업무역사절단사업</td>
+<td style="text-align: right;">100,002,315</td>
+<td style="text-align: right;">10,785,040</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>기관 전체 예산은 약 98억 원(2025 결산) → 약 109억 원(2026 예산)입니다.</li>
+<li>브랜드 지원이 들어 있는 고도화육성사업은 약 20억 원 → 28억 원(+40.3%)입니다. 다만 위 7년치 표처럼 2019~2023년 수준(약 30억 원)으로 돌아가는 것입니다.</li>
+<li>기관의 자체 수입은 임대수입(약 3.3억 원)이 대부분입니다. <strong>아이엔샵이나 홈페이지 수익은 별도 항목으로 나오지 않습니다.</strong> 기타수입(약 0.9억 원)에 들어 있는지는 <code>[확인 필요]</code>.</li>
+<li>고도화육성사업 안에서 브랜드 지원에 얼마가 쓰이는지는 표에 나누어 나오지 않습니다 <code>[확인 필요]</code>.</li>
+</ul>
+<h2>7. 경쟁 지도</h2>
+<table>
+<thead>
+<tr>
+<th>묶음</th>
+<th>누구</th>
+<th>확인 상태</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>온라인 도매몰</td>
+<td>안경도매몰((주)탑글라스), 아이엔샵(한국안광학산업진흥원), 플럼몰((주)팬텀옵티칼)</td>
+<td>운영사는 공식 사이트 하단에서 확인 <code>[원문]</code>. 수수료는 확인 안 됨</td>
+</tr>
+<tr>
+<td>오프라인 도매</td>
+<td>도매상·유통사, 영업사원, 수주회, 전시회</td>
+<td>구조만 확인. 수수료·비용은 확인 안 됨</td>
+</tr>
+<tr>
+<td>AI 상세페이지·착샷</td>
+<td>Kmong 개인 판매자(3.9만~39만 원), SellerPic, Perfect Corp(AR 가상 피팅)</td>
+<td>가격은 원문 확인. <strong>안경 전용 AI 착샷 서비스는 찾지 못함</strong></td>
+</tr>
+<tr>
+<td>정부 지원</td>
+<td>KOIA 브랜드 맞춤형 마케팅, 홍보관, 브랜드 쇼</td>
+<td>무료 지원. 규모 미확인</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>아이엔샵은 정부 기관이 운영하는 도매몰이고, 플럼몰은 제조사(팬텀옵티칼)가 직접 운영합니다. <strong>도매몰은 독립 플랫폼만 있는 것이 아니라 공공기관과 제조사도 직접 운영합니다.</strong> <code>[원문]</code></li>
+</ul>
+<h3>도매몰 운영사의 매출·순이익</h3>
+<table>
+<thead>
+<tr>
+<th>도매몰</th>
+<th>운영사</th>
+<th>매출·순이익 확인 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>안경도매몰</td>
+<td>(주)탑글라스</td>
+<td><strong>DART 공시 없음</strong> (2026-12-15 DART 회사명 검색 결과 0건). 외부감사 대상이 아닌 작은 회사로 보입니다 (판단). 회원 3,330명은 회사 발표 <code>[기사]</code></td>
+</tr>
+<tr>
+<td>플럼몰</td>
+<td>(주)팬텀옵티칼</td>
+<td><strong>DART 공시 없음</strong> (같은 날 검색). 도매몰 매출은 회사 전체 매출과 나뉘어 공개되지 않음</td>
+</tr>
+<tr>
+<td>아이엔샵</td>
+<td>한국안광학산업진흥원</td>
+<td>2019~2025년 결산표에 <strong>아이엔샵 수입 항목이 없음</strong> <code>[원문]</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>세 곳 모두 도매몰 매출·수수료·순이익을 공개 자료로 확인할 수 없습니다. 유료 기업정보(NICE·KED 등)나 운영사 문의가 필요합니다 <code>[확인 필요]</code>.</li>
+<li>대신 공시가 있는 회사의 수치로 "유통 단계가 얼마를 남기는지"를 4절에서 봤습니다 (다비치 본사 매출총이익률 23%).</li>
+</ul>
+<h3>도매·소매 업계 전체 규모 (KOSIS 공식 통계)</h3>
+<p>회사 하나하나는 공시가 없어도, 국가데이터처 통계로 <strong>업종 전체</strong>의 크기와 이익은 볼 수 있습니다. <code>[원문]</code> (2026-12-15 KOSIS 조회)</p>
+<table>
+<thead>
+<tr>
+<th>업종</th>
+<th>연도</th>
+<th>사업체</th>
+<th>종사자</th>
+<th>매출액</th>
+<th>영업이익 (이익률)</th>
+<th>매출원가율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>안경·사진장비·광학용품 도매업</td>
+<td>2020</td>
+<td>1,953곳</td>
+<td>8,332명</td>
+<td>3조 2,308억 원</td>
+<td>1,444억 원 (4.5%)</td>
+<td>–</td>
+</tr>
+<tr>
+<td></td>
+<td>2023</td>
+<td>1,583곳</td>
+<td>8,278명</td>
+<td>4조 1,188억 원</td>
+<td>3,532억 원 (8.6%)</td>
+<td>66.7%</td>
+</tr>
+<tr>
+<td></td>
+<td>2024</td>
+<td>1,537곳</td>
+<td>8,022명</td>
+<td>4조 543억 원</td>
+<td>4,165억 원 (10.3%)</td>
+<td>59.2%</td>
+</tr>
+<tr>
+<td>안경 및 렌즈 소매업 (안경원)</td>
+<td>2020</td>
+<td>10,270곳</td>
+<td>20,178명</td>
+<td>2조 2,377억 원</td>
+<td>1,727억 원 (7.7%)</td>
+<td>–</td>
+</tr>
+<tr>
+<td></td>
+<td>2023</td>
+<td>10,113곳</td>
+<td>18,897명</td>
+<td>2조 7,600억 원</td>
+<td>3,059억 원 (11.1%)</td>
+<td>46.2%</td>
+</tr>
+<tr>
+<td></td>
+<td>2024</td>
+<td>10,156곳</td>
+<td>18,550명</td>
+<td>3조 484억 원</td>
+<td>4,210억 원 (13.8%)</td>
+<td>46.3%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>2020년은 경제총조사, 2023~2024년은 서비스업조사입니다. 둘 다 국가데이터처의 등록 기반 통계지만 조사가 달라 연도 비교는 참고로만 봅니다 <code>[확인 필요]</code>.</li>
+<li><strong>도매업 칸에는 카메라 등 사진장비·광학용품 도매가 섞여 있습니다.</strong> 안경만의 도매 규모는 이보다 작습니다. 안경만 떼어 낸 통계는 찾지 못했습니다.</li>
+<li>읽을 수 있는 것 (판단):</li>
+<li><strong>도매 사업체가 줄고 있습니다.</strong> 1,953곳(2020)에서 1,537곳(2024)으로 약 21% 줄었습니다. 매출은 늘어, 남은 곳이 커지거나 합쳐지는 흐름으로 보입니다.</li>
+<li><strong>안경원은 약 1만 곳에서 거의 그대로</strong>이고, 한 곳당 매출 약 3억 원, 종사자 약 1.8명입니다 (2024). 아주 작은 가게가 대부분입니다.</li>
+<li>안경원의 매출원가율 약 46%는 "안경원이 매출의 절반 정도를 상품 매입에 쓴다"는 뜻입니다. 블로그에서 말하던 단계별 마진을 공식 통계로 대신 짐작할 수 있는 수치입니다.</li>
+</ul>
+<h2>7-1. 우리 웹을 쓸 사람들: OEM에서 자체 브랜드로 넘어가는 작은 공장</h2>
+<h3>누가, 몇 곳인가 (10인 미만 포함, KOSIS 대구 사업체조사) <code>[원문]</code></h3>
+<p><strong>대구가 전국 1위 생산지입니다.</strong> 대구일보는 전국 안광학 사업체 893곳 가운데 667곳(약 75%)이 대구에 있다고 보도했습니다. 기사에는 2024년으로 적혀 있지만, 667곳은 KOSIS의 대구 2023년 수치와 같습니다 <code>[기사, 연도 확인 필요]</code>. 2020년 KOIA 자료를 인용한 기사는 대구가 사업체의 69.2%, 종사자의 37.4%를 차지한다고 씁니다. 사업체 비중에 비해 종사자 비중이 낮다는 것은 대구에 작은 업체가 몰려 있다는 뜻입니다 (옵틱위클리). 그래서 아래 대구 수치는 전국 업계의 대부분을 대표합니다.</p>
+<p>앞의 제조업 통계(4-4)는 직원 10명 이상만 셉니다. 대구 사업체조사는 <strong>1명짜리 공장까지 모두</strong> 셉니다.</p>
+<table>
+<thead>
+<tr>
+<th>대구, 종사자 규모</th>
+<th>2023 사업체</th>
+<th>2024 사업체</th>
+<th>2024 종사자</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>안경 및 안경렌즈 제조업 합계</td>
+<td>667곳</td>
+<td><strong>617곳</strong></td>
+<td>2,061명</td>
+</tr>
+<tr>
+<td>1~4명</td>
+<td>562곳</td>
+<td><strong>536곳 (86.9%)</strong></td>
+<td>946명</td>
+</tr>
+<tr>
+<td>5~9명</td>
+<td>71곳</td>
+<td>45곳</td>
+<td>285명</td>
+</tr>
+<tr>
+<td>10~19명</td>
+<td>26곳</td>
+<td>27곳</td>
+<td>328명</td>
+</tr>
+<tr>
+<td>20명 이상</td>
+<td>8곳</td>
+<td>9곳</td>
+<td>공개 안 됨(X)</td>
+</tr>
+<tr>
+<td>참고: 대구 안경·사진장비·광학용품 도매업</td>
+<td>166곳</td>
+<td>162곳</td>
+<td>393명</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>대구 안경 제조업체 617곳 가운데 581곳(94.2%)이 10명 미만입니다.</strong> 1년 사이 50곳(−7.5%)이 줄었습니다.</li>
+<li>전국 10명 이상 제조업체가 102곳(4-4)인데, 대구 한 곳만 해도 10명 미만이 581곳입니다. <strong>업계의 대부분은 공식 제조업 통계(10인 이상)에 잡히지 않는 1~4명 공장입니다.</strong></li>
+</ul>
+<h3>자체 브랜드로 넘어가는 흐름 <code>[기사]</code></h3>
+<ul>
+<li>한국안광학산업진흥원 통계를 인용한 기사에 따르면, <strong>위탁생산(OEM)으로 파는 사업체 비중은 90.1%(2022)에서 79.8%(2024)로 줄고, 자체 브랜드로 파는 비중은 15.7%에서 20.6%로 늘었습니다</strong> (매일신문 2025-03-11). KOIA 원 통계표는 아직 보지 못했습니다 <code>[확인 필요]</code>.</li>
+<li>이유로는 중국 저가 제품과의 가격 경쟁, 경기 침체가 꼽힙니다. 지역의 <strong>디자인·생산·마케팅 인력이 부족하다</strong>는 호소도 같은 기사에 있습니다.</li>
+<li>2026년 고도화육성사업으로 98개사가 지원을 받았고, 2027년부터는 시장성 검증과 해외 판로 지원으로 바꿀 계획이라고 합니다 (웹이코노미, 2026-12 성과보고회 기사).</li>
+</ul>
+<p><strong>전환 사례</strong> (기존 조사 자료와 기사)</p>
+<table>
+<thead>
+<tr>
+<th>회사</th>
+<th>전환 내용</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>팬텀옵티칼</td>
+<td>약 15년 OEM 뒤 자체 브랜드(플럼). 지금은 도매몰(플럼몰)도 직접 운영</td>
+<td><code>[조사 C030]</code>, 매일신문 기사의 "15년 위탁생산 후 8년 전 자체 브랜드" 사례와 같은 회사인지는 <code>[확인 필요]</code></td>
+</tr>
+<tr>
+<td>휴브아이웨어</td>
+<td>OEM 위주에서 자체 브랜드로, 브랜드 매출 70% 이상</td>
+<td><code>[조사 C031]</code> (기사)</td>
+</tr>
+<tr>
+<td>유레카</td>
+<td>생산품 100%를 OEM 수출하다 자체 브랜드 시작</td>
+<td><code>[조사 C029]</code> (2009년 기사, 오래됨)</td>
+</tr>
+<tr>
+<td>글라스오빠마틴</td>
+<td>소량 주문을 고객 브랜드 안경으로 만들어 주는 ODM과 자체 브랜드 병행</td>
+<td><code>[조사 C026]</code></td>
+</tr>
+</tbody>
+</table>
+<h3>이 사람들의 산업 위치 (포터 5가지 힘, 이 집단 기준) (판단)</h3>
+<table>
+<thead>
+<tr>
+<th>힘</th>
+<th>강도</th>
+<th>이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기존 경쟁</td>
+<td>높음</td>
+<td>대구에만 617곳, 대부분 1~4명. 중국산 안경테 수입 +25.5% (3절)</td>
+</tr>
+<tr>
+<td>구매자 교섭력</td>
+<td>높음</td>
+<td>안경원·체인·홈쇼핑이 입점을 정함. 새 브랜드는 거래 트기가 어려움 (4절)</td>
+</tr>
+<tr>
+<td>공급자 교섭력</td>
+<td>낮음</td>
+<td>원자재·부품 공급처가 많음</td>
+</tr>
+<tr>
+<td>대체재</td>
+<td>중간</td>
+<td>기존 브랜드, 수입 브랜드, 콘택트렌즈</td>
+</tr>
+<tr>
+<td>신규 진입</td>
+<td>높음</td>
+<td>공장 없는 브랜드(태석광학형)도 중국 OEM으로 바로 들어옴</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>정리: 이 집단은 <strong>만드는 능력은 있지만, 브랜드를 알리고 파는 능력(자료·인력·돈)이 없는 곳</strong>입니다. 브랜드 회사의 판관비 구조(4-4: 블루엘리펀트 판관비 351억 원)는 1~4명 공장이 따라 할 수 없습니다.</li>
+<li>우리 웹이 대신해야 할 일은 그 판관비 중 <strong>상세페이지·소개자료·판매처별 설명 자료를 만드는 부분</strong>입니다.</li>
+</ul>
+<h3>고객 수 어림 (판단, 검증 필요)</h3>
+<ul>
+<li>대구 안경 제조업체 617곳 × 자체 브랜드 판매 비중 약 20% ≈ <strong>약 120곳</strong>이 지금 자체 브랜드를 파는 곳으로 어림됩니다.</li>
+<li>여기에 OEM에서 넘어가려는 곳과 정부 지원 대상(2026년 98개사)을 더하면 1차 고객 후보는 <strong>100~200곳 안팎</strong>입니다.</li>
+<li>비중 20.6%는 전국 사업체 기준 수치일 수 있어, 대구에 그대로 곱한 것은 어림입니다 <code>[확인 필요]</code>.</li>
+</ul>
+<h2>7-2. 안경 브랜드는 판관비를 어디에 쓰나 (DART 2025년 감사보고서) <code>[DART]</code></h2>
+<p>판관비는 판매비와 관리비를 줄인 말입니다. 브랜드를 알리고 파는 데 드는 비용이 여기에 들어갑니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목 (매출 대비)</th>
+<th>아이아이컴바인드 (젠틀몬스터, 연결)</th>
+<th>블루엘리펀트</th>
+<th>다비치안경체인 (체인 본사)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매출</td>
+<td>7,724억 원</td>
+<td>507억 원</td>
+<td>1,582억 원</td>
+</tr>
+<tr>
+<td><strong>판관비 합계</strong></td>
+<td><strong>4,649억 원 (60.2%)</strong></td>
+<td><strong>351억 원 (69.2%)</strong></td>
+<td><strong>171억 원 (10.8%)</strong></td>
+</tr>
+<tr>
+<td>판매수수료 (백화점·면세점·플랫폼에 내는 돈)</td>
+<td>1,102억 원 (14.3%)</td>
+<td>20억 원 (4.0%)</td>
+<td>항목 없음</td>
+</tr>
+<tr>
+<td>광고선전비</td>
+<td>517억 원 (6.7%)</td>
+<td>53억 원 (10.5%)</td>
+<td>22억 원 (1.4%)</td>
+</tr>
+<tr>
+<td>매장 비용 (임차료 + 감가상각비)</td>
+<td>826억 원 (10.7%)</td>
+<td>126억 원 (24.8%)</td>
+<td>9.7억 원 (0.6%)</td>
+</tr>
+<tr>
+<td>지급수수료 (외주·대행 등)</td>
+<td>339억 원 (4.4%)</td>
+<td>58억 원 (11.5%)</td>
+<td>16억 원 (1.0%)</td>
+</tr>
+<tr>
+<td>인건비 (급여·퇴직급여·복리후생비)</td>
+<td>1,021억 원 (13.2%)</td>
+<td>67억 원 (13.2%)</td>
+<td>88억 원 (5.6%)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>자기 브랜드를 손님에게 직접 파는 회사는 매출의 60~70%를 판관비로 씁니다.</strong> 반대로 안경을 만드는 원가는 매출의 17~24%뿐입니다(4-4).</li>
+<li>블루엘리펀트는 1년 만에 판관비가 104억 원에서 351억 원으로 늘었습니다. 늘어난 돈은 주로 직영 매장(임차료 13억 원 → 88억 원)과 광고(26억 원 → 53억 원)에 쓰였습니다.</li>
+<li>다비치는 가맹점에 물건을 공급하는 본사라서 판관비가 10.8%로 낮습니다. 광고는 전국 체인 이름 하나에만 하면 됩니다.</li>
+<li>태석광학의 증권신고서에는 <strong>"자사 브랜드 사업은 브랜드 자산 구축을 위한 자본력과 마케팅 역량이 핵심 진입장벽"</strong>이라고 적혀 있습니다. 같은 신고서에는 2026년 3분기까지 누적 매출의 83.7%가 홈쇼핑에서 나왔고, 판매수수료율이 오르면 수익성이 흔들린다는 위험 경고도 있습니다. 홈쇼핑 판매수수료율 숫자는 공시에 나오지 않습니다.</li>
+</ul>
+<h3>홍보 방법 (공시와 기사에서 확인한 것)</h3>
+<table>
+<thead>
+<tr>
+<th>방법</th>
+<th>누가 쓰나</th>
+<th>드는 돈</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>체험형 직영 매장</td>
+<td>젠틀몬스터, 블루엘리펀트</td>
+<td>임차료와 인테리어. 블루엘리펀트는 매출의 25%</td>
+<td><code>[DART]</code></td>
+</tr>
+<tr>
+<td>백화점·면세점 입점</td>
+<td>젠틀몬스터, 태석광학</td>
+<td>판매수수료. 젠틀몬스터는 매출의 14%</td>
+<td><code>[DART]</code></td>
+</tr>
+<tr>
+<td>TV홈쇼핑·라이브커머스</td>
+<td>태석광학 (매출의 83.7%)</td>
+<td>판매수수료, 방송 준비 (쇼호스트, 인서트 영상)</td>
+<td><code>[DART]</code> 증권신고서</td>
+</tr>
+<tr>
+<td>검색·디스플레이 광고, SNS 광고</td>
+<td>태석광학 (전담 팀이 ROAS 관리)</td>
+<td>광고선전비</td>
+<td><code>[DART]</code> 증권신고서 판매조직</td>
+</tr>
+<tr>
+<td>전속 모델·인플루언서</td>
+<td>태석광학, K-아이웨어 브랜드들</td>
+<td>광고선전비, 판매촉진비</td>
+<td><code>[DART]</code>, <code>[블로그]</code></td>
+</tr>
+<tr>
+<td>수주회·전시회, 정부 홍보관</td>
+<td>대구 공장 브랜드</td>
+<td>정부 지원 (6절)</td>
+<td><code>[원문]</code> KOIA 공고</td>
+</tr>
+<tr>
+<td>영업사원 방문, 도매몰</td>
+<td>대구 공장 브랜드, 수입 유통사</td>
+<td>인건비, 도매 마진</td>
+<td>3절, 조사 자료</td>
+</tr>
+</tbody>
+</table>
+<h3>우리 고객에게 주는 뜻 (판단)</h3>
+<ul>
+<li>큰 브랜드는 판관비로 매장, 수수료, 광고 같은 <strong>돈으로 사는 홍보</strong>를 합니다. 직원 1~4명인 공장은 이 길을 따라갈 수 없습니다.</li>
+<li>작은 공장 브랜드에 남는 길은 수주회, 도매몰, 영업사원, 정부 지원입니다. 이 길에서는 <strong>안경원과 바이어에게 보여 줄 자료</strong>가 필요합니다. 상세페이지, 착용 사진, 브랜드 소개서가 그런 자료입니다.</li>
+<li>이 자료를 만드는 일은 블루엘리펀트 같은 회사의 표에서는 지급수수료(외주)와 광고선전비 안에 들어갑니다. 우리 서비스가 대신하려는 것이 바로 이 부분입니다.</li>
+</ul>
+<h2>8. 우리 기획에 주는 뜻 (판단)</h2>
+<ul>
+<li>우리 서비스는 가치사슬의 <strong>영업·마케팅</strong> 칸에 들어갑니다. 경쟁은 도매몰, 일반 AI 상세페이지, 그리고 <strong>무료 정부 지원</strong>입니다.</li>
+<li>일반 AI 상세페이지는 안경 착용감과 얼굴 맞춤을 다루지 못합니다. 이 빈칸이 우리의 차별점 후보입니다. 단, "안경 전용 서비스가 없다"는 것은 우리 검색 범위 안에서의 결과입니다.</li>
+<li>정부 지원을 받는 업체에게 우리 서비스가 필요한지, 또는 정부 사업과 연계할 수 있는지 확인해야 합니다.</li>
+</ul>
+<h2>9. 아직 못 찾은 것</h2>
+<ul>
+<li>도매몰 수수료율, 입점 조건, 최소 주문량. 운영사 3곳 모두 DART 공시가 없거나 도매몰 매출을 따로 공개하지 않음</li>
+<li>홈쇼핑 판매수수료율 (태석광학 공시에 위험으로만 언급, 숫자 없음)</li>
+<li>안경원 단계 마진, 오프라인 도매 마진의 공식 수치 (블로그 추정만 있음)</li>
+<li>안경만 떼어 낸 도매 통계 (KOSIS 도매업 칸은 사진장비·광학용품과 합쳐져 있음)</li>
+<li>도매몰 운영사 3곳의 직원 수 (국민연금 가입 사업장 공공데이터). API 키가 없고, 파일 데이터는 내려받아야 해서 아직 보지 못함</li>
+<li>젠틀몬스터의 안경 부문만의 매출 (감사보고서는 탬버린즈 등과 합친 연결 수치)</li>
+<li>10명 미만 안경테 공장의 규모 (KOSIS 제조업 표는 10명 이상만 집계)</li>
+<li>고도화육성사업 수입과 지출의 차이(매년 약 6억 원)가 어디에 쓰였는지</li>
+<li>브랜드 지원 사업의 성과 (참여 기업 매출 변화, 수주액). 2026-12-09 성과보고회 자료가 공개되면 확인</li>
+<li>고도화육성사업 예산 중 브랜드·마케팅 지원 몫</li>
+<li>"자체 브랜드 중심" 유형(카린 등)의 생산 방식</li>
+<li>제작 단계(3D 스캔·CAD)의 비용과 외주 여부</li>
+</ul>
+<h2>출처</h2>
+<ul>
+<li>한국안광학산업진흥원 산업동향 「2026년 10월 안광학산업 수출입동향」: https://www.koia.or.kr/contents/07_business/industry_trend.html?board_id=board_trend&amp;mode=view&amp;no=118&amp;cate= (첨부 <code>수출입통계자료(2026.10).pdf</code>, 2026-12-15 열람)</li>
+<li>한국안광학산업진흥원 지원사업: https://www.koia.or.kr/contents/02_corporate/sub01.html</li>
+<li>한국안광학산업진흥원 사업공고 「2026년 글로벌안경브랜드육성사업(비즈니스활성화지원)」 (공고 2026-28호, 첨부 공고문 PDF): https://www.koia.or.kr/contents/06_customer/announcement.html?mode=user_view&amp;no=97&amp;keyword=&amp;board_id=board_announce&amp;start=0 (2026-12-15 열람)</li>
+<li>한국안광학산업진흥원 경영공시 「2025년도 결산 및 2026년도 예산」 (표 이미지 2장): https://www.koia.or.kr/contents/06_customer/management.html?board_id=board_management&amp;mode=user_view&amp;no=11&amp;cate= (2026-12-15 열람)</li>
+<li>한국안광학산업진흥원 사업공고·입찰공고·보도자료·경영공시 목록: https://www.koia.or.kr/ (2026-12-15 열람)</li>
+<li>아이엔샵 https://www.eyenshop.com/, 플럼몰 https://plumemall.com/, 안경도매몰 https://www.akdome.com/ (하단 운영사 정보, 2026-12-15 열람)</li>
+<li>KOSIS 「대구광역시·산업·종사자규모별 사업체수, 종사자수」 (전국사업체조사, INH_DT_1K52F03_22, 자료갱신일 2026-05-11): https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=INH_DT_1K52F03_22 (2026-12-15 조회)</li>
+<li>대구일보 「침체기 겪고 있는 K-안광학 산업…독자법 추진 통해 재도약 기틀 마련」: https://www.idaegu.com/news/articleView.html?idxno=657662</li>
+<li>옵틱위클리 「불황 속 희망 찾는 한국 안경계… '생존' 잰걸음」: http://opticweekly.com/news/view.php?idx=18337</li>
+<li>DART 다비치안경체인 2025년 감사보고서 손익계산서, 태석광학 증권신고서 (사업위험, 판매경로)</li>
+<li>매일신문 「대구서 최초 시작한 안경산업, 위탁생산→자체 브랜드 판매로 변화 중」 (2025-03-11): https://www.imaeil.com/page/view/2025031109551932495</li>
+<li>웹이코노미 「대구시, 2026년 한국안경산업 고도화 육성사업 성과보고회 개최」: https://www.webeconomy.co.kr/news/articleView.html?idxno=2409894</li>
+<li>DART 아이아이컴바인드 2025년 연결감사보고서 (rcpNo 20260403002307), 블루엘리펀트 2025년 감사보고서 (rcpNo 20260407003241): https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260403002307 , https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260407003241 (2026-12-15 열람)</li>
+<li>KOSIS 「시도(시군구)/산업분류별 주요지표(10명 이상)」 (광업제조업조사, DT_1FS1101, 자료갱신일 2026-04-10), 「품목분류별 사업체수, 생산액, 출하 및 연말재고액(10명이상, 2024년)」 (DT_1FP1124A): https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1FS1101 , https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_1FP1124A (2026-12-15 조회)</li>
+<li>KOSIS 「[도소매]산업세세분류별/시·도별 사업체수, 종사자수, 매출액, 매장면적」 (경제총조사 2020, DT_2KI2040): https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_2KI2040 (2026-12-15 조회)</li>
+<li>KOSIS 「시도/산업별 총괄」 (서비스업조사 2023~2024, DT_3KB9001, 자료갱신일 2026-06-01): https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_3KB9001 (2026-12-15 조회)</li>
+<li>안경원라이프 「안경도매몰, 회원 3,330명 돌파」: https://www.opticallife.co.kr/news/articleView.html?idxno=2277</li>
+<li>재경일보 컬러렌즈 픽업 기사: https://news.jkn.co.kr/post/1028807</li>
+<li>Kmong https://kmong.com/gig/854594, https://kmong.com/gig/850242 / Perfect Corp https://www.perfectcorp.com/ko/business/solutions/online-service/eye-wear</li>
+<li>조사 S번호: <code>20261210_eyewear_sales_methods_v1.csv</code></li>
+<li>DART 태석광학 [기재정정]증권신고서(지분증권) (2026-12-02, 접수번호 20261202000378): https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000378 (사업의 개요, 매출 및 수주상황, 원재료 및 생산설비, 기타 참고사항, 사업위험, 요약재무정보 열람, 2026-12-15)</li>
+<li>DART 다비치안경체인 감사보고서 2025.12 (20260409001117), 2023.12 (20240405000375), 2021.12 (20220406002089): https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260409001117 등 (손익계산서, 주석 열람, 2026-12-15)</li>
+<li>DART 회사명 검색: (주)탑글라스, (주)팬텀옵티칼 공시 0건 (2026-12-15)</li>
+<li>한국안광학산업진흥원 경영공시 게시물 no=2~11 (2019~2025년 결산표 이미지): https://www.koia.or.kr/contents/06_customer/management.html?board_id=board_management&amp;mode=user_view&amp;no=2&amp;cate= 등 (2026-12-15 열람)</li>
+<li>K-아이웨어 메타버스 플랫폼 구축사업 보도: 아시아경제 https://view.asiae.co.kr/en/article/2023010319444932459</li>
+<li>참고로 <code>https://koia.koweb.co.kr/</code>는 인증서가 <code>koia.or.kr</code>용이라 열리지 않습니다. 같은 기관의 주소는 <code>https://www.koia.or.kr/</code>입니다.</li>
+</ul>
+</main></body></html>
