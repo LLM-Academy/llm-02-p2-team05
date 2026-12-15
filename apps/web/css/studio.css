@@ -1953,3 +1953,7 @@ body[data-screen="page"] main { position: relative; }
 .auth .pw-msg, .auth .pw-warn { margin: 0; height: 24px; font-size: 13px; font-weight: 400; line-height: 24px; color: #b42318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .auth .pw-warn.ok { color: #2f6b4f; }
 .auth .pw-msg.is-empty, .auth .pw-warn.is-empty { visibility: hidden; }
+/* 브랜드 정보: 질문 칸과 오른쪽 확인 상자를 둥글게 */
+.brandchat .bcards .bf { border-radius: 12px !important; }
+.brandchat #in-live { border-radius: 12px; }
+.brandchat .bcards input, .brandchat .bcards textarea, .brandchat :is(#bcards, .bcards) .bf-chips button, .brandchat #in-live :is(button, li, .in-pick) { border-radius: 8px !important; }
