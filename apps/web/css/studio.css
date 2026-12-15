@@ -737,6 +737,9 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .mail-f > span { grid-column: 1 / -1; }
 .auth .mail-f > .mail { grid-column: 1; }
 .auth .mail-f > input[name="emailOwn"] { grid-column: 1; grid-row: 3; }
+/* 로그인·아이디 찾기의 이메일: 인증 칸이 없으니 아이디 @ 주소가 칸 전체 폭 */
+.auth .mail-f.mail-plain { grid-template-columns: minmax(0, 1fr); }
+.auth .mail-f.mail-plain > .mail, .auth .mail-f.mail-plain > input[name="emailOwn"] { grid-column: 1 / -1; grid-row: auto; }
 .auth .mail-f > .check-wrap { display: contents; }
 .auth .mail-f > .check-wrap > .check { grid-column: 2; grid-row: 2; margin-top: 0; }
 .auth .mail-f > .check-wrap > .check-note { position: absolute; top: 0; right: 0; }
