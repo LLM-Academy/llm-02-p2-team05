@@ -539,6 +539,8 @@ li.set > .sub { align-self: flex-start; }
 #search input { padding-left: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238a8680' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 16px center; }
 .tools > .hbtn { height: 34px; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); background: var(--white); color: var(--ink-2); font-size: 13px; }
 .tools > .hbtn:hover { background: var(--warm); }
+#signup[hidden] { display: none; } /* .tools 안 버튼의 display가 hidden을 덮지 않게 */
+@media (max-width: 480px) { #signup { display: none; } } /* 좁은 화면은 로고 자리를 남김. 가입은 로그인 화면 아래 링크로 */
 .tools > .hbtn.primary { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .tools > .hbtn.primary:hover { background: #333; color: var(--white); }
 .tools > .hbtn.primary::before { content: ""; width: 14px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E") center / contain no-repeat; }

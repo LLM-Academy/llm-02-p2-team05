@@ -2,7 +2,7 @@
 // 질문 칸은 screens.js의 brandFormHTML(), productFormHTML()이 그립니다. w는 어느 쪽인지: "b" 브랜드, "p" 제품
 const IN = { db: null, of: null, brand: "", from: new WeakMap(), was: {}, at: "", hold: 0 };
 // 꼭 채워야 하는 항목. 근거: docs/agent/20261211_prompts_v3.md 1-2절 표, docs/plan/20261210_data_spec_v2.md 2절
-const MUST = ["photo", "name", "size", "colors", "material", "weight", "lenses", "b-site", "b-target"];
+const MUST = ["photo", "name", "size", "colors", "material", "weight", "lenses", "b-site", "b-person", "b-phone", "b-target"]; // 담당자·연락처는 가입 때 받던 필수 칸
 const MUST_HTML = ` <em class="in-must">필수</em>`, mustTag = (k) => (MUST.includes(k) ? MUST_HTML : "");
 const mustLeft = (w) => MUST.filter((k) => k.startsWith("b-") === (w === "b")).filter((k) => { const v = w === "b" ? bGet(k.slice(2)) : S.a[k]; return (w === "b" || needed(k)) && (v === undefined || v === null || v === "" || v === "skip" || v.length === 0); });
 const inKeys = () => FORM.flatMap((g) => g[1]).filter(needed);
@@ -55,7 +55,7 @@ const inAskHTML = () => { const k = inAsk(); return k ? `<div class="in-ask" rol
 function inLive(w) {
   const must = mustLeft(w).length;
   if (w === "b") {
-    const rows = [["site", "이름"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"]], q = Object.fromEntries(BQ());
+    const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"]], q = Object.fromEntries(BQ());
     const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
     const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
     return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button>${must ? `<p class="in-left">필수 ${must}개가 남았습니다.</p>` : ""}${liveHTML()}`;
@@ -160,6 +160,8 @@ document.addEventListener("input", (e) => { // 글자를 칠 때마다 오른쪽
   inFrom(w).delete(k);
   if (w === "p") { const v = t && Q[k].parse(t); if (v) S.a[k] = v; else if (!t) delete S.a[k]; return inPaint("p"); }
   const v = t && BQ().find(([x]) => x === k)[1].parse(t);
-  if (k === "site") DB.site.name = v || ""; else if (v) DB.brand[k] = v; else if (!t) delete DB.brand[k];
+  if (k === "site") DB.site.name = v || "";
+  else if (CONTACT.includes(k)) { if (v || !t) DB.contact = { ...DB.contact, [k]: v || "" }; }
+  else if (v) DB.brand[k] = v; else if (!t) delete DB.brand[k];
   inPaint("b");
 });
