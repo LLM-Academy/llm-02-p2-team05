@@ -1,0 +1,781 @@
+[
+ {
+  "id": "1308e134-c414-53a1-b47b-1f46726e149d",
+  "name": "해든안경원 수성점",
+  "area": "대구 수성구",
+  "address": "대구광역시 수성구 가상로1길 72 (가상)",
+  "lat": 35.8581,
+  "lng": 128.6307,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%ED%95%B4%EB%93%A0%EC%95%88%EA%B2%BD%EC%9B%90%20%EC%88%98%EC%84%B1%EC%A0%90,35.8581,128.6307",
+  "store_photo": "store_photos/shop_01.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_01.jpg",
+   "provided_name": "1.webp",
+   "store_group": "G",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "young",
+   "middle"
+  ],
+  "price": "low",
+  "styles": [
+   "material",
+   "fit"
+  ],
+  "intro": "수성구에서 학생 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "매일 09:30~20:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "oval",
+    "rect",
+    "round",
+    "square"
+   ],
+   "rim": [
+    "full",
+    "half",
+    "rimless"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "square",
+    "browline"
+   ],
+   "rim": [
+    "half"
+   ],
+   "material": [
+    "ti",
+    "tr"
+   ],
+   "color": [
+    "black",
+    "gold"
+   ],
+   "sample": "any",
+   "price": "low"
+  },
+  "email": "e2e_shop_01@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "a2d6d691-b17e-5cda-8d83-6246c00b840d",
+  "name": "소담안경 중앙점",
+  "area": "대구 중구",
+  "address": "대구광역시 중구 가상로7길 41 (가상)",
+  "lat": 35.8714,
+  "lng": 128.6014,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EC%86%8C%EB%8B%B4%EC%95%88%EA%B2%BD%20%EC%A4%91%EC%95%99%EC%A0%90,35.8714,128.6014",
+  "store_photo": "store_photos/shop_02.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_02.jpg",
+   "provided_name": "2.webp",
+   "store_group": "A",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "young"
+  ],
+  "price": "high",
+  "styles": [
+   "few",
+   "design"
+  ],
+  "intro": "중구에서 학생 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "월~토 10:00~19:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "oval",
+    "poly",
+    "rect",
+    "square"
+   ],
+   "rim": [
+    "full",
+    "half"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "round"
+   ],
+   "rim": [
+    "half"
+   ],
+   "material": [
+    "ac",
+    "ti"
+   ],
+   "color": [
+    "silver",
+    "gold"
+   ],
+   "sample": "free",
+   "price": "high"
+  },
+  "email": "e2e_shop_02@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "0f652596-159a-5a10-b8b3-935ffdf44c0f",
+  "name": "맑은눈안경 합정점",
+  "area": "서울 마포구",
+  "address": "서울특별시 마포구 가상로5길 36 (가상)",
+  "lat": 37.5663,
+  "lng": 126.9019,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EB%A7%91%EC%9D%80%EB%88%88%EC%95%88%EA%B2%BD%20%ED%95%A9%EC%A0%95%EC%A0%90,37.5663,126.9019",
+  "store_photo": "store_photos/shop_03.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_03.jpg",
+   "provided_name": "5.webp",
+   "store_group": "B",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "middle"
+  ],
+  "price": "mid",
+  "styles": [
+   "price",
+   "design"
+  ],
+  "intro": "마포구에서 단골 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "매일 10:00~20:00",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "poly",
+    "rect",
+    "round",
+    "square"
+   ],
+   "rim": [
+    "full"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "poly"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "ac",
+    "ti"
+   ],
+   "color": [
+    "navy",
+    "silver"
+   ],
+   "sample": "any",
+   "price": "mid"
+  },
+  "email": "e2e_shop_03@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "514a2c4a-7f6a-50d3-aacc-a13c8e3f2237",
+  "name": "바다보다안경 해운대점",
+  "area": "부산 해운대구",
+  "address": "부산광역시 해운대구 가상로3길 79 (가상)",
+  "lat": 35.1631,
+  "lng": 129.1635,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EB%B0%94%EB%8B%A4%EB%B3%B4%EB%8B%A4%EC%95%88%EA%B2%BD%20%ED%95%B4%EC%9A%B4%EB%8C%80%EC%A0%90,35.1631,129.1635",
+  "store_photo": "store_photos/shop_04.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_04.jpg",
+   "provided_name": "9.webp",
+   "store_group": "E",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "middle"
+  ],
+  "price": "low",
+  "styles": [
+   "few",
+   "material"
+  ],
+  "intro": "해운대구에서 가족 단위 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "매일 10:00~20:00",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "cat",
+    "oval",
+    "poly",
+    "rect",
+    "round"
+   ],
+   "rim": [
+    "full",
+    "half",
+    "rimless"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "oval",
+    "aviator"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "ac",
+    "ti"
+   ],
+   "color": [
+    "black",
+    "brown"
+   ],
+   "sample": "any",
+   "price": "low"
+  },
+  "email": "e2e_shop_04@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "e6985ec3-f465-5592-80c9-789f0527508d",
+  "name": "아름드리안경 둔산점",
+  "area": "대전 서구",
+  "address": "대전광역시 서구 가상로9길 78 (가상)",
+  "lat": 36.3555,
+  "lng": 127.3838,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EC%95%84%EB%A6%84%EB%93%9C%EB%A6%AC%EC%95%88%EA%B2%BD%20%EB%91%94%EC%82%B0%EC%A0%90,36.3555,127.3838",
+  "store_photo": "store_photos/shop_05.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_05.jpg",
+   "provided_name": "6.webp",
+   "store_group": "C",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "young"
+  ],
+  "price": "low",
+  "styles": [
+   "material",
+   "design"
+  ],
+  "intro": "서구에서 직장인 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "월~토 10:00~19:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "cat",
+    "oval",
+    "poly",
+    "rect",
+    "round"
+   ],
+   "rim": [
+    "full"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "round",
+    "aviator"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "ti",
+    "tr"
+   ],
+   "color": [
+    "black",
+    "silver"
+   ],
+   "sample": "any",
+   "price": "low"
+  },
+  "email": "e2e_shop_05@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "5a736937-b71f-5fa2-b802-9e2233332f2d",
+  "name": "별빛안경원 첨단점",
+  "area": "광주 북구",
+  "address": "광주광역시 북구 가상로4길 9 (가상)",
+  "lat": 35.21,
+  "lng": 126.843,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EB%B3%84%EB%B9%9B%EC%95%88%EA%B2%BD%EC%9B%90%20%EC%B2%A8%EB%8B%A8%EC%A0%90,35.21,126.843",
+  "store_photo": "store_photos/shop_06.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_06.jpg",
+   "provided_name": "12.webp",
+   "store_group": "F",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "senior"
+  ],
+  "price": "mid",
+  "styles": [
+   "design",
+   "few"
+  ],
+  "intro": "북구에서 단골 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "매일 10:00~20:00",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "poly",
+    "rect",
+    "round"
+   ],
+   "rim": [
+    "full"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "poly",
+    "oval"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "tr",
+    "ac"
+   ],
+   "color": [
+    "gold",
+    "silver"
+   ],
+   "sample": "any",
+   "price": "mid"
+  },
+  "email": "e2e_shop_06@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "6afc2ca5-9436-51a6-8bf4-4bbae57ac730",
+  "name": "초록안경 영통점",
+  "area": "경기도 수원시 영통구",
+  "address": "경기도 수원시 영통구 가상로9길 53 (가상)",
+  "lat": 37.2596,
+  "lng": 127.0466,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EC%B4%88%EB%A1%9D%EC%95%88%EA%B2%BD%20%EC%98%81%ED%86%B5%EC%A0%90,37.2596,127.0466",
+  "store_photo": "store_photos/shop_07.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_07.jpg",
+   "provided_name": "3.webp",
+   "store_group": "A",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "young",
+   "senior"
+  ],
+  "price": "high",
+  "styles": [
+   "few",
+   "price"
+  ],
+  "intro": "수원시 영통구에서 단골 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "월~토 10:00~19:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "cat",
+    "oval",
+    "round",
+    "square"
+   ],
+   "rim": [
+    "full"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "oval",
+    "square"
+   ],
+   "rim": [
+    "full"
+   ],
+   "material": [
+    "metal",
+    "ti"
+   ],
+   "color": [
+    "gold",
+    "silver"
+   ],
+   "sample": "free",
+   "price": "high"
+  },
+  "email": "e2e_shop_07@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "5f39096d-2945-5166-b593-da146da856e6",
+  "name": "이든안경원 성산점",
+  "area": "경상남도 창원시 성산구",
+  "address": "경상남도 창원시 성산구 가상로3길 47 (가상)",
+  "lat": 35.227,
+  "lng": 128.6811,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EC%9D%B4%EB%93%A0%EC%95%88%EA%B2%BD%EC%9B%90%20%EC%84%B1%EC%82%B0%EC%A0%90,35.227,128.6811",
+  "store_photo": "store_photos/shop_08.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_08.jpg",
+   "provided_name": "8.webp",
+   "store_group": "D",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "senior"
+  ],
+  "price": "mid",
+  "styles": [
+   "material",
+   "few"
+  ],
+  "intro": "창원시 성산구에서 단골 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "월~토 10:00~19:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "cat",
+    "oval",
+    "rect",
+    "round",
+    "square"
+   ],
+   "rim": [
+    "full",
+    "half"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "rect",
+    "square"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "ti",
+    "tr"
+   ],
+   "color": [
+    "black",
+    "brown"
+   ],
+   "sample": "free",
+   "price": "mid"
+  },
+  "email": "e2e_shop_08@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "615e1e66-3115-5e4e-889e-5ee041a5121a",
+  "name": "다온안경 흥덕점",
+  "area": "충청북도 청주시 흥덕구",
+  "address": "충청북도 청주시 흥덕구 가상로3길 18 (가상)",
+  "lat": 36.6372,
+  "lng": 127.429,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%EB%8B%A4%EC%98%A8%EC%95%88%EA%B2%BD%20%ED%9D%A5%EB%8D%95%EC%A0%90,36.6372,127.429",
+  "store_photo": "store_photos/shop_09.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_09.jpg",
+   "provided_name": "10.webp",
+   "store_group": "E",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "young"
+  ],
+  "price": "high",
+  "styles": [
+   "price",
+   "material"
+  ],
+  "intro": "청주시 흥덕구에서 직장인 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "월~토 10:00~19:30",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "cat",
+    "oval",
+    "poly",
+    "rect",
+    "round"
+   ],
+   "rim": [
+    "full",
+    "half"
+   ],
+   "material": [
+    "ac",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "oval",
+    "browline"
+   ],
+   "rim": [
+    "rimless"
+   ],
+   "material": [
+    "tr",
+    "ti"
+   ],
+   "color": [
+    "gold",
+    "navy"
+   ],
+   "sample": "any",
+   "price": "high"
+  },
+  "email": "e2e_shop_09@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "37d38028-9f71-58e3-be95-f8d1780ace61",
+  "name": "한라눈안경 제주점",
+  "area": "제주 제주시",
+  "address": "제주특별자치도 제주시 가상로4길 2 (가상)",
+  "lat": 33.4996,
+  "lng": 126.5312,
+  "coord_note": "동네 중심 근처 근사값 [미검증], 실제 매장 위치 아님",
+  "kakao_map_url": "https://map.kakao.com/link/map/%ED%95%9C%EB%9D%BC%EB%88%88%EC%95%88%EA%B2%BD%20%EC%A0%9C%EC%A3%BC%EC%A0%90,33.4996,126.5312",
+  "store_photo": "store_photos/shop_10.jpg",
+  "store_photo_present": true,
+  "store_photo_credit": {
+   "file": "shop_10.jpg",
+   "provided_name": "7.webp",
+   "store_group": "C",
+   "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+   "license": "비공개 시험용"
+  },
+  "store_photo_note": "시험용 무료 라이선스 사진 (출처는 store_photos/CREDITS.md). 가상 안경원과 무관한 다른 매장 사진",
+  "ages": [
+   "middle",
+   "senior"
+  ],
+  "price": "high",
+  "styles": [
+   "design",
+   "few"
+  ],
+  "intro": "제주시에서 학생 손님이 많은 동네 안경원입니다. [가상]",
+  "hours": "매일 10:00~20:00",
+  "stock": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "aviator",
+    "cat",
+    "oval",
+    "rect",
+    "round",
+    "square"
+   ],
+   "rim": [
+    "full",
+    "half"
+   ],
+   "material": [
+    "ac",
+    "metal",
+    "ti",
+    "tr"
+   ],
+   "color": []
+  },
+  "want": {
+   "type": [
+    "optical"
+   ],
+   "shape": [
+    "browline",
+    "rect"
+   ],
+   "rim": [
+    "half"
+   ],
+   "material": [
+    "tr",
+    "ac"
+   ],
+   "color": [
+    "brown",
+    "navy"
+   ],
+   "sample": "free",
+   "price": "high"
+  },
+  "email": "e2e_shop_10@example.test",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ }
+]
