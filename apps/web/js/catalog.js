@@ -5,16 +5,17 @@ const CAT_LOOKS = [["dark", "검정"], ["beige", "베이지"], ["white", "흰색
 const CAT_PER = [["1", "1개", "사진을 크게 보여 줍니다."], ["2", "2개", "사진과 정보를 고르게 보여 줍니다."], ["4", "4개", "여러 제품을 작게 모아 비교하기 좋습니다."]];
 const CAT_FACTS = [["material", "소재"], ["size", "크기"], ["weight", "무게"], ["colors", "색상"], ["moq", "최소 주문"], ["lead", "납기"], ["sample", "샘플"], ["price", "소비자가"]];
 const CAT_END = "샘플과 도매가는 문의해 주세요.";
+let catOnly = null; // 보내기 화면에서 PDF를 받을 때: 고른 제품만 담음
 let catOpen = new Set(["look"]), catBig = -1; // 펼친 칸, 크게 보는 쪽(-1이면 한눈에)
 
 // 예전에 저장한 카탈로그에 없는 칸은 처음 값으로 채웁니다.
 const catNow = () => (DB.cat = Object.assign(DB.cat || {}, { off: [], items: null, look: "dark", per: "2", facts: ["material", "size", "weight", "colors", "moq"], text: {}, lines: {}, cover: "", ...DB.cat }));
-const catPart = (k) => { const v = DB.brand[k]; return !v || v === "skip" || !v.length ? "" : k === "strengths" ? labels(STRENGTHS, v) : k === "motto" ? mlSaid(MOTTOS, v) : k === "story" ? mlSaid(STORIES, v) : k === "year" ? `${v}년` : v; };
+const catPart = (k) => { const v = DB.brand[k]; if (k === "strengths") return [labels(STRENGTHS, v && v !== "skip" ? v : []), ...(DB.brand.own || [])].filter(Boolean).join(", "); return !v || v === "skip" || !v.length ? "" : k === "motto" ? mlSaid(MOTTOS, v) : k === "story" ? mlSaid(STORIES, v) : k === "year" ? `${v}년` : v; };
 const catSay = (k) => (catNow().text[k] || "").trim() || (k === "title" ? DB.site.name || "브랜드 이름" : k === "end" ? CAT_END : catPart(k));
 const catShown = (k) => (catNow().off.includes(k) ? "" : catSay(k));
 // 정보를 확인한 제품만 넣습니다. 처음에는 모두 들어 있습니다.
 function catItems() {
-  const can = DB.items.filter((p) => started(p) && confirmed(p)), ids = catNow().items;
+  const can = DB.items.filter((p) => started(p) && confirmed(p)), ids = catOnly || catNow().items;
   return ids ? ids.map((id) => can.find((p) => p.id === id)).filter(Boolean) : can;
 }
 const catFact = (p, k) => withProduct(p, () => {
@@ -52,7 +53,7 @@ function catViewHTML() {
 
 function cataHTML() {
   const list = goodsList();
-  if (!list.length) return goodsEmpty("카탈로그 만들기");
+  if (!list.length) return goodsEmpty("카탈로그");
   DB.items.forEach((p) => { if (started(p)) mlId(p); });
   const c = catNow(), on = catItems();
   const box = (k, title, now, html) => `<details data-catbox="${k}"${catOpen.has(k) ? " open" : ""}><summary><b>${title}</b><small>${now}</small></summary><div>${html}</div></details>`;
@@ -66,7 +67,7 @@ function cataHTML() {
       ${at >= 0 ? `<input class="cat-linein" data-catline="${p.id}" maxlength="40" value="${esc(c.lines[p.id])}" placeholder="한 줄 설명 (선택)" aria-label="${name} 한 줄 설명">` : ""}</li>`;
   };
   const cover = on.find((p) => p.id === c.cover) || on[0];
-  return `<div class="wide mn cat"><div class="head"><h1>카탈로그 만들기</h1><button type="button" class="main" data-cat="pdf"${on.length ? "" : " disabled"}>PDF 받기</button></div>
+  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><button type="button" class="main" data-cat="pdf"${on.length ? "" : " disabled"}>PDF 받기</button></div>
     <p class="tip">브랜드와 파는 제품을 한 권에 모은 홍보물입니다. 여기서 고친 글은 카탈로그에만 들어갑니다.</p>
     <div class="cat-grid"><div class="cat-set">
       ${box("look", "1. 디자인", `${label(CAT_LOOKS, c.look)}, 한 쪽에 ${c.per}개`, `<h3>색</h3>${chips("look", CAT_LOOKS, c.look)}<h3>한 쪽에 넣을 제품</h3>${chips("per", CAT_PER, c.per)}<p class="cat-note">${CAT_PER.find(([v]) => v === c.per)[2]}</p>`)}

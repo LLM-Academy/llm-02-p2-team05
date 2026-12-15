@@ -57,6 +57,8 @@ function aiFacts(p = S) {
     }
     put("자랑할 점", (S.a.pride || []).filter((x) => ["light", "flex"].includes(x)).map((x) => label(PRIDES, x)).join(", "));
     if (S.a.origin === "ok") put("원산지", "Made in Korea");
+    put("대표가 직접 적은 강점", (S.own || []).join(", "));
+    put("대표가 직접 적은 브랜드 강점", (DB.brand.own || []).join(", "));
     put("브랜드 이름", DB.site.name);
     for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k], q.show(v)); }
     return out;
@@ -76,8 +78,9 @@ function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
   if (AI.busy.read) return `<section class="ai-read">${busyHTML("파일을 읽고 있습니다. 10~30초쯤 걸립니다.")}</section>`;
   if (mine) return reviewHTML(mine);
-  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">가진 파일을 올리면 AI가 채워 드립니다</h2>
-      <p>카탈로그 PDF, 엑셀 단가표, 소개서, 안경 사진을 대강 올려 주세요. 여기에 끌어다 놓아도 됩니다.</p>
+  const brand = view === "brand";
+  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">${brand ? "회사 소개서나 카탈로그가 있으면 올려 주세요" : "사양서나 단가표가 있으면 올려 주세요"}</h2>
+      <p>${brand ? "AI가 브랜드 소개를 찾아 채워 드립니다." : "AI가 크기, 소재, 공급 조건을 찾아 채워 드립니다."} 여기에 끌어다 놓아도 됩니다.</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 제품 설명을 붙여 넣으세요…">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
       ${errHTML("read")}${offHTML("text")}<p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 사진. 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요. 모두 더해 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</p></div></section>`;
@@ -134,9 +137,9 @@ async function takeRead() {
   const put = (a, f) => { a[f.key] = f.key === "name" ? withBrand(f.value).slice(0, 40) : f.value; };
   for (const f of r.brand) if (on.has("b:" + f.key)) {
     if (f.key === "site") DB.site.name = f.value; else if (BRAND.includes(f.key)) setBrand(f.key, f.value); else DB.brand[f.key] = f.value;
-    bSaved = true;
+    bSaved = true; inFrom("b").add(f.key);
   }
-  (r.products[r.at] || []).forEach((f) => { if (on.has("p:" + f.key)) { put(S.a, f); delete fErr[f.key]; } });
+  (r.products[r.at] || []).forEach((f) => { if (on.has("p:" + f.key)) { put(S.a, f); delete fErr[f.key]; inFrom("p").add(f.key); } });
   r.products.forEach((x, i) => { if (on.has("n:" + i)) { const p = newProduct(); x.forEach((f) => put(p.a, f)); p.a.name ||= withBrand(`제품 ${i + 1}`); DB.items.push(p); } });
   AI.read = null; AI.note = "";
   if (on.has("photos")) try {
@@ -149,15 +152,8 @@ async function takeRead() {
 
 /* 요약 */
 function aiSummary() {
-  const of = S, key = copyKey();
+  const of = S, key = kindKey();
   return withAI("summary", async () => { of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) }; });
-}
-function summaryHTML() {
-  if (!AI.text && !S.sum) return "";
-  if (AI.busy.summary) return `<section class="ai-sum">${busyHTML("AI가 강점을 정리하고 있습니다.")}</section>`;
-  const x = S.sum, old = x && x.key !== copyKey();
-  return `<section class="ai-sum"><div class="ai-sum-top"><h2>AI 요약</h2>${AI.text ? `<button type="button" class="sub" data-ai="summary">${x ? "다시 정리" : "강점 정리하기"}</button>` : ""}</div>${errHTML("summary")}
-    ${x ? `${old ? `<p class="bf-hint">정보가 바뀌었습니다. 다시 정리해 주세요.</p>` : ""}${x.strengths.length ? `<ul>${x.strengths.map((s) => `<li><b>${esc(s.name)}</b><small>근거: ${esc(s.evidence.join(", "))}</small></li>`).join("")}</ul>` : `<p>근거가 있는 강점을 아직 찾지 못했습니다. 정보를 더 적어 주세요.</p>`}${x.customer ? `<p>맞는 고객: ${esc(x.customer)}</p>` : ""}${checkNote(x)}${x.conflicts.length ? `<p class="bf-err">확인해 주세요: ${esc(x.conflicts.join(" / "))}</p>` : ""}` : ""}</section>`;
 }
 
 /* 적는 동안 확인 (브랜드 정보·제품 정보 화면): 값을 바꾸고 1초 쉬면 AI가 값끼리 맞는지, 더 적을 것, 쓸 만한 문구를 알려 줍니다.
@@ -229,7 +225,7 @@ function aiKind() {
   if (!AI.text || demo || AI.busy.kind || AI.busy.summary) return null; // 요약이 끝난 뒤 그 강점으로 묻습니다
   withAI("kind", async () => {
     try {
-      const sum = of.sum?.key === copyKey(of) ? of.sum : null;
+      const sum = of.sum?.key === key ? of.sum : null;
       const out = await callAI("kind", { facts: aiFacts(of), strengths: (sum?.strengths || []).map(({ name, evidence }) => ({ name, evidence })), nature: sum?.nature || "" });
       of.kindAI = { key, ...out };
     } catch (e) { of.kindAI = { key }; throw e; } // 실패해도 같은 정보로 다시 부르지 않음
@@ -238,23 +234,20 @@ function aiKind() {
   return null;
 }
 
-/* 판매처 추천: 조건을 바꾸고 1초 쉬면 다시 묻습니다 */
-let shopWait = 0;
+/* 판매처 추천: 제품 하나를 보낼 때, 판매처 고르기 화면을 열면 그 유형의 후보를 AI가 고릅니다. 답이 오기 전과 실패했을 때는 정해진 규칙으로 보여 줍니다. */
+const shopAsked = new Set();
 function aiShops() {
   if (!AI.text || demo) return null;
   const w = wants(), list = shopPool();
-  const key = JSON.stringify([aiFacts(), w, list.map((x) => x.id)]), got = AI.shops[key];
+  const key = JSON.stringify([aiFacts(), S.kind, w, list.map((x) => x.id)]), got = AI.shops[key];
   if (got || !list.length) return got || null;
-  clearTimeout(shopWait);
-  shopWait = setTimeout(async () => {
-    if (view || S.step !== "shop" || AI.shops[key]) return;
-    const body = {
+  if (!shopAsked.has(key)) {
+    shopAsked.add(key);
+    callAI("shops", {
       facts: aiFacts(), wants: { 유형: kindName(), 가격대: label(PRICES, w.price), 나이대: labels(TARGETS, w.ages), 스타일: labels(STYLES, myStyle()) },
       shops: list.slice(0, 50).map((x) => ({ id: x.id, 설명: x.what, 가격대: labels(PRICES, x.price) || "모름", 나이대: labels(TARGETS, x.ages) || "모름", 중요하게보는것: x.first || "모름" })), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다
-    };
-    try { AI.shops[key] = await callAI("shops", body); } catch { AI.shops[key] = { picks: [], failed: true }; }
-    if (!view && S.step === "shop") render();
-  }, 1000);
+    }).catch(() => ({ picks: [], failed: true })).then((r) => { AI.shops[key] = r; if (view === "send" && DB.send?.at === 2) render(); });
+  }
   return { wait: true, picks: [] };
 }
 
@@ -264,37 +257,40 @@ const droppedText = (r) => (r?.dropped?.length ? ` 근거를 확인하지 못한
 const checkNote = (r) => (droppedText(r) ? `<p class="bf-hint ai-check">${esc(droppedText(r).trim())}</p>` : "");
 function aiCopy() {
   if (!AI.text || demo || copyNow()) return;
-  const of = S, key = copyKey(), was = confirmed();
+  const of = S, kind = S.kind, key = copyKey(), was = confirmed();
   return withAI("copy", () => liveRun("copy", of, async (j) => {
     const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() }, (x) => liveNote(j, x));
     j.dropped = r.dropped;
-    of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"];
+    inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
-    of.log.push({ who: "agent", text: `${withProduct(of, madeText)}으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
+    kvCatchUp(of, kind);
+    of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   }));
 }
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
   if (!AI.text || demo || shared || AI.busy.design) return;
-  const of = S, first = !of.look, hand = edited("page");
+  const of = S, kind = S.kind, shop = shopFacts(), first = !of.look, hand = edited("page");
   if (hand && !confirm("새로 디자인하면 상세페이지에서 직접 고친 것이 사라집니다. 계속할까요?")) return;
   return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
     const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
-    const r = await callAI("design", { facts: aiFacts(of), shop: withProduct(of, shopFacts), note, now, photo, ...ask }, (x) => liveNote(j, x));
+    const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask }, (x) => liveNote(j, x));
     const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
-    if (!first) {
-      if (of === S) keepUndo();
-      of.undo = [...of.undo, { a: structuredClone(of.a), page: { ...of.page }, history: [...of.history], copy: of.copy, copyKey: of.copyKey, look: of.look }].slice(-10);
-    }
-    if (hand) of.edit.page = blankEdit();
-    of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed; ED.loose = null;
+    if (!first && of === S && of.kind === kind) keepUndo();
+    inVer(of, kind, () => {
+      if (!first) of.undo = [...of.undo, { a: structuredClone(of.a), page: { ...of.page }, history: [...of.history], copy: of.copy, copyKey: of.copyKey, look: of.look }].slice(-10);
+      if (hand) of.edit.page = blankEdit();
+      of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed;
+    });
+    ED.loose = null;
+    kvCatchUp(of, kind);
     const flagged = r.dropped?.length ? `검수 AI가 근거를 확인하지 못한 글이 있습니다. 고쳐 주세요: ${r.dropped.map((x) => `"${x.text}"(${x.why})`).join(", ")}` : "";
     of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`, flagged, r.checked === false && "다만 AI 검수를 하지 못했으니 페이지 글을 한 번 더 봐 주세요."].filter(Boolean).join(" ") });
   }));
 }
 function aiRevise(text) {
-  const of = S, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
+  const of = S, kind = S.kind, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
   const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: cleanLook(S.look), big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
   me(text);
   return withAI("chat", async () => {
@@ -302,9 +298,10 @@ function aiRevise(text) {
     const watch = (x) => { if (x.t === "ai" && x.name === "copy") j ??= liveStart("copy", of); if (j) liveNote(j, x); }; // 글을 다시 쓸 때만 과정을 보여 줍니다
     try { r = await callAI("chat", body, watch); if (j) { j.dropped = r.dropped; liveEnd(j); } } catch (e) { if (j) liveEnd(j, e.message); of.log.push({ who: "agent", text: e.message }); return; }
     let fact = false;
+    inVer(of, kind, () => {
     for (const x of r.actions) {
       if (x.do === "copy") of.copy = x.copy;
-      if (x.do === "design" && of === S) setTimeout(() => of === S && aiDesign(x.note));
+      if (x.do === "design" && of === S) setTimeout(() => of === S && of.kind === kind && aiDesign(x.note));
       if (x.do === "toggle") of.page[x.value] = x.on;
       if (x.do === "fact") { of.a[x.key] = x.value; fact = true; }
     }
@@ -315,6 +312,7 @@ function aiRevise(text) {
       of.history = [...of.history, { what: r.reply || "AI가 고침", text }];
       of.changed = fact ? ["specs", "terms"] : ["hero", "design"];
     }
+    });
     of.log.push({ who: "agent", text: (r.reply || (r.actions.length ? "고쳤습니다." : "이 요청은 처리하지 못했습니다. 다르게 말씀해 주세요.")) + droppedText(r) });
     if (fact && of === S) setTimeout(aiCopy); // 숫자가 바뀌면 글도 다시 씁니다
   });
@@ -490,17 +488,7 @@ async function aiClick(what, button) {
   if (name === "read-close") { AI.read = null; return render(); }
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
-  if (name === "msg") { // 판매처에 보낼 글. 매장 이름은 보내지 않고 어떤 곳인지만 알려 줍니다
-    const of = S, x = pitchShops().find((y) => y.id === v), key = pitchKey();
-    if (!x || AI.busy.msg) return;
-    pt.at = v; pt.ask = "";
-    return withAI("msg", async () => {
-      AI.busy.msg = v; render();
-      const about = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []), 함께보내는것: [...pitchImages(x).map((p) => p.name), "카탈로그 PDF"].join(", "), 형식: forMall(x) ? "입점 신청서용 소개 글" : "샘플 제안 메시지" };
-      const out = await callAI("message", { facts: aiFacts(of), shop: { ...shopFacts(), ...Object.fromEntries(Object.entries(about).filter(([, y]) => y)), 언어: "한국어" } });
-      if (pitchKey(of) === key) { setPitch(v, out.body, of, out); save(); }
-    });
-  }
+  if (name === "msg") return sfAI(v); // 판매처에 보낼 글 (send_flow.js)
   if (name === "wear") return makeShot();
   if (name === "w-file") return pickAny("image/*", false, (f) => wearFile(f[0]));
   if (name === "w-item") { w.item = Number(v); w.shots = []; return render(); }

@@ -184,9 +184,9 @@ document.fonts?.addEventListener("loadingdone", () => fitFree());
 
 /* 4. AI에게 보낼 것 */
 async function freeAsk() {
-  const of = S;
+  const of = S, kind = S.kind; // 기다리는 사이 다른 유형을 열어도 시킨 유형으로
   for (let i = 0; i < 20 && of === S && !autoCrops(3, 0.3).length && (S.photo || sampleOf()); i++) await new Promise((r) => setTimeout(r, 150)); // 자른 사진이 준비될 때까지 잠깐
-  return withProduct(of, () => {
+  return withVer(of, kind, () => {
     const { slots, photos } = freeParts(AI.busy.shots && AI.coming?.of === of ? AI.coming.kinds.slice(0, MAX_EXTRA - S.extra.length) : []), say = (x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.say]));
     const s = say(slots);
     if (AI.busy.copy) { // 글도 쓰는 중이면 늘어날 수 있는 문장의 자리까지 알립니다

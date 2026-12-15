@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "shop", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "send", "sent", "ready", "more", "share", "buyer", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -80,20 +80,24 @@ let S = fresh();
 let picked = [];
 let error = "";
 let freshKey = "";
-let DB = { items: [S], at: 0, brand: {}, site: {} }; // site.name: 브랜드 이름
+let DB = { items: [S], at: 0, brand: {}, site: {}, sent: [], send: null }; // site.name: 브랜드 이름. sent: 보낸 기록, send: 준비하던 보내기 (send_flow.js)
 let view = "home"; // 제품과 상관없는 화면(home, list). null이면 S.step을 보여 줍니다.
 let shared = false; // 바이어가 링크로 연 화면
 let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않습니다.
 // 예전 순서(판매처를 먼저 고름)로 저장한 제품: 고른 판매처에 맞는 유형을 채우고, 승인 전이면 홍보물부터 이어 갑니다.
-const OLD_KIND = { mall: "general", optician: "optician", kids: "optician", select: "fashion", us: "set", jp: "set" };
-const oldShop = (x) => { const kind = x.kind || OLD_KIND[x.shop] || ""; return { kind, ...(x.step === "shop" && !x.okPage ? { step: kind ? "page" : "type" } : {}) }; };
+const OLD_KIND = { mall: "general", optician: "optician", kids: "optician", select: "fashion", us: "optician", jp: "optician" };
+function oldShop(x) {
+  // "set"(팔 곳이 이미 정해져 있음)은 없어진 유형입니다. 만든 글과 승인이 남도록 안경 전문으로 옮깁니다.
+  const kind = (x.kind === "set" ? "optician" : x.kind) || OLD_KIND[x.shop] || "";
+  return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "type" } : {}) };
+}
 function loadDB() {
-  DB = { items: [fresh()], at: 0, brand: {}, site: {} };
+  DB = { items: [fresh()], at: 0, brand: {}, site: {}, sent: [], send: null };
   const key = saveKey(); // 로그인 전이면 null
   if (key) try {
     const old = key === SAVE && JSON.parse(localStorage.getItem(OLD));
     const db = JSON.parse(localStorage.getItem(key)) || (old && { items: [old], at: 0 });
-    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step === "pick" ? "page" : x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [], cat: db.cat };
+    if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, shots: db.shots || [], cat: db.cat, sent: db.sent || [], send: db.send || null };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
 }
@@ -110,14 +114,14 @@ const isOpen = (k) => S.a[k] === undefined && needed(k);
 const hasMinimum = () => S.a.photo !== undefined;
 
 // 승인 두 곳. 승인한 내용을 기억해 두고, 내용이 바뀌면 다시 확인받습니다.
-const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => [x.src.length, x.kind])]);
+const infoKey = (p = S) => JSON.stringify([ORDER.map((k) => p.a[k] ?? 0), p.photo?.length || 0, p.extra.map((x) => [x.src.length, x.kind]), ...(p.own?.length ? [p.own] : [])]); // own: 직접 쓴 강점. 있을 때만 넣어 전에 승인한 제품이 그대로입니다
 // 디자인은 내용이 아니라서 바꿔도 다시 승인받지 않습니다.
 // 끝의 []는 착용 사진 칸이 있던 자리입니다. 이미 승인한 제품이 다시 승인 전으로 바뀌지 않도록 둡니다.
 const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, bookDesign: 0 }, []]) + editKey(p) + designKey(p) + (p.copy ? JSON.stringify(p.copy) : "");
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
-// 홍보물은 유형을 고른 뒤에, 판매처 고르기는 홍보물을 승인한 뒤에 엽니다.
-const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (step === "type" || (!!S.kind && (step !== "shop" || approved()))));
+// 홍보물은 유형을 고른 뒤에 엽니다. 보내기는 승인한 뒤에 (send_flow.js)
+const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (step === "type" || !!S.kind));
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
 const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
@@ -171,11 +175,11 @@ function next() {
   S.cur = ORDER.find((k) => isOpen(k) && !S.skip.includes(k)) || null;
 }
 
+// 그 질문으로 가기. 사진은 "파일 올리기", 브랜드 것은 "브랜드 정보", 나머지는 "세부 정보"에 있습니다.
 function open(k) {
-  view = null; S.step = "info"; S.cur = k; S.follow = []; error = "";
-  picked = Q[k].multi ? [...(S.a[k] || [])] : [];
-  render();
-  if (innerWidth > 820) ($("#qtext") || $("#text")).focus();
+  if (BRAND.includes(k)) { look("brand"); IN.brand = "detail"; render(); return inTo("b-" + k); }
+  go(k === "photo" ? "form" : "info");
+  if (k !== "photo") inTo(k);
 }
 
 function answer(k, v) {
@@ -237,6 +241,7 @@ function submit(text) {
 }
 
 function go(step) {
+  if (step === "shop" || (step === "share" && approved())) { if (kvOks(S).length) return sfOne(); step = "page"; } // 판매처 고르기와 보내기는 send_flow.js
   if (!canOpen(step)) step = "info";
   view = null; S.step = step; error = ""; picked = [];
   if (step === "info") next();
@@ -244,14 +249,18 @@ function go(step) {
   $("#stage").scrollTop = $("#full").scrollTop = 0;
 }
 
-// 승인: 직접 올린 사진은 쓸 권리를 한 번 더 확인합니다 (내보내기 화면의 체크).
+// 승인: 직접 올린 사진은 쓸 권리를 한 번 더 확인합니다 (shareHTML의 체크).
 function approvePage() {
+  if (approved()) return look("ready");
   if (S.photo) return go("share");
-  S.okPage = pageKey(); me("승인하기"); say(shopDone() ? "승인했습니다. 내보낼 수 있습니다." : "승인했습니다. 보낼 판매처를 골라 주세요.");
-  go(shopDone() ? "share" : "shop");
+  S.okPage = pageKey(); me("승인하기"); say(`${kvName(S.kind)}용을 승인했습니다.`);
+  look("ready");
 }
 
-function look(name) { view = name; error = ""; render(); $("#full").scrollTop = 0; }
+function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
+  const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
+  view = name; error = ""; render(); $("#full").scrollTop = top;
+}
 
 function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 
@@ -259,7 +268,7 @@ function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 function exampleItems(ready) {
   return EXAMPLES.map((a, i) => {
     const p = { ...fresh(), ex: true, a: { ...structuredClone(a), ...DB.brand }, cur: null };
-    if (i || ready) { p.kind = "optician"; p.shops = ready ? ["s2", "s1"] : ["R2"]; p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "share"; }
+    if (i || ready) { p.kind = "optician"; p.day = Date.now(); p.okInfo = infoKey(p); p.okPage = pageKey(p); p.step = "page"; }
     return p;
   });
 }
@@ -414,13 +423,14 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, shop: shopHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, wear: wearHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (screen === "home") homeMotion();
+    inAfter();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
-  if (["list", "asks", "share", "shop"].includes(screen)) loadMarket();
+  if (["list", "asks", "send", "sent"].includes(screen)) loadMarket();
 }
 // 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
 function rerender() { if (!["signup", "role", "biz", "link"].includes(view)) render(); }
@@ -435,12 +445,13 @@ $("#form").addEventListener("submit", (e) => {
   if (!error) $("#text").value = "";
 });
 $(".steps").addEventListener("change", (e) => {
+  if (e.target.dataset.kvPick !== undefined) { kvUse(S, e.target.value); act("page"); return $(".steps [data-kv-pick]")?.focus(); } // 다른 유형의 장 보기
   const back = !goal && ["page", "share"].includes(S.step);
   goal = "";
   openItem(Number(e.target.value), "form");
   if (back) goMake(S.tab);
 });
-$(".steps").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.step); });
+$(".steps").addEventListener("click", (e) => { const b = e.target.closest("button[data-step]"); if (b) go(b.dataset.step); });
 // 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴를 접고 펴며, 그 상태를 이 브라우저에 기억합니다.
 // 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
 const onPage = () => document.body.dataset.screen === "page";
@@ -554,7 +565,7 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.more) { adding = true; $("#file").click(); }
   if (b.dataset.drop) { S.extra = S.extra.filter((_, i) => i !== Number(b.dataset.drop)); render(); }
   if (b.dataset.xkind) { const [i, v] = b.dataset.xkind.split(":"); S.extra[i].kind = v; render(); document.querySelector(`[data-xkind="${i}:${v}"]`)?.focus(); }
-  if (b.dataset.open) { if (b.dataset.open === "photo" && noKind()) go("form"); else open(b.dataset.open); }
+  if (b.dataset.open) { const i = Number(b.dataset.of ?? -1); if (DB.items[i]) { DB.at = i; S = DB.items[i]; } open(b.dataset.open); }
   if (b.dataset.look) look(b.dataset.look);
   if (b.dataset.bset) { const k = b.dataset.bset, v = b.dataset.v; setBrandField(k, bGet(k) === v ? "" : v); document.querySelector(`[data-bset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.btog) { const k = b.dataset.btog, v = b.dataset.v, cur = Array.isArray(DB.brand[k]) ? DB.brand[k] : []; setBrandField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-btog="${k}"][data-v="${v}"]`)?.focus(); }
@@ -564,7 +575,6 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.qv) choose(b.dataset.qv);
   if (b.dataset.fset) { const k = b.dataset.fset, v = b.dataset.v; setField(k, S.a[k] === v ? "" : v); document.querySelector(`[data-fset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
-  if (b.dataset.want) { S.want = { ...S.want, [b.dataset.want]: b.dataset.v }; render(); document.querySelector(`[data-want="${b.dataset.want}"][data-v="${b.dataset.v}"]`)?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
   if (b.dataset.remove && confirm(`이 제품을 지울까요? 되돌릴 수 없습니다.${DB.items[Number(b.dataset.remove)].mall ? " 안경원 도매몰에서도 내려갑니다." : ""}`)) {
     mlRemove(DB.items[Number(b.dataset.remove)]);
@@ -621,10 +631,12 @@ if (location.hash.startsWith("#b=")) {
   DB = { items: exampleItems(true), at: 0, brand: { ...Object.fromEntries(BRAND.map((k) => [k, EXAMPLE[k]])), motto: "daily", target: ["young", "middle"], strengths: ["design", "material"] }, site: { name: "무영" } };
   S = DB.items[0];
   S.okPage = pageKey();
-  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear"].includes(demoScreen)) look(demoScreen);
-  else go(["form", "info", "type", "shop", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
+  kvDemo(demoScreen); sfDemo(demoScreen);
+  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "send", "sent", "ready"].includes(demoScreen)) look(demoScreen);
+  else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
+startInputs(); // 정보 받기: 정보 확인이 스크롤을 따라 움직이게 (inputs.js)
 startMallLink(); // 안경원 도매몰 (mall_link.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기

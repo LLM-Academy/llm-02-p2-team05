@@ -52,6 +52,41 @@ def example_share(page: Page, base: str):
     page.wait_for_load_state("networkidle")
 
 
+def page_list(page: Page, base: str):
+    page.goto(base + "/?screen=pages")
+    cards = page.locator(".pg-card")
+    expect(cards).to_have_count(10, timeout=WAIT)
+    page.locator('[data-pg="kind"][data-v="optician"]').click()
+    expect(cards).to_have_count(3)
+    page.locator('[data-pg="view"][data-v="detail"]').click()
+    expect(page.locator(".pg-rows li:not(.pg-th)")).to_have_count(3)
+
+
+def must_fields(page: Page, base: str):
+    page.goto(base + "/?screen=info")
+    page.locator('#pform [name="size"]').fill("")
+    page.evaluate("() => { delete S.a.size; render(); }")  # 예시 제품에서 필수 하나를 비움
+    page.locator('#in-live [data-do="confirm"]').click()
+    expect(page.locator("#pform .bf-err")).to_contain_text("필수", timeout=WAIT)
+    expect(page.get_by_role("heading", name="세부 정보")).to_be_visible()
+
+
+def send_flow(page: Page, base: str):
+    """예시 화면에서 제품 고르기부터 보내기까지. 예시라 실제로 보내지 않습니다."""
+    page.goto(base + "/?screen=send")
+    page.locator("[data-sf-good]:enabled").first.check(timeout=WAIT)
+    page.locator("[data-sf-good]:enabled").nth(1).check()
+    page.get_by_role("button", name="판매처 고르기").last.click()
+    page.locator("[data-sf-shop]:enabled").first.check()
+    page.get_by_role("button", name="보낼 글 보기").click()
+    expect(page.locator("#sf-text")).not_to_have_value("", timeout=WAIT)
+    page.get_by_role("button", name="보내기 전 확인").click()
+    page.locator('[data-sf="send"]').click()
+    page.get_by_role("button", name="보낸 기록 보기").click()
+    expect(page.get_by_role("heading", name="보낸 기록")).to_be_visible(timeout=WAIT)
+    expect(page.locator(".sf-last li")).to_have_count(2)
+
+
 def test_account_login(page: Page, base: str):
     email, pw = os.environ.get("TEST_ACCOUNT_EMAIL", ""), os.environ.get("TEST_ACCOUNT_PASSWORD", "")
     if not (email and pw):
@@ -73,7 +108,7 @@ class Skip(Exception):
     pass
 
 
-CASES = [home, login_screen, signup_screen, all_screens, example_share, test_account_login]
+CASES = [home, login_screen, signup_screen, all_screens, example_share, page_list, must_fields, send_flow, test_account_login]
 
 
 def main() -> None:
