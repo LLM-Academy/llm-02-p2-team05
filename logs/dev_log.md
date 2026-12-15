@@ -278,3 +278,4 @@
 | 2026-12-15 | `pmj1124` | feat/웹: 상세페이지 만들기 화면을 제품 위·판매처 아래로, 이미 만든 곳은 따로 한 줄 | [#286](https://github.com/LLM-Academy/llm-02-p2-team05/pull/286) | [20261215_web_pages_blocks.md](conversations/20261215_web_pages_blocks.md) |
 | 2026-12-15 | `seongjihan-19` | feat/optical: 내 매장 제목·미리보기 2개와 제안·문의 화면을 칸 형식으로 정리 | [#287](https://github.com/LLM-Academy/llm-02-p2-team05/pull/287) | [20261215_optical_my_titles.md](conversations/20261215_optical_my_titles.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 상세페이지 화면의 '+ 유형 더하기' 단추를 맨 끝으로 | [#289](https://github.com/LLM-Academy/llm-02-p2-team05/pull/289) | [20261215_web_kind_add_last.md](conversations/20261215_web_kind_add_last.md) |
+| 2026-12-15 | `seongjihan-19` | feat/optical: 매장 정보는 4칸만 직접 적고 나머지는 파일 올리기와 세부 정보 수정으로 | [#290](https://github.com/LLM-Academy/llm-02-p2-team05/pull/290) | [20261215_optical_my_form_upload.md](conversations/20261215_optical_my_form_upload.md) |
