@@ -205,7 +205,7 @@ def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
 
     AI는 글을 읽어야 하는 두 가지(needs, see)와 이유만 씁니다. 가격대·나이대 비교와 합치기는 코드가 합니다.
     AI가 빠뜨린 곳은 모름(50)으로 넣고, 걸린 이유 문장은 지우되 그 판매처는 남깁니다."""
-    candidates = [{**c, "소개": rules.mask(str(c["소개"]))[:200]} if c.get("소개") else c for c in candidates]
+    candidates = [{k: rules.mask(v)[:400] if isinstance(v, str) and k != "id" else v for k, v in c.items()} for c in candidates]  # 판매처가 적은 글은 모든 칸을 가리고 자름
     out = llm.ask("shops", {"facts": facts, "wants": wants, "shops": candidates}, {
         "picks": [{"id": "shops의 id", "needs": "0~100 숫자", "see": "0~100 숫자",
                    "reason": "이유 한 줄 (60자 안쪽)", "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],

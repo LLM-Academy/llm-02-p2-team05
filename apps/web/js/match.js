@@ -6,6 +6,17 @@
 let matchAt = null, matchOpen = "", matchNeed = "", matchBusy = false, matchErr = "";
 const WANT_MATS = [["ti", "티타늄"], ["ac", "아세테이트"], ["metal", "금속"], ["tr", "TR90·울템"]]; // apps/optical/js/auth.js의 고르기 칸과 같은 값
 
+// 안경원이 저장한 값은 다른 사람이 쓴 것이라, 정해진 값만 남깁니다 (모양이 틀리면 화면이 멈추고, 아무 글이나 AI 요청에 섞일 수 있음)
+function shopAttrs(o) {
+  const out = {}, ids = (list) => list.map((x) => x[0]);
+  for (const [k, list] of [["type", TYPES], ["shape", SHAPES], ["rim", RIMS], ["material", WANT_MATS], ["color", COLORS]]) {
+    const v = Array.isArray(o?.[k]) ? ids(list).filter((id) => o[k].includes(id)) : [];
+    if (v.length) out[k] = v;
+  }
+  for (const [k, list] of [["weight", ["14", "18", "22"]], ["moq", ["30", "50", "100"]], ["lead", ["30", "60", "90"]], ["sample", ["free", "any"]]]) if (list.includes(o?.[k])) out[k] = o[k];
+  return out;
+}
+
 // 안경원 웹에 매장 정보를 적은 곳. 없으면 지어낸 예시 안경 전문점
 function matchPool() {
   const real = realShops();
