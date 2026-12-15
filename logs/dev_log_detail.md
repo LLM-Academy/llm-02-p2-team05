@@ -4381,3 +4381,15 @@
 - 변경 내용
 
     (PR 본문에 변경 내용 없음)
+
+### [#304](https://github.com/LLM-Academy/llm-02-p2-team05/pull/304) feat/웹: 브랜드 정보 화면 정리와 왼쪽 메뉴 접기
+
+- `lovechoi527` · `feat/web-brand-info-layout` → `dev` · 21:32 병합 · 파일 10개 · +88 −20
+- 대화 기록: [20261215_web_brand_info_layout.md](conversations/20261215_web_brand_info_layout.md)
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+- 미확인
+    - | 단계 전환 시 글자 흔들림 | - | 미확인 |
+    - | 휴대폰 너비 | - | 미확인 |
+    - | 실제 AI 서버 연결 | - | 미확인 |
