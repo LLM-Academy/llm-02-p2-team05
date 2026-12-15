@@ -31,6 +31,8 @@ const CAT_BRAND = [
 const matsOf = (id) => [...new Set(itemsOf(id).map((x) => x.material).filter(Boolean))];
 const usesOf = (id) => [...new Set(itemsOf(id).map((x) => x.use).filter(Boolean))];
 const kindsOf = (id) => [...new Set(itemsOf(id).map((x) => x.short || x.material).filter(Boolean))].join(", ");
+// 주요 소재: 제품 수가 많은 소재 순으로 최대 2개
+const mainKinds = (id) => { const c = {}; itemsOf(id).forEach((x) => { const m = x.short || x.material; if (m) c[m] = (c[m] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(", "); };
 const OLD_M = { titanium: "티타늄", acetate: "아세테이트", metal: "금속", soft: "플라스틱" }; // 예전 주소 #items?m=
 // 주소에서 고른 값. 분류마다 하나씩
 
@@ -317,7 +319,7 @@ const PAGE = {
   home() {
     if (!ITEMS.length) return empty("곧 안경이 올라옵니다");
     const secRow = (title, to) => `<div class="sec-row"><h3 class="sec-h">${title}</h3>${link(to, "전체 보기 →", "more-link")}</div>`;
-    const brandCard = (b) => `<li><a class="card hcard" href="#brand/${b.id}"><b>${esc(b.name)}</b><small>${esc(b.price)} · ${esc(b.origin)}</small><small class="sub">${esc(kindsOf(b.id))}</small><small class="sub">제품 ${itemsOf(b.id).length}개</small></a></li>`;
+    const brandCard = (b) => `<li><a class="card hcard" href="#brand/${b.id}"><b>${esc(b.name)}</b><small>${esc(b.price)} · ${esc(b.origin)}</small><small class="sub kinds">${esc(mainKinds(b.id))}</small><small class="sub">제품 ${itemsOf(b.id).length}개</small></a></li>`;
     return side("home", "", bannerHTML()
       + secRow("브랜드", "brands") + `<ul class="cards">${allOf("brands").map(brandCard).join("")}</ul>`
       + secRow("새로 들어온 안경", "items") + cards(ITEMS.slice(0, 4)));
