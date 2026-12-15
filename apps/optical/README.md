@@ -59,6 +59,7 @@ python -m http.server 5174 --directory apps/optical
 
 - 공개 키가 없으면(내 컴퓨터의 기본 상태) 로그인 없이 둘러보기만 됩니다. 키를 넣어 보려면 위의 복사 명령보다 먼저 `python .github/scripts/set_login_key.py apps/server/.env`를 실행합니다. 이때 바뀐 `apps/web/js/auth_config.js`는 커밋하지 않습니다.
 - 안경원으로 가입한 계정만 씁니다. 브랜드 계정이면 브랜드 웹으로 안내합니다.
+- 내 매장 매장 정보 화면은 이름·담당자·연락처·주소지 4칸만 직접 적습니다. 나이대·가격대·스타일·소개 같은 나머지는 '파일 올리기'(AI가 채움, 아직 기능 없음)로 두고, '세부 정보 수정'을 열어 고칩니다.
 - 내 매장의 이름·담당자·연락처·지역은 `user_metadata.biz`(브랜드 웹과 같은 칸), 나이대·가격대·스타일·소개는 `user_metadata.shop`에 저장합니다. 저장할 때 이름·지역·나이대·가격대·스타일은 브랜드가 보는 `shops` 표에도 올립니다 (연락처 제외). 본인이 바꿀 수 있는 값이라 권한 판단에는 쓰지 않습니다.
 - 카카오·Google을 쓰려면 Supabase → Authentication → URL Configuration → Redirect URLs에 `https://4sight-optical.vercel.app/`와 `http://localhost:5174/`를 넣습니다. 넣지 않으면 로그인한 뒤 브랜드 웹으로 갑니다.
 

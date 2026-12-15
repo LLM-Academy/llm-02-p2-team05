@@ -35,7 +35,7 @@ async function loadMem(id) { // 실패하면 가입을 마치지 않은 것으�
 }
 
 /* 칸 이름과 고르는 값은 브랜드 웹(BIZ, TARGETS, PRICES, STYLES)과 같습니다 */
-const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]]; // 가입 때 받던 필수 칸. 가입 뒤 "내 매장 정보"에서 받음
+const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "주소지", "예: 대구 북구", false, "address-level2"]]; // 가입 때 받던 필수 칸. 가입 뒤 "내 매장 정보"에서 받음
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "제안 소식 받기 (선택)"]];
 const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
 const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
@@ -168,12 +168,19 @@ function drawMy() {
     <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 문의</h2></div><div id="my-asks"></div></section></div>
     <div class="dash-grid auth flat"><details class="card" id="my-info"${biz.shopName ? "" : " open"}><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
+    <section class="my-upload" aria-labelledby="my-up-t"><h3 id="my-up-t">매장 소개 자료가 있으면 올려 주세요</h3>
+      <p>AI가 매장 정보(지역, 나이대, 가격대, 중요하게 보는 것, 소개)를 찾아 채워 드립니다. 여기에 끌어다 놓아도 됩니다.</p>
+      <p class="acts"><button type="button" class="main" disabled>파일 올리기</button></p>
+      <details><summary>글을 붙여 넣기</summary><textarea rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 매장 소개를 붙여 넣으세요…" disabled></textarea></details>
+      <p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 사진. 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요. 모두 더해 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</p></section>
+      <details class="my-detail"><summary>세부 정보 수정</summary>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
     ${stockHTML(shop.stock)}
     ${wantHTML(shop.want)}
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다. 브랜드 회원에게도 보이니 연락처는 적지 마세요.</small></label>
+      </details>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
     <details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
