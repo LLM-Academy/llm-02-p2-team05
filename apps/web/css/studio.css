@@ -486,7 +486,7 @@ html { scrollbar-gutter: stable; } /* 스크롤바가 생겼다 사라져도 가
 .main, .intro .main, .chips .go { background: #51626f; border-color: #51626f; color: #fff; }
 .main:hover:not(:disabled), .intro .main:hover, .chips .go:hover { background: #435360; color: #fff; }
 .makes { border-top: 3px solid #51626f; }
-.side nav button[aria-current] { box-shadow: inset 4px 0 #51626f; }
+.side nav button[aria-current] { box-shadow: none; }
 /* 작업실 화면에도 위 메뉴 줄: 메뉴 줄은 맨 위 전체 폭, 왼쪽 메뉴는 그 아래. 로고는 메뉴 줄에 있으니 왼쪽 메뉴에서는 숨김 */
 body:has(.side:not([hidden])) { grid-template: auto auto minmax(0, 1fr) / 220px minmax(0, 1fr); }
 body:has(.side:not([hidden])) > .top { grid-area: 1 / 1 / 2 / 3; }
