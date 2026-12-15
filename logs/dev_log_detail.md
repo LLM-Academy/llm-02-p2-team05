@@ -3616,3 +3616,19 @@
     - 로고 주소는 승인된 상세 문구(`pages.copy.brand_page.logo`)의 값을 그대로 씁니다. 새 로고 파일은 만들지 않았습니다.
     - 로고가 없는 브랜드는 기존 글자 원을 씁니다.
     - 바뀐 파일: `apps/optical/js/products_db.js`, `apps/optical/js/mall.js`, `apps/optical/css/mall.css`
+
+### [#256](https://github.com/LLM-Academy/llm-02-p2-team05/pull/256) docs/조사: 안경 산업 실태 분석
+
+- `so-jung0729` · `docs/research-eyewear-industry-analysis` → `dev` · 09:01 병합 · 파일 8개 · +2373 −1
+- 대화 기록: [20261215_eyewear_industry_analysis.md](conversations/20261215_eyewear_industry_analysis.md)
+- 변경 내용
+
+    - 안경 산업 실태 분석 문서 추가: `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md` (+ 같은 내용 html)
+      - 산업 구조도, 업체 유형별 흐름(순수 OEM / 공장+자체 브랜드 / 브랜드 / 수입 유통 / 체인)
+      - 가치사슬과 돈의 흐름, 막히는 단계
+      - 포터 5가지 힘 (업체 유형별)
+      - KOIA 수출입동향(2026년 1~10월), KOIA 결산 7년치, 브랜드 지원 공고
+      - DART 공시(젠틀몬스터, 블루엘리펀트, 태석광학, 다비치), KOSIS 제조·도매·소매 통계
+      - 우리 웹을 쓸 사람들(대구 10인 미만 공장, 자체 브랜드 전환), 판관비·홍보 방법
+    - 첫 흐름도 `20261215_eyewear_industry_flow_v1.html`, 구조도 SVG 3개 `docs/research/valuechain/images/`
+    - 근거마다 `[원문]`, `[DART]`, `[기사]`, `[블로그]`, `[인터뷰·미검증]`, `(판단)` 표시

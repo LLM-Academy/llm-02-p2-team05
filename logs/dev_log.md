@@ -245,3 +245,4 @@
 | 2026-12-15 | `lovechoi527` | feat/안경원: 도매몰을 프로토타입에 맞춤 (카테고리 서랍, 제안·문의, 맞춤 추천) | [#252](https://github.com/LLM-Academy/llm-02-p2-team05/pull/252) | [20261215_optical_category_layout.md](conversations/20261215_optical_category_layout.md) |
 | 2026-12-15 | `so-jung0729` | feat/안경원: 가상 브랜드·상품 상세페이지와 사진 표시 | [#253](https://github.com/LLM-Academy/llm-02-p2-team05/pull/253) | [20261215_optical_virtual_data.md](conversations/20261215_optical_virtual_data.md) |
 | 2026-12-15 | `so-jung0729` | feat/안경원: 브랜드 목록에 브랜드 로고 표시 | [#254](https://github.com/LLM-Academy/llm-02-p2-team05/pull/254) | [20261215_optical_brand_logo.md](conversations/20261215_optical_brand_logo.md) |
+| 2026-12-15 | `so-jung0729` | docs/조사: 안경 산업 실태 분석 | [#256](https://github.com/LLM-Academy/llm-02-p2-team05/pull/256) | [20261215_eyewear_industry_analysis.md](conversations/20261215_eyewear_industry_analysis.md) |
