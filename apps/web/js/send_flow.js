@@ -326,7 +326,7 @@ function sfFileHTML(p, k, att) { // PDF, 링크, QR. att: 메일 첨부 칸이�
     if (S.photo) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>${note("직접 올린 사진은 링크에 담기지 않습니다. PDF로 보내 주세요.")}`;
     const qr = qrSVG();
     return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("link", "링크 복사하기")}${btn("see", "받는 분 화면")}</p>
-      ${S.extra.length || hasOwnPhotos() ? note("직접 올린 사진과 착샷은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.") : ""}${local ? note("링크는 지금 이 컴퓨터에서만 열립니다.") : ""}
+      ${S.extra.length || hasOwnPhotos() ? note("직접 올린 사진과 착용샷은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.") : ""}${local ? note("링크는 지금 이 컴퓨터에서만 열립니다.") : ""}
       <details><summary>QR 보기</summary>${qr ? `<div class="qr">${qr}</div>${freeOn() ? note("QR에는 AI 디자인을 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.") : ""}` : `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</details>`;
   });
 }

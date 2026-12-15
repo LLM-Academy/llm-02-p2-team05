@@ -20,7 +20,7 @@ function withProduct(p, draw) {
 // 첫 화면과 작업실에서 바로 누르는 기능: 이름, 설명, 버튼이 하는 일
 const FEATURES = [
   ["파일로 정보 채우기", "카탈로그 PDF나 엑셀, 사진을 올리면 AI가 읽어서 칸을 채웁니다.", 'data-do="new"', "파일 올리기", "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"],
-  ["착샷 만들기", "안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.", 'data-look="wear"', "착샷 만들기", "M2 10h4a4 4 0 0 1 4 4 4 4 0 0 1-8 0zM14 14a4 4 0 0 1 4-4h4v4a4 4 0 0 1-8 0zM10 13q2-2 4 0"],
+  ["착용샷 만들기", "안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.", 'data-look="wear"', "착용샷 만들기", "M2 10h4a4 4 0 0 1 4 4 4 4 0 0 1-8 0zM14 14a4 4 0 0 1 4-4h4v4a4 4 0 0 1-8 0zM10 13q2-2 4 0"],
   ["판매처 추천", "안경과 가격대, 손님에 맞는 판매처를 이유와 함께 골라 줍니다.", 'data-do="feat-shop"', "추천 받기", "M4 9l2-5h12l2 5M5 9v11h14V9M4 9h16M10 20v-6h4v6"],
   ["상세페이지·카탈로그", "판매처에 맞는 글을 쓰고, 말로 고치고, 승인하면 보냅니다.", 'data-do="feat-page"', "홍보물 만들기", "M4 4h16v16H4zM4 10h16M10 10v10"],
 ];
@@ -63,7 +63,7 @@ const hvDemoHTML = () => `<section class="hv-demo" aria-labelledby="hv-demo-t"><
 
 // 흐르는 띠. 출처는 팀 조사 자료(대구안경홈페이지_메인_v5)에 적힌 그대로입니다.
 const HV_NUMS = [["약 70%", "전국 안경 제조업체 중 대구", "이코노미스트 2026.7"], ["63%", "전국 안경테 수출 중 대구", "매일신문 2025.3"], ["90.1% → 79.8%", "줄어드는 OEM 비중", "매일신문 2025.3"], ["15.7% → 20.6%", "늘어나는 자체 브랜드 판매", "매일신문 2025.3"], ["85.9%", "10인 이하 소공인", "매일신문 2020.11"]];
-const HV_WORDS = ["파일로 정보 채우기", "착샷 만들기", "판매처 추천", "상세페이지", "영문 카탈로그", "말로 고치기", "보낼 글", "링크와 QR", "PDF", "안경원", "패션몰", "종합몰"];
+const HV_WORDS = ["파일로 정보 채우기", "착용샷 만들기", "판매처 추천", "상세페이지", "영문 카탈로그", "말로 고치기", "보낼 글", "링크와 QR", "PDF", "안경원", "패션몰", "종합몰"];
 function hvBand(items, back) { // 같은 묶음을 네 번 이어 끊기지 않게. 화면 읽기에는 첫 묶음만
   const li = items.map((x) => `<li>${x}</li>`).join("");
   return `<div class="hv-track${back ? " hv-back" : ""}">${[0, 1, 2, 3].map((i) => `<ul${i ? ' aria-hidden="true"' : ""}>${li}</ul>`).join("")}</div>`;
@@ -85,7 +85,7 @@ const HV_VOICES = [
 const HV_FAQ = [
   ["무엇을 준비해야 하나요?", "제품 사진과 크기, 소재, 무게, 색상이면 됩니다. 카탈로그 PDF나 엑셀이 있으면 올리기만 해도 칸이 채워집니다."],
   ["없는 숫자나 과장된 말을 쓰지 않나요?", "정보 카드에 없는 숫자와 과장 표현은 검수에서 뺍니다. 대표님이 승인해야 밖으로 나갑니다."],
-  ["착샷의 모델은 실제 사람인가요?", "AI로 만든 가상 인물입니다. 안경은 대표님이 올린 실제 제품 사진을 씁니다."],
+  ["착용샷의 모델은 실제 사람인가요?", "AI로 만든 가상 인물입니다. 안경은 대표님이 올린 실제 제품 사진을 씁니다."],
   ["추천하는 판매처는 실제 업체인가요?", "이 화면과 예시에 나오는 판매처는 모두 지어낸 곳입니다. 실제 업체가 아닙니다."],
 ];
 // 결과물 예시 그림. 주소가 있으면 누를 때 새 탭에서 예시가 열립니다 (?screen=, 저장하지 않음).
@@ -163,7 +163,7 @@ function homeLowerHTML(start) {
       <div class="hv-vis hv-shot">${shot("shop_cut", "추천 판매처 3곳과 맞는 이유")}</div></div>
     <div class="hv-card hv-flip"><div><h3>판매처에 맞춘 상세페이지</h3><p>같은 안경이라도 판매처마다 보여 줄 말은 다릅니다. 문구와 순서를 바꿉니다.</p>${checkList(["사진 한 장으로 여러 장면", "손님이 궁금한 것부터 먼저", "PC·휴대폰 화면 모두"])}</div>
       <div class="hv-vis hv-mid"><img src="assets/result_detail.png" alt="안경 상세페이지 예시" loading="lazy"></div></div>
-    <div class="hv-card"><div><h3>착샷 만들기</h3><p>안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>${checkList(["AI로 만든 가상 모델", "나이대와 분위기에 맞는 모델 선택", "상세페이지에 바로 넣기"])}</div>
+    <div class="hv-card"><div><h3>착용샷 만들기</h3><p>안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>${checkList(["AI로 만든 가상 모델", "나이대와 분위기에 맞는 모델 선택", "상세페이지에 바로 넣기"])}</div>
       <div class="hv-vis hv-faces">${[1, 2, 3, 4, 5, 6].map((n) => `<img src="assets/models/model_${n}.jpg" alt="" loading="lazy">`).join("")}</div></div>
 
     ${head("hv-f2", "고치기", "말 한마디로 고쳐집니다", "디자이너에게 다시 부탁할 필요 없이, 말한 부분만 바뀝니다.")}
@@ -331,7 +331,8 @@ function wsTile([k, t, ic], s) {
   const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
   return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
-let mkKind = "pages", mkPick = -1, mkQ = ""; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
+let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: 종류, 고른 제품, 검색어, 쪽 번호
+const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
 function askPage() {
   const shopN = MK.asks.filter((x) => (x.kind || "shop") === "shop").length, mallN = MK.asks.filter((x) => x.kind === "mall").length;
   const tab = (k, t, n) => `<button type="button" class="ws-tab${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
@@ -347,12 +348,14 @@ function sentGallery() {
 }
 function makePage(list) {
   const kinds = [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]];
-  const q = mkQ.trim(), shown = list.filter(([p]) => !q || nameOf(p).includes(q));
+  const q = mkQ.trim(), all = list.filter(([p]) => !q || nameOf(p).includes(q));
+  const pages = Math.max(1, Math.ceil(all.length / MK_PER)); if (mkPg > pages) mkPg = pages;
+  const shown = all.slice((mkPg - 1) * MK_PER, mkPg * MK_PER);
   const go = mkPick >= 0 || mkKind === "cata";
   return `<section class="mk-page" aria-labelledby="mk-h"><h2 id="mk-h" class="mk-title">제작하기</h2>
     <div class="mk-kinds" role="group" aria-label="무엇을 만들까요">${kinds.map(([k, t]) => `<button type="button" class="mk-kind${mkKind === k ? " on" : ""}" data-mkkind="${k}" aria-pressed="${mkKind === k}">${t}</button>`).join("")}</div>
     ${mkKind === "cata" ? "" : `<div class="mk-search"><input type="search" value="${esc(mkQ)}" placeholder="제품 이름으로 찾기" aria-label="제품 이름 검색" data-mkq><button type="button" class="mk-sbtn" aria-label="검색" data-mkq-go><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div>
-    <ul class="mk-list">${shown.map(([p, i]) => `<li><button type="button" class="mk-item${mkPick === i ? " on" : ""}" data-mkpick="${i}" aria-pressed="${mkPick === i}"><span class="mk-th">${productImage("")}</span><b>${esc(nameOf(p))}</b></button></li>`).join("") || `<li class="mk-none">찾는 제품이 없습니다</li>`}</ul>`}
+    <ul class="mk-list">${shown.map(([p, i]) => `<li><button type="button" class="mk-item${mkPick === i ? " on" : ""}" data-mkpick="${i}" aria-pressed="${mkPick === i}"><span class="mk-th">${productImage("")}</span><b>${esc(nameOf(p))}</b></button></li>`).join("") || `<li class="mk-none">찾는 제품이 없습니다</li>`}</ul>${pages > 1 ? `<nav class="mk-pg" aria-label="제품 쪽 나누기">${Array.from({ length: pages }, (_, i) => `<button type="button" data-mkpg="${i + 1}"${mkPg === i + 1 ? ` aria-current="page"` : ""}>${i + 1}</button>`).join("")}</nav>` : ""}`}
     <div class="mk-go"><button type="button" class="main" data-mkgo${go ? "" : " disabled"}>제작하기</button></div>
   </section>`;
 }
@@ -416,13 +419,15 @@ document.addEventListener("click", (e) => {
   if (mk) { mkKind = mk.dataset.mkkind; render(); return; }
   const pk = e.target.closest?.("[data-mkpick]");
   if (pk) { mkPick = Number(pk.dataset.mkpick); render(); return; }
-  if (e.target.closest?.("[data-mkq-go]")) { mkQ = document.querySelector("[data-mkq]")?.value || ""; render(); return; }
+  if (e.target.closest?.("[data-mkq-go]")) { mkQ = document.querySelector("[data-mkq]")?.value || ""; mkPg = 1; render(); return; }
+  const pg = e.target.closest?.("[data-mkpg]");
+  if (pg) { mkPg = Number(pg.dataset.mkpg); render(); return; }
   if (e.target.closest?.("[data-mkgo]") && !e.target.closest("[disabled]")) {
     if (mkKind !== "cata") { DB.at = mkPick; S = DB.items[mkPick]; }
     look(mkKind);
   }
 });
-document.addEventListener("input", (e) => { if (e.target.matches?.("[data-mkq]")) mkQ = e.target.value; }); // 메뉴의 내 작업실은 늘 블록부터
+document.addEventListener("input", (e) => { if (e.target.matches?.("[data-mkq]")) { mkQ = e.target.value; mkPg = 1; } }); // 메뉴의 내 작업실은 늘 블록부터
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)

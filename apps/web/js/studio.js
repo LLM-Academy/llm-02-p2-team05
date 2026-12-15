@@ -259,6 +259,7 @@ function approvePage() {
 
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
+  if (name !== view && !onPage()) foldSide(true); // 다른 페이지로 넘어가면 왼쪽 메뉴를 접습니다 (저장된 설정은 그대로)
   view = name; error = ""; render(); $("#full").scrollTop = top;
 }
 
@@ -655,3 +656,21 @@ startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인
 startAI(); // AI 서버가 켜져 있는지 확인
+
+// 옆에 따라다니는 칸(착용샷 제작 샘플, 브랜드 정보 확인)은 처음 놓인 자리에서 스크롤해도 그대로 머뭅니다.
+// 처음 자리를 재서 sticky 위치로 씁니다. 좁은 화면에서는 아래에 붙으므로 건드리지 않습니다.
+function pinPanels() {
+  const full = document.getElementById("full");
+  if (!full) return;
+  document.querySelectorAll(".wear-out, #in-live").forEach((el) => {
+    el.style.position = "static"; el.style.top = "";
+    const natural = el.getBoundingClientRect().top - full.getBoundingClientRect().top + full.scrollTop;
+    el.style.position = "";
+    if (getComputedStyle(el).position !== "sticky") return;
+    el.style.top = `${Math.max(0, Math.round(natural))}px`;
+  });
+}
+let pinQueued = false;
+const queuePin = () => { if (!pinQueued) { pinQueued = true; requestAnimationFrame(() => { pinQueued = false; pinPanels(); }); } };
+addEventListener("resize", queuePin);
+new MutationObserver(queuePin).observe(document.getElementById("full"), { childList: true, subtree: true });

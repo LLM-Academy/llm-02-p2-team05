@@ -1,4 +1,4 @@
-// AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착샷.
+// AI 연결: 파일 읽어 채우기, 요약, 판매처 추천, 홍보물 글, 말로 고치기, 보낼 글, 착용샷.
 // 키는 서버에만 있습니다. 서버가 꺼져 있으면 AI 없이 기존 화면 그대로 동작합니다.
 const AT_HOME = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const AI_URL = AT_HOME ? "http://localhost:" + (/[?&]ai=(\d{4,5})\b/.exec(location.search)?.[1] || 8000) : ""; /* 내 컴퓨터에서 서버를 다른 번호로 켰으면 주소 뒤에 ?ai=8001 */ // 배포하면 웹과 AI 서버가 같은 주소입니다 (/ai/...)
@@ -415,7 +415,7 @@ function aiRevise(text) {
   });
 }
 
-/* 착샷 만들기 */
+/* 착용샷 만들기 */
 const MODELS = [["7", "밝은 여학생", "10대"], ["8", "씩씩한 남학생", "10대"], ["1", "도시적인 단발", "20대"], ["2", "산뜻한 짧은 머리", "20대"], ["3", "청순한 긴 머리", "30대"], ["4", "단정한 재킷", "30대"], ["5", "차분한 묶음 머리", "40대"], ["6", "멋진 은발", "60대"]];
 const PAIR = { 1: "2", 2: "1", 3: "4", 4: "3", 5: "6", 6: "5", 7: "8", 8: "7" }; // 상세페이지에 함께 나오는 다른 성별 모델
 const CUTS = [["zoom", "눈가 확대"], ["close", "얼굴 크게"], ["face", "어깨 위"], ["half", "상반신"], ["wide", "대표 화보"], ["full", "전신"]];
@@ -439,8 +439,8 @@ function wearHTML() {
   const chips = (k, list) => `<div class="bf-chips" role="group">${list.map(([v, t]) => `<button type="button" data-ai="w-${k}:${v}" aria-pressed="${w[k] === v}">${t}</button>`).join("")}</div>`;
   const have = DB.items.map((p, i) => [p, i]).filter(([p]) => photoOf(p));
   const target = w.item >= 0 ? DB.items[w.item] : null, gallery = DB.shots || [];
-  const shot = (x, i) => `<li><img src="${x.image}" alt="AI ${x.mode === "wear" ? "착샷" : "제품컷"} ${i + 1}"><div>${shotCheck(x)}<p class="acts">${target ? `<button type="button" class="main" data-ai="w-use:${i}"${x.used ? " disabled" : ""}>${x.used ? "넣었습니다" : "상세페이지에 쓰기"}</button>` : ""}<button type="button" class="sub" data-ai="w-keep:${i}"${x.kept ? " disabled" : ""}>${x.kept ? "담았습니다" : "사진함에 담기"}</button><a class="sub" href="${x.image}" download="eyeon_shot_${i + 1}.jpg">내려받기</a></p></div></li>`;
-  return `<div class="wide wear"><div class="head"><h1>착샷 만들기</h1></div><p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
+  const shot = (x, i) => `<li><img src="${x.image}" alt="AI ${x.mode === "wear" ? "착용샷" : "제품컷"} ${i + 1}"><div>${shotCheck(x)}<p class="acts">${target ? `<button type="button" class="main" data-ai="w-use:${i}"${x.used ? " disabled" : ""}>${x.used ? "넣었습니다" : "상세페이지에 쓰기"}</button>` : ""}<button type="button" class="sub" data-ai="w-keep:${i}"${x.kept ? " disabled" : ""}>${x.kept ? "담았습니다" : "사진함에 담기"}</button><a class="sub" href="${x.image}" download="eyeon_shot_${i + 1}.jpg">내려받기</a></p></div></li>`;
+  return `<div class="wide wear"><div class="head"><h1>착용샷</h1></div><p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
     <div class="wear-grid"><div class="wear-set">
       <section><h2>1. 안경 사진</h2><div class="wear-src" data-drop-wear>${src ? `<img src="${src}" alt="고른 안경">` : `<p>정면 사진을 올리거나 끌어다 놓으세요</p>`}</div>
         <div class="bf-chips" role="group" aria-label="안경 사진">${have.map(([p, i]) => `<button type="button" data-ai="w-item:${i}" aria-pressed="${w.item === i}">${esc(p.a.name || "이름 없는 제품")}</button>`).join("")}${w.src ? `<button type="button" data-ai="w-item:-2" aria-pressed="${w.item === -2}">방금 올린 사진</button>` : ""}<button type="button" data-ai="w-file">사진 올리기</button></div></section>

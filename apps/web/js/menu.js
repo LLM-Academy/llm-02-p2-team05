@@ -83,7 +83,7 @@ function goodsHTML() {
   });
   const rows = mnPick("goods", list, test);
   return `<div class="wide mn"><div class="head"><h1>내 제품 <small>${list.length}개</small></h1><button type="button" class="main" data-do="new">제품 추가</button></div>
-    <p class="tip">여기에 등록한 제품으로 상세페이지, 카탈로그, 착샷을 만듭니다.</p>
+    <p class="tip">여기에 등록한 제품으로 상세페이지, 카탈로그, 착용샷을 만듭니다.</p>
     ${mnTabs("goods", [["all", "전체", list.length], ["left", "정보 확인 전", list.length - ok], ["ok", "정보 확인함", ok]])}
     ${rows.length ? `<ul class="mn-rows">${rows.map(row).join("")}</ul>` : mnNone}</div>`;
 }
@@ -108,7 +108,7 @@ function goodHTML(p, i) {
           <section><h2>이 제품으로 만든 것</h2><ul class="gd-made">
             ${made("상세페이지", vers.length ? vers.map((k) => `${kvName(k)}용 ${kvOk(p, k) ? "승인함" : "승인 전"}`).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
             ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : !confirmed() ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
-            ${made("착샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착샷 만들기</button>`)}
+            ${made("착용샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착용샷 만들기</button>`)}
             ${made("안경원 도매몰", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">도매몰에서 보기</button>`)}
           </ul></section></div></div></div>`;
   });
