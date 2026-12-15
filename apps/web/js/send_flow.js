@@ -205,7 +205,7 @@ function sentRow(x) {
   const state = (x) => {
     if (!x.send) return `<span class="state">직접 보냄</span>`;
     const ids = x.goods.map((g) => g.id), has = (l) => l.some((y) => y.shop_id === x.shop && ids.includes(y.item_key));
-    return has(MK.asks) ? `<button type="button" class="sub" data-look="asks">문의 보기</button>` : `<span class="state">${has(MK.sent.filter((y) => y.seen_at)) ? "제안을 봄" : "보냄"}</span>`;
+    return has(MK.asks) ? `<button type="button" class="sub" data-look="list" data-wv="trade">문의 보기</button>` : `<span class="state">${has(MK.sent.filter((y) => y.seen_at)) ? "제안을 봄" : "보냄"}</span>`;
   };
   return `<li><div><b>${esc(x.name)}</b><small>${dayText(x.day)}</small></div><div><span>${x.goods.map((g) => esc(g.name)).join(", ")}</span><small>${esc(x.files)}</small></div>${state(x)}</li>`;
 }
