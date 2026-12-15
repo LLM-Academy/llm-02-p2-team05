@@ -296,3 +296,4 @@
 | 2026-12-15 | `so-jung0729` | fix/서버: 오와미 한글 폴더 사진 57장을 영문 경로로 올리고 DB 경로 변경 SQL 추가 | [#305](https://github.com/LLM-Academy/llm-02-p2-team05/pull/305) | [20261215_owami_photos_ascii.md](conversations/20261215_owami_photos_ascii.md) |
 | 2026-12-15 | `so-jung0729` | docs/에이전트: 에이전트 재구조화 v7과 데이터·기능 확정표 추가 | [#306](https://github.com/LLM-Academy/llm-02-p2-team05/pull/306) | [20261215_agent_redesign_v7.md](conversations/20261215_agent_redesign_v7.md) |
 | 2026-12-16 | `so-jung0729` | docs/에이전트: 완료 기준·관리자 웹 재설계·구현 창 나누기·그룹핑 운영 설계 | [#307](https://github.com/LLM-Academy/llm-02-p2-team05/pull/307) | [20261216_check_design_admin.md](conversations/20261216_check_design_admin.md) |
+| 2026-12-16 | `so-jung0729` | test/e2e: 시험 공통 틀(트랙 나누기·화면 저장)과 안경원 웹 E2E | [#308](https://github.com/LLM-Academy/llm-02-p2-team05/pull/308) | [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md) |
