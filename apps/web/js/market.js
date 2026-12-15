@@ -53,6 +53,7 @@ const newAsks = () => MK.asks.filter((x) => !x.seen_at).length;
 const asksLabel = () => `받은 문의${newAsks() ? ` <em class="ask-n">${newAsks()}<span class="sr">개 새 문의</span></em>` : ""}`;
 const askState = (x) => (x.replied_at ? "done" : x.seen_at ? "seen" : "new");
 const ASK_STATE = { new: "새 문의", seen: "답장 전", done: "답장함" };
+const ASK_EMPTY = { new: "새 문의가 없습니다", seen: "답장 전 문의가 없습니다", done: "답장한 문의가 없습니다" };
 function contactHTML(text) {
   const t = String(text).trim(), tel = t.replace(/[^0-9+]/g, "");
   if (/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(t)) return `<a href="mailto:${esc(t)}">${esc(t)}</a>`;
@@ -70,7 +71,7 @@ function asksHTML(page = false) {
   const none = (title, text) => `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>${title}</b>${text ? `<p>${text}</p>` : ""}</div>`;
   const tabs = page && askRows().length ? `<div class="ask-tabs bf-chips" role="group" aria-label="나눠 보기">${[["all", "전체", askRows().length], ...["new", "seen", "done"].map((k) => [k, ASK_STATE[k], count(k)])].map(([k, t, c]) => `<button type="button" data-mk="tab" data-id="${k}" aria-pressed="${askTab === k}">${t} ${c}</button>`).join("")}</div>` : "";
   const body = list.length ? `<ul class="ask-list">${list.map(row).join("")}</ul>`
-    : askRows().length ? none(`${ASK_STATE[askTab]} 문의가 없습니다`)
+    : askRows().length ? none(ASK_EMPTY[askTab] || "문의가 없습니다")
     : MK.state === "ok" ? none("아직 받은 문의가 없습니다", "'새로 보내기'에서 안경원에 제안을 보내면, 샘플 문의가 여기에 쌓입니다.")
     : none("아직 받은 문의가 없습니다", marketNote());
   return `<section class="asks" id="asks" data-page="${page ? 1 : 0}"${page ? "" : ' aria-labelledby="asks-t"'}>${page ? "" : `<div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2>${askRows().length ? `<button type="button" class="link" data-look="asks">전체 보기</button>` : ""}</div>`}
