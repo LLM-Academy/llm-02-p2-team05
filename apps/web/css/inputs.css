@@ -53,3 +53,22 @@
 .in-ask { margin: 0 0 16px; padding: 14px 16px; border-radius: 4px; background: #fbefdc; color: #14181b; }
 .in-ask p { margin: 0 0 10px; font-size: 16px; }
 .in .ai-read { margin-bottom: 24px; }
+
+/* 사진 판독 (ai.js의 eyeHTML) */
+.eye { margin-top: 16px; padding: 14px 18px; border-radius: 4px; background: #eef1f2; }
+.eye h3 { margin: 0 0 8px; font-size: 17px; }
+.eye ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.eye li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 16px; }
+.eye li span { min-width: 64px; color: #525557; }
+.eye li small { color: #525557; font-size: 14px; }
+.eye-why { margin: 8px 0 0; color: #33383b; font-size: 15px; }
+.eye-note { margin: 8px 0 0; color: #525557; font-size: 15px; }
+
+/* 추천 보기 (ai.js의 recChipsHTML): 추천을 위에, 나머지는 접어 둡니다 */
+.rec-cap { margin: 10px 0 0; color: #525557; font-size: 15px; }
+.rec-list button.rec { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.rec-list button small { color: inherit; opacity: .8; font-size: 14px; font-weight: 400; }
+.rec-tag { align-self: flex-start; padding: 1px 6px; border-radius: 4px; background: #51626f; color: #fff; font-size: 12px; font-style: normal; }
+.rec-list [aria-pressed="true"] .rec-tag { background: #fff; color: #14181b; }
+.rec-more { margin-top: 10px; }
+.rec-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #33383b; font-size: 16px; }

@@ -348,7 +348,7 @@ const BQ = () => [
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요. (소개 글)", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
-  ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "여러 개 골라도 됩니다. 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
+  ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "적은 브랜드·제품 정보로 추천한 것을 먼저 보여 드립니다. 여러 개 골라도 되고, 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
   ["quote", { ask: "손님에게 꼭 하고 싶은 말이 있나요?", hint: "대표님 한마디로 소개 아래에 들어갑니다. 예: 안경은 얼굴의 일부라고 생각합니다.", chips: [], parse: (t) => t.trim().slice(0, 120) || null, retry: "한두 문장으로 적어 주세요.", place: "하고 싶은 말을 편하게 적어 주세요", show: (v) => (v === "skip" ? "나중에 쓸게요" : v) }],
   ["year", { ...Q.year, ask: "브랜드는 몇 년에 시작했나요?", retry: "시작한 해를 숫자로 알려 주세요. 예: 2005" }],
   ["email", Q.email],
@@ -377,6 +377,7 @@ function brandFormHTML() {
     const val = bGet(k), picked = Array.isArray(val) ? val : [];
     const known = q.chips.some(([c]) => c === val), own = val && !known && !Array.isArray(val) ? val : "";
     const chips = ["site", "year", "email", "quote", "story"].includes(k) ? ""
+      : k === "strengths" ? recChipsHTML(k, q.chips, strengthRec(), picked, "data-btog")
       : `<div class="bf-chips" role="group" aria-label="${esc(q.cap || q.ask)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
@@ -426,7 +427,7 @@ function productFormHTML() {
     // 이름 칸: 브랜드 이름은 칸 밖에 고정 글씨로 두고, 칸 안에는 모델 이름만 보여 줍니다.
     const brand = k === "name" ? (DB.site.name || "").trim() : "";
     const val = brand && typeof S.a[k] === "string" && S.a[k].toLowerCase().startsWith(brand.toLowerCase() + " ") ? S.a[k].slice(brand.length + 1) : S.a[k];
-    const chips = q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
+    const chips = k === "pride" ? recChipsHTML(k, q.chips, prideRec(), picked, "data-ftog") : q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-ftog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-fset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>` : "";
     const chipVal = q.chips.some(([c]) => c === val);
@@ -434,7 +435,7 @@ function productFormHTML() {
     if (k === "name") input = brand
       ? `<div class="pf-brand"><span translate="no">${esc(brand)}</span>${input}</div><p class="bf-hint">앞의 브랜드 이름은 브랜드 정보에서 가져옵니다. <button type="button" class="link" data-look="brand">브랜드 정보에서 바꾸기</button></p>`
       : input + `<p class="bf-hint">브랜드 정보에 브랜드 이름을 적으면 앞에 자동으로 붙습니다.</p>`;
-    const hint = k === "name" ? "" : q.hint;
+    const hint = k === "name" ? "" : fromEye(k) ? "AI가 사진을 보고 고른 값입니다. 다르면 바꿔 주세요." : q.hint;
     const done = val !== undefined;
     return `<div class="bf${done ? " done" : ""}"><div class="bf-top"><label${input ? ` for="pf-${k}"` : ""}>${esc(q.ask)}${mustTag(k)}</label>${done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
       ${hint ? `<p class="bf-hint">${esc(hint)}</p>` : ""}${chips}${input}${k === "pride" ? ownHTML("p") : ""}${fErr[k] ? `<p class="bf-err" role="alert">${esc(fErr[k])}</p>` : ""}</div>`;
