@@ -9,7 +9,6 @@
 .side nav [aria-current] small { color: #525557; }
 .mg-set { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .mg-set h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--ink); }
-.mg-set h2 b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #51626f; color: #fff; font-size: 14px; }
 .mg-set > p { margin: 2px 0 6px; padding: 0 12px 0 44px; font-size: 14px; line-height: 1.45; color: #525557; word-break: keep-all; }
 .mg-must { flex: none; padding: 1px 7px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-style: normal; font-weight: 700; }
 .side nav .mg-out { margin-top: 10px; color: var(--steel); }
@@ -17,7 +16,6 @@
 /* 수정 화면에서 펼치는 메뉴 */
 #float-menu .mg-set { border-top-color: #d5dadd; }
 #float-menu .mg-set :is(h2, button, strong) { color: #14181b; }
-#float-menu .mg-set h2 b { background: #51626f; color: #fff; }
 #float-menu .mg-set > p { color: #525557; }
 #float-menu :is(.mg-set, .mg-home) small { display: block; font-size: 14px; font-weight: 400; color: #525557; }
 #float-menu .mg-set strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
