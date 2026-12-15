@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>EYEON 산업 구조 장표 v1 (안경 산업이 굴러가는 방식)</title>
+<style>
+:root{--paper:#ffffff;--mist:#f7f6f4;--line:#dddad4;--steel:#57544e;--ink:#111111;--accent:#6a5222;--tint:#ebe3d1;--gray:#eeeeec;--hot:#bf4520;--hotbg:#fbeee8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2a2a28}
+body{width:1280px;margin:0 auto;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;line-height:1.5;-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper);padding:56px 80px 84px;display:flex;flex-direction:column;margin:24px 0}
+.label{display:inline-flex;align-items:center;gap:10px;font-size:19px;font-weight:700;color:var(--accent)}
+.label i{font-style:normal;display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 13px;border-radius:20px;background:var(--accent);color:#fff;font-size:18px;white-space:nowrap}
+h2{font-size:38px;line-height:1.2;font-weight:800;letter-spacing:-.035em;margin-top:16px}
+.body{flex:1;min-height:0;margin-top:26px;display:flex;flex-direction:column;justify-content:center}
+footer{position:absolute;left:80px;right:80px;bottom:26px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;font-size:13px;color:var(--steel)}
+.notes{display:none}
+svg text{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+.concl{margin-top:18px;background:var(--accent);color:#fff;border-radius:14px;padding:16px 28px;font-size:21px;font-weight:800;text-align:center;letter-spacing:-.02em}
+
+/* 2장: 업체 유형 */
+.lanes{display:grid;grid-template-columns:190px 1fr 28px 1.25fr 28px 1fr;row-gap:10px;column-gap:0;align-items:stretch}
+.lanes .hd{font-size:14px;font-weight:700;color:var(--steel);letter-spacing:.04em;padding:0 0 2px 4px}
+.lanes .ty{display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 4px}
+.lanes .ty b{font-size:18px;font-weight:800}
+.lanes .ty span{font-size:13px;color:var(--steel)}
+.lanes .c{background:var(--mist);border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;display:flex;flex-direction:column;justify-content:center;line-height:1.35}
+.lanes .c small{font-size:13px;font-weight:400;color:var(--steel);margin-top:2px}
+.lanes .ar{display:grid;place-items:center;color:var(--steel);font-size:18px}
+.lanes .on{background:var(--hotbg);outline:2px solid var(--hot)}
+.lanes .ty.on{border-radius:10px;padding-left:12px}
+.lanes .ty.on b{color:var(--hot)}
+.tag{display:inline-block;background:var(--hot);color:#fff;border-radius:12px;padding:1px 10px;font-size:12px;font-weight:700;margin-top:4px;width:max-content}
+
+/* 3장: 가치사슬 */
+.vc{display:grid;grid-template-columns:120px repeat(5,1fr);column-gap:12px;row-gap:12px}
+.vc .rl{font-size:15px;font-weight:800;color:var(--accent);display:flex;align-items:center}
+.vc .st{background:var(--ink);color:#fff;border-radius:10px;padding:12px;text-align:center;position:relative}
+.vc .st b{display:block;font-size:19px;font-weight:800}
+.vc .st span{font-size:13px;color:#d8d4cc}
+.vc .st:not(.end)::after{content:"";position:absolute;right:-12px;top:50%;transform:translateY(-50%);border-left:9px solid var(--ink);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.vc .m{background:var(--mist);border-radius:10px;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.vc .m .n{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.vc .m p{font-size:13.5px;color:var(--steel);margin-top:4px;line-height:1.4}
+.vc .m.up .n{color:#1f6b3a}
+.vc .x{border-radius:10px;padding:12px;text-align:center;font-size:14px;line-height:1.45;color:var(--steel);display:flex;flex-direction:column;justify-content:center;border:1px dashed var(--line)}
+.vc .x.hot{background:var(--hotbg);border:2px solid var(--hot);color:#5a2410}
+.vc .x.hot b{display:block;font-size:17px;color:var(--hot);margin-bottom:4px}
+
+/* 4장: 우리 자리 */
+.two{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:20px;flex:1;min-height:0}
+.big{background:var(--mist);border-radius:16px;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.big .k{font-size:18px;font-weight:700;color:var(--accent)}
+.big .n{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:16px 0 14px}
+.big .n small{font-size:26px}
+.big h3{font-size:20px;font-weight:800;line-height:1.3}
+.big p{font-size:15px;color:var(--steel);margin-top:8px}
+.can{background:var(--tint);border-radius:16px;padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.can .k{font-size:18px;font-weight:700;color:var(--accent)}
+.can .row{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}
+.can .row i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:18px;flex:none}
+.can .ok i{background:#1f6b3a;color:#fff}
+.can .no i{background:var(--hot);color:#fff}
+.can .row span{font-size:14px;font-weight:400;color:var(--steel);display:block}
+</style>
+</head>
+<body>
+
+<!-- 1. 산업 관계도 -->
+<section class="slide">
+  <div class="label"><i>01</i>산업 구조</div>
+  <h2>안경 하나가 손님에게 오기까지: 모든 길이 안경원에서 만납니다</h2>
+  <div class="body">
+<svg viewBox="0 0 1120 470" width="1120" height="470" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a1" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#57544e"/></marker>
+<marker id="a2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#bf4520"/></marker></defs>
+<g font-size="14" font-weight="700" fill="#57544e" letter-spacing="1">
+  <text x="0" y="16">① 만들기</text><text x="300" y="16">② 유통 · 영업</text><text x="640" y="16">③ 판매</text><text x="900" y="16">④ 손님</text>
+</g>
+<!-- 선 (상자 뒤) -->
+<g stroke="#57544e" stroke-width="1.8" fill="none">
+  <path d="M60 110 V298" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+  <path d="M150 110 V168" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+  <path d="M230 205 H265"/><path d="M230 335 H265"/>
+  <path d="M265 75 V385"/>
+  <path d="M265 75 H298" marker-end="url(#a1)"/><path d="M265 185 H298" marker-end="url(#a1)"/>
+  <path d="M265 285 H298" marker-end="url(#a1)"/><path d="M265 385 H298" marker-end="url(#a1)"/>
+  <path d="M560 185 H600"/><path d="M560 285 H600"/><path d="M560 385 H600"/>
+  <path d="M600 185 V385"/><path d="M600 265 H638" marker-end="url(#a1)"/>
+  <path d="M560 75 H1000 V218" marker-end="url(#a1)"/>
+</g>
+<path d="M840 265 H898" stroke="#bf4520" stroke-width="2.4" fill="none" marker-end="url(#a2)"/>
+<!-- 선 이름 -->
+<g font-size="13" fill="#57544e">
+  <rect x="64" y="132" width="40" height="18" fill="#fff"/><text x="68" y="146">맡김</text>
+  <rect x="720" y="64" width="200" height="22" fill="#fff"/><text x="728" y="80">손님이 직접 삼 (늘어나는 길)</text>
+  <rect x="846" y="240" width="46" height="18" fill="#fff"/><text x="851" y="254" fill="#bf4520" font-weight="700">권함</text>
+</g>
+<!-- ① 만들기 -->
+<g>
+  <rect x="0" y="40" width="230" height="70" rx="10" fill="#fff" stroke="#57544e" stroke-dasharray="5 4"/>
+  <text x="16" y="68" font-size="18" font-weight="800">기획 · 디자인</text>
+  <text x="16" y="92" font-size="13" fill="#57544e">도안 → 3D 스캔 → 제품 사진</text>
+  <rect x="0" y="170" width="230" height="70" rx="10" fill="#f7f6f4" stroke="#57544e"/>
+  <text x="16" y="198" font-size="18" font-weight="800">대구 공장</text>
+  <text x="16" y="222" font-size="13" fill="#57544e">주문받아 생산 · 안경테 수출의 55%</text>
+  <rect x="0" y="300" width="230" height="70" rx="10" fill="#f7f6f4" stroke="#57544e"/>
+  <text x="16" y="328" font-size="18" font-weight="800">중국 공장</text>
+  <text x="16" y="352" font-size="13" fill="#57544e">더 싸게 · 안경테 수입의 56%</text>
+</g>
+<!-- ② 유통·영업 -->
+<g>
+  <rect x="300" y="40" width="260" height="70" rx="10" fill="#fff" stroke="#57544e"/>
+  <text x="316" y="68" font-size="17" font-weight="800">자사몰 · 무신사 · 해외 수출</text>
+  <text x="316" y="92" font-size="13" fill="#57544e">안경원을 거치지 않는 길</text>
+  <rect x="300" y="150" width="260" height="70" rx="10" fill="#f7f6f4" stroke="#57544e"/>
+  <text x="316" y="178" font-size="17" font-weight="800">온라인 도매몰</text>
+  <text x="316" y="202" font-size="13" fill="#57544e">아이엔샵 · 안경도매몰 · 업체 자체몰</text>
+  <rect x="300" y="250" width="260" height="70" rx="10" fill="#f7f6f4" stroke="#57544e"/>
+  <text x="316" y="278" font-size="17" font-weight="800">도매상 · 수입 유통사</text>
+  <text x="316" y="302" font-size="13" fill="#57544e">외상 거래, 수입품은 서울로 63%</text>
+  <rect x="300" y="350" width="260" height="70" rx="10" fill="#f7f6f4" stroke="#57544e"/>
+  <text x="316" y="378" font-size="17" font-weight="800">영업사원 · 수주회 · 전시회</text>
+  <text x="316" y="402" font-size="13" fill="#57544e">실물을 보고 주문</text>
+</g>
+<!-- ③ 안경원 -->
+<rect x="640" y="210" width="200" height="110" rx="12" fill="#fbeee8" stroke="#bf4520" stroke-width="2.4"/>
+<text x="740" y="246" font-size="22" font-weight="800" text-anchor="middle" fill="#7a2c12">안경원</text>
+<text x="740" y="272" font-size="13" text-anchor="middle" fill="#5a2410">전국 10,940곳</text>
+<text x="740" y="294" font-size="13" text-anchor="middle" fill="#5a2410">브랜드 15~20개를 골라 들임</text>
+<!-- ④ 손님 -->
+<rect x="900" y="220" width="200" height="90" rx="12" fill="#f7f6f4" stroke="#57544e"/>
+<text x="1000" y="254" font-size="20" font-weight="800" text-anchor="middle">손님</text>
+<text x="1000" y="280" font-size="13" text-anchor="middle" fill="#57544e">안경사 추천을 따라 고름</text>
+<!-- 아래 메모 -->
+<g font-size="15" fill="#111">
+  <rect x="640" y="350" width="460" height="84" rx="12" fill="#fff" stroke="#dddad4"/>
+  <text x="660" y="380" font-weight="800" fill="#bf4520">힘은 안경원에 있습니다</text>
+  <text x="660" y="404" fill="#57544e" font-size="14">무엇을 들이고 누구에게 권할지 안경원이 정합니다.</text>
+  <text x="660" y="424" fill="#57544e" font-size="14">공장의 이름은 손님에게 보이지 않습니다.</text>
+</g>
+</svg>
+  </div>
+  <footer>1</footer>
+  <div class="notes">처음 들으시는 분을 위해 안경 하나가 손님에게 오기까지를 먼저 보여 드립니다. 왼쪽부터 만들기, 유통과 영업, 판매, 손님 순서입니다. 브랜드가 기획과 디자인을 하고, 대구 공장이나 중국 공장에 만들기를 맡깁니다. 만든 안경은 네 갈래로 나갑니다. 온라인 도매몰, 도매상과 수입 유통사, 영업사원과 수주회, 그리고 자사몰이나 해외 수출처럼 안경원을 거치지 않는 길입니다. 위쪽 길이 늘고 있지만, 대부분은 여전히 안경원에서 만납니다. 안경원은 전국 10,940곳이고 브랜드 15~20개를 골라 들여 손님에게 권합니다. 그래서 힘은 안경원에 있고, 공장 이름은 손님에게 보이지 않습니다. 수치: KOIA 2026년 1~10월 수출입동향(대구 55%, 중국산 56%, 서울 63%), 행정안전부 2025-11(안경원 수), 업계 조사(브랜드 15~20개).</div>
+</section>
+
+<!-- 2. 업체 유형 -->
+<section class="slide">
+  <div class="label"><i>01</i>산업 구조</div>
+  <h2>같은 안경이라도, 누구 이름으로 파느냐에 따라 길이 다섯 가지입니다</h2>
+  <div class="body">
+    <div class="lanes">
+      <div class="hd">유형</div><div class="hd">만드는 곳</div><div></div><div class="hd">파는 길</div><div></div><div class="hd">누구에게</div>
+
+      <div class="ty"><b>순수 OEM 공장</b><span>대구 공장 대부분</span></div>
+      <div class="c">대구 공장<small>주문받아 생산</small></div><div class="ar">→</div>
+      <div class="c">남의 브랜드로 납품<small>납품가 = 판매가의 1/10~1/20</small></div><div class="ar">→</div>
+      <div class="c">브랜드 · 체인 · 해외 브랜드<small>공장 이름은 손님에게 안 보임</small></div>
+
+      <div class="ty on"><b>공장 + 자체 브랜드</b><span>팬텀옵티칼, 휴브, 정스</span><span class="tag">우리 고객</span></div>
+      <div class="c on">자기 공장<small>OEM을 하다가 자기 브랜드 시작</small></div><div class="ar">→</div>
+      <div class="c on">OEM + 자기 도매몰 + 전시회<small>판매처를 하나씩 직접 뚫어야 함</small></div><div class="ar">→</div>
+      <div class="c on">안경원 · 해외 · 면세점<small>휴브는 자체 브랜드 매출 70% 이상</small></div>
+
+      <div class="ty"><b>자체 브랜드 중심</b><span>카린</span></div>
+      <div class="c">브랜드 본사<small>생산은 맡기거나 직접</small></div><div class="ar">→</div>
+      <div class="c">입점 안경원을 직접 고름<small>물건을 못 받는 안경원도 있음</small></div><div class="ar">→</div>
+      <div class="c">안경원 560곳<small>180곳(2015) → 560곳(2025)</small></div>
+
+      <div class="ty"><b>수입 유통사</b><span>서울 · 남대문</span></div>
+      <div class="c">중국 · 해외 공장<small>국산보다 원가 10~30% 쌈</small></div><div class="ar">→</div>
+      <div class="c">서울 유통사가 들여옴<small>안경테 수입의 63%가 서울로</small></div><div class="ar">→</div>
+      <div class="c">안경원 · 체인<small>값으로 경쟁</small></div>
+
+      <div class="ty"><b>안경 체인 (자체 상표)</b><span>다비치, 룩옵티컬</span></div>
+      <div class="c">여러 공장 (주로 대구)<small>약 100곳이 디자인 제안</small></div><div class="ar">→</div>
+      <div class="c">본사가 골라 자체 상표로<small>룩옵티컬 약 3,000종</small></div><div class="ar">→</div>
+      <div class="c">가맹점 · 손님<small>외부 브랜드가 들어갈 자리는 줄어듦</small></div>
+    </div>
+  </div>
+  <footer>2</footer>
+  <div class="notes">같은 대구 공장이라도 누구 이름으로 파느냐에 따라 길이 다섯 가지로 갈립니다. 순수 OEM 공장은 남의 브랜드로 납품하고, 납품가는 판매가의 10분의 1에서 20분의 1이라는 조사가 있습니다. 공장 이름은 손님에게 보이지 않습니다. 두 번째 줄, 공장이면서 자체 브랜드를 시작한 곳이 우리 고객입니다. 팬텀옵티칼, 휴브아이웨어, 정스옵티칼 같은 곳입니다. 만드는 능력은 있지만, 판매처를 하나씩 직접 뚫어야 합니다. 카린처럼 브랜드가 강하면 반대로 안경원을 고릅니다. 수입 유통사는 중국산을 서울로 들여와 값으로 경쟁하고, 체인은 공장 제안 중에서 골라 자체 상표로 팝니다.</div>
+</section>
+
+<!-- 3. 가치사슬: 돈과 막히는 곳 -->
+<section class="slide">
+  <div class="label"><i>01</i>산업 구조</div>
+  <h2>돈은 만드는 곳이 아니라 브랜드와 판로에서 남고, 두 곳에서 막힙니다</h2>
+  <div class="body">
+    <div class="vc">
+      <div class="rl">단계</div>
+      <div class="st"><b>기획·디자인</b><span>브랜드 회사</span></div>
+      <div class="st"><b>생산</b><span>대구 공장 · 중국 공장</span></div>
+      <div class="st"><b>유통</b><span>도매 · 체인 본사</span></div>
+      <div class="st"><b>판매</b><span>안경원 · 직영 매장</span></div>
+      <div class="st end"><b>손님</b><span>구매 · 착용</span></div>
+
+      <div class="rl">누가<br>얼마나 남기나</div>
+      <div class="m up"><div class="n">12~23%</div><p>브랜드 회사 영업이익률<br>(태석광학 18.7%, 젠틀몬스터 22.9%)</p></div>
+      <div class="m"><div class="n">1/10~1/20</div><p>OEM 납품가<br>= 판매가의 이 정도</p></div>
+      <div class="m"><div class="n">12.1%</div><p>체인 본사 영업이익률<br>(다비치, 2025)</p></div>
+      <div class="m"><div class="n">고르는 힘</div><p>브랜드 15~20개를 골라 들이고<br>외상·반품을 요구</p></div>
+      <div class="m"><div class="n">추천</div><p>안경사 추천이<br>선택에 가장 큰 영향</p></div>
+
+      <div class="rl">어디서<br>막히나</div>
+      <div class="x">브랜드를 알릴 자료와<br>마케팅 비용이 진짜 장벽</div>
+      <div class="x hot"><b>막힘 ① 브랜드 없는 공장</b>납품가만 받고 중국산과 값으로 경쟁<br>대구 안경테 수출 −10.4%</div>
+      <div class="x">중간 업체를 거칠수록<br>수수료가 붙음</div>
+      <div class="x hot"><b>막힘 ② 새 브랜드의 입점</b>안경원 거래를 트기 어려움<br>→ 홈쇼핑·직영·온라인으로 돌아감</div>
+      <div class="x">안경원 밖에서 사는 길<br>(무신사·자사몰)이 커지는 중</div>
+    </div>
+    <div class="concl">공장이 돈을 더 남기려면 자기 브랜드로, 안경원에 직접 닿아야 합니다</div>
+  </div>
+  <footer>3</footer>
+  <div class="notes">그럼 돈은 어디서 남을까요. 공장 없이 브랜드만 가진 태석광학은 영업이익률 18.7%, 젠틀몬스터는 22.9%입니다. 체인 본사 다비치는 12.1%입니다. 반면 OEM 납품가는 판매가의 10분의 1에서 20분의 1이라는 조사가 있습니다. 돈은 만드는 곳이 아니라 브랜드와 판로에서 남습니다. 막히는 곳은 두 군데입니다. 첫째, 브랜드 없는 공장은 납품가만 받고 중국산과 값으로 경쟁합니다. 2026년 1~10월 대구 안경테 수출은 10.4% 줄었습니다. 둘째, 새 브랜드는 안경원과 거래를 트기 어렵습니다. 그래서 신생 브랜드들은 홈쇼핑, 직영점, 온라인으로 돌아서 컸습니다. 수치: DART 2025 감사보고서·증권신고서, KOIA 2026-10 수출입동향, 업계 조사.</div>
+</section>
+
+<!-- 4. 우리 고객과 우리 자리 -->
+<section class="slide">
+  <div class="label"><i>01</i>산업 구조</div>
+  <h2>우리 고객은 만들 줄은 알지만, 알리고 팔 사람이 없는 작은 공장입니다</h2>
+  <div class="body">
+    <div class="two">
+      <div class="big">
+        <div class="k">대구 안경 제조업체</div>
+        <div class="n">94<small>%</small></div>
+        <h3>617곳 중 581곳이<br>직원 10명 미만</h3>
+        <p>1~4명 공장만 536곳 (2024)</p>
+      </div>
+      <div class="big">
+        <div class="k">자체 브랜드로 파는 업체</div>
+        <div class="n">20.6<small>%</small></div>
+        <h3>15.7%(2022)에서 늘어남</h3>
+        <p>OEM으로 파는 업체는 90.1% → 79.8%</p>
+      </div>
+      <div class="can">
+        <div class="k">이 공장들이 가진 것과 없는 것</div>
+        <div class="row ok"><i>○</i><div>만드는 기술<span>디자인·생산은 대구 안에서 됨</span></div></div>
+        <div class="row no"><i>✕</i><div>판매처마다 보낼 자료<span>디자인·마케팅 담당이 1~2명뿐</span></div></div>
+        <div class="row no"><i>✕</i><div>나에게 맞는 안경원 찾기<span>1만 곳 중 하나씩 찾아가야 함</span></div></div>
+      </div>
+    </div>
+    <div class="concl">EYEON은 ✕ 두 칸을 AI가 대신합니다: 판매처별 상세페이지 + 맞는 안경원 추천</div>
+  </div>
+  <footer>4</footer>
+  <div class="notes">이 길에서 우리가 돕는 사람은 누구일까요. 대구 안경 제조업체 617곳 가운데 581곳, 94%가 직원 10명 미만입니다. 1~4명 공장만 536곳입니다. 그리고 OEM에서 벗어나 자체 브랜드로 파는 업체가 15.7%에서 20.6%로 늘고 있습니다. 이 공장들은 만드는 기술은 있지만, 판매처마다 보낼 자료를 만들 사람이 없고, 1만 곳 넘는 안경원 중 맞는 곳을 찾을 방법이 없습니다. EYEON은 이 두 칸을 AI가 대신합니다. 수치: KOSIS 대구 사업체조사 2024, 한국안광학산업진흥원 통계(매일신문 2025-03-11 인용).</div>
+</section>
+
+</body>
+</html>
