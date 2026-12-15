@@ -40,12 +40,12 @@ document.addEventListener("click", (e) => {
   if (pg === "go") {
     const p = DB.items[PG.item], ks = KINDS.map(([k]) => k).filter((k) => PG.ks.has(k) && !kvHas(p, k));
     if (!ks.length) return;
-    DB.at = PG.item; S = p; for (const k of ks) kvUse(p, k); kvUse(p, ks[0]);
-    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return act("page");
+    DB.at = PG.item; S = p;
+    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return kvMake(p, ks);
   }
   const top = $("#full").scrollTop;
   if (pg === "new") PG.open = !PG.open;
-  else if (pg === "item") { PG.item = Number(v); for (const k of [...PG.ks]) if (kvHas(DB.items[PG.item], k)) PG.ks.delete(k); }
+  else if (pg === "item") { PG.item = Number(v); const b = bestKind(DB.items[PG.item]); PG.ks = new Set(kvHas(DB.items[PG.item], b) ? [] : [b]); }
   else if (pg === "ks") PG.ks.has(v) ? PG.ks.delete(v) : PG.ks.add(v);
   else PG[pg] = v;
   render(); $("#full").scrollTop = top;

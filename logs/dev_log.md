@@ -268,3 +268,6 @@
 | 2026-12-15 | `pmj1124` | feat/웹: 브랜드 정보 확인 상자가 스크롤할 때 통째로 따라오게, 상자 안 줄도 둥글게 | [#275](https://github.com/LLM-Academy/llm-02-p2-team05/pull/275) | [20261215_web_brand_rounded.md](conversations/20261215_web_brand_rounded.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴를 기능 이름만 남기고 묶음으로 정리 (펼치기, 단계 번호·요약 빼기) | [#276](https://github.com/LLM-Academy/llm-02-p2-team05/pull/276) | [20261215_web_sidebar_simple.md](conversations/20261215_web_sidebar_simple.md) |
 | 2026-12-15 | `lovechoi527` | feat/웹: 업체 정보를 계정 관리 화면으로 정리 | [#277](https://github.com/LLM-Academy/llm-02-p2-team05/pull/277) | [20261215_account_page.md](conversations/20261215_account_page.md) |
+| 2026-12-15 | `lovechoi527` | feat/웹: 계정 관리 글자 크기와 버튼 테두리 맞춤 | [#278](https://github.com/LLM-Academy/llm-02-p2-team05/pull/278) | [20261215_account_page.md](conversations/20261215_account_page.md) |
+| 2026-12-15 | `so-jung0729` | feat/웹: AI 안경원 매칭 화면과 안경원 매장 조건 입력 추가 | [#279](https://github.com/LLM-Academy/llm-02-p2-team05/pull/279) | [20261215_web_ai_matching.md](conversations/20261215_web_ai_matching.md) |
+| 2026-12-15 | `so-jung0729` | feat/웹: 상세페이지 한 화면과 카탈로그 만들기 (한꺼번에 올리기, AI 생성, 광고 카피) | [#280](https://github.com/LLM-Academy/llm-02-p2-team05/pull/280) | [20261215_web_detail_catalog.md](conversations/20261215_web_detail_catalog.md) |

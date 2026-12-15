@@ -21,7 +21,7 @@ const sfEver = (p) => (DB.sent || []).some((x) => x.goods.some((g) => g.id === p
 // 판매처마다 맞는 제품을 모읍니다. 승인한 유형마다 그 유형의 판매처를 찾습니다. 제품이 하나면 AI 추천을, 여러 개면 정해진 규칙(가격대·주 손님)을 씁니다.
 function sfShops() {
   const by = new Map(), goods = sfGoods(), one = goods.length === 1;
-  for (const p of goods) for (const k of kvOks(p)) for (const x of withVer(p, k, () => shopPicks(one ? aiShops() : null))) {
+  for (const p of goods) for (const k of kvOks(p)) for (const x of (k === "optician" ? matchPicks(p) : withVer(p, k, () => shopPicks(one ? aiShops() : null)))) {
     if (!by.has(x.id)) by.set(x.id, { ...x, fits: [] });
     by.get(x.id).fits.push({ p, good: x.fit === "잘 맞음", why: x.why || (x.hit.price && x.hit.age ? "가격대와 주 손님이 맞음" : x.hit.price ? "가격대가 맞음" : "주 손님이 맞음") });
   }
@@ -298,7 +298,8 @@ function sfStep2() {
   const d = DB.send, goods = sfGoods(), head = `<div class="head"><h1>판매처 고르기</h1></div>`;
   if (marketWaiting() && goods.some((p) => kvOk(p, "optician"))) return `${head}<div class="tip">${busyHTML("안경원 목록을 불러오고 있습니다.")}</div>`;
   const list = sfShops(), on = list.filter((x) => sfFor(x).length), many = goods.length > 1, real = !demo && list.some((x) => x.send);
-  const ai = many ? [] : kvOks(goods[0]).map((k) => withVer(goods[0], k, aiShops)).filter(Boolean);
+  const ai = many ? [] : kvOks(goods[0]).filter((k) => k !== "optician").map((k) => withVer(goods[0], k, aiShops)).filter(Boolean);
+  const unmatched = goods.filter((p) => kvOk(p, "optician") && !matchOf(p));
   const card = (x) => {
     const got = sfFor(x), out = goods.filter((p) => !x.fits.some((f) => f.p === p)), can = sfDefault(x).length;
     const row = (f) => {
@@ -313,6 +314,7 @@ function sfStep2() {
   const fake = real ? (list.some((x) => !x.send) ? " 안경원 말고는 예시 판매처이며 실제 업체가 아닙니다." : "") : " 예시 판매처이며 실제 업체가 아닙니다.";
   return `${head}<p class="tip">${many ? "판매처마다 맞는 제품만 골라 담았습니다. 보낼 제품은 바꿀 수 있습니다." : "이 제품과 맞는 순서로 보여 드립니다. 여러 곳을 골라도 됩니다."}${fake}</p>
     ${ai.some((x) => x.wait) ? busyHTML("AI가 맞는 판매처를 고르고 있습니다.") : ai.map(checkNote).join("")}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}
+    ${unmatched.length ? `<div class="mt-need"><p>안경원은 AI 매칭을 먼저 해야 제안할 수 있습니다: ${unmatched.map((p) => esc(nameOf(p))).join(", ")}</p><button type="button" class="sub" data-mt="go" data-v="${esc(unmatched[0].id)}">AI 매칭 하러 가기</button></div>` : ""}
     <div class="sp-band"><p><b>보낼 제품 ${goods.length}개</b>${goods.map((p) => `<span>${esc(nameOf(p))}</span>`).join("")}${d.cat ? "<span>카탈로그</span>" : ""}</p><button type="button" class="link" data-sf="at" data-v="1">${d.one ? "다른 제품도 함께 보내기" : "제품 바꾸기"}</button></div>
     ${list.length ? `<ul class="sf-shops">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>다른 유형의 상세페이지를 만들면 더 많은 판매처가 나옵니다.</p></div>`}
     ${sfBar("아직 아무것도 보내지 않습니다.", 1, sfTo(3, on.length ? `${on.length}곳에 보낼 글 보기` : "보낼 곳을 골라 주세요", on.length))}`;
@@ -507,6 +509,7 @@ function sfDemo(screen) {
   if (!["list", "send", "sent"].includes(screen)) return;
   const [a, b, c] = DB.items, at = Math.min(4, Math.max(1, Number(new URLSearchParams(location.search).get("at")) || 1));
   MK = demoMarket();
+  for (const p of [a, b, c]) matchKeep(p, {}, false); // 예시: 안경원은 매칭한 곳만 나옵니다
   DB.sent = [{ shop: "s1", name: "담빛안경원", kind: "optician", goods: [{ id: mlId(a), name: nameOf(a) }], files: "글과 상세페이지 링크", day: ago(48), send: true }];
   MK.asks[0].item_key = a.id;
   if (screen !== "send" || at < 2) return;

@@ -116,6 +116,15 @@ class DesignIn(CopyIn):
     photo: str = Field(default="", max_length=1_000_000)  # 대표 사진 (base64)
 
 
+class CatalogIn(BaseModel):
+    brand: dict[str, str] = Field(default={}, max_length=20)
+    products: list[dict[str, str]] = Field(min_length=1, max_length=30)
+    note: str = Field(default="", max_length=200)
+    avoid: str = Field(default="", max_length=1)  # 다시 만들 때 피할 지금 틀
+    photo: str = Field(default="", max_length=1_000_000)  # 표지 사진 (base64)
+    part: str = Field(default="", pattern="^(|text|design)$")
+
+
 class ChatIn(CopyIn):
     text: str = Field(min_length=1, max_length=500)
     page: dict = {}
@@ -215,6 +224,27 @@ def design(req: Request, q: DesignIn, accept: str = Header("")):
     except ValueError:
         raise HTTPException(400, "사진을 열지 못했습니다.") from None
     return answer(req, accept, tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo)
+
+
+class IdeasIn(BaseModel):
+    brand: dict[str, str] = Field(default={}, max_length=20)
+    products: list[dict[str, str]] = Field(default=[], max_length=30)
+
+
+@router.post("/ideas")
+def ideas(req: Request, q: IdeasIn):
+    """브랜드 한 문장·소개 글·강점·고객층 추천."""
+    return run(req, tasks.brand_ideas, q.brand, q.products)
+
+
+@router.post("/catalog")
+def catalog(req: Request, q: CatalogIn):
+    """카탈로그 디자인(틀과 색)과 짧은 글."""
+    try:
+        photo = base64.b64decode(q.photo, validate=True)
+    except ValueError:
+        raise HTTPException(400, "사진을 열지 못했습니다.") from None
+    return run(req, tasks.catalog, q.brand, q.products, q.note, q.avoid, photo, q.part)
 
 
 @router.post("/message")

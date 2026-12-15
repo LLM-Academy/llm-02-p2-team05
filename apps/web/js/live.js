@@ -73,7 +73,7 @@ function liveSaid(j) {
   return j.read || {};
 }
 function copyLines(c) {
-  return [["첫 문장", c.lead], ["설명", c.sub], ...(c.points || []).map((x, i) => [`특징 ${i + 1}`, x]), ...(c.brand || []).map((x) => ["브랜드", x])].filter(([, x]) => x && (x.en || x.ko));
+  return [["첫 문장", c.lead], ["설명", c.sub], ...(c.points || []).map((x, i) => [`특징 ${i + 1}`, x]), ...(c.brand || []).map((x) => ["브랜드", x]), ...(c.ads || []).map((x) => ["광고 카피", x])].filter(([, x]) => x && (x.en || x.ko));
 }
 
 /* 3. 지금까지 만든 것으로 그린 상세페이지 */
@@ -86,7 +86,7 @@ function livePage() {
       if (copy?.state === "run") {
         const c = liveSaid(copy), full = (x) => x?.en && x.ko && Array.isArray(x.evidence), bad = new Set(copy.dropped.map((x) => x.text)), ok = (x) => full(x) && !bad.has(x.ko);
         const some = (list, n) => (list || []).filter(ok).slice(0, n), one = (x) => (ok(x) ? x : null);
-        if (full(c.lead)) { S.copy = { lead: one(c.lead), sub: one(c.sub), points: some(c.points, 5), brand: some(c.brand, 3) }; S.copyKey = copyKey(); }
+        if (full(c.lead)) { S.copy = { lead: one(c.lead), sub: one(c.sub), points: some(c.points, 5), brand: some(c.brand, 3), ads: some(c.ads, 3) }; S.copyKey = copyKey(); }
       }
       if (shots?.state === "run") S.extra = [...S.extra, ...shots.tiles.filter((t) => t.state === "same").map((t) => ({ src: t.image, kind: shotKind(t), ai: true, cut: t.shot }))].slice(0, MAX_EXTRA);
       if (design?.state === "run") {
@@ -153,6 +153,7 @@ function liveDraw() {
   LIVE.timer = setTimeout(() => { LIVE.timer = 0; livePaint(); }, 200);
 }
 function livePaint() {
+  dtPaint(); // 상세페이지 한 화면의 미리보기
   const box = $("#live"), wearBox = $(".wear-live");
   if (wearBox && AI.wear.tiles) morphIn(wearBox, tilesHTML(AI.wear.tiles));
   if (box.hidden) return;
@@ -199,7 +200,7 @@ function livePaint() {
 }
 // render()가 부릅니다. 상세페이지 화면이고 닫지 않았을 때만 보여 줍니다.
 function liveSync() {
-  const here = !!LIVE.of && LIVE.of === S && !view && !shared && S.step === "page" && tabNow() === "page", show = here && LIVE.open && Object.keys(LIVE.jobs).length > 0;
+  const here = !!LIVE.of && LIVE.of === S && !view && !shared && DT.edit && S.step === "page" && tabNow() === "page", show = here && LIVE.open && Object.keys(LIVE.jobs).length > 0;
   document.body.classList.toggle("live-on", show);
   if (!show) document.body.classList.remove("live-busy");
   $("#live").hidden = !show;
