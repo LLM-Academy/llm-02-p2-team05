@@ -251,3 +251,4 @@
 | 2026-12-15 | `seongjihan-19` | feat/optical: 홈 브랜드 카드 소재 칸을 알약 안에서 줄바꿈하고 주요 소재 2개만 표시 | [#258](https://github.com/LLM-Academy/llm-02-p2-team05/pull/258) | [20261215_optical_home_brand_card.md](conversations/20261215_optical_home_brand_card.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 첫 화면에서 떠 있는 메뉴, EyeOn 소개 링크, 예시로 해 보기 단추 지우기 | [#259](https://github.com/LLM-Academy/llm-02-p2-team05/pull/259) | [20261215_web_home_trim.md](conversations/20261215_web_home_trim.md) |
 | 2026-12-15 | `so-jung0729` | feat/웹: 사진으로 테 모양·소재 자동 판독, 강점 AI 추천 | [#260](https://github.com/LLM-Academy/llm-02-p2-team05/pull/260) | [20261215_ai_photo_strengths.md](conversations/20261215_ai_photo_strengths.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴 큰 제목에서 1·2·3 번호 지우기 | [#261](https://github.com/LLM-Academy/llm-02-p2-team05/pull/261) | [20261215_web_menu_no_number.md](conversations/20261215_web_menu_no_number.md) |
