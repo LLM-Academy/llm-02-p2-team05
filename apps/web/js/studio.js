@@ -473,9 +473,7 @@ function floatMenu(on) {
   if (!onPage()) return;
   b.setAttribute("aria-controls", "float-menu"); b.setAttribute("aria-expanded", String(on)); b.setAttribute("aria-label", on ? "메뉴 닫기" : "메뉴 열기"); b.title = on ? "메뉴 닫기" : "메뉴 열기";
   if (!on) return;
-  const n = STEPS.findIndex(([k]) => k === "page");
-  box.innerHTML = `<div class="fm-head"><div class="fm-pic">${productImage()}</div><p><b>${esc(S.a.name || "새 제품")}</b><span>${STEPS.length}단계 중 ${n + 1}. ${STEPS[n][1]}</span></p></div>
-    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC.list}"/></svg><span>내 작업실로 이동</span></button>
+  box.innerHTML = `<button type="button" class="fm-home" data-look="list"><span>내 작업실로 이동</span></button>
     <div>${menuHTML("page", ["list"])}</div>`;
 }
 $(".side-tog").addEventListener("click", () => {
