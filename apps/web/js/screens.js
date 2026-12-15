@@ -335,9 +335,18 @@ let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: �
 const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
 let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
 function askBody() {
-  const shopN = MK.asks.filter((x) => (x.kind || "shop") === "shop").length, mallN = MK.asks.filter((x) => x.kind === "mall").length;
-  const tab = (k, t, n) => `<button type="button" class="ws-sub${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
-  return `<div class="ws-subs" role="group" aria-label="안경원과 도매몰 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
+  // 왼쪽: 대화 목록 (안경원별, 도매몰). 오른쪽: 고른 곳의 문의
+  const shops = [...new Map(MK.asks.filter((x) => (x.kind || "shop") === "shop").map((x) => [x.shop_id, x])).values()];
+  const mallN = MK.asks.filter((x) => x.kind === "mall").length;
+  const row = (on, attr, name, sub, n) => `<button type="button" class="ask-chat${on ? " on" : ""}" ${attr} aria-pressed="${on}"><span class="ask-av">${esc(name.slice(0, 1))}</span><span class="ask-cw"><b>${esc(name)}</b><small>${esc(sub)}</small></span><em>${n}</em></button>`;
+  const list = `<nav class="ask-chats" aria-label="문의 대화 목록">
+    <p class="ask-chats-h">안경원</p>
+    ${row(askKind === "shop" && !askShopId, 'data-askshop=""', "전체", "모든 안경원", MK.asks.filter((x) => (x.kind || "shop") === "shop").length)}
+    ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", x.shops?.area || "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}
+    <p class="ask-chats-h">도매몰</p>
+    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "도매몰에서 온 문의", mallN)}
+  </nav>`;
+  return `<div class="ask-split">${list}<div class="ws-box">${asksHTML(true)}</div></div>`;
 }
 function talkPage() {
   const sent = sentList().length, asks = MK.asks.length, fresh = newAsks();
@@ -424,7 +433,9 @@ document.addEventListener("click", (e) => {
   const tk = e.target.closest?.("[data-talk]");
   if (tk) { talkTab = tk.dataset.talk; render(); return; }
   const k = e.target.closest?.("[data-askkind]");
-  if (k) { askKind = k.dataset.askkind; askOpen = ""; render(); return; }
+  if (k) { askKind = k.dataset.askkind; askShopId = ""; askOpen = ""; render(); return; }
+  const sh = e.target.closest?.("[data-askshop]");
+  if (sh) { askKind = "shop"; askShopId = sh.dataset.askshop; askOpen = ""; render(); return; }
   const mk = e.target.closest?.("[data-mkkind]");
   if (mk) { mkKind = mk.dataset.mkkind; render(); return; }
   const pk = e.target.closest?.("[data-mkpick]");

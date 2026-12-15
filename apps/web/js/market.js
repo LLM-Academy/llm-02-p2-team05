@@ -4,7 +4,8 @@ const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], at: 0 }; // st
 let MK = { ...NO_MARKET };
 let askTab = "all", askOpen = "", askErr = "";
 let askKind = "shop"; // 문의 페이지의 탭: shop(안경원), mall(도매몰)
-const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind);
+let askShopId = ""; // 안경원 소통 목록에서 고른 안경원 (빈 값이면 전체)
+const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind && (!askShopId || x.shop_id === askShopId));
 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
