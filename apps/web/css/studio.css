@@ -2219,4 +2219,4 @@ html { scrollbar-gutter: stable; }
 .ask-split .ws-box, .asks { border-radius: 8px; overflow: hidden; }
 
 /* 가입 동의: 데스크톱에서는 전체 동의부터 모든 항목을 한 줄로 */
-@media (min-width: 821px) { .auth .agree { flex-wrap: nowrap; justify-content: center; gap: 4px 14px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
+@media (min-width: 821px) { .auth .agree { flex-wrap: nowrap; justify-content: center; gap: 4px 14px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14.5px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
