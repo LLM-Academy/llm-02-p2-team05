@@ -37,7 +37,7 @@ function menuHTML(screen, skip = []) {
       <div class="mg-kids" id="mg-${k}"${open ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };
   return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
-    <div class="mg-extra"><p class="mg-label">추가 서비스</p>${MENU_EXTRA.map(node).join("")}</div>`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
+    <div class="mg-extra"><p class="mg-label">추가 서비스</p>${MENU_EXTRA.map((x) => leaf(x, true)).join("")}</div>`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
 }
 // 묶음 열고 닫기
 document.addEventListener("click", (e) => {
