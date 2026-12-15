@@ -6,7 +6,7 @@
 // 블록은 상세페이지의 한 구역입니다. 넣을 블록·요소·글꼴·스킨은 blocks.js에 있습니다.
 
 const ED = { sel: [], panel: "", zoom: 0, undo: [], redo: [], of: null, clip: [], text: null, live: false, busy: false, top: 0, tab: "" };
-const FONTS = [["sans", "고딕", "var(--kr)"], ["serif", "명조", "'Nanum Myeongjo', serif"], ["black", "굵은 제목", "'Black Han Sans', var(--kr)"], ["hand", "손글씨", "'Nanum Pen Script', cursive"]];
+const FONTS = [["sans", "고딕", "'Pretendard', 'Malgun Gothic', sans-serif"], ["serif", "명조", "'Nanum Myeongjo', serif"], ["black", "굵은 제목", "'Black Han Sans', var(--kr)"], ["hand", "손글씨", "'Nanum Pen Script', cursive"]];
 const SHAPE_KINDS = [["rect", "네모"], ["round", "둥근 네모"], ["ellipse", "원"], ["tri", "세모"], ["line", "선"], ["arrow", "화살표"], ["star", "별"], ["heart", "하트"], ["bubble", "말풍선"]];
 const PATHS = { // 100×100 칸에 그린 모양
   tri: "M50 2L98 98H2Z", arrow: "M2 35H62V12L98 50L62 88V65H2Z",

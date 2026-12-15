@@ -9,7 +9,7 @@
   --deep: #14181b;
   --tint: #eef2f5;
   --check: #8a4b00;
-  --kr: "Pretendard", "Malgun Gothic", sans-serif;
+  --kr: "Noto Sans KR", "Pretendard", "Malgun Gothic", sans-serif;
   --en: var(--kr);
   --serif: var(--kr);
 }
@@ -854,12 +854,12 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .intro::before { display: none; }
 .home .hero-photo { position: absolute; top: 50%; bottom: auto; left: auto; right: -2vw; z-index: -1; width: 95vw; max-width: none; height: auto; translate: 0 -50%; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36%); mask-image: linear-gradient(to right, transparent 0, #000 36%); }
 .home .intro .words { position: relative; z-index: 1; flex: none; width: 46%; max-width: 700px; margin: 0; padding: 0; text-align: left; }
-.home .intro h1 { margin: 0 0 16px; font: 600 clamp(36px, 4.2vw, 96px)/1.25 Pretendard, sans-serif; letter-spacing: -.045em; text-align: left; color: #fff; text-shadow: none; text-wrap: normal; }
+.home .intro h1 { margin: 0 0 16px; font: 600 clamp(36px, 4.2vw, 96px)/1.25 var(--kr); letter-spacing: -.045em; text-align: left; color: #fff; text-shadow: none; text-wrap: normal; }
 .home .intro h1 .l1 { font-weight: 300; }
 .home .intro h1 .l2 { font-weight: 800; white-space: nowrap; }
 .home .intro .words > p:not(.acts) { max-width: 650px; margin: 0 0 28px; font-size: clamp(14px, 1.34vw, 18px); line-height: 1.75; letter-spacing: -.025em; color: #fff; text-shadow: none; }
 .home .intro .acts { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin: 0; }
-.home .intro .acts button { min-height: 50px; padding: 0 27px; font: 600 16px/1.4 Pretendard, sans-serif; }
+.home .intro .acts button { min-height: 50px; padding: 0 27px; font: 600 16px/1.4 var(--kr); }
 .home .intro .acts .main { border: 1px solid #fff; background: #fff; color: #14181b; }
 .home .intro .acts .main:hover { background: #e8ebed; border-color: #e8ebed; }
 .home .intro .acts .sub { border: 1px solid rgb(255 255 255 / .55); border-radius: 0; color: #fff; background: transparent; }
