@@ -376,7 +376,7 @@ function sendHTML() {
 }
 function sfStepsHTML() { // 위쪽 순서 줄
   const d = (DB.send ||= sfNew()), can = (i) => !d.sent && !sfBusy && (i === 0 || (d.goods.length && (i === 1 || Object.values(d.shops).some((x) => x.length))));
-  return `<p class="crumb"><b>새로 보내기</b></p><ol class="top-steps">${SF_STEPS.map((t, i) => { const done = i + 1 < d.at || d.sent, on = i + 1 === d.at; return `<li><button type="button" data-sf="at" data-v="${i + 1}"${on ? ' aria-current="step"' : ""}${done && !on ? ' class="done"' : ""}${can(i) ? "" : " disabled"}>${t}${done && !on ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`; }).join("")}</ol>`;
+  return `<ol class="top-steps">${SF_STEPS.map((t, i) => { const done = i + 1 < d.at || d.sent, on = i + 1 === d.at; return `<li><button type="button" data-sf="at" data-v="${i + 1}"${on ? ' aria-current="step"' : ""}${done && !on ? ' class="done"' : ""}${can(i) ? "" : " disabled"}>${t}${done && !on ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`; }).join("")}</ol>`;
 }
 
 // 안경원에 올릴 링크. proposals.link는 2만 자까지라, 넘으면 AI 디자인을 뺀 짧은 링크(QR과 같음)로 보냅니다.
