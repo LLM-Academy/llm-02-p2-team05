@@ -3,7 +3,7 @@
 - 날짜: 2026-12-16
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `test/tests-check-frame` / (PR 번호는 열린 뒤 적음)
+- 브랜치 / PR: `test/tests-check-frame` / #308
 - 앞 기록: [20261216_check_design_admin.md](20261216_check_design_admin.md) (완료 기준·관리자 웹 설계, PR #307)
 
 ## 요청
