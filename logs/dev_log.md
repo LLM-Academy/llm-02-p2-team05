@@ -298,3 +298,4 @@
 | 2026-12-16 | `so-jung0729` | docs/에이전트: 완료 기준·관리자 웹 재설계·구현 창 나누기·그룹핑 운영 설계 | [#307](https://github.com/LLM-Academy/llm-02-p2-team05/pull/307) | [20261216_check_design_admin.md](conversations/20261216_check_design_admin.md) |
 | 2026-12-16 | `so-jung0729` | test/e2e: 시험 공통 틀(트랙 나누기·화면 저장)과 안경원 웹 E2E | [#308](https://github.com/LLM-Academy/llm-02-p2-team05/pull/308) | [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md) |
 | 2026-12-16 | `so-jung0729` | feat/DB: 가상 브랜드 54곳·안경 873개 목업, 로고·브랜드 이야기, 상세페이지 접기 | [#309](https://github.com/LLM-Academy/llm-02-p2-team05/pull/309) | [20261215_db_mock_brands_v2.md](conversations/20261215_db_mock_brands_v2.md) |
+| 2026-12-16 | `so-jung0729` | test/e2e: 시험용 가상 브랜드·안경원·치수 도면 데이터 추가 | [#310](https://github.com/LLM-Academy/llm-02-p2-team05/pull/310) | [20261216_e2e_fixtures.md](conversations/20261216_e2e_fixtures.md) |
