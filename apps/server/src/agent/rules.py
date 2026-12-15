@@ -78,7 +78,10 @@ def bad_page(css: str, html: str) -> str:
     return ""
 
 
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w")
+
+
 def mask(text: str) -> str:
     """AI에 보내기 전에 이메일과 전화번호를 가립니다."""
-    text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.-]+", "[이메일]", text)
+    text = EMAIL.sub("[이메일]", text)
     return re.sub(r"(?<!\d)(?:\+82[-\s]?|0)\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)", "[전화번호]", text)

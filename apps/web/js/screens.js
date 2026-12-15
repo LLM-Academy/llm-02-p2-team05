@@ -265,7 +265,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
@@ -526,13 +526,13 @@ const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?
 // 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
 // 안경원 웹에 매장 정보를 적은 안경원 (보내기와 AI 매칭이 같이 씀)
 const realShops = () => MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: labels(STYLES, x.styles || []), intro: x.intro || "", want: shopAttrs(x.want), stock: shopAttrs(x.stock), send: true }));
-function shopPool() {
+function shopPool(kind = S.kind) {
   const real = realShops();
-  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === S.kind);
+  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === kind);
 }
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
-function shopPicks(ai = aiShops()) {
-  const w = wants(), all = shopPool().map((x) => {
+function shopPicks(ai = aiShops(), kind = S.kind) {
+  const w = wants(), all = shopPool(kind).map((x) => {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
   });
@@ -639,9 +639,8 @@ function act(what, button) {
   if (what === "kind-go") { // 고른 유형마다 한 장씩 만들고, 첫 장부터 엽니다
     const ks = KINDS.map(([k]) => k).filter((k) => kvPick.has(k));
     if (!ks.length) return;
-    for (const k of ks) kvUse(S, k);
-    kvUse(S, ks[0]); kvPick.clear();
-    return act("page");
+    kvPick.clear();
+    return kvMake(S, ks);
   }
   if (what.startsWith("kind-")) { const k = what.slice(5); kvPick.has(k) ? kvPick.delete(k) : kvPick.add(k); render(); return document.querySelector(`[data-do="${what}"]`)?.focus(); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다

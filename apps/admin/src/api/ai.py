@@ -149,6 +149,8 @@ AGENTS = {  # 기능 주소 → 화면에 보일 이름 (apps/server/src/agent/t
     "/ai/message": "영업 문구",
     "/ai/chat": "대화 (기획 AI)",
     "/ai/wear": "착용 사진",
+    "/ai/catalog": "카탈로그 만들기",
+    "/ai/ideas": "브랜드 내세울 점 추천",
 }
 ACTIVE_MIN = 5   # 최근 몇 분 안에 AI를 쓴 사람을 "접속"으로 봄
 STALE_SEC = 330  # AI 서버 최대 실행 300초(apps/server/vercel.json) + 여유. 넘도록 running이면 끝을 못 남긴 것 ("끊김")

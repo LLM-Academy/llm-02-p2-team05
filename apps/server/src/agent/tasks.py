@@ -26,9 +26,11 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
             texts.append(text)
         if raw:
             parts += [{"text": f"파일 {i + 1} ({kind})"}, llm.image_part(raw, "image/jpeg" if kind == "photo" else "application/pdf")]
+    # 연락받을 이메일은 AI에 보내지 않고(가림) 글에서 바로 찾습니다.
+    email = next(iter(rules.EMAIL.findall("\n\n".join(texts))), "")
     source = rules.mask("\n\n".join(texts))
     if not source.strip() and not parts:
-        return {"files": info, "products": [], "brand": [], "glasses": []}
+        return {"files": info, "products": [], "brand": [], "glasses": [], "email": email}
     out = llm.ask("read_files", {"text": source}, {
         "products": [{"fields": [FOUND]}], "brand": [BRAND_FOUND],
         "glasses": [{"file": "안경 제품 사진인 파일 번호 (숫자)", "view": ("front", "a45", "side", "zoom", "wear")}],
@@ -62,7 +64,7 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
         n = str(g.get("file", "")).strip()
         if n.isdigit() and 1 <= int(n) <= len(info) and info[int(n) - 1].get("kind") == "photo":
             glasses.append({"file": int(n) - 1, "view": g.get("view")})
-    return {"files": info, "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked}
+    return {"files": info, "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked, "email": email}
 
 
 LOOK_KEYS = ("type", "shape", "rim", "colors", "material")
@@ -332,7 +334,7 @@ def _check_recs(shop: dict, goods: dict, recs: dict[str, list[dict]]) -> dict:
 def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str = "") -> dict:
     """문구 AI → 코드 검사 → 검수 AI (review.py). 걸린 문장은 빼고 이유를 알려 줍니다."""
     out = llm.ask("copy", {"facts": facts, "shop": shop, "now": now, "request": note}, {
-        "lead": LINE, "sub": LINE, "points": [LINE], "brand": [LINE],
+        "lead": LINE, "sub": LINE, "points": [LINE], "brand": [LINE], "ads": [LINE],
     }, smart=True)
     dropped = []
 
@@ -347,8 +349,9 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
         return {"en": x["en"][:240], "ko": x["ko"][:240], "evidence": ev}
 
     result = {"lead": ok(out["lead"]), "sub": ok(out["sub"]),
-              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))]}
-    lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"]) if x]
+              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))],
+              "ads": [y for x in out.get("ads", [])[:3] if (y := ok(x))]}
+    lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"], *result["ads"]) if x]
     llm.tell("rules", dropped=dropped)
     bad, checked = review("copy", facts, [{"en": x["en"], "ko": x["ko"], "evidence": x["evidence"]} for x in lines], smart=True)
     dropped += [{"text": lines[i]["ko"], "why": why} for i, why in bad.items()]
@@ -356,7 +359,7 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
     live = lambda x: x is not None and id(x) not in gone
     for k in ("lead", "sub"):
         result[k] = result[k] if live(result[k]) else None
-    for k in ("points", "brand"):
+    for k in ("points", "brand", "ads"):
         result[k] = [x for x in result[k] if live(x)]
     return {"copy": result, "dropped": dropped, "checked": checked}
 
@@ -518,3 +521,82 @@ def chat(text: str, facts: dict[str, str], shop: dict, page: dict, now: dict | N
         if bad:
             dropped, reply = dropped + [{"text": reply, "why": bad[0]}], ""
     return {"actions": actions, "log": log, "reply": reply, "dropped": dropped, "checked": checked}
+
+
+def brand_ideas(brand: dict[str, str], products: list[dict[str, str]]) -> dict:
+    """브랜드 추천 AI: 적어 둔 브랜드 정보와 제품 정보로 한 문장·소개 글·강점·고객층을 추천합니다. 대표가 보고 고릅니다."""
+    out = llm.ask("brand_ideas", {"brand": brand, "products": products}, {
+        "points": [{"text": "내세울 점 (18자 안쪽)", "why": "근거 (30자 안쪽)"}], "mottos": ["브랜드 한 문장 후보"], "story": "소개 글. 근거가 없으면 빈칸",
+        "strengths": "design fit material price few 가운데 근거가 있는 것만 쉼표로", "own": ["직접 쓴 강점 (15자 안쪽)"],
+        "target": "young middle senior kids 가운데 쉼표로",
+    })
+    known = {**brand, **{f"{i}.{k}": v for i, p in enumerate(products) for k, v in p.items()}}
+
+    def ok(text: str, n: int) -> str:
+        text = str(text or "").strip()[:n]
+        return "" if not text or rules.bad_line(text, known) else text
+
+    mottos = [m for m in (ok(x, 60) for x in out["mottos"][:3]) if m]
+    story = ok(out["story"], 200)
+    own = shared_only([x for x in (ok(x, 20) for x in out["own"][:3]) if x], products)
+    points = [{"text": ok(x.get("text"), 24), "why": str(x.get("why") or "").strip()[:60]} for x in out.get("points", [])[:5]]
+    keep = shared_only([x["text"] for x in points if x["text"]], products)
+    points = [x for x in points if x["text"] in keep]
+    rows = [{"text": x} for x in [*mottos, *own, *([story] if story else []), *(p["text"] for p in points)]]
+    bad, checked = review("brand_ideas", known, rows)
+    gone = {rows[n]["text"] for n in bad}
+    return {"points": [p for p in points if p["text"] not in gone], "mottos": [m for m in mottos if m not in gone], "story": "" if story in gone else story,
+            "own": [x for x in own if x not in gone], "strengths": rules.clean_value("strengths", out["strengths"]) or [],
+            "target": rules.clean_value("target", out["target"]) or [], "checked": checked}
+
+
+CATALOG_TPLS = ("a", "b", "c", "d", "e")  # 카탈로그 모양 5가지(apps/web/js/catalog_tpl.js CAT_STYLES). prompts/catalog.md의 설명과 같은 순서
+
+
+def shared_only(features: list[str], products: list[dict[str, str]]) -> list[str]:
+    """일부 제품에만 있는 소재를 공통 강점이라고 쓴 문장은 뺍니다."""
+    materials = [p.get("소재", "") for p in products]
+    words = {w for m in materials for w in re.findall(r"[가-힣a-zA-Z]{2,}", m)} - {"전체", "부분", "소재", "혼합"}
+    partial = [w for w in words if not all(w in m for m in materials)]
+    return [f for f in features if not any(w in f for w in partial)]
+
+
+def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "") -> dict:
+    """카탈로그 AI: 대표가 확인한 브랜드·제품 정보로 디자인(틀과 색)을 정하고 짧은 글(컬렉션 이름, 소개, 공통 강점, 제품별 한 줄)을 씁니다.
+
+    기획: docs/plan/20261215_catalog_bulk_upload_v1.md"""
+    parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
+    design_shape = {"tpl": CATALOG_TPLS, "main": "#rrggbb", "accent": "#rrggbb", "paper": "#rrggbb", "why": "이 디자인을 고른 이유 한 문장"}
+    text_shape = {
+        "collection": "컬렉션 이름 (영어 2~3단어)", "intro": "표지 한 줄", "brand_line": "브랜드 소개 한 문장. 근거가 없으면 빈칸",
+        "features": ["공통 강점 (15자 안쪽)"], "wear": "착용 장면 한 줄", "lines": [{"name": "products의 name", "line": "한 줄 설명"}],
+    }
+    # part: design, text, ""(둘 다). 화면이 단계별로 나란히 부릅니다
+    shape = design_shape if part == "design" else text_shape if part == "text" else {**design_shape, **text_shape}
+    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid}, shape, parts=parts)
+    out = {"tpl": "", "main": "", "accent": "", "paper": "", "why": "", "collection": "", "intro": "", "brand_line": "", "features": [], "wear": "", "lines": [], **out}
+    tpl = out["tpl"] if out["tpl"] in CATALOG_TPLS else "a"
+    if tpl == avoid and not note.strip():  # 다시 만들기는 다른 틀로
+        tpl = CATALOG_TPLS[(CATALOG_TPLS.index(tpl) + 1) % len(CATALOG_TPLS)]
+    colors = {k: str(out[k]).lower() for k in ("main", "accent", "paper") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k]))}
+    known = {**brand, **{f"{i}.{k}": v for i, p in enumerate(products) for k, v in p.items()}}
+    names = {p.get("name", "") for p in products}
+
+    def ok(text: str, n: int) -> str:
+        text = str(text or "").strip()[:n]
+        return "" if not text or rules.bad_line(text, known) else text
+
+    got = {"collection": ok(out["collection"], 40), "intro": ok(out["intro"], 60), "brand_line": ok(out["brand_line"], 100),
+           "features": [f for f in (ok(x, 30) for x in out["features"][:3]) if f], "wear": ok(out["wear"], 60),
+           "lines": {x["name"]: ok(x.get("line"), 50) for x in out["lines"] if x.get("name") in names and ok(x.get("line"), 50)}}
+    got["features"] = shared_only(got["features"], products)
+    rows = [{"text": got[k]} for k in ("collection", "intro", "brand_line", "wear") if got[k]] + [{"text": f} for f in got["features"]] + [{"text": f"{k}: {v}"} for k, v in got["lines"].items()]
+    bad, checked = review("catalog", known, rows) if rows else ({}, True)
+    gone = {rows[n]["text"] for n in bad}
+    for k in ("collection", "intro", "brand_line", "wear"):
+        if got[k] in gone:
+            got[k] = ""
+    got["features"] = [f for f in got["features"] if f not in gone]
+    got["lines"] = {k: v for k, v in got["lines"].items() if f"{k}: {v}" not in gone}
+    return {**got, "design": {"tpl": tpl, "colors": colors, "why": str(out["why"]).strip()[:120]},
+            "dropped": [{"text": rows[n]["text"], "why": why} for n, why in bad.items()], "checked": checked}

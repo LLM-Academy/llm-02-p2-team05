@@ -59,6 +59,7 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 4. `apps/server/sql/ai_calls_v2.sql` (호출 기록에 키 번호, 대시보드 "키")
 5. `apps/server/sql/ai_calls_v3.sql` (유형 추천, 적는 동안 확인, 브랜드·안경 추천, 검수 AI도 기록되게 허용 목록 넓힘)
 6. [sql/admin_v1.sql](sql/admin_v1.sql) (작업 기록, 테스트 실행·항목)
+7. `apps/server/sql/ai_calls_v5.sql` (`ai_calls_v4.sql`까지 실행한 뒤. 카탈로그·브랜드 추천도 기록되게 허용 목록 넓힘)
 
 ## 배포 (사람이 한 번)
 
