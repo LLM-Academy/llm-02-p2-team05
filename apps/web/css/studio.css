@@ -710,7 +710,7 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .lead { margin: 0 0 28px; color: var(--steel); text-align: center; }
 .login-card h1, .login-card .lead { text-align: center; }
 .auth .sns { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-.auth .sns button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 4px; font-weight: 600; transition-property: filter, scale; transition-duration: .15s; }
+.auth .sns button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; border-radius: 4px; font-size: 16px; font-weight: 600; transition-property: filter, scale; transition-duration: .15s; }
 .auth .sns button:active { scale: .98; }
 .auth .google { background: #fff; color: #14181b; box-shadow: inset 0 0 0 1px #dadce0; }
 .auth .kakao { background: #fee500; color: #191919; }
@@ -724,7 +724,7 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; }
 .auth .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
 .auth .grid .full { grid-column: 1 / -1; }
-.auth .f { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 15px; }
+.auth .f { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 16px; }
 .auth .req { color: #e8590c; }
 .auth .f input { min-width: 0; min-height: 48px; padding: 10px 14px; border: 0; border-radius: 4px; background: #f6f9fa; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); }
 /* 이메일: 아이디 @ 주소 고르기 */
