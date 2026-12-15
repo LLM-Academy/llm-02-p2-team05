@@ -261,3 +261,4 @@
 | 2026-12-15 | `lovechoi527` | feat/웹: 회원가입 칸 폭을 맞추고 카드 너비와 필수 표시를 정리 | [#269](https://github.com/LLM-Academy/llm-02-p2-team05/pull/269) | [20261215_signup_layout_width.md](conversations/20261215_signup_layout_width.md) |
 | 2026-12-15 | `pmj1124` | chore/배포: main의 병합 커밋을 dev로 가져오기 (승격이 다시 되도록) | [#270](https://github.com/LLM-Academy/llm-02-p2-team05/pull/270) | [20261215_sync_main_into_dev.md](conversations/20261215_sync_main_into_dev.md) |
 | 2026-12-15 | `so-jung0729` | feat/웹: 판매처 영업 메일을 뉴스레터형으로 (카탈로그 따름, Gmail, 짧은 링크) | [#268](https://github.com/LLM-Academy/llm-02-p2-team05/pull/268) | [20261215_pitch_mail.md](conversations/20261215_pitch_mail.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 브랜드 정보 화면의 질문 칸과 확인 상자를 둥글게 | [#271](https://github.com/LLM-Academy/llm-02-p2-team05/pull/271) | [20261215_web_brand_rounded.md](conversations/20261215_web_brand_rounded.md) |
