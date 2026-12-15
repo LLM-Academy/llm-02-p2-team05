@@ -243,7 +243,7 @@
 @media (min-width: 821px) { .side nav { display: flex; flex-direction: column; min-height: 100%; } }
 .side nav :is(.mg-main, .mg-extra) { display: grid; gap: 2px; }
 .side nav .mg-extra { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.side nav .mg-label { margin: 0 0 2px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--steel); }
+.side nav .mg-label { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 12px; font-size: 17px; font-weight: 600; color: var(--ink); } /* 다른 묶음 제목(안경원에 제안하기, 도매몰에 올리기)과 같은 크기. 그 아래 항목은 작은 글씨(.mg-sub) */
 .side nav button { align-items: center; font-weight: 600; color: var(--ink); }
 .side nav button svg { display: none; }
 .side nav .mg-sub { min-height: 44px; padding-left: 26px; font-size: 16px; font-weight: 500; color: #3a4248; }
@@ -251,7 +251,7 @@
 .side nav [aria-expanded="true"] .mg-caret { transform: rotate(-135deg) translateY(-2px); }
 #float-menu .mg-kids[hidden] { display: none; }
 #float-menu .mg-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d5dadd; }
-#float-menu .mg-label { margin: 0; padding: 0 12px; font-size: 13px; color: #525557; }
+#float-menu .mg-label { display: flex; align-items: center; min-height: 46px; margin: 0; padding: 6px 12px; font-size: 17px; color: #14181b; } /* 이 메뉴의 다른 묶음 제목과 같은 크기 */
 #float-menu .mg-sub { padding-left: 26px; }
 #float-menu .mg-caret { display: none; }
 #float-menu svg { display: none; } /* 펼친 메뉴는 글자만 */
