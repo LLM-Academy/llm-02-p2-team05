@@ -708,7 +708,7 @@ function mailHTML(must) {
   const at = sEmail.indexOf("@"), id = at < 0 ? sEmail : sEmail.slice(0, at), dom = at < 0 ? "" : sEmail.slice(at + 1);
   const pick = MAIL_DOMAINS.includes(dom) ? dom : dom ? "own" : sDomain;
   const off = must && sCheck?.step; // 인증하는 동안에는 이메일을 바꾸지 못하게 함
-  return `<div class="f full mail-f"><span>이메일 ${must ? req : ""}</span>
+  return `<div class="f full mail-f${must ? "" : " mail-plain"}"><span>이메일 ${must ? req : ""}</span>
     <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"${off ? " readonly" : ""}><span class="at" aria-hidden="true">@</span>
     <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>이메일</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
