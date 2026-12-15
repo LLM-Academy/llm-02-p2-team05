@@ -281,3 +281,4 @@
 | 2026-12-15 | `seongjihan-19` | feat/optical: 매장 정보는 4칸만 직접 적고 나머지는 파일 올리기와 세부 정보 수정으로 | [#290](https://github.com/LLM-Academy/llm-02-p2-team05/pull/290) | [20261215_optical_my_form_upload.md](conversations/20261215_optical_my_form_upload.md) |
 | 2026-12-15 | `so-jung0729` | docs/데일리: 12/15 사용 확인 자료 추가 | [#291](https://github.com/LLM-Academy/llm-02-p2-team05/pull/291) | [20261215_usage_check_daily.md](conversations/20261215_usage_check_daily.md) |
 | 2026-12-15 | `so-jung0729` | docs/기획: 기획 파트 인포그래픽 v4와 수치 데이터 정리 추가 | [#292](https://github.com/LLM-Academy/llm-02-p2-team05/pull/292) | [20261215_planning_infographic.md](conversations/20261215_planning_infographic.md) |
+| 2026-12-15 | `so-jung0729` | rename/발표: 기획 근거 자료 5개를 발표 backup으로 이동 | [#293](https://github.com/LLM-Academy/llm-02-p2-team05/pull/293) | [20261215_planning_files_move.md](conversations/20261215_planning_files_move.md) |

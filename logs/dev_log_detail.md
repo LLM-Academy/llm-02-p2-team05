@@ -4213,3 +4213,15 @@
 - 미확인
     - | 4 | 크몽 단가, 도매몰 조건, 설문, 중소기업 AI 활용률 | 검색 요약만 확인 | 미확인 |
     - | 5 | PPTX 내보내기 | 실행하지 않음 | 미확인 |
+
+### [#293](https://github.com/LLM-Academy/llm-02-p2-team05/pull/293) rename/발표: 기획 근거 자료 5개를 발표 backup으로 이동
+
+- `so-jung0729` · `docs/rename-planning-evidence` → `dev` · 18:06 병합 · 파일 7개 · +45 −14
+- 대화 기록: [20261215_planning_files_move.md](conversations/20261215_planning_files_move.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    12/15 기획 근거 자료 5개를 `docs/` 아래에서 발표 폴더 `presentation/20261215/backup/`으로 옮겼다. 내용은 바꾸지 않았고, 인용 위치(경로·링크)만 함께 고쳤다.
+
+    **왜 바꿨나**
+    근거 자료는 발표에 딸린 자료라 발표 폴더에 두기로 했다. PR #292가 이동 전에 병합돼 별도 PR로 나눴다. 공유용 PDF는 다른 PR(내용 추가)로 올린다.
