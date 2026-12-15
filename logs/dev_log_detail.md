@@ -4393,3 +4393,21 @@
     - | 단계 전환 시 글자 흔들림 | - | 미확인 |
     - | 휴대폰 너비 | - | 미확인 |
     - | 실제 AI 서버 연결 | - | 미확인 |
+
+### [#305](https://github.com/LLM-Academy/llm-02-p2-team05/pull/305) fix/서버: 오와미 한글 폴더 사진 57장을 영문 경로로 올리고 DB 경로 변경 SQL 추가
+
+- `so-jung0729` · `fix/owami-photos-ascii-path` → `dev` · 22:14 병합 · 파일 5개 · +82 −4
+- 대화 기록: [20261215_owami_photos_ascii.md](conversations/20261215_owami_photos_ascii.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 한글 폴더 이름이 든 오와미 사진 57장을 영문 경로(`demo/images/owm/p_<id>/NN.jpg`)로 올리도록 `upload_demo_photos.py`를 고쳤습니다.
+    - DB의 `product_images.image_url`을 같은 영문 경로로 바꾸는 `owami_photos_ascii_v1.sql`을 추가했습니다. 새 경로의 파일이 실제로 있는 행만 바꾸므로 여러 번 실행해도 안전합니다.
+    - 결과 문서 `docs/spec/20261215_db_data_build_v1.md`를 갱신했습니다.
+
+    **왜 바꿨나**
+    - Storage가 한글이 든 키를 `Invalid key`로 거부해서 오와미 사진 57장이 올라가지 못했고, 도매몰에서 사진이 보이지 않았습니다.
+    - 이미 Supabase에는 적용했습니다(`4sight`): 파일 57개 업로드(사용자 실행), SQL로 57행 갱신, 한글 경로 0개.
+- 미확인
+    - | 3 | 새 경로의 사진이 열린다 | 공개 주소 14장 HEAD 확인 | 통과 (14/14, 57장 전체는 미확인) |
+    - | 4 | 도매몰 화면에서 오와미 사진이 보인다 | 화면에서 확인 | 미확인 |
