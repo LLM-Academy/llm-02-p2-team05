@@ -972,7 +972,7 @@ function linksHTML() {
   linkMsg = null;
   const row = (k, mark, name, hide) => `<li data-link-row="${k}"${hide ? " hidden" : ""}>${mark}<b>${name}</b>${on.includes(k) ? `<button type="button" class="linked" disabled>연결됨</button>` : `<button type="button" data-link="${k}" aria-label="${name} 연결하기">연결하기</button>`}</li>`;
   return `<section class="sec links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 작업실이 열립니다.</p>
-    <ul>${on.includes("email") ? `<li>${MAIL_MARK}<b>이메일</b><button type="button" class="linked" disabled>${USER?.email ? esc(USER.email) : "연결됨"}</button></li>` : ""}${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
+    <ul>${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
     ${msg ? `<p class="${msg.bad ? "error" : "info"}" role="${msg.bad ? "alert" : "status"}">${esc(msg.text)}</p>` : ""}</section>`;
 }
 // 이메일 가입을 마친 직후: 카카오·Google 연결 (건너뛰어도 됨)

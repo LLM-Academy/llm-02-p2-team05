@@ -1,7 +1,7 @@
 /* 파일 올리기와 세부 정보 (js/inputs.js) */
 .wide.in h2 { margin: 0 0 4px; font-size: 22px; }
 .in .head { display: block; margin-bottom: 20px; }
-.in-sub { margin: 4px 0 0; color: #525557; }
+.in-sub { margin: 4px 0 0; min-height: 54px; color: #525557; } /* 두 줄 자리를 늘 잡아 두어 탭과 아래 내용이 페이지를 넘겨도 같은 자리에 있음 */
 .in .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .in .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .in-must { margin-left: 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 14px; font-style: normal; vertical-align: middle; }

@@ -43,11 +43,11 @@ function menuHTML(screen, skip = []) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-mgo]");
   if (!b) return;
-  const g = b.dataset.mgo;
-  menuSetOpen(g, !menuOpen[g]);
-  b.setAttribute("aria-expanded", String(menuOpen[g]));
-  document.querySelectorAll(`#mg-${g}`).forEach((box) => { box.hidden = !menuOpen[g]; });
-  document.querySelectorAll(`[data-mgo="${g}"]`).forEach((x) => x.setAttribute("aria-expanded", String(menuOpen[g])));
+  const g = b.dataset.mgo, on = !menuOpen[g];
+  for (const k of Object.keys(menuOpen)) if (k !== g && menuOpen[k]) menuSetOpen(k, false); // 한 번에 한 묶음만 펼침
+  menuSetOpen(g, on);
+  document.querySelectorAll("[data-mgo]").forEach((x) => x.setAttribute("aria-expanded", String(!!menuOpen[x.dataset.mgo])));
+  document.querySelectorAll(".mg-kids").forEach((box) => { box.hidden = !menuOpen[box.id.replace("mg-", "")]; });
 });
 function menuGo(k) {
   menuLogin = k === "login";
