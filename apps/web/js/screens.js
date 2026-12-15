@@ -397,13 +397,14 @@ function listHTML() {
     WS.open = "";
   }
   const s = wsSum(list), fresh = newAsks(), left = mustLeft("b").length;
+  const talkTotal = fresh + MK.asks.filter((x) => x.replied_at).length; // 안경원 소통 배지: 새 문의 + 답장 총합
   const shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
   const tiles = [DB.cat && list.length ? `${esc(DB.site.name || "우리 브랜드")} 카탈로그` : null, pgAll()[0] ? `상세페이지 · ${esc(pgAll()[0].name)}` : null, shots ? "착용샷 있음" : null].filter(Boolean);
   while (tiles.length < 4) tiles.push("아직 없음");
   const brandRows = [["회사명", bGet("site")], ["담당자", bGet("person")], ["연락처", bGet("phone")], ["주 고객층", (DB.brand.target || []).map((v) => TARGETS.find((t) => t[0] === v)?.[1] || v).join(", ")]];
   return `<div class="wide ws-home">
     <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
-      <button type="button" class="ws-qb" data-wv="talk">안경원 소통${fresh ? ` <b class="ws-badge" aria-label="새 문의 ${fresh}건">${fresh}</b>` : ""}</button>
+      <button type="button" class="ws-qb" data-wv="talk">안경원 소통${talkTotal ? ` <b class="ws-badge" aria-label="새 문의와 답장 ${talkTotal}건">${talkTotal}</b>` : ""}</button>
       <button type="button" class="ws-qb" data-sf="new">보내기</button>
     </div></div>
     <section class="ws-card ws-made">
