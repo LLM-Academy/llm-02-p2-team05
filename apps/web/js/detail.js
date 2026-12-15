@@ -71,7 +71,7 @@ function autoCrops(n, part) {
 }
 function cropDone() {
   if (ED.text || ED.busy) { cropTimer = setTimeout(cropDone, 400); return; }
-  if (["page", "buyer", "share"].includes(view || S.step)) render();
+  if (["page", "buyer", "share", "detail"].includes(view || S.step)) render();
 }
 
 // 구역마다 빠진 사진. 편집 화면에만 "사진 넣기" 칸으로 보이고, 판매처가 보는 화면에는 나오지 않습니다.

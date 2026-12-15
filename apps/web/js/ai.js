@@ -342,7 +342,7 @@ function aiShops() {
     shopAsked.add(key);
     callAI("shops", {
       facts: aiFacts(), wants: { 유형: kindName(), 가격대: label(PRICES, w.price), 나이대: labels(TARGETS, w.ages), 스타일: labels(STYLES, myStyle()) },
-      shops: list.slice(0, 50).map((x) => ({ id: x.id, 설명: x.what, 가격대: labels(PRICES, x.price) || "모름", 나이대: labels(TARGETS, x.ages) || "모름", 중요하게보는것: x.first || "모름" })), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다
+      shops: list.slice(0, 50).map(shopRow), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다 (shopRow: match.js)
     }).catch(() => ({ picks: [], failed: true })).then((r) => { AI.shops[key] = r; if (view === "send" && DB.send?.at === 2) render(); });
   }
   return { wait: true, picks: [] };
@@ -352,17 +352,16 @@ function aiShops() {
 // 검수 AI(서버 review.py)의 결과. 모든 AI 답에 dropped(뺀 글과 이유)와 checked(검수했는지)가 옵니다.
 const droppedText = (r) => (r?.dropped?.length ? ` 근거를 확인하지 못한 문장 ${r.dropped.length}개는 뺐습니다.` : "") + (r?.checked === false ? " 다만 AI 검수를 하지 못했으니 글을 한 번 더 봐 주세요." : "");
 const checkNote = (r) => (droppedText(r) ? `<p class="bf-hint ai-check">${esc(droppedText(r).trim())}</p>` : "");
-function aiCopy() {
-  if (!AI.text || demo || copyNow()) return;
+function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있어도 새로 씁니다
+  if (!AI.text || demo || (copyNow() && !again)) return;
   const of = S, kind = S.kind, key = copyKey(), was = confirmed();
   return withAI("copy", () => liveRun("copy", of, async (j) => {
     const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() }, (x) => liveNote(j, x));
     j.dropped = r.dropped;
     inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
-    kvCatchUp(of, kind);
     of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
-  }));
+  })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
@@ -381,10 +380,9 @@ function aiDesign(note = "") {
       of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed;
     });
     ED.loose = null;
-    kvCatchUp(of, kind);
     const flagged = r.dropped?.length ? `검수 AI가 근거를 확인하지 못한 글이 있습니다. 고쳐 주세요: ${r.dropped.map((x) => `"${x.text}"(${x.why})`).join(", ")}` : "";
     of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`, flagged, r.checked === false && "다만 AI 검수를 하지 못했으니 페이지 글을 한 번 더 봐 주세요."].filter(Boolean).join(" ") });
-  }));
+  })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
 function aiRevise(text) {
   const of = S, kind = S.kind, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };

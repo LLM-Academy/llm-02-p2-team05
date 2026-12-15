@@ -1,6 +1,6 @@
 // 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기). 상세페이지는 page_list.js, 카탈로그는 catalog.js, 보내기는 send_flow.js
 // 메뉴에는 기능 이름만 둡니다. 묶음(안경원에 제안하기 등)은 누르면 펼쳐지고, 지금 화면이 든 묶음은 늘 펼쳐 둡니다.
-// [키, 이름, 묶음 안 메뉴]. 아직 화면이 없는 "AI 안경원 매칭"은 넣지 않았습니다(판매처 추천은 안경원에 보내기 안에 있음).
+// [키, 이름, 묶음 안 메뉴]
 const MENU_MAIN = [
   ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
   ["ship", "보내기", [["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
@@ -10,7 +10,7 @@ const MENU_IC = {
   make: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", ship: "M4 12l16-8-5 16-4-6zM11 14l9-10",
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
-  send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
+  match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
   biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
   propose: "M4 12l16-8-5 16-4-6zM11 14l9-10", upload: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M12 17v-6M9.500 13.500L12 11l2.500 2.500",
   set: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.400-2.300.9a7 7 0 0 0-2.100-1.200L14 3h-4l-.5 2.600a7 7 0 0 0-2.100 1.200l-2.300-.9-2 3.400 2 1.500a7 7 0 0 0 0 2.400l-2 1.500 2 3.400 2.300-.9a7 7 0 0 0 2.100 1.200L10 21h4l.5-2.600a7 7 0 0 0 2.100-1.200l2.300.9 2-3.400-2-1.500q.1-.6.1-1.200z",
@@ -18,7 +18,7 @@ const MENU_IC = {
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
-const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
 // 묶음을 펼쳤는지 이 브라우저에 기억합니다. 페이지를 옮겨도 그대로입니다
 let menuOpen = {};

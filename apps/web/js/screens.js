@@ -1,10 +1,34 @@
 // 대화 없이 넓게 쓰는 화면: 첫 화면, 내 작업실, 브랜드·제품 정보, 판매처, 카탈로그, 내보내기, 판매처 담당자 화면.
 // 상태(S)와 공통 함수는 studio.js에 있습니다.
 
-const sampleOf = () => (!S.photo && Object.hasOwn(SAMPLES, S.a.photo || "") ? samplePhoto(S.a.photo) : "");
-// 올린 사진, 예시 사진, 둘 다 없으면 그림
-const productImage = (alt = `${S.a.name || "제품"} 사진`) => {
-  const real = sampleOf();
+const sampleOf = (w) => (!S.photo && Object.hasOwn(SAMPLES, S.a.photo || "") ? samplePhoto(S.a.photo, w || undefined) : "");
+// 목록용 작은 사진: 큰 사진을 작은 칸에 그대로 줄이면 가는 테가 깨져 보여, 폭 w로 미리 줄여 둡니다. 다 줄이면 화면의 그림을 바꿔 끼웁니다.
+const THUMB = new Map(); // 올린 사진 → { id, [w]: 줄인 그림 }
+function thumbOf(src, w) {
+  let m = THUMB.get(src);
+  if (!m) THUMB.set(src, (m = { id: THUMB.size }));
+  if (m[w] === undefined) {
+    m[w] = "";
+    const im = new Image();
+    if (!src.startsWith("data:")) im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const k = w / im.naturalWidth;
+        if (k > 0.5) return; // 이미 작은 사진은 그대로
+        const cv = Object.assign(document.createElement("canvas"), { width: Math.round(im.naturalWidth * k), height: Math.round(im.naturalHeight * k) }), cx = cv.getContext("2d");
+        cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, 0, cv.width, cv.height);
+        m[w] = cv.toDataURL("image/png");
+        for (const x of document.querySelectorAll(`img[data-th="${m.id}-${w}"]`)) x.src = m[w];
+      } catch { /* 다른 곳의 사진이라 못 줄이면 원본 그대로 */ }
+    };
+    im.src = src;
+  }
+  return m[w] || src;
+}
+// 올린 사진, 예시 사진, 둘 다 없으면 그림. w를 주면 그 폭으로 줄인 사진 (보이는 크기의 2배쯤)
+const productImage = (alt = `${S.a.name || "제품"} 사진`, w = 0) => {
+  const real = sampleOf(w);
+  if (S.photo && w) { const src = thumbOf(S.photo, w); return `<img src="${src}" data-th="${THUMB.get(S.photo).id}-${w}" alt="${esc(alt)}">`; }
   if (S.photo || real) return `<img${real ? ' class="real"' : ""} src="${S.photo || real}" alt="${esc(alt)}">`;
   return `<svg viewBox="-80 -32 160 64" role="img" aria-label="${esc(alt)}">${frameFront(size(), (S.a.colors || ["black"])[0], thick())}</svg>`;
 };
@@ -265,7 +289,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz", "sent", "ready"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
@@ -290,11 +314,11 @@ function wsNext(p, i) { // 제품마다 다음에 할 일 하나
   return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
 }
 function wsGoods(list) {
-  const add = `<button type="button" class="main" data-do="new">제품 등록하기</button>`;
-  const say = (p) => (!confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : kvMade(p).some((k) => !kvOk(p, k)) ? "승인을 기다립니다" : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄");
-  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("")}</div><div><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
-  return `<section class="ws-box" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add : "")}
-    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add)}</section>`;
+  const add = (c) => `<button type="button" class="${c}" data-do="new">제품 등록하기</button>`; // 목록이 있으면 선 단추로 낮춰, 짙은 단추는 줄마다 할 일 하나만
+  const say = (p) => { const w = kvMade(p).filter((k) => !kvOk(p, k)).length; return !confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : w ? `상세페이지 ${w}장을 확인해 주세요` : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄"; };
+  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("", 480)}</div><div class="ws-gt"><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
+  return `<section class="ws-box ws-g" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add("sub") : "")}
+    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add("main"))}</section>`;
 }
 function wsMade(list) {
   const pages = pgAll().sort((x, y) => y.day - x.day), cat = !!DB.cat && list.length > 0;
@@ -627,17 +651,19 @@ const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매�
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
 const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?.age ? [S.want.age] : DB.brand.target?.length ? DB.brand.target : ["young"] });
 // 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
-function shopPool() {
-  const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: "", send: true }));
-  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === S.kind);
+// 안경원 웹에 매장 정보를 적은 안경원 (보내기와 AI 매칭이 같이 씀)
+const realShops = () => MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: labels(STYLES, x.styles || []), intro: x.intro || "", want: shopAttrs(x.want), stock: shopAttrs(x.stock), send: true }));
+function shopPool(kind = S.kind) {
+  const real = realShops();
+  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === kind);
 }
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
-function shopPicks(ai = aiShops()) {
-  const w = wants(), all = shopPool().map((x) => {
+function shopPicks(ai = aiShops(), kind = S.kind) {
+  const w = wants(), all = shopPool(kind).map((x) => {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
   });
-  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
+  const said = (ai?.picks || []).filter((p) => p.fit !== "조건 다름").map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
   return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).map((x) => ({ ...x, fit: x.score === 2 ? "잘 맞음" : "맞음" }));
 }
 
@@ -740,9 +766,8 @@ function act(what, button) {
   if (what === "kind-go") { // 고른 유형마다 한 장씩 만들고, 첫 장부터 엽니다
     const ks = KINDS.map(([k]) => k).filter((k) => kvPick.has(k));
     if (!ks.length) return;
-    for (const k of ks) kvUse(S, k);
-    kvUse(S, ks[0]); kvPick.clear();
-    return act("page");
+    kvPick.clear();
+    return kvMake(S, ks);
   }
   if (what.startsWith("kind-")) { const k = what.slice(5); kvPick.has(k) ? kvPick.delete(k) : kvPick.add(k); render(); return document.querySelector(`[data-do="${what}"]`)?.focus(); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다

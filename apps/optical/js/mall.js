@@ -10,6 +10,8 @@ const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
 const MAT_GROUP = { "티타늄": "금속", "베타 티타늄": "금속", "스테인리스": "금속", "아세테이트": "플라스틱", "TR90": "플라스틱", "울템": "플라스틱" };
+// 중량 구간 (g): 15g 이하, 15g~20g, 20g 이상. 무게 값이 없으면 빈 값
+const weightBand = (w) => (w == null ? "" : w <= 15 ? "15g 이하" : w <= 20 ? "15g~20g" : "20g 이상");
 const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52 ? "49~52mm" : "53mm 이상");
 const USES = ["시력교정 안경", "선글라스", "기능성 안경", "스포츠"], ORIGINS = ["대구 생산", "국내 생산", "해외 OEM"];
 const CAT_ITEM = [
@@ -21,12 +23,26 @@ const CAT_ITEM = [
   { k: "fit", name: "착용감", vals: ["20g 이하", "낮은 콧대 맞춤", "코받침 조절", "다리 조절", "스프링 힌지"], of: (x) => [x.weight <= 20 && "20g 이하", ...(x.fit || [])], note: "무게 말고는 업체가 확인한 것만 표시합니다." },
   { k: "color", name: "색상", vals: ["블랙", "브라운", "그레이", "골드", "실버", "네이비", "투명", "호피", "기타"], of: (x) => [x.color] },
   { k: "origin", name: "생산지", vals: ORIGINS, of: (x) => [x.origin] },
+  { k: "wbin", name: "중량", vals: ["15g 이하", "15g~20g", "20g 이상"], of: (x) => [weightBand(x.weight)] }, // 소재 분류 안에 들어감 (맨 뒤에 둬서 위 번호가 그대로)
 ];
+// 브랜드 분류 3개: 가격대(제품 등급), 고객층(브랜드 주 손님 나이대), 생산지(제품의 원산지 확인 상태)
+const GRADE_VALS = ["고가", "중가", "저가"];
+const AGE_VALS = ["20~30대", "40~50대", "60대 이상", "어린이·학생"];
+const MADE = ["국내 제조", "국내+해외", "해외 제조", "미확인"];
+// 브랜드의 생산지 (제품 원산지 확인 상태 origin: ok 한국산 확인, no 아님, unsure 모름, 빈칸):
+// 모두 한국산 확인 → 국내 제조 / 모두 아님 → 해외 제조 / 한국산과 아님이 섞임 → 국내+해외 / 그 밖(모르거나 빈칸이 끼임) → 미확인
+const madeOf = (id) => {
+  const s = itemsOf(id).map((x) => x.origin || "");
+  if (!s.length) return "미확인";
+  if (s.every((v) => v === "ok")) return "국내 제조";
+  if (s.every((v) => v === "no")) return "해외 제조";
+  if (s.includes("ok") && s.includes("no")) return "국내+해외";
+  return "미확인";
+};
 const CAT_BRAND = [
-  { k: "bmat", name: "주력 소재", vals: ["티타늄", "베타 티타늄", "스테인리스", "아세테이트", "TR90", "울템"], of: (b) => matsOf(b.id) },
-  { k: "price", name: "가격대", vals: ["5만 원 미만", "5만~15만 원", "15만~30만 원", "30만 원 이상"], of: (b) => [b.price], note: "브랜드 판매가 기준. 구간은 아직 정하지 않은 팀 제안값입니다." },
-  { k: "borigin", name: "생산지", vals: ORIGINS, of: (b) => [b.origin] },
-  { k: "buse", name: "제품 용도", vals: USES, of: (b) => usesOf(b.id) },
+  { k: "bprice", name: "가격대", vals: GRADE_VALS, of: (b) => [...new Set(itemsOf(b.id).map((x) => x.price).filter(Boolean))] },
+  { k: "ages", name: "고객층", vals: AGE_VALS, of: (b) => b.ages || [] },
+  { k: "borigin", name: "생산지", vals: MADE, of: (b) => [madeOf(b.id)] },
 ];
 const matsOf = (id) => [...new Set(itemsOf(id).map((x) => x.material).filter(Boolean))];
 const usesOf = (id) => [...new Set(itemsOf(id).map((x) => x.use).filter(Boolean))];
@@ -39,7 +55,7 @@ const OLD_M = { titanium: "티타늄", acetate: "아세테이트", metal: "금�
 /* 안경 그림. 사진이 있으면 사진, 예시 안경은 사진이 없어 그림으로 보여 줍니다. */
 const SHADES = ["#161514", "#8a6a3b", "#4a5a6b", "#7b3f35", "#5c6b4f"];
 const LENS = { round: `<circle cx="62" cy="62" r="31"/>`, square: `<rect x="26" y="36" width="72" height="52" rx="9"/>`, oval: `<rect x="28" y="40" width="68" height="44" rx="22"/>`, boston: `<path d="M34 36q28-7 56 0q10 2 6 18q-6 36-34 36t-34-36q-4-16 6-18z"/>`, half: `<path d="M26 56q0-20 20-20h32q20 0 20 20"/><path class="thin" d="M26 56q0 34 36 34t36-34"/>` };
-const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape] || LENS.oval}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape] || LENS.oval}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
+const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="" onerror="this.remove()">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape] || LENS.oval}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape] || LENS.oval}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
 
 /* 받은 제안과 보낸 문의 */
 const NO_DB = { state: "idle", proposals: [], asks: [] }; // state: idle, wait, ok, none(표 없음), fail
@@ -75,14 +91,18 @@ function findItem(id) {
 async function saveShop() {
   const { biz = {}, shop = {} } = meta();
   try {
-    return (await sb.from("shops").upsert({ name: biz.shopName.slice(0, 60), area: (biz.area || "").slice(0, 60), ages: shop.ages || [], price: shop.price || "", styles: shop.style || [] }, { onConflict: "id" })).error;
+    const row = { name: biz.shopName.slice(0, 60), area: (biz.area || "").slice(0, 60), ages: shop.ages || [], price: shop.price || "", styles: shop.style || [] };
+    const put = (x) => sb.from("shops").upsert(x, { onConflict: "id" });
+    const { error } = await put({ ...row, intro: (shop.intro || "").slice(0, 200), want: shop.want || {}, stock: shop.stock || {} });
+    // 소개 글·들이는 안경·필요한 안경 칸(apps/server/sql/shops_match_v1.sql)이 아직 없으면 빼고 저장합니다
+    return ["PGRST204", "42703"].includes(error?.code) ? (await put(row)).error : error;
   } catch (e) { return e; }
 }
 
 /* 화면 조각 */
 const specLine = (x) => [x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(" ");
 // why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
-const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span><span>${esc([specLine(x), x.price ? "등급 " + x.price : "도매가 문의"].filter(Boolean).join(", "))}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
+const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
 // 브랜드 로고가 있으면 글자 원 대신 로고를 씁니다 (products_db.js가 BRANDS.logo를 채웁니다)
 const badge = (name, cls = "") => {
   const logo = (typeof BRANDS !== "undefined" && BRANDS.find((b) => b.name === name)?.logo) || "";
@@ -103,18 +123,17 @@ const small = () => matchMedia("(max-width: 820px)").matches;
 const LIST = {
   items: {
     cats: [
+      { id: "mat", label: "소재", groups: [{ h: "금속", k: "mat", vals: ["티타늄", "베타 티타늄", "스테인리스"] }, { h: "플라스틱", k: "mat", vals: ["아세테이트", "TR90", "울템"] }, { h: "중량", k: "wbin", vals: CAT_ITEM[8].vals }] },
+      { id: "design", label: "디자인", groups: [{ h: "테 모양", k: "frame", vals: CAT_ITEM[2].vals }, { h: "테 색상", k: "color", vals: CAT_ITEM[6].vals }, { h: "림 형태", k: "rim", vals: CAT_ITEM[3].vals }, { h: "렌즈 폭", k: "lens", vals: CAT_ITEM[4].vals }] },
       { id: "use", label: "용도", groups: [{ h: null, k: "use", vals: CAT_ITEM[0].vals }] },
-      { id: "mat", label: "소재", groups: [{ h: "금속", k: "mat", vals: ["티타늄", "베타 티타늄", "스테인리스"] }, { h: "플라스틱", k: "mat", vals: ["아세테이트", "TR90", "울템"] }] },
-      { id: "shape", label: "모양·크기", groups: [{ h: "테 모양", k: "frame", vals: CAT_ITEM[2].vals }, { h: "림 형태", k: "rim", vals: CAT_ITEM[3].vals }, { h: "렌즈 폭", k: "lens", vals: CAT_ITEM[4].vals }] },
-      { id: "fit", label: "착용감", groups: [{ h: null, k: "fit", vals: CAT_ITEM[5].vals }] },
-      { id: "color", label: "색상", groups: [{ h: null, k: "color", vals: CAT_ITEM[6].vals }] },
     ],
-    sorts: [["default", "추천순"], ["weight", "가벼운순"], ["lead", "납기 빠른순"], ["moq", "최소 주문 적은순"]],
+    sorts: [["default", "추천순"], ["grade", "가격등급순"], ["inquiry", "문의 많은 순"], ["newest", "최근 등록 순"]],
     ofs: CAT_ITEM,
   },
   brands: {
     cats: [
-      { id: "price", label: "가격대", groups: [{ h: null, k: "price", vals: CAT_BRAND[1].vals }] },
+      { id: "bprice", label: "가격대", groups: [{ h: null, k: "bprice", vals: CAT_BRAND[0].vals }] },
+      { id: "ages", label: "고객층", groups: [{ h: null, k: "ages", vals: CAT_BRAND[1].vals }] },
       { id: "borigin", label: "생산지", groups: [{ h: null, k: "borigin", vals: CAT_BRAND[2].vals }] },
     ],
     sorts: [["default", "추천순"], ["price_asc", "가격 낮은순"], ["price_desc", "가격 높은순"], ["count", "제품 많은순"]],
@@ -124,15 +143,36 @@ const LIST = {
 const ofOf = (view, k) => LIST[view].ofs.find((c) => c.k === k).of;
 const allOf = (view) => (view === "brands" ? BRANDS.filter((b) => itemsOf(b.id).length) : ITEMS);
 const countOf = (view, k, v) => allOf(view).filter((o) => ofOf(view, k)(o).includes(v)).length;
-const priceNo = (b) => { const i = CAT_BRAND[1].vals.indexOf(b.price); return i < 0 ? 99 : i; };
+const priceNo = (b) => { const i = CAT_BRAND[0].vals.indexOf(b.price); return i < 0 ? 99 : i; };
 const NUM = (v) => (v === undefined || v === null ? 1e9 : v);
+const GRADE_RANK = { "고가": 0, "중가": 1, "저가": 2 };
+const GRADE_LOW = { "저가": 0, "중가": 1, "고가": 2 };
+// 가격등급순은 방향(dir)을 고를 수 있음: 고가순(기본), 저가순
+const sortKeyOf = (st) => (st.sort === "grade" && st.dir === "low" ? "grade_low" : st.sort);
 function sortBy(view, key, list) {
   const cmp = {
-    items: { weight: (a, b) => NUM(a.weight) - NUM(b.weight), lead: (a, b) => NUM(a.lead) - NUM(b.lead), moq: (a, b) => NUM(a.moq) - NUM(b.moq) },
+    items: {
+      grade: (a, b) => (GRADE_RANK[a.price] ?? 9) - (GRADE_RANK[b.price] ?? 9), // 고가순: 고가 → 중가 → 저가
+      grade_low: (a, b) => (GRADE_LOW[a.price] ?? 9) - (GRADE_LOW[b.price] ?? 9), // 저가순: 저가 → 중가 → 고가
+      inquiry: (a, b) => (b.inq || 0) - (a.inq || 0), // 문의 많은 순
+      newest: (a, b) => String(b.created || "").localeCompare(String(a.created || "")), // 최근 등록 순
+    },
     brands: { price_asc: (a, b) => priceNo(a) - priceNo(b), price_desc: (a, b) => priceNo(b) - priceNo(a), count: (a, b) => itemsOf(b.id).length - itemsOf(a.id).length },
   }[view][key];
   return cmp ? [...list].sort(cmp) : list;
 }
+// 브랜드 가나다 찾기: 이름의 첫 글자 초성. 한글이 아니면 "기타"
+const INI_ORDER = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+const CHO = ["ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+const CHO_BASE = { "ㄲ": "ㄱ", "ㄸ": "ㄷ", "ㅃ": "ㅂ", "ㅆ": "ㅅ", "ㅉ": "ㅈ" };
+const ALPHA = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const INI_ALL = [...INI_ORDER, ...ALPHA, "기타"];
+const iniOf = (name) => {
+  const s = String(name || "").trim(), code = s.charCodeAt(0);
+  if (code >= 0xAC00 && code <= 0xD7A3) { const c = CHO[Math.floor((code - 0xAC00) / 588)]; return CHO_BASE[c] || c; }
+  if (/^[A-Za-z]/.test(s)) return s[0].toUpperCase();
+  return "기타";
+};
 function listState(view, q) {
   const L = LIST[view], allowed = {};
   for (const c of L.cats) for (const g of c.groups) allowed[g.k] = [...(allowed[g.k] || []), ...g.vals];
@@ -140,14 +180,21 @@ function listState(view, q) {
   for (const k of Object.keys(allowed)) { const vs = [...new Set(q.getAll(k))].filter((v) => allowed[k].includes(v)); if (vs.length) sel[k] = vs; }
   if (view === "items" && !sel.mat && OLD_M[q.get("m")]) sel.mat = [OLD_M[q.get("m")]];
   const sort = L.sorts.some(([k]) => k === q.get("sort")) ? q.get("sort") : "default";
+  const dir = q.get("dir") === "low" ? "low" : "high";
   const page = Math.max(1, parseInt(q.get("page"), 10) || 1);
-  return { cat: L.cats.some((c) => c.id === q.get("cat")) ? q.get("cat") : "", sel, sort, page };
+  const topBrands = view === "brands" && !L.cats.some((c) => c.id === q.get("cat")); // 브랜드 큰 카테고리일 때만 가나다 칸과 이름 검색
+  const ini = topBrands && INI_ALL.includes(q.get("ini")) ? q.get("ini") : "";
+  const bq = topBrands ? String(q.get("bq") || "").trim().slice(0, 40) : ""; // 브랜드 이름 검색
+  return { cat: L.cats.some((c) => c.id === q.get("cat")) ? q.get("cat") : "", sel, sort, dir, page, ini, bq };
 }
 function listHref(view, st) {
   const p = [];
   if (st.cat) p.push(["cat", st.cat]);
+  if (st.ini) p.push(["ini", st.ini]);
+  if (st.bq) p.push(["bq", st.bq]);
   for (const k in st.sel) for (const v of st.sel[k]) p.push([k, v]);
   if (st.sort !== "default") p.push(["sort", st.sort]);
+  if (st.sort === "grade" && st.dir === "low") p.push(["dir", "low"]);
   if (st.page > 1) p.push(["page", String(st.page)]);
   const s = new URLSearchParams(p).toString();
   return `#${view}${s ? `?${s}` : ""}`;
@@ -156,8 +203,11 @@ const toggled = (st, k, v) => { const sel = { ...st.sel }, cur = sel[k] || [], n
 let DRAWER_OPEN = false; // 카테고리 창이 열려 있는지. 같은 화면이 다시 그려져도 유지됨
 let SORT_OPEN = false; // 정렬 메뉴가 열렸는지 (바깥을 누르면 닫음)
 function sortControl(view, st) {
-  const L = LIST[view], cur = L.sorts.find(([k]) => k === st.sort)[1];
-  const menu = SORT_OPEN ? `<div class="sortmenu">${L.sorts.map(([k, l]) => `<a class="sopt${k === st.sort ? " on" : ""}" href="${esc(listHref(view, { ...st, sort: k, page: 1 }))}">${l}</a>`).join("")}</div>` : "";
+  const L = LIST[view], base = L.sorts.find(([k]) => k === st.sort)[1];
+  const cur = st.sort === "grade" ? `${base} · ${st.dir === "low" ? "저가순" : "고가순"}` : base;
+  const opt = (k, l, extra = {}) => `<a class="sopt${k === st.sort && (st.sort !== "grade" || (st.dir === "low") === !!extra.low) ? " on" : ""}${extra.sub ? " sub" : ""}" href="${esc(listHref(view, { ...st, sort: k, dir: extra.low ? "low" : "high", page: 1 }))}">${l}</a>`;
+  const rows = L.sorts.map(([k, l]) => (k === "grade" && st.sort === "grade" ? `${opt(k, l)}${opt(k, "고가순", { sub: true })}${opt(k, "저가순", { sub: true, low: true })}` : opt(k, l))).join("");
+  const menu = SORT_OPEN ? `<div class="sortmenu">${rows}</div>` : "";
   return `<div class="sortwrap"><button type="button" class="sortbtn" data-sortopen aria-expanded="${SORT_OPEN}">${cur} ▾</button>${menu}</div>`;
 }
 const TREE_SUB = (base, cat, view, L) => L.cats.map((c) => `<a class="tlink tsub" href="#${view}?cat=${c.id}"${base === view && cat === c.id ? ' aria-current="page"' : ""}>${c.label}</a>`).join("");
@@ -175,8 +225,11 @@ function listPage(view, q) {
   const L = LIST[view], st = listState(view, q), word = view === "items" ? (q.get("q") || "").trim().slice(0, 40) : "", low = word.toLowerCase();
   const hit = (...t) => t.some((x) => String(x || "").toLowerCase().includes(low));
   const cat = L.cats.find((c) => c.id === st.cat), hasSel = Object.keys(st.sel).length > 0, fit = picks().map((x) => x.b.id);
-  const pool = word ? ITEMS.filter((x) => hit(x.name, x.material, x.short, x.frame, x.use, brandOf(x.brand)?.name)) : allOf(view);
-  const list = sortBy(view, st.sort, pool.filter((o) => Object.entries(st.sel).every(([k, vs]) => vs.some((v) => ofOf(view, k)(o).includes(v)))));
+  const pool = (word ? ITEMS.filter((x) => hit(x.name, x.material, x.short, x.frame, x.use, brandOf(x.brand)?.name)) : allOf(view)).filter((o) => !st.ini || iniOf(o.name) === st.ini).filter((o) => !st.bq || String(o.name).toLowerCase().includes(st.bq.toLowerCase()));
+  // 브랜드 가나다·알파벳 칸: 브랜드가 없는 글자도 모두 보여 줌
+  const iniChip = (k, t) => `<a class="fchip${st.ini === k ? " on" : ""}" href="${esc(listHref(view, { ...st, ini: k, page: 1 }))}"${st.ini === k ? ' aria-current="true"' : ""}>${t}</a>`;
+  const iniBar = view === "brands" && !st.cat ? `<nav class="ini-bar" aria-label="가나다 찾기"><div class="ini-row">${iniChip("", "전체")}${INI_ORDER.map((k) => iniChip(k, k)).join("")}</div><div class="ini-row alpha">${iniChip("기타", "기타")}${ALPHA.map((k) => iniChip(k, k)).join("")}</div><form class="bsearch" id="brand-find" role="search"><input name="bq" type="search" maxlength="40" value="${esc(st.bq)}" aria-label="브랜드명 검색" placeholder="브랜드명 검색"><button type="submit">검색</button></form></nav>` : "";
+  const list = sortBy(view, sortKeyOf(st), pool.filter((o) => Object.entries(st.sel).every(([k, vs]) => vs.some((v) => ofOf(view, k)(o).includes(v)))));
   const brandHits = word ? BRANDS.filter((b) => hit(b.name)) : [];
   const home = view === "items" ? "제품" : "브랜드";
   const title = word ? `'${esc(word)}' 검색 결과` : cat ? cat.label : home;
@@ -190,18 +243,18 @@ function listPage(view, q) {
     return chips ? `<div class="fgroup">${g.h ? `<span class="fh">${g.h}</span>` : ""}${chips}</div>` : "";
   }).join("") : "";
   const panel = fchips ? `<div class="fpanel">${hasSel ? `<div class="fhead"><a class="chip-clear" href="${esc(listHref(view, { ...st, sel: {}, page: 1 }))}">초기화</a></div>` : ""}${fchips}</div>` : "";
-  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${sortControl(view, st)}</div>`;
+  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${view === "items" ? sortControl(view, st) : ""}</div>${iniBar}`;
   let body;
-  if (cat && !word && !hasSel) { // 소분류를 골랐고 칩을 고르지 않았으면 값별 묶음으로 보여 줌
+  if (cat && !word && !hasSel && !st.ini) { // 소분류를 골랐고 칩을 고르지 않았으면 값별 묶음으로 보여 줌
     body = cat.groups.map((g) => g.vals.map((v) => {
-      const xs = sortBy(view, st.sort, allOf(view).filter((o) => ofOf(view, g.k)(o).includes(v)));
-      return xs.length ? `<div class="sec"><h3 class="sec-h">${v}<span>${xs.length}개</span></h3>${view === "items" ? cards(xs) : `<ul class="brand-rows">${xs.map((b) => brandRow(b, fit.includes(b.id))).join("")}</ul>`}</div>` : "";
+      const xs = sortBy(view, sortKeyOf(st), allOf(view).filter((o) => ofOf(view, g.k)(o).includes(v)));
+      return xs.length ? `<div class="sec"><h3 class="sec-h">${v}<span>${xs.length}개</span></h3>${view === "items" ? cards(xs) : `<ul class="btiles">${xs.map(brandTile).join("")}</ul>`}</div>` : "";
     }).join("")).join("");
   } else {
     const per = 12, pages = Math.max(1, Math.ceil(list.length / per)), page = Math.min(st.page, pages), mobile = small();
     const shown = mobile ? list.slice(0, page * per) : list.slice((page - 1) * per, page * per);
     const rows = !list.length ? (brandHits.length ? "" : empty("찾는 안경이 없습니다", "", link(listHref(view, { ...st, sel: {}, cat: "", page: 1 }), "조건 지우기", "main")))
-      : view === "items" ? cards(shown) : `<ul class="brand-rows">${shown.map((b) => brandRow(b, fit.includes(b.id))).join("")}</ul>`;
+      : view === "items" ? cards(shown) : `<ul class="btiles">${shown.map(brandTile).join("")}</ul>`;
     body = (brandHits.length ? `<ul class="tiles">${brandHits.map((b) => tile(b, "브랜드관 보기")).join("")}</ul>` : "") + rows
       + (pages > 1 && !mobile ? `<nav class="pager">${Array.from({ length: pages }, (_, k) => `<a class="pg${k + 1 === page ? " on" : ""}" href="${esc(listHref(view, { ...st, page: k + 1 }))}">${k + 1}</a>`).join("")}</nav>` : "")
       + (page < pages && mobile ? `<a class="more-btn" href="${esc(listHref(view, { ...st, page: page + 1 }))}">더 보기 (${list.length - shown.length}개)</a>` : "");
@@ -313,6 +366,8 @@ const factRows = () => { const s = meta().shop || {}, b = meta().biz || {}; cons
   return [["지역", b.area], ["손님 나이대", pick(AGES, s.ages || [])], ["주로 찾는 가격대", pick(PRICES, s.price ? [s.price] : [])], ["중요하게 보는 것", pick(STYLES, s.style || [])]].filter(([, v]) => v); };
 const facts = () => { const r = factRows(); return r.length ? `<dl class="facts">${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""; };
 const wants = () => { const s = meta().shop || {}; return [...AGES.filter(([k]) => (s.ages || []).includes(k)), ...PRICES.filter(([k]) => k === s.price), ...STYLES.filter(([k]) => (s.style || []).includes(k))].map(([, t]) => t); };
+// 브랜드 목록 칸: 로고와 이름만. 누르면 브랜드관으로 감
+const brandTile = (b) => `<li><a class="btile" href="#brand/${b.id}">${badge(b.name, "lg")}<b>${esc(b.name)}</b></a></li>`;
 const brandRow = (b, fit) => `<a class="b-row" href="#brand/${b.id}"><span class="who">${badge(b.name)}<span><b>${esc(b.name)}</b>${fit ? ` ${pill("매장에 맞음", "new")}` : ""}<span class="tags">${pill(b.origin)}${pill(kindsOf(b.id))}${pill(b.price)}</span></span></span><span class="two">${itemsOf(b.id).slice(0, 2).map((x) => art(x)).join("")}</span><span class="sub sm">브랜드관 보기</span></a>`;
 
 /* 화면 */
@@ -327,7 +382,7 @@ const PAGE = {
     const count = { new: MD.state === "ok" ? newCount() : 0, sent: MD.asks.length };
     return `<div class="ib-head"><h1>제안·문의</h1><a class="back-btn" href="#my">내 매장으로</a></div>`
       + `<div class="dash"><nav class="ib-tabs" aria-label="제안·문의 구분">${INBOX_TABS.map(([k, tt, body]) => `<a class="ib-tab${k === cur[0] ? " on" : ""}" href="#inbox?tab=${k}"${k === cur[0] ? ' aria-current="page"' : ""}><span>${tt}</span><b>${count[k]}</b></a>`).join("")}</nav>`
-      + `<section class="ib-body">${cur[2]()}</section></div>`;
+      + `<section class="ib-body"><div class="inbox-cards">${cur[2]()}</div></section></div>`;
   },
   brands(_, q) { return listPage("brands", q); },
   items(_, q) { return listPage("items", q); },
@@ -402,9 +457,11 @@ const PAGE = {
     if (p) {
       const x = findItem(p.itemId), asked = askOf(p.itemId), ex = ITEMS.find((i) => i.id === p.itemId);
       const to = p.maker_id ? `item/${p.id}` : `item/${p.itemId}?from=${p.id}`;
-      const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "안경 자세히", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
+      const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "제품 정보", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
       read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p><div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
     }
+    // 받은 제안 한 건을 열었을 때: 왼쪽 목록 없이 그 제안의 내용만 보임 (목록으로 돌아가는 링크만 둠)
+    if (q.get("p") && p) return `<p class="back-row"><a class="back-btn" href="#inbox?tab=new">제안·문의 목록으로</a></p><div class="mail one">${read}</div>`;
     return head + `<div class="mail"><div class="lst"><nav class="tabs" aria-label="나눠 보기">${tabs.map(([k, name]) => `<a href="#proposals${k ? `?t=${k}` : ""}"${k === t ? ' aria-current="true"' : ""}>${name} ${pick(k).length}</a>`).join("")}</nav><ul>${list.map((x) => proposalRow(x, p?.id, t)).join("")}</ul></div>${read}</div>`;
   },
   ask(id) {
@@ -427,20 +484,23 @@ const MAIL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const MATCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.1 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function paintSent() { // 내 매장: 받은 제안, 보낸 샘플 문의 칸을 채움 (매장 정보 위쪽)
   const pr = $("#my-proposals"), as = $("#my-asks");
-  if (pr) pr.innerHTML = propList();
-  if (as) as.innerHTML = sentList();
+  if (pr) pr.innerHTML = propList(PREVIEW, "new");
+  if (as) as.innerHTML = sentList(PREVIEW, "sent");
 }
 // 검색창은 홈에서만 카드 아래로 옮기고, 다른 화면에서는 위쪽 줄(헤더)에 둠
 function restoreSearch() { const f = $("#search"), tools = $(".tools"); if (f && tools && f.parentElement !== tools.parentElement) tools.before(f); }
-function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (base === "home" && slot) slot.appendChild(f); }
-const sentList = () => {
+function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (!f) return; f.hidden = base !== "home"; if (base === "home" && slot) slot.appendChild(f); } // 검색창은 메인화면에만
+const sentList = (limit = Infinity, key = "") => {
   const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "ok") : pill("안읽음")}</span></li>`;
-  return MD.asks.length ? `<ul class="sent">${MD.asks.map(row).join("")}</ul>` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
+  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>${key ? moreBtn(key, MD.asks.length) : ""}` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
 };
-const propList = () => MD.proposals.length ? `<ul class="plist">${MD.proposals.map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
+// 내 매장 미리보기: 처음에는 2개만 보이고 "더 보기"로 전체를 봄. 제안·문의 페이지는 전부 보임
+const PREVIEW = 2;
+const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기 (${n - PREVIEW}개)</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
+const propList = (limit = Infinity, key = "") => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>${key ? moreBtn(key, MD.proposals.length) : ""}` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
-const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 샘플 문의", sentList]]; // 제안·문의 페이지의 두 구역
+const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 두 구역
 // 제안을 본 것으로 표시. 저장에 실패하면 새 제안으로 되돌립니다.
 async function see(p) {
   if (p.seen_at) return;
@@ -562,6 +622,7 @@ function startMall() {
     if (SORT_OPEN && !e.target.closest(".sortwrap")) { SORT_OPEN = false; paintMall(); }
   });
   document.addEventListener("submit", async (e) => {
+    if (e.target.id === "brand-find") { e.preventDefault(); const w = e.target.elements.bq.value.trim().slice(0, 40); location.hash = w ? `brands?${new URLSearchParams({ bq: w })}` : "brands"; }
     if (e.target.id === "search") { e.preventDefault(); const w = e.target.elements.q.value.trim(); go(w ? `items?${new URLSearchParams({ q: w })}` : "items"); }
     if (e.target.id !== "ask-form") return;
     e.preventDefault();
@@ -612,7 +673,7 @@ function detailBody(d, photos, x) {
   const bp = d.brand_page || {};
   const tpl = (bp.template || "").split("/").pop() || "default";
   const sp = d.spec || {}, o = d.order || {};
-  const img = (i, cls = "") => (photos[i] ? `<figure class="dph ${cls}"><img src="${esc(photos[i])}" alt="제품 사진 ${i + 1}" loading="lazy"></figure>` : "");
+  const img = (i, cls = "") => (photos[i] ? `<figure class="dph ${cls}"><img src="${esc(photos[i])}" alt="제품 사진 ${i + 1}" loading="lazy" onerror="this.closest('figure').remove()"></figure>` : "");
   const imgs = (from = 0, cls = "") => photos.slice(from).map((_, k) => img(from + k, cls)).join("");
   const ck = (c, i) => `<div class="ck"><b>0${i + 1}</b><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p></div>`;
   const cks = (bp.checkpoints || []).map(ck).join("");

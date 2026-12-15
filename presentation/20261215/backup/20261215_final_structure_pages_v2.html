@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>EYEON 구조 페이지 (에이전트 2장 · 화면 흐름 · 서비스 구조) v2</title>
+<style>
+  body{margin:0;background:#2a2a28;font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+  .slide{position:relative;width:1280px;height:720px;margin:24px auto;background:#fff;padding:50px 60px 36px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}
+  .label{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:#6a5222}
+  .label i{font-style:normal;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#6a5222;color:#fff;font-size:17px}
+  h2{font-size:32px;font-weight:800;letter-spacing:-.035em;margin:10px 0 0;color:#111}
+  .fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin-top:6px}
+  .fig svg{width:1160px;height:100%}
+  text{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+</style>
+</head>
+<body>
+
+<!-- 1. 브랜드 웹 에이전트 -->
+<section class="slide">
+  <div class="label"><i>A</i>기술 · 브랜드 웹 에이전트</div>
+  <h2>브랜드 웹 AI 에이전트는 이렇게 일합니다</h2>
+  <div class="fig">
+<svg viewBox="0 0 1160 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="ag" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#57544e"/></marker>
+  <marker id="agb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a6d1f"/></marker>
+</defs>
+<rect x="0" y="4" width="1160" height="96" rx="10" fill="none" stroke="#c9c4b5" stroke-dasharray="6 5"/>
+<text x="12" y="24" font-size="13" font-weight="800" fill="#6a5222">화면 흐름 (대표님이 따라가는 순서)</text>
+<g font-size="14" font-weight="700" text-anchor="middle">
+  <rect x="14" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="99" y="68">1 정보 받기</text>
+  <rect x="200" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="285" y="68">2 요약</text>
+  <rect x="386" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="471" y="68">3 입점 유형</text>
+  <rect x="572" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="657" y="68">4 홍보물 만들기</text>
+  <rect x="758" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="843" y="68">5 판매처 추천</text>
+  <rect x="944" y="36" width="170" height="54" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="1029" y="68">6 내보내기</text>
+</g>
+<g stroke="#57544e" stroke-width="1.4" marker-end="url(#ag)"><path d="M184 63 H198"/><path d="M370 63 H384"/><path d="M556 63 H570"/><path d="M742 63 H756"/><path d="M928 63 H942"/></g>
+
+<rect x="14" y="124" width="520" height="214" rx="12" fill="#fdf6e3" stroke="#8a6d1f" stroke-width="1.6"/>
+<text x="274" y="154" font-size="18" font-weight="800" text-anchor="middle" fill="#5a4612">기획 AI (에이전트)</text>
+<g font-size="15" font-weight="700" text-anchor="middle">
+  <rect x="40" y="172" width="200" height="56" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="140" y="206">1 계획</text>
+  <rect x="300" y="172" width="200" height="56" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="400" y="206">2 도구 실행</text>
+  <rect x="300" y="260" width="200" height="56" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="400" y="294">3 결과 확인</text>
+  <rect x="40" y="260" width="200" height="56" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="140" y="294">4 다음 결정</text>
+</g>
+<g stroke="#8a6d1f" stroke-width="1.4" fill="none" marker-end="url(#agb)"><path d="M242 200 H298"/><path d="M400 230 V258"/><path d="M298 288 H242"/><path d="M140 258 V230"/></g>
+
+<line x1="536" y1="222" x2="594" y2="222" stroke="#57544e" stroke-width="1.6" marker-end="url(#ag)"/>
+<line x1="594" y1="240" x2="536" y2="240" stroke="#57544e" stroke-width="1.6" marker-end="url(#ag)"/>
+<rect x="598" y="124" width="548" height="214" rx="12" fill="#fff" stroke="#c9c4b5" stroke-dasharray="6 5"/>
+<text x="618" y="154" font-size="16" font-weight="800" fill="#4a4742">도구 7개 (기획 AI가 한 번에 하나씩 고름)</text>
+<g font-size="14" font-weight="700" text-anchor="middle">
+  <rect x="618" y="168" width="170" height="44" rx="8" fill="#e6eefc" stroke="#2f6fd6"/><text x="703" y="195">글 다시 쓰기 <tspan font-size="11" font-weight="400" fill="#1d4f9c">· AI</tspan></text>
+  <rect x="800" y="168" width="170" height="44" rx="8" fill="#e6eefc" stroke="#2f6fd6"/><text x="885" y="195">디자인 새로 <tspan font-size="11" font-weight="400" fill="#1d4f9c">· AI</tspan></text>
+  <rect x="982" y="168" width="150" height="44" rx="8" fill="#fdf3ec" stroke="#bf4520"/><text x="1057" y="195">착샷 만들기 <tspan font-size="11" font-weight="400" fill="#7a2c12">· AI</tspan></text>
+  <rect x="618" y="222" width="170" height="44" rx="8" fill="#e6eefc" stroke="#2f6fd6"/><text x="703" y="249">질문 하나 <tspan font-size="11" font-weight="400" fill="#1d4f9c">· AI</tspan></text>
+  <rect x="800" y="222" width="170" height="44" rx="8" fill="#e5f6ea" stroke="#2c8a4b"/><text x="885" y="249">글자 크기 등 <tspan font-size="11" font-weight="400" fill="#1f6b3a">· 코드</tspan></text>
+  <rect x="982" y="222" width="150" height="44" rx="8" fill="#e5f6ea" stroke="#2c8a4b"/><text x="1057" y="249">숫자 바꾸기 <tspan font-size="11" font-weight="400" fill="#1f6b3a">· 코드</tspan></text>
+  <rect x="618" y="276" width="170" height="44" rx="8" fill="#e5f6ea" stroke="#2c8a4b"/><text x="703" y="303">끝내기 <tspan font-size="11" font-weight="400" fill="#1f6b3a">· 코드</tspan></text>
+</g>
+
+<rect x="14" y="356" width="1132" height="44" rx="10" fill="#e5f6ea" stroke="#2c8a4b"/>
+<text x="580" y="384" font-size="16" font-weight="800" text-anchor="middle" fill="#1f6b3a">완료 조건 확인 (코드): 근거 · 숫자 · 횟수를 검사해 통과한 것만 다음으로</text>
+<line x1="580" y1="400" x2="580" y2="418" stroke="#57544e" stroke-width="1.4" marker-end="url(#ag)"/>
+
+<g font-size="14" font-weight="700" text-anchor="middle">
+  <rect x="14" y="420" width="190" height="50" rx="8" fill="#fbe7e7" stroke="#b42318"/><text x="109" y="450" fill="#7a1d14">멈춤: 대표님 승인</text>
+  <rect x="222" y="420" width="190" height="50" rx="8" fill="#f0eeff" stroke="#5b4bb0"/><text x="317" y="450" fill="#3d3380">상세페이지</text>
+  <rect x="430" y="420" width="190" height="50" rx="8" fill="#f0eeff" stroke="#5b4bb0"/><text x="525" y="450" fill="#3d3380">카탈로그</text>
+  <rect x="638" y="420" width="190" height="50" rx="8" fill="#f0eeff" stroke="#5b4bb0"/><text x="733" y="450" fill="#3d3380">영업 문구</text>
+  <rect x="846" y="420" width="300" height="50" rx="8" fill="#fdf3ec" stroke="#bf4520"/><text x="996" y="450" fill="#7a2c12">안경원 웹 · 온라인몰</text>
+</g>
+<text x="996" y="484" font-size="12" text-anchor="middle" fill="#57544e">대표님이 보냄</text>
+</svg>
+  </div>
+</section>
+
+<!-- 2. 안경원 웹 에이전트 -->
+<section class="slide">
+  <div class="label"><i>A</i>기술 · 안경원 웹 에이전트</div>
+  <h2>안경원 웹 AI 에이전트는 이렇게 일합니다</h2>
+  <div class="fig">
+<svg viewBox="0 0 1160 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="og" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#57544e"/></marker>
+</defs>
+<rect x="14" y="20" width="1132" height="110" rx="10" fill="none" stroke="#c9c4b5" stroke-dasharray="6 5"/>
+<text x="28" y="44" font-size="13" font-weight="800" fill="#6a5222">화면 흐름 (안경원 대표님)</text>
+<g font-size="15" font-weight="700" text-anchor="middle">
+  <rect x="40" y="58" width="190" height="56" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="135" y="92">매장 정보 입력</text>
+  <rect x="290" y="58" width="190" height="56" rx="8" fill="#e6eefc" stroke="#2f6fd6"/><text x="385" y="92" fill="#1d4f9c">브랜드 추천 AI</text>
+  <rect x="540" y="58" width="190" height="56" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="635" y="92">맞는 브랜드 · 이유</text>
+  <rect x="790" y="58" width="170" height="56" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="875" y="92">제품 보기</text>
+  <rect x="980" y="58" width="166" height="56" rx="8" fill="#fdf3ec" stroke="#c98a5b"/><text x="1063" y="92">샘플 문의</text>
+</g>
+<g stroke="#57544e" stroke-width="1.4" marker-end="url(#og)"><path d="M232 86 H288"/><path d="M482 86 H538"/><path d="M732 86 H788"/><path d="M962 86 H978"/></g>
+
+<rect x="14" y="160" width="1132" height="150" rx="12" fill="#fdf6e3" stroke="#8a6d1f" stroke-width="1.6"/>
+<text x="30" y="186" font-size="16" font-weight="800" fill="#5a4612">추천 과정 (AI는 쓰고, 코드가 확인)</text>
+<g font-size="15" font-weight="700" text-anchor="middle">
+  <rect x="40" y="204" width="200" height="82" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="140" y="238">후보 거르기</text><text x="140" y="262" font-size="12" font-weight="400" fill="#2c8a4b">코드</text>
+  <rect x="300" y="204" width="200" height="82" rx="8" fill="#e6eefc" stroke="#2f6fd6"/><text x="400" y="238" fill="#1d4f9c">이유 쓰기</text><text x="400" y="262" font-size="12" font-weight="400" fill="#1d4f9c">AI</text>
+  <rect x="560" y="204" width="200" height="82" rx="8" fill="#e5f6ea" stroke="#2c8a4b"/><text x="660" y="238" fill="#1f6b3a">근거 확인</text><text x="660" y="262" font-size="12" font-weight="400" fill="#1f6b3a">코드</text>
+  <rect x="820" y="204" width="300" height="82" rx="8" fill="#fff" stroke="#8a6d1f"/><text x="970" y="238">추천 순서 정하기</text><text x="970" y="262" font-size="12" font-weight="400" fill="#2c8a4b">코드 (잘 맞음 · 맞음)</text>
+</g>
+<g stroke="#8a6d1f" stroke-width="1.4" marker-end="url(#og)"><path d="M242 245 H298"/><path d="M502 245 H558"/><path d="M762 245 H818"/></g>
+
+<rect x="14" y="336" width="1132" height="100" rx="12" fill="#fff" stroke="#c9c4b5" stroke-dasharray="6 5"/>
+<text x="30" y="362" font-size="16" font-weight="800" fill="#4a4742">대표님이 정하는 것</text>
+<g font-size="15" font-weight="700" text-anchor="middle">
+  <rect x="40" y="376" width="300" height="46" rx="8" fill="#fbe7e7" stroke="#b42318"/><text x="190" y="404" fill="#7a1d14">멈춤: 안경 고르기</text>
+  <rect x="380" y="376" width="300" height="46" rx="8" fill="#fbe7e7" stroke="#b42318"/><text x="530" y="404" fill="#7a1d14">멈춤: 제안 보내기 승인</text>
+  <rect x="720" y="376" width="420" height="46" rx="8" fill="#f0eeff" stroke="#5b4bb0"/><text x="930" y="404" fill="#3d3380">브랜드 웹 받은 제안 화면으로</text>
+</g>
+
+<rect x="14" y="456" width="1132" height="86" rx="10" fill="#f7f6f4" stroke="#6e7781"/>
+<text x="580" y="490" font-size="15" font-weight="700" text-anchor="middle">근거가 목록에 있는지 코드가 확인한 뒤에만 화면에 보여 줍니다</text>
+<text x="580" y="520" font-size="13" text-anchor="middle" fill="#57544e">브랜드 목록 안에서만 고르고, 안경 값에 없는 숫자와 과장 표현은 빼냅니다</text>
+</svg>
+  </div>
+</section>
+
+<!-- 3. 두 웹 화면 흐름 -->
+<section class="slide">
+  <div class="label"><i>A</i>기술 · 화면 흐름</div>
+  <h2>두 웹의 화면 흐름과 AI 호출 위치</h2>
+  <div class="fig" id="flow"></div>
+</section>
+
+<!-- 4. 서비스 구조 -->
+<section class="slide">
+  <div class="label"><i>A</i>기술 · 서비스 구조</div>
+  <h2>EYEON 서비스 구조</h2>
+  <div class="fig">
+<svg viewBox="0 0 1160 560" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="sa" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+</defs>
+<rect x="150" y="6" width="290" height="50" rx="25" fill="#fff" stroke="#9c998f" stroke-width="1.4"/><text x="295" y="37" font-size="17" font-weight="700" text-anchor="middle">브랜드 사장님</text>
+<rect x="720" y="6" width="290" height="50" rx="25" fill="#fff" stroke="#9c998f" stroke-width="1.4"/><text x="865" y="37" font-size="17" font-weight="700" text-anchor="middle">안경원 사장님</text>
+<line x1="295" y1="56" x2="295" y2="84" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#sa)"/>
+<line x1="865" y1="56" x2="865" y2="84" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#sa)"/>
+<rect x="110" y="84" width="370" height="130" rx="10" fill="#fdf3ec" stroke="#2e5aa8" stroke-width="1.8"/>
+<text x="140" y="118" font-size="22" font-weight="800">브랜드 웹</text>
+<text x="140" y="140" font-size="12" fill="#4f5d75">apps/web · 4sight-eyewear.vercel.app</text>
+<text x="140" y="172" font-size="15" font-weight="600">상세페이지 · 카탈로그 · 착샷 만들기</text>
+<text x="140" y="198" font-size="15" font-weight="600">안경원에 제안 보내기 · 문의 받기</text>
+<rect x="680" y="84" width="370" height="130" rx="10" fill="#fff" stroke="#2d3142" stroke-width="1.8"/>
+<text x="710" y="118" font-size="22" font-weight="800">안경원 웹</text>
+<text x="710" y="140" font-size="12" fill="#4f5d75">apps/optical · 4sight-optical.vercel.app</text>
+<text x="710" y="172" font-size="15" font-weight="600">로그인 · 내 매장 정보 · 맞는 브랜드</text>
+<text x="710" y="198" font-size="15" font-weight="600">받은 제안 · 샘플 문의</text>
+<line x1="480" y1="149" x2="678" y2="149" stroke="#4f5d75" stroke-width="1.5" marker-start="url(#sa)" marker-end="url(#sa)"/>
+<text x="580" y="140" font-size="12" fill="#4f5d75" text-anchor="middle">계정에 맞는 웹</text>
+<line x1="295" y1="214" x2="295" y2="250" stroke="#2e5aa8" stroke-width="1.8" marker-end="url(#sa)"/>
+<line x1="865" y1="214" x2="865" y2="250" stroke="#2e5aa8" stroke-width="1.8" marker-end="url(#sa)"/>
+<rect x="30" y="250" width="1100" height="200" rx="12" fill="rgba(45,49,66,0.035)" stroke="rgba(45,49,66,0.25)" stroke-dasharray="6 4"/>
+<text x="50" y="276" font-size="14" font-weight="700" fill="#4f5d75">두 웹이 함께 쓰는 곳</text>
+<rect x="60" y="290" width="320" height="150" rx="10" fill="#fff" stroke="#2d3142" stroke-width="1.6"/>
+<text x="90" y="326" font-size="21" font-weight="800">AI 서버</text>
+<text x="90" y="348" font-size="12" fill="#4f5d75">apps/server · FastAPI</text>
+<text x="90" y="374" font-size="14">· 파일 읽기 · 요약 · 판매처 · 브랜드 추천</text>
+<text x="90" y="398" font-size="14">· 홍보 글 · 상세페이지 디자인 · 대화</text>
+<text x="90" y="422" font-size="14">· 착샷 요청을 그림 AI에 넘김</text>
+<rect x="410" y="290" width="320" height="150" rx="10" fill="#fdf3ec" stroke="#bf4520" stroke-width="1.6"/>
+<text x="440" y="326" font-size="21" font-weight="800">Admin</text>
+<text x="440" y="348" font-size="12" fill="#4f5d75">apps/admin · 별도 Vercel 프로젝트</text>
+<text x="440" y="374" font-size="14">· AI 기록 · 사용량 · 품질</text>
+<text x="440" y="398" font-size="14">· 데이터 관리 · 시험 계정</text>
+<text x="440" y="422" font-size="14">· 테스트 실행 (GitHub Actions)</text>
+<rect x="760" y="290" width="340" height="150" rx="10" fill="#fff" stroke="#2d3142" stroke-width="1.6"/>
+<text x="790" y="326" font-size="21" font-weight="800">Supabase</text>
+<text x="790" y="348" font-size="12" fill="#4f5d75">Auth · DB · Storage</text>
+<text x="790" y="374" font-size="14">· 같은 계정 (역할로 구분)</text>
+<text x="790" y="398" font-size="14">· shops · proposals · inquiries</text>
+<text x="790" y="422" font-size="14">· 파일 · AI 호출 기록</text>
+<!-- 말풍선 Gemini: 꼬리가 위(AI 서버)를 가리킴 -->
+<path d="M50 486 H130 L150 466 L170 486 H290 Q300 486 300 496 V528 Q300 538 290 538 H60 Q50 538 50 528 V496 Q50 486 60 486 Z" fill="#eef4ff" stroke="#2f6fd6" stroke-width="1.8"/>
+<text x="175" y="512" font-size="15" font-weight="800" text-anchor="middle" fill="#1d4f9c">Gemini</text>
+<text x="175" y="530" font-size="12" text-anchor="middle" fill="#1d4f9c">글 · 검수 · 추천 · 디자인</text>
+<!-- 말풍선 Cloudflare: 꼬리가 위(AI 서버)를 가리킴 -->
+<path d="M330 486 H340 L350 466 L360 486 H580 Q590 486 590 496 V528 Q590 538 580 538 H340 Q330 538 330 528 V496 Q330 486 340 486 Z" fill="#fbeee8" stroke="#bf4520" stroke-width="1.8"/>
+<text x="460" y="512" font-size="15" font-weight="800" text-anchor="middle" fill="#7a2c12">Cloudflare</text>
+<text x="460" y="530" font-size="12" text-anchor="middle" fill="#7a2c12">착샷 · 제품컷 (그림)</text>
+</svg>
+  </div>
+</section>
+
+<script>
+/* 3번 페이지: 화면 흐름 (가로 넓게, 두 줄씩, 착샷은 옆) */
+const W = 140, H = 84, PX = 160;
+const COL = c => 10 + c * PX;
+const ROWS = [40, 150, 280, 400];
+const KIND = {
+  plain:  {fill:"#ffffff", stroke:"#c9c4b5", dash:""},
+  login:  {fill:"#fdf3ec", stroke:"#c98a5b", dash:""},
+  result: {fill:"#fdf3ec", stroke:"#bf4520", dash:""},
+  ext:    {fill:"#ffffff", stroke:"#9c998f", dash:"6 5"}
+};
+function thumb(type, x, y) {
+  const g = s => `<g transform="translate(${x+6},${y+5})">${s}</g>`;
+  const glass = (cx,cy) => `<circle cx="${cx}" cy="${cy}" r="4" fill="none" stroke="#2d3142" stroke-width="1.1"/><circle cx="${cx+9}" cy="${cy}" r="4" fill="none" stroke="#2d3142" stroke-width="1.1"/>`;
+  let s = "";
+  switch (type) {
+    case "home":   s = `<rect x="0" y="0" width="100" height="5" rx="1" fill="#2d3142"/>`+[0,1,2,3,4].map(i=>glass(4+i*20,16)).join(""); break;
+    case "form":   s = `<rect x="10" y="0" width="80" height="6" rx="2" fill="#2d3142"/><rect x="10" y="10" width="80" height="5" rx="1" fill="#fff" stroke="#b9bfca"/><rect x="10" y="19" width="80" height="5" rx="1" fill="#fff" stroke="#b9bfca"/><rect x="10" y="28" width="80" height="4" rx="1" fill="#3f5fb0"/>`; break;
+    case "list":   s = [0,1,2,3].map(i=>`<circle cx="3" cy="${4+i*9}" r="2.2" fill="#b9bfca"/><rect x="10" y="${2+i*9}" width="${80-i*10}" height="4" rx="2" fill="#8a909c"/>`).join(""); break;
+    case "detail": s = `<rect x="0" y="0" width="40" height="34" rx="2" fill="#fff" stroke="#b9bfca"/>`+glass(6,14)+`<rect x="48" y="3" width="54" height="5" rx="2" fill="#2d3142"/><rect x="48" y="13" width="50" height="3" rx="1" fill="#b9bfca"/><rect x="48" y="20" width="44" height="3" rx="1" fill="#b9bfca"/><rect x="48" y="28" width="34" height="4" rx="2" fill="#3f5fb0"/>`; break;
+    case "cards":  s = [0,1,2].map(i=>`<rect x="${i*36}" y="0" width="32" height="34" rx="2" fill="#fff" stroke="#b9bfca"/><rect x="${i*36+4}" y="26" width="22" height="4" rx="1" fill="#8a909c"/>`).join(""); break;
+    case "chat":   s = `<rect x="0" y="0" width="66" height="12" rx="5" fill="#e6eefc" stroke="#2f6fd6"/><rect x="34" y="18" width="70" height="12" rx="5" fill="#fff" stroke="#b9bfca"/><rect x="40" y="23" width="46" height="2" fill="#8a909c"/>`; break;
+    case "photo":  s = `<rect x="0" y="0" width="38" height="34" rx="2" fill="#e6e8ec"/><circle cx="19" cy="12" r="5.5" fill="#9c998f"/><path d="M8 34 Q19 18 30 34 Z" fill="#9c998f"/>`+glass(13,9)+`<rect x="46" y="5" width="50" height="5" rx="2" fill="#3f5fb0"/><rect x="46" y="16" width="40" height="4" rx="1" fill="#b9bfca"/>`; break;
+    case "pdf":    s = [0,1,2].map(i=>`<rect x="${i*36}" y="0" width="30" height="34" rx="1" fill="#fff" stroke="#b9bfca"/><rect x="${i*36+4}" y="8" width="22" height="2.5" fill="#2d3142"/><rect x="${i*36+4}" y="15" width="22" height="2.5" fill="#b9bfca"/>`).join(""); break;
+    case "qr":     s = `<rect x="0" y="0" width="30" height="30" fill="#fff" stroke="#2d3142"/>`+[[4,4],[18,4],[4,18],[14,14]].map(([a,b])=>`<rect x="${a}" y="${b}" width="6" height="6" fill="#2d3142"/>`).join("")+`<rect x="40" y="5" width="56" height="9" rx="4.5" fill="#3f5fb0"/><rect x="40" y="19" width="56" height="9" rx="4.5" fill="#fff" stroke="#b9bfca"/>`; break;
+    case "table":  s = `<rect x="0" y="0" width="100" height="34" fill="#fff" stroke="#b9bfca"/>`+[8,17,26].map(y=>`<line x1="0" y1="${y}" x2="100" y2="${y}" stroke="#b9bfca"/>`).join("")+[33,66].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="34" stroke="#b9bfca"/>`).join(""); break;
+    default:       s = `<rect x="0" y="0" width="100" height="34" rx="3" fill="#e6e8ec"/>`;
+  }
+  return g(s);
+}
+function card(c) {
+  const k = KIND[c.k || "plain"];
+  const x = COL(c.c), y = ROWS[c.r];
+  let s = `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="${k.fill}" stroke="${k.stroke}" stroke-width="${c.k==='result'?2:1.3}" ${k.dash?`stroke-dasharray="${k.dash}"`:""}/>`;
+  s += `<rect x="${x+6}" y="${y+6}" width="${W-12}" height="40" rx="4" fill="#f4f5f7"/>`;
+  s += thumb(c.th || "list", x+6, y+6);
+  s += `<text x="${x+8}" y="${y+64}" font-size="12" font-weight="700" fill="#111">${c.n} ${c.t}</text>`;
+  s += `<text x="${x+8}" y="${y+78}" font-size="10" fill="#57544e">${c.s||""}</text>`;
+  if (c.ai) {
+    s += `<rect x="${x+W-82}" y="${y-11}" width="86" height="16" rx="8" fill="#2f6fd6"/>`;
+    s += `<text x="${x+W-39}" y="${y+1}" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">AI · ${c.ai}</text>`;
+  }
+  return s;
+}
+function link(a, b, dash) {
+  const st = `stroke="${dash?'#6e7781':'#57544e'}" stroke-width="1.4" fill="none" ${dash?'stroke-dasharray="6 5"':''} marker-end="url(#arr)"`;
+  if (a.y === b.y) {
+    const left = b.x > a.x;
+    const x1 = left ? a.x+W : a.x, x2 = left ? b.x : b.x+W, yy = a.y+H/2;
+    return `<path d="M${x1} ${yy} H${x2}" ${st}/>`;
+  }
+  if (a.x === b.x) {
+    const down = b.y > a.y;
+    const y1 = down ? a.y+H : a.y, y2 = down ? b.y : b.y+H;
+    return `<path d="M${a.x+W/2} ${y1} V${y2}" ${st}/>`;
+  }
+  const y1 = a.y+H, y2 = b.y, mid = (y1+y2)/2;
+  return `<path d="M${a.x+W/2} ${y1} V${mid} H${b.x+W/2} V${y2}" ${st}/>`;
+}
+const brand = [
+  {id:"b1", r:0, c:0, n:"1", t:"첫 화면", s:"서비스 소개", th:"home"},
+  {id:"b2", r:0, c:1, n:"2", t:"로그인·가입", s:"브랜드로 가입", k:"login", th:"form"},
+  {id:"b3", r:0, c:2, n:"3", t:"브랜드 정보", s:"한 번만 적기", k:"login", th:"form"},
+  {id:"b4", r:0, c:3, n:"4", t:"제품 정보", s:"사진·사양·가격", k:"login", th:"photo", ai:"파일 읽기"},
+  {id:"b5", r:0, c:4, n:"5", t:"정보 확인", s:"AI 정리 확인", k:"login", th:"list", ai:"요약"},
+  {id:"b6", r:0, c:5, n:"6", t:"유형 고르기", s:"어디에 팔지", k:"login", th:"cards", ai:"유형"},
+  {id:"b7", r:1, c:5, n:"7", t:"홍보물", s:"글·디자인·카탈로그", k:"result", th:"detail", ai:"글·디자인"},
+  {id:"b8", r:1, c:4, n:"8", t:"판매처 추천", s:"맞는 곳과 이유", k:"login", th:"cards", ai:"판매처"},
+  {id:"b9", r:1, c:3, n:"9", t:"내보내기", s:"판매처별 글·PDF", k:"login", th:"pdf", ai:"보낼 글"},
+  {id:"b91", r:1, c:2, n:"9-1", t:"판매처 화면", s:"받은 사람이 봄", k:"ext", th:"qr"},
+  {id:"b10", r:1, c:1, n:"10", t:"안경원 웹", s:"받은 제안에 보임", k:"ext", th:"chat"},
+  {id:"b71", r:1, c:6, n:"7-1", t:"착샷 만들기", s:"안경 사진 한 장", k:"login", th:"photo", ai:"착용샷"}
+];
+const optical = [
+  {id:"o1", r:2, c:0, n:"1", t:"몰 첫 화면", s:"검색·분류·배너", th:"home"},
+  {id:"o2", r:2, c:1, n:"2", t:"브랜드 목록", s:"입점 브랜드", th:"list"},
+  {id:"o3", r:2, c:2, n:"3", t:"브랜드관", s:"소개·상품·조건", th:"detail", ai:"브랜드 소개"},
+  {id:"o4", r:2, c:3, n:"4", t:"상품 페이지", s:"치수·조건 먼저", k:"result", th:"photo"},
+  {id:"o5", r:2, c:4, n:"5", t:"샘플 문의", s:"브랜드에 보냄", th:"form"},
+  {id:"o6", r:2, c:5, n:"6", t:"내 페이지", s:"매장 정보·문의", k:"login", th:"table"},
+  {id:"o7", r:3, c:0, n:"7", t:"로그인·가입", s:"안경원으로 가입", k:"login", th:"form"},
+  {id:"o8", r:3, c:1, n:"8", t:"매장 정보", s:"나이대·가격대", k:"login", th:"form"},
+  {id:"o9", r:3, c:2, n:"9", t:"맞춤 추천", s:"맞는 브랜드와 이유", k:"login", th:"cards", ai:"브랜드 추천"},
+  {id:"o10", r:3, c:3, n:"10", t:"받은 제안", s:"새 제안부터", k:"login", th:"list"},
+  {id:"o11", r:3, c:4, n:"11", t:"브랜드 웹", s:"브랜드가 제안", k:"ext", th:"chat"}
+];
+const all = brand.concat(optical);
+const pos = {};
+all.forEach(c => { pos[c.id] = {x: COL(c.c), y: ROWS[c.r], ...c}; });
+let out = `<svg viewBox="0 0 1160 560" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#57544e"/></marker></defs>`;
+out += `<text x="10" y="30" font-size="14" font-weight="800" fill="#6a5222" style="display:none">브랜드 웹</text>`;
+const L = (a, b, d) => { out += link(pos[a], pos[b], d); };
+/* 브랜드 웹: 1~6 → 7 → 8 → 9 → 9-1 → 10 (왼쪽으로) */
+L("b1","b2"); L("b2","b3"); L("b3","b4"); L("b4","b5"); L("b5","b6");
+L("b6","b7"); L("b7","b8"); L("b8","b9"); L("b9","b91"); L("b91","b10");
+L("b71","b7",true);
+/* 안경원 웹 */
+L("o1","o2"); L("o2","o3"); L("o3","o4"); L("o4","o5"); L("o5","o6");
+L("o1","o7"); L("o7","o8"); L("o8","o9"); L("o9","o10"); L("o11","o10",true);
+/* 두 웹을 잇는 점선: 브랜드 10 → 안경원 10 (빈 틈으로 우회) */
+{
+  const bx = pos.b10.x + W/2, by = pos.b10.y + H;
+  const ox = pos.o10.x + W/2, oy = pos.o10.y;
+  const gx = pos.o4.x + W + 10;
+  const gy = (pos.b10.y + H + pos.o2.y) / 2;
+  const gy2 = (pos.o2.y + H + pos.o7.y) / 2;
+  out += `<path d="M${bx} ${by} V${gy} H${gx} V${gy2} H${ox} V${oy}" stroke="#6e7781" stroke-width="1.4" fill="none" stroke-dasharray="6 5" marker-end="url(#arr)"/>`;
+}
+all.forEach(c => { out += card(c); });
+out += `<g font-size="11" fill="#57544e">
+  <rect x="10" y="526" width="16" height="12" rx="3" fill="#fdf3ec" stroke="#c98a5b"/><text x="32" y="536">로그인해야 봄</text>
+  <rect x="150" y="526" width="16" height="12" rx="3" fill="#fdf3ec" stroke="#bf4520" stroke-width="2"/><text x="172" y="536">만드는 결과물</text>
+  <rect x="290" y="526" width="16" height="12" rx="3" fill="#fff" stroke="#9c998f" stroke-dasharray="3 2"/><text x="312" y="536">이 웹 바깥</text>
+  <rect x="420" y="526" width="40" height="13" rx="6" fill="#2f6fd6"/><text x="466" y="536">AI 호출</text>
+</g></svg>`;
+document.getElementById("flow").innerHTML = out;
+</script>
+
+</body>
+</html>

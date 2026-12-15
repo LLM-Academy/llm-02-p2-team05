@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EYEON 기획 파트: 산업 구조·시장 분석·대구 문제·문제 정의·해결·검증 (발표용 v3)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--paper:#fff;--mist:#f7f6f4;--line:#dddad4;--steel:#57544e;--ink:#111;--accent:#6a5222;--tint:#ebe3d1;--gray:#eeeeec;--red:#b3412b;--redt:#f6e0da;--green:#2f7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2a2a28;scrollbar-width:none}
+body{width:1280px;margin:0 auto;font-family:"Pretendard","Noto Sans KR",sans-serif;color:var(--ink);word-break:keep-all;line-height:1.45;-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper);padding:50px 72px 78px;display:flex;flex-direction:column}
+.label{display:inline-flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:var(--accent)}
+.label i{font-style:normal;display:inline-grid;place-items:center;min-width:38px;height:38px;padding:0 13px;border-radius:19px;background:var(--accent);color:#fff;font-size:17px}
+h2{font-size:38px;line-height:1.2;font-weight:800;letter-spacing:-.035em;margin-top:14px}
+h2 em{font-style:normal;color:var(--accent)}
+h2 em.r{color:var(--red)}
+.body{flex:1;min-height:0;margin-top:22px;position:relative}
+footer{position:absolute;left:72px;right:72px;bottom:22px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12.5px;color:var(--steel)}
+.notes{display:none}
+.big{font-weight:800;letter-spacing:-.05em;line-height:1}
+.mut{color:var(--steel)}
+.card{background:var(--mist);border-radius:18px;padding:22px 24px;position:relative}
+.card.t{background:var(--tint)}
+.card.h{background:var(--accent);color:#fff}
+.card.r{background:var(--redt)}
+.k{font-size:17px;font-weight:700;color:var(--accent)}
+.card.h .k{color:#f3efe6}
+.row{display:flex;gap:18px}
+.col{display:flex;flex-direction:column}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tag{display:inline-block;border-radius:14px;padding:3px 12px;font-size:13px;font-weight:700;background:var(--accent);color:#fff}
+.tag.o{background:#fff;color:var(--steel);border:1.5px dashed #aaa}
+.tag.red{background:var(--red)}
+.tag.grn{background:var(--green)}
+
+/* ---------- 애니메이션: 슬라이드가 화면에 들어오면 .in ---------- */
+.pop{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s ease,transform .5s ease;transition-delay:var(--d,0s)}
+.in .pop{opacity:1;transform:none}
+.grow{width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.in .grow{width:var(--w)}
+.growv{height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.in .growv{height:var(--h)}
+.fade{opacity:0;transition:opacity .7s ease;transition-delay:var(--d,0s)}
+.in .fade{opacity:1}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.4s ease;transition-delay:var(--d,0s)}
+.in .draw{stroke-dashoffset:var(--off,0)}
+@media (prefers-reduced-motion:reduce){.pop,.grow,.growv,.fade,.draw{transition:none}}
+
+/* 1 요약 */
+.flow4{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr 46px 1fr;align-items:stretch;height:100%;padding-bottom:6px}
+.flow4 .st{border-radius:20px;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.flow4 .st .n{font-size:15px;font-weight:700;letter-spacing:.02em}
+.flow4 .st .big{font-size:62px}
+.flow4 .st .d{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.02em}
+.ar{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--accent)}
+
+/* 2 donut */
+.donutwrap{display:grid;grid-template-columns:1fr 1fr;gap:26px;height:100%}
+.donut{position:relative;width:300px;height:300px;margin:0 auto}
+.donut svg{transform:rotate(-90deg)}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .mid .big{font-size:76px;color:var(--accent)}
+.bar{height:34px;border-radius:17px;background:var(--gray);position:relative;overflow:hidden}
+.bar>b{position:absolute;left:0;top:0;bottom:0;border-radius:17px;background:var(--accent)}
+.bar>b.red{background:var(--red)}
+.bar>b.gr{background:#9a958a}
+
+/* 3 */
+.mini .lab{font-size:15px;font-weight:700;width:60px}
+.mini .val{font-size:17px;font-weight:800;margin-left:10px;white-space:nowrap}
+
+/* 4 dots */
+#dots{display:flex;flex-wrap:wrap;gap:4px;width:640px;align-content:flex-start}
+#dots span{width:11px;height:11px;border-radius:3px;background:var(--accent);opacity:0;transform:scale(.3);transition:opacity .25s,transform .25s;transition-delay:calc(var(--i)*2ms)}
+#dots span.m{background:#b79a5b}
+#dots span.l{background:#9a958a}
+#dots span.xl{background:#2a2a28}
+.in #dots span{opacity:1;transform:none}
+.leg{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.leg i{width:18px;height:18px;border-radius:4px;display:block;flex:none}
+.leg b{font-size:34px;letter-spacing:-.04em;width:92px}
+.leg span{font-size:17px;font-weight:600;color:var(--steel)}
+
+/* 5 */
+.pricebar{display:flex;height:64px;border-radius:12px;overflow:hidden;background:var(--gray)}
+.pricebar>div{height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;white-space:nowrap}
+.hb{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hb .nm{width:150px;font-size:16px;font-weight:700}
+.hb .bar{flex:1;height:30px}
+.hb .v{width:64px;font-size:20px;font-weight:800;text-align:right}
+
+/* 7 gap */
+.gapgrid{display:grid;grid-template-columns:1fr 170px 1fr;gap:0;align-items:stretch;height:100%}
+.bridge{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bridge svg{position:absolute;inset:0;width:100%;height:100%}
+.eyeon{position:relative;z-index:2;background:var(--accent);color:#fff;border-radius:16px;padding:14px 12px;text-align:center;font-weight:800;font-size:20px;letter-spacing:.04em;box-shadow:0 8px 22px rgba(106,82,34,.35)}
+.eyeon small{display:block;font-size:12.5px;letter-spacing:0;font-weight:600;margin-top:4px;color:#f3efe6}
+.chk{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin-top:14px}
+.chk i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;flex:none}
+.chk i.y{background:var(--green)}
+.chk i.n{background:var(--red)}
+.fact{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+.fact b{font-size:30px;letter-spacing:-.04em}
+.fact span{font-size:16px;color:var(--steel);font-weight:600}
+
+/* 8 */
+.why5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.why5 .card{padding:30px 16px;min-height:330px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.why5 .no{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.why5 .big{font-size:46px;margin:16px 0 6px;color:var(--ink)}
+.why5 h3{font-size:19px;font-weight:800;letter-spacing:-.03em}
+.why5 p{font-size:14px;color:var(--steel);margin-top:8px;line-height:1.45}
+.warn{margin-top:20px;background:var(--redt);border-radius:14px;padding:14px 22px;font-size:18px;font-weight:700;color:#6b2a1b;display:flex;gap:12px;align-items:center}
+.warn b{background:var(--red);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:16px;flex:none}
+
+/* 9 chain */
+.chain{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative;margin-top:6px}
+.chain:before{content:"";position:absolute;left:8%;right:8%;top:30px;height:4px;background:var(--line)}
+.chain .nd{position:relative;text-align:center;padding:0 8px}
+.chain .nd .c{width:62px;height:62px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:20px;font-weight:800;background:#fff;border:4px solid var(--accent);color:var(--accent);position:relative;z-index:2}
+.chain .nd.no .c{border:4px dashed #aaa;color:#999}
+.chain .nd.part .c{background:linear-gradient(90deg,var(--accent) 50%,#fff 50%);color:var(--ink);border-color:var(--accent)}
+.chain h4{font-size:19px;font-weight:800;margin-top:14px;letter-spacing:-.03em;line-height:1.3;min-height:50px}
+.chain .cr{font-size:14px;color:var(--steel);margin-top:10px;line-height:1.45;min-height:62px}
+.chain .st{margin-top:8px}
+.cap{margin-top:18px;font-size:15px;color:var(--steel)}
+
+/* 10 ba */
+.ba{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;height:100%}
+.ba .side{border-radius:20px;padding:22px 26px}
+.ba .side.b{background:var(--gray)}
+.ba .side.a{background:var(--tint)}
+.ba h3{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.ba .it{display:flex;gap:18px;align-items:center;padding:24px 0;border-bottom:1px solid rgba(0,0,0,.08);font-size:22px;font-weight:600}
+.ba .it:last-child{border:0}
+.ba .it .ic{width:64px;height:64px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:800;color:var(--accent);flex:none;font-size:15px}
+.ba .it small{display:block;font-size:15px;margin-top:4px;color:var(--steel);font-weight:500}
+
+body{counter-reset:sl}
+.slide{counter-increment:sl}
+.pg:after{content:counter(sl)}
+.why5.w4{grid-template-columns:repeat(4,1fr)}
+/* 중앙축 증감 막대 */
+.dv{position:relative;height:26px;background:linear-gradient(var(--line),var(--line)) center/2px 100% no-repeat}
+.dv b{position:absolute;top:3px;bottom:3px;border-radius:4px}
+.dv b.p{left:50%;background:var(--accent)}
+.dv b.n{right:50%;background:var(--red)}
+.dv .v{position:absolute;top:2px;font-size:15px;font-weight:800}
+.item{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.item .nm{font-size:17px;font-weight:700}
+.item .lab2{font-size:12.5px;color:var(--steel);font-weight:600}
+/* 사람 점 */
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ppl i{width:20px;height:20px;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.3);transition:opacity .25s,transform .25s;transition-delay:calc(var(--i)*35ms + var(--d,0s))}
+.in .ppl i{opacity:1;transform:none}
+.ppl.red i{background:var(--red)}
+.ppl.gr i{background:#9a958a}
+/* 길 5가지 */
+.path{display:grid;grid-template-columns:150px 1fr 40px 1fr 40px 1fr;gap:0;align-items:center;margin-bottom:10px}
+.path .nm{font-size:16px;font-weight:800}
+.path .nm small{display:block;font-size:12.5px;color:var(--steel);font-weight:600}
+.path .bx{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;text-align:center;line-height:1.3}
+.path .bx small{display:block;font-size:12px;font-weight:500;color:var(--steel);margin-top:2px}
+.path.hi .bx{background:var(--tint);outline:2px solid var(--accent)}
+.path.hi .nm{color:var(--accent)}
+.path .ar{font-size:20px}
+/* 레이더 */
+.radar{width:420px;height:400px}
+.radar .poly{transform-origin:200px 200px;transform:scale(0);transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .3s}
+.in .radar .poly{transform:scale(1)}
+.f5{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.f5 .lv{flex:none;width:58px;text-align:center}
+.f5 b{font-size:17px}
+.f5 span{font-size:14px;color:var(--steel);line-height:1.35}
+/* 4칸 표 */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* 타임라인 */
+.tlv{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;margin-top:8px}
+.tlv:before{content:"";position:absolute;left:6%;right:6%;top:23px;height:4px;background:var(--line)}
+.tlv .t{position:relative;text-align:center;padding:0 10px}
+.tlv .t .d{width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;margin:0 auto;position:relative;z-index:2}
+.tlv .t h4{font-size:19px;font-weight:800;margin-top:12px;letter-spacing:-.03em;line-height:1.3}
+.tlv .t p{font-size:14px;color:var(--steel);margin-top:6px;line-height:1.45}
+.who{display:inline-flex;gap:6px;margin-top:8px}
+/* SWOT */
+.swot{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:100%}
+.swot .card{padding:16px 22px}
+.swot h3{font-size:20px;font-weight:800;margin-bottom:6px}
+.swot li{font-size:14.5px;line-height:1.45;margin-left:18px;margin-top:3px}
+.swot .s{background:#e3efe7}.swot .w{background:var(--redt)}.swot .o{background:var(--tint)}.swot .t2{background:var(--gray)}
+.step5{display:grid;grid-template-columns:1fr 50px 1fr 50px 1fr;gap:0;align-items:stretch}
+.step5 .st{border-radius:16px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+.step5 .st .who2{font-size:14px;font-weight:800;letter-spacing:.02em}
+.step5 .st h4{font-size:19px;font-weight:800;margin:10px 0 8px;line-height:1.3;letter-spacing:-.03em}
+.step5 .st p{font-size:14px;line-height:1.45;color:#444}
+.step5 .st.ai{background:#e5ecf9}.step5 .st.cd{background:#e3efe7}.step5 .st.hu{background:#f6e0da}
+.step5 .st.ai .who2{color:#2b5bb5}.step5 .st.cd .who2{color:var(--green)}.step5 .st.hu .who2{color:var(--red)}
+.step5 .ar{font-size:24px}
+.mx{display:grid;grid-template-columns:150px repeat(3,1fr);gap:8px;font-size:15px}
+.mx>div{padding:10px 12px;border-radius:10px;background:var(--mist);display:flex;align-items:center;line-height:1.35}
+.mx .hd{background:var(--accent);color:#fff;font-weight:800;justify-content:center}
+.mx .rw{font-weight:800;background:var(--tint)}
+.mx .no{background:var(--gray);color:#777}
+
+.sec{position:absolute;top:50px;right:72px;font-size:14px;font-weight:700;color:var(--steel);letter-spacing:.02em}
+.sec b{color:var(--accent)}
+.big.xl{font-size:84px}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.stg .c{position:relative;text-align:center}
+.stg .hd{background:#111;color:#fff;font-weight:800;font-size:20px;padding:16px 0;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,8% 50%);margin-right:-10px}
+.stg .c:first-child .hd{clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%)}
+.stg .v{margin-top:20px;font-size:46px;font-weight:800;letter-spacing:-.05em;line-height:1}
+.stg .w{margin-top:8px;font-size:16px;font-weight:700;color:var(--steel)}
+.stg .blk{margin:18px 10px 0;border-radius:14px;padding:14px 8px;font-size:17px;font-weight:800;min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+.stg .blk.x{background:var(--redt);color:var(--red);outline:2px solid var(--red)}
+.stg .blk.o{background:var(--gray);color:#777;font-weight:600}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="label"><i>1</i>산업 구조</div>
+  <h2>안경 하나가 손님에게 오는 길은 <em>다섯 가지</em>이고, 모두 안경원에서 만납니다</h2>
+  <div class="body">
+<div class="path pop" style="--d:.1s"><div class="nm">순수 OEM 공장</div><div class="bx">자기 공장</div><div class="ar">→</div><div class="bx">남의 브랜드로 납품</div><div class="ar">→</div><div class="bx">브랜드·체인·해외 브랜드</div></div>
+<div class="path hi pop" style="--d:.4s"><div class="nm">공장 + 자체 브랜드<small>우리 고객</small></div><div class="bx">자기 공장</div><div class="ar">→</div><div class="bx">OEM + 도매몰 + 전시회</div><div class="ar">→</div><div class="bx">안경원·해외·면세점</div></div>
+<div class="path pop" style="--d:.7s"><div class="nm">자체 브랜드 중심</div><div class="bx">브랜드 본사</div><div class="ar">→</div><div class="bx">입점 안경원을 직접 고름</div><div class="ar">→</div><div class="bx">안경원</div></div>
+<div class="path pop" style="--d:1s"><div class="nm">수입 유통사</div><div class="bx">중국·해외 공장</div><div class="ar">→</div><div class="bx">서울 유통사</div><div class="ar">→</div><div class="bx">안경원·체인</div></div>
+<div class="path pop" style="--d:1.3s"><div class="nm">안경 체인</div><div class="bx">여러 공장 (주로 대구)</div><div class="ar">→</div><div class="bx">본사가 골라 자체 상표로</div><div class="ar">→</div><div class="bx">가맹점·손님</div></div>
+<div class="warn pop" style="--d:1.7s;margin-top:12px"><b>→</b>무엇을 들이고 누구에게 권할지는 안경원이 정합니다</div></div>
+  <footer><span>출처: 안경 산업 실태 분석 v1 (KOIA, DART, 조사 S011·S020·S074·S102·S104)</span><span class="pg"></span></footer>
+  <p class="notes">안경 하나가 손님한테 오는 길은 크게 다섯 가지예요. 순수 OEM 공장은 남의 브랜드로 납품하니까 손님한테 이름이 안 보이고요, 저희 고객은 둘째 줄이에요. 자기 공장에 자기 브랜드를 가진 곳이죠. 그리고 다섯 길 모두 결국 안경원에서 만나요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>1</i>산업 구조</div>
+  <h2>돈은 만드는 곳이 아니라 <em>브랜드와 판로</em>에서 남습니다</h2>
+  <div class="body">
+<div class="stg">
+  <div class="c pop" style="--d:.1s"><div class="hd">기획·디자인</div><div class="v" style="color:var(--green)"><span data-count="12">0</span>~23%</div><div class="w">브랜드 영업이익률</div><div class="blk o">브랜드 회사</div></div>
+  <div class="c pop" style="--d:.4s"><div class="hd">생산</div><div class="v" style="color:var(--red)">5~10원</div><div class="w">판매가 100원 중 공장 몫</div><div class="blk x">막힘 ① 브랜드 없는 공장</div></div>
+  <div class="c pop" style="--d:.7s"><div class="hd">유통</div><div class="v">12.1%</div><div class="w">체인 본사 영업이익률</div><div class="blk o">도매·체인 본사</div></div>
+  <div class="c pop" style="--d:1s"><div class="hd">판매</div><div class="v">13.8%</div><div class="w">안경원 영업이익률</div><div class="blk x">막힘 ② 새 브랜드 입점</div></div>
+  <div class="c pop" style="--d:1.3s"><div class="hd">손님</div><div class="v" style="font-size:38px;padding-top:6px">안경사 추천</div><div class="w">선택에 가장 큰 영향</div><div class="blk o">구매·착용</div></div>
+</div>
+<div class="card h pop" style="--d:1.8s;margin-top:34px;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.02em">공장이 더 남기려면 자기 브랜드로, 안경원에 직접 닿아야 합니다</div></div>
+  <footer><span>출처: DART 2025 (젠틀몬스터 22.9%·태석 18.7%·다비치 12.1%), KOSIS 서비스업조사 2024 (안경원 13.8%), 조사 S033 (2016 해외 명품 선글라스 납품가 1/10~1/20, 원문 재확인 필요)</span><span class="pg"></span></footer>
+  <p class="notes">돈이 어디서 남는지 단계별로 볼게요. 브랜드를 가진 회사는 영업이익률이 12에서 23퍼센트인데, 공장은 판매가의 5~10퍼센트 정도만 가져간다는 조사가 있어요. 그래서 막히는 곳이 두 군데예요. 브랜드 없는 공장, 그리고 안경원에 새 브랜드가 들어가는 입점이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>1</i>산업 구조</div>
+  <h2>파는 쪽은 <em>작고 흩어져</em> 있습니다</h2>
+  <div class="body">
+<div class="row" style="gap:22px;height:100%">
+  <div class="card pop" style="flex:1;--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">안경원</div>
+    <div class="big xl" style="margin-top:10px"><span data-count="10156">0</span><small style="font-size:30px">곳</small></div>
+    <div class="row" style="gap:14px;margin-top:30px">
+      <div class="card t" style="flex:1;text-align:center;padding:20px 8px"><div class="big" style="font-size:44px">1.8<small style="font-size:18px">명</small></div><div class="mut" style="font-size:15px;margin-top:8px">한 곳당 종사자</div></div>
+      <div class="card t" style="flex:1;text-align:center;padding:20px 8px"><div class="big" style="font-size:44px">3<small style="font-size:18px">억</small></div><div class="mut" style="font-size:15px;margin-top:8px">한 곳당 매출</div></div>
+    </div>
+  </div>
+  <div class="card pop" style="flex:1;--d:.6s">
+    <div class="k">도매 사업체</div>
+    <div class="row" style="align-items:flex-end;gap:26px;height:210px;margin-top:20px;justify-content:center">
+      <div class="col" style="align-items:center"><span style="font-size:24px;font-weight:800;margin-bottom:6px">1,953</span><div class="growv" style="width:96px;--h:150px;background:#b79a5b;border-radius:10px 10px 0 0;--d:.8s"></div><span class="mut" style="font-size:15px;margin-top:6px">2020</span></div>
+      <div class="col" style="align-items:center"><span style="font-size:24px;font-weight:800;margin-bottom:6px;color:var(--red)">1,537</span><div class="growv" style="width:96px;--h:118px;background:var(--red);border-radius:10px 10px 0 0;--d:1.1s"></div><span class="mut" style="font-size:15px;margin-top:6px">2024</span></div>
+    </div>
+    <div class="big" style="font-size:54px;color:var(--red);margin-top:18px;text-align:center">-21%</div>
+  </div>
+</div></div>
+  <footer><span>출처: KOSIS 경제총조사 2020, 서비스업조사 2024 (조회 2026-12-15). 도매업에는 사진장비·광학용품이 섞여 있어 안경만의 수치는 아님. 두 조사가 달라 연도 비교는 참고용</span><span class="pg"></span></footer>
+  <p class="notes">파는 쪽은 이래요. 안경원은 전국에 1만 곳이 넘는데, 한 곳에 직원이 평균 1.8명이에요. 도매 사업체는 4년 새 21퍼센트 줄었고요. 작은 가게가 흩어져 있어서 하나씩 찾아가야 하는 시장이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>1</i>산업 구조</div>
+  <h2>안경원은 <em>권할 수 있는 브랜드</em>를 고르고, 새 브랜드는 문턱이 높습니다</h2>
+  <div class="body">
+<div class="row" style="gap:20px;height:100%">
+  <div class="card pop" style="flex:1.2;--d:.1s">
+    <div class="k">손님이 고를 때 영향</div>
+    <div style="margin-top:22px">
+      <div class="hb"><span class="nm" style="width:100px">안경사 추천</span><div class="bar"><b class="grow" style="--w:100%;--d:.4s"></b></div><span class="v" style="width:50px">260</span></div>
+      <div class="hb"><span class="nm" style="width:100px">디자인</span><div class="bar"><b class="grow gr" style="--w:73%;--d:.7s"></b></div><span class="v" style="width:50px">190</span></div>
+      <div class="hb"><span class="nm" style="width:100px">브랜드 인지도</span><div class="bar"><b class="grow gr" style="--w:8%;--d:1s"></b></div><span class="v" style="width:50px">20</span></div>
+    </div>
+    <div class="row" style="gap:14px;margin-top:26px">
+      <div class="card t" style="flex:1;text-align:center;padding:20px 8px"><div class="big" style="font-size:44px">15~20<small style="font-size:18px">개</small></div><div class="mut" style="font-size:15px;margin-top:8px">갖춘 브랜드</div></div>
+      <div class="card t" style="flex:1;text-align:center;padding:20px 8px"><div class="big" style="font-size:44px">2<small style="font-size:18px">개월</small></div><div class="mut" style="font-size:15px;margin-top:8px">외상 결제</div></div>
+    </div>
+  </div>
+  <div class="col" style="flex:1;gap:16px">
+    <div class="card pop" style="--d:.8s;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="k">어디서 들이나</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-top:14px"><span class="tag">도매상</span><span class="tag">제조사 직거래</span><span class="tag">영업사원·수주회</span><span class="tag">온라인 도매몰</span><span class="tag">체인 본사</span></div></div>
+    <div class="card r pop" style="--d:1.2s;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="k" style="color:var(--red)">새 브랜드의 문턱</div><div style="font-size:21px;font-weight:800;line-height:1.5;margin-top:8px;letter-spacing:-.02em">젠틀몬스터도 처음엔 "새 회사"라 거절당했습니다</div></div>
+  </div>
+</div></div>
+  <footer><span>출처: 안경원 매입 조사 v1 (조사 S061 2017, S063 2012, S028 2013, S176). 오래된 설문이라 지금 비율로 쓰면 안 됨. 마진·최소 주문·결제 조건은 공개 자료 없음 (인터뷰 예정)</span><span class="pg"></span></footer>
+  <p class="notes">안경원 사장님은 뭘 보고 들일까요. 손님 선택에는 안경사 추천이 제일 큰 영향이었고 브랜드 인지도는 아주 작았어요. 브랜드는 열다섯에서 스무 개씩 갖추고, 도매상이나 수주회 같은 여러 곳에서 섞어서 들여요. 새 브랜드는 이름값 때문에 거절당하기도 하고요. 오래된 설문이라 지금 비율은 아니에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>2</i>시장 분석</div>
+  <h2>시장은 커지는데, <em class="r">수입이 수출보다 2.4억 달러</em> 많습니다</h2>
+  <div class="body">
+<div class="row" style="gap:24px;height:100%">
+  <div class="card h pop" style="flex:.9;--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">국내 아이웨어 시장</div>
+    <div class="row" style="align-items:flex-end;gap:16px;height:170px;margin-top:22px;justify-content:center">
+      <div class="col" style="align-items:center"><span style="font-weight:800;font-size:22px;margin-bottom:6px">2.7조</span><div class="growv" style="width:80px;--h:70px;background:#d9c9a0;border-radius:8px 8px 0 0;--d:.5s"></div><span style="font-size:14px;margin-top:6px">2022</span></div>
+      <div class="col" style="align-items:center"><span style="font-weight:800;font-size:22px;margin-bottom:6px">4.7조</span><div class="growv" style="width:80px;--h:120px;background:#fff;border-radius:8px 8px 0 0;--d:.9s"></div><span style="font-size:14px;margin-top:6px">2025</span></div>
+    </div>
+  </div>
+  <div class="card pop" style="flex:1.4;--d:.5s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">안광학 수출·수입 (2025)</div>
+    <div style="margin-top:16px">
+      <div class="item"><div class="nm">안경테</div><div><div class="bar" style="height:20px"><b class="grow gr" style="--w:33%;--d:.8s"></b></div><div class="bar" style="height:20px;margin-top:4px"><b class="grow red" style="--w:46%;--d:.9s"></b></div></div></div>
+      <div class="item"><div class="nm">선글라스</div><div><div class="bar" style="height:20px"><b class="grow gr" style="--w:40%;--d:1s"></b></div><div class="bar" style="height:20px;margin-top:4px"><b class="grow red" style="--w:87%;--d:1.1s"></b></div></div></div>
+      <div class="item"><div class="nm">콘택트렌즈</div><div><div class="bar" style="height:20px"><b class="grow gr" style="--w:99%;--d:1.2s"></b></div><div class="bar" style="height:20px;margin-top:4px"><b class="grow red" style="--w:87%;--d:1.3s"></b></div></div></div>
+      <div class="item"><div class="nm">안경렌즈</div><div><div class="bar" style="height:20px"><b class="grow gr" style="--w:16%;--d:1.4s"></b></div><div class="bar" style="height:20px;margin-top:4px"><b class="grow red" style="--w:52%;--d:1.5s"></b></div></div></div>
+    </div>
+    <div class="row" style="gap:16px;font-size:14px;color:var(--steel)"><span><i style="display:inline-block;width:12px;height:12px;background:#9a958a;border-radius:3px"></i> 수출</span><span><i style="display:inline-block;width:12px;height:12px;background:var(--red);border-radius:3px"></i> 수입</span></div>
+  </div>
+  <div class="card r pop" style="flex:.8;--d:1.6s;display:flex;flex-direction:column;justify-content:center;text-align:center">
+    <div class="k" style="color:var(--red)">무역수지</div>
+    <div class="big" style="font-size:64px;color:var(--red);margin:14px 0 6px">-<span data-count="240.7" data-dec="1">0</span></div>
+    <div style="font-size:17px;font-weight:700">백만 달러</div>
+  </div>
+</div></div>
+  <footer><span>출처: KOIA 「2026년 10월 안광학산업 수출입동향」 (2025년 연간). 국내 시장 추정은 유로모니터를 인용한 기사(비즈워치 2026-07-16)로, 포함 범위는 확인 필요. 적자는 표의 숫자로 계산</span><span class="pg"></span></footer>
+  <p class="notes">먼저 시장 전체예요. 국내 아이웨어 시장은 2022년 2.7조에서 2025년 4.7조로 커졌다고 추정돼요. 그런데 무역으로 보면 2025년에 수입이 수출보다 2.4억 달러 많아요. 시장은 크는데 우리 제조업에는 몫이 안 오는 거예요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>2</i>시장 분석</div>
+  <h2>하락은 <em class="r">안경테 제조</em>뿐이고, 선글라스는 늘고 있습니다</h2>
+  <div class="body">
+<div class="row" style="gap:24px;height:100%">
+  <div class="card pop" style="flex:1.5;--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">2026년 1~10월 증감률 (%)</div>
+    <div class="item" style="margin-top:22px"><div class="nm">안경테 수출</div><div class="dv"><b class="n grow" style="--w:1.7%;--d:.4s"></b><span class="v" style="right:calc(50% + 40px);color:var(--red)">-1.0</span></div></div>
+    <div class="item"><div class="nm">안경테 수입</div><div class="dv"><b class="p grow" style="--w:23.5%;--d:.6s;background:#9a958a"></b><span class="v" style="left:calc(50% + 23.5% + 8px)">+14.1</span></div></div>
+    <div class="item"><div class="nm">선글라스 수출</div><div class="dv"><b class="p grow" style="--w:43.7%;--d:.8s"></b><span class="v" style="left:calc(50% + 43.7% + 8px)">+26.2</span></div></div>
+    <div class="item"><div class="nm">콘택트렌즈 수출</div><div class="dv"><b class="p grow" style="--w:13.3%;--d:1s"></b><span class="v" style="left:calc(50% + 13.3% + 8px)">+8.0</span></div></div>
+    <div class="item"><div class="nm">안경렌즈 수출</div><div class="dv"><b class="n grow" style="--w:1.3%;--d:1.2s"></b><span class="v" style="right:calc(50% + 40px);color:var(--red)">-0.8</span></div></div>
+  </div>
+  <div class="col" style="flex:1;gap:18px">
+    <div class="card r pop" style="--d:1.3s;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="k" style="color:var(--red)">중국산 안경테 수입</div><div class="big" style="font-size:72px;color:var(--red);margin-top:10px">+25.5%</div></div>
+    <div class="card t pop" style="--d:1.6s;flex:1;display:flex;flex-direction:column;justify-content:center"><div style="font-size:21px;font-weight:800;line-height:1.5;letter-spacing:-.02em">"안경 산업은 하향"은<br><span style="color:var(--accent)">안경테 제조에만</span> 맞는 말입니다</div></div>
+  </div>
+</div></div>
+  <footer><span>출처: KOIA 수출입동향 2026.10 (2025년 1~10월 대비). 증감률은 표의 숫자로 계산. 막대는 같은 눈금</span><span class="pg"></span></footer>
+  <p class="notes">품목별로 보면 달라요. 선글라스 수출은 26퍼센트 늘었고 콘택트렌즈도 늘었어요. 줄고 있는 건 안경테예요. 게다가 중국산 안경테 수입이 25퍼센트 넘게 늘었어요. 그래서 산업 전체가 하향이라기보다, 안경테 제조가 어렵다고 말하는 게 정확해요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>2</i>시장 분석</div>
+  <h2>공장이 가장 세게 받는 힘은 <em class="r">구매자</em>와 <em class="r">중국산 경쟁</em>입니다</h2>
+  <div class="body">
+<div class="row" style="gap:20px;height:100%;align-items:center">
+  <div class="card pop" style="--d:.1s;flex:none;width:480px;display:flex;align-items:center;justify-content:center;padding:6px"><svg class="radar" viewBox="-30 0 460 400" id="radar"></svg></div>
+  <div class="col" style="flex:1">
+    <div class="f5 pop" style="--d:.5s"><div class="lv"><span class="tag red">높음</span></div><div><b style="font-size:20px">기존 경쟁</b><br><span>대구 617곳, 중국산 수입 +25.5%</span></div></div>
+    <div class="f5 pop" style="--d:.7s"><div class="lv"><span class="tag red">높음</span></div><div><b style="font-size:20px">구매자 교섭력</b><br><span>안경원·체인이 고름</span></div></div>
+    <div class="f5 pop" style="--d:.9s"><div class="lv"><span class="tag red">높음</span></div><div><b style="font-size:20px">신규 진입</b><br><span>공장 없는 브랜드도 바로 진입</span></div></div>
+    <div class="f5 pop" style="--d:1.1s"><div class="lv"><span class="tag o">중간</span></div><div><b style="font-size:20px">대체재</b><br><span>홈쇼핑·온라인 직판</span></div></div>
+    <div class="f5 pop" style="--d:1.3s"><div class="lv"><span class="tag grn">낮음</span></div><div><b style="font-size:20px">공급자 교섭력</b><br><span>부품·원자재 공급처 많음</span></div></div>
+  </div>
+</div></div>
+  <footer><span>관점: 대구 소형 안경테 공장(공장 + 자체 브랜드). 강도는 팀의 판단이며 근거는 안경 산업 실태 분석 v1 5절</span><span class="pg"></span></footer>
+  <p class="notes">포터의 다섯 가지 힘으로 보면, 대구 소형 공장한테 센 건 세 가지예요. 같은 처지 공장끼리의 경쟁, 안경원과 체인이 골라 가는 힘, 그리고 공장 없는 브랜드도 중국 OEM으로 들어오는 신규 진입이에요. 저희 팀의 판단이고, 근거는 문서에 정리했어요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>2</i>시장 분석</div>
+  <h2>경쟁은 <em>도매몰·외주·AI 도구·정부 지원</em>이고, 가격으론 못 이깁니다</h2>
+  <div class="body">
+<div class="g4" style="height:72%">
+  <div class="card pop" style="--d:.1s;display:flex;flex-direction:column"><div class="k">온라인 도매몰</div><div style="font-size:17px;font-weight:800;margin-top:6px">아이엔샵 · 안경도매몰</div><div class="big" style="font-size:48px;margin:22px 0 4px">8,000<small style="font-size:18px">명</small></div><div class="mut" style="font-size:15px">아이엔샵 안경사 회원</div><div style="margin-top:auto;font-size:16px;font-weight:800;color:var(--accent)">우리 결과물이 올라갈 곳</div></div>
+  <div class="card pop" style="--d:.4s;display:flex;flex-direction:column"><div class="k">외주 상세페이지</div><div style="font-size:17px;font-weight:800;margin-top:6px">크몽 등</div><div class="big" style="font-size:48px;margin:22px 0 4px">5~50<small style="font-size:18px">만 원</small></div><div class="mut" style="font-size:15px">건당</div><div style="margin-top:auto;font-size:16px;font-weight:800;color:var(--accent)">판로는 잇지 않음</div></div>
+  <div class="card pop" style="--d:.7s;display:flex;flex-direction:column"><div class="k">AI 상세페이지 도구</div><div style="font-size:17px;font-weight:800;margin-top:6px">드랩아트 · 젠시</div><div class="big" style="font-size:48px;margin:22px 0 4px">0.2~0.6<small style="font-size:18px">만 원</small></div><div class="mut" style="font-size:15px">건당</div><div style="margin-top:auto;font-size:16px;font-weight:800;color:var(--accent)">안경 맞춤은 못 다룸</div></div>
+  <div class="card t pop" style="--d:1s;display:flex;flex-direction:column"><div class="k">정부 지원</div><div style="font-size:17px;font-weight:800;margin-top:6px">KOIA 브랜드 쇼·홍보관</div><div class="big" style="font-size:48px;margin:22px 0 4px">무료</div><div class="mut" style="font-size:15px">상표등록증 필요</div><div style="margin-top:auto;font-size:16px;font-weight:800;color:var(--accent)">대체재이자 협력 상대</div></div>
+</div>
+<div class="warn pop" style="--d:1.5s"><b>!</b>값을 받을 근거는 "어디에 보낼지"와 "그곳에 맞는 버전"입니다</div></div>
+  <footer><span>출처: 12/15 발표자료 (외주·AI 도구 가격, 원 출처는 발표 각주), KOIA 공고 2026-28호, 안경 산업 실태 분석 v1 7절. 도매몰 매출·수수료는 공개 자료 없음. 안경 전용 AI 서비스는 우리 검색 범위에서 못 찾음</span><span class="pg"></span></footer>
+  <p class="notes">경쟁자를 정직하게 봤어요. 도매몰은 이미 있고, 외주는 건당 5만에서 50만 원, AI 도구는 몇천 원이에요. 정부 지원은 무료고요. 싸다는 말로는 못 이겨요. 저희가 줄 수 있는 건 어디에 보낼지, 그리고 그곳에 맞는 버전이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>3</i>대구 문제</div>
+  <h2>한국 안경 공장은 <em>네 곳 중 세 곳이 대구</em>에 있습니다</h2>
+  <div class="body">
+<div class="donutwrap">
+  <div class="col" style="align-items:center;justify-content:center">
+    <div class="donut">
+      <svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="120" fill="none" stroke="#eeeeec" stroke-width="40"/><circle class="draw" cx="150" cy="150" r="120" fill="none" stroke="#6a5222" stroke-width="40" style="--len:754;--off:188.5"/></svg>
+      <div class="mid"><div class="big"><span data-count="75">0</span>%</div><div class="mut" style="font-size:16px;margin-top:6px">안광학 사업체</div></div>
+    </div>
+  </div>
+  <div class="col" style="justify-content:center;gap:30px">
+    <div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:12px">안경테 수출 비중</div>
+      <div class="bar" style="height:40px;border-radius:20px"><b class="grow" style="--w:55%;--d:.4s;border-radius:20px"></b></div>
+      <div class="big" style="font-size:56px;color:var(--accent);margin-top:12px"><span data-count="55">0</span>%</div>
+    </div>
+    <div class="card t pop" style="--d:1.2s;font-size:22px;font-weight:800;line-height:1.5;letter-spacing:-.02em">공장이 모여 있어서<br><span style="color:var(--accent)">한곳에서 문제를 찾을 수 있습니다</span></div>
+  </div>
+</div></div>
+  <footer><span>출처: 대구일보 기사 (전국 893곳 중 667곳, 연도 확인 필요), KOIA 수출입동향 (2026.1~10월 대구 32,954 / 전국 59,954 천 달러)</span><span class="pg"></span></footer>
+  <p class="notes">이제 대구예요. 전국 안광학 사업체 893곳 중 667곳이, 네 곳 중 세 곳이 대구에 있어요. 안경테 수출도 55퍼센트가 대구에서 나가요. 한곳에 모여 있다는 건 문제를 가까이서 볼 수 있다는 뜻이에요. 사업체 수 기사는 연도 확인이 더 필요해요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>3</i>대구 문제</div>
+  <h2>그런데 대구가 <em class="r">더 빨리</em> 줄고 있습니다</h2>
+  <div class="body">
+<div class="g3" style="height:100%">
+  <div class="card pop" style="--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">안경테 수출 증감</div>
+    <div class="mini" style="margin-top:26px">
+      <div class="row" style="align-items:center;margin-bottom:16px"><span class="lab">전국</span><div class="bar" style="flex:1"><b class="grow gr" style="--w:9.5%;--d:.5s"></b></div><span class="val">-1.0%</span></div>
+      <div class="row" style="align-items:center"><span class="lab" style="color:var(--red)">대구</span><div class="bar" style="flex:1"><b class="grow red" style="--w:100%;--d:.8s"></b></div><span class="val" style="color:var(--red)">-10.4%</span></div>
+    </div>
+    <div class="big" style="font-size:72px;color:var(--red);margin-top:40px"><span data-count="10.4" data-dec="1">0</span>%</div>
+  </div>
+  <div class="card pop" style="--d:.5s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">대구 안경 제조업체</div>
+    <div class="row" style="align-items:flex-end;gap:26px;height:170px;margin-top:34px;justify-content:center">
+      <div class="col" style="align-items:center"><span style="font-size:24px;font-weight:800;margin-bottom:6px">667</span><div class="growv" style="width:78px;--h:120px;background:#b79a5b;border-radius:10px 10px 0 0;--d:.6s"></div><span class="mut" style="font-size:15px;margin-top:6px">2023</span></div>
+      <div class="col" style="align-items:center"><span style="font-size:24px;font-weight:800;margin-bottom:6px;color:var(--red)">617</span><div class="growv" style="width:78px;--h:111px;background:var(--red);border-radius:10px 10px 0 0;--d:.9s"></div><span class="mut" style="font-size:15px;margin-top:6px">2024</span></div>
+    </div>
+    <div class="big" style="font-size:72px;color:var(--red);margin-top:18px">-<span data-count="50">0</span><small style="font-size:26px;color:var(--steel)">곳</small></div>
+  </div>
+  <div class="card pop" style="--d:.9s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">안경테 수입 vs 수출</div>
+    <div class="mini" style="margin-top:26px">
+      <div class="row" style="align-items:center;margin-bottom:16px"><span class="lab">수출</span><div class="bar" style="flex:1"><b class="grow gr" style="--w:64.7%;--d:1.1s"></b></div><span class="val">60.0</span></div>
+      <div class="row" style="align-items:center"><span class="lab" style="color:var(--red)">수입</span><div class="bar" style="flex:1"><b class="grow red" style="--w:100%;--d:1.3s"></b></div><span class="val" style="color:var(--red)">92.7</span></div>
+    </div>
+    <div class="big" style="font-size:72px;color:var(--red);margin-top:40px">1.5<small style="font-size:26px;color:var(--steel)">배</small></div>
+  </div>
+</div></div>
+  <footer><span>출처: KOIA 수출입동향 (2026.1~10월, 수입·수출 백만 달러), KOSIS 대구 사업체조사 (2023→2024). 증감률은 표의 숫자로 계산</span><span class="pg"></span></footer>
+  <p class="notes">대구가 더 빨리 줄고 있어요. 안경테 수출은 전국이 1퍼센트 줄 때 대구는 10.4퍼센트 줄었고요, 제조업체는 1년 새 50곳이 사라졌어요. 올해는 수입이 수출보다 1.5배 많아요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>3</i>대구 문제</div>
+  <h2>대구 공장 617곳 중 <em>581곳은 직원이 10명도 안 됩니다</em></h2>
+  <div class="body">
+<div class="row" style="gap:44px;height:100%;align-items:flex-start">
+  <div id="dots"></div>
+  <div class="col" style="flex:1;padding-top:4px">
+    <div class="leg pop" style="--d:.3s"><i style="background:var(--accent)"></i><b>536</b><span>1~4명</span></div>
+    <div class="leg pop" style="--d:.5s"><i style="background:#b79a5b"></i><b>45</b><span>5~9명</span></div>
+    <div class="leg pop" style="--d:.7s"><i style="background:#9a958a"></i><b>27</b><span>10~19명</span></div>
+    <div class="leg pop" style="--d:.9s"><i style="background:#2a2a28"></i><b>9</b><span>20명 이상</span></div>
+    <div class="card h pop" style="--d:1.3s;margin-top:22px;text-align:center"><span class="big" style="font-size:72px"><span data-count="94">0</span>%</span><div style="font-size:20px;font-weight:800;margin-top:8px">직원 10명 미만</div></div>
+  </div>
+</div></div>
+  <footer><span>출처: KOSIS 「대구광역시 산업·종사자규모별 사업체수」(전국사업체조사 2024, 조회 2026-12-15). 점 하나 = 공장 1곳</span><span class="pg"></span></footer>
+  <p class="notes">점 하나가 공장 하나예요. 617개 중에 갈색 점, 직원이 1명에서 4명인 곳이 536곳이에요. 우리가 보통 떠올리는 큰 공장은 맨 마지막 까만 점, 아홉 곳뿐이에요. 자료를 따로 만들 여력이 없는 규모예요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>3</i>대구 문제</div>
+  <h2>공장은 <em>자기 브랜드로 옮겨 가는 중</em>입니다</h2>
+  <div class="body">
+<div class="row" style="gap:22px;height:100%">
+  <div class="card pop" style="flex:1.25;--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">판매 방식별 업체 비중</div>
+    <div style="margin-top:22px">
+      <div style="font-size:17px;font-weight:700;margin-bottom:6px">OEM 위탁생산</div>
+      <div class="bar" style="height:40px"><b class="grow gr" style="--w:90.1%;--d:.3s"></b><span style="position:absolute;right:14px;top:8px;font-weight:800">90.1% (2022)</span></div>
+      <div class="bar" style="height:40px;margin-top:8px"><b class="grow" style="--w:79.8%;--d:1s;background:#9a958a"></b><span style="position:absolute;right:14px;top:8px;font-weight:800">79.8% (2024)</span></div>
+      <div style="font-size:17px;font-weight:700;margin:28px 0 6px;color:var(--accent)">자체 브랜드</div>
+      <div class="bar" style="height:40px"><b class="grow" style="--w:15.7%;--d:1.4s;opacity:.55"></b><span style="position:absolute;left:calc(15.7% + 14px);top:8px;font-weight:800">15.7% (2022)</span></div>
+      <div class="bar" style="height:40px;margin-top:8px"><b class="grow" style="--w:20.6%;--d:2s"></b><span style="position:absolute;left:calc(20.6% + 14px);top:8px;font-weight:800;color:var(--accent)">20.6% (2024)</span></div>
+    </div>
+  </div>
+  <div class="col" style="flex:1;gap:18px">
+    <div class="card h pop" style="--d:1.6s;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="k">정부 지원 (2026)</div><div class="big" style="font-size:72px;margin:12px 0 6px"><span data-count="98">0</span>개사</div></div>
+    <div class="card r pop" style="--d:2.2s;flex:1;display:flex;flex-direction:column;justify-content:center"><div class="k" style="color:var(--red)">전환의 문턱</div><div style="font-size:22px;font-weight:800;line-height:1.5;margin-top:8px;letter-spacing:-.02em">브랜드를 달아도<br>안경원에 설명할 자료·사람이 없습니다</div></div>
+  </div>
+</div></div>
+  <footer><span>출처: 매일신문 2025-03-11 (KOIA 통계 인용, 전국 기준, 원표 미확인), 웹이코노미 2026-12 (고도화육성사업 98개사). 두 묶음의 기준이 달라 합이 100%가 아님</span><span class="pg"></span></footer>
+  <p class="notes">그래서 공장들은 위탁생산에서 자기 브랜드로 넘어가고 있어요. 위탁으로 파는 업체가 90퍼센트에서 80퍼센트로 줄고 자체 브랜드는 15에서 20퍼센트로 늘었어요. 전국 수치예요. 정부도 올해 98개 회사를 지원했고요. 그런데 브랜드를 달아도 안경원에 설명할 자료와 사람은 여전히 없어요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>문제 정의</div>
+  <h2>직접 말한 사람들은 <em>세 가지가 막힌다</em>고 합니다</h2>
+  <div class="body">
+<div class="g3" style="height:100%">
+  <div class="card pop" style="--d:.1s"><div class="k">① 만들 여력이 없다</div><div class="big" style="font-size:72px;margin-top:12px"><span data-count="15">0</span><small style="font-size:22px">명</small></div><div class="ppl"><i style="--i:0;--d:.4s"></i><i style="--i:1;--d:.4s"></i><i style="--i:2;--d:.4s"></i><i style="--i:3;--d:.4s"></i><i style="--i:4;--d:.4s"></i><i style="--i:5;--d:.4s"></i><i style="--i:6;--d:.4s"></i><i style="--i:7;--d:.4s"></i><i style="--i:8;--d:.4s"></i><i style="--i:9;--d:.4s"></i><i style="--i:10;--d:.4s"></i><i style="--i:11;--d:.4s"></i><i style="--i:12;--d:.4s"></i><i style="--i:13;--d:.4s"></i><i style="--i:14;--d:.4s"></i></div></div>
+  <div class="card pop" style="--d:.5s"><div class="k">② 팔 곳을 찾기 어렵다</div><div class="big" style="font-size:72px;margin-top:12px"><span data-count="12">0</span><small style="font-size:22px">명</small></div><div class="ppl red"><i style="--i:0;--d:.9s"></i><i style="--i:1;--d:.9s"></i><i style="--i:2;--d:.9s"></i><i style="--i:3;--d:.9s"></i><i style="--i:4;--d:.9s"></i><i style="--i:5;--d:.9s"></i><i style="--i:6;--d:.9s"></i><i style="--i:7;--d:.9s"></i><i style="--i:8;--d:.9s"></i><i style="--i:9;--d:.9s"></i><i style="--i:10;--d:.9s"></i><i style="--i:11;--d:.9s"></i></div></div>
+  <div class="card t pop" style="--d:.9s"><div class="k">③ 고를 정보가 없다 (손님)</div><div class="big" style="font-size:72px;margin-top:12px"><span data-count="31">0</span><small style="font-size:22px">명</small></div><div class="ppl gr"><i style="--i:0;--d:1.3s"></i><i style="--i:1;--d:1.3s"></i><i style="--i:2;--d:1.3s"></i><i style="--i:3;--d:1.3s"></i><i style="--i:4;--d:1.3s"></i><i style="--i:5;--d:1.3s"></i><i style="--i:6;--d:1.3s"></i><i style="--i:7;--d:1.3s"></i><i style="--i:8;--d:1.3s"></i><i style="--i:9;--d:1.3s"></i><i style="--i:10;--d:1.3s"></i><i style="--i:11;--d:1.3s"></i><i style="--i:12;--d:1.3s"></i><i style="--i:13;--d:1.3s"></i><i style="--i:14;--d:1.3s"></i><i style="--i:15;--d:1.3s"></i><i style="--i:16;--d:1.3s"></i><i style="--i:17;--d:1.3s"></i><i style="--i:18;--d:1.3s"></i><i style="--i:19;--d:1.3s"></i><i style="--i:20;--d:1.3s"></i><i style="--i:21;--d:1.3s"></i><i style="--i:22;--d:1.3s"></i><i style="--i:23;--d:1.3s"></i><i style="--i:24;--d:1.3s"></i><i style="--i:25;--d:1.3s"></i><i style="--i:26;--d:1.3s"></i><i style="--i:27;--d:1.3s"></i><i style="--i:28;--d:1.3s"></i><i style="--i:29;--d:1.3s"></i><i style="--i:30;--d:1.3s"></i></div></div>
+</div></div>
+  <footer><span>출처: 팀 VOC 957건, 직접 말한 사람만 집계(같은 페이지 글은 1명). 시장 전체 비율이 아님. 안경원 쪽 발언은 4명뿐이라 판매처 쪽 근거는 약함</span><span class="pg"></span></footer>
+  <p class="notes">온라인 글 957건을 직접 말한 사람 기준으로 묶어 봤어요. 만들 여력이 없다는 사람이 15명, 팔 곳을 못 찾겠다는 사람이 12명이에요. 고를 정보가 없다는 31명은 손님 쪽이라 저희 고객은 아니에요. 시장 전체 비율은 아니고, 안경원 쪽 목소리는 4명뿐이라 약하다는 점도 밝혀 둘게요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>문제 정의</div>
+  <h2>공장과 안경원 사이에 <em class="r">자료와 추천</em>이 끊겨 있습니다</h2>
+  <div class="body">
+<div class="gapgrid">
+  <div class="card pop" style="--d:.1s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">대구 소형 공장</div>
+    <div class="chk"><i class="y">✓</i>만드는 기술이 있다</div>
+    <div class="chk"><i class="n">✕</i>판매처마다 보낼 자료가 없다</div>
+    <div class="chk"><i class="n">✕</i>맞는 안경원을 찾을 방법이 없다</div>
+  </div>
+  <div class="bridge">
+    <svg viewBox="0 0 170 400" preserveAspectRatio="none"><line x1="0" y1="200" x2="170" y2="200" stroke="#b3412b" stroke-width="4" stroke-dasharray="10 10"/></svg>
+    <div class="eyeon pop" style="--d:1.6s">EYEON<small>자료 + 추천</small></div>
+    <div class="fade" style="--d:.8s;position:absolute;top:28%;font-size:46px;font-weight:800;color:var(--red)">?</div>
+  </div>
+  <div class="card t pop" style="--d:.4s;display:flex;flex-direction:column;justify-content:center">
+    <div class="k">안경원</div>
+    <div class="fact"><b>10,156<small style="font-size:16px">곳</small></b><span>전국, 작은 독립 매장</span></div>
+    <div class="fact"><b>1.8<small style="font-size:16px">명</small></b><span>한 곳당 종사자</span></div>
+    <div class="fact"><b>15~20<small style="font-size:16px">개</small></b><span>갖춘 브랜드</span></div>
+    <div class="fact" style="border:0"><b>안경사 추천</b><span>선택에 가장 큼</span></div>
+  </div>
+</div></div>
+  <footer><span>출처: KOSIS 서비스업조사 2024, 조사 S061·S063. 새 브랜드는 이름값 때문에 입점이 어려울 수 있어 자료만으로 해결된다는 보장은 없음</span><span class="pg"></span></footer>
+  <p class="notes">이게 저희가 푸는 문제예요. 한쪽에는 만들 줄 아는 작은 공장이, 다른 쪽에는 브랜드를 열다섯에서 스무 개씩 두고 고르는 작은 안경원이 있어요. 그 사이가 끊겨 있어요. 공장은 보낼 자료가 없고 안경원은 새 브랜드를 믿을 근거가 없어요. 이 자리에 자료와 추천을 놓는 게 EYEON이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>문제 정의</div>
+  <h2>문제가 가장 <em>모여 있고, 가장 선명</em>한 곳이 대구입니다</h2>
+  <div class="body">
+<div class="why5 w4">
+  <div class="card pop" style="--d:.1s"><div class="no">1</div><div class="big"><span data-count="55">0</span>%</div><h3>모여 있다</h3></div>
+  <div class="card pop" style="--d:.3s"><div class="no">2</div><div class="big"><span data-count="94">0</span>%</div><h3>작다</h3></div>
+  <div class="card pop" style="--d:.5s"><div class="no">3</div><div class="big" style="color:var(--red)">-10.4%</div><h3>가장 빨리 줄어든다</h3></div>
+  <div class="card pop" style="--d:.7s"><div class="no">4</div><div class="big" style="font-size:38px;line-height:1.15;padding-top:6px">90→80%</div><h3>자체 브랜드로 전환 중</h3></div>
+</div>
+<div class="warn pop" style="--d:1.4s"><b>!</b>안경원은 전국에 있습니다. 대구는 공급자 쪽 출발점이고, 대구 공장에서 전국 안경원으로 잇습니다</div></div>
+  <footer><span>출처: KOIA 수출입동향, KOSIS 대구 사업체조사, 매일신문 (OEM 비중은 전국 기준). 1~4명 공장의 지불 의사는 아직 확인하지 않음</span><span class="pg"></span></footer>
+  <p class="notes">그래서 왜 대구냐면요, 네 가지예요. 모여 있고, 작고, 제일 빨리 줄고, 자체 브랜드로 넘어가는 중이에요. 솔직한 한계도 있어요. 안경원은 전국에 있어서 대구는 공급하는 쪽의 출발점이고, 작은 공장이 돈을 낼지는 아직 안 물어봤어요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>문제 정의</div>
+  <h2>대구 소형 공장 대표: <em>쓰지 않으면 이렇게, 쓰면 이렇게</em></h2>
+  <div class="body">
+<div class="row" style="gap:20px;height:100%">
+  <div class="card h pop" style="flex:.75;--d:.1s;display:flex;flex-direction:column;justify-content:center"><span class="tag" style="background:#fff;color:var(--accent);align-self:flex-start">가상 페르소나</span><div style="font-size:32px;font-weight:800;margin:14px 0;letter-spacing:-.03em;line-height:1.3">대구 소형 공장 대표</div><div style="font-size:18px;line-height:1.8">직원 1~4명<br>OEM 하다 자기 브랜드 시작<br>디자인·생산·마케팅을 혼자</div></div>
+  <div class="ba" style="flex:2">
+    <div class="side b pop" style="--d:.3s"><h3>쓰지 않을 때</h3>
+      <div class="it"><div class="ic">자료</div><div>안경원마다 PDF·사진을 직접 편집</div></div>
+      <div class="it"><div class="ic">판로</div><div>영업사원·수주회·지인으로 하나씩</div></div>
+      <div class="it"><div class="ic">반응</div><div>보낸 뒤 어떻게 됐는지 모름</div></div></div>
+    <div class="ar pop" style="--d:.9s;font-size:34px">→</div>
+    <div class="side a pop" style="--d:.6s"><h3>쓸 때 <span class="tag o" style="font-size:12px">가설</span></h3>
+      <div class="it"><div class="ic">PDF</div><div>올리면 칸이 채워짐</div></div>
+      <div class="it"><div class="ic">추천</div><div>맞는 안경원을 이유와 함께 추천</div></div>
+      <div class="it"><div class="ic">문의</div><div>샘플 문의가 한곳에 쌓임</div></div></div>
+  </div>
+</div></div>
+  <footer><span>페르소나는 VOC·기사·통계에서 추정한 인물이며 인터뷰 전 가설. 외주 상세페이지 5만~50만 원/건 (발표자료)</span><span class="pg"></span></footer>
+  <p class="notes">이 서비스를 쓰는 사람을 그려 볼게요. 대구 소형 공장 대표님이에요. 안 쓰면 안경원마다 자료를 직접 만들고, 한 곳씩 찾아다니고, 보낸 뒤 반응도 몰라요. 쓰면 PDF를 올리고, 맞는 곳을 추천받고, 문의가 한곳에 쌓여요. 인터뷰로 고쳐 갈 가상 인물이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>문제 정의</div>
+  <h2>안경원 사장님: <em>찾아다니지 않고, 이유를 보고 고릅니다</em></h2>
+  <div class="body">
+<div class="row" style="gap:20px;height:100%">
+  <div class="card h pop" style="flex:.75;--d:.1s;display:flex;flex-direction:column;justify-content:center"><span class="tag" style="background:#fff;color:var(--accent);align-self:flex-start">가상 페르소나</span><div style="font-size:32px;font-weight:800;margin:14px 0;letter-spacing:-.03em;line-height:1.3">독립 안경원 사장님</div><div style="font-size:18px;line-height:1.8">1~2명이 운영<br>브랜드 15~20개를 갖춤<br>손님에게 권할 이유가 중요</div></div>
+  <div class="ba" style="flex:2">
+    <div class="side b pop" style="--d:.3s"><h3>쓰지 않을 때</h3>
+      <div class="it"><div class="ic">탐색</div><div>영업사원 방문, 도매몰, 수주회</div></div>
+      <div class="it"><div class="ic">판단</div><div>이름값과 아는 사람에 의존</div></div>
+      <div class="it"><div class="ic">설명</div><div>손님에게 권할 자료가 부족</div></div></div>
+    <div class="ar pop" style="--d:.9s;font-size:34px">→</div>
+    <div class="side a pop" style="--d:.6s"><h3>쓸 때 <span class="tag o" style="font-size:12px">가설</span></h3>
+      <div class="it"><div class="ic">입력</div><div>매장 정보를 한 번 적기</div></div>
+      <div class="it"><div class="ic">추천</div><div>맞는 브랜드 3곳과 이유를 받음</div></div>
+      <div class="it"><div class="ic">문의</div><div>마음에 들면 샘플을 바로 문의</div></div></div>
+  </div>
+</div></div>
+  <footer><span>페르소나는 공개 통계·설문에서 추정한 인물이며 인터뷰 전 가설. 안경원 수·종사자: KOSIS 2024, 브랜드 수: 조사 S061 (2017)</span><span class="pg"></span></footer>
+  <p class="notes">다른 쪽 사용자는 안경원 사장님이에요. 한 곳에 한두 명이 운영하고 브랜드를 열다섯에서 스무 개 갖추고 있어요. 쓰기 전에는 영업사원이나 수주회로 찾고 이름값으로 판단해요. 쓰면 매장 정보를 한 번 적고, 내 매장에 맞는 브랜드를 이유와 함께 받아요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>4</i>가설 정의</div>
+  <h2>가설 6개 중 <em class="r">직접 확인한 것은 아직 없습니다</em></h2>
+  <div class="body">
+<div class="chain">
+  <div class="nd pop part" style="--d:.1s"><div class="c">H1</div><h4>자료가<br>판로를 막는다</h4><div class="cr">제조사 10곳 중 4곳 미만이면 기각</div><div class="st"><span class="tag o">VOC·기사만</span></div></div>
+  <div class="nd pop part" style="--d:.3s"><div class="c">H2</div><h4>안경원은 자료가<br>결정을 앞당긴다</h4><div class="cr">안경원 10곳 중 4곳 미만이면 기각</div><div class="st"><span class="tag o">VOC·기사만</span></div></div>
+  <div class="nd pop no" style="--d:.5s"><div class="c">H3</div><h4>PDF를 올리면<br>시간이 반으로</h4><div class="cr">실제 PDF로 시간·오류 측정</div><div class="st"><span class="tag o">미검증</span></div></div>
+  <div class="nd pop no" style="--d:.7s"><div class="c">H4</div><h4>AI 매칭이<br>"맞다"고 평가된다</h4><div class="cr">안경원 평가 50% 미만이면 기각</div><div class="st"><span class="tag o">미검증</span></div></div>
+  <div class="nd pop no" style="--d:.9s"><div class="c">H5</div><h4>안경원이<br>샘플을 문의한다</h4><div class="cr">팀 밖 5곳 중 3곳 미만이면 기각</div><div class="st"><span class="tag o">확인 중</span></div></div>
+  <div class="nd pop no" style="--d:1.1s"><div class="c">H6</div><h4>공장이 돈·시간을<br>쓴다</h4><div class="cr">제조사 10곳 중 3곳 미만이면 피벗</div><div class="st"><span class="tag o">미검증</span></div></div>
+</div>
+<div class="card r pop" style="--d:1.6s;margin-top:34px;font-size:22px;font-weight:800;line-height:1.5;letter-spacing:-.02em"><span class="k" style="color:var(--red)">가장 큰 구멍</span><br>문제 쪽 가설(H1·H2·H6)이 직접 인터뷰 없이 온라인 글과 기사로만 서 있습니다</div></div>
+  <footer><span>기준 숫자는 팀 확정 전의 가안이며 표본이 작아 통계 증명이 아니라 방향 확인. 반쯤 찬 원은 책상 조사로 일부만 확인. 근거: docs/plan/20261215_daegu_hypothesis_v1.md</span><span class="pg"></span></footer>
+  <p class="notes">가설을 먼저 세웠고, 맞았는지는 정직하게 말씀드릴게요. 여섯 개 가설 중에 사람을 만나서 직접 확인한 건 아직 없어요. 문제 쪽은 온라인 글과 기사로만 확인했어요. 그래서 틀렸다고 볼 기준을 미리 정해 두고, 곧 인터뷰로 확인할 거예요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>5</i>해결 방안</div>
+  <h2>한 번 올리면 <em>맞는 안경원에 자료가 갑니다</em></h2>
+  <div class="body">
+<div class="tlv" style="margin-top:20px">
+  <div class="t pop" style="--d:.1s"><div class="d">10:00</div><h4>카탈로그 PDF와<br>제품 사진 올림</h4><div class="who"><span class="tag" style="background:#2b5bb5">AI</span><span class="tag grn">코드</span></div></div>
+  <div class="t pop" style="--d:.5s"><div class="d">10:20</div><h4>요약 확인<br>빈 칸만 채움</h4><div class="who"><span class="tag" style="background:#2b5bb5">AI</span><span class="tag red">사람 승인</span></div></div>
+  <div class="t pop" style="--d:.9s"><div class="d">11:00</div><h4>추천 안경원 3곳에<br>제안 보냄</h4><div class="who"><span class="tag grn">코드</span><span class="tag red">사람 승인</span></div></div>
+  <div class="t pop" style="--d:1.3s"><div class="d">다음 날</div><h4>샘플 문의가<br>쌓임</h4><div class="who"><span class="tag o">가설 H5</span></div></div>
+</div>
+<div class="row" style="gap:16px;margin-top:56px">
+  <div class="card pop" style="--d:1.6s;flex:1;background:#e5ecf9;text-align:center"><div class="k" style="color:#2b5bb5">AI</div><div style="font-size:24px;font-weight:800;margin-top:6px">쓰고 만든다</div></div>
+  <div class="card pop" style="--d:1.8s;flex:1;background:#e3efe7;text-align:center"><div class="k" style="color:var(--green)">코드</div><div style="font-size:24px;font-weight:800;margin-top:6px">확인하고 거른다</div></div>
+  <div class="card pop" style="--d:2s;flex:1;background:var(--redt);text-align:center"><div class="k" style="color:var(--red)">사람</div><div style="font-size:24px;font-weight:800;margin-top:6px">정하고 누른다</div></div>
+</div></div>
+  <footer><span>가상 사례 (제조사·안경원·제품 데이터는 시연용). 각 단계는 지금 브랜드 웹·안경원 웹 화면과 같음. AI는 자동으로 보내지 않음</span><span class="pg"></span></footer>
+  <p class="notes">해결 방법은 한 사장님의 하루로 보여 드릴게요. 오전 10시에 PDF와 사진을 올리면 AI가 요약하고 코드가 숫자를 검사해요. 사장님이 확인하면 상세페이지가 나오고, 추천 안경원 3곳에 보내요. 보내기는 꼭 사람이 눌러요. 다음 날 문의가 오는지가 저희 마지막 가설이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>5</i>해결 방안</div>
+  <h2>추천은 <em>코드가 거르고 점수를 매기고, AI는 이유만</em> 씁니다</h2>
+  <div class="body">
+<div class="step5" style="margin-top:6px">
+  <div class="st cd pop" style="--d:.1s"><div><div class="who2">코드</div><h4>① 후보 거르기</h4><p>가격대·나이대·스타일이 겹치는지</p></div></div>
+  <div class="ar">→</div>
+  <div class="st cd pop" style="--d:.5s"><div><div class="who2">코드</div><h4>② 점수</h4><p>어떤 값이 몇 점인지 기록</p></div></div>
+  <div class="ar">→</div>
+  <div class="st ai pop" style="--d:.9s"><div><div class="who2">AI</div><h4>③ 이유 쓰기</h4><p>"이 값 때문에" 한 문장</p></div></div>
+</div>
+<div class="step5" style="margin-top:16px;grid-template-columns:1fr 1fr 1fr">
+  <div class="st cd pop" style="--d:1.3s;min-height:150px;margin-right:16px"><div><div class="who2">코드</div><h4>④ 근거 확인</h4><p>매장 정보에 실제 있을 때만 표시</p></div></div>
+  <div class="st hu pop" style="--d:1.7s;min-height:150px;margin-right:16px"><div><div class="who2">사람</div><h4>⑤ 결정</h4><p>보낼 곳을 고르고 보냄</p></div></div>
+  <div class="card t pop" style="--d:2s;display:flex;flex-direction:column;justify-content:center"><div class="k">설명할 수 없는 값은 쓰지 않는다</div></div>
+</div></div>
+  <footer><span>설계: docs/agent/20261215_shop_match_v1.md, 에이전트 재설계 v1. 점수 식과 한도는 설계 문서를 따름. 규칙만 쓴 추천과 비교한 AI의 가치는 측정 전 (H4)</span><span class="pg"></span></footer>
+  <p class="notes">AI 매칭이 어떻게 고르는지 기준을 보여 드릴게요. 먼저 코드가 가격대, 나이대, 스타일이 겹치는지로 후보를 거르고 점수도 코드가 매겨요. AI는 그 결과에 이유 한 문장만 써요. 이유의 근거가 매장 정보에 진짜 있는지 코드가 다시 확인하고, 마지막 결정은 사람이 해요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>5</i>해결 방안</div>
+  <h2>어떤 데이터와 AI 기능이 <em>누구의 어떤 일을 줄이는지</em></h2>
+  <div class="body">
+<div class="mx">
+  <div class="hd">기능</div><div class="hd">쓰는 데이터</div><div class="hd">누가</div><div class="hd">줄이는 일</div>
+  <div class="rw pop" style="--d:.1s">PDF·사진 읽기</div><div class="pop" style="--d:.1s">카탈로그 PDF, 사진</div><div class="pop" style="--d:.1s">제조사</div><div class="pop" style="--d:.1s">제품 정보 직접 입력</div>
+  <div class="rw pop" style="--d:.4s">요약·공통 틀</div><div class="pop" style="--d:.4s">읽은 값 + 확인값</div><div class="pop" style="--d:.4s">제조사</div><div class="pop" style="--d:.4s">강점·말투 정하기</div>
+  <div class="rw pop" style="--d:.7s">상세페이지·카탈로그</div><div class="pop" style="--d:.7s">공통 틀 + 사양</div><div class="pop" style="--d:.7s">제조사 → 안경원</div><div class="pop" style="--d:.7s">판매처마다 자료 따로 만들기</div>
+  <div class="rw pop" style="--d:1s">AI 매칭</div><div class="pop" style="--d:1s">매장 정보 + 제품 값</div><div class="pop" style="--d:1s">양쪽</div><div class="pop" style="--d:1s">보낼 곳·고를 브랜드 찾기</div>
+  <div class="rw pop" style="--d:1.3s">샘플 문의 기록</div><div class="pop" style="--d:1.3s">안경원의 문의</div><div class="pop" style="--d:1.3s">제조사</div><div class="pop" style="--d:1.3s">보낸 뒤 반응 모름</div>
+  <div class="rw no pop" style="--d:1.6s">범위 밖</div><div class="no pop" style="--d:1.6s">결제·재고·반품</div><div class="no pop" style="--d:1.6s">-</div><div class="no pop" style="--d:1.6s">직접 다루지 않음</div>
+</div></div>
+  <footer><span>설계: 에이전트 재설계 v1, 기능 목록 v2. PDF 읽기는 시연 데이터로만 확인했고 실제 카탈로그 PDF 검증은 아직 없음</span><span class="pg"></span></footer>
+  <p class="notes">기능이 누구의 어떤 일을 줄이는지 한 장으로 정리했어요. PDF 읽기는 입력하는 수고를, 상세페이지는 판매처마다 자료를 따로 만드는 일을, 매칭은 보낼 곳과 고를 브랜드를 찾는 일을 줄여요. 결제나 재고, 반품은 저희 범위 밖이에요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>6</i>검증</div>
+  <h2>다음 이틀: <em>사람을 만나 문제 쪽 가설부터</em> 확인합니다</h2>
+  <div class="body">
+<div class="tlv" style="margin-top:20px">
+  <div class="t pop" style="--d:.1s"><div class="d">12/16</div><h4>제조사 전화 인터뷰<br>5~10곳</h4><div class="who"><span class="tag o">H1</span><span class="tag o">H6</span></div></div>
+  <div class="t pop" style="--d:.5s"><div class="d">12/16</div><h4>안경원 전화 인터뷰<br>5~10곳</h4><div class="who"><span class="tag o">H2</span></div></div>
+  <div class="t pop" style="--d:.9s"><div class="d">12/17</div><h4>실제 PDF 시험<br>매칭 평가</h4><div class="who"><span class="tag o">H3</span><span class="tag o">H4</span></div></div>
+  <div class="t pop" style="--d:1.3s"><div class="d">12/17</div><h4>팀 밖 5명<br>사용 확인</h4><div class="who"><span class="tag o">H5</span></div></div>
+</div>
+<div class="g3" style="margin-top:46px">
+  <div class="card r pop" style="--d:1.6s"><div class="k" style="color:var(--red)">H1이 틀리면</div><div style="font-size:19px;font-weight:800;line-height:1.5;margin-top:8px">"판로 연결"로 좁히고 자료 생성은 부가 기능으로</div></div>
+  <div class="card r pop" style="--d:1.9s"><div class="k" style="color:var(--red)">H6이 틀리면</div><div style="font-size:19px;font-weight:800;line-height:1.5;margin-top:8px">정부 사업 연계(대행·협력) 모델로 전환</div></div>
+  <div class="card r pop" style="--d:2.2s"><div class="k" style="color:var(--red)">H2가 틀리면</div><div style="font-size:19px;font-weight:800;line-height:1.5;margin-top:8px">영업 인력·샘플 배송 같은 다른 병목을 찾음</div></div>
+</div></div>
+  <footer><span>일정·표본·기준 숫자는 가안이며 팀 확정 전. 업체 직접 문의는 12/09에 보류했으므로 보류를 풀지 먼저 정해야 함. 인터뷰 원문·연락처는 저장소에 올리지 않음</span><span class="pg"></span></footer>
+  <p class="notes">그래서 내일부터 이틀 동안 사람을 만나요. 제조사와 안경원 각 5곳에서 10곳에 전화하고, 실제 PDF로 제작 시간을 재고, 안경원에게 추천 결과를 보여 줘요. 틀렸을 때 어떻게 바꿀지도 미리 정했어요. 자료가 막힘이 아니면 판로 연결로 좁히고, 돈을 안 쓰면 정부 사업과 엮는 쪽으로 가요.</p>
+</section>
+
+<section class="slide">
+  <div class="label"><i>6</i>검증</div>
+  <h2>강점은 <em>구조</em>에 있고, 약점은 <em class="r">검증</em>에 있습니다</h2>
+  <div class="body">
+<div class="swot">
+  <div class="card s pop" style="--d:.1s"><h3 style="color:var(--green)">S 강점</h3><ul><li>안경 전용 AI 서비스를 검색 범위에서 못 찾음</li><li>코드가 거르고 사람이 승인하는 구조</li><li>두 웹이 한 흐름으로 연결</li></ul></div>
+  <div class="card w pop" style="--d:.5s"><h3 style="color:var(--red)">W 약점</h3><ul><li>문제 쪽 직접 인터뷰 없음</li><li>시연은 가상 데이터</li><li>새 브랜드 입점 문턱은 자료만으로 안 풀릴 수 있음</li><li>1~4명 규모의 지불 의사 미확인</li></ul></div>
+  <div class="card o pop" style="--d:.9s"><h3 style="color:var(--accent)">O 기회</h3><ul><li>OEM → 자체 브랜드 전환</li><li>정부의 브랜드·마케팅 전환 지원</li><li>안경원은 설명할 수 있는 브랜드를 고름</li></ul></div>
+  <div class="card t2 pop" style="--d:1.3s"><h3>T 위협</h3><ul><li>무료 정부 지원이 대체재</li><li>도매몰이 이미 판로를 가짐</li><li>중국산 수입 증가로 고객 수 감소 가능</li><li>AI 상세페이지 도구의 낮은 가격</li></ul></div>
+</div></div>
+  <footer><span>근거: 안경 산업 실태 분석 v1, 왜 대구·가설·검증 v1. 전략 해석은 팀 판단</span><span class="pg"></span></footer>
+  <p class="notes">마지막으로 SWOT이에요. 강점은 코드가 거르고 사람이 승인하는 구조와 두 웹이 한 흐름으로 이어진다는 점이고, 약점은 솔직히 검증이에요. 기회는 자체 브랜드로 넘어가는 흐름, 위협은 무료 정부 지원과 이미 있는 도매몰이에요.</p>
+</section>
+
+<script>
+(function(){
+  // 점 지도 (617곳)
+  var box=document.getElementById('dots');
+  var tiers=[['',536],['m',45],['l',27],['xl',9]],i=0;
+  tiers.forEach(function(t){for(var k=0;k<t[1];k++){var s=document.createElement('span');if(t[0])s.className=t[0];s.style.setProperty('--i',i++);box.appendChild(s);}});
+
+  function count(el){
+    var to=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),t0=null,dur=1300;
+    function f(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('ko-KR',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(p<1)requestAnimationFrame(f);}
+    requestAnimationFrame(f);
+  }
+  function show(sl){
+    if(sl.classList.contains('in'))return;
+    sl.classList.add('in');
+    sl.querySelectorAll('[data-count]').forEach(count);
+  }
+  // 레이더 (공장 + 자체 브랜드 기준, 판단)
+  (function(){var svg=document.getElementById('radar');if(!svg)return;var N=5,cx=200,cy=200,R=140,labs=['기존 경쟁','구매자 교섭력','신규 진입','대체재','공급자 교섭력'],val=[5,5,4,3,2];
+    function pt(i,r){var a=-Math.PI/2+i*2*Math.PI/N;return[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)];}
+    var h='';for(var l=1;l<=5;l++){h+='<polygon points="'+[0,1,2,3,4].map(function(i){return pt(i,R*l/5).join(',')}).join(' ')+'" fill="none" stroke="#dddad4" stroke-width="1"/>';}
+    for(var i=0;i<N;i++){h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pt(i,R)[0]+'" y2="'+pt(i,R)[1]+'" stroke="#dddad4"/>';var p=pt(i,R+26);h+='<text x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="middle" font-size="14" font-weight="700" fill="#111">'+labs[i]+'</text>';}
+    h+='<g class="poly"><polygon points="'+val.map(function(v,i){return pt(i,R*v/5).join(',')}).join(' ')+'" fill="rgba(179,65,43,.28)" stroke="#b3412b" stroke-width="3"/>'+val.map(function(v,i){var p=pt(i,R*v/5);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#b3412b"/>';}).join('')+'</g>';
+    svg.innerHTML=h;})();
+  var slides=document.querySelectorAll('.slide');
+  // 캡처·PPT 내보내기(자동화 브라우저)에서는 끝 상태로 바로 보여 줌
+  if(navigator.webdriver||location.search.indexOf('static')>-1||!('IntersectionObserver' in window)){
+    slides.forEach(function(sl){sl.classList.add('in');sl.querySelectorAll('[data-count]').forEach(function(e){e.textContent=(+e.dataset.count).toLocaleString('ko-KR',{minimumFractionDigits:+(e.dataset.dec||0),maximumFractionDigits:+(e.dataset.dec||0)});});});
+    return;
+  }
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>=.5)show(e.target);});},{threshold:[.5]});
+  slides.forEach(function(s){io.observe(s);});
+  // 다시 보고 싶을 때: 슬라이드를 클릭하면 처음부터 다시 재생
+  slides.forEach(function(sl){sl.addEventListener('dblclick',function(){sl.classList.remove('in');void sl.offsetWidth;setTimeout(function(){show(sl);},60);});});
+})();
+</script>
+</body>
+</html>

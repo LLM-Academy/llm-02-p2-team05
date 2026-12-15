@@ -6,7 +6,7 @@
 // 블록은 상세페이지의 한 구역입니다. 넣을 블록·요소·글꼴·스킨은 blocks.js에 있습니다.
 
 const ED = { sel: [], panel: "", zoom: 0, undo: [], redo: [], of: null, clip: [], text: null, live: false, busy: false, top: 0, tab: "" };
-const FONTS = [["sans", "고딕", "var(--kr)"], ["serif", "명조", "'Nanum Myeongjo', serif"], ["black", "굵은 제목", "'Black Han Sans', var(--kr)"], ["hand", "손글씨", "'Nanum Pen Script', cursive"]];
+const FONTS = [["sans", "고딕", "'Pretendard', 'Malgun Gothic', sans-serif"], ["serif", "명조", "'Nanum Myeongjo', serif"], ["black", "굵은 제목", "'Black Han Sans', var(--kr)"], ["hand", "손글씨", "'Nanum Pen Script', cursive"]];
 const SHAPE_KINDS = [["rect", "네모"], ["round", "둥근 네모"], ["ellipse", "원"], ["tri", "세모"], ["line", "선"], ["arrow", "화살표"], ["star", "별"], ["heart", "하트"], ["bubble", "말풍선"]];
 const PATHS = { // 100×100 칸에 그린 모양
   tri: "M50 2L98 98H2Z", arrow: "M2 35H62V12L98 50L62 88V65H2Z",
@@ -15,11 +15,13 @@ const PATHS = { // 100×100 칸에 그린 모양
   bubble: "M12 4H88Q98 4 98 16V60Q98 72 88 72H46L24 96V72H12Q2 72 2 60V16Q2 4 12 4Z",
 };
 const SWATCHES = ["#111111", "#ffffff", "#c2a163", "#7a5f2c", "#efede8", "#27396b", "#8a4b00", "#2f6b4f"];
-const tabNow = () => (S.tab === "book" ? "book" : "page"); // 왼쪽 메뉴에서 고른 것
+// ED.cat: 카탈로그를 고치는 중 (catalog.js). 고친 것은 제품이 아니라 DB.cat.edit.cata 에 저장합니다.
+const tabNow = () => (ED.cat ? "cata" : S.tab === "book" ? "book" : "page"); // 왼쪽 메뉴에서 고른 것
+const editHost = () => (ED.cat ? catNow() : S);
 const blankEdit = () => ({ set: {}, del: [], add: [], hide: [], ord: [], blk: [], bh: {}, skin: "" });
-const editOf = (kind, p = S) => p.edit?.[kind] && { ...blankEdit(), ...p.edit[kind] };
+const editOf = (kind, p = kind === "cata" ? catNow() : S) => p.edit?.[kind] && { ...blankEdit(), ...p.edit[kind] };
 const hasEdit = (e) => !!e && !!(Object.keys(e.set).length || e.del.length || e.add.length || e.hide.length || e.ord.length || e.blk.length || Object.keys(e.bh).length || e.skin);
-const edited = (kind, p = S) => hasEdit(editOf(kind, p));
+const edited = (kind, p) => hasEdit(editOf(kind, p));
 // 승인한 뒤 직접 고치면 승인을 다시 받습니다. 사진이 들어갈 수 있어 짧은 값으로 줄여 비교합니다.
 function editKey(p) {
   if (!edited("page", p) && !edited("book", p)) return "";
@@ -40,16 +42,16 @@ function designKey(p) {
 const baseCache = new Map();
 const clear = (c) => c === "transparent" || /, ?0\)$/.test(c);
 function baseOf(kind) {
-  const html = kind === "book" ? bookHTML() : pageHTML(false, true);
+  const html = kind === "cata" ? catFragment(ED.catBase) : kind === "book" ? bookHTML() : pageHTML(false, true), paged = kind !== "page";
   const old = baseCache.get(kind);
   if (old && old.html === html) return old.pages;
   const host = document.createElement("div");
   host.className = "ed-src"; host.innerHTML = html;
   document.body.append(host); fitFree(host);
-  const root = host.querySelector(".fd") || host.firstElementChild, pages = [], front = S.photo || sampleOf();
+  const root = host.querySelector(".fd") || host.firstElementChild, pages = [], front = kind === "cata" ? "" : S.photo || sampleOf();
   [...root.children].filter((x) => x.tagName === "SECTION").forEach((sec, i) => {
-    const name = kind === "book" ? (i ? `p${i}` : "cover") : sec.className.split(" ")[0] || "brand";
-    if (kind === "book" || !i) { const o = (kind === "book" ? sec : root).getBoundingClientRect(); pages.push({ w: o.width, h: o.height, els: [], secs: {}, hot: [], slots: [], o }); }
+    const name = paged ? (i ? `p${i}` : "cover") : sec.className.split(" ")[0] || "brand";
+    if (paged || !i) { const o = (paged ? sec : root).getBoundingClientRect(); pages.push({ w: o.width, h: o.height, els: [], secs: {}, hot: [], slots: [], o }); }
     const page = pages[pages.length - 1], r = sec.getBoundingClientRect(), top = r.top - page.o.top, bg = getComputedStyle(sec).backgroundColor;
     page.secs[name] = top;
     if (sec.classList.contains("slot")) page.slots.push(name);
@@ -62,21 +64,28 @@ function baseOf(kind) {
       const b = { ...el.getBoundingClientRect().toJSON() }, n = (k) => parseFloat(cs[k]) || 0;
       const m = /^matrix\(([^)]+)\)/.exec(cs.transform)?.[1].split(",").map(Number);
       if (m) turn += (Math.atan2(m[1], m[0]) * 180) / Math.PI;
-      if (turn && el.offsetWidth) { // 기울어진 것은 세워서 잰 크기로
+      if (cs.writingMode.startsWith("vertical") && tag !== "section") { // 세로쓰기는 가로 글을 90도 돌린 것으로
+        const mx = b.left + b.width / 2, my = b.top + b.height / 2;
+        Object.assign(b, { left: mx - b.height / 2, top: my - b.width / 2, width: b.height, height: b.width });
+        turn += 90;
+      } else if (turn && el.offsetWidth) { // 기울어진 것은 세워서 잰 크기로
         const mx = b.left + b.width / 2, my = b.top + b.height / 2;
         Object.assign(b, { left: mx - el.offsetWidth / 2, top: my - el.offsetHeight / 2, width: el.offsetWidth, height: el.offsetHeight });
       }
       const from = page.els.length, spin = () => { if (turn) page.els.slice(from).forEach((e) => { e.r = Math.round(turn); }); };
       const x = b.left - page.o.left, y = b.top - page.o.top, pad = ["Top", "Right", "Bottom", "Left"].map((k) => n("padding" + k));
       const own = [...el.childNodes].filter((c) => !(c.nodeType === 1 && c.classList.contains("ko")));
-      const text = own.map((c) => c.textContent).join("").replace(/\s+/g, " ").trim();
+      let text = own.map((c) => c.textContent).join("").replace(/\s+/g, " ").trim();
+      if (kind === "cata" && cs.textTransform === "uppercase") text = text.toUpperCase();
       const filled = !clear(cs.backgroundColor);
+      if (kind === "cata" && el !== sec) for (const side of ["Left", "Right"]) if (n(`border${side}Width`)) // 카탈로그의 칸 나눔 세로줄
+        page.els.push({ id: id("vline"), t: "shape", k: "rect", x: side === "Left" ? x : x + b.width - n("borderRightWidth"), y, w: n(`border${side}Width`), h: b.height, fill: cs[`border${side}Color`] });
       if (el !== sec && tag !== "dd") for (const side of ["Top", "Bottom"]) if (n(`border${side}Width`)) // 가로줄
         page.els.push({ id: tag === "dt" ? `${name}/line:${text}` : id("line"), t: "shape", k: "rect", x, y: side === "Top" ? y : y + b.height - 1, w: tag === "dt" ? el.parentElement.clientWidth : b.width, h: n(`border${side}Width`), fill: cs[`border${side}Color`] });
       if (tag === "i") { if (cs.backgroundImage !== "none") page.els.push({ id: id("shade"), t: "shape", k: "gv", x, y, w: b.width, h: b.height, fill: "transparent", sc: "rgba(0, 0, 0, .75)" }); else if (filled) page.els.push({ id: id("shade"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor }); return; } // 사진 위의 어두운 막
       if (tag === "img" || tag === "svg") {
         if (filled) page.els.push({ id: id("photobg"), t: "shape", k: "rect", x, y, w: b.width, h: b.height, fill: cs.backgroundColor });
-        const xi = S.extra.findIndex((e) => e.src === el.src);
+        const xi = kind === "cata" ? -1 : S.extra.findIndex((e) => e.src === el.src);
         const src = tag === "svg" ? "data:image/svg+xml," + encodeURIComponent((el.style.color = cs.color, new XMLSerializer()).serializeToString(el)) : el.src === front ? "@front" : xi >= 0 ? "@x" + xi : el.src;
         page.els.push({ id: id("img"), t: "img", src, x: x + pad[3], y: y + pad[0], w: b.width - pad[1] - pad[3], h: b.height - pad[0] - pad[2], fit: cs.objectFit === "cover" ? "cover" : "contain", at: cs.objectPosition, blend: cs.mixBlendMode === "multiply" ? 1 : 0 });
         return spin();
@@ -87,8 +96,9 @@ function baseOf(kind) {
         const e = { id: key, t: "text", text, ko: el.querySelector(".ko")?.textContent || "", x, y: y + n("borderTopWidth"), w: b.width + 1, h: b.height, fs, fw: n("fontWeight"), c: cs.color, al: ["center", "right"].includes(cs.textAlign) ? cs.textAlign : "left", lh: cs.lineHeight === "normal" ? 1.5 : n("lineHeight") / fs };
         if (filled) Object.assign(e, { fill: cs.backgroundColor, py: pad[0], px: pad[3] });
         else Object.assign(e, { x: x + pad[3], y: e.y + pad[0], w: b.width - pad[1] - pad[3] + 1 });
+        if (kind === "cata" && b.height < fs * 2.2) { const more = fs * 1.5; if (e.al === "center") e.x -= more / 2; e.w += more; } // 한 줄 글이 글꼴 차이로 접히지 않게
         if (tag === "h2") e.bal = 1;
-        if (/^h[23]$/.test(tag)) e.font = lookOf().font;
+        if (/^h[23]$/.test(tag) && kind !== "cata") e.font = lookOf().font;
         if (root.className.includes("fd")) { const f = FONTS.find((y) => y[2].startsWith("'") && cs.fontFamily.replace(/["']/g, "").startsWith(y[2].split(",")[0].replace(/'/g, ""))); if (f) e.font = f[0]; else delete e.font; if (n("letterSpacing")) e.ls = n("letterSpacing"); }
         const href = (tag === "a" ? el : el.querySelector("a"))?.getAttribute("href");
         if (href) e.href = href;
@@ -112,7 +122,7 @@ function baseOf(kind) {
 function blocksOf(p, e, kind) {
   const tops = Object.entries(p.secs).sort((x, y) => x[1] - y[1]);
   const base = tops.map(([id, from], i) => ({ id, from, h: (tops[i + 1]?.[1] ?? p.h) - from }));
-  if (kind === "book") return base.map((b) => ({ ...b, top: b.from }));
+  if (kind !== "page") return base.map((b) => ({ ...b, top: b.from }));
   const all = [...base.filter((b) => !e.hide.includes(b.id)), ...e.blk.map((b) => ({ id: b.id, from: 0, h: b.h, blk: b }))];
   let ids = e.ord.filter((id) => all.some((b) => b.id === id));
   all.forEach((b) => { // 순서를 정한 뒤에 새로 생긴 구역은 원래 앞에 있던 구역 뒤에 둡니다
@@ -135,16 +145,16 @@ function docOf(kind, final) {
       if (!B || gone.has(b.id)) continue;
       const m = Object.hasOwn(e.set, b.id) ? e.set[b.id] : {}, bg = b.id === sec + "/bg";
       const el = { ...b, ...m, sec, x: b.x + (m.dx || 0), y: b.y - B.from + B.top + (m.dy || 0), ko: m.text === undefined ? b.ko : "" };
-      if (bg && kind !== "book") el.h = Math.max(40, b.h + numOr(e.bh[sec]));
+      if (bg && kind === "page") el.h = Math.max(40, b.h + numOr(e.bh[sec]));
       els.push(dress(el, e, m, true));
     }
     for (const B of blocks) if (B.blk) els.push(dress({ id: B.id + "/bg", sec: B.id, t: "shape", k: "rect", x: 0, y: B.top, w: p.w, h: B.h, fill: B.blk.fill || "@bg", lock: 1 }, e, {}, false));
     for (const a of e.add) {
-      if (Math.min(a.pg || 0, base.length - 1) !== i || (e.hide.includes(a.sec) && kind !== "book")) continue;
+      if (Math.min(a.pg || 0, base.length - 1) !== i || (e.hide.includes(a.sec) && kind === "page")) continue;
       els.push(dress({ ...a, y: a.y + (at.get(a.sec)?.top || 0) }, e, {}, false));
     }
     const order = new Map(els.map((x, n) => [x, x.z ?? (x.lock && x.id.endsWith("/bg") ? n - 1000 : n)]));
-    const h = kind === "book" || !blocks.length ? p.h : blocks[blocks.length - 1].top + blocks[blocks.length - 1].h;
+    const h = kind !== "page" || !blocks.length ? p.h : blocks[blocks.length - 1].top + blocks[blocks.length - 1].h;
     const hot = p.hot.filter(([id]) => at.has(id)).map(([id, n]) => [at.get(id).top, n]);
     return { ...p, h, hot, blocks, secs: Object.fromEntries(blocks.map((b) => [b.id, b.top])), els: els.sort((x, y) => order.get(x) - order.get(y)), order };
   });
@@ -225,7 +235,7 @@ function boxOf(id) {
   return { x: f.el.x, y: f.el.y, w: f.el.w, h: n.offsetHeight / scaleOf(f.pg), r: numOr(f.el.r), pg: f.pg };
 }
 
-const snap1 = () => JSON.stringify([S.edit || {}, S.look || null]);
+const snap1 = () => JSON.stringify([editHost().edit || {}, ED.cat ? null : S.look || null]);
 function keepUndo() { ED.undo = [...ED.undo, snap1()].slice(-60); ED.redo = []; }
 // light: 쓰던 도구 칸이 사라지지 않게 홍보물만 다시 그립니다
 function change(fn, light) {
@@ -235,7 +245,7 @@ function change(fn, light) {
   paint(); save();
   $('[data-ed="undo"]').disabled = false;
 }
-function myEdit() { S.edit ||= {}; return (S.edit[tabNow()] = { ...blankEdit(), ...S.edit[tabNow()] }); }
+function myEdit() { const h = editHost(); h.edit ||= {}; return (h.edit[tabNow()] = { ...blankEdit(), ...h.edit[tabNow()] }); }
 const secAt = (p, y) => [...p.blocks].reverse().find((b) => b.top <= y + 1)?.id || p.blocks[0]?.id || "";
 function patch(id, v) {
   const e = myEdit(), a = e.add.find((x) => x.id === id);
@@ -295,7 +305,7 @@ function stepEdit(back) {
   if (!from.length) return;
   to.push(snap1());
   const [edit, design] = JSON.parse(from.pop());
-  S.edit = edit; S.look = design; S.changed = [];
+  editHost().edit = edit; if (!ED.cat) S.look = design; S.changed = [];
   render();
 }
 
@@ -378,7 +388,7 @@ function insertMini(it) {
   const pages = curDoc(), k = pages[0].w / 900, h = tall(it) * k, els = it.els().map((x) => sized(x, k));
   change(() => {
     const g = els.length > 1 ? newGroup() : 0, add = (y, pg) => { ED.sel = els.map((x) => addEl({ ...x, ...(g ? { g } : {}), y: x.y + y }, { pg })); };
-    if (tabNow() === "book") { const s = viewSpot(); return add(Math.max(0, s.y - h / 2), s.pg); }
+    if (tabNow() !== "page") { const s = viewSpot(); return add(Math.max(0, s.y - h / 2), s.pg); }
     const sec = curBlock(), p = pages[0], b = p.blocks.find((x) => x.id === sec), picked = ED.sel.filter((id) => !id.endsWith("/bg")).map(boxOf).filter(Boolean);
     const inside = p.els.filter((x) => x.sec === sec && !x.id.endsWith("/bg")).map((x) => boxOf(x.id)).filter(Boolean);
     const list = picked.length ? picked : inside, end = list.length ? Math.max(...list.map((x) => x.y + x.h)) + 20 * k : b.top + 40 * k;
@@ -389,7 +399,7 @@ function insertMini(it) {
 }
 function useSkin(v) { change(() => { myEdit().skin = v; }); }
 function mapHTML() { // 오른쪽 작은 화면
-  const pages = curDoc(), book = tabNow() === "book";
+  const pages = curDoc(), book = tabNow() !== "page";
   return pages.map((p, i) => `<div class="ed-mini">${pageBox(p, i, false)}${(book ? [{ id: "", top: 0, h: p.h }] : p.blocks).map((b) => `<button type="button" ${book ? `data-go="${i}"` : `data-blk="${esc(b.id)}"`} style="top:${(b.top / p.h) * 100}%;height:${(b.h / p.h) * 100}%" aria-label="${book ? i + 1 + "쪽으로" : "블록으로 가기. 끌면 순서가 바뀝니다"}"></button>`).join("")}</div>`).join("");
 }
 function dragBlock(e, b) {
@@ -418,18 +428,19 @@ function resizeBlock(e) {
 
 function renderPage() {
   if (ED.of !== S) Object.assign(ED, { of: S, sel: [], undo: [], redo: [], top: 0 });
-  const tab = tabNow(), list = checks();
+  const tab = tabNow(), list = ED.cat ? [] : checks();
   if (ED.tab !== tab) Object.assign(ED, { tab, sel: [], top: 0 });
   ED.text = null;
   const ids = new Set(curDoc().flatMap((p) => p.els.map((x) => x.id)));
   ED.sel = ED.sel.filter((id) => ids.has(id));
-  const rail = [["skin", "디자인", "M4 4h16v16H4zM4 10h16M10 10v10"], ["block", "블록", "M4 4h16v6H4zM4 14h16v6H4z"], ["mini", "미니블록", "M4 3h16M4 21h16M4 7h16v10H4zM12 9.500v5M9.500 12h5"], ["photo", "이미지", "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8.500h.01"], ["el", "요소", "M8 3a4 4 0 1 0 .01 0M17 3l4.500 8h-9zM4 14h8v7H4zM17.500 14l3.500 2v3.500l-3.500 2-3.500-2V16z"], ["text", "텍스트", "M4 4h16v16H4zM8 8.500h8M12 8.500V16"]];
-  $("#stage").innerHTML = `<div class="ed">
+  let rail = [["skin", "디자인", "M4 4h16v16H4zM4 10h16M10 10v10"], ["block", "블록", "M4 4h16v6H4zM4 14h16v6H4z"], ["mini", "미니블록", "M4 3h16M4 21h16M4 7h16v10H4zM12 9.500v5M9.500 12h5"], ["photo", "이미지", "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M15 8.500h.01"], ["el", "요소", "M8 3a4 4 0 1 0 .01 0M17 3l4.500 8h-9zM4 14h8v7H4zM17.500 14l3.500 2v3.500l-3.500 2-3.500-2V16z"], ["text", "텍스트", "M4 4h16v16H4zM8 8.500h8M12 8.500V16"]];
+  if (ED.cat) rail = rail.filter(([k]) => k !== "skin" && k !== "block"); // 디자인은 AI가, 쪽 수는 틀이 정합니다
+  $(ED.cat ? "#cat-editor" : "#stage").innerHTML = `<div class="ed">
     <div class="bar"><span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5L4 9.500 8.500 14M4.500 9.500H14a5 5 0 0 1 0 10H9"/></svg></button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5L20 9.500 15.500 14M19.500 9.500H10a5 5 0 0 0 0 10h5"/></svg></button></span>
       ${list.length ? `<details class="ed-pop"><summary>확인할 것 ${list.length}</summary><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></details>` : ""}
-      ${S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
-      <label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
-      <button type="button" class="main" data-ed="approve">승인하기</button></div>
+      ${!ED.cat && S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
+      ${ED.cat ? `<button type="button" class="main" data-ed="cat-done">수정 끝내기</button>` : `<label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
+      <button type="button" class="sub" data-dt="done">수정 끝내기</button><button type="button" class="main" data-ed="approve">승인하기</button>`}</div>
     <div class="ed-ctx"></div>
     <div class="ed-body">
       <div class="ed-rail" role="group" aria-label="넣을 것">${rail.map(([k, t, i]) => `<button type="button" data-panel="${k}" aria-pressed="${ED.panel === k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join("")}</div>
@@ -516,11 +527,11 @@ function panelHTML() {
   if (ED.panel === "skin") return top + skinHTML();
   if (ED.panel === "data") return top + (el && ["table", "chart"].includes(el.t) ? `<p>${el.t === "table" ? "한 줄이 표의 한 줄입니다. 칸은 | 로 나눕니다." : "한 줄에 하나씩, 이름과 숫자를 쉼표로 나눠 적습니다."}</p><textarea data-k="rows" rows="10" aria-label="${name}">${esc(el.rows || "")}</textarea><button type="button" class="main">바꾸기</button>` : "<p>표나 차트를 먼저 골라 주세요.</p>");
   if (ED.panel === "photo") {
-    const mine = [["@front", srcOf("@front")], ...S.extra.map((x, i) => ["@x" + i, x.src])].filter((x) => x[1]);
+    const mine = ED.cat ? catItems().map((p) => [p.photo, p.photo]).filter((x) => x[1]) : [["@front", srcOf("@front")], ...S.extra.map((x, i) => ["@x" + i, x.src])].filter((x) => x[1]);
     if (freeView()) return top + photoKindsHTML() + "<p>새 사진은 맨 아래에 붙습니다. 다시 디자인하면 어울리는 자리로 들어갑니다.</p>";
     return top + (tabNow() === "page" ? photoKindsHTML() : "") + `<button type="button" class="sub" data-add="file">자유롭게 놓을 사진 올리기</button>${mine.length ? `<p>이 제품의 사진</p><div class="ed-grid two">${mine.map(([k, src]) => `<button type="button" data-add="i:${k}"><img src="${esc(src)}" alt="제품 사진"></button>`).join("")}</div>` : ""}<p>사진을 홍보물 위로 끌어다 놓아도 됩니다. 사진 위에 놓으면 그 사진이 바뀝니다.</p>`;
   }
-  if (ED.panel === "block" && tabNow() === "book") return top + "<p>카탈로그는 한 쪽이 정해진 크기라 블록을 넣지 않습니다. 미니블록이나 요소를 넣어 주세요.</p>";
+  if (ED.panel === "block" && tabNow() !== "page") return top + "<p>카탈로그는 한 쪽이 정해진 크기라 블록을 넣지 않습니다. 미니블록이나 요소를 넣어 주세요.</p>";
   return top + libHTML(ED.panel);
 }
 
@@ -563,8 +574,9 @@ function edAct(what) {
   if (what === "undo") return stepEdit(true);
   if (what === "redo") return stepEdit(false);
   if (what === "approve") return approvePage();
+  if (what === "cat-done") return catEditDone();
   if (what === "loose") return loosen();
-  if (what === "reset") { if (confirm("직접 고친 것을 모두 지우고 AI가 만든 처음 상태로 돌릴까요?")) change(() => { S.edit[tabNow()] = blankEdit(); }); return; }
+  if (what === "reset") { if (confirm("직접 고친 것을 모두 지우고 AI가 만든 처음 상태로 돌릴까요?")) change(() => { myEdit(); editHost().edit[tabNow()] = blankEdit(); }); return; }
   if (["in", "out", "fit"].includes(what)) {
     const now = $(".ed-pages").clientWidth / curDoc()[0].w;
     ED.zoom = what === "fit" ? 0 : Math.max(0.25, Math.min(2.5, now * (what === "in" ? 1.25 : 0.8)));
@@ -617,7 +629,7 @@ function startText(id) {
 }
 
 /* 6. 마우스와 손가락으로 옮기기·크기 바꾸기·돌리기 */
-const onEditor = () => !view && !shared && S.step === "page" && !!$(".ed-view");
+const onEditor = () => (ED.cat ? view === "cata" && !!$("#cat-editor .ed-view") : !view && !shared && DT.edit && S.step === "page" && !!$("#stage .ed-view"));
 function edPointer(e) {
   const strip = e.target.closest(".ed-map [data-blk]");
   if (strip && onEditor() && !e.button) { document.activeElement?.blur(); return dragBlock(e, strip); }
@@ -732,7 +744,7 @@ function fieldValue(f) {
   return { [k]: k === "fs" ? Math.max(6, Math.min(200, Number(f.value) || 16)) : numOr(f.value) };
 }
 function startEditor() {
-  const stage = $("#stage");
+  for (const stage of [$("#stage"), $("#full")]) { // #full 은 카탈로그를 고칠 때
   stage.addEventListener("pointerdown", edPointer);
   stage.addEventListener("dblclick", (e) => { const n = e.target.closest(".ed-view [data-el]"); if (!n || ED.text === n.dataset.el) return;
     const id = n.dataset.el, el = findEl(id).el;
@@ -781,6 +793,7 @@ function startEditor() {
   });
   stage.addEventListener("dragover", (e) => { if (onEditor()) e.preventDefault(); });
   stage.addEventListener("drop", (e) => { if (!onEditor()) return; e.preventDefault(); if (freeView()) return loosen(); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); const n = e.target.closest(".ed-view [data-el]"); if (f) placeFile(f, n && findEl(n.dataset.el)?.el.t === "img" ? n.dataset.el : undefined); });
+  }
   addEventListener("keydown", (e) => {
     if (!onEditor()) return;
     if (ED.text) { if (e.key === "Escape") document.activeElement.blur(); return; }

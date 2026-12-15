@@ -9,13 +9,56 @@ const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind && (!
 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
+// 예시 안경원이 고른 조건 (모두 지어낸 값)
+const DEMO_WANT = {
+  s1: [["fit", "material"], "중장년 손님이 많아 가벼운 테를 찾습니다", { type: ["optical"], shape: ["oval", "rect"], rim: ["full"], material: ["ti"], weight: "18", color: ["black", "silver"], moq: "50", sample: "any" }],
+  s2: [["design"], "색이 다양한 새 디자인을 찾습니다", { type: ["optical", "sun"], shape: ["round", "cat"], color: ["brown", "gold", "navy"], moq: "30", lead: "30" }],
+  s3: [["fit"], "오래 써도 편한 테를 찾습니다", { type: ["optical"], rim: ["half", "rimless"], material: ["ti", "tr"], weight: "14", sample: "free" }],
+  s4: [["design"], "20대 손님이 둥근 테를 많이 찾습니다", { shape: ["round"], material: ["ac"], color: ["brown", "black"], moq: "30" }],
+  s5: [["material"], "소재와 마감을 먼저 봅니다", { type: ["optical"], material: ["ti"], color: ["gold", "silver"], lead: "60" }],
+};
+// 지어낸 안경원 30곳을 더합니다 (실제 업체 아님). 조건은 번호에 따라 정해져 새로 고쳐도 같습니다
+const DEMO_SHOP_NAMES = ["하늘안경원", "바다안경", "도담안경원", "누리안경", "다솜안경원", "해돋이안경", "참빛안경원", "새봄안경", "푸름안경원", "모아안경", "고운안경원", "별빛안경", "한결안경원", "온누리안경", "밝음안경원", "가온안경", "은빛안경원", "단비안경", "숲속안경원", "열린안경", "맑음안경원", "이음안경", "빛나래안경원", "다정안경", "함께안경원", "포근안경", "기쁨안경원", "여울안경", "토담안경원", "나루안경"];
+// 예시 안경원이 지금 들이는 안경 (모두 지어낸 값)
+const DEMO_STOCK = {
+  s1: { type: ["optical"], shape: ["oval", "square"], rim: ["full"], material: ["ti", "ac"], color: ["black"] },
+  s2: { type: ["optical", "sun"], shape: ["round", "cat"], rim: ["full"], material: ["ac"], color: ["brown", "gold"] },
+  s3: { type: ["optical"], shape: ["oval"], rim: ["half", "rimless"], material: ["ti", "tr"], color: ["silver"] },
+  s4: { type: ["optical", "sun"], shape: ["round", "browline"], rim: ["full"], material: ["ac"], color: ["black", "brown"] },
+  s5: { type: ["optical"], shape: ["square", "rect"], rim: ["full", "half"], material: ["ti", "metal"], color: ["gold", "silver"] },
+};
+const DEMO_INTROS = ["가벼운 테를 찾습니다", "새 디자인을 자주 들입니다", "오래 써도 편한 테를 먼저 봅니다", "소재 좋은 테를 찾습니다", "학생 손님이 많아 가격을 봅니다", "소량으로 먼저 받아 보고 싶습니다", "", ""];
+function demoShop(name, i) {
+  const at = (list, step) => list[(i * step + Math.floor(i / list.length)) % list.length];
+  return [`d${i + 1}`, name, `동네 ${"FGHIJKLMNOPQRSTUVWXYZ"[i % 21]}`, at([["young"], ["middle"], ["senior"], ["young", "middle"], ["middle", "senior"]], 1), at(["low", "mid", "high"], 1),
+    at([["design"], ["fit"], ["material"], ["price"], ["fit", "material"]], 3), at(DEMO_INTROS, 3), {
+      type: at([["optical"], ["optical"], ["optical", "sun"], ["sun"], ["optical", "blue"]], 2),
+      shape: at([["oval", "rect"], ["round"], ["square"], ["cat", "round"], ["browline", "poly"], []], 5),
+      rim: at([["full"], ["full", "half"], ["rimless", "half"], []], 3),
+      material: at([["ti"], ["ac"], ["ti", "tr"], ["metal", "ti"], ["ac", "metal"]], 2),
+      color: at([["black"], ["black", "silver"], ["brown", "gold"], ["navy", "black"], ["gold", "silver"], []], 1),
+      weight: at(["14", "18", "22", ""], 3), moq: at(["30", "50", "100", ""], 1), lead: at(["30", "60", "90", ""], 3), sample: at(["free", "any", "any", ""], 1) }, {
+      type: at([["optical"], ["optical", "sun"], ["optical", "blue"]], 1),
+      shape: at([["oval", "square"], ["round", "browline"], ["rect"], ["round", "cat"], ["square", "poly"]], 2),
+      rim: at([["full"], ["full", "half"], ["full", "rimless"]], 1),
+      material: at([["ac"], ["ti", "ac"], ["metal"], ["tr", "ac"], ["ti"]], 4),
+      color: at([["black"], ["black", "brown"], ["silver", "gold"], ["brown"]], 3) }];
+}
 const demoMarket = () => ({ state: "ok", at: Infinity,
-  shops: [["s1", "담빛안경원", "동네 A", ["middle"], "high"], ["s2", "솔결안경", "동네 B", ["young", "middle"], "mid"], ["s3", "오름안경원", "동네 C", ["senior"], "mid"]].map(([id, name, area, ages, price]) => ({ id, name, area, ages, price })),
+  shops: [["s1", "담빛안경원", "동네 A", ["middle"], "high"], ["s2", "솔결안경", "동네 B", ["young", "middle"], "mid"], ["s3", "오름안경원", "동네 C", ["senior"], "mid"], ["s4", "차은안경", "동네 D", ["young"], "mid"], ["s5", "길벗안경원", "동네 E", ["middle", "senior"], "high"]].map((x) => [...x, ...DEMO_WANT[x[0]]]).concat(DEMO_SHOP_NAMES.map(demoShop))
+    .map(([id, name, area, ages, price, styles, intro, want, stock = DEMO_STOCK[id]]) => ({ id, name, area, ages, price, styles, intro, want, stock })),
   sent: [],
   asks: [
     { id: "a1", shop_id: "s1", shops: { name: "담빛안경원", area: "동네 A" }, item: "무영 M-07", color: "검정", message: "샘플 1장을 먼저 보고 싶습니다.", contact: "010-0000-0000", created_at: ago(2), seen_at: null, replied_at: null },
     { id: "a2", shop_id: "s2", shops: { name: "솔결안경", area: "동네 B" }, item: "무영 B-12", color: "", message: "", contact: "shop@example.com", created_at: ago(30), seen_at: ago(20), replied_at: ago(20) },
   ] });
+
+// 소개 글·들이는 안경·필요한 안경 칸(apps/server/sql/shops_match_v1.sql)을 아직 만들지 않았으면(42703) 빼고 읽습니다.
+async function loadShops() {
+  const read = (more) => sb.from("shops").select("id,name,area,ages,price,styles" + more).order("name").limit(200);
+  const out = await read(",intro,want,stock");
+  return out.error?.code === "42703" ? read("") : out;
+}
 
 // 로그인한 사람이 바뀌거나 관련 화면을 열 때 부릅니다. 30초 안에는 다시 묻지 않습니다.
 async function loadMarket(force) {
@@ -24,7 +67,7 @@ async function loadMarket(force) {
   const id = USER.id, now = { ...MK, state: "wait" };
   MK = now;
   const [shops, sent, asks] = await Promise.all([
-    sb.from("shops").select("id,name,area,ages,price").order("name").limit(200),
+    loadShops(),
     sb.from("proposals").select("id,shop_id,item_key,item,message,sent_at,seen_at").eq("maker_id", id),
     sb.from("inquiries").select("id,shop_id,item_key,item,color,message,contact,created_at,seen_at,replied_at,shops(name,area)").eq("maker_id", id).order("created_at", { ascending: false }).limit(200),
   ]).catch((error) => [{ error }, {}, {}]);
@@ -33,7 +76,7 @@ async function loadMarket(force) {
   // PGRST205·42P01: 표가 아직 없음
   MK = e ? { ...MK, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", at: Date.now() }
     : { state: "ok", at: Date.now(), shops: shops.data.filter((x) => x.id !== id), sent: sent.data, asks: asks.data };
-  if (view === "sent" || (view === "send" && document.activeElement?.id !== "sf-text")) return render(); // 판매처 고르기는 안경원 목록을 받아야 그릴 수 있음. 글을 적는 중이면 그대로 둡니다
+  if (view === "sent" || view === "match" || (view === "send" && document.activeElement?.id !== "sf-text")) return render(); // 판매처 고르기는 안경원 목록을 받아야 그릴 수 있음. 글을 적는 중이면 그대로 둡니다
   paintMarket();
 }
 function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; }

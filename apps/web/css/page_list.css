@@ -4,20 +4,36 @@
 .pg ul { list-style: none; margin: 0; padding: 0; }
 .pg .state { font-size: 14px; white-space: nowrap; }
 
-/* 새로 만들기 */
-.pg-new { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 36px; align-items: end; margin-bottom: 24px; padding: 20px 24px; border-radius: 4px; background: #e8ebed; }
-.pg-new > div { align-self: start; }
-.pg-new > .main { grid-column: 1 / -1; justify-self: end; }
-.wide .pg-new h2 { margin: 0 0 10px; font-size: 18px; }
-.pg-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-.pg-pick { display: grid; gap: 6px; padding: 6px 6px 8px; border-radius: 4px; background: #fff; font-size: 15px; text-align: center; box-shadow: inset 0 0 0 1px #c4cbcf; }
-.pg-pick .mn-pic { width: 84px; height: 60px; }
+/* 새로 만들기: 제품이 위, 판매처가 아래. 칸 바탕 없이 여백으로 나누고 번호(1, 2)로 순서를 보여 줍니다 */
+.pg-new { display: grid; gap: 44px; margin-bottom: 24px; padding-top: 8px; counter-reset: step; }
+.pg-new > div { counter-increment: step; }
+.pg-new > .main { justify-self: end; min-width: 260px; min-height: 60px; font-size: 19px; }
+.wide .pg-new h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 22px; }
+.wide .pg-new h2 small { color: #525557; font-size: 16px; font-weight: 400; }
+.pg-new h2::before { content: counter(step); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #14181b; color: #fff; font-size: 17px; }
+.pg-new .in-must { margin-left: 0; }
+.pg-picks { display: flex; flex-wrap: wrap; gap: 14px; }
+.pg-pick { position: relative; display: grid; gap: 10px; padding: 10px 10px 12px; border-radius: 4px; background: #fff; font-size: 17px; text-align: center; box-shadow: inset 0 0 0 1px #c4cbcf; }
+.pg-pick .mn-pic { width: 148px; height: 106px; }
 .pg-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #51626f; font-weight: 700; }
+/* 고른 것에는 체크 표시 */
+.pg-pick[aria-pressed="true"]::after, .pg-new .bf-chips button[aria-pressed="true"]::before { content: ""; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center / 70% no-repeat; }
+.pg-pick[aria-pressed="true"]::after { position: absolute; top: -9px; right: -9px; width: 28px; height: 28px; border-radius: 50%; background-color: #51626f; box-shadow: 0 0 0 3px #fff; }
 .pg-plus .mn-pic { display: grid; place-items: center; font-size: 28px; }
 .pg .bf-chips { margin: 0; }
 .pg .bf-chips button { font-size: 16px; }
 .pg .bf-chips button[aria-pressed="true"] { background: #51626f; color: #fff; box-shadow: none; }
 .pg .bf-chips button:disabled { background: none; color: #5c6469; cursor: default; box-shadow: inset 0 0 0 1px #c4cbcf; }
+.pg-new .bf-chips { gap: 12px; }
+.pg-new .bf-chips button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 22px; color: #14181b; font-size: 18px; box-shadow: inset 0 0 0 1px #c4cbcf; }
+.pg-new .bf-chips button[aria-pressed="true"] { color: #fff; font-weight: 700; box-shadow: none; }
+.pg-new .bf-chips button[aria-pressed="true"]::before { width: 20px; height: 20px; background-size: 100%; }
+/* 이미 만든 판매처: 단추 아래 한 줄 */
+.pg-made { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 18px 0 0; color: #525557; font-size: 16px; }
+.pg-made b { margin-right: 4px; color: #14181b; font-weight: 600; }
+.pg-made span { padding: 4px 12px; border-radius: 4px; background: #eef0f2; }
+.pg-all { margin: 0; color: #525557; font-size: 17px; }
+.pg-all + .pg-made { margin-top: 14px; }
 
 /* 거르기, 정렬, 보기 */
 .pg-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
@@ -49,7 +65,7 @@
 .pg-rows .mn-sheet { height: 84px; }
 .pg-rows li > :is(.main, .sub) { min-height: 44px; padding: 8px 12px; font-size: 16px; }
 
-@media (max-width: 1100px) { .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pg-new { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 820px) {
   .pg-album { grid-template-columns: minmax(0, 1fr); }
   .pg-rows .pg-th { display: none; }
@@ -58,6 +74,10 @@
   .pg-rows .mn-sheet { grid-column: 1; grid-row: 1 / 5; }
   .pg-rows li > :is(.main, .sub) { grid-column: 3; grid-row: 1 / 5; }
   .pg-album .mn-sheet { height: 440px; }
+  .pg-new { gap: 32px; }
+  .pg-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pg-pick .mn-pic { width: 100%; height: auto; aspect-ratio: 7 / 5; }
+  .pg-new > .main { justify-self: stretch; }
 }
 
 /* 제품 고르기 화면의 제작 버튼: 다른 버튼과 같은 둥근 모서리 */

@@ -10,6 +10,7 @@ const pgState = (x) => `<span class="state${x.ok ? "" : " info"}">${x.ok ? "승�
 function pgNewHTML() {
   if (!PG.open) return "";
   const list = goodsList().filter(([p]) => confirmed(p)), p = DB.items[PG.item], n = PG.ks.size;
+  const made = KINDS.filter(([k]) => p && kvHas(p, k)), rest = KINDS.filter((x) => !made.includes(x)); // 이미 만든 판매처는 단추에서 빼고 아래 한 줄로
   const pics = list.map(([x, i]) => `<button type="button" class="pg-pick" data-pg="item" data-v="${i}" aria-pressed="${PG.item === i}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span>${esc(nameOf(x))}</button>`).join("");
   return `<section class="pg-new" aria-label="새로 만들기"><div><h2>제품${MUST_HTML}${list.length < goodsList().length ? " <small>정보를 확인한 제품만 나옵니다</small>" : ""}</h2><div class="pg-picks">${pics}<button type="button" class="pg-pick pg-plus" data-do="new"><span class="mn-pic">+</span>새 제품</button></div></div>
     <div><h2>판매처${MUST_HTML} <small class="pg-sub">여러 곳을 골라도 됩니다</small></h2><div class="bf-chips">${KINDS.map(([k, t]) => { const has = p && kvHas(p, k); return `<button type="button" data-pg="ks" data-v="${k}" aria-pressed="${PG.ks.has(k)}"${has ? " disabled" : ""}>${t}${has ? " (만듦)" : ""}</button>`; }).join("")}</div></div>
@@ -40,12 +41,12 @@ document.addEventListener("click", (e) => {
   if (pg === "go") {
     const p = DB.items[PG.item], ks = KINDS.map(([k]) => k).filter((k) => PG.ks.has(k) && !kvHas(p, k));
     if (!ks.length) return;
-    DB.at = PG.item; S = p; for (const k of ks) kvUse(p, k); kvUse(p, ks[0]);
-    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return act("page");
+    DB.at = PG.item; S = p;
+    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return kvMake(p, ks);
   }
   const top = $("#full").scrollTop;
   if (pg === "new") PG.open = !PG.open;
-  else if (pg === "item") { PG.item = Number(v); for (const k of [...PG.ks]) if (kvHas(DB.items[PG.item], k)) PG.ks.delete(k); }
+  else if (pg === "item") { PG.item = Number(v); const b = bestKind(DB.items[PG.item]); PG.ks = new Set(kvHas(DB.items[PG.item], b) ? [] : [b]); }
   else if (pg === "ks") PG.ks.has(v) ? PG.ks.delete(v) : PG.ks.add(v);
   else PG[pg] = v;
   render(); $("#full").scrollTop = top;
