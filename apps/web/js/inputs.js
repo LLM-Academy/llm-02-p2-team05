@@ -25,14 +25,14 @@ function formHTML() {
   const has = S.a.photo !== undefined;
   return `<div class="wide in"><div class="head"><h1>파일 올리기</h1></div>
     <section class="in-photo"><div class="pic">${has ? productImage() : "<span>정면 사진</span>"}</div><div><h2>안경 정면 사진${MUST_HTML}</h2><p>흰 종이 위에서 휴대폰으로 찍은 사진이면 됩니다.</p>
-      <p class="acts"><button type="button" class="${has ? "sub" : "main"}" data-do="upload">${has ? "사진 바꾸기" : "사진 올리기"}</button><button type="button" class="link" data-fset="photo" data-v="sample" aria-pressed="${S.a.photo === "sample"}">예시 안경으로 해 보기</button></p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}${shotsHTML()}</div></section>
+      <p class="acts"><button type="button" class="${has ? "sub" : "main"}" data-do="upload">${has ? "사진 바꾸기" : "사진 올리기"}</button><button type="button" class="link" data-fset="photo" data-v="sample" aria-pressed="${S.a.photo === "sample"}">예시 안경으로 해 보기</button></p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}${eyeHTML()}${shotsHTML()}</div></section>
     ${readHTML()}<div class="kd-bar"><p>${has ? "" : "정면 사진은 홍보물을 만들 때 꼭 필요합니다."}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
 }
 
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
 const inRow = (k, cap, v, w) => {
   const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, none = MUST.includes(k) ? "필수, 아직 없음" : "아직 없음"; IN.was[k] = v;
-  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : ""}</dd></div>`;
+  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
 };
 // 강점: 적은 값에서 바로 뽑습니다. 근거가 없는 말은 근거를 적어 달라고 알립니다. [강점, 근거, 직접 적은 것의 번호]
 function inStrong() {
@@ -137,6 +137,10 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const { in: what, v } = b.dataset, [w, i] = v.split(":");
   if (what === "own") return inAddOwn(v);
+  if (what === "rec-take") { // 추천한 보기를 모두 고릅니다
+    const rec = v === "strengths" ? strengthRec() : prideRec(), now = (v === "strengths" ? bGet(v) : S.a[v]) || [], add = rec.picks.map((p) => p.key).filter((x) => !now.includes(x));
+    return v === "strengths" ? setBrandField(v, [...now, ...add]) : setField(v, [...now, ...add]);
+  }
   if (what === "unown") { setOwn(w, own(w).filter((_, n) => n !== Number(i))); save(); liveSoon(); return inPaint(w); }
   if (what === "to") return inTo(v);
   if (what === "ask") { // 성적서가 있어도 확인하기 전까지는 홍보물에 쓰지 않습니다
@@ -145,7 +149,8 @@ document.addEventListener("click", (e) => {
   }
   if (what === "brand") { IN.brand = v; render(); $("#full").scrollTop = 0; document.querySelector(`.in-tabs [data-v="${v}"]`)?.focus({ preventScroll: true }); }
 });
-document.addEventListener("change", (e) => { if (e.target.dataset?.own) e.stopPropagation(); }, true); // 강점 칸은 "추가"를 눌러야 저장
+document.addEventListener("change", (e) => { if (e.target.dataset?.own) e.stopPropagation(); }, true);
+document.addEventListener("toggle", (e) => { const k = e.target.dataset?.recMore; if (k) REC.more[k] = e.target.open; }, true); // "다른 보기"를 펼쳐 둔 채로 다시 그립니다 // 강점 칸은 "추가"를 눌러야 저장
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.target.dataset?.own) { e.preventDefault(); e.stopPropagation(); inAddOwn(e.target.dataset.own); } }, true);
 document.addEventListener("input", (e) => { // 글자를 칠 때마다 오른쪽만 다시 그립니다
   const f = e.target, id = f.form?.id, k = f.name;

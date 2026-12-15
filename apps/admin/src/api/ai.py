@@ -142,6 +142,8 @@ AGENTS = {  # 기능 주소 → 화면에 보일 이름 (apps/server/src/agent/t
     "/ai/kind": "유형 추천",
     "/ai/live": "적는 동안 확인",
     "/ai/brands": "브랜드·안경 추천 (안경원)",
+    "/ai/look": "사진 판독 (테 모양·소재)",
+    "/ai/strengths": "브랜드 강점 추천",
     "/ai/copy": "문구 쓰기·검수",
     "/ai/design": "상세페이지 디자인",
     "/ai/message": "영업 문구",

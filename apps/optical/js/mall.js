@@ -31,6 +31,8 @@ const CAT_BRAND = [
 const matsOf = (id) => [...new Set(itemsOf(id).map((x) => x.material).filter(Boolean))];
 const usesOf = (id) => [...new Set(itemsOf(id).map((x) => x.use).filter(Boolean))];
 const kindsOf = (id) => [...new Set(itemsOf(id).map((x) => x.short || x.material).filter(Boolean))].join(", ");
+// 주요 소재: 제품 수가 많은 소재 순으로 최대 2개
+const mainKinds = (id) => { const c = {}; itemsOf(id).forEach((x) => { const m = x.short || x.material; if (m) c[m] = (c[m] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => k).join(", "); };
 const OLD_M = { titanium: "티타늄", acetate: "아세테이트", metal: "금속", soft: "플라스틱" }; // 예전 주소 #items?m=
 // 주소에서 고른 값. 분류마다 하나씩
 
@@ -208,10 +210,11 @@ function listPage(view, q) {
 }
 
 /* 홈 배너 (프로토타입 v2): 3장이 5초마다 넘어가고, 화살표·점으로 넘기거나 끌어서 넘김. 가리키고 있거나 끌 때는 멈춤 */
+// 홈 카드: 원래 배너의 색(#5a3d3d·#3a4a44·#2b2a27 계열)을 그라데이션 없이 연하게 한 단색. shape는 안경 선그림(art)의 모양
 const SLIDES = [
-  { t: "매장에 들일 안경을 찾는다면", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "linear-gradient(120deg,#2b2a27,#6b5a3a)" },
-  { t: "새로 들어온 안경", d: "티타늄·아세테이트 신제품을 먼저 확인하세요.", go: "items", cta: "제품 보기", bg: "linear-gradient(120deg,#3a4a44,#7f9489)" },
-  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "linear-gradient(120deg,#5a3d3d,#b98b7b)" },
+  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "#14181b", fg: "#ffffff" },
+  { t: "새로 들어온 안경", d: "티타늄·아세테이트 신제품을 먼저 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff" },
+  { t: "매장에 들일 안경을 찾는다면", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b" },
 ];
 const NS = SLIDES.length;
 const SL = { pos: 1, hover: false, drag: null, moved: false }; // pos: 트랙 위치 (1~3이 실제 배너, 0과 4는 복제)
@@ -316,11 +319,8 @@ const brandRow = (b, fit) => `<a class="b-row" href="#brand/${b.id}"><span class
 const PAGE = {
   home() {
     if (!ITEMS.length) return empty("곧 안경이 올라옵니다");
-    const secRow = (title, to) => `<div class="sec-row"><h3 class="sec-h">${title}</h3>${link(to, "전체 보기 →", "more-link")}</div>`;
-    const brandCard = (b) => `<li><a class="card hcard" href="#brand/${b.id}"><b>${esc(b.name)}</b><small>${esc(b.price)} · ${esc(b.origin)}</small><small class="sub">${esc(kindsOf(b.id))}</small><small class="sub">제품 ${itemsOf(b.id).length}개</small></a></li>`;
-    return side("home", "", bannerHTML()
-      + secRow("브랜드", "brands") + `<ul class="cards">${allOf("brands").map(brandCard).join("")}</ul>`
-      + secRow("새로 들어온 안경", "items") + cards(ITEMS.slice(0, 4)));
+    // 배너 3개를 카드로 바꿈 (SLIDES와 같은 글·색). 카드 아래에 검색창을 둠 (placeSearch)
+    return side("home", "", `<ul class="home-cards">${SLIDES.map((sl) => `<li><a class="home-card" href="#${sl.go}" style="background:${sl.bg};color:${sl.fg}"><b>${sl.t}</b><small>${sl.d}</small><span>${sl.cta} →</span></a></li>`).join("")}</ul><div class="home-search" id="home-search"></div>`);
   },
   inbox(_, q) { // 제안·문의 페이지: 받은 제안, 보낸 샘플 문의
     const cur = INBOX_TABS.find(([k]) => k === q.get("tab")) || INBOX_TABS[0];
@@ -425,23 +425,19 @@ const waitText = () => ({ idle: "불러오는 중입니다.", wait: "불러오�
 let OPEN_MENU = ""; // 열린 드롭다운: "inbox"(제안·문의), "match"(맞춤 추천), ""(닫힘)
 const MAIL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const MATCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.1 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-function paintSent() { // 두 버튼: 제안·문의 / 맞춤 추천. 누르면 그 묶음의 숫자가 아래로 펼쳐짐
-  const stat = $("#my-stats");
-  if (!stat) return;
-  const n = MD.state === "ok" ? newCount() : 0;
-  const group = (key, label, icon, rows, more, hot) => {
-    const open = OPEN_MENU === key;
-    return `<div class="inbox-group"><button type="button" class="inbox-btn${hot ? " hot" : ""}" data-menu="${key}" aria-expanded="${open}" aria-controls="menu-${key}">${icon}<span>${label}</span>${hot ? `<em>${hot}</em>` : ""}</button>`
-      + `<div class="inbox-menu" id="menu-${key}"${open ? "" : " hidden"}>${rows.map(([tt, , v]) => `<div class="im-row"><span>${tt}</span><b>${v}</b></div>`).join("")}<a class="im-all" href="${more}">자세히 보기 →</a></div></div>`;
-  };
-  stat.innerHTML = group("inbox", "제안·문의", MAIL_ICON, [["받은 제안", "#inbox?tab=new", n], ["보낸 샘플 문의", "#inbox?tab=sent", MD.asks.length]], "#inbox?tab=new", n)
-    + group("match", "맞춤 추천", MATCH_ICON, [["맞춤 안경", "#picks", itemPicks().length], ["맞춤 브랜드", "#picks", picks().length]], "#picks", 0);
+function paintSent() { // 내 매장: 받은 제안, 보낸 샘플 문의 칸을 채움 (매장 정보 위쪽)
+  const pr = $("#my-proposals"), as = $("#my-asks");
+  if (pr) pr.innerHTML = propList();
+  if (as) as.innerHTML = sentList();
 }
+// 검색창은 홈에서만 카드 아래로 옮기고, 다른 화면에서는 위쪽 줄(헤더)에 둠
+function restoreSearch() { const f = $("#search"), tools = $(".tools"); if (f && tools && f.parentElement !== tools.parentElement) tools.before(f); }
+function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (base === "home" && slot) slot.appendChild(f); }
 const sentList = () => {
-  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b>${pill(a.local ? "예시, 전달 안 됨" : a.replied_at ? "브랜드가 답장함" : a.seen_at ? "브랜드가 확인함" : "보냄", a.seen_at || a.replied_at ? "ok" : "")}</div><p class="peek">${esc(a.brand)}, ${dayOf(a.created_at)}${a.color ? `, ${esc(a.color)}` : ""}</p>${a.message ? `<p class="peek">${esc(a.message)}</p>` : ""}</div></li>`;
+  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "ok") : pill("안읽음")}</span></li>`;
   return MD.asks.length ? `<ul class="sent">${MD.asks.map(row).join("")}</ul>` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
 };
-const propList = () => MD.proposals.length ? `<ul class="plist">${MD.proposals.map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b> ${askOf(p.itemId) ? pill("문의함", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}<small class="peek">${esc(p.item)}, ${dayOf(p.sent_at)}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
+const propList = () => MD.proposals.length ? `<ul class="plist">${MD.proposals.map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 샘플 문의", sentList]]; // 제안·문의 페이지의 두 구역
@@ -476,7 +472,9 @@ function paintMall(force) {
   const p = (base === "item" && MD.proposals.find((x) => x.id === (q.get("from") || id))) || (base === "proposals" && q.get("p") && MD.proposals.find((x) => x.id === q.get("p"))); // 열어 본 제안
   if (p) see(p);
   const html = PAGE[base](id, q);
+  restoreSearch(); // 검색창이 지워지지 않게 먼저 헤더로 빼 둠
   page.innerHTML = html.includes("with-side") ? html : side("", "", html); // 모든 화면에 카테고리 서랍을 둠
+  placeSearch(base);
   const w = page.querySelector(".with-side");
   $("#category-toggle")?.setAttribute("aria-expanded", String(!!w && !w.classList.contains("closed")));
   $("#category-toggle")?.classList.toggle("off", !!w?.classList.contains("col")); // 왼쪽에 카테고리가 이미 있으면 ☰ 숨김

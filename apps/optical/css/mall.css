@@ -7,6 +7,34 @@ a { color: inherit; }
 h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
 :is(a, button, summary, input, textarea):focus-visible { outline: 3px solid var(--warm-dark); outline-offset: 2px; }
 summary { list-style: none; cursor: pointer; }
+/* 홈 카드 (배너 3장을 카드로) */
+.home-cards { list-style: none; margin: 8px 0 28px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.home-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 360px; padding: 36px 32px; border-radius: var(--r-lg); background: var(--warm); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); }
+.inbox-pair .pl-item { display: block; margin-top: 4px; }
+.inbox-pair .tag-tr { position: absolute; top: 14px; right: 14px; }
+.inbox-pair .tag-br { position: absolute; bottom: 14px; right: 14px; }
+.inbox-pair.grid .plist li, .inbox-pair.grid .sent li { position: relative; }
+.inbox-pair.grid .sent li { padding-bottom: 44px; }
+.home-card b { font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: inherit; }
+.home-card small { font-size: 16px; line-height: 1.5; color: inherit; }
+.home-card span { font-size: 16px; font-weight: 600; color: inherit; }
+.home-search { display: flex; justify-content: center; margin: 0 0 32px; }
+.home-search #search { justify-self: center; }
+@media (max-width: 820px) { .home-cards { grid-template-columns: 1fr; } .home-card { min-height: 220px; } }
+/* 접기·펼치기 카드 (내 매장의 매장 정보, 로그인 방법) */
+details.card > summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+details.card > summary::after { content: "▾"; color: var(--sub); font-size: 18px; line-height: 1; }
+details.card[open] > summary::after { content: "▴"; }
+.logout-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* 받은 제안·보낸 샘플 문의: 두 칸 나눔. 후보 A "list"(줄 형식), 후보 B "grid"(칸 형식) */
+.inbox-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.inbox-pair > .card { min-width: 0; }
+@media (max-width: 820px) { .inbox-pair { grid-template-columns: 1fr; } }
+.inbox-pair.grid .plist, .inbox-pair.grid .sent { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.inbox-pair.grid .plist li, .inbox-pair.grid .sent li { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
+.inbox-pair.grid .plist li a { flex-direction: column; align-items: flex-start; border-bottom: 0; padding: 0; }
+.inbox-pair.grid .sent li .art { width: 100%; }
+@media (max-width: 820px) { .inbox-pair.grid .plist, .inbox-pair.grid .sent { grid-template-columns: 1fr; } }
 summary::-webkit-details-marker { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -535,6 +563,7 @@ li.set > .sub { align-self: flex-start; }
 .cards .hcard b { font-size: 16px; font-weight: 700; }
 .cards .hcard small { color: var(--ink-2); font-size: 13px; }
 .cards .hcard small.sub { color: var(--sub); }
+.cards .hcard small.sub.kinds { min-width: 0; max-width: 100%; height: auto; min-height: 44px; padding: 8px 16px; line-height: 1.4; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 820px) {
   /* 휴대폰 머리글: 1줄 (카테고리 버튼, 로고, 계정), 2줄 (맞춤 추천 알약), 3줄 (검색). eyewear 바로가기는 데스크톱에서만 */
   .top > .category-toggle { grid-column: 1; grid-row: 1; }
