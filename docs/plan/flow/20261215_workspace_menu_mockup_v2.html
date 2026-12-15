@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작업실 기능형 시안 v2</title>
+<style>
+  :root { --ink: #14181b; --steel: #525557; --line: #d8dbdd; --mist: #f6f9fa; --main: #51626f; --ok: #4d6b2f; --okbg: #e8f1e4; --warn: #8a4b00; --warnbg: #fbefdc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.55 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: #eef1f3; }
+  .note { max-width: 1180px; margin: 24px auto 8px; padding: 0 16px; color: var(--steel); font-size: 14px; }
+  .note b { color: var(--ink); }
+  .frame { max-width: 1180px; margin: 12px auto 40px; display: grid; grid-template-columns: 228px minmax(0, 1fr); background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 720px; }
+
+  /* 왼쪽 메뉴: 이동 전용 */
+  aside { border-right: 1px solid var(--line); padding: 18px 12px; }
+  aside .logo { font-weight: 800; letter-spacing: .04em; font-size: 20px; padding: 0 10px 14px; }
+  aside a, aside .grp > button { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; padding: 9px 10px; border: 0; border-radius: 6px; background: none; color: var(--ink); text-decoration: none; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+  aside .sub a { padding-left: 26px; font-weight: 500; color: #3a4248; }
+  aside a.on { background: #e8eef2; font-weight: 700; box-shadow: inset 3px 0 var(--main); }
+  aside .grp > button::after { content: "▾"; color: var(--steel); font-size: 12px; }
+  aside .grp.closed > button::after { content: "▸"; }
+  aside .grp.closed .sub { display: none; }
+  aside .must { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--main); color: #fff; font-size: 12px; font-weight: 700; }
+  aside .label { margin: 16px 10px 4px; font-size: 13px; color: var(--steel); }
+  aside .sep { height: 1px; background: var(--line); margin: 14px 10px 0; }
+
+  /* 내 작업실 */
+  main { padding: 26px 30px 36px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  main h1 { margin: 0; font-size: 28px; }
+  .head p { margin: 0; color: var(--steel); font-size: 14px; }
+  .todo { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; background: #fff; }
+  .box h2 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .box > p.hint { margin: 0 0 12px; color: var(--steel); font-size: 13px; }
+  .tag { padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--warnbg); color: var(--warn); }
+  .tag.ok { background: var(--okbg); color: var(--ok); }
+
+  /* 1. 브랜드 정보 바로 입력 */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .fields label { display: grid; gap: 4px; font-size: 13px; color: var(--steel); }
+  .fields input { height: 40px; padding: 0 10px; border: 1px solid #c9d0d5; border-radius: 4px; font: inherit; font-size: 15px; color: var(--ink); }
+  .fields input:focus { outline: 2px solid var(--main); outline-offset: -1px; }
+  .row { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .prog { font-size: 13px; color: var(--steel); }
+  .btn { min-height: 40px; padding: 7px 16px; border: 0; border-radius: 4px; background: var(--main); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:disabled { background: #b9c3ca; cursor: default; }
+  .btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+  /* 오른쪽: 빠른 상태 */
+  .stats { display: grid; gap: 10px; align-content: start; }
+  .stat { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .stat b { font-size: 22px; }
+  .stat small { color: var(--steel); font-size: 13px; }
+  .stat .btn { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+
+  /* 2. 제품 선택 → 카탈로그 */
+  .products { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pcard { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; cursor: pointer; }
+  .pcard input { position: absolute; top: 10px; left: 10px; width: 18px; height: 18px; accent-color: var(--main); }
+  .pcard .img { aspect-ratio: 4/3; border-radius: 4px; background: var(--mist); display: grid; place-items: center; color: var(--steel); font-size: 13px; }
+  .pcard.sel { border: 1.5px solid var(--main); background: #f4f7f9; }
+  .pcard small { color: var(--steel); font-size: 13px; }
+  .drop { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border: 1.5px dashed #b9c3ca; border-radius: 8px; color: var(--steel); font-size: 14px; }
+  .actions { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .actions p { margin: 0; color: var(--steel); font-size: 14px; }
+
+  /* 3. 보낸 기록 */
+  .list { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .list h2 { margin: 0; padding: 12px 16px; font-size: 16px; background: var(--mist); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .item:last-child { border-bottom: 0; }
+  .item small { color: var(--steel); }
+  .item .btn.line { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+  .done { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 6px; background: var(--okbg); color: var(--ok); font-size: 14px; }
+  .done.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>시안 v2 · 내 작업실을 실제로 쓰는 화면으로</b><br>
+  왼쪽 메뉴는 이동만 합니다. 내 작업실에서는 <b>브랜드 정보 바로 입력</b>, <b>제품 골라서 카탈로그 만들기</b>, <b>보낸 기록 확인</b>을 이 화면에서 끝냅니다. 필수 입력을 다 채우면 아래 버튼이 살아납니다. (동작은 시안용 화면 흉내입니다.)
+</div>
+
+<div class="frame">
+  <aside>
+    <div class="logo">EYEON</div>
+    <a class="on" href="#">내 작업실</a>
+    <div class="grp">
+      <button type="button">브랜드 정보 <span class="must">필수 4</span></button>
+    </div>
+    <a href="#">내 제품</a>
+
+    <div class="sep"></div>
+    <div class="grp" data-grp>
+      <button type="button">안경원에 제안하기</button>
+      <div class="sub"><a href="#">카탈로그 만들기</a><a href="#">안경원에 보내기</a></div>
+    </div>
+    <div class="grp closed" data-grp>
+      <button type="button">도매몰에 올리기</button>
+      <div class="sub"><a href="#">상세페이지 만들기</a><a href="#">도매몰 등록</a></div>
+    </div>
+
+    <div class="sep"></div>
+    <p class="label">추가 서비스</p>
+    <a href="#">착용샷 만들기</a>
+  </aside>
+
+  <main>
+    <div class="head">
+      <h1>내 작업실</h1>
+      <p>마지막 저장 · 오늘 14:20</p>
+    </div>
+
+    <div class="todo">
+      <div>
+        <section class="box" id="brand">
+          <h2>브랜드 정보 <span class="tag" id="btag">4개 비어 있음</span></h2>
+          <p class="hint">모든 제품 화면에 들어가는 정보입니다. 여기서 바로 적으면 됩니다.</p>
+          <div class="fields">
+            <label>회사명<input data-f placeholder="예: 아이온 안경"></label>
+            <label>담당자<input data-f placeholder="예: 홍길동"></label>
+            <label>연락처<input data-f placeholder="예: 010-0000-0000"></label>
+            <label>주 고객층<input data-f placeholder="예: 30~50대 직장인"></label>
+          </div>
+          <div class="row">
+            <span class="prog" id="prog">0 / 4 입력</span>
+            <button class="btn" type="button" id="save" disabled>저장</button>
+          </div>
+          <div class="done" id="bdone">브랜드 정보를 저장했습니다. 이제 제품으로 카탈로그를 만들 수 있습니다.</div>
+        </section>
+
+        <section class="box" id="prod" style="margin-top:14px">
+          <h2>제품 고르기 <span class="tag ok" id="ptag">0개 선택</span></h2>
+          <p class="hint">카탈로그에 넣을 제품을 체크하세요. 여러 개를 함께 보낼 수 있습니다.</p>
+          <div class="products">
+            <label class="pcard sel"><input type="checkbox" checked><div class="img">정면 사진</div><b>무영 M-07</b><small>사진 3장 · 준비 완료</small></label>
+            <label class="pcard"><input type="checkbox"><div class="img">정면 사진</div><b>무영 B-12</b><small>사진 2장 · 설명 보완 필요</small></label>
+            <label class="pcard"><input type="checkbox"><div class="img">정면 사진</div><b>아리 T-03</b><small>사진 1장 · 착용샷 없음</small></label>
+          </div>
+          <div class="drop"><span>제품을 더 올리려면 정면 사진을 끌어다 놓으세요</span><button class="btn line" type="button">사진 고르기</button></div>
+          <div class="actions">
+            <p id="need">선택한 제품으로 카탈로그를 만듭니다.</p>
+            <button class="btn" type="button" id="cata" disabled>선택 제품으로 카탈로그 만들기</button>
+          </div>
+          <div class="done" id="cdone">카탈로그 만들기 화면으로 이어집니다. (시안)</div>
+        </section>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div><small>내 제품</small><br><b>3</b> 개</div><button class="btn line" type="button">제품 추가</button></div>
+        <div class="stat"><div><small>만든 홍보물</small><br><b>0</b> 개</div><button class="btn line" type="button">새로 만들기</button></div>
+        <div class="stat"><div><small>받은 문의</small><br><b>0</b> 건</div><button class="btn line" type="button">문의 보기</button></div>
+      </div>
+    </div>
+
+    <section class="list">
+      <h2>보낸 기록 <small style="font-weight:400;color:var(--steel);font-size:13px">안경원에 보낸 카탈로그와 답장</small></h2>
+      <div class="item"><div>무영 M-07 외 1개 카탈로그<br><small>2026.12.12 보냄</small></div><span class="tag ok">답장 도착</span><button class="btn line" type="button">답장 보기</button></div>
+      <div class="item"><div>아리 T-03 카탈로그<br><small>2026.12.09 보냄</small></div><span class="tag">확인 전</span><button class="btn line" type="button">기록 보기</button></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 시안용 동작: 브랜드 정보 입력 → 저장 가능, 제품 선택 → 카탈로그 버튼 활성화
+  const inputs = [...document.querySelectorAll('[data-f]')];
+  const save = document.getElementById('save');
+  const prog = document.getElementById('prog');
+  const btag = document.getElementById('btag');
+  const bdone = document.getElementById('bdone');
+  const cata = document.getElementById('cata');
+  const need = document.getElementById('need');
+  const boxes = [...document.querySelectorAll('#prod input[type=checkbox]')];
+  const ptag = document.getElementById('ptag');
+  const cdone = document.getElementById('cdone');
+  let saved = false;
+
+  function brandCount() { return inputs.filter(i => i.value.trim()).length; }
+  function refresh() {
+    const n = brandCount();
+    prog.textContent = n + ' / 4 입력';
+    save.disabled = n < 4;
+    btag.textContent = n === 4 ? '입력 완료' : (4 - n) + '개 비어 있음';
+    btag.className = 'tag' + (n === 4 ? ' ok' : '');
+    const sel = boxes.filter(b => b.checked).length;
+    ptag.textContent = sel + '개 선택';
+    boxes.forEach(b => b.closest('.pcard').classList.toggle('sel', b.checked));
+    const ready = saved && sel > 0;
+    cata.disabled = !ready;
+    need.textContent = !saved ? '브랜드 정보를 먼저 저장해야 카탈로그를 만들 수 있습니다.'
+      : sel === 0 ? '카탈로그에 넣을 제품을 하나 이상 고르세요.'
+      : sel + '개 제품으로 카탈로그를 만듭니다.';
+  }
+  inputs.forEach(i => i.addEventListener('input', () => { if (saved) { saved = false; bdone.classList.remove('show'); } refresh(); }));
+  save.addEventListener('click', () => { saved = true; bdone.classList.add('show'); refresh(); });
+  boxes.forEach(b => b.addEventListener('change', () => { cdone.classList.remove('show'); refresh(); }));
+  cata.addEventListener('click', () => cdone.classList.add('show'));
+  refresh();
+</script>
+</body>
+</html>
