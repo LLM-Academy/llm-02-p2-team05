@@ -2183,3 +2183,10 @@ html { scrollbar-gutter: stable; }
 /* 문의 탭: 둥근 모서리 없이 굵은 직선 */
 .ws-tab { border-radius: 0; }
 .ws-tab.on { border-bottom: 0; box-shadow: inset 0 -4px #14181b; }
+
+/* 안경원 소통: 첫 줄(보낸 것/받은 것)은 알약 버튼, 둘째 줄(안경원/도매몰)은 밑줄 탭으로 구분 */
+.ws-tabs.seg { border-bottom: 0; gap: 8px; margin-bottom: 14px; }
+.ws-tabs.seg .ws-tab { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c4cbcf; font-size: 16px; font-weight: 600; color: var(--steel); }
+.ws-tabs.seg .ws-tab.on { background: #51626f; color: #fff; box-shadow: none; }
+.ws-tabs.seg .ws-tab.on small { color: #fff; }
+.ws-in:has(> .ws-tabs.seg) .ws-tabs:not(.seg) .ws-tab { font-size: 15px; }

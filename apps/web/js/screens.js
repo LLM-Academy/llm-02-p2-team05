@@ -342,7 +342,7 @@ function askBody() {
 function talkPage() {
   const sent = sentList().length, asks = MK.asks.length, fresh = newAsks();
   const tab = (k, t, n) => `<button type="button" class="ws-tab${talkTab === k ? " on" : ""}" data-talk="${k}" aria-pressed="${talkTab === k}">${t} <small>${n}</small></button>`;
-  return `${wsHead("안경원 소통", fresh ? `새 문의 ${fresh}건` : "")}<div class="ws-tabs" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", sent)}${tab("asks", "받은 문의", asks)}</div>${talkTab === "asks" ? askBody() : sentBody()}`;
+  return `${wsHead("안경원 소통", fresh ? `새 문의 ${fresh}건` : "")}<div class="ws-tabs seg" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", sent)}${tab("asks", "받은 문의", asks)}</div>${talkTab === "asks" ? askBody() : sentBody()}`;
 }
 function sentGallery() { return `${wsHead("보낸 제작물")}${sentBody()}`; }
 function sentBody() {
