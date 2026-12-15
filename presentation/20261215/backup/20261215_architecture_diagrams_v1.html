@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>EyeOn 구조도 (서버·웹·DB·AI, 웹 화면, 에이전트) v1</title>
+<style>
+  body { margin: 0; background: #1f2328; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; background: #ffffff; position: relative; overflow: hidden; box-sizing: border-box; padding: 40px 56px; }
+  h1 { font-size: 28px; margin: 0 0 4px; color: #1f2328; }
+  .sub { font-size: 15px; color: #57606a; margin: 0 0 16px; }
+  svg { width: 100%; height: 600px; }
+  .note { position: absolute; bottom: 14px; left: 56px; font-size: 12px; color: #6e7781; }
+</style>
+</head>
+<body>
+
+<!-- 슬라이드 1: 서버·웹·DB·AI 구조도 -->
+<section class="slide">
+  <h1>서버 · 웹 · DB · AI 구조도</h1>
+  <p class="sub">화면(Vercel) → 서버(FastAPI) → 저장(Supabase) · 외부 AI(Gemini, Cloudflare)</p>
+  <svg viewBox="0 0 1168 600" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif">
+    <defs>
+      <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    </defs>
+    <!-- 사용자 -->
+    <rect x="20" y="250" width="150" height="90" rx="10" fill="#fde7d9" stroke="#c4541c" stroke-width="2"/>
+    <text x="95" y="287" text-anchor="middle" font-size="16" font-weight="bold">대표님 / 안경원</text>
+    <text x="95" y="310" text-anchor="middle" font-size="12" fill="#57606a">브라우저</text>
+
+    <!-- 화면 층 -->
+    <rect x="220" y="60" width="300" height="150" rx="10" fill="#e6f0ff" stroke="#2f6fd6" stroke-width="2"/>
+    <text x="370" y="92" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d4f9c">브랜드 웹 (apps/web)</text>
+    <text x="370" y="118" text-anchor="middle" font-size="12">정보 확인 · 판매처 추천</text>
+    <text x="370" y="138" text-anchor="middle" font-size="12">홍보물 · 내보내기</text>
+    <text x="370" y="170" text-anchor="middle" font-size="11" fill="#57606a">Vercel 배포</text>
+
+    <rect x="220" y="390" width="300" height="150" rx="10" fill="#e6f0ff" stroke="#2f6fd6" stroke-width="2"/>
+    <text x="370" y="422" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d4f9c">안경원 웹 (apps/optical)</text>
+    <text x="370" y="448" text-anchor="middle" font-size="12">도매몰 · 맞춤 추천 · 제안</text>
+    <text x="370" y="468" text-anchor="middle" font-size="12">로그인 · 제품 표 읽기</text>
+    <text x="370" y="500" text-anchor="middle" font-size="11" fill="#57606a">Vercel 배포 (별도 프로젝트)</text>
+
+    <!-- 서버 -->
+    <rect x="590" y="200" width="250" height="200" rx="10" fill="#e5f6ea" stroke="#2c8a4b" stroke-width="2"/>
+    <text x="715" y="232" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f6b3a">API 서버 (apps/server)</text>
+    <text x="715" y="258" text-anchor="middle" font-size="12">FastAPI · src/api/ai.py</text>
+    <text x="715" y="280" text-anchor="middle" font-size="12">src/agent/ (llm · tasks · review</text>
+    <text x="715" y="298" text-anchor="middle" font-size="12">wearing · files · calls · rules)</text>
+    <text x="715" y="320" text-anchor="middle" font-size="12">prompts/ · designs/</text>
+    <text x="715" y="360" text-anchor="middle" font-size="11" fill="#57606a">AI 키는 서버 환경 변수에만</text>
+
+    <!-- 관리자 -->
+    <rect x="590" y="60" width="250" height="100" rx="10" fill="#f3e8ff" stroke="#7c4dbd" stroke-width="2"/>
+    <text x="715" y="96" text-anchor="middle" font-size="15" font-weight="bold" fill="#5b2f9a">관리자 앱 (apps/admin)</text>
+    <text x="715" y="122" text-anchor="middle" font-size="12">AI 기록 · 사용량 · 데이터 · 테스트</text>
+
+    <!-- DB -->
+    <rect x="900" y="200" width="240" height="200" rx="10" fill="#f0f0f0" stroke="#6e7781" stroke-width="2"/>
+    <text x="1020" y="232" text-anchor="middle" font-size="16" font-weight="bold">Supabase (DB)</text>
+    <text x="1020" y="258" text-anchor="middle" font-size="12">ai_calls · ai_runs</text>
+    <text x="1020" y="280" text-anchor="middle" font-size="12">제품 · 브랜드 · 판매처 데이터</text>
+    <text x="1020" y="302" text-anchor="middle" font-size="12">SQL: apps/server/sql/</text>
+    <text x="1020" y="340" text-anchor="middle" font-size="11" fill="#57606a">기록은 입력·답 원문 없이 남김</text>
+
+    <!-- 외부 AI -->
+    <rect x="900" y="470" width="240" height="90" rx="10" fill="#eef4ff" stroke="#2f6fd6" stroke-width="2"/>
+    <text x="1020" y="502" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4f9c">Gemini (글·검수)</text>
+    <text x="1020" y="524" text-anchor="middle" font-size="12">Cloudflare Workers AI (착용샷)</text>
+
+    <!-- 화살표 -->
+    <line x1="170" y1="295" x2="220" y2="150" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="170" y1="295" x2="220" y2="440" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="520" y1="135" x2="590" y2="260" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="520" y1="455" x2="590" y2="340" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="715" y1="160" x2="715" y2="200" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="840" y1="300" x2="900" y2="300" stroke="#57606a" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="840" y1="360" x2="900" y2="500" stroke="#57606a" stroke-width="2" marker-end="url(#ar)" />
+    <text x="868" y="440" font-size="11" fill="#57606a">호출</text>
+    <text x="520" y="190" font-size="11" fill="#57606a">AI 호출</text>
+  </svg>
+  <div class="note">출처: README.md 기술 스택, apps/server/src/agent/, 배포는 apps/*/vercel.json 기준. 사진은 그림 예시.</div>
+</section>
+
+<!-- 슬라이드 2: 웹 구조도 (화면 시안) -->
+<section class="slide">
+  <h1>웹 구조도 (화면 시안)</h1>
+  <p class="sub">대표님이 따라가는 4단계 흐름. 각 화면이 어느 AI를 부르는지 함께 표시</p>
+  <svg viewBox="0 0 1168 600" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif">
+    <defs>
+      <marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    </defs>
+    <!-- 4 화면 카드 -->
+    <g>
+      <rect x="20" y="60" width="250" height="330" rx="12" fill="#ffffff" stroke="#2f6fd6" stroke-width="2"/>
+      <rect x="20" y="60" width="250" height="40" rx="12" fill="#2f6fd6"/>
+      <text x="145" y="87" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">1. 정보 확인</text>
+      <rect x="40" y="115" width="210" height="110" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="145" y="155" text-anchor="middle" font-size="12">제품 사진 · 크기 · 소재 · 무게</text>
+      <text x="145" y="176" text-anchor="middle" font-size="12" fill="#57606a">정보 카드 (근거 문장 표시)</text>
+      <rect x="40" y="240" width="210" height="36" rx="6" fill="#fff" stroke="#c4541c"/>
+      <text x="145" y="263" text-anchor="middle" font-size="12" fill="#c4541c">[파일로 채우기]</text>
+      <text x="145" y="318" text-anchor="middle" font-size="12" fill="#57606a">AI: 제품 AI · 브랜드 AI</text>
+      <text x="145" y="340" text-anchor="middle" font-size="12" fill="#57606a">사진 검수 AI</text>
+    </g>
+    <g>
+      <rect x="300" y="60" width="250" height="330" rx="12" fill="#ffffff" stroke="#2f6fd6" stroke-width="2"/>
+      <rect x="300" y="60" width="250" height="40" rx="12" fill="#2f6fd6"/>
+      <text x="425" y="87" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">2. 유형 · 판매처</text>
+      <rect x="320" y="115" width="210" height="110" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="425" y="155" text-anchor="middle" font-size="12">안경 전문 · 패션몰 · 종합몰</text>
+      <text x="425" y="176" text-anchor="middle" font-size="12" fill="#57606a">판매처 카드 · 맞는 이유</text>
+      <rect x="320" y="240" width="210" height="36" rx="6" fill="#fff" stroke="#c4541c"/>
+      <text x="425" y="263" text-anchor="middle" font-size="12" fill="#c4541c">[고르기] 대표님 선택</text>
+      <text x="425" y="318" text-anchor="middle" font-size="12" fill="#57606a">AI: 유형 추천 · 판매처 추천</text>
+      <text x="425" y="340" text-anchor="middle" font-size="12" fill="#57606a">영업 문구 AI</text>
+    </g>
+    <g>
+      <rect x="580" y="60" width="250" height="330" rx="12" fill="#ffffff" stroke="#2f6fd6" stroke-width="2"/>
+      <rect x="580" y="60" width="250" height="40" rx="12" fill="#2f6fd6"/>
+      <text x="705" y="87" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">3. 홍보물 편집</text>
+      <rect x="600" y="115" width="210" height="110" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="705" y="155" text-anchor="middle" font-size="12">상세페이지 블록 · 착용컷</text>
+      <text x="705" y="176" text-anchor="middle" font-size="12" fill="#57606a">왼쪽 도구 · 오른쪽 채팅창</text>
+      <rect x="600" y="240" width="210" height="36" rx="6" fill="#fff" stroke="#c4541c"/>
+      <text x="705" y="263" text-anchor="middle" font-size="12" fill="#c4541c">[승인] 대표님 승인</text>
+      <text x="705" y="318" text-anchor="middle" font-size="12" fill="#57606a">AI: 문구 · 디자인 · 착용샷</text>
+      <text x="705" y="340" text-anchor="middle" font-size="12" fill="#57606a">검수 AI (자동)</text>
+    </g>
+    <g>
+      <rect x="860" y="60" width="290" height="330" rx="12" fill="#ffffff" stroke="#2f6fd6" stroke-width="2"/>
+      <rect x="860" y="60" width="290" height="40" rx="12" fill="#2f6fd6"/>
+      <text x="1005" y="87" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">4. 내보내기</text>
+      <rect x="880" y="115" width="250" height="110" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+      <text x="1005" y="155" text-anchor="middle" font-size="12">판매처별 보낼 글 · PDF</text>
+      <text x="1005" y="176" text-anchor="middle" font-size="12" fill="#57606a">카탈로그 · 링크 준비</text>
+      <rect x="880" y="240" width="250" height="36" rx="6" fill="#fff" stroke="#c4541c"/>
+      <text x="1005" y="263" text-anchor="middle" font-size="12" fill="#c4541c">[보내기] 대표님이 직접</text>
+      <text x="1005" y="318" text-anchor="middle" font-size="12" fill="#57606a">AI 없음 (복사·저장)</text>
+    </g>
+    <!-- 화살표 -->
+    <line x1="270" y1="225" x2="300" y2="225" stroke="#57606a" stroke-width="2" marker-end="url(#ar2)"/>
+    <line x1="550" y1="225" x2="580" y2="225" stroke="#57606a" stroke-width="2" marker-end="url(#ar2)"/>
+    <line x1="830" y1="225" x2="860" y2="225" stroke="#57606a" stroke-width="2" marker-end="url(#ar2)"/>
+    <!-- 하단: 안경원 웹 -->
+    <rect x="20" y="430" width="1130" height="120" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+    <text x="40" y="462" font-size="15" font-weight="bold" fill="#1f2328">안경원 웹 (별도 화면)</text>
+    <text x="40" y="490" font-size="13">도매몰 첫 화면: 브랜드+안경 묶음 · 브랜드 · 안경 탭  →  매장 정보 입력 → 추천 이유와 근거 표시</text>
+    <text x="40" y="518" font-size="13">상세 페이지 · 제안 · 문의 · 로그인 (Vercel 별도 프로젝트)</text>
+    <text x="40" y="540" font-size="12" fill="#57606a">AI: 브랜드 추천 AI (근거 확인 후 표시). 실제 DB 상품은 숨김 처리 상태</text>
+  </svg>
+  <div class="note">출처: README.md "이용 순서"·"화면", apps/web/screens.html, apps/optical/. 화면 시안이며 실제 픽셀 캡처 아님.</div>
+</section>
+
+<!-- 슬라이드 3: 에이전트 전체 구조도 -->
+<section class="slide">
+  <h1>에이전트 전체 구조도</h1>
+  <p class="sub">화면 AI가 먼저 정보를 모으고, 기획 AI가 도구를 골라 일하며, 검수 AI가 막고, 대표님이 승인</p>
+  <svg viewBox="0 0 1168 600" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif">
+    <defs>
+      <marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    </defs>
+    <!-- 1층: 입력 -->
+    <rect x="20" y="70" width="230" height="110" rx="10" fill="#fde7d9" stroke="#c4541c" stroke-width="2"/>
+    <text x="135" y="102" text-anchor="middle" font-size="15" font-weight="bold">대표님 입력</text>
+    <text x="135" y="126" text-anchor="middle" font-size="12">글 · 사진 · 채팅 · 승인</text>
+    <text x="135" y="148" text-anchor="middle" font-size="11" fill="#57606a">대표님만 승인·보내기</text>
+
+    <rect x="20" y="220" width="230" height="110" rx="10" fill="#dbeafe" stroke="#2f6fd6" stroke-width="2"/>
+    <text x="135" y="252" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4f9c">화면 AI</text>
+    <text x="135" y="276" text-anchor="middle" font-size="12">제품 AI · 브랜드 AI</text>
+    <text x="135" y="298" text-anchor="middle" font-size="12">사진 검수 AI</text>
+
+    <!-- 2층: 기획 에이전트 -->
+    <rect x="300" y="170" width="300" height="260" rx="12" fill="#fef9c3" stroke="#a16207" stroke-width="2"/>
+    <text x="450" y="200" text-anchor="middle" font-size="16" font-weight="bold" fill="#713f12">기획 AI (LangGraph)</text>
+    <text x="450" y="226" text-anchor="middle" font-size="12">상태 읽기 → 도구 고르기</text>
+    <text x="450" y="248" text-anchor="middle" font-size="12">→ 확인 → 실행 → 기록 반복</text>
+    <rect x="320" y="264" width="260" height="150" rx="8" fill="#fff" stroke="#d6b656"/>
+    <text x="450" y="290" text-anchor="middle" font-size="12" font-weight="bold">도구 (11개)</text>
+    <text x="450" y="312" text-anchor="middle" font-size="11">유형 추천 · 문구 쓰기 · 디자인</text>
+    <text x="450" y="332" text-anchor="middle" font-size="11">착용샷 · 판매처 조사·추천</text>
+    <text x="450" y="352" text-anchor="middle" font-size="11">영업 문구 · 블록 편집</text>
+    <text x="450" y="378" text-anchor="middle" font-size="10" fill="#57606a">멈춤: 승인 · 질문 · 20회 · 2회 연속 오류</text>
+
+    <!-- 3층: 자동 조립·검수 -->
+    <rect x="660" y="170" width="230" height="120" rx="10" fill="#e5f6ea" stroke="#2c8a4b" stroke-width="2"/>
+    <text x="775" y="202" text-anchor="middle" font-size="15" font-weight="bold" fill="#1f6b3a">홍보물 조립</text>
+    <text x="775" y="226" text-anchor="middle" font-size="12">블록 HTML 자동 조립</text>
+    <text x="775" y="248" text-anchor="middle" font-size="12">(코드, AI 아님)</text>
+
+    <rect x="660" y="310" width="230" height="120" rx="10" fill="#fbe7e7" stroke="#b42318" stroke-width="2"/>
+    <text x="775" y="342" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a1d14">검수 AI (Gemini)</text>
+    <text x="775" y="366" text-anchor="middle" font-size="12">근거 없는 말 · 과장 찾기</text>
+    <text x="775" y="388" text-anchor="middle" font-size="12">걸리면 그 블록만 다시</text>
+
+    <!-- 외부 -->
+    <rect x="930" y="70" width="220" height="110" rx="10" fill="#eef4ff" stroke="#2f6fd6" stroke-width="2"/>
+    <text x="1040" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4f9c">외부 AI · 웹</text>
+    <text x="1040" y="126" text-anchor="middle" font-size="12">Gemini (글·검수·추천)</text>
+    <text x="1040" y="148" text-anchor="middle" font-size="12">Cloudflare (착용샷)</text>
+
+    <rect x="930" y="220" width="220" height="110" rx="10" fill="#f0f0f0" stroke="#6e7781" stroke-width="2"/>
+    <text x="1040" y="252" text-anchor="middle" font-size="14" font-weight="bold">저장 · 기록</text>
+    <text x="1040" y="276" text-anchor="middle" font-size="12">Supabase: 정보 카드</text>
+    <text x="1040" y="298" text-anchor="middle" font-size="12">ai_calls · ai_runs</text>
+
+    <rect x="930" y="370" width="220" height="110" rx="10" fill="#fff" stroke="#c4541c" stroke-width="2"/>
+    <text x="1040" y="402" text-anchor="middle" font-size="14" font-weight="bold" fill="#c4541c">승인 · 내보내기</text>
+    <text x="1040" y="426" text-anchor="middle" font-size="12">대표님이 직접 누름</text>
+
+    <!-- 화살표 -->
+    <line x1="135" y1="180" x2="135" y2="220" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="250" y1="275" x2="300" y2="275" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="600" y1="300" x2="660" y2="230" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="775" y1="290" x2="775" y2="310" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="890" y1="370" x2="930" y2="420" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="890" y1="250" x2="930" y2="250" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="450" y1="170" x2="450" y2="135" stroke="#57606a" stroke-width="2" marker-end="url(#ar3)"/>
+    <line x1="450" y1="135" x2="930" y2="125" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar3)"/>
+    <text x="600" y="520" font-size="12" fill="#57606a">파랑 = AI · 노랑 = 기획 AI·도구 · 초록 = 코드 · 빨강 = 검수 · 회색 = 저장 · 주황 = 사람</text>
+  </svg>
+  <div class="note">출처: docs/agent/20261211_agent_architecture_v1.md (1·2·4절), docs/agent/20261211_agent_tools_v1.md. 도구 11개·멈춤 횟수 20회는 설계 값 [가설].</div>
+</section>
+
+</body>
+</html>
