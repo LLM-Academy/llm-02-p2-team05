@@ -261,3 +261,7 @@
 | 2026-12-15 | `lovechoi527` | feat/웹: 회원가입 칸 폭을 맞추고 카드 너비와 필수 표시를 정리 | [#269](https://github.com/LLM-Academy/llm-02-p2-team05/pull/269) | [20261215_signup_layout_width.md](conversations/20261215_signup_layout_width.md) |
 | 2026-12-15 | `pmj1124` | chore/배포: main의 병합 커밋을 dev로 가져오기 (승격이 다시 되도록) | [#270](https://github.com/LLM-Academy/llm-02-p2-team05/pull/270) | [20261215_sync_main_into_dev.md](conversations/20261215_sync_main_into_dev.md) |
 | 2026-12-15 | `so-jung0729` | feat/웹: 판매처 영업 메일을 뉴스레터형으로 (카탈로그 따름, Gmail, 짧은 링크) | [#268](https://github.com/LLM-Academy/llm-02-p2-team05/pull/268) | [20261215_pitch_mail.md](conversations/20261215_pitch_mail.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 브랜드 정보 화면의 질문 칸과 확인 상자를 둥글게 | [#271](https://github.com/LLM-Academy/llm-02-p2-team05/pull/271) | [20261215_web_brand_rounded.md](conversations/20261215_web_brand_rounded.md) |
+| 2026-12-15 | `seongjihan-19` | feat/optical: 홈 카드에 일러스트 넣고 멘트·검색창 키우기 | [#272](https://github.com/LLM-Academy/llm-02-p2-team05/pull/272) | [20261215_optical_my_home_ui.md](conversations/20261215_optical_my_home_ui.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴에서 집 모양 내 작업실 빼고, 내 작업실 제목을 내 제품 블록 위에 맞추기 | [#273](https://github.com/LLM-Academy/llm-02-p2-team05/pull/273) | [20261215_web_workspace_title.md](conversations/20261215_web_workspace_title.md) |
+| 2026-12-15 | `lovechoi527` | feat/웹: 계정 관리 메뉴와 로그아웃 위치 정리 | [#274](https://github.com/LLM-Academy/llm-02-p2-team05/pull/274) | [20261215_account_menu.md](conversations/20261215_account_menu.md) |

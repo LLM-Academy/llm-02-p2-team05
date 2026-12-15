@@ -30,6 +30,8 @@ p { margin: 0; }
 .tools { display: flex; justify-content: flex-end; gap: 4px; }
 .tools button { padding: 10px 12px; font-size: 15px; white-space: nowrap; color: var(--steel); border-radius: 4px; }
 .tools button:hover { background: var(--tint); color: var(--anodised); }
+.tools .acct-btn { display: inline-flex; align-items: center; gap: 6px; }
+.tools .acct-btn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 두 칸 */
 main { display: grid; grid-template-columns: minmax(380px, 5fr) 8fr; min-height: 0; }
@@ -875,8 +877,8 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 /* 위쪽 메뉴 줄은 모든 화면에서 검정 (로고 색이 화면마다 바뀌지 않게) */
 body .top { background: #14181b; color: #fff; box-shadow: none; border-bottom: 0; }
 body .top .logo { filter: brightness(0) invert(1); }
-body .top :is(#mine, #signup-go, #join) { color: #fff; }
-body .top :is(#mine, #signup-go, #join):hover { background: rgb(255 255 255 / .1); color: #fff; }
+body .top :is(#mine, #signup-go, #join, #account) { color: #fff; }
+body .top :is(#mine, #signup-go, #join, #account):hover { background: rgb(255 255 255 / .1); color: #fff; }
 body .top :focus-visible { outline-color: #fff; }
 body[data-screen="signup"] #full { background: var(--sky); }
 .top { grid-template-columns: 1fr auto; }

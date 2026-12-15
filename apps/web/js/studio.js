@@ -418,7 +418,7 @@ function render() {
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER; $("#account").hidden = !USER; $("#mine").hidden = !USER;
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
@@ -617,6 +617,7 @@ document.addEventListener("click", (e) => {
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => { if (view === "home") hvGo(""); look("home"); });
 $("#mine").addEventListener("click", () => look("list"));
+$("#account").addEventListener("click", () => menuGo("biz")); // 계정 관리 = 업체 정보(로그인 방법 포함)
 $("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
 $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
 

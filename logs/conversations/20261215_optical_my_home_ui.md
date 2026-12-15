@@ -41,3 +41,9 @@
 
 ## 출처
 - 저장소 파일 직접 확인: `apps/optical/js/mall.js`, `apps/optical/js/auth.js`, `apps/optical/css/mall.css`, `apps/web/css/` (메인 사이트 색 변수)
+
+## 추가 수정 (같은 PR)
+- 홈 카드에 안경 일러스트 3개를 넣음. 파일 이름으로 카드를 고름: `내 매장에 맞는 안경.png` → 맞춤 추천, `새로 들어온 안경.png` → 제품 보기, `매장에 들일 안경을 찾는다면.png` → 브랜드 보기. 원본 투명도를 그대로 쓰고 가로 560px로 줄여 `apps/optical/assets/illustrations/`에 `picks.png`, `items.png`, `brands.png`로 저장.
+- 세 카드 높이를 같게 맞추고 일러스트 높이를 170px로 고정.
+- 검색창 위 멘트를 "매장에 맞는 안경, 여기서 찾아보세요."로 하고 카드 제목 크기(30px)로 키움. 검색창은 폭 640px, 높이 60px, 흰 배경과 검정 테두리.
+- 중간에 잘못 만든 일러스트 처리(RGB로 바꾸며 투명도 손실)는 원본 투명도를 쓰는 방식으로 고쳐 반영.
