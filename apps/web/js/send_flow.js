@@ -196,17 +196,23 @@ async function sfSend() {
 }
 
 /* 보낸 기록 */
-function sentHTML() {
+function sentList() { // 내 작업실에서도 씁니다
   const mine = (DB.sent || []).map((x) => ({ ...x, at: Date.parse(x.day) })), seen = new Set(mine.flatMap((x) => x.goods.map((g) => `${x.shop}:${g.id}`)));
   const web = MK.sent.filter((x) => !seen.has(`${x.shop_id}:${x.item_key}`)).map((x) => ({ shop: x.shop_id, name: MK.shops.find((s) => s.id === x.shop_id)?.name || "안경원", goods: [{ id: x.item_key, name: x.item || "제품" }], files: "글과 상세페이지", day: x.sent_at, at: Date.parse(x.sent_at) || 0, send: true })); // 다른 기기에서 보낸 것
-  const list = [...mine, ...web].sort((a, b) => b.at - a.at);
+  return [...mine, ...web].sort((a, b) => b.at - a.at);
+}
+function sentRow(x) {
   const state = (x) => {
     if (!x.send) return `<span class="state">직접 보냄</span>`;
     const ids = x.goods.map((g) => g.id), has = (l) => l.some((y) => y.shop_id === x.shop && ids.includes(y.item_key));
     return has(MK.asks) ? `<button type="button" class="sub" data-look="asks">문의 보기</button>` : `<span class="state">${has(MK.sent.filter((y) => y.seen_at)) ? "제안을 봄" : "보냄"}</span>`;
   };
+  return `<li><div><b>${esc(x.name)}</b><small>${dayText(x.day)}</small></div><div><span>${x.goods.map((g) => esc(g.name)).join(", ")}</span><small>${esc(x.files)}</small></div>${state(x)}</li>`;
+}
+function sentHTML() {
+  const list = sentList();
   return `<div class="wide sf"><div class="head"><h1>보낸 기록</h1><button type="button" class="main" data-sf="new">새로 보내기</button></div><p class="tip">어느 판매처에 어떤 제품을 보냈는지 모았습니다. 안경원에는 같은 제품을 두 번 보내지 않습니다.</p>
-    ${list.length ? `<ul class="sf-last">${list.map((x) => `<li><div><b>${esc(x.name)}</b><small>${dayText(x.day)}</small></div><div><span>${x.goods.map((g) => esc(g.name)).join(", ")}</span><small>${esc(x.files)}</small></div>${state(x)}</li>`).join("")}</ul>` : `<div class="empty"><h2>아직 보낸 곳이 없습니다</h2><p>상세페이지를 승인하면 판매처에 보낼 수 있습니다.</p></div>`}</div>`;
+    ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : `<div class="empty"><h2>아직 보낸 곳이 없습니다</h2><p>상세페이지를 승인하면 판매처에 보낼 수 있습니다.</p></div>`}</div>`;
 }
 
 /* 승인한 바로 뒤: 다른 유형을 더 만들지, 이 제품만 보낼지, 모아서 보낼지 */
