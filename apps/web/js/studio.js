@@ -418,7 +418,7 @@ function render() {
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER; $("#account").hidden = !USER; $("#mine").hidden = !USER;
+  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER; $("#account").hidden = !USER; $("#mine").hidden = !USER && !demo; /* 예시 모드에서도 내 작업실로 갈 수 있게 */
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
