@@ -20,7 +20,7 @@ function menuHTML(screen, skip = []) {
   const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
   const item = ([k, name, what, must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong><small>${what}</small></span></button>`;
   return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실<small>이어서 할 일과 새 문의</small></span></button>`)
-    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, why, items], i) => `<section class="mg-set" aria-label="${t}"><h2>${i < 3 ? `<b>${i + 1}</b>` : ""}${t}</h2>${why ? `<p>${why}</p>` : ""}${items.map(item).join("")}</section>`).join("")
+    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, why, items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${why ? `<p>${why}</p>` : ""}${items.map(item).join("")}</section>`).join("")
     + (mine ? `<button type="button" class="mg-out" data-mg="logout">${menuIcon("logout")}<span>로그아웃</span></button>` : "");
 }
 function menuGo(k) {
