@@ -277,9 +277,8 @@ function renderSide(screen) {
   if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-/* 내 작업실: 이어서 할 일과 새 문의만. 제품 목록은 "내 제품"에 있습니다. */
-/* 내 작업실: 등록한 제품, 만든 홍보물, 보낸 기록, 받은 문의를 한곳에서 봅니다. 누르면 원래 보고 고치는 화면으로 갑니다. */
-const WS = { tab: "" }; // 만든 홍보물에서 연 탭: cata, pages, wear
+/* 내 작업실: 블록 네 개(내 제품, 만든 홍보물, 보낸 기록과 문의, 브랜드 정보). 블록을 누르면 그 내용만 크게 봅니다 (2026-12-15 시안 A). */
+const WS = { tab: "", open: "" }; // tab: 만든 홍보물에서 연 탭(cata, pages, wear), open: 들어간 블록(goods, made, trade)
 const wsHead = (t, n, btn) => `<div class="ws-head"><h2>${t}${n ? ` <small>${n}</small>` : ""}</h2>${btn || ""}</div>`;
 const wsEmpty = (t, btn) => `<div class="ws-empty"><p>${t}</p>${btn}</div>`;
 function wsNext(p, i) { // 제품마다 다음에 할 일 하나
@@ -314,19 +313,42 @@ function wsMade(list) {
 }
 function wsSent() {
   const list = sentList(), btn = `<button type="button" class="main" data-sf="new">새로 보내기</button>`;
-  return `<section class="ws-box" aria-labelledby="ws-sent">${wsHead('<span id="ws-sent">보낸 기록</span>', list.length ? `${list.length}건` : "", list.length > 5 ? `<button type="button" class="link" data-look="sent">전체 보기</button>` : "")}
-    ${list.length ? `<ul class="sf-last">${list.slice(0, 5).map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
+  return `<section class="ws-box" aria-labelledby="ws-sent">${wsHead('<span id="ws-sent">보낸 기록</span>', list.length ? `${list.length}건` : "", list.length ? btn : "")}
+    ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
 }
-function wsBrand() {
-  const left = mustLeft("b").length;
-  return `<section class="ws-box ws-brand" aria-label="브랜드 정보"><div><h2>브랜드 정보</h2><small>${left ? `필수 ${left}개가 비어 있습니다` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글")}</small></div><button type="button" class="${left ? "main" : "sub"}" data-do="brand">${left ? "채우기" : "보기·고치기"}</button></section>`;
+const WS_BLOCKS = [["goods", "내 제품", "goods"], ["made", "만든 홍보물", "pages"], ["trade", "보낸 기록과 문의", "asks"], ["brand", "브랜드 정보", "brand"]];
+function wsSum(list) { // 블록마다 숫자 하나와 한 줄, 눈에 띄게 할지
+  const pages = pgAll().length, cat = DB.cat && list.length ? 1 : 0, shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
+  const wait = list.filter(([p]) => !confirmed(p) || kvMade(p).some((k) => !kvOk(p, k))).length, sent = sentList(), fresh = newAsks(), left = mustLeft("b").length;
+  return {
+    goods: [list.length, "개", list.length ? (wait ? `할 일이 있는 제품 ${wait}개` : "모두 정리됨") : "아직 없음"],
+    made: [pages + cat + shots, "개", `상세페이지 ${pages} · 카탈로그 ${cat} · 착용샷 ${shots}`],
+    trade: [sent.length, "건 보냄", fresh ? `새 문의 ${fresh}건 · 받은 문의 ${MK.asks.length}건` : `받은 문의 ${MK.asks.length}건`, fresh],
+    brand: [0, "", left ? `필수 ${left}개가 비어 있음` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글"), left],
+  };
+}
+function wsTile([k, t, ic], s) {
+  const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
+  return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
 function listHTML() {
   const list = goodsList();
-  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`;
-  return `${banner}<div class="wide ws">${wsGoods(list)}${wsMade(list)}${wsSent()}<div class="ws-box">${asksHTML()}</div>${wsBrand()}</div>`;
+  if (WS.open) {
+    const area = { goods: () => wsGoods(list), made: () => wsMade(list), trade: () => `${wsHead("보낸 기록과 문의")}<div class="ws-box">${asksHTML(true)}</div><div class="ws-sub">${wsSent()}</div>` }[WS.open];
+    if (area) return `<div class="wide ws ws-in"><button type="button" class="link wv-back" data-wv="">← 내 작업실</button>${area()}</div>`;
+    WS.open = "";
+  }
+  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
+  return `${banner}<div class="wide"><ul class="wv-tiles">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul></div>`;
 }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
+document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
+  const b = e.target.closest?.("[data-wv]");
+  if (!b) return;
+  WS.open = b.dataset.wv; if (b.dataset.tab) WS.tab = b.dataset.tab;
+  if (view === "list") { render(); $("#full").scrollTop = 0; }
+});
+document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true); // 메뉴의 내 작업실은 늘 블록부터
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)

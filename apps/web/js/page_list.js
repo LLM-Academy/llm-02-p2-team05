@@ -30,7 +30,7 @@ function pagesHTML() {
   if (!DB.items[PG.item] || !confirmed(DB.items[PG.item])) PG.item = -1;
   PG.open = true;
   const n = pgAll().length;
-  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-ws="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품과 판매처를 고르면 판매처마다 한 장씩 만듭니다.</p>${pgNewHTML()}</div>`;
+  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품과 판매처를 고르면 판매처마다 한 장씩 만듭니다.</p>${pgNewHTML()}</div>`;
 }
 
 document.addEventListener("click", (e) => {
