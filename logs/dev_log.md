@@ -259,3 +259,4 @@
 | 2026-12-15 | `lovechoi527` | feat/웹: 로그인 이메일 칸을 비밀번호 칸 너비로 | [#266](https://github.com/LLM-Academy/llm-02-p2-team05/pull/266) | [20261215_login_email_width.md](conversations/20261215_login_email_width.md) |
 | 2026-12-15 | `so-jung0729` | feat/로그인: 사이트별 회원가입(members 표)과 업체 정보를 브랜드 정보·내 매장 정보로 옮기기 | [#267](https://github.com/LLM-Academy/llm-02-p2-team05/pull/267) | [20261215_site_join_members.md](conversations/20261215_site_join_members.md) |
 | 2026-12-15 | `lovechoi527` | feat/웹: 회원가입 칸 폭을 맞추고 카드 너비와 필수 표시를 정리 | [#269](https://github.com/LLM-Academy/llm-02-p2-team05/pull/269) | [20261215_signup_layout_width.md](conversations/20261215_signup_layout_width.md) |
+| 2026-12-15 | `pmj1124` | chore/배포: main의 병합 커밋을 dev로 가져오기 (승격이 다시 되도록) | [#270](https://github.com/LLM-Academy/llm-02-p2-team05/pull/270) | [20261215_sync_main_into_dev.md](conversations/20261215_sync_main_into_dev.md) |

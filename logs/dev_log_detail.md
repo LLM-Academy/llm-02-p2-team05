@@ -3849,3 +3849,17 @@
     - 카드가 넓어져 화면 비율이 어색했고, 두 칸의 폭이 달라 줄이 맞지 않았음
 - 미확인
     - | 4 | 인증 버튼 흐름 | 권한 거부로 미실행 | 미확인 |
+
+### [#270](https://github.com/LLM-Academy/llm-02-p2-team05/pull/270) chore/배포: main의 병합 커밋을 dev로 가져오기 (승격이 다시 되도록)
+
+- `pmj1124` · `chore/sync-main-into-dev` → `dev` · 13:25 병합 · 파일 1개 · +14 −0
+- 대화 기록: [20261215_sync_main_into_dev.md](conversations/20261215_sync_main_into_dev.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - main에만 있던 병합 커밋 `250f41b`(12:52, 손으로 dev → main 병합)를 dev로 가져옵니다. 코드와 화면 파일은 하나도 바뀌지 않습니다. 대화 기록 한 개만 더합니다.
+
+    **왜 바꿨나**
+    - 자동 승격(`promote-dev-to-main.yml`)은 main을 dev 위치로 앞으로만 옮깁니다. main에 dev에 없는 커밋이 있어 12:59 실행이 `non-fast-forward`로 실패했습니다([실행 기록](https://github.com/LLM-Academy/llm-02-p2-team05/actions/runs/49459349437)). 이 PR이 병합되면 승격이 다시 됩니다.
+- 미확인
+    - | 2 | 병합 뒤 승격이 성공 | 병합 후 다시 실행 | 미확인 |
