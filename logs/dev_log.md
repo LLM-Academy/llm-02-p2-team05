@@ -291,3 +291,4 @@
 | 2026-12-15 | `pmj1124` | test/웹: 자동 테스트의 상세페이지 목록·보내기 흐름을 지금 화면에 맞춤 | [#300](https://github.com/LLM-Academy/llm-02-p2-team05/pull/300) | [20261215_web_e2e_screens.md](conversations/20261215_web_e2e_screens.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 만든 상세페이지 목록에 판매처 거르기·정렬·보기 단추 다시 넣기 | [#301](https://github.com/LLM-Academy/llm-02-p2-team05/pull/301) | [20261215_web_made_filter.md](conversations/20261215_web_made_filter.md) |
 | 2026-12-15 | `seongjihan-19` | feat/optical: 제안 목록을 제안·문의로 보내고 중복 정리 | [#302](https://github.com/LLM-Academy/llm-02-p2-team05/pull/302) | [20261215_optical_cleanup_search_proposals.md](conversations/20261215_optical_cleanup_search_proposals.md) |
+| 2026-12-15 | `lovechoi527` | docs/plan: 안경원 카테고리와 내 작업실 메뉴 목업 파일 추가 | [#303](https://github.com/LLM-Academy/llm-02-p2-team05/pull/303) | 없음 |
