@@ -767,7 +767,7 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .pw-hint { margin: -6px 0 0; font-size: 15px; line-height: 1.6; color: var(--steel); word-break: keep-all; }
 .auth .grid .pw-hint { grid-column: 1 / -1; }
 /* 약관 동의 박스 위의 선 */
-.auth .agree-sec { padding-top: 20px; border-top: 1px solid #e0e4e7; }
+.auth .agree-sec { padding-top: 12px; border-top: 0; }
 /* 가입 방법 고르기, 가입 마무리의 계정 표시 */
 .auth .via { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 28px; padding: 14px 18px; border-radius: 4px; background: #f6f9fa; font-size: 15px; overflow-wrap: anywhere; }
 .auth .via svg { flex: none; }
