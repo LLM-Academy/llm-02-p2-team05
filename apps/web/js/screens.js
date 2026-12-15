@@ -278,23 +278,55 @@ function renderSide(screen) {
 }
 
 /* 내 작업실: 이어서 할 일과 새 문의만. 제품 목록은 "내 제품"에 있습니다. */
+/* 내 작업실: 등록한 제품, 만든 홍보물, 보낸 기록, 받은 문의를 한곳에서 봅니다. 누르면 원래 보고 고치는 화면으로 갑니다. */
+const WS = { tab: "" }; // 만든 홍보물에서 연 탭: cata, pages, wear
+const wsHead = (t, n, btn) => `<div class="ws-head"><h2>${t}${n ? ` <small>${n}</small>` : ""}</h2>${btn || ""}</div>`;
+const wsEmpty = (t, btn) => `<div class="ws-empty"><p>${t}</p>${btn}</div>`;
+function wsNext(p, i) { // 제품마다 다음에 할 일 하나
+  if (!confirmed(p)) return `<button type="button" class="main" data-item="${i}" data-to="${p.step === "form" ? "form" : "info"}">이어서 적기</button>`;
+  if (!kvMade(p).length) return `<button type="button" class="main" data-item="${i}" data-to="type">상세페이지 만들기</button>`;
+  const wait = kvMade(p).find((k) => !kvOk(p, k));
+  if (wait) return `<button type="button" class="main" data-kv="${i}:${wait}">보고 승인하기</button>`;
+  if (!sfEver(p)) return `<button type="button" class="main" data-kv-send="${i}">판매처에 보내기</button>`;
+  return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
+}
+function wsGoods(list) {
+  const add = `<button type="button" class="main" data-do="new">제품 등록하기</button>`;
+  const say = (p) => (!confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : kvMade(p).some((k) => !kvOk(p, k)) ? "승인을 기다립니다" : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄");
+  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("")}</div><div><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
+  return `<section class="ws-box" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add : "")}
+    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add)}</section>`;
+}
+function wsMade(list) {
+  const pages = pgAll().sort((x, y) => y.day - x.day), cat = !!DB.cat && list.length > 0;
+  const shots = [...(DB.shots || []).map((src) => ({ src, at: `data-look="wear"` })), ...list.flatMap(([p, i]) => p.extra.filter((x) => x.ai).map((x) => ({ src: x.src, at: `data-mn="open" data-v="${i}"`, name: nameOf(p) })))];
+  const tabs = [["cata", "카탈로그", cat ? 1 : 0], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
+  if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
+  const mk = { cata: `<button type="button" class="main" data-look="cata">${cat ? "카탈로그 고치기" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
+  const body = {
+    cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
+      : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
+    pages: () => (pages.length ? `<ul class="pg-grid ws-pages">${pages.map(pgCard).join("")}</ul>` : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
+    wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
+  };
+  return `<section class="ws-box" aria-labelledby="ws-made">${wsHead('<span id="ws-made">만든 홍보물</span>', "", mk[WS.tab])}
+    <div class="bf-chips mn-tabs" role="group" aria-label="홍보물 종류">${tabs.map(([k, t, n]) => `<button type="button" data-ws="${k}" aria-pressed="${WS.tab === k}">${t} ${n}</button>`).join("")}</div>${body[WS.tab]()}</section>`;
+}
+function wsSent() {
+  const list = sentList(), btn = `<button type="button" class="main" data-sf="new">새로 보내기</button>`;
+  return `<section class="ws-box" aria-labelledby="ws-sent">${wsHead('<span id="ws-sent">보낸 기록</span>', list.length ? `${list.length}건` : "", list.length > 5 ? `<button type="button" class="link" data-look="sent">전체 보기</button>` : "")}
+    ${list.length ? `<ul class="sf-last">${list.slice(0, 5).map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
+}
+function wsBrand() {
+  const left = mustLeft("b").length;
+  return `<section class="ws-box ws-brand" aria-label="브랜드 정보"><div><h2>브랜드 정보</h2><small>${left ? `필수 ${left}개가 비어 있습니다` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글")}</small></div><button type="button" class="${left ? "main" : "sub"}" data-do="brand">${left ? "채우기" : "보기·고치기"}</button></section>`;
+}
 function listHTML() {
   const list = goodsList();
-  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1><button type="button" class="main" data-do="new">새 제품 등록</button></div>`;
-  if (!list.length) return `${banner}<div class="wide"><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>${asksHTML()}</div>`;
-  const todo = [], add = (t, x, btn, at) => todo.push(`<li><div><b>${t}</b><small>${x}</small></div><button type="button" class="${todo.length ? "sub" : "main"}" ${at}>${btn}</button></li>`);
-  const brandLeft = mustLeft("b").length;
-  if (brandLeft) add("브랜드 정보 채우기", `필수 ${brandLeft}개가 비어 있습니다. 한 번만 적으면 모든 제품에 들어갑니다.`, "채우기", `data-do="brand"`);
-  for (const [p, i] of list) {
-    const n = esc(nameOf(p));
-    if (!confirmed(p)) { add(`${n} 정보 마저 적기`, "제품 정보를 확인하면 상세페이지를 만들 수 있습니다.", "이어서 적기", `data-item="${i}" data-to="${p.step === "form" ? "form" : "info"}"`); continue; }
-    if (!kvMade(p).length) add(`${n} 상세페이지 만들기`, "어디에 팔지 유형을 골라 주세요.", "유형 고르기", `data-item="${i}" data-to="type"`);
-    for (const k of kvMade(p).filter((x) => !kvOk(p, x))) add(`${n} ${kvName(k)}용 승인하기`, "만든 상세페이지가 승인을 기다립니다.", "보고 승인하기", `data-kv="${i}:${k}"`);
-  }
-  const idle = sfReady().filter((p) => !sfEver(p));
-  if (idle.length) add(`승인한 제품 ${idle.length}개 보내기`, `${idle.map((p) => esc(nameOf(p))).join(", ")}: 아직 판매처에 보내지 않았습니다.`, "판매처에 보내기", `data-kv-send="${idle.map((p) => DB.items.indexOf(p)).join(",")}"`);
-  return `${banner}<div class="wide kv-home"><h2>이어서 할 일 ${todo.length ? `<small>${todo.length}개</small>` : ""}</h2>${todo.length ? `<ul class="sf-last kv-todo">${todo.join("")}</ul>` : `<p class="mn-none">지금 할 일이 없습니다.</p>`}${asksHTML()}</div>`;
+  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`;
+  return `${banner}<div class="wide ws">${wsGoods(list)}${wsMade(list)}${wsSent()}<div class="ws-box">${asksHTML()}</div>${wsBrand()}</div>`;
 }
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)
