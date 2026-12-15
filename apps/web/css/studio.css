@@ -2210,3 +2210,7 @@ html { scrollbar-gutter: stable; }
 .ask-grp { display: grid; gap: 4px; }
 .ask-grp + .ask-grp { margin-top: 8px; padding-top: 10px; border-top: 1px solid #e0e4e7; }
 .ask-chats-h:first-child { margin-top: 0; }
+
+/* 제목 옆 숫자 배지: 글자 크기에 맞춤 */
+.head h1 .ws-badge { min-width: 0.85em; height: 0.85em; padding: 0 0.28em; font-size: 0.5em; vertical-align: 0.2em; margin-left: 6px; }
+.ask-chat { grid-template-columns: minmax(0, 1fr) auto; }
