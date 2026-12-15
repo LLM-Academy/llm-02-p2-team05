@@ -321,7 +321,9 @@ function wsGoods(list) {
     ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add("main"))}</section>`;
 }
 function wsMade(list) {
-  const pages = pgAll().sort((x, y) => y.day - x.day), cat = !!DB.cat && list.length > 0;
+  const pages = pgAll(), cat = !!DB.cat && list.length > 0;
+  if (PG.kind && !pages.some((x) => x.k === PG.kind)) PG.kind = "";
+  const shown = pages.filter((x) => !PG.kind || x.k === PG.kind).sort(PG_SORT[PG.sort][1]); // 판매처로 거르고 정렬 (단추는 page_list.js의 pgToolsHTML)
   const shots = [...(DB.shots || []).map((src) => ({ src, at: `data-look="wear"` })), ...list.flatMap(([p, i]) => p.extra.filter((x) => x.ai).map((x) => ({ src: x.src, at: `data-mn="open" data-v="${i}"`, name: nameOf(p) })))];
   const tabs = [["cata", "카탈로그", cat ? 1 : 0], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
   if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
@@ -329,7 +331,7 @@ function wsMade(list) {
   const body = {
     cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
       : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
-    pages: () => (pages.length ? `<ul class="pg-grid ws-pages">${pages.map(pgCard).join("")}</ul>` : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
+    pages: () => (pages.length ? pgToolsHTML(pages) + (PG.view === "detail" ? `<ul class="pg-rows ws-pages"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${shown.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view} ws-pages">${shown.map(pgCard).join("")}</ul>`) : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
     wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
   };
   return `<section class="ws-box" aria-labelledby="ws-made">${wsHead('<span id="ws-made">만든 홍보물</span>', "", mk[WS.tab])}
