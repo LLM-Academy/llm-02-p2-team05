@@ -81,7 +81,7 @@ const OLD_M = { titanium: "티타늄", acetate: "아세테이트", metal: "금�
 // 주소에서 고른 값. 분류마다 하나씩
 
 /* 안경 그림. 사진이 있으면 사진, 예시 안경은 사진이 없어 그림으로 보여 줍니다. */
-const SHADES = ["#161514", "#8a6a3b", "#4a5a6b", "#7b3f35", "#5c6b4f"];
+const SHADES = ["#14181b", "#4e5d69", "#4a5a6b", "#7b3f35", "#5c6b4f"];
 const LENS = { round: `<circle cx="62" cy="62" r="31"/>`, square: `<rect x="26" y="36" width="72" height="52" rx="9"/>`, oval: `<rect x="28" y="40" width="68" height="44" rx="22"/>`, boston: `<path d="M34 36q28-7 56 0q10 2 6 18q-6 36-34 36t-34-36q-4-16 6-18z"/>`, half: `<path d="M26 56q0-20 20-20h32q20 0 20 20"/><path class="thin" d="M26 56q0 34 36 34t36-34"/>` };
 const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="" onerror="this.remove()">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape] || LENS.oval}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape] || LENS.oval}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
 
@@ -578,8 +578,11 @@ function paintTop() {
   $("#who").hidden = !name;
   const np = $("#nav-props"); // 상단에서 뺐으면 없음. 받은 제안은 내 매장에서도 봄
   if (np) np.innerHTML = `받은 제안${n ? ` <em>${n}<span class="sr">개 새 제안</span></em>` : ""}`;
+  $("#nav-my").hidden = !USER; // 내 매장은 로그인한 뒤에만
+  $("#join").hidden = !!USER; // 로그인하면 로그인·회원가입 버튼은 숨김
+  $("#signup").hidden = !!USER;
   const { base, q } = readHash(), at = base === "items" ? (q.get("q") ? "" : "items") : base === "item" ? "items" : base === "brand" ? "brands" : base;
-  document.querySelectorAll(".tools a, .cats > a, .cats .has-mega > a").forEach((a) => { if (a.getAttribute("href") === `#${at}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".tools a, .cats > a").forEach((a) => { if (a.getAttribute("href") === `#${at}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
 }
 let last = null;
 function show() {
