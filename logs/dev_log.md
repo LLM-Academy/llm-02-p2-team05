@@ -276,3 +276,4 @@
 | 2026-12-15 | `seongjihan-19` | feat/optical: 브랜드 분류(가격대·고객층·생산지)와 가나다 찾기, 제품 정렬 바꾸기 | [#284](https://github.com/LLM-Academy/llm-02-p2-team05/pull/284) | [20261215_optical_brand_index.md](conversations/20261215_optical_brand_index.md) |
 | 2026-12-15 | `seongjihan-19` | feat/optical: 제품 카드를 이름·브랜드만 보이게 하고 분류를 소재·디자인·용도로 정리 | [#285](https://github.com/LLM-Academy/llm-02-p2-team05/pull/285) | [20261215_optical_product_cats.md](conversations/20261215_optical_product_cats.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 상세페이지 만들기 화면을 제품 위·판매처 아래로, 이미 만든 곳은 따로 한 줄 | [#286](https://github.com/LLM-Academy/llm-02-p2-team05/pull/286) | [20261215_web_pages_blocks.md](conversations/20261215_web_pages_blocks.md) |
+| 2026-12-15 | `seongjihan-19` | feat/optical: 내 매장 제목·미리보기 2개와 제안·문의 화면을 칸 형식으로 정리 | [#287](https://github.com/LLM-Academy/llm-02-p2-team05/pull/287) | [20261215_optical_my_titles.md](conversations/20261215_optical_my_titles.md) |
