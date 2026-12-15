@@ -251,7 +251,7 @@
 .side nav [aria-expanded="true"] .mg-caret { transform: rotate(-135deg) translateY(-2px); }
 #float-menu .mg-kids[hidden] { display: none; }
 #float-menu .mg-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid #d5dadd; }
-#float-menu .mg-label { margin: 0; padding: 0 12px; font-size: 13px; color: #525557; }
+#float-menu .mg-label { display: flex; align-items: center; min-height: 46px; margin: 0; padding: 6px 12px; font-size: 17px; color: #14181b; } /* 이 메뉴의 다른 묶음 제목과 같은 크기 */
 #float-menu .mg-sub { padding-left: 26px; }
 #float-menu .mg-caret { display: none; }
 #float-menu svg { display: none; } /* 펼친 메뉴는 글자만 */
