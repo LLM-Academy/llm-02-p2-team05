@@ -2217,3 +2217,6 @@ html { scrollbar-gutter: stable; }
 
 /* 받은 문의 목록 상자: 모서리 둥글게 */
 .ask-split .ws-box, .asks { border-radius: 8px; overflow: hidden; }
+
+/* 가입 동의: 데스크톱에서는 전체 동의부터 모든 항목을 한 줄로 */
+@media (min-width: 821px) { .auth .agree { flex-wrap: nowrap; gap: 4px 16px; } .auth .agree label { flex: none; } }
