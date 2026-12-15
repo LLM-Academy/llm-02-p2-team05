@@ -16,6 +16,7 @@ import argparse
 import concurrent.futures as cf
 import mimetypes
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -31,13 +32,29 @@ DEFAULT_STATE = os.path.join(os.path.expanduser("~"), ".eyeon_upload_state")
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 
 
+def ascii_key(rel):
+    """Storage는 한글이 든 경로(Invalid key)를 받지 않습니다. 한글이 든 폴더 이름은 끝의 6자리 id만 남겨
+    p_<id>로 바꿉니다. 예: owm/akari-아카리-등불-f84eb4/01.jpg -> owm/p_f84eb4/01.jpg
+    DB의 image_url은 owami_photos_ascii_v1.sql이 같은 규칙으로 바꿉니다."""
+    parts = rel.split("/")
+    out = []
+    for i, seg in enumerate(parts):
+        if i < len(parts) - 1 and not seg.isascii():
+            m = re.search(r"-([0-9a-f]{6})$", seg)
+            if not m:
+                raise ValueError(f"끝에 6자리 id가 없는 한글 폴더: {seg}")
+            seg = f"p_{m.group(1)}"
+        out.append(seg)
+    return "/".join(out)
+
+
 def collect(src):
     files = []
     for root, _, names in os.walk(src):
         for n in names:
             full = os.path.join(root, n)
             rel = os.path.relpath(full, src).replace("\\", "/")
-            files.append((full, f"{PREFIX}/{rel}"))
+            files.append((full, f"{PREFIX}/{ascii_key(rel)}"))
     files.sort(key=lambda x: x[1])
     return files
 

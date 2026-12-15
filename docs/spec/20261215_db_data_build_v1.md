@@ -48,7 +48,7 @@
 ## 도매몰 브랜드·사진 누락 수정 (2026-12-15)
 
 - 원인 1: `apps/optical/js/products_db.js`가 제품을 최신순 `limit=200`개만 읽어, 네오테리아·블루엘리펀트·프로젝트 프로덕트가 통째로 빠졌음 → `limit=1000`으로 변경.
-- 원인 2: 같은 파일이 `demo/` 사진을 제외하고 있어 크롤링 4개 브랜드의 사진 2,799장이 안 보였음 → 제외 조건 삭제. Storage에 없는 58장(오와미 한글 폴더)은 `mall.js`에서 `onerror`로 깨진 그림이 안 보이게 처리.
+- 원인 2: 같은 파일이 `demo/` 사진을 제외하고 있어 크롤링 4개 브랜드의 사진 2,799장이 안 보였음 → 제외 조건 삭제. 오와미 한글 폴더 사진 57장은 영문 경로(`owm/p_<id>/NN.jpg`)로 올리고 `owami_photos_ascii_v1.sql`로 DB 경로를 바꿈(2026-12-15, 57행 갱신, 샘플 14장 HTTP 200 확인). 남은 1장(GIF)은 `mall.js`의 `onerror`로 숨김.
 - Dalion 사진 10개: `product-photos`에 파일이 없어 v2 SQL은 멈춤. 대신 이미 올라가 있는 `product-images` 상자의 파일을 가리키는 행 10개를 직접 넣음 (`image_url = 'product-images/2be5bc7f-…/dlNN_*.png'`). `products_db.js`가 앞에 `product-images/`가 붙은 경로는 그 상자에서 읽도록 수정. `dalion_photos_v2.sql`은 쓰지 않음 (나중에 `product-photos`로 옮길 때만 사용).
 - 확인: 로컬 도매몰 화면에 공개용 키로 연결해 브랜드 18, 제품 676, 사진 주소 676개를 확인. 표본 130장 중 2장이 400 (오와미 한글 경로). 제품 상세 화면의 사진 배치는 직접 눈으로 보지 않음 `[미검증]`.
 
@@ -63,7 +63,7 @@
 
 - 모양·림은 AI가 사진으로 읽은 값입니다. `attrs_confirmed_at`이 비어 있으면 "사람이 확인 안 함"입니다. 표본 확인 권장 (특히 `conf=low` 70개).
 - 소재 `other`가 아직 90개(대부분 프랭크커스텀, 원문에 소재 표기 없음) + 가짜 39개 있습니다.
-- `apps/web/js/mall_link.js`가 `frame_shape: a.shape`(코드 `round`)로 게시해, DB의 한글 라벨(`라운드`)과 어긋납니다. 코드 수정 필요 (이번엔 안 고침).
+- (해결) `apps/web/js/mall_link.js` 한글 라벨 불일치는 수정했습니다. 위 변경 내용 참고.
 - 빈 테이블 3개 `*_old_20261214`는 지우지 않았습니다.
-- Storage에 못 올라간 사진 58장(한글 폴더명 57, GIF 1)이 있습니다.
+- Storage에 못 올라간 사진은 GIF 1장(프로젝트 프로덕트, 상자가 GIF를 받지 않음)만 남았습니다. 오와미 57장은 처리했습니다.
 - 아직 안 만든 테이블: `product_reads`, `shop_reads`, `match_scores`, `shop_groups`, `shop_group_members`.
