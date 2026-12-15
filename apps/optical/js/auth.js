@@ -165,7 +165,7 @@ function drawMy() {
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
   // 위: 매장 정보(추천 기준)를 가장 먼저, 오른쪽 위 작은 숫자 줄. 아래: 보낸 문의와 받은 제안(mall.js의 paintSent가 채움), 로그인 방법
   $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1></div>
-    <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 샘플 문의</h2></div><div id="my-asks"></div></section></div>
+    <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 문의</h2></div><div id="my-asks"></div></section></div>
     <div class="dash-grid auth flat"><details class="card" id="my-info"${biz.shopName ? "" : " open"}><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
