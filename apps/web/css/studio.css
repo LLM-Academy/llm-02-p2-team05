@@ -2026,7 +2026,7 @@ body[data-screen="page"] main { position: relative; }
 .auth .news-row .main { width: 62px; min-width: 0; height: 40px; min-height: 0; margin: 0; padding: 0; font-size: 16px; }
 .auth #bizform { margin-top: 36px; padding-top: 28px; border-top: 1px solid #e0e4e7; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .auth #bizform > .sub-h { margin: 0; }
-.auth #bizform > .news-row { margin: 0 12px 0 auto; }
+.auth #bizform > .news-row { margin: 0 12px 0 0; flex: 1; justify-content: center; }
 .auth #bizform > .error, .auth #bizform > .info { flex-basis: 100%; margin: 0; }
 .auth .acct-out { margin-top: 36px; }
 .auth .acct-out { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
