@@ -72,7 +72,7 @@ function setCheck(email, step, msg = "", bad = false) { sCheck = { email, step, 
 async function sendMailCode(email) {
   const before = sCheck?.step || "";
   const fail = (e) => setCheck(email, before, authText(e), true);
-  if (!authOn) return setCheck(email, "sent", "화면 시안이라 메일은 가지 않습니다. 아무 숫자나 6자리 적어 주세요.");
+  if (!authOn) return setCheck(email, "sent"); // 시안: 메일은 가지 않고, 아무 6자리나 맞는 것으로 봄
   if (!sb) return fail();
   try {
     vsb = window.supabase.createClient(AUTH_CONFIG.url, AUTH_CONFIG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "eyeon-verify" } });
@@ -83,7 +83,7 @@ async function sendMailCode(email) {
 }
 async function checkMailCode(token) {
   const { email } = sCheck;
-  if (!authOn) return setCheck(email, "done", "인증했습니다.");
+  if (!authOn) return setCheck(email, "done");
   try {
     const { data, error } = await vsb.auth.verifyOtp({ email, token, type: "email" });
     if (error) return setCheck(email, "sent", authText(error), true);
@@ -91,7 +91,7 @@ async function checkMailCode(token) {
       await vsb.auth.signOut({ scope: "local" });
       return setCheck(email, "", AUTH_ERROR.user_already_exists, true);
     }
-    setCheck(email, "done", "인증했습니다.");
+    setCheck(email, "done"); // 성공 문구는 두지 않음: 버튼이 인증완료로 바뀜
   } catch { setCheck(email, "sent", authText(), true); }
 }
 async function finishSignup(password, userRole) {

@@ -691,22 +691,29 @@ function mailHTML(must) {
     <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>이메일</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
 }
-// 가입 화면의 이메일 인증 칸
+// 가입 화면의 이메일 인증 칸. 인증번호 칸은 늘 같은 자리에 두고 버튼만 바뀜: 인증하기 → 확인 → 인증완료
+// 메시지와 링크는 줄 아래 따로 둠 (.check-note)
 function checkHTML() {
   const { step = "", msg = "", bad } = sCheck || {};
+  const sent = step === "sent", done = step === "done";
+  // 안내 문구는 이메일 제목 줄 오른쪽(.check-note). 재발송·고치기 링크 자리는 늘 잡아 두고, 내용만 나타났다 사라짐
   const text = msg ? `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(msg)}</p>` : "";
-  if (step === "done") return `<div class="check">${text}<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></div>`;
-  if (step === "sent") return `<div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"><button type="button" data-do="mail-check">확인</button></div>${text}
-    <p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p></div>`;
-  return `<div class="check"><button type="button" class="wide-btn" data-do="mail-send">이메일 인증하기</button>${text}</div>`;
+  const links = sent ? `<button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button>`
+    : done ? `<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button>` : "";
+  const button = done ? `<button type="button" class="done" disabled>인증완료</button>`
+    : sent ? `<button type="button" data-do="mail-check">확인</button>`
+    : `<button type="button" data-do="mail-send">인증하기</button>`;
+  return `<div class="check-wrap"><div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"${sent ? "" : " disabled"}>${button}</div><p class="check-acts${links ? "" : " is-empty"}">${links}</p></div>${text ? `<div class="check-note">${text}</div>` : ""}</div>`;
 }
 // 다른 칸에 적던 내용은 두고 인증 칸만 바꿈
 function paintCheck() {
-  const box = document.querySelector("#sform .check"), form = document.querySelector("#sform"), off = !!sCheck?.step;
-  if (!box) return;
-  box.outerHTML = checkHTML();
+  const wrap = document.querySelector("#sform .check-wrap"), form = document.querySelector("#sform"), off = !!sCheck?.step;
+  if (!wrap) return;
+  const code = form.elements.mailCode?.value || ""; // 다시 그려도 적던 인증번호는 남김
+  wrap.outerHTML = checkHTML();
   for (const k of ["emailId", "emailOwn"]) form.elements[k].readOnly = off;
   form.elements.emailDomain.disabled = off;
+  if (form.elements.mailCode) form.elements.mailCode.value = code;
   if (sCheck?.step === "sent") form.elements.mailCode.focus();
 }
 // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
@@ -761,13 +768,13 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const shopLine = () => `<p class="switch to-mall">안경원이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
 function bizHTML(who, title = "업체 정보") {
   const [name, ex, why] = bizText(who);
   const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? name : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
   return `<fieldset class="sec biz"><legend>${title} <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
 }
-const agreeHTML = () => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
+const agreeHTML = () => `<fieldset class="sec agree-sec"><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 업체 정보와 약관에서 빠진 것을 알려 주는 문구. 다 채웠으면 ""
 function missBiz() {
   const miss = BIZ.find(([k, , , must]) => must && !sBiz[k]);
@@ -776,6 +783,9 @@ function missBiz() {
     : sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
 }
 const readBiz = (f) => Object.fromEntries([...BIZ.map(([k]) => [k, String(f.get(k) || "").trim()]), ...AGREE.map(([k]) => [k, !!f.get(k)])]);
+// 가입 화면: 약관 동의만 읽고 확인 (브랜드 정보 칸은 가입 화면에서 뺌)
+const readAgree = (f) => Object.fromEntries(AGREE.map(([k]) => [k, !!f.get(k)]));
+const missAgree = () => sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
 const showError = (screen) => { look(screen); document.querySelector("#full form .error")?.scrollIntoView({ block: "center" }); };
 // 로그인과 회원가입은 따로 그립니다 (화면 이름은 둘 다 signup, sMode로 나눔)
 function signupHTML() {
@@ -794,21 +804,32 @@ function signupHTML() {
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
   return `<div class="auth"><div class="auth-card join-card"><h1>브랜드 회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
-      <div class="cols"><div>
-        <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
+      <fieldset class="sec"><div class="grid acct">
           ${mailHTML(true)}
-          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
-          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"></label>
-          ${pwHint}
+          <label class="f pw-f"><span>비밀번호 ${req}<small class="pw-tip" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</small></span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"><p class="pw-msg is-empty" role="alert"></p></label>
+          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"><p class="pw-warn is-empty" role="alert"></p></label>
         </div></fieldset>
-      </div><div>
-        ${bizHTML("maker", "브랜드 정보")}
-      </div></div>
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${shopLine()}${note}</div></div>`;
 }
+// 비밀번호 칸 아래: 규칙이 안 맞을 때만 빨간 경고. 확인 칸 아래: 규칙이 다 맞을 때만 일치(초록)·불일치(빨강)
+document.addEventListener("input", (e) => {
+  const f = e.target.form;
+  if (!f || f.id !== "sform" || !["pw", "pw2"].includes(e.target.name) || !f.elements.pw2) return;
+  const pw = f.elements.pw.value, v2 = f.elements.pw2.value;
+  const ruleBox = f.querySelector(".pw-msg"), warn = f.querySelector(".pw-warn");
+  const rule = pw ? missPw(pw) : "";
+  ruleBox.textContent = rule;
+  ruleBox.classList.toggle("is-empty", !rule); // 자리는 두고 글만 숨김
+  const same = v2 === pw;
+  const msg = !v2 || rule ? "" : same ? "비밀번호가 일치합니다." : "비밀번호가 맞지 않습니다.";
+  warn.textContent = msg;
+  warn.classList.toggle("is-empty", !msg);
+  warn.classList.toggle("ok", !!msg && same);
+  warn.setAttribute("role", !!msg && same ? "status" : "alert");
+});
 function submitSignup(form) {
   const f = new FormData(form), pw = String(f.get("pw"));
   const val = (k) => String(f.get(k) || "").trim();
@@ -829,13 +850,13 @@ function submitSignup(form) {
   }
   const mail = readMail(form), email = sMode === "signup" && sCheck?.step ? sCheck.email : mail.email;
   sEmail = email; sDomain = mail.pick;
-  if (sMode === "signup") { sRole = "maker"; sBiz = readBiz(f); }
+  if (sMode === "signup") { sRole = "maker"; sBiz = readAgree(f); } // 가입 화면에는 브랜드 정보 칸이 없음
   sError = mail.err ? mail.err
     : sMode === "signup" && sCheck?.step !== "done" ? (sCheck?.step === "sent" ? "인증번호를 적고 \"확인\"을 눌러 주세요." : "\"이메일 인증하기\"를 눌러 이메일을 먼저 확인해 주세요.")
     : sMode === "signup" && missPw(pw) ? missPw(pw)
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
-    : sMode === "signup" ? missBiz() : "";
+    : sMode === "signup" ? missAgree() : "";
   if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
   if (!authOn) { if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }

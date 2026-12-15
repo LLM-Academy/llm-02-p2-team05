@@ -134,16 +134,18 @@ function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
   // 위: 매장 정보(추천 기준)를 가장 먼저, 오른쪽 위 작은 숫자 줄. 아래: 보낸 문의와 받은 제안(mall.js의 paintSent가 채움), 로그인 방법
-  $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1><div class="stats" id="my-stats"></div></div>
-    <div class="dash-grid auth flat"><section class="card" id="my-info"><div class="sec-h"><h2>매장 정보</h2><p class="peek">추천과 브랜드 제안에 씁니다. 저장하면 안경원 이름, 지역, 나이대, 가격대, 스타일이 브랜드에 보입니다. 연락처는 보이지 않습니다.</p></div>
+  $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1></div>
+    <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 샘플 문의</h2></div><div id="my-asks"></div></section></div>
+    <div class="dash-grid auth flat"><details class="card" id="my-info"><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea></label>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
-    ${msgHTML()}<button type="submit" class="main">저장하기</button></form></section>
-    <section class="card links"><div class="sec-h"><h2>로그인 방법</h2><button type="button" class="sub sm" data-do="logout">로그아웃</button></div><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></section></div></div>`);
+    ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
+    <details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
+  paintSent(); // 받은 제안·보낸 문의 칸을 채움
 }
 
 /* 입력 읽기와 확인 */
