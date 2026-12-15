@@ -2,7 +2,7 @@
 .sf input[type="checkbox"] { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #51626f; }
 .sf label { cursor: pointer; } .sf label:has(:disabled) { cursor: default; }
 .sf small { display: block; font-size: 15px; font-weight: 400; color: #666e74; }
-.sf .kd-bar .acts { align-items: center; }
+.sf .kd-bar .acts { align-items: center; margin-left: auto; }
 .sf-rows, .sf-last, .sf-shops, .sf-next { list-style: none; margin: 0; padding: 0; }
 .sf-rows { border-top: 1px solid #aeb8bf; }
 .sf-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 200px 160px; align-items: center; gap: 20px; min-height: 88px; padding: 10px 0; border-bottom: 1px solid var(--line); }
