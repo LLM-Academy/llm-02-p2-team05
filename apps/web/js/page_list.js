@@ -24,15 +24,13 @@ function pgToolsHTML(all) {
 // 카드 어디를 눌러도 고치는 화면으로
 const pgCard = (x) => `<li class="pg-card">${pgSheet(x)}<div class="pg-cap"><button type="button" class="pg-open" data-kv="${x.id}">${esc(x.name)}</button><span>${x.shop}</span>${pgState(x)}</div></li>`;
 const pgRow = (x) => `<li>${pgSheet(x)}<button type="button" class="pg-open" data-kv="${x.id}">${esc(x.name)}</button><span>${x.shop}</span><span>${x.day ? dayText(x.day) : ""}</span><span>${pgState(x)}</span>${x.ok ? `<button type="button" class="sub" data-kv-send="${x.i}" aria-label="${esc(x.name)} 보내기">보내기</button>` : `<button type="button" class="main" data-kv="${x.id}" aria-label="${esc(x.name)} ${x.shop}용 승인하기">승인하기</button>`}</li>`;
+// 메뉴에서 열면 바로 만들기. 만든 상세페이지는 내 작업실에서 봅니다 (pgAll, pgCard는 screens.js의 내 작업실이 씀)
 function pagesHTML() {
   if (!goodsList().length) return goodsEmpty("상세페이지");
-  const all = pgAll();
-  if (PG.kind && !all.some((x) => x.k === PG.kind)) PG.kind = "";
   if (!DB.items[PG.item] || !confirmed(DB.items[PG.item])) PG.item = -1;
-  const list = all.filter((x) => !PG.kind || x.k === PG.kind).sort(PG_SORT[PG.sort][1]);
-  const body = !all.length ? `<div class="empty"><h2>아직 만든 상세페이지가 없습니다</h2><p>'새로 만들기'에서 제품과 판매처를 골라 주세요.</p></div>`
-    : pgToolsHTML(all) + (PG.view === "detail" ? `<ul class="pg-rows"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${list.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view}">${list.map(pgCard).join("")}</ul>`);
-  return `<div class="wide mn pg"><div class="head"><h1>상세페이지</h1><button type="button" class="${PG.open ? "sub" : "main"}" data-pg="new" aria-expanded="${PG.open}">${PG.open ? "닫기" : "새로 만들기"}</button></div>${pgNewHTML()}${body}</div>`;
+  PG.open = true;
+  const n = pgAll().length;
+  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-ws="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품과 판매처를 고르면 판매처마다 한 장씩 만듭니다.</p>${pgNewHTML()}</div>`;
 }
 
 document.addEventListener("click", (e) => {
