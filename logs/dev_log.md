@@ -265,3 +265,4 @@
 | 2026-12-15 | `seongjihan-19` | feat/optical: 홈 카드에 일러스트 넣고 멘트·검색창 키우기 | [#272](https://github.com/LLM-Academy/llm-02-p2-team05/pull/272) | [20261215_optical_my_home_ui.md](conversations/20261215_optical_my_home_ui.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴에서 집 모양 내 작업실 빼고, 내 작업실 제목을 내 제품 블록 위에 맞추기 | [#273](https://github.com/LLM-Academy/llm-02-p2-team05/pull/273) | [20261215_web_workspace_title.md](conversations/20261215_web_workspace_title.md) |
 | 2026-12-15 | `lovechoi527` | feat/웹: 계정 관리 메뉴와 로그아웃 위치 정리 | [#274](https://github.com/LLM-Academy/llm-02-p2-team05/pull/274) | [20261215_account_menu.md](conversations/20261215_account_menu.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 브랜드 정보 확인 상자가 스크롤할 때 통째로 따라오게, 상자 안 줄도 둥글게 | [#275](https://github.com/LLM-Academy/llm-02-p2-team05/pull/275) | [20261215_web_brand_rounded.md](conversations/20261215_web_brand_rounded.md) |
