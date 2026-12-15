@@ -286,3 +286,4 @@
 | 2026-12-15 | `so-jung0729` | docs/발표: 기획 근거 자료 공유용 PDF 추가 | [#294](https://github.com/LLM-Academy/llm-02-p2-team05/pull/294) | [20261215_planning_evidence_pdf.md](conversations/20261215_planning_evidence_pdf.md) |
 | 2026-12-15 | `so-jung0729` | fix/안경원: 도매몰에서 빠진 브랜드·사진을 보이게 하고 DB 데이터 구축 문서 추가 | [#296](https://github.com/LLM-Academy/llm-02-p2-team05/pull/296) | [20261215_db_data_build.md](conversations/20261215_db_data_build.md) |
 | 2026-12-15 | `seongjihan-19` | feat/optical: 제품 사진을 칸 비율에 맞춰 찌그러지지 않게 | [#298](https://github.com/LLM-Academy/llm-02-p2-team05/pull/298) | 없음 |
+| 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴 '추가 서비스'를 묶음 제목 크기로, '착용샷 만들기'를 아래 항목 크기로 | [#297](https://github.com/LLM-Academy/llm-02-p2-team05/pull/297) | [20261215_web_menu_extra_size.md](conversations/20261215_web_menu_extra_size.md) |
