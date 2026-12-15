@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -243,6 +243,10 @@ function submit(text) {
 function go(step) {
   if (step === "shop" || (step === "share" && approved())) { if (kvOks(S).length) return sfOne(); step = "page"; } // 판매처 고르기와 보내기는 send_flow.js
   if (!canOpen(step)) step = "info";
+
+  if (step !== "page") DT.edit = false;
+  // 첫 상세페이지는 유형을 묻지 않고 가장 잘 맞는 곳으로 바로 만듭니다. 다른 유형은 만든 뒤에 더합니다
+  if (step === "type" && !demo && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [bestKind(S)]);
   view = null; S.step = step; error = ""; picked = [];
   if (step === "info") next();
   render();
@@ -259,7 +263,7 @@ function approvePage() {
 
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
-  view = name; error = ""; render(); $("#full").scrollTop = top;
+  DT.edit = false; view = name; error = ""; render(); $("#full").scrollTop = top;
 }
 
 function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
@@ -411,7 +415,8 @@ function pageText() {
 function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
-  const screen = view || S.step, rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
+  const screen = view || (S.step === "page" && !DT.edit && !shared ? "detail" : S.step), rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
+  if (ED.cat && screen !== "cata") Object.assign(ED, { cat: false, of: null }); // 카탈로그를 고치다 다른 화면으로 가면 편집을 끝냄
   document.body.dataset.screen = screen; syncSide();
   if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
@@ -423,7 +428,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (screen === "home") homeMotion();
     inAfter();
@@ -445,7 +450,6 @@ $("#form").addEventListener("submit", (e) => {
   if (!error) $("#text").value = "";
 });
 $(".steps").addEventListener("change", (e) => {
-  if (e.target.dataset.kvPick !== undefined) { kvUse(S, e.target.value); act("page"); return $(".steps [data-kv-pick]")?.focus(); } // 다른 유형의 장 보기
   const back = !goal && ["page", "share"].includes(S.step);
   goal = "";
   openItem(Number(e.target.value), "form");
