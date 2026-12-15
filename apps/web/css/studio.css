@@ -2214,3 +2214,6 @@ html { scrollbar-gutter: stable; }
 /* 제목 옆 숫자 배지: 글자 크기에 맞춤 */
 .head h1 .ws-badge { min-width: 0.85em; height: 0.85em; padding: 0 0.28em; font-size: 0.5em; vertical-align: 0.2em; margin-left: 6px; }
 .ask-chat { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* 받은 문의 목록 상자: 모서리 둥글게 */
+.ask-split .ws-box, .asks { border-radius: 8px; overflow: hidden; }
