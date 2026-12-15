@@ -177,24 +177,63 @@ def kind(facts: dict[str, str], strengths: list[dict], nature: str = "") -> dict
     return {"pick": out["pick"], "why": why, "evidence": _evidence(out, facts), "others": others[:2]}
 
 
+def _points(x) -> int:
+    """AI가 준 0~100 점수. 없거나 이상하면 모름(50)."""
+    try:
+        return max(0, min(100, round(float(x))))
+    except (TypeError, ValueError, OverflowError):
+        return 50
+
+
+def _same(ours, theirs) -> int:
+    """"20~30대, 40~50대"처럼 적힌 두 값이 하나라도 겹치면 100, 아니면 0, 한쪽이 없으면 모름(50)."""
+    a, b = ({w.strip() for w in str(v or "").split(",")} - {"", "모름"} for v in (ours, theirs))
+    return (100 if a & b else 0) if a and b else 50
+
+
+def match_scores(needs, see, price: int, age: int) -> dict:
+    """양방향 매칭 점수 (docs/agent/20261215_shop_match_v1.md). 비중은 아직 확인하지 않은 가설입니다.
+
+    안경원이 보면 = 적은 것에 맞는가(AI) 0.6 + 가격대 0.4 / 우리가 보면 = 강점을 알아볼 곳인가(AI) 0.6 + 주 고객 0.4
+    둘은 조화평균으로 합칩니다. 한쪽만 높으면 낮게 나옵니다."""
+    shop, brand = round(0.6 * _points(needs) + 0.4 * price), round(0.6 * _points(see) + 0.4 * age)
+    score = round(2 * shop * brand / (shop + brand)) if shop + brand else 0
+    return {"needs": _points(needs), "see": _points(see), "score": score, "shop_score": shop, "brand_score": brand, "price_hit": price, "age_hit": age,
+            "fit": "잘 맞음" if score >= 70 else "맞음" if score >= 45 else "조건 다름"}
+
+
 def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
-    """판매처 추천 AI: 목록 안에서만, 맞는 곳을 모두 맞는 순서로."""
+    """판매처 매칭 AI: 목록의 모든 곳에 점수를 매겨 높은 순으로 돌려줍니다.
+
+    AI는 글을 읽어야 하는 두 가지(needs, see)와 이유만 씁니다. 가격대·나이대 비교와 합치기는 코드가 합니다.
+    AI가 빠뜨린 곳은 모름(50)으로 넣고, 걸린 이유 문장은 지우되 그 판매처는 남깁니다."""
+    candidates = [{k: rules.mask(v)[:400] if isinstance(v, str) and k != "id" else v for k, v in c.items()} for c in candidates]  # 판매처가 적은 글은 모든 칸을 가리고 자름
     out = llm.ask("shops", {"facts": facts, "wants": wants, "shops": candidates}, {
-        "picks": [{"id": "shops의 id", "fit": ("잘 맞음", "맞음"), "reason": "이유 한 줄 (40자 안쪽)", "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],
+        "picks": [{"id": "shops의 id", "needs": "0~100 숫자", "see": "0~100 숫자",
+                   "reason": "이유 한 줄 (60자 안쪽)", "unknown": "아직 모르는 것 한 줄. 없으면 빈칸"}],
     })
-    ids, good = {str(c.get("id")) for c in candidates}, {}
+    by_id, said = {str(c.get("id")): c for c in candidates}, {}
     known = {**facts, "wants": str(wants), "shops": str(candidates)}
     for p in out["picks"]:
-        if p.get("id") in ids and p["id"] not in good and not rules.bad_line(f"{p.get('reason', '')} {p.get('unknown', '')}", known):
-            good[p["id"]] = {"id": p["id"], "fit": p.get("fit") if p.get("fit") in ("잘 맞음", "맞음") else "맞음",
-                             **{k: str(p.get(k) or "")[:80] for k in ("reason", "unknown")}}
-    picks = list(good.values())
-    by_id = {str(c.get("id")): c for c in candidates}
-    bad, checked = review("shops", {"제품": facts, "원하는 판매처": wants, "판매처": [by_id[p["id"]] for p in picks]},
-                          [{"shop": p["id"], "text": p["reason"], "unknown": p["unknown"]} for p in picks],
+        if p.get("id") in by_id and p["id"] not in said:
+            said[p["id"]] = p
+    picks = []
+    for i, c in by_id.items():
+        p = said.get(i, {})
+        text = {k: str(p.get(k) or "")[:120] for k in ("reason", "unknown")}
+        if rules.bad_line(f"{text['reason']} {text['unknown']}", known):
+            text = {"reason": "", "unknown": ""}
+        picks.append({"id": i, **match_scores(p.get("needs"), p.get("see"), _same(wants.get("가격대"), c.get("가격대")),
+                                               _same(wants.get("나이대"), c.get("나이대"))), **text})
+    picks.sort(key=lambda x: -x["score"])
+    written = [p for p in picks if p["reason"]]
+    bad, checked = review("shops", {"제품": facts, "원하는 판매처": wants, "판매처": [by_id[p["id"]] for p in written]},
+                          [{"shop": p["id"], "text": p["reason"], "unknown": p["unknown"]} for p in written],
                           how="이유가 그 판매처(shop)의 값과 제품 값으로 뒷받침되는지 봅니다.")
-    return {"picks": [p for n, p in enumerate(picks) if n not in bad],
-            "dropped": [{"text": picks[n]["reason"], "why": why} for n, why in bad.items()], "checked": checked}
+    dropped = [{"text": written[n]["reason"], "why": why} for n, why in bad.items()]
+    for n in bad:
+        written[n]["reason"] = written[n]["unknown"] = ""
+    return {"picks": picks, "dropped": dropped, "checked": checked}
 
 
 def live(facts: dict[str, str], changed: list[str]) -> dict:

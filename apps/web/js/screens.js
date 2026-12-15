@@ -265,7 +265,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
@@ -524,8 +524,10 @@ const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매�
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
 const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?.age ? [S.want.age] : DB.brand.target?.length ? DB.brand.target : ["young"] });
 // 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
+// 안경원 웹에 매장 정보를 적은 안경원 (보내기와 AI 매칭이 같이 씀)
+const realShops = () => MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: labels(STYLES, x.styles || []), intro: x.intro || "", want: shopAttrs(x.want), stock: shopAttrs(x.stock), send: true }));
 function shopPool(kind = S.kind) {
-  const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: "", send: true }));
+  const real = realShops();
   return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === kind);
 }
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
@@ -534,7 +536,7 @@ function shopPicks(ai = aiShops(), kind = S.kind) {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
   });
-  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
+  const said = (ai?.picks || []).filter((p) => p.fit !== "조건 다름").map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
   return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).map((x) => ({ ...x, fit: x.score === 2 ? "잘 맞음" : "맞음" }));
 }
 

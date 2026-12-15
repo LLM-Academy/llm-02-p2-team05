@@ -902,3 +902,7 @@ h3.sec-h { justify-content: flex-start; }
 /* 27차: 소식 받기 체크와 저장하기 사이 간격 줄임 */
 #my-form > .main { margin-top: -8px; }
 #my-form > .one { margin-top: 2px; }
+
+/* 매장 정보: 찾는 안경 조건 (auth.js의 WANT) */
+#my-form .want-row { display: grid; gap: 6px; margin-top: 10px; }
+#my-form .want-row b { font-size: 14px; font-weight: 600; }
