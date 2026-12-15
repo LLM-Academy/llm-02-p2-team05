@@ -54,12 +54,10 @@ def example_share(page: Page, base: str):
 
 def page_list(page: Page, base: str):
     page.goto(base + "/?screen=pages")
+    page.get_by_role("button", name=re.compile("만든 상세페이지 10장 보기")).click(timeout=WAIT)  # 만든 목록은 내 작업실의 만든 홍보물 안에 있음
     cards = page.locator(".pg-card")
     expect(cards).to_have_count(10, timeout=WAIT)
-    page.locator('[data-pg="kind"][data-v="optician"]').click()
-    expect(cards).to_have_count(3)
-    page.locator('[data-pg="view"][data-v="detail"]').click()
-    expect(page.locator(".pg-rows li:not(.pg-th)")).to_have_count(3)
+    expect(page.get_by_role("heading", name="만든 홍보물")).to_be_visible()  # 판매처 거르기와 표 보기는 지금 화면에 없어 확인하지 않음
 
 
 def must_fields(page: Page, base: str):
@@ -79,7 +77,8 @@ def send_flow(page: Page, base: str):
     page.get_by_role("button", name="판매처 고르기").last.click()
     page.locator("[data-sf-shop]:enabled").first.check()
     page.get_by_role("button", name="보낼 글 보기").click()
-    expect(page.locator("#sf-text")).not_to_have_value("", timeout=WAIT)
+    expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
+    expect(page.locator("#sf-mail")).not_to_be_empty()  # 판매처마다 준비한 메일 본문
     page.get_by_role("button", name="보내기 전 확인").click()
     page.locator('[data-sf="send"]').click()
     page.get_by_role("button", name="보낸 기록 보기").click()
