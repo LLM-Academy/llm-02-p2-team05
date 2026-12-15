@@ -445,6 +445,8 @@ const PAGE = {
       ${sec("상세페이지", "", x.detail ? detailBody(x.detail, x.photos || [], x) : x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", link(`brand/${x.brand}`, "브랜드관"), cards(rest)) : ""}`);
   },
   proposals(_, q) {
+    // 제안 목록(왼쪽 목록 화면)은 제안·문의의 "받은 제안" 탭과 같으므로 그쪽으로 보냄. 제안 한 건(p)만 여기서 보여 줌
+    if (!q.get("p")) { location.hash = "#inbox?tab=new"; return ""; }
     const w = waiting(), n = newCount();
     const head = ban("받은 제안", MD.state === "ok" && MD.proposals.length ? `브랜드가 매장에 보낸 안경 제안입니다.${n ? ` 새 제안 ${n}개.` : ""}` : "브랜드가 매장에 보낸 안경 제안입니다.");
     if (w) return head + w;
