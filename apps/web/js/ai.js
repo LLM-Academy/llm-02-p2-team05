@@ -150,6 +150,103 @@ async function takeRead() {
   render();
 }
 
+/* 사진 판독: 정면 사진을 올리자마자 AI가 종류, 테 모양, 림, 색, 소재를 읽어 빈 칸에 채웁니다. 채운 칸은 "사진에서"로 표시하고 대표님이 확인합니다. */
+const eyeKey = (src) => `${src.length}:${src.slice(-48)}`;
+async function smallJpeg(src, side = 1024) { // 보내는 크기를 줄입니다 (투명한 배경은 흰색으로)
+  const img = new Image(); img.src = src; await img.decode();
+  const k = Math.min(1, side / Math.max(img.width, img.height)), cv = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+  const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.86).split(",")[1];
+}
+function aiLook(of = S) {
+  if (!AI.text || demo || !of.photo || of.eye?.key === eyeKey(of.photo)) return;
+  const key = eyeKey(of.photo);
+  return withAI("look", async () => {
+    const out = await callAI("look", { photo: await smallJpeg(of.photo) });
+    if (!of.photo || eyeKey(of.photo) !== key) return; // 그사이 사진을 바꿈
+    of.eye = { key, glasses: out.glasses, why: out.why, got: {}, filled: [] };
+    for (const f of out.fields) {
+      of.eye.got[f.key] = f.value;
+      if (of.a[f.key] === undefined) { of.a[f.key] = f.value; of.eye.filled.push(f.key); }
+    }
+    save(); if (of === S) liveSoon();
+  });
+}
+// 이 칸의 지금 값이 사진에서 읽은 값 그대로인지
+const fromEye = (k, p = S) => p.eye?.got && k in p.eye.got && JSON.stringify(p.eye.got[k]) === JSON.stringify(p.a[k]);
+function eyeHTML() {
+  if (!S.photo) return "";
+  if (AI.busy.look) return busyHTML("AI가 사진을 보고 테 모양, 림, 색, 소재를 읽고 있습니다.");
+  if (AI.err.look) return errHTML("look") + `<p class="acts"><button type="button" class="sub" data-ai="look">사진 다시 읽기</button></p>`;
+  const e = S.eye;
+  if (!e || e.key !== eyeKey(S.photo)) return AI.text ? `<p class="acts"><button type="button" class="sub" data-ai="look">AI로 사진 읽기</button></p>` : "";
+  if (!e.glasses) return `<p class="eye-note">사진에서 안경을 찾지 못했습니다. 안경이 크게 보이는 정면 사진을 올려 주세요.</p>`;
+  const keys = Object.keys(e.got);
+  if (!keys.length) return `<p class="eye-note">사진만으로는 모양과 소재를 알기 어려웠습니다. 세부 정보에서 골라 주세요.</p>`;
+  const row = (k) => `<li><span>${esc(Q[k].cap)}</span><b>${esc(showAs(k, e.got[k]))}</b>${fromEye(k) ? "<small>채움</small>" : S.a[k] !== undefined ? "<small>직접 적은 값을 그대로 둠</small>" : ""}</li>`;
+  return `<section class="eye" aria-labelledby="eye-t"><h3 id="eye-t">AI가 사진에서 읽은 것</h3><ul>${keys.map(row).join("")}</ul>${e.why ? `<p class="eye-why">${esc(e.why)}</p>` : ""}<p class="eye-note">사진으로 짐작한 값입니다. 세부 정보에서 맞는지 봐 주세요. 소재는 티타늄인지까지 알 수 없어 확인이 필요합니다.</p></section>`;
+}
+
+/* 강점 추천: 적은 브랜드·제품 정보로 강점 보기를 미리 골라 둡니다. 서버(AI)가 없으면 규칙으로 고릅니다. 고르는 것은 대표님입니다. */
+const REC = { key: "", picks: null, by: "", err: "", more: {} }; // more: "다른 보기"를 펼쳐 둔 칸
+function strengthFacts() {
+  const out = {}, put = (k, v) => { if (v) out[k] = String(v).slice(0, 300); };
+  for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && ["motto", "target", "story", "quote", "year"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 소개", quote: "대표 한마디", year: "시작한 해" }[k], q.show(v)); }
+  DB.items.filter((p) => started(p)).slice(0, 12).forEach((p, i) => withProduct(p, () => {
+    const one = ["shape", "material", "weight", "colors", "price", "moq"].filter((k) => S.a[k] !== undefined && S.a[k] !== "ask").map((k) => `${Q[k].cap} ${show(k)}`).join(" · ");
+    put(`제품 ${i + 1} ${S.a.name || ""}`.trim(), one);
+  }));
+  return out;
+}
+// 규칙으로 고르기 (서버가 없을 때). [강점 키, 이유]
+function strengthRules() {
+  const items = DB.items.filter((p) => started(p)).map((p) => p.a), out = [];
+  const w = items.map((a) => Number(a.weight)).filter((n) => n > 0), light = w.length ? Math.min(...w) : 0;
+  const mat = items.find((a) => MATERIALS.some((m) => m[0] === a.material));
+  if (mat) out.push(["material", `소재: ${label(MATERIALS, mat.material)}`]);
+  if (light && light <= 18) out.push(["fit", `가장 가벼운 제품 ${light}g`]);
+  const colors = Math.max(0, ...items.map((a) => a.colors?.length || 0)), shapes = new Set(items.map((a) => a.shape).filter(Boolean)).size;
+  if (colors >= 3 || shapes >= 2) out.push(["design", colors >= 3 ? `색상 ${colors}가지` : `테 모양 ${shapes}가지`]);
+  if (items.some((a) => a.price === "low")) out.push(["price", "가격대 10만 원 아래"]);
+  const moq = items.map((a) => Number(a.moq)).filter((n) => n > 0);
+  if (moq.length && Math.min(...moq) <= 30) out.push(["few", `최소 주문 ${Math.min(...moq)}장`]);
+  const said = [DB.brand.motto, DB.brand.story].filter((v) => typeof v === "string").join(" ");
+  for (const s of STRENGTHS) if (!out.some((x) => x[0] === s[0]) && s[3].test(said)) out.push([s[0], "브랜드 소개에 적음"]);
+  return out.slice(0, 3).map(([key, why]) => ({ key, why }));
+}
+function strengthRec() {
+  const facts = strengthFacts(), key = JSON.stringify(facts);
+  if (!Object.keys(facts).length) return null;
+  if (REC.key === key && REC.picks) return REC;
+  const rules = { key, picks: strengthRules(), by: "rules", err: "" };
+  if (!AI.text || demo || AI.busy.strengths || REC.err === key) return rules;
+  setTimeout(() => withAI("strengths", async () => {
+    try {
+      const out = await callAI("strengths", { facts });
+      Object.assign(REC, { key, picks: out.picks, by: "ai", err: "" });
+    } catch (e) { REC.err = key; throw e; }
+  }), 0);
+  return rules;
+}
+// 제품의 자랑할 점(가벼워요, 탄성이 좋아요)은 적은 값으로 바로 고릅니다
+function prideRec() {
+  const a = S.a, out = [];
+  if (Number(a.weight) > 0 && Number(a.weight) <= 18) out.push({ key: "light", why: `무게 ${a.weight}g` });
+  if (a.material === "ti") out.push({ key: "flex", why: "다리 베타티타늄" });
+  return { picks: out, by: "rules" };
+}
+// 추천한 보기를 위에, 나머지는 "다른 보기"에 접어 둡니다. attr: data-btog(브랜드) / data-ftog(제품)
+function recChipsHTML(k, chips, rec, picked, attr) {
+  const want = rec?.picks?.filter((p) => chips.some(([v]) => v === p.key)) || [];
+  const btn = ([v, t], why) => `<button type="button" ${attr}="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}"${why ? ` class="rec"` : ""}>${why ? `<i class="rec-tag">추천</i>` : ""}${esc(t)}${why ? `<small>${esc(why)}</small>` : ""}</button>`;
+  if (!want.length) return `<div class="bf-chips" role="group">${chips.map((c) => btn(c)).join("")}</div>${k === "strengths" && AI.busy.strengths ? busyHTML("AI가 적은 정보로 강점을 고르고 있습니다.") : ""}`;
+  const top = want.map((p) => btn(chips.find(([v]) => v === p.key), p.why || "추천")).join(""), rest = chips.filter(([v]) => !want.some((p) => p.key === v));
+  const all = want.every((p) => picked.includes(p.key)), open = rest.some(([v]) => picked.includes(v)) || REC.more?.[k];
+  return `<p class="rec-cap">${rec.by === "ai" ? "AI가 적은 정보를 보고 골랐습니다" : "적은 정보로 골랐습니다"}${k === "strengths" && AI.busy.strengths ? " · AI가 다시 보는 중" : ""}</p>
+    <div class="bf-chips rec-list" role="group" aria-label="추천">${top}</div>${all ? "" : `<p class="acts"><button type="button" class="sub" data-in="rec-take" data-v="${k}">추천대로 모두 고르기</button></p>`}
+    ${rest.length ? `<details class="rec-more" data-rec-more="${k}"${open ? " open" : ""}><summary>다른 보기 ${rest.length}개</summary><div class="bf-chips" role="group">${rest.map((c) => btn(c)).join("")}</div></details>` : ""}`;
+}
+
 /* 요약 */
 function aiSummary() {
   const of = S, key = kindKey();
@@ -488,6 +585,7 @@ async function aiClick(what, button) {
   if (name === "read-close") { AI.read = null; return render(); }
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
+  if (name === "look") return aiLook();
   if (name === "msg") return sfAI(v); // 판매처에 보낼 글 (send_flow.js)
   if (name === "wear") return makeShot();
   if (name === "w-file") return pickAny("image/*", false, (f) => wearFile(f[0]));

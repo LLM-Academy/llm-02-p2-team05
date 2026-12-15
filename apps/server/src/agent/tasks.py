@@ -65,6 +65,55 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
     return {"files": info, "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked}
 
 
+LOOK_KEYS = ("type", "shape", "rim", "colors", "material")
+LOOK_MATERIAL = {"acetate": "ac", "mix": "mix", "metal": "금속테 (티타늄인지 확인 필요)"}  # 사진으로는 티타늄인지 알 수 없어 금속까지만
+
+
+def look_photo(photo: bytes) -> dict:
+    """사진 AI: 정면 사진을 보고 종류, 테 모양, 림, 색, 소재를 짐작합니다. 모두 '사진에서 본 것'이라 확인이 필요합니다."""
+    out = llm.ask("look_photo", {}, {
+        "glasses": ("yes", "no"),
+        "type": ("optical", "sun", "blue", "sport", "모름"),
+        "shape": (*rules.CHOICES["shape"], "모름"),
+        "rim": (*rules.CHOICES["rim"], "모름"),
+        "colors": ["black, silver, brown, gold, navy 가운데 보이는 테 색"],
+        "material": ("acetate", "mix", "metal", "모름"),
+        "why": "무엇을 보고 그렇게 봤는지 한 줄 (40자 안쪽)",
+    }, parts=[llm.image_part(docs.small_jpeg(photo, 1024), "image/jpeg")])
+    if out.get("glasses") != "yes":
+        return {"fields": [], "glasses": False, "why": ""}
+    fields = []
+    for key in LOOK_KEYS:
+        raw = out.get(key)
+        if key == "colors":
+            value = rules.clean_value(key, ",".join(str(x) for x in raw or []))
+        elif key == "material":
+            value = LOOK_MATERIAL.get(str(raw))
+        else:
+            value = rules.clean_value(key, raw)
+        if value:
+            fields.append({"key": key, "value": value})
+    return {"fields": fields, "glasses": True, "why": str(out.get("why") or "").strip()[:80]}
+
+
+STRENGTH_KEYS = rules.MULTI["strengths"]
+
+
+def strengths(facts: dict[str, str]) -> dict:
+    """강점 추천 AI: 브랜드 강점 보기(디자인, 착용감, 소재, 가격, 소량 생산) 가운데 근거가 있는 것만 고릅니다. 고르는 것은 대표님입니다."""
+    out = llm.ask("strengths", {"facts": facts}, {
+        "picks": [{"key": STRENGTH_KEYS, "why": "추천하는 이유 한 줄 (40자 안쪽)", "evidence": ["facts의 이름"]}],
+    })
+    picks, seen = [], set()
+    for p in out["picks"]:
+        key, why, ev = p.get("key"), str(p.get("why") or "").strip()[:80], _evidence(p, facts)
+        if key in STRENGTH_KEYS and key not in seen and ev and not rules.bad_line(why, facts):
+            picks.append({"key": key, "why": why, "evidence": ev})
+            seen.add(key)
+    bad, checked = review("strengths", facts, [{"text": p["why"], "evidence": p["evidence"]} for p in picks])
+    return {"picks": [p for n, p in enumerate(picks) if n not in bad][:3], "checked": checked}
+
+
 MAX_MUST = 6  # 홍보물에 꼭 넣을 내용은 화면이 넘치지 않게 제한합니다. 강점은 근거가 있는 만큼 모두 둡니다.
 
 
