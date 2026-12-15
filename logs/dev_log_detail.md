@@ -3899,3 +3899,21 @@
     - 민지 요청: 각진 블록을 둥글게. 내 작업실 블록과 느낌을 맞춥니다.
 - 미확인
     - | 3 | 저장소 화면 시험 (`run_e2e.py`) | Playwright 브라우저가 없어 실행 못 함 | 미확인 |
+
+### [#272](https://github.com/LLM-Academy/llm-02-p2-team05/pull/272) feat/optical: 홈 카드에 일러스트 넣고 멘트·검색창 키우기
+
+- `seongjihan-19` · `feat/optical-my-home-ui` → `dev` · 13:53 병합 · 파일 7개 · +21 −8
+- 대화 기록: [20261215_optical_my_home_ui.md](conversations/20261215_optical_my_home_ui.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 홈 카드 3개에 안경 일러스트를 넣음. 파일 이름으로 카드를 고름: `내 매장에 맞는 안경.png` → 맞춤 추천, `새로 들어온 안경.png` → 제품 보기, `매장에 들일 안경을 찾는다면.png` → 브랜드 보기. 원본 투명도 그대로, 가로 560px로 줄여 저장.
+    - 세 카드 높이를 같게 맞추고 일러스트 높이를 170px로 고정.
+    - 검색창 위 멘트를 "매장에 맞는 안경, 여기서 찾아보세요."로 하고 카드 제목 크기(30px)로 키움. 검색창은 폭 640px, 높이 60px, 흰 배경과 검정 테두리.
+    - `.gitignore`: `/apps/optical/assets/`를 `/apps/optical/assets/*`와 `!/apps/optical/assets/illustrations/`로 바꿈. 공용 파일 복사본(`add_shared_to_optical.py`가 만드는 파일)은 여전히 무시하고, 안경원 전용 일러스트만 올림.
+
+    **왜 바꿨나**
+    일러스트가 `apps/optical/assets/` 아래에 있는데, 이 폴더 전체가 복사본용으로 무시되고 있어서 git에 올라가지 않았음.
+- 미확인
+    - | 3 | 실제 배포 화면에서 일러스트가 보인다 | 배포 미리보기 확인 | 미확인 |
+    - | 4 | 모바일 화면에서 깨지지 않는다 | 모바일 크기 확인 | 미확인 |
