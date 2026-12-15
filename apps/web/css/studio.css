@@ -731,6 +731,13 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .mail select { min-width: 0; min-height: 48px; padding: 10px 40px 10px 14px; border: 0; border-radius: 4px; background: #f6f9fa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2357544e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 12px 8px no-repeat; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); appearance: none; cursor: pointer; }
 .auth .mail select:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px #51626f; }
 .auth .mail-f > input[name="emailOwn"] { margin-top: 2px; }
+/* 이메일 줄: 아이디 @ 주소는 왼쪽 440px까지만, 이메일 인증하기 버튼은 그 오른쪽 (메시지가 있으면 아래 전체 폭) */
+.auth .mail-f { grid-template-columns: minmax(0, 440px) 180px; gap: 8px 12px; align-items: start; }
+.auth .mail-f > span { grid-column: 1 / -1; }
+.auth .mail-f > .mail { grid-column: 1; }
+.auth .mail-f > input[name="emailOwn"], .auth .mail-f > .check { grid-column: 1 / -1; }
+.auth .mail-f > .check.idle { grid-column: 2; grid-row: 2; margin-top: 0; }
+.auth .mail-f > .check.idle .wide-btn { width: 100%; }
 .auth .check { display: grid; gap: 10px; margin-top: 2px; }
 .auth .check .info, .auth .check .error { margin: 0; font-size: 15px; font-weight: 400; }
 .auth .check-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -748,9 +755,9 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .via { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 28px; padding: 14px 18px; border-radius: 4px; background: #f6f9fa; font-size: 15px; overflow-wrap: anywhere; }
 .auth .via svg { flex: none; }
 /* 약관 동의: 카드 폭 전체. 위에 전체 동의, 아래 세 항목을 한 줄로 나란히 (가운데 정렬) */
-.auth .agree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 0 6px; border-radius: 4px; background: #f6f9fa; box-shadow: inset 0 0 0 1px var(--line); }
-.auth .agree label { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 6px 14px; font-size: 15px; text-align: left; cursor: pointer; }
-.auth .agree label:first-child { grid-column: 1 / -1; min-height: 56px; margin-bottom: 6px; border-bottom: 1px solid var(--line); font-weight: 700; }
+.auth .agree { display: grid; grid-template-columns: auto repeat(3, auto); justify-content: space-between; align-items: center; padding: 0 20px; border-radius: 4px; background: #f6f9fa; box-shadow: inset 0 0 0 1px var(--line); }
+.auth .agree label { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 6px 4px; font-size: 15px; text-align: left; white-space: nowrap; cursor: pointer; }
+.auth .agree label:first-child { min-height: 56px; padding-right: 24px; border-right: 1px solid var(--line); font-weight: 700; }
 .auth .agree input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #51626f; }
 .auth .f input[readonly] { color: var(--steel); background: #eceff1; }
 /* 업체 정보: 로그인 방법 연결 */
@@ -790,7 +797,10 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
   .auth { padding: 24px 16px 48px; }
   .auth-card { padding: 32px 20px; }
   .auth .cols, .auth .grid { grid-template-columns: minmax(0, 1fr); }
-  .auth .agree { grid-template-columns: minmax(0, 1fr); }
+  .auth .agree { grid-template-columns: minmax(0, 1fr); padding: 0 0 6px; }
+  .auth .agree label:first-child { border-right: 0; border-bottom: 1px solid var(--line); }
+  .auth .mail-f { grid-template-columns: minmax(0, 1fr); }
+  .auth .mail-f > .check.idle { grid-column: 1 / -1; grid-row: auto; }
   .auth .agree label:not(:first-child) { justify-content: flex-start; min-height: 44px; }
   .tools button { padding: 8px 6px; white-space: nowrap; font-size: 14px; }
 }
