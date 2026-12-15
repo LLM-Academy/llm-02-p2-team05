@@ -333,15 +333,22 @@ function wsTile([k, t, ic], s) {
 }
 let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: 종류, 고른 제품, 검색어, 쪽 번호
 const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
-function askPage() {
+let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
+function askBody() {
   const shopN = MK.asks.filter((x) => (x.kind || "shop") === "shop").length, mallN = MK.asks.filter((x) => x.kind === "mall").length;
   const tab = (k, t, n) => `<button type="button" class="ws-tab${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
-  return `${wsHead("문의")}<div class="ws-tabs" role="group" aria-label="문의 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
+  return `<div class="ws-tabs" role="group" aria-label="문의 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
 }
-function sentGallery() {
+function talkPage() {
+  const sent = sentList().length, asks = MK.asks.length, fresh = newAsks();
+  const tab = (k, t, n) => `<button type="button" class="ws-tab${talkTab === k ? " on" : ""}" data-talk="${k}" aria-pressed="${talkTab === k}">${t} <small>${n}</small></button>`;
+  return `${wsHead("안경원 소통", fresh ? `새 문의 ${fresh}건` : "")}<div class="ws-tabs" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", sent)}${tab("asks", "받은 문의", asks)}</div>${talkTab === "asks" ? askBody() : sentBody()}`;
+}
+function sentGallery() { return `${wsHead("보낸 제작물")}${sentBody()}`; }
+function sentBody() {
   const list = sentList();
-  if (!list.length) return `${wsHead("보낸 제작물")}${wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", "")}`;
-  return `${wsHead("보낸 제작물", `${list.length}건`)}<ul class="sg-grid">${list.map((x) => {
+  if (!list.length) return wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", "");
+  return `<ul class="sg-grid">${list.map((x) => {
     const ids = x.goods.map((g) => g.id), n = MK.asks.filter((y) => y.replied_at && y.shop_id === x.shop && ids.includes(y.item_key)).length;
     return `<li class="sg-card"><div class="sg-img">${n ? `<span class="sg-badge" aria-label="답장 ${n}개">${n}</span>` : ""}</div><b>${x.goods.map((g) => esc(g.name)).join(", ")}</b><small>${esc(x.name)} · ${dayText(x.day)}</small></li>`;
   }).join("")}</ul>`;
@@ -373,7 +380,7 @@ document.addEventListener("input", (e) => { // 전화번호 입력: 숫자만 �
 function listHTML() {
   const list = goodsList();
   if (WS.open) {
-    const area = { goods: () => wsGoods(list), made: () => wsMade(list), asks: askPage, sent: sentGallery, make: () => makePage(list), trade: askPage, asks: askPage }[WS.open];
+    const area = { goods: () => wsGoods(list), made: () => wsMade(list), asks: () => { talkTab = "asks"; return talkPage(); }, sent: () => { talkTab = "sent"; return talkPage(); }, talk: talkPage, make: () => makePage(list), trade: () => { talkTab = "asks"; return talkPage(); } }[WS.open];
     if (area) return `<div class="wide ws ws-in">${area()}</div>`;
     WS.open = "";
   }
@@ -384,7 +391,7 @@ function listHTML() {
   const brandRows = [["회사명", bGet("site")], ["담당자", bGet("person")], ["연락처", bGet("phone")], ["주 고객층", (DB.brand.target || []).map((v) => TARGETS.find((t) => t[0] === v)?.[1] || v).join(", ")]];
   return `<div class="wide ws-home">
     <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
-      <button type="button" class="ws-qb" data-wv="asks">문의${fresh ? ` <b class="ws-badge">${fresh}</b>` : ""}</button>
+      <button type="button" class="ws-qb" data-wv="talk">안경원 소통${fresh ? ` <b class="ws-badge" aria-label="새 문의 ${fresh}건">${fresh}</b>` : ""}</button>
       <button type="button" class="ws-qb" data-sf="new">보내기</button>
     </div></div>
     <section class="ws-card ws-made">
@@ -413,6 +420,8 @@ document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
 });
 document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true);
 document.addEventListener("click", (e) => {
+  const tk = e.target.closest?.("[data-talk]");
+  if (tk) { talkTab = tk.dataset.talk; render(); return; }
   const k = e.target.closest?.("[data-askkind]");
   if (k) { askKind = k.dataset.askkind; askOpen = ""; render(); return; }
   const mk = e.target.closest?.("[data-mkkind]");
