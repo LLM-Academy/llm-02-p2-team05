@@ -158,7 +158,7 @@
 .per4 dl > div { grid-template-columns: 13cqw minmax(0, 1fr); gap: 1cqw; }
 
 .auth .mn-out { text-align: right; }
-.auth .mn-out .logout-btn { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; font-size: 15px; color: var(--steel); }
+.auth .mn-out .logout-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 12px; border-radius: 4px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 15px; color: var(--steel); }
 .auth .mn-out .logout-btn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .auth .links li > span { min-width: 0; color: var(--steel); }
 .auth .links li > button:last-child { margin-left: auto; }
