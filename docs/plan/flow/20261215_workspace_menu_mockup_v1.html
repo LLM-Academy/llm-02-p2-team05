@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작업실·왼쪽 메뉴 재구성 시안 v1</title>
+<style>
+  :root { --ink: #14181b; --steel: #525557; --line: #d8dbdd; --mist: #f6f9fa; --main: #51626f; --warn: #8a4b00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 16px/1.6 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: #eef1f3; }
+  .note { max-width: 1180px; margin: 24px auto 8px; padding: 0 16px; color: var(--steel); font-size: 14px; }
+  .note b { color: var(--ink); }
+  .frame { max-width: 1180px; margin: 12px auto 40px; display: grid; grid-template-columns: 240px minmax(0, 1fr); background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 640px; }
+
+  /* 왼쪽 메뉴: 이동 전용 */
+  aside { border-right: 1px solid var(--line); padding: 18px 14px; background: #fff; }
+  aside .logo { font-weight: 800; letter-spacing: .04em; font-size: 20px; padding: 0 12px 14px; }
+  aside h3 { margin: 16px 0 4px; padding: 0 12px; font-size: 13px; color: var(--steel); font-weight: 600; }
+  aside a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 9px 24px; border-radius: 6px; color: #3a4248; text-decoration: none; font-size: 15px; }
+  aside a.top { padding-left: 12px; font-weight: 700; color: var(--ink); font-size: 16px; }
+  aside a.on { background: #e8eef2; color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 var(--main); }
+  aside .must { flex: none; padding: 1px 7px; border-radius: 4px; background: var(--main); color: #fff; font-size: 12px; font-weight: 700; }
+  aside .sep { height: 1px; background: var(--line); margin: 14px 12px 0; }
+
+  /* 내 작업실: 현황판 */
+  main { padding: 28px 32px 40px; }
+  main h1 { margin: 0 0 4px; font-size: 30px; }
+  main .sub { margin: 0 0 22px; color: var(--steel); }
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; background: #fff; }
+  .card h2 { margin: 0 0 6px; font-size: 16px; }
+  .card .num { font-size: 28px; font-weight: 800; }
+  .card .num small { font-size: 15px; font-weight: 500; color: var(--steel); margin-left: 4px; }
+  .card p { margin: 6px 0 0; color: var(--steel); font-size: 14px; }
+  .card.need { border: 1.5px solid var(--main); background: var(--mist); }
+  .card .state { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 4px; background: #fbefdc; color: var(--warn); font-size: 13px; font-weight: 700; }
+  .card .state.ok { background: #e8f1e4; color: #4d6b2f; }
+  .next { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 8px; background: var(--mist); }
+  .next p { margin: 0; }
+  .next strong { display: block; font-size: 16px; }
+  .btn { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 4px; background: var(--main); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+  .label { margin: 26px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--steel); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>시안 v1 · 왼쪽 메뉴 이동 전용 + 내 작업실 현황판</b><br>
+  왼쪽 메뉴는 모든 작업 화면으로 가는 길만 둡니다. 내 작업실은 개수와 상태만 보여 주고, 바로 가기는 하나만 둡니다. 브랜드 정보는 '정보 넣기' 묶음에 다시 넣습니다.
+</div>
+
+<div class="frame">
+  <aside>
+    <div class="logo">EYEON</div>
+
+    <h3>정보 넣기</h3>
+    <a class="top on" href="#">브랜드 정보 <span class="must">필수</span></a>
+    <a href="#">내 제품</a>
+
+    <div class="sep"></div>
+    <h3>판매처에 보내기</h3>
+    <a class="top" href="#">안경원에 제안하기</a>
+    <a href="#">카탈로그 만들기</a>
+    <a href="#">안경원에 보내기</a>
+    <a class="top" href="#">도매몰에 올리기</a>
+    <a href="#">상세페이지 만들기</a>
+    <a href="#">도매몰 등록</a>
+
+    <div class="sep"></div>
+    <h3>추가 서비스</h3>
+    <a class="top" href="#">착샷 만들기</a>
+  </aside>
+
+  <main>
+    <h1>내 작업실</h1>
+    <p class="sub">지금 상태만 보여 줍니다. 해야 할 일은 아래 버튼으로 이어 갑니다.</p>
+
+    <div class="board">
+      <section class="card need">
+        <h2>브랜드 정보</h2>
+        <div class="num">4<small>개 비어 있음</small></div>
+        <p>이름, 담당자, 연락처, 주 고객층</p>
+        <span class="state">필수 4개를 먼저 적어 주세요</span>
+      </section>
+
+      <section class="card">
+        <h2>내 제품</h2>
+        <div class="num">0<small>개</small></div>
+        <p>아직 등록한 제품이 없습니다</p>
+        <span class="state ok">준비 완료</span>
+      </section>
+
+      <section class="card">
+        <h2>만든 홍보물</h2>
+        <div class="num">0<small>개</small></div>
+        <p>상세페이지 0 · 카탈로그 0 · 착샷 0</p>
+      </section>
+
+      <section class="card">
+        <h2>보낸 기록과 문의</h2>
+        <div class="num">0<small>건 보냄</small></div>
+        <p>받은 문의 0건</p>
+      </section>
+    </div>
+
+    <div class="next">
+      <p><strong>다음 할 일</strong>브랜드 정보 필수 4개를 적으면 모든 제품에 들어갑니다.</p>
+      <button class="btn" type="button">브랜드 정보 적으러 가기</button>
+    </div>
+
+    <p class="label">시안 설명: 카드는 누를 수 없습니다. 바로 가기는 '다음 할 일' 하나뿐이며, 나머지 이동은 왼쪽 메뉴에서 합니다.</p>
+  </main>
+</div>
+
+</body>
+</html>

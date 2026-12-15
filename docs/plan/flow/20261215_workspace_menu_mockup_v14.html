@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작업실 홈 시안 v14</title>
+<style>
+  :root { --ink: #14181b; --steel: #525557; --line: #d8dbdd; --mist: #f6f9fa; --main: #51626f; --ok: #4d6b2f; --okbg: #e8f1e4; --warn: #8a4b00; --warnbg: #fbefdc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.55 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: #eef1f3; }
+  .note { max-width: 1040px; margin: 24px auto 8px; padding: 0 16px; color: var(--steel); font-size: 14px; }
+  .note b { color: var(--ink); }
+  .frame { position: relative; max-width: 1040px; margin: 12px auto 40px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 680px; }
+
+  /* 상단 줄 (안경원 화면과 같은 자리 배치) */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  .left { display: flex; align-items: center; gap: 18px; }
+  .burger { width: 36px; height: 36px; border: 0; background: none; cursor: pointer; display: grid; place-content: center; gap: 5px; }
+  .burger i { display: block; width: 22px; height: 2px; background: var(--ink); }
+  .logo { font-weight: 800; letter-spacing: .04em; font-size: 20px; }
+  .right { display: flex; align-items: center; gap: 12px; }
+  .pill { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+  .pill.on { background: #e9ecee; border-color: #e9ecee; font-weight: 700; }
+  .hi { color: var(--steel); font-size: 14px; }
+
+  /* 서랍 메뉴: 평소에는 닫혀 있음 */
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 240px; background: #fff; border-right: 1px solid var(--line); padding: 18px 12px; box-shadow: 2px 0 12px rgb(20 24 27 / .08); transform: translateX(-100%); transition: transform .2s; z-index: 5; }
+  .drawer.open { transform: none; }
+  .drawer .dt { padding: 0 10px 10px; font-weight: 700; font-size: 16px; }
+  .drawer a { display: block; padding: 9px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 600; }
+  .drawer a.sub { padding-left: 24px; font-weight: 500; color: #3a4248; }
+  .drawer .lab { margin: 16px 10px 4px; font-size: 12px; color: var(--steel); font-weight: 700; letter-spacing: .02em; }
+  .drawer .dhead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px 10px; }
+  .drawer .x { width: 34px; height: 34px; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--steel); cursor: pointer; border-radius: 6px; }
+  .drawer .x:hover { background: var(--mist); }
+  .drawer .grp { padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .drawer .grp:last-child { border-bottom: 0; }
+  .gear { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+  .modal { display: none; position: absolute; inset: 0; background: rgb(20 24 27 / .35); z-index: 6; place-items: center; }
+  .modal.on { display: grid; }
+  .modal .box { background: #fff; border-radius: 8px; padding: 20px; width: 300px; }
+  .modal h3 { margin: 0 0 12px; font-size: 17px; }
+  .modal .set { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+  .modal .close { margin-top: 10px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+
+  main { padding: 26px 32px 30px; }
+  h1 { margin: 0 0 18px; font-size: 26px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; min-height: 170px; }
+  .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 8px; border-radius: 999px; background: #d9482b; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; vertical-align: middle; }
+  .greet { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .greet h1 { margin: 0; }
+  .whead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-s { min-height: 34px; padding: 4px 14px; border: 0; border-radius: 4px; background: var(--main); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .resume { display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--mist); font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+  .resume .ar { color: var(--steel); font-weight: 700; }
+  .qbtns { display: flex; gap: 8px; }
+  .qb { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .qb .badge { margin: 0; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+  .strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; }
+  .sl .arrow { color: var(--steel); font-weight: 600; }
+  .sl .badge { margin-left: 4px; }
+  .card.short { min-height: 0; padding: 16px 20px; display: grid; gap: 4px; }
+  .card.short .link { margin-top: 4px; }
+  .form { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; margin: 0 0 10px; font-size: 14px; }
+  .form dt { color: var(--steel); }
+  .form dd { margin: 0; color: #9aa3a9; }
+  .mini3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 10px; }
+  .mi { aspect-ratio: 4/3; border-radius: 6px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; font-size: 12px; color: var(--steel); text-align: center; padding: 4px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .split > section { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .hrow { display: flex; align-items: center; justify-content: space-between; }
+  .cnt { font-size: 14px; font-weight: 600; color: var(--steel); }
+  .count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--mist); color: var(--ink); font-size: 13px; font-weight: 700; vertical-align: middle; box-shadow: inset 0 0 0 1px var(--line); }
+  .split h2 { margin: 0 0 8px; font-size: 17px; }
+  .card h2 small { font-size: 13px; color: var(--steel); font-weight: 400; }
+  .empty { color: var(--steel); font-size: 14px; margin: 0; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .item:first-of-type { border-top: 0; }
+  .item small { color: var(--steel); display: block; }
+  .tag { padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--warnbg); color: var(--warn); white-space: nowrap; }
+  .tag.ok { background: var(--okbg); color: var(--ok); }
+  .tag.read { background: #eef1f3; color: var(--steel); }
+  .link { display: block; margin-left: auto; border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--main); font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+  .wide { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  .th { aspect-ratio: 4/3; border-radius: 6px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--steel); }
+
+  details { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; }
+  details summary { padding: 16px 20px; font-weight: 700; font-size: 16px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "▾"; color: var(--steel); font-size: 12px; }
+  details[open] summary::after { content: "▴"; }
+  details summary small { font-weight: 400; color: var(--steel); font-size: 14px; margin-left: auto; margin-right: 12px; }
+  details .in { padding: 0 20px 18px; color: var(--steel); font-size: 14px; }
+  details .in dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 0; }
+  details .in dt { color: var(--steel); }
+  details .in dd { margin: 0; color: var(--ink); }
+
+  .foot { margin-top: 18px; display: flex; justify-content: flex-end; }
+  .logout { padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>시안 v14 · 이름 명확화, 건수 우측 정렬, 만들러 가기·이어서 하기</b><br>
+  문의와 제작물 이름을 분명히 하고, 내 제품 건수는 우측에 정렬했습니다. 입력 필요 칩은 브랜드 정보 제목 옆에 두었습니다. 시안 동작은 흉내입니다.
+</div>
+
+<div class="frame">
+  <div class="drawer" id="drawer">
+    <div class="dhead" style="justify-content:flex-end"><button class="x" id="xclose" type="button" aria-label="메뉴 닫기">×</button></div>
+    <div class="grp">
+      <p class="lab">제작</p>
+      <a href="#">카탈로그</a>
+      <a href="#">상세페이지</a>
+      <a href="#">착용샷</a>
+    </div>
+    <div class="grp">
+      <p class="lab">보내기</p>
+      <a href="#">안경원에 보내기</a>
+      <a href="#">도매몰 등록</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="left">
+      <button class="burger" id="burger" type="button" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+      <span class="logo">EYEON</span>
+    </div>
+    <div class="right">
+      <span class="hi">cj님</span>
+      <button class="pill on" type="button">내 작업실</button>
+      <button class="gear" id="gear" type="button" aria-label="설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 1.2L10 21h4l.5-2.6a7 7 0 0 0 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="greet">
+      <h1>cj님, 안녕하세요</h1>
+      <div class="qbtns">
+        <button class="qb" type="button">안경원·도매몰 문의 <span class="badge">2</span></button>
+        <button class="qb" type="button">보낸 제작물</button>
+      </div>
+    </div>
+
+    <section class="wide">
+      <div class="whead"><h2 style="margin:0;font-size:17px">제작물</h2><button class="btn-s" type="button">만들러 가기</button></div>
+      <div class="thumbs">
+        <div class="th">카탈로그<br>무영 M-07</div>
+        <div class="th">상세페이지<br>아리 T-03</div>
+        <div class="th">착용샷<br>무영 M-07</div>
+        <div class="th">빈 칸</div>
+      </div>
+      <button class="resume" type="button"><span>이어서 하기 · 무영 M-07 카탈로그</span><span class="ar">→</span></button>
+      <button class="link" type="button">제작물 전체 →</button>
+    </section>
+
+    <div class="split" style="margin-top:14px">
+      <section>
+        <h2>브랜드 정보 <span class="tag">입력 필요</span></h2>
+        <dl class="form">
+          <dt>회사명</dt><dd>—</dd>
+          <dt>담당자</dt><dd>—</dd>
+          <dt>연락처</dt><dd>—</dd>
+          <dt>주 고객층</dt><dd>—</dd>
+        </dl>
+        <button class="link" type="button">열기 →</button>
+      </section>
+      <section>
+        <h2 class="hrow">내 제품 <span class="cnt">3건</span></h2>
+        <div class="mini3"><div class="mi">무영 M-07</div><div class="mi">무영 B-12</div><div class="mi">아리 T-03</div></div>
+        <button class="link" type="button">열기 →</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="settings">
+    <div class="box">
+      <h3>설정</h3>
+      <div class="set"><span>로그인 방법</span><span style="color:var(--steel);font-size:14px">카카오·Google</span></div>
+      <div class="set"><span>소식 받기</span><span style="color:var(--steel);font-size:14px">꺼짐</span></div>
+      <div class="set"><button class="pill" type="button" style="width:100%">로그아웃</button></div>
+      <button class="close" id="sclose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 시안용: 서랍 메뉴(햄버거·×), 설정창 열고 닫기
+  const drawer = document.getElementById('drawer'), settings = document.getElementById('settings');
+  document.getElementById('burger').addEventListener('click', () => drawer.classList.toggle('open'));
+  document.getElementById('xclose').addEventListener('click', () => drawer.classList.remove('open'));
+  document.getElementById('gear').addEventListener('click', () => settings.classList.add('on'));
+  document.getElementById('sclose').addEventListener('click', () => settings.classList.remove('on'));
+</script>
+</body>
+</html>
