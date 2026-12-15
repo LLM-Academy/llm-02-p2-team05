@@ -338,7 +338,7 @@ function listHTML() {
     if (area) return `<div class="wide ws ws-in"><button type="button" class="link wv-back" data-wv="">← 내 작업실</button>${area()}</div>`;
     WS.open = "";
   }
-  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
+  const banner = `<div class="banner ws-banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
   return `${banner}<div class="wide"><ul class="wv-tiles">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul></div>`;
 }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
