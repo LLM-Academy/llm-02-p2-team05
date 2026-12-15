@@ -77,8 +77,8 @@ function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
   if (!IN.brand) IN.brand = BMAIN.some((k) => k !== "site" && bGet(k)) ? "detail" : "file";
   const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
-  if (IN.brand === "detail") return `<div class="wide in brandchat">${inHead("브랜드 정보")}${tabs}${ideaBarHTML()}${inTwo(brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
-  return `<div class="wide in"><div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}${readHTML()}<div class="kd-bar"><p></p><p class="acts"><button type="button" class="main" data-in="brand" data-v="detail">${inFrom("b").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
+  if (IN.brand === "detail") return `<div class="wide in brandchat">${wsTabs("brand")}${inHead("브랜드 정보")}${tabs}${ideaBarHTML()}${inTwo(brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
+  return `<div class="wide in">${wsTabs("brand")}<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}${readHTML()}<div class="kd-bar"><p></p><p class="acts"><button type="button" class="main" data-in="brand" data-v="detail">${inFrom("b").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
 }
 
 /* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */
