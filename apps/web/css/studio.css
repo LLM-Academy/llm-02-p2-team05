@@ -2000,4 +2000,6 @@ body[data-screen="page"] main { position: relative; }
 /* 브랜드 정보: 질문 칸과 오른쪽 확인 상자를 둥글게 */
 .brandchat .bcards .bf { border-radius: 12px !important; }
 .brandchat #in-live { border-radius: 12px; }
+.brandchat #in-live [data-row] { border-radius: 8px; } /* 확인 상자 안 줄(이름 등)도 살짝 둥글게 */
+@media (min-width: 901px) { .brandchat #in-live { top: 16px; max-height: calc(100dvh - 116px); } } /* 스크롤해도 화면 안에 통째로 보이며 따라 내려옴 */
 .brandchat .bcards input, .brandchat .bcards textarea, .brandchat :is(#bcards, .bcards) .bf-chips button, .brandchat #in-live :is(button, li, .in-pick) { border-radius: 8px !important; }
