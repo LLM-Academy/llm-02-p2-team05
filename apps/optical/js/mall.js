@@ -55,7 +55,7 @@ const OLD_M = { titanium: "티타늄", acetate: "아세테이트", metal: "금�
 /* 안경 그림. 사진이 있으면 사진, 예시 안경은 사진이 없어 그림으로 보여 줍니다. */
 const SHADES = ["#161514", "#8a6a3b", "#4a5a6b", "#7b3f35", "#5c6b4f"];
 const LENS = { round: `<circle cx="62" cy="62" r="31"/>`, square: `<rect x="26" y="36" width="72" height="52" rx="9"/>`, oval: `<rect x="28" y="40" width="68" height="44" rx="22"/>`, boston: `<path d="M34 36q28-7 56 0q10 2 6 18q-6 36-34 36t-34-36q-4-16 6-18z"/>`, half: `<path d="M26 56q0-20 20-20h32q20 0 20 20"/><path class="thin" d="M26 56q0 34 36 34t36-34"/>` };
-const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape] || LENS.oval}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape] || LENS.oval}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
+const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" alt="" onerror="this.remove()">` : `<svg class="art" viewBox="0 0 240 124" style="--c:${SHADES[color % SHADES.length]}" aria-hidden="true">${LENS[x.shape] || LENS.oval}<g transform="translate(240 0) scale(-1 1)">${LENS[x.shape] || LENS.oval}</g><path d="M96 54q24-16 48 0M28 48L10 40M212 48l18-8"/></svg>`;
 
 /* 받은 제안과 보낸 문의 */
 const NO_DB = { state: "idle", proposals: [], asks: [] }; // state: idle, wait, ok, none(표 없음), fail
@@ -673,7 +673,7 @@ function detailBody(d, photos, x) {
   const bp = d.brand_page || {};
   const tpl = (bp.template || "").split("/").pop() || "default";
   const sp = d.spec || {}, o = d.order || {};
-  const img = (i, cls = "") => (photos[i] ? `<figure class="dph ${cls}"><img src="${esc(photos[i])}" alt="제품 사진 ${i + 1}" loading="lazy"></figure>` : "");
+  const img = (i, cls = "") => (photos[i] ? `<figure class="dph ${cls}"><img src="${esc(photos[i])}" alt="제품 사진 ${i + 1}" loading="lazy" onerror="this.closest('figure').remove()"></figure>` : "");
   const imgs = (from = 0, cls = "") => photos.slice(from).map((_, k) => img(from + k, cls)).join("");
   const ck = (c, i) => `<div class="ck"><b>0${i + 1}</b><h4>${esc(c.title)}</h4><p>${esc(c.body)}</p></div>`;
   const cks = (bp.checkpoints || []).map(ck).join("");

@@ -16,7 +16,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       "product_images(image_url,image_type,sort,rights_confirmed)",
       "pages(copy,listing_type,approved_at)",
     ].join(",");
-    const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc&limit=200`;
+    const url = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc&limit=1000`;
     const r = await fetch(url, { headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` } });
     if (!r.ok) return;
     const rows = await r.json();
@@ -57,10 +57,11 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       // 사진: 정면(front)을 먼저, 없으면 순서대로 첫 장. 상자는 공개이므로 공개 주소를 만듭니다.
       // 저작권 확인(rights_confirmed)과 실제 업로드된 사진만 씁니다. 없으면 mall.js가 그림으로 대신 보여 줍니다.
       const pics = (Array.isArray(p.product_images) ? p.product_images : [])
-        .filter((x) => x.rights_confirmed && x.image_url && !x.image_url.startsWith("demo/"))
+        .filter((x) => x.rights_confirmed && x.image_url)
         .slice().sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0));
       const pic = pics.find((x) => x.image_type === "front") || pics[0];
-      const pubUrl = (u) => `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/product-photos/${u.split("/").map(encodeURIComponent).join("/")}`;
+      // 상자 이름이 앞에 붙은 경로("product-images/…")는 그 상자에서, 아니면 product-photos에서 읽습니다 (Dalion 사진은 product-images에 있음).
+      const pubUrl = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
       const photo = pic ? pubUrl(pic.image_url) : undefined;
       // 상세페이지 중간에 넣는 사진 전부 (대표 사진 포함, 정렬 순서대로)
       const photos = pics.map((x) => pubUrl(x.image_url));
