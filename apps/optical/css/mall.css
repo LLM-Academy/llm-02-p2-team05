@@ -922,3 +922,7 @@ h3.sec-h { justify-content: flex-start; }
 .bsearch input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); }
 .bsearch input:focus-visible { outline: 0; }
 .bsearch button { height: 40px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+/* 매장 정보: 찾는 안경 조건 (auth.js의 WANT) */
+#my-form .want-row { display: grid; gap: 6px; margin-top: 10px; }
+#my-form .want-row b { font-size: 14px; font-weight: 600; }
+>

@@ -82,12 +82,27 @@ def test_shops_only_from_list(monkeypatch):
     assert [p["id"] for p in tasks.shops({}, {}, [{"id": "a"}])["picks"]] == ["a"]
 
 
-def test_shops_returns_more_than_three(monkeypatch):
+def test_shops_keeps_every_shop_and_sorts_by_score(monkeypatch):
     shops = [{"id": str(i)} for i in range(12)]
-    fake(monkeypatch, {"picks": [{"id": str(i), "fit": "잘 맞음" if i < 2 else "모름", "reason": "착용감을 봅니다"} for i in range(12)]})
+    fake(monkeypatch, {"picks": [{"id": "5", "needs": "100", "see": "100", "reason": "착용감을 봅니다"}]})  # 나머지는 AI가 빠뜨림
     picks = tasks.shops({}, {}, shops)["picks"]
-    assert len(picks) == len(shops)  # 맞는 판매처는 개수로 자르지 않음
-    assert [p["fit"] for p in picks[:3]] == ["잘 맞음", "잘 맞음", "맞음"]  # 정해진 값이 아니면 "맞음"
+    assert len(picks) == len(shops) and picks[0]["id"] == "5"  # 전체를 점수 순으로
+    assert picks[1]["score"] == 50 and picks[1]["reason"] == ""  # 빠뜨린 곳은 모름
+
+
+def test_match_score_is_harmonic_mean_of_both_sides():
+    out = tasks.match_scores(100, 0, 100, 0)  # 안경원 100, 우리 0: 평균이면 50이지만
+    assert (out["shop_score"], out["brand_score"], out["score"], out["fit"]) == (100, 0, 0, "조건 다름")
+    out = tasks.match_scores("90", "이상한 값", 100, 100)
+    assert (out["shop_score"], out["brand_score"], out["score"], out["fit"]) == (94, 70, 80, "잘 맞음")
+
+
+def test_shops_compares_price_and_age_in_code(monkeypatch):
+    fake(monkeypatch, {"picks": []})
+    shops = [{"id": "a", "가격대": "중가", "나이대": "40~50대, 60대 이상"}, {"id": "b", "가격대": "고가", "나이대": "모름"}]
+    picks = {p["id"]: p for p in tasks.shops({}, {"가격대": "중가", "나이대": "40~50대"}, shops)["picks"]}
+    assert (picks["a"]["price_hit"], picks["a"]["age_hit"]) == (100, 100)
+    assert (picks["b"]["price_hit"], picks["b"]["age_hit"]) == (0, 50)
 
 
 def test_summary_keeps_all_strengths_with_evidence(monkeypatch):
@@ -612,7 +627,8 @@ def test_review_runs_for_every_text_ai(monkeypatch):
     s = tasks.summary(facts)
     assert [x["name"] for x in s["strengths"]] == ["가벼운 테"] and s["checked"] and len(s["dropped"]) == 1
     sh = tasks.shops(facts, {}, [{"id": "S1"}, {"id": "S2"}])
-    assert [p["id"] for p in sh["picks"]] == ["S1"] and sh["dropped"][0]["text"] == "튼튼한 테를 찾는 곳"
+    assert [(p["id"], p["reason"]) for p in sh["picks"]] == [("S1", "가벼운 테를 찾는 곳"), ("S2", "")]  # 걸린 이유만 지우고 판매처는 남김
+    assert sh["dropped"][0]["text"] == "튼튼한 테를 찾는 곳"
     m = tasks.message(facts, {})
     assert m["subject"] == "모델 A" and m["body"] == "가벼운 테입니다." and len(m["dropped"]) == 2
     assert asked.count("review") == 3

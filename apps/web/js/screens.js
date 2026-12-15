@@ -265,7 +265,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "biz", "sent", "ready"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
@@ -524,17 +524,19 @@ const kindName = (p = S) => (KINDS.find(([k]) => k === p.kind) || ["", "판매�
 const myStyle = () => [...new Set([...(DB.brand.strengths || []), ...(["ti", "tiall"].includes(S.a.material) ? ["material"] : [])])];
 const wants = () => ({ price: S.want?.price || S.a.price || "mid", ages: S.want?.age ? [S.want.age] : DB.brand.target?.length ? DB.brand.target : ["young"] });
 // 유형에 맞는 후보. send: 안경원 웹에 있어 여기서 바로 보낼 수 있는 곳
-function shopPool() {
-  const real = MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: "", send: true }));
-  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === S.kind);
+// 안경원 웹에 매장 정보를 적은 안경원 (보내기와 AI 매칭이 같이 씀)
+const realShops = () => MK.shops.map((x) => ({ id: x.id, kind: "optician", name: x.name, what: ["안경원", x.area].filter(Boolean).join(" · "), price: [x.price].filter(Boolean), ages: x.ages || [], first: labels(STYLES, x.styles || []), intro: x.intro || "", want: shopAttrs(x.want), stock: shopAttrs(x.stock), send: true }));
+function shopPool(kind = S.kind) {
+  const real = realShops();
+  return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === kind);
 }
 // 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
-function shopPicks(ai = aiShops()) {
-  const w = wants(), all = shopPool().map((x) => {
+function shopPicks(ai = aiShops(), kind = S.kind) {
+  const w = wants(), all = shopPool(kind).map((x) => {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
   });
-  const said = (ai?.picks || []).map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
+  const said = (ai?.picks || []).filter((p) => p.fit !== "조건 다름").map((p) => { const x = all.find((y) => y.id === p.id); return x && { ...x, why: p.reason, unknown: p.unknown, fit: p.fit }; }).filter(Boolean);
   return said.length ? said : all.filter((x) => x.score).sort((x, y) => y.score - x.score).map((x) => ({ ...x, fit: x.score === 2 ? "잘 맞음" : "맞음" }));
 }
 
@@ -627,6 +629,8 @@ function act(what, button) {
   if (what === "brand-next") { if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
+  if (what === "pw-open") { pwOpen = true; pwMsg = null; return look("biz"); }
+  if (what === "pw-close") { pwOpen = false; pwMsg = null; return look("biz"); }
   if (what.startsWith("mail-")) return mailCheck(what, document.querySelector(`#sform [data-do="${what}"]`));
   if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
@@ -635,9 +639,8 @@ function act(what, button) {
   if (what === "kind-go") { // 고른 유형마다 한 장씩 만들고, 첫 장부터 엽니다
     const ks = KINDS.map(([k]) => k).filter((k) => kvPick.has(k));
     if (!ks.length) return;
-    for (const k of ks) kvUse(S, k);
-    kvUse(S, ks[0]); kvPick.clear();
-    return act("page");
+    kvPick.clear();
+    return kvMake(S, ks);
   }
   if (what.startsWith("kind-")) { const k = what.slice(5); kvPick.has(k) ? kvPick.delete(k) : kvPick.add(k); render(); return document.querySelector(`[data-do="${what}"]`)?.focus(); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
@@ -872,7 +875,7 @@ function submitSignup(form) {
     : sMode === "signup" ? missAgree() : "";
   if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
-  if (!authOn) { if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
+  if (!authOn) { mockEmail = email; if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }
   form.querySelector("[type=submit]").disabled = true; // 두 번 눌리지 않게
   if (sMode === "find") return sendReset(email);
   if (sMode === "signup") return finishSignup(pw, "maker");
@@ -906,14 +909,55 @@ function submitJoin(form) {
 function openBiz() {
   sBiz = memBiz(); sRole = role() || ""; sError = sInfo = "";
 }
+let pwMsg = null; // 비밀번호 바꾸기 결과 { text, bad }. 한 번만 보여 줌
+let pwOpen = false; // 비밀번호 바꾸기 팝업이 열려 있는지
+// 계정 관리의 비밀번호 바꾸기: 규칙과 확인을 본 뒤 저장. 실패하면 팝업을 그대로 둠
+async function submitPw(form) {
+  const f = new FormData(form), pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
+  const bad = missPw(pw) || (pw !== pw2 ? "비밀번호 확인이 맞지 않습니다." : "");
+  if (bad) { pwMsg = { text: bad, bad: true }; return look("biz"); }
+  if (!authOn) { pwOpen = false; pwMsg = { text: "화면 시안이라 실제로 바뀌지 않습니다.", bad: false }; return look("biz"); }
+  form.querySelector("[type=submit]").disabled = true;
+  const err = await changePassword(pw);
+  pwOpen = !!err;
+  pwMsg = err ? { text: err, bad: true } : { text: "비밀번호를 바꿨습니다.", bad: false };
+  look("biz");
+}
 function bizPageHTML() {
   const msg = sError ? `<p class="error" role="alert">${esc(sError)}</p>` : sInfo ? `<p class="info" role="status">${esc(sInfo)}</p>` : "";
   sInfo = "";
-  return `<div class="auth"><div class="auth-card join-card"><h1>업체 정보</h1><p class="lead">소식 받기와 로그인 방법을 고칠 수 있습니다. 브랜드 이름, 담당자, 연락처는 <button type="button" class="link" data-look="brand">브랜드 정보</button>에서 고칩니다.</p>
+  const note = pwMsg ? `<p class="${pwMsg.bad ? "error" : "info"}" role="${pwMsg.bad ? "alert" : "status"}">${esc(pwMsg.text)}</p>` : "";
+  const pwNote = pwOpen ? note : "", pwDone = pwOpen ? "" : note; // 팝업 안에서는 팝업에, 닫힌 뒤에는 이 자리에
+  pwMsg = null;
+  const pwModal = pwOpen ? `<div class="pw-back"><div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+      <h2 id="pw-title">새 비밀번호 설정</h2>
+      <form id="pwform" novalidate>
+        <label class="f">새 비밀번호<input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
+        <p class="pw-hint" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</p>
+        <label class="f">새 비밀번호 확인<input name="pw2" type="password" autocomplete="new-password"></label>
+        ${pwNote}
+        <div class="pw-acts"><button type="submit" class="main">저장</button><button type="button" class="sub" data-do="pw-close">취소</button></div>
+      </form>
+    </div></div>` : "";
+  return `<div class="auth"><div class="auth-card join-card"><h1>계정 관리</h1>
+    <section class="sec acct-id"><h2>아이디·비밀번호</h2>
+      <div class="acct-box">
+      <p class="acct-line"><b>아이디</b><span>${esc(USER?.email || mockEmail || "—")}</span></p>
+      <p class="acct-line"><b>새 비밀번호 설정</b><button type="button" class="sub" data-do="pw-open">변경</button></p>
+      </div>
+      ${pwDone}
+    </section>
+    ${linksHTML()}
     <form id="bizform" novalidate>
-      <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
-      ${msg}<button type="submit" class="main">저장하기</button>
-    </form>${linksHTML()}${role() === "shop" ? "" : bizMoreHTML()}${USER ? `<section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}</div></div>`;
+      <h2 class="sub-h">소식 받기</h2>
+      <div class="news-row">
+        <label class="one"><input type="checkbox" name="news"${sBiz.news ? " checked" : ""}>${AGREE.find(([k]) => k === "news")[1]}</label>
+        <button type="submit" class="main">저장</button>
+      </div>
+      ${msg}
+    </form>
+    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><button type="button" class="withdraw-btn">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
+    ${pwModal}</div></div>`;
 }
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌
@@ -927,9 +971,9 @@ function showLink(text, bad) {
 function linksHTML() {
   const on = USER ? linked() : ["email"], msg = linkMsg;
   linkMsg = null;
-  const row = (k, mark, name, hide) => `<li data-link-row="${k}"${hide ? " hidden" : ""}>${mark}<b>${name}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${name} 연결하기">연결하기</button>`}</li>`;
+  const row = (k, mark, name, hide) => `<li data-link-row="${k}"${hide ? " hidden" : ""}>${mark}<b>${name}</b>${on.includes(k) ? `<button type="button" class="linked" disabled>연결됨</button>` : `<button type="button" data-link="${k}" aria-label="${name} 연결하기">연결하기</button>`}</li>`;
   return `<section class="sec links"><h2>로그인 방법</h2><p>연결해 두면 어느 방법으로 로그인해도 같은 작업실이 열립니다.</p>
-    <ul>${on.includes("email") ? `<li>${MAIL_MARK}<b>이메일</b><span class="on">${USER?.email ? esc(USER.email) : "연결됨"}</span></li>` : ""}${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
+    <ul>${on.includes("email") ? `<li>${MAIL_MARK}<b>이메일</b><button type="button" class="linked" disabled>${USER?.email ? esc(USER.email) : "연결됨"}</button></li>` : ""}${[["kakao", KAKAO_MARK], ["google", GOOGLE_MARK]].map(([k, m]) => row(k, m, SNS_NAME[k], !social.includes(k) && !on.includes(k))).join("")}</ul>
     ${msg ? `<p class="${msg.bad ? "error" : "info"}" role="${msg.bad ? "alert" : "status"}">${esc(msg.text)}</p>` : ""}</section>`;
 }
 // 이메일 가입을 마친 직후: 카카오·Google 연결 (건너뛰어도 됨)
@@ -965,7 +1009,7 @@ const retailTab = (screen) => (RETAIL_MENU.find(([k]) => screen === `retail:${k}
 function renderRetailSide(screen) {
   const at = screen === "biz" ? "" : retailTab(screen);
   $(".side nav").innerHTML = RETAIL_MENU.map(([k, t]) => `<button type="button" data-look="retail:${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")
-    + (USER ? `<button type="button" data-do="biz"${screen === "biz" ? ' aria-current="page"' : ""}>업체 정보</button>` : "");
+    + (USER ? `<button type="button" data-do="biz"${screen === "biz" ? ' aria-current="page"' : ""}>계정 관리</button>` : "");
 }
 function retailHTML(screen) {
   const at = retailTab(screen);
@@ -994,4 +1038,4 @@ function retailHTML(screen) {
   ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
-function afterLogin() { if (askLink) return look("link"); if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
+function afterLogin() { if (!authOn) mockIn = true; if (askLink) return look("link"); if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
