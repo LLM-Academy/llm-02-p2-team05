@@ -884,6 +884,7 @@ body .top { background: #14181b; color: #fff; box-shadow: none; border-bottom: 0
 body .top .logo { filter: brightness(0) invert(1); }
 body .top :is(#mine, #signup-go, #join, #account) { color: #fff; }
 body .top :is(#mine, #signup-go, #join, #account):hover { background: rgb(255 255 255 / .1); color: #fff; }
+body .top #mine[aria-current] { border-radius: 0; font-weight: 700; box-shadow: inset 0 -3px 0 #fff; } /* 지금 내 작업실 안 */
 body .top :focus-visible { outline-color: #fff; }
 body[data-screen="signup"] #full { background: var(--sky); }
 .top { grid-template-columns: 1fr auto; }

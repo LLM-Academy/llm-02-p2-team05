@@ -1,10 +1,34 @@
 // 대화 없이 넓게 쓰는 화면: 첫 화면, 내 작업실, 브랜드·제품 정보, 판매처, 카탈로그, 내보내기, 판매처 담당자 화면.
 // 상태(S)와 공통 함수는 studio.js에 있습니다.
 
-const sampleOf = () => (!S.photo && Object.hasOwn(SAMPLES, S.a.photo || "") ? samplePhoto(S.a.photo) : "");
-// 올린 사진, 예시 사진, 둘 다 없으면 그림
-const productImage = (alt = `${S.a.name || "제품"} 사진`) => {
-  const real = sampleOf();
+const sampleOf = (w) => (!S.photo && Object.hasOwn(SAMPLES, S.a.photo || "") ? samplePhoto(S.a.photo, w || undefined) : "");
+// 목록용 작은 사진: 큰 사진을 작은 칸에 그대로 줄이면 가는 테가 깨져 보여, 폭 w로 미리 줄여 둡니다. 다 줄이면 화면의 그림을 바꿔 끼웁니다.
+const THUMB = new Map(); // 올린 사진 → { id, [w]: 줄인 그림 }
+function thumbOf(src, w) {
+  let m = THUMB.get(src);
+  if (!m) THUMB.set(src, (m = { id: THUMB.size }));
+  if (m[w] === undefined) {
+    m[w] = "";
+    const im = new Image();
+    if (!src.startsWith("data:")) im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const k = w / im.naturalWidth;
+        if (k > 0.5) return; // 이미 작은 사진은 그대로
+        const cv = Object.assign(document.createElement("canvas"), { width: Math.round(im.naturalWidth * k), height: Math.round(im.naturalHeight * k) }), cx = cv.getContext("2d");
+        cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, 0, cv.width, cv.height);
+        m[w] = cv.toDataURL("image/png");
+        for (const x of document.querySelectorAll(`img[data-th="${m.id}-${w}"]`)) x.src = m[w];
+      } catch { /* 다른 곳의 사진이라 못 줄이면 원본 그대로 */ }
+    };
+    im.src = src;
+  }
+  return m[w] || src;
+}
+// 올린 사진, 예시 사진, 둘 다 없으면 그림. w를 주면 그 폭으로 줄인 사진 (보이는 크기의 2배쯤)
+const productImage = (alt = `${S.a.name || "제품"} 사진`, w = 0) => {
+  const real = sampleOf(w);
+  if (S.photo && w) { const src = thumbOf(S.photo, w); return `<img src="${src}" data-th="${THUMB.get(S.photo).id}-${w}" alt="${esc(alt)}">`; }
   if (S.photo || real) return `<img${real ? ' class="real"' : ""} src="${S.photo || real}" alt="${esc(alt)}">`;
   return `<svg viewBox="-80 -32 160 64" role="img" aria-label="${esc(alt)}">${frameFront(size(), (S.a.colors || ["black"])[0], thick())}</svg>`;
 };
@@ -290,11 +314,11 @@ function wsNext(p, i) { // 제품마다 다음에 할 일 하나
   return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
 }
 function wsGoods(list) {
-  const add = `<button type="button" class="main" data-do="new">제품 등록하기</button>`;
-  const say = (p) => (!confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : kvMade(p).some((k) => !kvOk(p, k)) ? "승인을 기다립니다" : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄");
-  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("")}</div><div><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
-  return `<section class="ws-box" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add : "")}
-    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add)}</section>`;
+  const add = (c) => `<button type="button" class="${c}" data-do="new">제품 등록하기</button>`; // 목록이 있으면 선 단추로 낮춰, 짙은 단추는 줄마다 할 일 하나만
+  const say = (p) => { const w = kvMade(p).filter((k) => !kvOk(p, k)).length; return !confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : w ? `상세페이지 ${w}장을 확인해 주세요` : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄"; };
+  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("", 480)}</div><div class="ws-gt"><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
+  return `<section class="ws-box ws-g" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add("sub") : "")}
+    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add("main"))}</section>`;
 }
 function wsMade(list) {
   const pages = pgAll().sort((x, y) => y.day - x.day), cat = !!DB.cat && list.length > 0;
@@ -331,11 +355,16 @@ function wsTile([k, t, ic], s) {
   const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
   return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
+function wsTabs(at) { // 블록 안쪽 화면 맨 위: 첫 화면으로 + 카테고리 네 개. 다른 블록에 바로 갑니다 (2026-12-15 시안 A, 밑줄 탭)
+  const s = wsSum(goodsList());
+  const tab = ([k, t]) => `<button type="button" ${k === "brand" ? 'data-do="brand"' : `data-look="list" data-wv="${k}"`}${at === k ? ' aria-current="page"' : ""}><span>${t}</span>${k === "brand" ? "" : `<em>${s[k][0]}</em>`}${s[k][3] ? '<i class="wt-dot"></i><span class="sr"> (할 일 있음)</span>' : ""}</button>`;
+  return `<nav class="wt" aria-label="내 작업실 카테고리"><button type="button" class="wt-home" data-look="list" data-wv="" aria-label="내 작업실 첫 화면으로"><span aria-hidden="true">←</span><span class="wt-txt">내 작업실</span></button><div class="wt-row">${WS_BLOCKS.map(tab).join("")}</div></nav>`;
+}
 function listHTML() {
   const list = goodsList();
   if (WS.open) {
     const area = { goods: () => wsGoods(list), made: () => wsMade(list), trade: () => `${wsHead("보낸 기록과 문의")}<div class="ws-box">${asksHTML(true)}</div><div class="ws-sub">${wsSent()}</div>` }[WS.open];
-    if (area) return `<div class="wide ws ws-in"><button type="button" class="link wv-back" data-wv="">← 내 작업실</button>${area()}</div>`;
+    if (area) return `<div class="wide ws ws-in">${wsTabs(WS.open)}${area()}</div>`;
     WS.open = "";
   }
   const banner = `<div class="banner ws-banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
