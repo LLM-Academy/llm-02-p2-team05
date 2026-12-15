@@ -419,7 +419,7 @@ function listHTML() {
       </section>
       <section class="ws-card">
         <div class="ws-brand-top"><h2>내 제품 <small class="ws-cnt">${list.length}건</small></h2><button type="button" class="ws-open" data-wv="goods">열기</button></div>
-        <div class="ws-thumbs">${list.slice(0, 3).map(([p]) => `<div class="ws-th">${esc(nameOf(p))}</div>`).join("") || `<p class="ws-line">아직 제품이 없습니다</p>`}</div>
+        <div class="ws-thumbs">${list.slice(0, 6).map(([p]) => `<div class="ws-th">${esc(nameOf(p))}</div>`).join("") || `<p class="ws-line">아직 제품이 없습니다</p>`}</div>
       </section>
     </div>
   </div>`;
