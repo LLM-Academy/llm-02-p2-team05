@@ -110,6 +110,8 @@
 .cat-drop.on { border-color: var(--anodised); background: #e8f1f7; }
 .cat-drop p { flex: 1; min-width: 200px; margin: 0; }
 .cat-drop small { display: block; margin-top: 4px; font-size: 15px; color: var(--steel); }
+.cat-drop .cat-hint { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 15px; line-height: 1.6; color: var(--steel); }
+.cat-drop .cat-hint li { margin: 0; }
 .empty .cat-drop { max-width: 640px; margin: 20px auto 0; text-align: left; }
 .cat-same { margin-bottom: 28px; }
 .cat-same > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 16px; }

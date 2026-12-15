@@ -72,3 +72,13 @@
 .rec-list [aria-pressed="true"] .rec-tag { background: #fff; color: #14181b; }
 .rec-more { margin-top: 10px; }
 .rec-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #33383b; font-size: 16px; }
+
+/* 파일 올리기 안내: 오른쪽 칸의 요약 불렛 */
+.in-note { padding: 20px 24px; border-radius: 12px; background: #f4f5f6; font-size: 15px; line-height: 1.6; color: #3a4248; }
+.in-note .ai-limits { margin: 0; padding-left: 18px; }
+.in-note .ai-limits li + li { margin-top: 8px; }
+.ai-limits { margin: 12px 0 0; padding-left: 18px; font-size: 14px; color: #5f6870; line-height: 1.6; }
+.ai-limits li + li { margin-top: 4px; }
+
+/* 단계가 바뀌어도 글자 자리가 흔들리지 않게 (세로 스크롤바 유무와 무관하게 폭 고정) */
+html { scrollbar-gutter: stable; }
