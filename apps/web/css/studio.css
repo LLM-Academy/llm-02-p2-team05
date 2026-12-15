@@ -775,7 +775,7 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth .agree label { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-height: 44px; padding: 6px 0; font-size: 15px; text-align: left; white-space: nowrap; cursor: pointer; }
 .auth .agree label:first-child { min-height: 44px; font-weight: 700; }
 /* 가입하기 버튼: 폭을 줄이고 가운데 정렬 */
-.auth .join-card form > .main { width: min(100%, 320px); justify-self: center; }
+.auth form > .main { width: min(100%, 320px); justify-self: center; }
 .auth .agree input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #51626f; }
 .auth .f input[readonly] { color: var(--steel); background: #eceff1; }
 /* 업체 정보: 로그인 방법 연결 */
@@ -802,7 +802,7 @@ body:has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 2; }
 .auth #bizform > .main { margin-top: 0; }
 .auth .one input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #51626f; }
 .auth .error { margin: 0; color: #a2321c; font-size: 15px; }
-.auth form .main { min-height: 54px; margin-top: 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 17px; }
+.auth form .main { min-height: 54px; margin-top: 8px; border: 0; border-radius: 4px; box-shadow: none; font-size: 18px; }
 .auth .switch { margin: 20px 0 0; text-align: center; color: var(--steel); }
 .auth .switch button { padding: 6px 4px; font-weight: 700; color: #4a5964; text-decoration: underline; text-underline-offset: 3px; }
 .auth .switch + .switch { margin-top: 4px; }
