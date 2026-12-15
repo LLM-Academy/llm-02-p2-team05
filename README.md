@@ -139,7 +139,7 @@
 - 카탈로그 레이아웃 틀 5종 (4면·8면, 빈 칸): `apps/web/templates/catalog/`의 HTML 파일을 브라우저로 엽니다. 사진과 시연 값은 넣지 않은 틀입니다. 설명: [apps/web/templates/README.md](apps/web/templates/README.md) "카탈로그 틀"
 - 안경원 화면: [apps/optical/README.md](apps/optical/README.md)의 순서로 실행합니다 (로그인과 도매몰. 안경은 Supabase 제품 표(products)를 읽고, 표가 비면 예시 값). 배포본: <https://4sight-optical.vercel.app/> (브랜드 웹과 다른 Vercel 프로젝트).
 - 관리자 앱(개발자용): `apps/admin`에서 실행합니다. 로그인 없이 화면만 보려면 `.env`에 `ADMIN_LOGIN=off`. 설치·실행·배포: [apps/admin/README.md](apps/admin/README.md)
-- 테스트: 서버 단위 테스트는 `apps/server`에서 `pytest`. 배포본에 돌리는 e2e(브랜드 웹 화면 흐름, Playwright)와 AI 하네스(정해 둔 입력으로 AI 답 채점)는 GitHub Actions `e2e.yml`·`ai-harness.yml`에서 돌고, 관리자 앱에서 실행·결과를 봅니다. e2e: [apps/web/tests/e2e/run_e2e.py](apps/web/tests/e2e/run_e2e.py), 하네스: [apps/server/README.md](apps/server/README.md#ai-하네스)
+- 테스트: 서버 단위 테스트는 `apps/server`에서 `pytest`. 배포본에 돌리는 e2e(브랜드 웹 화면 흐름, Playwright)와 AI 하네스(정해 둔 입력으로 AI 답 채점)는 GitHub Actions `e2e.yml`·`ai-harness.yml`에서 돌고, 관리자 앱에서 실행·결과를 봅니다. e2e: [apps/web/tests/e2e/run_e2e.py](apps/web/tests/e2e/run_e2e.py) (시험용 가상 브랜드 10·안경원 10·치수 도면 10과 DXF·매장 사진 자리: [fixtures/README.md](apps/web/tests/e2e/fixtures/README.md), 매장 사진은 커밋하지 않아 로컬 e2e 전용, 아직 e2e 케이스에 연결 안 함), 하네스: [apps/server/README.md](apps/server/README.md#ai-하네스)
 - 서버(AI): `apps/server`에서 실행합니다. `.env`에 `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 필요합니다. 로그인 없이 시험하려면 `AI_LOGIN=off`도 넣습니다. 설치·실행·배포: [apps/server/README.md](apps/server/README.md)
 
 ---

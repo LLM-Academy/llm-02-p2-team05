@@ -1,0 +1,72 @@
+[
+ {
+  "file": "shop_01.jpg",
+  "provided_name": "1.webp",
+  "store_group": "G",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_02.jpg",
+  "provided_name": "2.webp",
+  "store_group": "A",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_03.jpg",
+  "provided_name": "5.webp",
+  "store_group": "B",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_04.jpg",
+  "provided_name": "9.webp",
+  "store_group": "E",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_05.jpg",
+  "provided_name": "6.webp",
+  "store_group": "C",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_06.jpg",
+  "provided_name": "12.webp",
+  "store_group": "F",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_07.jpg",
+  "provided_name": "3.webp",
+  "store_group": "A",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_08.jpg",
+  "provided_name": "8.webp",
+  "store_group": "D",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_09.jpg",
+  "provided_name": "10.webp",
+  "store_group": "E",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ },
+ {
+  "file": "shop_10.jpg",
+  "provided_name": "7.webp",
+  "store_group": "C",
+  "source": "팀이 직접 제공한 사진 (시험용, 공개 안 함)",
+  "license": "비공개 시험용"
+ }
+]
