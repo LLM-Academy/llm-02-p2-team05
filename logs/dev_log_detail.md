@@ -4064,3 +4064,17 @@
 
     **왜 바꿨나**
     민지 요청: 글꼴이 통일되고 보기 편했으면 함. 크기 키우기·눈누 글꼴 시안을 본 뒤 "크기는 원래대로, 글꼴은 Noto Sans로"로 결정했습니다. 상세페이지·카탈로그 같은 홍보물은 이미 만든 것의 모양이 바뀌지 않도록 "고딕"을 Pretendard로 고정했습니다.
+
+### [#283](https://github.com/LLM-Academy/llm-02-p2-team05/pull/283) docs/발표: presentation 브랜치의 발표 자료를 dev에도 추가
+
+- `so-jung0729` · `docs/presentation-dev-sync-v49` → `dev` · 15:40 병합 · 파일 23개 · +12724 −5
+- 대화 기록: [20261215_mid_presentation_upload.md](conversations/20261215_mid_presentation_upload.md), [20261214_mid_presentation_v43.md](conversations/20261214_mid_presentation_v43.md), [20261215_structure_pages.md](conversations/20261215_structure_pages.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation`에만 있거나 올리는 중(#281)인 발표 자료를 `dev`에도 넣었습니다. 중간발표 v43~v49(v45 PDF, v49 PPTX 포함), 12-15 장표 9개, v42 문구 수정본, 발표 목록 두 줄, 대화 기록 3개입니다.
+
+    **왜 바꿨나**
+    두 브랜치의 발표 자료를 같게 맞추기 위해서입니다.
+- 미확인
+    - | 2 | 장표 화면과 수치 | - | 미확인 |
