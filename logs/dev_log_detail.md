@@ -3653,3 +3653,18 @@
     - | 2 | 시험 계정으로 로그인된다 | 같은 시험 | 미확인 (계정이 없어 건너뜀) |
     - | 9 | 실제 Supabase로 안경원에 보내진다 | - | 미확인 |
     - | 10 | 실제 AI 응답으로 글과 디자인이 유형마다 나온다 | - | 미확인 |
+
+### [#257](https://github.com/LLM-Academy/llm-02-p2-team05/pull/257) feat/서버: 시연 사진을 Storage에 올리는 스크립트 추가
+
+- `seongjihan-19` · `feat/server-demo-photo-upload` → `dev` · 09:37 병합 · 파일 3개 · +194 −0
+- 대화 기록: [20261215_demo_photo_upload.md](conversations/20261215_demo_photo_upload.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `apps/server/sql/demo/upload_demo_photos.py`: 시연 사진을 Storage `product-photos`의 `demo/images/` 아래에 올리는 스크립트를 추가했습니다. `--dry-run`, 이어 올리기, 5MB 초과 파일 건너뛰기를 지원합니다.
+    - `apps/server/sql/demo/README.md`: 스크립트 설명과 업로드 결과를 추가했습니다.
+
+    **왜 바꿨나**
+    시연 사진 2,857장을 올리려면 실행 가능한 스크립트가 필요했습니다. 실제로 실행해 2,799장을 올렸고, 나머지 58장은 한글 폴더명(57장)과 gif(1장) 때문에 실패해 그대로 둡니다. 도매몰은 `demo/`로 시작하는 사진을 읽지 않으므로 화면에는 영향이 없습니다.
+- 미확인
+    - | 6 | 저장소 버전 스크립트로 실제 업로드가 된다 | 저장소 버전 실행 | 미확인 |

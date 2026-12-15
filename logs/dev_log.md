@@ -247,3 +247,4 @@
 | 2026-12-15 | `so-jung0729` | feat/안경원: 브랜드 목록에 브랜드 로고 표시 | [#254](https://github.com/LLM-Academy/llm-02-p2-team05/pull/254) | [20261215_optical_brand_logo.md](conversations/20261215_optical_brand_logo.md) |
 | 2026-12-15 | `so-jung0729` | docs/조사: 안경 산업 실태 분석 | [#256](https://github.com/LLM-Academy/llm-02-p2-team05/pull/256) | [20261215_eyewear_industry_analysis.md](conversations/20261215_eyewear_industry_analysis.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 유형별 상세페이지 여러 장과 여러 제품 함께 보내기, 왼쪽 메뉴 정리 | [#250](https://github.com/LLM-Academy/llm-02-p2-team05/pull/250) | [20261214_web_pages_send.md](conversations/20261214_web_pages_send.md) |
+| 2026-12-15 | `seongjihan-19` | feat/서버: 시연 사진을 Storage에 올리는 스크립트 추가 | [#257](https://github.com/LLM-Academy/llm-02-p2-team05/pull/257) | [20261215_demo_photo_upload.md](conversations/20261215_demo_photo_upload.md) |
