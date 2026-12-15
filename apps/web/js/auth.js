@@ -4,7 +4,8 @@ const authOn = !!(AUTH_CONFIG.url && AUTH_CONFIG.key);
 const PUBLIC = ["home", "about", "signup"]; // 로그인 없이 보는 화면
 const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
 const returned = back.has("code") || back.has("error"); // 카카오·Google이나 확인 메일에서 돌아왔는지
-let sb = null, USER = null, afterDemo = false, guestExample = false; // guestExample: 로그인 없이 예시로 연 흐름 (저장하지 않음)
+let sb = null, USER = null, afterDemo = false, guestExample = false, mockIn = false, mockEmail = ""; // mockIn: Supabase 없이 시안에서 로그인한 것처럼 연 상태
+const inAccount = () => !!USER || mockIn; // 로그인한 상태: 내 작업실·계정 관리를 보임 // guestExample: 로그인 없이 예시로 연 흐름 (저장하지 않음)
 const SOCIAL = ["google", "kakao"];
 let social = authOn ? [] : SOCIAL; // 보여 줄 간편 로그인 버튼. 시안에서는 모두
 
@@ -168,6 +169,15 @@ async function sendReset(email) {
   } catch { signupError(authText()); }
 }
 
+// 로그인한 뒤 계정 관리에서 비밀번호를 바꿉니다. 실패하면 안내 문구를 돌려줍니다.
+async function changePassword(password) {
+  if (!sb || !USER) return "로그인 정보가 없습니다. 다시 로그인해 주세요.";
+  try {
+    const { error } = await sb.auth.updateUser({ password });
+    return error ? authText(error) : "";
+  } catch { return authText(); }
+}
+
 // 인증번호를 확인한 뒤 새 비밀번호를 저장합니다.
 async function saveNewPassword(password) {
   if (!sb || !USER) return signupError(AUTH_ERROR.session_not_found);
@@ -267,6 +277,7 @@ async function saveBiz() {
 }
 
 async function logout() {
+  mockIn = false;
   if (sb) await sb.auth.signOut({ scope: "local" }); // 이 기기에서만 로그아웃
   onUser(null);
 }

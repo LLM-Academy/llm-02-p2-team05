@@ -1,28 +1,54 @@
 // 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기). 상세페이지는 page_list.js, 카탈로그는 catalog.js, 보내기는 send_flow.js
-// 메뉴는 하는 순서대로 큰 제목을 두고 그 아래 세부 메뉴를 둡니다. 설명 글(두 번째 값)은 화면에 내지 않습니다. 처음 온 사람과 쓰던 사람에게 똑같이 보입니다.
-const MENU_SETS = [
-  ["정보 넣기", "한 번 적어 두면 계속 씁니다.", [["brand", "브랜드 정보", "브랜드 이름, 주 고객층, 소개 글", true], ["goods", "내 제품", "안경 사진과 크기, 소재, 가격", true]]],
-  ["홍보물 만들기", "적은 정보로 만듭니다.", [["pages", "상세페이지", "제품과 판매처별로 만든 페이지"], ["cata", "카탈로그", "브랜드 소개와 여러 제품을 담은 책자"], ["wear", "착샷", "모델이 우리 안경을 쓴 사진"]]],
-  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["match", "AI 안경원 매칭", "맞는 안경원 찾아 제안하기"], ["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
-  ["내 계정", "", [["biz", "업체 정보", "소식 받기, 로그인 방법"], ["login", "로그인 방법", "카카오, 구글 로그인 연결"]]],
+// 메뉴에는 기능 이름만 둡니다. 묶음(안경원에 제안하기 등)은 누르면 펼쳐지고, 지금 화면이 든 묶음은 늘 펼쳐 둡니다.
+// [키, 이름, 묶음 안 메뉴]
+const MENU_MAIN = [
+  ["goods", "내 제품"],
+  ["propose", "안경원에 제안하기", [["match", "AI 안경원 매칭"], ["cata", "카탈로그 만들기"], ["send", "안경원에 보내기"]]],
+  ["upload", "도매몰에 올리기", [["pages", "상세페이지 만들기"], ["mall", "도매몰 등록"]]],
 ];
+const MENU_EXTRA = [["wear", "착용샷 만들기"]]; // 추가 서비스
 const MENU_IC = {
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
   match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
   biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
+  propose: "M4 12l16-8-5 16-4-6zM11 14l9-10", upload: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M12 17v-6M9.500 13.500L12 11l2.500 2.500",
+  set: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.400-2.300.9a7 7 0 0 0-2.100-1.200L14 3h-4l-.5 2.600a7 7 0 0 0-2.100 1.200l-2.300-.9-2 3.400 2 1.500a7 7 0 0 0 0 2.400l-2 1.500 2 3.400 2.300-.9a7 7 0 0 0 2.100 1.200L10 21h4l.5-2.600a7 7 0 0 0 2.100-1.200l2.300.9 2-3.400-2-1.500q.1-.6.1-1.200z",
 };
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
-// 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지"
-const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+// 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
+const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
+// 묶음을 펼쳤는지 이 브라우저에 기억합니다. 페이지를 옮겨도 그대로입니다
+let menuOpen = {};
+try { menuOpen = JSON.parse(localStorage.getItem("eyeon-menu-open") || "{}") || {}; } catch {}
+function menuSetOpen(g, on) { menuOpen[g] = on; try { localStorage.setItem("eyeon-menu-open", JSON.stringify(menuOpen)); } catch {} }
 function menuHTML(screen, skip = []) {
-  const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
-  const item = ([k, name, , must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong></span></button>`;
-  return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실</span></button>`)
-    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("")
-    + (mine ? `<button type="button" class="mg-out" data-mg="logout">${menuIcon("logout")}<span>로그아웃</span></button>` : "");
+  const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
+  const g = menuGroupOf(at);
+  if (g && !menuOpen[g]) menuSetOpen(g, true); // 지금 화면이 든 묶음은 펼쳐 둠
+  const leaf = ([k, name], sub) => `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}</span></button>`;
+  const node = ([k, name, kids]) => {
+    if (skip.includes(k)) return "";
+    if (!kids) return leaf([k, name]);
+    const open = !!menuOpen[k], has = kids.some(([c]) => c === at);
+    return `<div class="mg-group"><button type="button" class="mg-top${has ? " has-here" : ""}" data-mgo="${k}" data-tip="${name}" aria-expanded="${open}" aria-controls="mg-${k}">${menuIcon(k)}<span>${name}</span><i class="mg-caret" aria-hidden="true"></i></button>
+      <div class="mg-kids" id="mg-${k}"${open ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
+  };
+  return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
+    <div class="mg-extra"><p class="mg-label">추가 서비스</p>${MENU_EXTRA.map(node).join("")}</div>`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
 }
+// 묶음 열고 닫기
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-mgo]");
+  if (!b) return;
+  const g = b.dataset.mgo;
+  menuSetOpen(g, !menuOpen[g]);
+  b.setAttribute("aria-expanded", String(menuOpen[g]));
+  document.querySelectorAll(`#mg-${g}`).forEach((box) => { box.hidden = !menuOpen[g]; });
+  document.querySelectorAll(`[data-mgo="${g}"]`).forEach((x) => x.setAttribute("aria-expanded", String(menuOpen[g])));
+});
 function menuGo(k) {
   menuLogin = k === "login";
   if (k === "logout") return demo ? look("home") : logout();
@@ -90,12 +116,6 @@ function goodHTML(p, i) {
   });
 }
 
-/* 업체 정보 안: 도매몰과 로그아웃 */
-const bizMoreHTML = () => {
-  const up = mlUp().length;
-  return `<section class="links"><h2>안경원 도매몰</h2><p>안경원 사장님이 우리 안경을 보는 곳입니다.</p><ul><li><b>올린 안경</b><span>${up ? `${up}개` : "아직 없음"}</span><button type="button" data-look="mall">보고 고치기</button></li><li><b>받은 문의</b><span>${newAsks() ? `새 문의 ${newAsks()}개` : "새 문의 없음"}</span><button type="button" data-look="asks">문의 보기</button></li></ul></section>
-    <section class="links mn-out"><button type="button" data-do="logout">로그아웃</button></section>`;
-};
 
 function startMenu() {
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-mg]"); if (b) menuGo(b.dataset.mg); });

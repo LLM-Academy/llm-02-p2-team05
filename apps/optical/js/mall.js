@@ -216,9 +216,9 @@ function listPage(view, q) {
 /* 홈 배너 (프로토타입 v2): 3장이 5초마다 넘어가고, 화살표·점으로 넘기거나 끌어서 넘김. 가리키고 있거나 끌 때는 멈춤 */
 // 홈 카드: 원래 배너의 색(#5a3d3d·#3a4a44·#2b2a27 계열)을 그라데이션 없이 연하게 한 단색. shape는 안경 선그림(art)의 모양
 const SLIDES = [
-  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "#14181b", fg: "#ffffff" },
-  { t: "새로 들어온 안경", d: "티타늄·아세테이트 신제품을 먼저 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff" },
-  { t: "매장에 들일 안경을 찾는다면", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b" },
+  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "#14181b", fg: "#ffffff", img: "assets/illustrations/picks.png" },
+  { t: "새로 들어온 안경", d: "티타늄·아세테이트 신제품을 먼저 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff", img: "assets/illustrations/items.png" },
+  { t: "매장에 들일 안경을 찾는다면", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b", img: "assets/illustrations/brands.png" },
 ];
 const NS = SLIDES.length;
 const SL = { pos: 1, hover: false, drag: null, moved: false }; // pos: 트랙 위치 (1~3이 실제 배너, 0과 4는 복제)
@@ -324,7 +324,7 @@ const PAGE = {
   home() {
     if (!ITEMS.length) return empty("곧 안경이 올라옵니다");
     // 배너 3개를 카드로 바꿈 (SLIDES와 같은 글·색). 카드 아래에 검색창을 둠 (placeSearch)
-    return side("home", "", `<ul class="home-cards">${SLIDES.map((sl) => `<li><a class="home-card" href="#${sl.go}" style="background:${sl.bg};color:${sl.fg}"><b>${sl.t}</b><small>${sl.d}</small><span>${sl.cta} →</span></a></li>`).join("")}</ul><div class="home-search" id="home-search"></div>`);
+    return side("home", "", `<ul class="home-cards">${SLIDES.map((sl) => `<li><a class="home-card" href="#${sl.go}" style="background:${sl.bg};color:${sl.fg}"><b>${sl.t}</b><small>${sl.d}</small><img class="home-art" src="${sl.img}" alt="" loading="lazy"><span>${sl.cta} →</span></a></li>`).join("")}</ul><p class="home-msg">매장에 맞는 안경, 여기서 찾아보세요.</p><div class="home-search" id="home-search"></div>`);
   },
   inbox(_, q) { // 제안·문의 페이지: 받은 제안, 보낸 샘플 문의
     const cur = INBOX_TABS.find(([k]) => k === q.get("tab")) || INBOX_TABS[0];

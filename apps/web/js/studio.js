@@ -418,7 +418,7 @@ function render() {
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
-  $("#join").textContent = USER ? "로그아웃" : "로그인"; $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = !!USER;
+  $("#join").textContent = "로그인"; $("#join").hidden = inAccount(); $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = inAccount(); $("#account").hidden = !inAccount(); $("#mine").hidden = !inAccount() && !demo; /* 예시 모드에서도 내 작업실로 갈 수 있게 */
   if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
@@ -475,7 +475,6 @@ function floatMenu(on) {
   if (!on) return;
   const n = STEPS.findIndex(([k]) => k === "page");
   box.innerHTML = `<div class="fm-head"><div class="fm-pic">${productImage()}</div><p><b>${esc(S.a.name || "새 제품")}</b><span>${STEPS.length}단계 중 ${n + 1}. ${STEPS[n][1]}</span></p></div>
-    <button type="button" class="fm-home" data-look="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC.list}"/></svg><span>내 작업실로 이동</span></button>
     <div>${menuHTML("page", ["list"])}</div>`;
 }
 $(".side-tog").addEventListener("click", () => {
@@ -606,6 +605,7 @@ $("#full").addEventListener("submit", (e) => {
   if (e.target.id === "sform") submitSignup(e.target);
   if (e.target.id === "jform") submitJoin(e.target);
   if (e.target.id === "bizform") submitBiz(e.target);
+  if (e.target.id === "pwform") submitPw(e.target);
   if (e.target.id === "qform") { const t = $("#qtext").value.trim(); if (t) submit(t); }
 });
 document.addEventListener("click", (e) => {
@@ -617,7 +617,8 @@ document.addEventListener("click", (e) => {
 $(".menu")?.addEventListener("click", (e) => e.target.dataset.page ? look(e.target.dataset.page) : view !== "home" ? (look("home"), setTimeout(() => document.getElementById(e.target.dataset.to)?.scrollIntoView(), 50)) : document.getElementById(e.target.dataset.to)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 $("#home").addEventListener("click", () => { if (view === "home") hvGo(""); look("home"); });
 $("#mine").addEventListener("click", () => look("list"));
-$("#join").addEventListener("click", () => { if (USER) return logout(); sMode = "login"; sError = ""; look("signup"); });
+$("#account").addEventListener("click", () => menuGo("biz")); // 계정 관리 = 업체 정보(로그인 방법 포함)
+$("#join").addEventListener("click", () => { if (inAccount()) return logout(); sMode = "login"; sError = ""; look("signup"); });
 $("#signup-go").addEventListener("click", () => { sMode = "signup"; sError = ""; look("signup"); });
 
 /* 처음 열 때: 바이어 링크, 전체 화면 보기용 예시, 보통 */
