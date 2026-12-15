@@ -10,6 +10,8 @@ const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
 const MAT_GROUP = { "티타늄": "금속", "베타 티타늄": "금속", "스테인리스": "금속", "아세테이트": "플라스틱", "TR90": "플라스틱", "울템": "플라스틱" };
+// 중량 구간 (g): 15g 이하, 15g~20g, 20g 이상. 무게 값이 없으면 빈 값
+const weightBand = (w) => (w == null ? "" : w <= 15 ? "15g 이하" : w <= 20 ? "15g~20g" : "20g 이상");
 const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52 ? "49~52mm" : "53mm 이상");
 const USES = ["시력교정 안경", "선글라스", "기능성 안경", "스포츠"], ORIGINS = ["대구 생산", "국내 생산", "해외 OEM"];
 const CAT_ITEM = [
@@ -21,6 +23,7 @@ const CAT_ITEM = [
   { k: "fit", name: "착용감", vals: ["20g 이하", "낮은 콧대 맞춤", "코받침 조절", "다리 조절", "스프링 힌지"], of: (x) => [x.weight <= 20 && "20g 이하", ...(x.fit || [])], note: "무게 말고는 업체가 확인한 것만 표시합니다." },
   { k: "color", name: "색상", vals: ["블랙", "브라운", "그레이", "골드", "실버", "네이비", "투명", "호피", "기타"], of: (x) => [x.color] },
   { k: "origin", name: "생산지", vals: ORIGINS, of: (x) => [x.origin] },
+  { k: "wbin", name: "중량", vals: ["15g 이하", "15g~20g", "20g 이상"], of: (x) => [weightBand(x.weight)] }, // 소재 분류 안에 들어감 (맨 뒤에 둬서 위 번호가 그대로)
 ];
 // 브랜드 분류 3개: 가격대(제품 등급), 고객층(브랜드 주 손님 나이대), 생산지(제품의 원산지 확인 상태)
 const GRADE_VALS = ["고가", "중가", "저가"];
@@ -99,7 +102,7 @@ async function saveShop() {
 /* 화면 조각 */
 const specLine = (x) => [x.short || x.material, x.weight && `${x.weight}g`].filter(Boolean).join(" ");
 // why: 안경 번호마다 추천 (있으면 카드 아래에 이유와 근거)
-const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span><span>${esc([specLine(x), x.price ? "등급 " + x.price : "도매가 문의"].filter(Boolean).join(", "))}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
+const cards = (list, why = {}, cls = "") => `<ul class="goods ${cls}">${list.map((x) => `<li><a href="#item/${x.id}">${art(x)}${why[x.id] ? `<em class="fit">${esc(why[x.id].want || "매장에 맞음")}</em>` : ""}<b>${esc(x.name)}</b><span>${esc(brandOf(x.brand)?.name || "")}</span></a>${why[x.id] ? `<div class="why-c">${reasonHTML(why[x.id])}</div>` : ""}</li>`).join("")}</ul>`;
 // 브랜드 로고가 있으면 글자 원 대신 로고를 씁니다 (products_db.js가 BRANDS.logo를 채웁니다)
 const badge = (name, cls = "") => {
   const logo = (typeof BRANDS !== "undefined" && BRANDS.find((b) => b.name === name)?.logo) || "";
@@ -120,11 +123,9 @@ const small = () => matchMedia("(max-width: 820px)").matches;
 const LIST = {
   items: {
     cats: [
+      { id: "mat", label: "소재", groups: [{ h: "금속", k: "mat", vals: ["티타늄", "베타 티타늄", "스테인리스"] }, { h: "플라스틱", k: "mat", vals: ["아세테이트", "TR90", "울템"] }, { h: "중량", k: "wbin", vals: CAT_ITEM[8].vals }] },
+      { id: "design", label: "디자인", groups: [{ h: "테 모양", k: "frame", vals: CAT_ITEM[2].vals }, { h: "테 색상", k: "color", vals: CAT_ITEM[6].vals }, { h: "림 형태", k: "rim", vals: CAT_ITEM[3].vals }, { h: "렌즈 폭", k: "lens", vals: CAT_ITEM[4].vals }] },
       { id: "use", label: "용도", groups: [{ h: null, k: "use", vals: CAT_ITEM[0].vals }] },
-      { id: "mat", label: "소재", groups: [{ h: "금속", k: "mat", vals: ["티타늄", "베타 티타늄", "스테인리스"] }, { h: "플라스틱", k: "mat", vals: ["아세테이트", "TR90", "울템"] }] },
-      { id: "shape", label: "모양·크기", groups: [{ h: "테 모양", k: "frame", vals: CAT_ITEM[2].vals }, { h: "림 형태", k: "rim", vals: CAT_ITEM[3].vals }, { h: "렌즈 폭", k: "lens", vals: CAT_ITEM[4].vals }] },
-      { id: "fit", label: "착용감", groups: [{ h: null, k: "fit", vals: CAT_ITEM[5].vals }] },
-      { id: "color", label: "색상", groups: [{ h: null, k: "color", vals: CAT_ITEM[6].vals }] },
     ],
     sorts: [["default", "추천순"], ["grade", "가격등급순"], ["inquiry", "문의 많은 순"], ["newest", "최근 등록 순"]],
     ofs: CAT_ITEM,
