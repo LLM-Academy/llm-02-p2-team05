@@ -256,3 +256,4 @@
 | 2026-12-15 | `seongjihan-19` | feat/optical: 홈을 카드 3개로 바꾸고 내 매장 제안·문의를 칸 형식으로 정리 | [#264](https://github.com/LLM-Academy/llm-02-p2-team05/pull/264) | [20261215_optical_my_home_ui.md](conversations/20261215_optical_my_home_ui.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 내 작업실을 한곳에서 보는 화면으로, 메뉴 번호와 설명 글 빼기 | [#262](https://github.com/LLM-Academy/llm-02-p2-team05/pull/262) | [20261215_web_workspace_hub.md](conversations/20261215_web_workspace_hub.md) |
 | 2026-12-15 | `pmj1124` | feat/웹: 내 작업실을 블록 네 개로 (보낸 기록과 문의는 한 블록) | [#265](https://github.com/LLM-Academy/llm-02-p2-team05/pull/265) | [20261215_web_workspace_hub.md](conversations/20261215_web_workspace_hub.md) |
+| 2026-12-15 | `lovechoi527` | feat/웹: 로그인 이메일 칸을 비밀번호 칸 너비로 | [#266](https://github.com/LLM-Academy/llm-02-p2-team05/pull/266) | [20261215_login_email_width.md](conversations/20261215_login_email_width.md) |

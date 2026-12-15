@@ -3800,3 +3800,15 @@
 - 미확인
     - | 5 | 저장소 화면 시험 (`run_e2e.py`) | Playwright 브라우저가 없어 실행 못 함 | 미확인 |
     - | 6 | 실제 계정 데이터로 확인 | 하지 않음 | 미확인 |
+
+### [#266](https://github.com/LLM-Academy/llm-02-p2-team05/pull/266) feat/웹: 로그인 이메일 칸을 비밀번호 칸 너비로
+
+- `lovechoi527` · `feat/web-signup-remove-biz` → `dev` · 12:57 병합 · 파일 3개 · +32 −1
+- 대화 기록: [20261215_login_email_width.md](conversations/20261215_login_email_width.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 로그인 화면과 아이디·비밀번호 찾기 화면의 이메일 줄을 칸 전체 폭으로 넓힘 (`mail-plain`). 비밀번호 칸과 같은 폭
+
+    **왜 바꿨나**
+    - 인증 칸이 없는 이메일 줄이 두 칸 중 한 칸에만 들어가서 좁게 보였음
