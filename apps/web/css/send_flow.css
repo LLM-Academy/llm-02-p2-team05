@@ -65,3 +65,5 @@
 .ws-in { padding-top: 24px; } .wv-back { justify-self: start; min-height: 44px; margin-bottom: -36px; padding: 0; font-size: 17px; }
 .ws-in .ws-head h2 { font-size: 32px; } .ws-in .ws-sub .ws-head h2 { font-size: 24px; }
 @media (max-width: 820px) { .wv-tiles { grid-template-columns: minmax(0, 1fr); gap: 12px; } .wv-tile { min-height: 0; padding: 18px; } .wv-tile strong { font-size: 32px; } .ws-in .ws-head h2 { font-size: 26px; } }
+/* 내 작업실 제목: 넓은 화면에서도 내 제품 블록 바로 위에 */
+.ws-banner h1 { width: 100%; max-width: 1216px; margin: 0 auto; }

@@ -18,9 +18,7 @@ const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
   const item = ([k, name, , must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong></span></button>`;
-  return (skip.includes("list") || !USER ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실</span></button>`)
-    + MENU_SETS.map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("")
-    ;
+  return MENU_SETS.map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("");
 }
 function menuGo(k) {
   menuLogin = k === "login";
