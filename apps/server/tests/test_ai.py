@@ -646,3 +646,32 @@ def test_read_review_drops_flagged_value(monkeypatch):
                                                 {"key": "lead", "value": "7", "quote": "14그램"}]}], "brand": [], "glasses": []}, flag(1))
     out = tasks.read_files([("a.txt", "이 안경의 무게는  14그램입니다.".encode())], "")
     assert [f["key"] for f in out["products"][0]] == ["weight"] and out["dropped"][0]["text"] == "lead: 7"
+
+
+def _png():
+    b = io.BytesIO()
+    Image.new("RGB", (40, 30)).save(b, "PNG")
+    return b.getvalue()
+
+
+def test_look_photo_keeps_known_values(monkeypatch):
+    fake(monkeypatch, {"glasses": "yes", "type": "optical", "shape": "round", "rim": "모름", "colors": ["black", "pink"],
+                       "material": "metal", "why": "둥근 금속 테"})
+    out = tasks.look_photo(_png())
+    got = {f["key"]: f["value"] for f in out["fields"]}
+    assert got == {"type": "optical", "shape": "round", "colors": ["black"], "material": "금속테 (티타늄인지 확인 필요)"}
+
+
+def test_look_photo_no_glasses(monkeypatch):
+    fake(monkeypatch, {"glasses": "no", "type": "모름", "shape": "round", "rim": "full", "colors": [], "material": "모름", "why": ""})
+    assert tasks.look_photo(_png())["fields"] == []
+
+
+def test_strengths_need_evidence(monkeypatch):
+    facts = {"소재": "전체 티타늄", "무게": "14g"}
+    fake(monkeypatch, {"picks": [{"key": "material", "why": "티타늄 소재", "evidence": ["소재"]},
+                                 {"key": "price", "why": "싸다", "evidence": ["가격대"]},
+                                 {"key": "fit", "why": "세계 최고 착용감", "evidence": ["무게"]},
+                                 {"key": "material", "why": "또", "evidence": ["소재"]}]})
+    out = tasks.strengths(facts)
+    assert [p["key"] for p in out["picks"]] == ["material"]

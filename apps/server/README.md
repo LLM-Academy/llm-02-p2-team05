@@ -60,6 +60,8 @@ python -m venv .venv
 | `POST /ai/read` | 파일·글에서 제품·브랜드 정보 뽑기 (PDF, DOCX, XLSX, PPTX, HWPX, TXT, CSV, 사진) |
 | `POST /ai/live` | 적는 동안 확인: 서로 안 맞는 값, 더 적을 칸, 쓸 만한 문구 (작은 모델만) |
 | `POST /ai/summary` | 정보 요약: 근거 있는 강점을 개수 제한 없이 모두 찾고 꼭 넣을 내용도 고름 |
+| `POST /ai/look` | 사진 판독: 정면 사진을 올리자마자 종류, 테 모양, 림, 색, 소재(아세테이트·혼합·금속까지)를 짐작. 화면은 빈 칸만 채우고 "사진에서"로 표시 |
+| `POST /ai/strengths` | 브랜드 강점 추천: 강점 보기 5개 가운데 적은 정보에 근거가 있는 것을 3개까지 고름. 화면은 추천을 위에, 나머지는 접어 둠 |
 | `POST /ai/kind` | 유형(카테고리) 추천: 안경 전문 / 패션몰 / 종합몰 가운데 하나와 이유 |
 | `POST /ai/shops` | 판매처 추천 (웹이 보낸 후보 안에서만, 맞는 곳을 개수 제한 없이 모두) |
 | `POST /ai/brands` | 안경원 도매몰의 브랜드·안경 추천 (안경원 웹이 보낸 매장 정보와 브랜드·안경 목록 안에서만, 브랜드, 안경, 브랜드+안경 묶음을 개수 제한 없이 맞는 만큼. 이유마다 근거(안경·값)를 받아 확인하고, 근거가 없으면 뺌. 그다음 검수 AI가 자료에 없는 말, 기준에 안 맞는 근거를 걸러 냄. [구조도](../../docs/agent/20261214_brand_recommend_v1.md)) |
@@ -85,7 +87,7 @@ python -m venv .venv
 
 웹과 **같은 Vercel 프로젝트(`4sight`), 같은 주소**에 올립니다. `main`에 들어가면 `.github/workflows/deploy-vercel.yml`이 `.github/scripts/add_server_to_web.py`로 이 폴더를 웹의 `api/`에 복사해 함께 배포합니다 (복사본은 git에 올리지 않음). 아래는 사람이 한 번만 합니다.
 
-1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. 브랜드 웹에서 승인한 안경을 도매몰에 올리려면 그다음 [sql/products_v1.sql](sql/products_v1.sql)을 실행합니다 (표 5개와 사진 상자 `product-photos`, 설계는 `docs/spec/20261214_products_table_v1.md`). 시연용 브랜드 DB를 넣으려면 그다음 [sql/demo/demo_brand_seed_v1.sql](sql/demo/demo_brand_seed_v1.sql)을 실행합니다 (시연 제품은 숨김 상태로 들어가 도매몰에 보이지 않습니다; 사진은 `sql/demo/README.md` 참고). AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을, 관리자 앱 대시보드를 쓰려면 [sql/ai_runs_v1.sql](sql/ai_runs_v1.sql)과 [sql/ai_calls_v2.sql](sql/ai_calls_v2.sql)(호출 기록에 키 번호), [sql/ai_calls_v3.sql](sql/ai_calls_v3.sql)(유형·적는 동안 확인·브랜드 추천·검수 AI도 기록하게 허용 목록 넓힘)을 실행합니다. 영업 메일에 짧은 링크(`/?s=번호`)를 넣으려면 [sql/share_links_v1.sql](sql/share_links_v1.sql)을 실행합니다 (설명 `docs/spec/20261215_short_link_v1.md`). 실행하기 전에는 긴 링크가 들어갑니다. `4sight`에는 2026-12-15에 실행했습니다.
+1. Supabase `4sight` → SQL Editor에서 [sql/ai_server_v1.sql](sql/ai_server_v1.sql) 전체를 실행합니다. 안경원과 제안·문의를 주고받으려면 [sql/proposals_v1.sql](sql/proposals_v1.sql)도 실행합니다. 브랜드 웹에서 승인한 안경을 도매몰에 올리려면 그다음 [sql/products_v1.sql](sql/products_v1.sql)을 실행합니다 (표 5개와 사진 상자 `product-photos`, 설계는 `docs/spec/20261214_products_table_v1.md`). 시연용 브랜드 DB를 넣으려면 그다음 [sql/demo/demo_brand_seed_v1.sql](sql/demo/demo_brand_seed_v1.sql)을 실행합니다 (시연 제품은 숨김 상태로 들어가 도매몰에 보이지 않습니다; 사진은 `sql/demo/README.md` 참고). AI 호출 기록을 남기려면 그다음 [sql/ai_calls_v1.sql](sql/ai_calls_v1.sql)을, 관리자 앱 대시보드를 쓰려면 [sql/ai_runs_v1.sql](sql/ai_runs_v1.sql)과 [sql/ai_calls_v2.sql](sql/ai_calls_v2.sql)(호출 기록에 키 번호), [sql/ai_calls_v3.sql](sql/ai_calls_v3.sql)(유형·적는 동안 확인·브랜드 추천·검수 AI도 기록하게 허용 목록 넓힘), [sql/ai_calls_v4.sql](sql/ai_calls_v4.sql)(사진 판독·강점 추천)을 실행합니다. 영업 메일에 짧은 링크(`/?s=번호`)를 넣으려면 [sql/share_links_v1.sql](sql/share_links_v1.sql)을 실행합니다 (설명 `docs/spec/20261215_short_link_v1.md`). 실행하기 전에는 긴 링크가 들어갑니다. `4sight`에는 2026-12-15에 실행했습니다.
 2. Vercel `4sight` 프로젝트의 환경 변수(Production)에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`이 있는지 봅니다. 값을 바꾸면 다시 배포해야 적용됩니다.
 
 배포 뒤 <https://4sight-eyewear.vercel.app/ai/status>에서 `text`와 `image`가 `true`인지 봅니다. PR 미리보기에는 키가 없어 AI가 꺼져 있습니다.

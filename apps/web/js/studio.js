@@ -556,6 +556,7 @@ $("#file").addEventListener("change", async (e) => {
     S.extra = [...S.extra, ...rest.map((src) => ({ src, kind: "" }))].slice(0, MAX_EXTRA);
   } catch { error = "이 사진은 쓰지 못했습니다. 흰 종이 위에서 찍은 JPG나 PNG 사진을 올려 주세요."; return render(); }
   if (more) render(); else if (!view && S.step === "form") { S.a.photo = "upload"; render(); } else answer("photo", "upload");
+  if (!more) aiLook(); // 정면 사진을 올리자마자 AI가 테 모양·림·색·소재를 읽어 빈 칸에 채웁니다 (ai.js)
 });
 $("#file").addEventListener("cancel", () => { adding = false; });
 $("#full").addEventListener("click", (e) => {

@@ -161,6 +161,26 @@ def summary(req: Request, q: FactsIn):
     return run(req, tasks.summary, q.facts)
 
 
+class LookIn(BaseModel):
+    photo: str = Field(min_length=1, max_length=4_000_000)  # 정면 사진 (base64, data: 머리말은 빼고)
+
+
+@router.post("/look")
+def look(req: Request, q: LookIn):
+    """사진을 올리자마자 부릅니다: 정면 사진에서 종류, 테 모양, 림, 색, 소재를 짐작합니다."""
+    try:
+        photo = base64.b64decode(q.photo, validate=True)
+    except ValueError:
+        raise HTTPException(400, "사진을 열지 못했습니다.") from None
+    return run(req, tasks.look_photo, photo)
+
+
+@router.post("/strengths")
+def strengths(req: Request, q: FactsIn):
+    """브랜드 강점 보기 가운데 근거가 있는 것을 추천합니다."""
+    return run(req, tasks.strengths, q.facts)
+
+
 @router.post("/shops")
 def shops(req: Request, q: ShopsIn):
     return run(req, tasks.shops, q.facts, q.wants, q.shops)

@@ -245,13 +245,12 @@ function homeHTML() {
   const now = hvPage();
   return `<div class="home" data-page="${now}">
     <section class="intro"><img class="hero-photo" src="assets/hero_eyewear.jpg" width="1672" height="941" alt="검정 아세테이트와 금색 금속테로 된 안경" fetchpriority="high">
-      <div class="words"><span class="hv-badge">대구의 안경 브랜드를 위해</span><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}<button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>
+      <div class="words"><span class="hv-badge">대구의 안경 브랜드를 위해</span><h1><span class="l1">안경은 대표님이,</span><br><span class="l2">판매처는 EyeOn이</span></h1><p>맞는 판매처와 보낼 상세페이지까지 한 번에 찾아 드립니다.</p><p class="acts">${start}</p></div>
     </section>
     ${homeWhyHTML()}
     ${hvDemoHTML()}
     ${homeLowerHTML(start)}
-    <footer><span>EyeOn 아이온 <button type="button" class="link" data-look="about">EyeOn 소개</button></span><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 제품 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림, 모델은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
-    <div class="hv-dock"><nav class="hv-nav" aria-label="첫 화면 메뉴">${HV_NAV.map(([k, t]) => `<button type="button" data-hv="page:${k}"${k ? (k === now ? ' aria-current="page"' : "") : (now ? "" : " hidden")}>${t}</button>`).join("")}</nav></div>
+    <footer><span>LLM Academy 2기 프로젝트 2, 5팀. 지금은 시험 중인 화면입니다. 제품 사진은 Unsplash의 무료 사진이고, 첫 화면 안경 사진과 결과물 예시 그림, 모델은 AI로 만든 예시 이미지이며 예시 업체는 지어낸 것입니다.</span></footer>
   </div>`;
 }
 
@@ -278,24 +277,78 @@ function renderSide(screen) {
   if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-/* 내 작업실: 이어서 할 일과 새 문의만. 제품 목록은 "내 제품"에 있습니다. */
+/* 내 작업실: 블록 네 개(내 제품, 만든 홍보물, 보낸 기록과 문의, 브랜드 정보). 블록을 누르면 그 내용만 크게 봅니다 (2026-12-15 시안 A). */
+const WS = { tab: "", open: "" }; // tab: 만든 홍보물에서 연 탭(cata, pages, wear), open: 들어간 블록(goods, made, trade)
+const wsHead = (t, n, btn) => `<div class="ws-head"><h2>${t}${n ? ` <small>${n}</small>` : ""}</h2>${btn || ""}</div>`;
+const wsEmpty = (t, btn) => `<div class="ws-empty"><p>${t}</p>${btn}</div>`;
+function wsNext(p, i) { // 제품마다 다음에 할 일 하나
+  if (!confirmed(p)) return `<button type="button" class="main" data-item="${i}" data-to="${p.step === "form" ? "form" : "info"}">이어서 적기</button>`;
+  if (!kvMade(p).length) return `<button type="button" class="main" data-item="${i}" data-to="type">상세페이지 만들기</button>`;
+  const wait = kvMade(p).find((k) => !kvOk(p, k));
+  if (wait) return `<button type="button" class="main" data-kv="${i}:${wait}">보고 승인하기</button>`;
+  if (!sfEver(p)) return `<button type="button" class="main" data-kv-send="${i}">판매처에 보내기</button>`;
+  return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
+}
+function wsGoods(list) {
+  const add = `<button type="button" class="main" data-do="new">제품 등록하기</button>`;
+  const say = (p) => (!confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : kvMade(p).some((k) => !kvOk(p, k)) ? "승인을 기다립니다" : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄");
+  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("")}</div><div><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
+  return `<section class="ws-box" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add : "")}
+    ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add)}</section>`;
+}
+function wsMade(list) {
+  const pages = pgAll().sort((x, y) => y.day - x.day), cat = !!DB.cat && list.length > 0;
+  const shots = [...(DB.shots || []).map((src) => ({ src, at: `data-look="wear"` })), ...list.flatMap(([p, i]) => p.extra.filter((x) => x.ai).map((x) => ({ src: x.src, at: `data-mn="open" data-v="${i}"`, name: nameOf(p) })))];
+  const tabs = [["cata", "카탈로그", cat ? 1 : 0], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
+  if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
+  const mk = { cata: `<button type="button" class="main" data-look="cata">${cat ? "카탈로그 고치기" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
+  const body = {
+    cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
+      : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
+    pages: () => (pages.length ? `<ul class="pg-grid ws-pages">${pages.map(pgCard).join("")}</ul>` : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
+    wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
+  };
+  return `<section class="ws-box" aria-labelledby="ws-made">${wsHead('<span id="ws-made">만든 홍보물</span>', "", mk[WS.tab])}
+    <div class="bf-chips mn-tabs" role="group" aria-label="홍보물 종류">${tabs.map(([k, t, n]) => `<button type="button" data-ws="${k}" aria-pressed="${WS.tab === k}">${t} ${n}</button>`).join("")}</div>${body[WS.tab]()}</section>`;
+}
+function wsSent() {
+  const list = sentList(), btn = `<button type="button" class="main" data-sf="new">새로 보내기</button>`;
+  return `<section class="ws-box" aria-labelledby="ws-sent">${wsHead('<span id="ws-sent">보낸 기록</span>', list.length ? `${list.length}건` : "", list.length ? btn : "")}
+    ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
+}
+const WS_BLOCKS = [["goods", "내 제품", "goods"], ["made", "만든 홍보물", "pages"], ["trade", "보낸 기록과 문의", "asks"], ["brand", "브랜드 정보", "brand"]];
+function wsSum(list) { // 블록마다 숫자 하나와 한 줄, 눈에 띄게 할지
+  const pages = pgAll().length, cat = DB.cat && list.length ? 1 : 0, shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
+  const wait = list.filter(([p]) => !confirmed(p) || kvMade(p).some((k) => !kvOk(p, k))).length, sent = sentList(), fresh = newAsks(), left = mustLeft("b").length;
+  return {
+    goods: [list.length, "개", list.length ? (wait ? `할 일이 있는 제품 ${wait}개` : "모두 정리됨") : "아직 없음"],
+    made: [pages + cat + shots, "개", `상세페이지 ${pages} · 카탈로그 ${cat} · 착용샷 ${shots}`],
+    trade: [sent.length, "건 보냄", fresh ? `새 문의 ${fresh}건 · 받은 문의 ${MK.asks.length}건` : `받은 문의 ${MK.asks.length}건`, fresh],
+    brand: [0, "", left ? `필수 ${left}개가 비어 있음` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글"), left],
+  };
+}
+function wsTile([k, t, ic], s) {
+  const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
+  return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
+}
 function listHTML() {
   const list = goodsList();
-  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1><button type="button" class="main" data-do="new">새 제품 등록</button></div>`;
-  if (!list.length) return `${banner}<div class="wide"><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button><button type="button" class="sub" data-do="demo">예시로 해 보기</button></p></div>${asksHTML()}</div>`;
-  const todo = [], add = (t, x, btn, at) => todo.push(`<li><div><b>${t}</b><small>${x}</small></div><button type="button" class="${todo.length ? "sub" : "main"}" ${at}>${btn}</button></li>`);
-  const brandLeft = mustLeft("b").length;
-  if (brandLeft) add("브랜드 정보 채우기", `필수 ${brandLeft}개가 비어 있습니다. 한 번만 적으면 모든 제품에 들어갑니다.`, "채우기", `data-do="brand"`);
-  for (const [p, i] of list) {
-    const n = esc(nameOf(p));
-    if (!confirmed(p)) { add(`${n} 정보 마저 적기`, "제품 정보를 확인하면 상세페이지를 만들 수 있습니다.", "이어서 적기", `data-item="${i}" data-to="${p.step === "form" ? "form" : "info"}"`); continue; }
-    if (!kvMade(p).length) add(`${n} 상세페이지 만들기`, "어디에 팔지 유형을 골라 주세요.", "유형 고르기", `data-item="${i}" data-to="type"`);
-    for (const k of kvMade(p).filter((x) => !kvOk(p, x))) add(`${n} ${kvName(k)}용 승인하기`, "만든 상세페이지가 승인을 기다립니다.", "보고 승인하기", `data-kv="${i}:${k}"`);
+  if (WS.open) {
+    const area = { goods: () => wsGoods(list), made: () => wsMade(list), trade: () => `${wsHead("보낸 기록과 문의")}<div class="ws-box">${asksHTML(true)}</div><div class="ws-sub">${wsSent()}</div>` }[WS.open];
+    if (area) return `<div class="wide ws ws-in"><button type="button" class="link wv-back" data-wv="">← 내 작업실</button>${area()}</div>`;
+    WS.open = "";
   }
-  const idle = sfReady().filter((p) => !sfEver(p));
-  if (idle.length) add(`승인한 제품 ${idle.length}개 보내기`, `${idle.map((p) => esc(nameOf(p))).join(", ")}: 아직 판매처에 보내지 않았습니다.`, "판매처에 보내기", `data-kv-send="${idle.map((p) => DB.items.indexOf(p)).join(",")}"`);
-  return `${banner}<div class="wide kv-home"><h2>이어서 할 일 ${todo.length ? `<small>${todo.length}개</small>` : ""}</h2>${todo.length ? `<ul class="sf-last kv-todo">${todo.join("")}</ul>` : `<p class="mn-none">지금 할 일이 없습니다.</p>`}${asksHTML()}</div>`;
+  const banner = `<div class="banner"><img src="${samplePhoto("sample")}" width="1400" height="896" alt=""><h1>내 작업실</h1></div>`, s = wsSum(list);
+  return `${banner}<div class="wide"><ul class="wv-tiles">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul></div>`;
 }
+document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
+document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
+  const b = e.target.closest?.("[data-wv]");
+  if (!b) return;
+  WS.open = b.dataset.wv; if (b.dataset.tab) WS.tab = b.dataset.tab;
+  if (view === "list") { render(); $("#full").scrollTop = 0; }
+});
+document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true); // 메뉴의 내 작업실은 늘 블록부터
 /* 브랜드 정보: 폼 대신 대화로 하나씩 묻습니다. 답을 누르면 다시 고칠 수 있습니다. */
 // studio.js의 Q를 쓰므로 부를 때 만듭니다.
 // 브랜드 소개 페이지에 흔히 들어가는 것: 철학, 시작한 이야기, 강점, 대표의 한마디 (2026-12-09 조사)
@@ -317,7 +370,7 @@ const BQ = () => [
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요. (소개 글)", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
-  ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "여러 개 골라도 됩니다. 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
+  ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "적은 브랜드·제품 정보로 추천한 것을 먼저 보여 드립니다. 여러 개 골라도 되고, 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
   ["quote", { ask: "손님에게 꼭 하고 싶은 말이 있나요?", hint: "대표님 한마디로 소개 아래에 들어갑니다. 예: 안경은 얼굴의 일부라고 생각합니다.", chips: [], parse: (t) => t.trim().slice(0, 120) || null, retry: "한두 문장으로 적어 주세요.", place: "하고 싶은 말을 편하게 적어 주세요", show: (v) => (v === "skip" ? "나중에 쓸게요" : v) }],
   ["year", { ...Q.year, ask: "브랜드는 몇 년에 시작했나요?", retry: "시작한 해를 숫자로 알려 주세요. 예: 2005" }],
   ["email", Q.email],
@@ -346,6 +399,7 @@ function brandFormHTML() {
     const val = bGet(k), picked = Array.isArray(val) ? val : [];
     const known = q.chips.some(([c]) => c === val), own = val && !known && !Array.isArray(val) ? val : "";
     const chips = ["site", "year", "email", "quote", "story"].includes(k) ? ""
+      : k === "strengths" ? recChipsHTML(k, q.chips, strengthRec(), picked, "data-btog")
       : `<div class="bf-chips" role="group" aria-label="${esc(q.cap || q.ask)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
@@ -395,7 +449,7 @@ function productFormHTML() {
     // 이름 칸: 브랜드 이름은 칸 밖에 고정 글씨로 두고, 칸 안에는 모델 이름만 보여 줍니다.
     const brand = k === "name" ? (DB.site.name || "").trim() : "";
     const val = brand && typeof S.a[k] === "string" && S.a[k].toLowerCase().startsWith(brand.toLowerCase() + " ") ? S.a[k].slice(brand.length + 1) : S.a[k];
-    const chips = q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
+    const chips = k === "pride" ? recChipsHTML(k, q.chips, prideRec(), picked, "data-ftog") : q.chips.length ? `<div class="bf-chips" role="group" aria-label="${esc(q.cap)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-ftog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-fset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>` : "";
     const chipVal = q.chips.some(([c]) => c === val);
@@ -403,7 +457,7 @@ function productFormHTML() {
     if (k === "name") input = brand
       ? `<div class="pf-brand"><span translate="no">${esc(brand)}</span>${input}</div><p class="bf-hint">앞의 브랜드 이름은 브랜드 정보에서 가져옵니다. <button type="button" class="link" data-look="brand">브랜드 정보에서 바꾸기</button></p>`
       : input + `<p class="bf-hint">브랜드 정보에 브랜드 이름을 적으면 앞에 자동으로 붙습니다.</p>`;
-    const hint = k === "name" ? "" : q.hint;
+    const hint = k === "name" ? "" : fromEye(k) ? "AI가 사진을 보고 고른 값입니다. 다르면 바꿔 주세요." : q.hint;
     const done = val !== undefined;
     return `<div class="bf${done ? " done" : ""}"><div class="bf-top"><label${input ? ` for="pf-${k}"` : ""}>${esc(q.ask)}${mustTag(k)}</label>${done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
       ${hint ? `<p class="bf-hint">${esc(hint)}</p>` : ""}${chips}${input}${k === "pride" ? ownHTML("p") : ""}${fErr[k] ? `<p class="bf-err" role="alert">${esc(fErr[k])}</p>` : ""}</div>`;
@@ -656,27 +710,34 @@ function mailHTML(must) {
   const at = sEmail.indexOf("@"), id = at < 0 ? sEmail : sEmail.slice(0, at), dom = at < 0 ? "" : sEmail.slice(at + 1);
   const pick = MAIL_DOMAINS.includes(dom) ? dom : dom ? "own" : sDomain;
   const off = must && sCheck?.step; // 인증하는 동안에는 이메일을 바꾸지 못하게 함
-  return `<div class="f full mail-f"><span>이메일 ${must ? req : ""}</span>
+  return `<div class="f full mail-f${must ? "" : " mail-plain"}"><span>이메일 ${must ? req : ""}</span>
     <div class="mail"><input name="emailId" aria-label="이메일 아이디" autocomplete="username" spellcheck="false" autocapitalize="off" placeholder="아이디" value="${esc(id)}"${off ? " readonly" : ""}><span class="at" aria-hidden="true">@</span>
     <select name="emailDomain" aria-label="이메일 주소 고르기"${off ? " disabled" : ""}><option value=""${pick ? "" : " selected"}>이메일</option>${MAIL_DOMAINS.map((d) => `<option${pick === d ? " selected" : ""}>${d}</option>`).join("")}<option value="own"${pick === "own" ? " selected" : ""}>직접 입력</option></select></div>
     <input name="emailOwn" aria-label="이메일 주소 직접 입력" spellcheck="false" autocapitalize="off" placeholder="예: company.co.kr" value="${esc(pick === "own" ? dom : "")}"${pick === "own" ? "" : " hidden"}${off ? " readonly" : ""}>${must ? checkHTML() : ""}</div>`;
 }
-// 가입 화면의 이메일 인증 칸
+// 가입 화면의 이메일 인증 칸. 인증번호 칸은 늘 같은 자리에 두고 버튼만 바뀜: 인증하기 → 확인 → 인증완료
+// 메시지와 링크는 줄 아래 따로 둠 (.check-note)
 function checkHTML() {
   const { step = "", msg = "", bad } = sCheck || {};
+  const sent = step === "sent", done = step === "done";
+  // 안내 문구는 이메일 제목 줄 오른쪽(.check-note). 재발송·고치기 링크 자리는 늘 잡아 두고, 내용만 나타났다 사라짐
   const text = msg ? `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(msg)}</p>` : "";
-  if (step === "done") return `<div class="check">${text}<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></div>`;
-  if (step === "sent") return `<div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"><button type="button" data-do="mail-check">확인</button></div>${text}
-    <p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p></div>`;
-  return `<div class="check"><button type="button" class="wide-btn" data-do="mail-send">이메일 인증하기</button>${text}</div>`;
+  const links = sent ? `<button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button>`
+    : done ? `<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button>` : "";
+  const button = done ? `<button type="button" class="done" disabled>인증완료</button>`
+    : sent ? `<button type="button" data-do="mail-check">확인</button>`
+    : `<button type="button" data-do="mail-send">인증하기</button>`;
+  return `<div class="check-wrap"><div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"${sent ? "" : " disabled"}>${button}</div><p class="check-acts${links ? "" : " is-empty"}">${links}</p></div>${text ? `<div class="check-note">${text}</div>` : ""}</div>`;
 }
 // 다른 칸에 적던 내용은 두고 인증 칸만 바꿈
 function paintCheck() {
-  const box = document.querySelector("#sform .check"), form = document.querySelector("#sform"), off = !!sCheck?.step;
-  if (!box) return;
-  box.outerHTML = checkHTML();
+  const wrap = document.querySelector("#sform .check-wrap"), form = document.querySelector("#sform"), off = !!sCheck?.step;
+  if (!wrap) return;
+  const code = form.elements.mailCode?.value || ""; // 다시 그려도 적던 인증번호는 남김
+  wrap.outerHTML = checkHTML();
   for (const k of ["emailId", "emailOwn"]) form.elements[k].readOnly = off;
   form.elements.emailDomain.disabled = off;
+  if (form.elements.mailCode) form.elements.mailCode.value = code;
   if (sCheck?.step === "sent") form.elements.mailCode.focus();
 }
 // 아이디 칸에 주소까지 다 적으면 그대로 쓰고, 아니면 고른 주소(또는 직접 입력)를 붙임
@@ -731,13 +792,13 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const shopLine = () => `<p class="switch to-mall">안경원이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
 function bizHTML(who, title = "업체 정보") {
   const [name, ex, why] = bizText(who);
   const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? name : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
   return `<fieldset class="sec biz"><legend>${title} <small>${why}</small></legend><div class="grid">${BIZ.map(field).join("")}</div></fieldset>`;
 }
-const agreeHTML = () => `<fieldset class="sec"><legend>약관 동의</legend><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
+const agreeHTML = () => `<fieldset class="sec agree-sec"><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 업체 정보와 약관에서 빠진 것을 알려 주는 문구. 다 채웠으면 ""
 function missBiz() {
   const miss = BIZ.find(([k, , , must]) => must && !sBiz[k]);
@@ -746,6 +807,9 @@ function missBiz() {
     : sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
 }
 const readBiz = (f) => Object.fromEntries([...BIZ.map(([k]) => [k, String(f.get(k) || "").trim()]), ...AGREE.map(([k]) => [k, !!f.get(k)])]);
+// 가입 화면: 약관 동의만 읽고 확인 (브랜드 정보 칸은 가입 화면에서 뺌)
+const readAgree = (f) => Object.fromEntries(AGREE.map(([k]) => [k, !!f.get(k)]));
+const missAgree = () => sBiz.terms && sBiz.privacy ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.";
 const showError = (screen) => { look(screen); document.querySelector("#full form .error")?.scrollIntoView({ block: "center" }); };
 // 로그인과 회원가입은 따로 그립니다 (화면 이름은 둘 다 signup, sMode로 나눔)
 function signupHTML() {
@@ -764,21 +828,32 @@ function signupHTML() {
       <p class="switch">아직 계정이 없나요? <button type="button" data-smode="signup">회원가입</button></p>${note}</div></div>`;
   return `<div class="auth"><div class="auth-card join-card"><h1>브랜드 회원가입</h1><p class="lead">이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.</p>
     <form id="sform" novalidate>
-      <div class="cols"><div>
-        <fieldset class="sec"><legend>계정 정보</legend><div class="grid">
+      <fieldset class="sec"><div class="grid acct">
           ${mailHTML(true)}
-          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
-          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"></label>
-          ${pwHint}
+          <label class="f pw-f"><span>비밀번호 ${req}<small class="pw-tip" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</small></span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"><p class="pw-msg is-empty" role="alert"></p></label>
+          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"><p class="pw-warn is-empty" role="alert"></p></label>
         </div></fieldset>
-      </div><div>
-        ${bizHTML("maker", "브랜드 정보")}
-      </div></div>
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${shopLine()}${note}</div></div>`;
 }
+// 비밀번호 칸 아래: 규칙이 안 맞을 때만 빨간 경고. 확인 칸 아래: 규칙이 다 맞을 때만 일치(초록)·불일치(빨강)
+document.addEventListener("input", (e) => {
+  const f = e.target.form;
+  if (!f || f.id !== "sform" || !["pw", "pw2"].includes(e.target.name) || !f.elements.pw2) return;
+  const pw = f.elements.pw.value, v2 = f.elements.pw2.value;
+  const ruleBox = f.querySelector(".pw-msg"), warn = f.querySelector(".pw-warn");
+  const rule = pw ? missPw(pw) : "";
+  ruleBox.textContent = rule;
+  ruleBox.classList.toggle("is-empty", !rule); // 자리는 두고 글만 숨김
+  const same = v2 === pw;
+  const msg = !v2 || rule ? "" : same ? "비밀번호가 일치합니다." : "비밀번호가 맞지 않습니다.";
+  warn.textContent = msg;
+  warn.classList.toggle("is-empty", !msg);
+  warn.classList.toggle("ok", !!msg && same);
+  warn.setAttribute("role", !!msg && same ? "status" : "alert");
+});
 function submitSignup(form) {
   const f = new FormData(form), pw = String(f.get("pw"));
   const val = (k) => String(f.get(k) || "").trim();
@@ -799,13 +874,13 @@ function submitSignup(form) {
   }
   const mail = readMail(form), email = sMode === "signup" && sCheck?.step ? sCheck.email : mail.email;
   sEmail = email; sDomain = mail.pick;
-  if (sMode === "signup") { sRole = "maker"; sBiz = readBiz(f); }
+  if (sMode === "signup") { sRole = "maker"; sBiz = readAgree(f); } // 가입 화면에는 브랜드 정보 칸이 없음
   sError = mail.err ? mail.err
     : sMode === "signup" && sCheck?.step !== "done" ? (sCheck?.step === "sent" ? "인증번호를 적고 \"확인\"을 눌러 주세요." : "\"이메일 인증하기\"를 눌러 이메일을 먼저 확인해 주세요.")
     : sMode === "signup" && missPw(pw) ? missPw(pw)
     : sMode === "signup" && pw !== String(f.get("pw2")) ? "비밀번호 확인이 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요."
     : sMode === "login" && !pw ? "비밀번호를 입력해 주세요."
-    : sMode === "signup" ? missBiz() : "";
+    : sMode === "signup" ? missAgree() : "";
   if (sError) { showError("signup"); if (sMode === "signup") refillPw(pw, String(f.get("pw2"))); return; }
   if (!authOn && sMode === "find") { sMode = "sent"; return look("signup"); }
   if (!authOn) { if (sMode === "signup") { sCheck = null; askLink = true; } return afterLogin(); }

@@ -1,9 +1,9 @@
 // 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기). 상세페이지는 page_list.js, 카탈로그는 catalog.js, 보내기는 send_flow.js
-// 메뉴는 하는 순서대로 큰 제목을 두고, 그 아래 세부 메뉴마다 한 줄 설명을 붙입니다. 처음 온 사람과 쓰던 사람에게 똑같이 보입니다.
+// 메뉴는 하는 순서대로 큰 제목을 두고 그 아래 세부 메뉴를 둡니다. 설명 글(두 번째 값)은 화면에 내지 않습니다. 처음 온 사람과 쓰던 사람에게 똑같이 보입니다.
 const MENU_SETS = [
   ["정보 넣기", "한 번 적어 두면 계속 씁니다.", [["brand", "브랜드 정보", "브랜드 이름, 주 고객층, 소개 글", true], ["goods", "내 제품", "안경 사진과 크기, 소재, 가격", true]]],
   ["홍보물 만들기", "적은 정보로 만듭니다.", [["pages", "상세페이지", "제품과 판매처별로 만든 페이지"], ["cata", "카탈로그", "브랜드 소개와 여러 제품을 담은 책자"], ["wear", "착샷", "모델이 우리 안경을 쓴 사진"]]],
-  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["sent", "보낸 기록", "어디에 무엇을 보냈는지"], ["asks", "받은 문의", "안경원이 보낸 샘플 문의"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
+  ["판매처에 보내기", "상세페이지를 승인한 뒤에 합니다.", [["send", "새로 보내기", "제품과 판매처를 골라 글 보내기"], ["mall", "안경원 도매몰", "안경원이 보는 곳에 안경 올리기"]]],
   ["내 계정", "", [["biz", "업체 정보", "가입할 때 적은 내용 고치기"], ["login", "로그인 방법", "카카오, 구글 로그인 연결"]]],
 ];
 const MENU_IC = {
@@ -15,12 +15,12 @@ const MENU_IC = {
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지"
-const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "sent", "biz", "mall", "asks"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuAt = (screen) => (screen === "biz" && menuLogin ? "login" : ["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), mine = USER || demo, here = (k) => (k === at ? ' aria-current="page"' : "");
-  const item = ([k, name, what, must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong><small>${what}</small></span></button>`;
-  return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실<small>이어서 할 일과 새 문의</small></span></button>`)
-    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, why, items], i) => `<section class="mg-set" aria-label="${t}"><h2>${i < 3 ? `<b>${i + 1}</b>` : ""}${t}</h2>${why ? `<p>${why}</p>` : ""}${items.map(item).join("")}</section>`).join("")
+  const item = ([k, name, , must]) => `<button type="button" data-mg="${k}"${here(k)}>${menuIcon(k)}<span><strong>${k === "asks" ? asksLabel() : name}${must ? '<em class="mg-must">필수</em>' : ""}</strong></span></button>`;
+  return (skip.includes("list") ? "" : `<button type="button" class="mg-home" data-mg="list"${here("list")}>${menuIcon("list")}<span>내 작업실</span></button>`)
+    + MENU_SETS.filter(([, , items]) => mine || items[0][0] !== "biz").map(([t, , items]) => `<section class="mg-set" aria-label="${t}"><h2>${t}</h2>${items.map(item).join("")}</section>`).join("")
     + (mine ? `<button type="button" class="mg-out" data-mg="logout">${menuIcon("logout")}<span>로그아웃</span></button>` : "");
 }
 function menuGo(k) {
