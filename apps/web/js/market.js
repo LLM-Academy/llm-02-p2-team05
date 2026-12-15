@@ -3,6 +3,9 @@
 const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], at: 0 }; // state: idle, wait, ok, none(표 없음), fail
 let MK = { ...NO_MARKET };
 let askTab = "all", askOpen = "", askErr = "";
+let askKind = "shop"; // 문의 페이지의 탭: shop(안경원), mall(도매몰)
+let askShopId = ""; // 안경원 소통 목록에서 고른 안경원 (빈 값이면 전체)
+const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind && (!askShopId || x.shop_id === askShopId));
 
 // 예시 화면(?screen=)에서 쓰는 지어낸 값: docs/research/data/20261211_demo_optical_shops_v1.csv
 const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
@@ -93,6 +96,7 @@ const newAsks = () => MK.asks.filter((x) => !x.seen_at).length;
 const asksLabel = () => `받은 문의${newAsks() ? ` <em class="ask-n">${newAsks()}<span class="sr">개 새 문의</span></em>` : ""}`;
 const askState = (x) => (x.replied_at ? "done" : x.seen_at ? "seen" : "new");
 const ASK_STATE = { new: "새 문의", seen: "답장 전", done: "답장함" };
+const ASK_EMPTY = { new: "새 문의가 없습니다", seen: "답장 전 문의가 없습니다", done: "답장한 문의가 없습니다" };
 function contactHTML(text) {
   const t = String(text).trim(), tel = t.replace(/[^0-9+]/g, "");
   if (/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(t)) return `<a href="mailto:${esc(t)}">${esc(t)}</a>`;
@@ -100,20 +104,20 @@ function contactHTML(text) {
 }
 const dayText = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("ko-KR", { month: "long", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
 function asksHTML(page = false) {
-  const n = newAsks(), count = (k) => MK.asks.filter((x) => askState(x) === k).length;
-  const list = page && askTab !== "all" ? MK.asks.filter((x) => askState(x) === askTab || x.id === askOpen) : page ? MK.asks : MK.asks.slice(0, 3);
+  const n = newAsks(), count = (k) => askRows().filter((x) => askState(x) === k).length;
+  const list = page && askTab !== "all" ? askRows().filter((x) => askState(x) === askTab || x.id === askOpen) : page ? askRows() : askRows().slice(0, 3);
   const row = (x) => {
     const st = askState(x), name = x.shops?.name || "안경원", want = x.message || "샘플을 보고 싶습니다.";
     return `<li class="${st === "new" ? "new" : ""}"><details data-ask="${esc(x.id)}"${askOpen === x.id ? " open" : ""}><summary><span class="ask-av" aria-hidden="true">${esc([...name][0])}</span><span class="ask-who"><b>${esc(name)}</b><small>${x.shops?.area ? `<span class="ask-where">${esc(x.shops.area)} · </span>` : ""}${esc(x.item)}</small><span class="ask-peek">${esc(want)}</span></span><span class="ask-when">${dayText(x.created_at)}</span><span class="state${st === "done" ? "" : " info"}">${ASK_STATE[st]}</span></summary>
       <div class="ask-body"><p>${esc(want)}</p>${x.color ? `<p>보고 싶은 색: ${esc(x.color)}</p>` : ""}<p class="ask-mail">답장할 곳: ${contactHTML(x.contact)}</p><p class="acts"><button type="button" class="${st === "done" ? "sub" : "main"}" data-mk="reply" data-id="${esc(x.id)}">${st === "done" ? "답장 전으로 되돌리기" : "답장했어요"}</button></p></div></details></li>`;
   };
   const none = (title, text) => `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>${title}</b>${text ? `<p>${text}</p>` : ""}</div>`;
-  const tabs = page && MK.asks.length ? `<div class="ask-tabs bf-chips" role="group" aria-label="나눠 보기">${[["all", "전체", MK.asks.length], ...["new", "seen", "done"].map((k) => [k, ASK_STATE[k], count(k)])].map(([k, t, c]) => `<button type="button" data-mk="tab" data-id="${k}" aria-pressed="${askTab === k}">${t} ${c}</button>`).join("")}</div>` : "";
+  const tabs = page && askRows().length ? `<div class="ask-tabs bf-chips" role="group" aria-label="나눠 보기">${[["all", "전체", askRows().length], ...["new", "seen", "done"].map((k) => [k, ASK_STATE[k], count(k)])].map(([k, t, c]) => `<button type="button" data-mk="tab" data-id="${k}" aria-pressed="${askTab === k}">${t} ${c}</button>`).join("")}</div>` : "";
   const body = list.length ? `<ul class="ask-list">${list.map(row).join("")}</ul>`
-    : MK.asks.length ? none(`${ASK_STATE[askTab]} 문의가 없습니다`)
+    : askRows().length ? none(ASK_EMPTY[askTab] || "문의가 없습니다")
     : MK.state === "ok" ? none("아직 받은 문의가 없습니다", "'새로 보내기'에서 안경원에 제안을 보내면, 샘플 문의가 여기에 쌓입니다.")
     : none("아직 받은 문의가 없습니다", marketNote());
-  return `<section class="asks" id="asks" data-page="${page ? 1 : 0}" aria-labelledby="asks-t"><div class="asks-head"><h2 id="asks-t">${page ? "샘플 문의" : "받은 문의"}${n ? ` <em>${n}</em>` : ""}</h2>${!page && MK.asks.length ? `<button type="button" class="link" data-look="asks">전체 보기</button>` : "<p>안경원이 보낸 샘플 문의</p>"}</div>
+  return `<section class="asks" id="asks" data-page="${page ? 1 : 0}"${page ? "" : ' aria-labelledby="asks-t"'}>${page ? "" : `<div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2>${askRows().length ? `<button type="button" class="link" data-look="asks">전체 보기</button>` : ""}</div>`}
     ${tabs}${askErr ? `<p class="error" role="alert">${esc(askErr)}</p>` : ""}${body}${retryHTML()}</section>`;
 }
 const asksPageHTML = () => `<div class="wide"><div class="head"><h1>받은 문의</h1></div><p class="tip">답장은 안경원이 남긴 연락처로 직접 해 주세요. 답장한 뒤 "답장했어요"를 눌러 두면 구분하기 쉽습니다.</p>${asksHTML(true)}</div>`;
