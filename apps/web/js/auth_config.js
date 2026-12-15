@@ -7,4 +7,7 @@
 const AUTH_CONFIG = {
   url: "https://yrxcpyiyzucprbswqwnz.supabase.co", // Supabase 프로젝트 주소 (4sight)
   key: "", // Supabase 공개 키 (sb_publishable_...)
+  // Gmail 임시보관함에 영업 메일 만들기 (send_flow.js). Google Cloud의 OAuth 클라이언트 ID(웹 애플리케이션). 공개 값입니다.
+  // 비워 두면 "Gmail에 바로 만들기" 버튼이 꺼집니다. 설정 방법: docs/spec/20261215_gmail_draft_v1.md
+  googleClientId: "",
 };
