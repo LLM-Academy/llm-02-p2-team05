@@ -336,13 +336,13 @@ const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리)
 let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
 function askBody() {
   const shopN = MK.asks.filter((x) => (x.kind || "shop") === "shop").length, mallN = MK.asks.filter((x) => x.kind === "mall").length;
-  const tab = (k, t, n) => `<button type="button" class="ws-tab${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
-  return `<div class="ws-tabs" role="group" aria-label="문의 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
+  const tab = (k, t, n) => `<button type="button" class="ws-sub${askKind === k ? " on" : ""}" data-askkind="${k}" aria-pressed="${askKind === k}">${t} <small>${n}</small></button>`;
+  return `<div class="ws-subs" role="group" aria-label="안경원과 도매몰 나눠 보기">${tab("shop", "안경원", shopN)}${tab("mall", "도매몰", mallN)}</div><div class="ws-box">${asksHTML(true)}</div>`;
 }
 function talkPage() {
   const sent = sentList().length, asks = MK.asks.length, fresh = newAsks();
   const tab = (k, t, n) => `<button type="button" class="ws-tab${talkTab === k ? " on" : ""}" data-talk="${k}" aria-pressed="${talkTab === k}">${t} <small>${n}</small></button>`;
-  return `${wsHead("안경원 소통", fresh ? `새 문의 ${fresh}건` : "")}<div class="ws-tabs seg" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", sent)}${tab("asks", "받은 문의", asks)}</div>${talkTab === "asks" ? askBody() : sentBody()}`;
+  return `${wsHead("안경원 소통", fresh ? `새 문의 ${fresh}건` : "")}<div class="ws-tabs" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", sent)}${tab("asks", "받은 문의", asks)}</div>${talkTab === "asks" ? askBody() : sentBody()}`;
 }
 function sentGallery() { return `${wsHead("보낸 제작물")}${sentBody()}`; }
 function sentBody() {
