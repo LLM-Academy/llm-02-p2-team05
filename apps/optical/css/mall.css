@@ -535,6 +535,7 @@ li.set > .sub { align-self: flex-start; }
 .cards .hcard b { font-size: 16px; font-weight: 700; }
 .cards .hcard small { color: var(--ink-2); font-size: 13px; }
 .cards .hcard small.sub { color: var(--sub); }
+.cards .hcard small.sub.kinds { min-width: 0; max-width: 100%; height: auto; min-height: 44px; padding: 8px 16px; line-height: 1.4; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 820px) {
   /* 휴대폰 머리글: 1줄 (카테고리 버튼, 로고, 계정), 2줄 (맞춤 추천 알약), 3줄 (검색). eyewear 바로가기는 데스크톱에서만 */
   .top > .category-toggle { grid-column: 1; grid-row: 1; }
