@@ -539,7 +539,7 @@ function brandFormHTML() {
         ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
     const input = q.multi ? ""
-      : k === "quote" ? `<textarea name="quote" rows="2" maxlength="120" placeholder="${esc(q.place)}">${val && val !== "skip" ? esc(val) : ""}</textarea>`
+      : k === "quote" || k === "story" ? `<textarea name="${k}" rows="${k === "story" ? 4 : 2}" maxlength="${k === "story" ? 300 : 120}" placeholder="${esc(q.place)}">${val && val !== "skip" ? esc(k === "story" && known ? label(STORIES, val) : val) : ""}</textarea>`
       : `<input name="${k}" type="${k === "email" ? "email" : k === "phone" ? "tel" : "text"}"${k === "year" ? ' inputmode="numeric"' : k === "phone" ? ' inputmode="tel"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""} autocomplete="${{ email: "email", person: "name", phone: "tel", area: "address-level2" }[k] || "off"}" value="${esc(k === "motto" ? own : k === "story" && known ? label(STORIES, val) : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}">`;
     const done = val && val !== "skip";
     return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}${mustTag("b-" + k)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>

@@ -20,19 +20,18 @@ let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
 const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
-// 묶음을 펼쳤는지 이 브라우저에 기억합니다. 페이지를 옮겨도 그대로입니다
+// 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)
 let menuOpen = {};
-try { menuOpen = JSON.parse(localStorage.getItem("eyeon-menu-open") || "{}") || {}; } catch {}
-function menuSetOpen(g, on) { menuOpen[g] = on; try { localStorage.setItem("eyeon-menu-open", JSON.stringify(menuOpen)); } catch {} }
+let menuShown = null;
+function menuSetOpen(g, on) { menuOpen[g] = on; }
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
-  const g = menuGroupOf(at);
-  if (g && !menuOpen[g]) menuSetOpen(g, true); // 지금 화면이 든 묶음은 펼쳐 둠
+  if (screen !== menuShown) { menuOpen = {}; menuShown = screen; } // 페이지를 옮기면 묶음을 모두 접음
   const leaf = ([k, name], sub) => `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}</span></button>`;
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
     if (!kids) return leaf([k, name]);
-    return `<div class="mg-group"><p class="mg-glabel">${name}</p><div class="mg-kids">${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
+    return `<div class="mg-group"><button type="button" class="mg-glabel" data-mgo="${k}" aria-expanded="${!!menuOpen[k]}" aria-controls="mg-${k}">${name}<span class="mg-caret" aria-hidden="true"></span></button><div class="mg-kids" id="mg-${k}"${menuOpen[k] ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };
   return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
     ${MENU_EXTRA.length ? `<div class="mg-extra">${MENU_EXTRA.map(node).join("")}</div>` : ""}`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
