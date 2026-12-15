@@ -17,12 +17,25 @@ let check = null; // 가입할 때의 이메일 인증. step: "sent"(번호 보�
 let draft = {}; // 가입 화면에 적던 내용
 let social = []; // Supabase에서 켜 둔 간편 로그인
 let vsb = null; // 가입할 때만 쓰는 연결. 인증만 하고 그만둬도 로그인된 채 남지 않게 저장하지 않음
+let MEM = null; // DB members 표의 안경원 회원 줄 (apps/server/sql/members_v1.sql). 같은 계정으로 브랜드 웹에도 따로 가입할 수 있음
+let sessionSeen = false; // 처음 로그인 상태를 받았는지
 
-const meta = () => USER?.user_metadata || {};
+// 가입 정보(역할, 업체 정보, 소식 받기, 가입 마친 때)는 members 표에서, 추천 기준(shop)만 계정의 user_metadata에서 읽습니다.
+// user_metadata의 role·biz·news·joined는 두 웹이 같이 쓰던 예전 값이라 읽지 않습니다.
+const memMeta = (m) => ({ role: m ? "shop" : undefined, joined: m?.joined_at || undefined, biz: m ? { shopName: m.name, person: m.person, phone: m.phone, area: m.area } : undefined, news: !!m?.news });
+const meta = () => (demo ? USER?.user_metadata || {} : { ...(USER?.user_metadata || {}), ...memMeta(MEM) });
 const joined = () => meta().role === "shop" && !!meta().joined;
+const joinSite = (client, news) => client.rpc("join_site", { p_role: "shop", p_news: news }); // 가입은 약관 동의만 (매장 정보는 받지 않음)
+const saveMember = (biz, news) => sb.rpc("save_member", { p_role: "shop", p_biz: biz, p_news: news }); // 내 매장의 기본 정보 저장
+async function loadMem(id) { // 실패하면 가입을 마치지 않은 것으로 봄
+  try {
+    const { data, error: e } = await sb.from("members").select("name,person,phone,area,news,joined_at").eq("user_id", id).eq("role", "shop").maybeSingle();
+    return e ? null : data;
+  } catch { return null; }
+}
 
 /* 칸 이름과 고르는 값은 브랜드 웹(BIZ, TARGETS, PRICES, STYLES)과 같습니다 */
-const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]];
+const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "지역", "예: 대구 북구", false, "address-level2"]]; // 가입 때 받던 필수 칸. 가입 뒤 "내 매장 정보"에서 받음
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "제안 소식 받기 (선택)"]];
 const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
 const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
@@ -64,6 +77,7 @@ async function ask(fn) {
 
 /* 어느 화면을 보여 줄지 */
 function gate(want) {
+  if (want === "join") { mode = "join"; error = info = ""; history.replaceState(null, "", "#login"); want = "login"; } // #join: 가입 화면으로 바로
   const { base } = readHash(want), need = NEED_LOGIN.includes(base);
   if (!ready) return need || base === "login" ? "" : "page"; // 로그인 확인 중: 잠깐 비워 둠
   if (!USER) {
@@ -119,16 +133,15 @@ function drawJoin(box) {
     : `<button type="button" data-do="mail-send">이메일 인증하기</button>${m}`;
   box.innerHTML = card("join-card", "안경원 회원가입", "이메일로 가입합니다. 카카오·Google은 가입한 뒤에 연결할 수 있습니다.",
     `<form id="join-form" novalidate><fieldset class="sec"><legend>계정 정보</legend><div class="grid"><div class="full">${mailHTML(!!step)}<div class="check">${mail}</div></div>${pwHTML("pw", "비밀번호", "new-password")}${pwHTML("pw2", "비밀번호 확인", "new-password")}</div></fieldset>
-    <fieldset class="sec"><legend>매장 정보</legend>${bizHTML(draft)}</fieldset>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입하기</button></form>
+    ${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입하기</button></form>
     <p class="switch">이미 계정이 있나요? ${to("login", "로그인")}</p>`);
   for (const k of ["pw", "pw2"]) box.querySelector(`[name="${k}"]`).value = draft[k] || ""; // 다시 그려도 적던 비밀번호를 이어 씀
 }
 // 로그인했지만 안경원으로 가입을 마치지 않은 계정
 function drawFinish() {
   const out = `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>`;
-  $('[data-screen="login"]').innerHTML = meta().role === "maker"
-    ? card("login-card", "브랜드 계정입니다", "이 웹은 안경원 사장님용입니다.", `<p class="switch"><a href="${BRAND_WEB}">브랜드 웹으로 가기</a></p>${out}`)
-    : card("join-card", "가입 마무리", "아래만 채우면 가입이 끝납니다.", `<form id="finish" novalidate><fieldset class="sec"><legend>매장 정보</legend>${bizHTML({ ...meta().biz, ...draft })}</fieldset>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
+  $('[data-screen="login"]').innerHTML = card("join-card", "안경원 가입 마무리", "약관에 동의하면 이 계정으로 안경원 도매몰에 가입합니다. 브랜드 웹에 가입한 계정도 같이 쓸 수 있습니다.",
+    `<form id="finish" novalidate>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
 }
 function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
@@ -136,7 +149,7 @@ function drawMy() {
   // 위: 매장 정보(추천 기준)를 가장 먼저, 오른쪽 위 작은 숫자 줄. 아래: 보낸 문의와 받은 제안(mall.js의 paintSent가 채움), 로그인 방법
   $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1></div>
     <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 샘플 문의</h2></div><div id="my-asks"></div></section></div>
-    <div class="dash-grid auth flat"><details class="card" id="my-info"><summary class="sec-h"><h2>매장 정보</h2></summary>
+    <div class="dash-grid auth flat"><details class="card" id="my-info"${biz.shopName ? "" : " open"}><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
     <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
@@ -154,7 +167,6 @@ const missBiz = (b) => (!b.shopName ? "안경원 이름을 적어 주세요." : 
 const missAgree = (f) => (f.get("terms") && f.get("privacy") ? "" : "이용약관과 개인정보 수집·이용에 동의해 주세요.");
 const missPw = (pw, pw2) => (pw.length < 8 ? "비밀번호를 8자 이상으로 정해 주세요." : pw !== pw2 ? "비밀번호 확인이 맞지 않습니다." : "");
 const missMail = (m) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? "" : "이메일 주소를 확인해 주세요. 예: hello@naver.com");
-const joinData = (f) => ({ role: "shop", biz: readBiz(f), news: !!f.get("news"), joined: new Date().toISOString() });
 function keepDraft() {
   const form = $("#join-form") || $("#finish");
   if (!form) return;
@@ -196,34 +208,36 @@ const SUBMIT = {
   },
   async "join-form"(f) {
     const pw = String(f.get("pw"));
-    const bad = (check?.step === "done" ? "" : "이메일 인증을 먼저 마쳐 주세요.") || missPw(pw, String(f.get("pw2"))) || missBiz(readBiz(f)) || missAgree(f);
+    const bad = (check?.step === "done" ? "" : "이메일 인증을 먼저 마쳐 주세요.") || missPw(pw, String(f.get("pw2"))) || missAgree(f);
     if (bad) return fail(bad);
-    const data = joinData(f);
     const done = await ask(async () => {
-      const r = await vsb.auth.updateUser({ password: pw, data });
-      return r.error?.code === "same_password" ? vsb.auth.updateUser({ data }) : r; // 예전 계정이 같은 비밀번호를 적음
+      const r = await vsb.auth.updateUser({ password: pw });
+      return r.error?.code === "same_password" ? { data: {} } : r; // 예전 계정이 같은 비밀번호를 적음
     });
-    if (!done) return fail(error);
+    if (!done || !await ask(() => joinSite(vsb, !!f.get("news")))) return fail(error);
     const got = await ask(() => vsb.auth.getSession());
-    check = vsb = null; draft = {}; mode = "login"; toMy(); info = "가입이 끝났습니다. 매장 정보를 더 적어 주세요.";
+    check = vsb = null; draft = {}; mode = "login"; toMy(); info = "가입이 끝났습니다. 매장 정보를 적어 저장해 주세요. 저장하면 브랜드가 매장을 찾을 수 있습니다.";
     const s = got?.session;
     if (!s || !await ask(() => sb.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token }))) { error = ""; info = "가입이 끝났습니다. 로그인해 주세요."; show(); }
   },
   async finish(f) {
-    const bad = missBiz(readBiz(f)) || missAgree(f);
+    const bad = missAgree(f);
     if (bad) return fail(bad);
-    const id = USER.id, d = await ask(() => sb.auth.updateUser({ data: joinData(f) }));
+    const id = USER.id, m = await ask(() => joinSite(sb, !!f.get("news")));
     if (USER?.id !== id) return;
-    if (!d) return fail(error);
-    USER = d.user; draft = {}; info = "가입이 끝났습니다. 매장 정보를 더 적어 주세요."; toMy(); paintUser(); show();
+    if (!m) return fail(error);
+    MEM = m; draft = {}; info = "가입이 끝났습니다. 매장 정보를 적어 저장해 주세요. 저장하면 브랜드가 매장을 찾을 수 있습니다."; toMy(); paintUser(); show();
   },
   async "my-form"(f, form) {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
     const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim() };
-    const data = { biz, shop, news: !!f.get("news") }, id = USER.id;
-    const d = demo ? { user: { ...USER, user_metadata: { ...meta(), ...data } } } : await ask(() => sb.auth.updateUser({ data }));
+    const news = !!f.get("news"), id = USER.id;
+    // 업체 정보는 members 표(join_site), 추천 기준은 계정의 user_metadata.shop에 저장합니다
+    const m = demo || await ask(() => saveMember(biz, news));
+    const d = demo ? { user: { ...USER, user_metadata: { ...meta(), biz, shop, news } } } : m && await ask(() => sb.auth.updateUser({ data: { shop } }));
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
+    if (!demo && m) MEM = m;
     if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); }
     note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
     if (d && infoDone()) form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<a class="sub next-go" href="#picks">맞춤 추천 보기</a>`);
@@ -252,9 +266,13 @@ const ACT = {
     const d = token.length < 6 ? null : await ask(() => vsb.auth.verifyOtp({ email, token, type: "email" }));
     keepDraft();
     if (!d) { check = { step: "sent", msg: error || "메일에 적힌 인증번호를 모두 적어 주세요.", bad: true }; error = ""; return show(); }
-    if (d.user?.user_metadata?.joined) { // 이미 가입한 사람
+    // 이미 있는 계정인지 봅니다. 안경원에 가입했으면 로그인으로, 브랜드 웹에만 가입했으면 그 비밀번호로 로그인한 뒤 가입을 마칩니다.
+    const rows = (await vsb.from("members").select("role,joined_at").eq("user_id", d.user.id)).data || [];
+    const shopJoined = rows.some((r) => r.role === "shop" && r.joined_at), other = rows.some((r) => r.joined_at) || !!d.user?.user_metadata?.joined;
+    if (shopJoined || other) {
       await ask(() => vsb.auth.signOut({ scope: "local" }));
-      check = { step: "", msg: ALREADY, bad: true };
+      if (shopJoined) check = { step: "", msg: ALREADY, bad: true };
+      else { check = vsb = null; draft = {}; mode = "login"; error = ""; info = "이미 EyeOn 계정이 있는 이메일입니다. 브랜드 웹에서 쓰는 비밀번호로 로그인하면 안경원 가입을 이어서 마칩니다."; }
     } else check = { step: "done", msg: "인증했습니다." };
     show();
   },
@@ -270,6 +288,7 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest('a[href^="#"]')) error = info = "";
   const b = e.target.closest("button");
   if (!b) return;
+  if (b.id === "signup") { mode = "join"; error = info = ""; check = null; draft = {}; return go("login"); } // 윗줄의 회원가입
   if (b.id === "join") { if (USER) return ACT.logout(); mode = "login"; error = info = ""; return go("login"); }
   if (b.dataset.mode) {
     if (["code", "newpw"].includes(mode) && USER) return ACT.logout();
@@ -314,20 +333,23 @@ document.addEventListener("input", (e) => {
 function paintUser() { // 윗줄
   $("#join").textContent = USER ? "로그아웃" : "로그인"; // 프로토타입: 로그인하면 로그아웃 버튼 (클릭은 위 ACT.logout)
   $("#join").hidden = false;
+  $("#signup").hidden = !!USER; // 로그인하면 회원가입 버튼은 숨김
   paintTop();
 }
 // 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
 function onUser(user) {
-  const before = USER?.id, first = !ready;
-  ready = true;
+  const before = USER?.id, first = !sessionSeen;
+  sessionSeen = true;
   if (!first && before === user?.id) return; // 적던 내용이 지워지지 않게
-  USER = user || null;
+  USER = user || null; MEM = null;
   if (before) { draft = {}; check = vsb = null; error = info = ""; mode = "login"; email = ""; after = ""; $("#my").innerHTML = ""; } // 앞사람의 내용이 남지 않게
   dirty = false;
   clearMall();
-  paintUser();
-  if (before && !USER) return go("home");
-  show();
+  if (!USER) { ready = true; paintUser(); return before ? go("home") : show(); }
+  // members 표에서 안경원 가입 정보를 읽는 동안은 로그인 화면을 비워 둡니다. onAuthStateChange 안에서 기다리지 않게 미룹니다.
+  ready = false; paintUser(); show();
+  const id = USER.id;
+  setTimeout(async () => { const m = await loadMem(id); if (USER?.id !== id) return; MEM = m; ready = true; paintUser(); show(); });
 }
 function takeLink() {
   try { const p = sessionStorage.getItem(LINK_KEY); sessionStorage.removeItem(LINK_KEY); return SNS[p] ? p : ""; } catch { return ""; }
