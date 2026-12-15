@@ -340,11 +340,11 @@ function askBody() {
   const mallN = MK.asks.filter((x) => x.kind === "mall").length;
   const row = (on, attr, name, sub, n) => `<button type="button" class="ask-chat${on ? " on" : ""}" ${attr} aria-pressed="${on}"><span class="ask-av">${esc(name.slice(0, 1))}</span><span class="ask-cw"><b>${esc(name)}</b><small>${esc(sub)}</small></span><em>${n}</em></button>`;
   const list = `<nav class="ask-chats" aria-label="문의 대화 목록">
-    <p class="ask-chats-h">안경원</p>
-    ${row(askKind === "shop" && !askShopId, 'data-askshop=""', "전체", "모든 안경원", MK.asks.filter((x) => (x.kind || "shop") === "shop").length)}
-    ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", x.shops?.area || "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}
-    <p class="ask-chats-h">도매몰</p>
-    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "도매몰에서 온 문의", mallN)}
+    <div class="ask-grp">${row(askKind === "shop" && !askShopId, 'data-askshop=""', "전체", "모든 안경원", MK.asks.filter((x) => (x.kind || "shop") === "shop").length)}</div>
+    <div class="ask-grp"><p class="ask-chats-h">안경원</p>
+    ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", x.shops?.area || "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}</div>
+    <div class="ask-grp"><p class="ask-chats-h">도매몰</p>
+    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "도매몰에서 온 문의", mallN)}</div>
   </nav>`;
   return `<div class="ask-split">${list}<div class="ws-box">${asksHTML(true)}</div></div>`;
 }
