@@ -3,7 +3,7 @@
 - 날짜: 2026-12-15
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `docs/agent-redesign-v7` / [확인 필요: PR 번호]
+- 브랜치 / PR: `docs/agent-redesign-v7` / #306
 
 ## 요청
 - 두 웹(브랜드 웹, 안경원 도매몰)에 필요한 데이터와 AI가 아닌 기능(두 웹의 연결, 버튼 동작)을 정리해 달라.
