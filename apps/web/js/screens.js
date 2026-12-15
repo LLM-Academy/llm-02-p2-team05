@@ -664,13 +664,14 @@ function mailHTML(must) {
 function checkHTML() {
   const { step = "", msg = "", bad } = sCheck || {};
   const sent = step === "sent", done = step === "done";
+  // 안내 문구는 이메일 제목 줄 오른쪽(.check-note). 재발송·고치기 링크 자리는 늘 잡아 두고, 내용만 나타났다 사라짐
   const text = msg ? `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(msg)}</p>` : "";
-  const acts = sent ? `<p class="check-acts"><button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button></p>`
-    : done ? `<p class="check-acts"><button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button></p>` : "";
+  const links = sent ? `<button type="button" class="plain" data-do="mail-send">인증번호 다시 받기</button><button type="button" class="plain" data-do="mail-edit">이메일 고치기</button>`
+    : done ? `<button type="button" class="plain" data-do="mail-edit">다른 이메일 쓰기</button>` : "";
   const button = done ? `<button type="button" class="done" disabled>인증완료</button>`
     : sent ? `<button type="button" data-do="mail-check">확인</button>`
     : `<button type="button" data-do="mail-send">인증하기</button>`;
-  return `<div class="check-wrap"><div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"${sent ? "" : " disabled"}>${button}</div>${acts}</div>${text ? `<div class="check-note">${text}</div>` : ""}</div>`;
+  return `<div class="check-wrap"><div class="check"><div class="check-row"><input name="mailCode" class="code" aria-label="인증번호" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="인증번호"${sent ? "" : " disabled"}>${button}</div><p class="check-acts${links ? "" : " is-empty"}">${links}</p></div>${text ? `<div class="check-note">${text}</div>` : ""}</div>`;
 }
 // 다른 칸에 적던 내용은 두고 인증 칸만 바꿈
 function paintCheck() {
@@ -735,7 +736,7 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const shopLine = () => `<p class="switch to-mall">안경원이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
 function bizHTML(who, title = "업체 정보") {
   const [name, ex, why] = bizText(who);
   const field = ([k, t, ph, must, ac]) => `<label class="f"><span>${k === "shopName" ? name : t} ${must ? req : ""}</span><input name="${k}" placeholder="${k === "shopName" ? ex : ph}" maxlength="60" autocomplete="${ac}"${k === "phone" ? ' type="tel" inputmode="tel"' : ""} value="${esc(sBiz[k] || "")}"></label>`;
@@ -773,29 +774,29 @@ function signupHTML() {
     <form id="sform" novalidate>
       <fieldset class="sec"><div class="grid acct">
           ${mailHTML(true)}
-          <label class="f"><span>비밀번호 ${req}</span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"></label>
-          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"></label>
-          <p class="pw-warn" role="alert" hidden>비밀번호가 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요.</p>
-          ${pwHint}
+          <label class="f pw-f"><span>비밀번호 ${req}<small class="pw-tip" id="pw-hint">※ 8~20자의 영문, 숫자, 특수문자를 모두 섞어 주세요.</small></span><input name="pw" type="password" autocomplete="new-password" aria-describedby="pw-hint"><p class="pw-msg is-empty" role="alert"></p></label>
+          <label class="f"><span>비밀번호 확인 ${req}</span><input name="pw2" type="password" autocomplete="new-password"><p class="pw-warn is-empty" role="alert"></p></label>
         </div></fieldset>
       ${agreeHTML()}
       ${err}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? <button type="button" data-smode="login">로그인</button></p>${shopLine()}${note}</div></div>`;
 }
-// 비밀번호 확인이 다르면 칸 아래에 바로 알려 줌 (가입 화면)
+// 비밀번호 칸 아래: 규칙이 안 맞을 때만 빨간 경고. 확인 칸 아래: 규칙이 다 맞을 때만 일치(초록)·불일치(빨강)
 document.addEventListener("input", (e) => {
   const f = e.target.form;
   if (!f || f.id !== "sform" || !["pw", "pw2"].includes(e.target.name) || !f.elements.pw2) return;
-  const w = f.querySelector(".pw-warn");
-  if (!w) return;
-  const pw = f.elements.pw.value, v2 = f.elements.pw2.value, same = v2 === pw;
-  const rule = pw ? missPw(pw) : ""; // 규칙이 안 맞으면 먼저 알려 줌
-  const msg = rule ? rule : !v2 ? "" : same ? "비밀번호가 일치합니다." : "비밀번호가 맞지 않습니다. 같은 비밀번호를 한 번 더 넣어 주세요.";
-  w.hidden = !msg; // 비워 두면 문구도 숨김
-  w.classList.toggle("ok", !rule && same && !!v2);
-  w.textContent = msg;
-  w.setAttribute("role", !rule && same && v2 ? "status" : "alert");
+  const pw = f.elements.pw.value, v2 = f.elements.pw2.value;
+  const ruleBox = f.querySelector(".pw-msg"), warn = f.querySelector(".pw-warn");
+  const rule = pw ? missPw(pw) : "";
+  ruleBox.textContent = rule;
+  ruleBox.classList.toggle("is-empty", !rule); // 자리는 두고 글만 숨김
+  const same = v2 === pw;
+  const msg = !v2 || rule ? "" : same ? "비밀번호가 일치합니다." : "비밀번호가 맞지 않습니다.";
+  warn.textContent = msg;
+  warn.classList.toggle("is-empty", !msg);
+  warn.classList.toggle("ok", !!msg && same);
+  warn.setAttribute("role", !!msg && same ? "status" : "alert");
 });
 function submitSignup(form) {
   const f = new FormData(form), pw = String(f.get("pw"));
