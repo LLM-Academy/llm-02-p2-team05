@@ -8,15 +8,34 @@ let sb = null, USER = null, afterDemo = false, guestExample = false; // guestExa
 const SOCIAL = ["google", "kakao"];
 let social = authOn ? [] : SOCIAL; // 보여 줄 간편 로그인 버튼. 시안에서는 모두
 
-const role = () => USER?.user_metadata?.role;
-const joined = () => !!(role() && USER.user_metadata.joined); // 역할을 고르고 약관에 동의해 가입을 마쳤는지
-// 가입할 때 계정에 저장하는 것: 역할, 업체 정보, 소식 받기, 약관에 동의하고 가입을 마친 때
-const bizData = () => ({ biz: Object.fromEntries(BIZ.map(([k]) => [k, sBiz[k] || ""])), news: !!sBiz.news });
-const joinData = (value) => ({ role: value, ...bizData(), joined: new Date().toISOString() });
+// 가입 정보(업체 정보, 소식 받기, 가입 마친 때)는 DB members 표의 브랜드 회원 줄(MEM)에 있습니다 (apps/server/sql/members_v1.sql).
+// 같은 계정으로 안경원 웹에도 따로 가입할 수 있어서, 두 웹이 같이 쓰는 계정의 user_metadata(role, biz, news, joined)는 더 읽지 않습니다.
+let MEM = null, memWait = Promise.resolve(); // memWait: 로그인한 사람의 MEM을 다 읽으면 끝남
+const role = () => (MEM?.joined_at ? "maker" : undefined); // 이 웹은 브랜드만 가입받음
+const joined = () => !!MEM?.joined_at; // 약관에 동의해 브랜드 가입을 마쳤는지
+const memBiz = () => ({ shopName: MEM?.name || "", person: MEM?.person || "", phone: MEM?.phone || "", area: MEM?.area || "", news: !!MEM?.news });
+// 가입하기: 약관에 동의한 본인을 브랜드 회원으로 만듦 (업체 정보는 받지 않음)
+const joinSite = (client) => client.rpc("join_site", { p_role: "maker", p_news: !!sBiz.news });
+// 업체 정보 저장: 브랜드 이름과 브랜드 정보 화면의 담당자·연락처·지역. news를 주면 소식 받기도 (null이면 그대로)
+const saveMember = (news = null) => sb.rpc("save_member", { p_role: "maker", p_biz: { shopName: DB.site.name || "", ...Object.fromEntries(CONTACT.map((k) => [k, DB.contact?.[k] || ""])) }, p_news: news });
+let memTimer = 0; // 브랜드 정보를 고치면 1초 쉬었다가 저장
+function memSoon() {
+  if (!sb || !USER || !joined()) return;
+  clearTimeout(memTimer);
+  const id = USER.id;
+  memTimer = setTimeout(async () => { try { const { data, error } = await saveMember(); if (!error && USER?.id === id) MEM = data; } catch { /* 다음에 고칠 때 다시 저장 */ } }, 1000);
+}
+async function loadMem(id) { // 실패하면 가입을 마치지 않은 것으로 봄
+  try {
+    const { data, error } = await sb.from("members").select("name,person,phone,area,news,joined_at").eq("user_id", id).eq("role", "maker").maybeSingle();
+    return error ? null : data;
+  } catch { return null; }
+}
 // 가입할 때 적은 브랜드 이름을 브랜드 정보에 미리 채움. auto: 아직 브랜드 정보 화면에서 확인하지 않음
 function fillBiz() {
-  const name = USER?.user_metadata?.biz?.shopName;
+  const name = MEM?.name;
   if (role() === "maker" && name && !DB.site.name) DB.site = { ...DB.site, name, auto: true };
+  if (role() === "maker") DB.contact = { ...DB.contact, ...Object.fromEntries(CONTACT.filter((k) => MEM?.[k]).map((k) => [k, MEM[k]])) }; // 담당자·연락처는 DB 것이 먼저
 }
 const saveKey = () => !authOn ? SAVE : USER ? `${SAVE}:${USER.id}` : null; // 계정마다 따로 저장. 로그인 전에는 저장하지 않음
 const wantsLogin = () => authOn && !USER;
@@ -87,19 +106,24 @@ async function checkMailCode(token) {
   try {
     const { data, error } = await vsb.auth.verifyOtp({ email, token, type: "email" });
     if (error) return setCheck(email, "sent", authText(error), true);
-    if (data.user?.user_metadata?.joined) { // 이미 가입한 사람
+    // 이미 있는 계정인지 봅니다. 브랜드로 가입했으면 로그인으로, 안경원 웹에만 가입했으면 그 비밀번호로 로그인한 뒤 브랜드 가입을 마칩니다.
+    const rows = (await vsb.from("members").select("role,joined_at").eq("user_id", data.user.id)).data || [];
+    const makerJoined = rows.some((r) => r.role === "maker" && r.joined_at), other = rows.some((r) => r.joined_at) || !!data.user?.user_metadata?.joined;
+    if (makerJoined || other) {
       await vsb.auth.signOut({ scope: "local" });
-      return setCheck(email, "", AUTH_ERROR.user_already_exists, true);
+      if (makerJoined) return setCheck(email, "", AUTH_ERROR.user_already_exists, true);
+      sCheck = vsb = null; sMode = "login"; sEmail = email;
+      return signupError("이미 EyeOn 계정이 있는 이메일입니다. 안경원 웹에서 쓰는 비밀번호로 로그인하면 브랜드 가입을 이어서 마칩니다.");
     }
     setCheck(email, "done"); // 성공 문구는 두지 않음: 버튼이 인증완료로 바뀜
   } catch { setCheck(email, "sent", authText(), true); }
 }
 async function finishSignup(password, userRole) {
   const fail = (e) => { signupError(authText(e)); refillPw(password, password); };
-  const data = joinData(userRole);
   try {
-    let { error } = await vsb.auth.updateUser({ password, data });
-    if (error?.code === "same_password") ({ error } = await vsb.auth.updateUser({ data })); // 예전 계정이 같은 비밀번호를 적음
+    let { error } = await vsb.auth.updateUser({ password });
+    if (error?.code === "same_password") error = null; // 예전 계정이 같은 비밀번호를 적음
+    if (!error) ({ error } = await joinSite(vsb)); // 브랜드 회원 줄 만들기 (userRole은 언제나 maker)
     if (error?.name === "AuthSessionMissingError" || error?.code === "session_expired" || error?.code === "bad_jwt") { // 인증한 지 오래됨
       setCheck(sCheck.email, "", "시간이 지나 이메일 인증을 다시 해야 합니다.", true);
       sError = ""; showError("signup"); return refillPw(password, password);
@@ -219,9 +243,10 @@ async function afterLink(provider) {
 async function finishJoin(value) {
   if (!sb || !USER) return look("signup");
   try {
-    const { data, error } = await sb.auth.updateUser({ data: joinData(value) });
+    const id = USER.id, { data, error } = await joinSite(sb);
     if (error) throw error;
-    USER = data.user; sError = ""; sBiz = {}; sRole = "";
+    if (USER?.id !== id) return;
+    MEM = data; sError = ""; sBiz = {}; sRole = "";
     fillBiz(); afterLogin();
   } catch (e) {
     sError = AUTH_ERROR[e?.code] || "가입을 마치지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
@@ -233,11 +258,10 @@ async function finishJoin(value) {
 async function saveBiz() {
   const id = USER.id;
   try {
-    const { data, error } = await sb.auth.updateUser({ data: bizData() });
+    const { data, error } = await saveMember(!!sBiz.news);
     if (error) throw error;
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
-    USER = data.user; sInfo = "저장했습니다.";
-    if (DB.site.auto) { DB.site.name = ""; fillBiz(); } // 브랜드 정보에서 아직 확인하지 않은 이름이면 같이 바꿈
+    MEM = data; sInfo = "저장했습니다.";
   } catch { if (USER?.id !== id) return; sError = "저장하지 못했습니다. 잠시 뒤 다시 눌러 주세요."; }
   if (view === "biz") showError("biz"); else sError = sInfo = "";
 }
@@ -252,13 +276,25 @@ function onUser(user) {
   const before = USER?.id;
   USER = user || null;
   if (before === USER?.id) return;
+  MEM = null;
   if (before) { sBiz = {}; sRole = ""; sCheck = vsb = null; askLink = false; } // 앞사람이 적던 내용이 남지 않게
+  if (!USER) return userReady(before);
+  // members 표에서 브랜드 가입 정보를 읽은 뒤 화면을 정합니다. onAuthStateChange 안에서 기다리지 않게 미룹니다.
+  const id = USER.id;
+  memWait = new Promise((done) => setTimeout(async () => {
+    const m = await loadMem(id);
+    if (USER?.id === id) { MEM = m; userReady(before); }
+    done();
+  }));
+}
+function userReady(before) {
   if (USER) adoptOldWork();
   clearMarket(); loadDB(); // 앞사람의 작업이 화면에 남지 않게 새로 읽음
   fillBiz();
   brandThenNew = false; sError = "";
   if (!USER) { afterDemo = false; sMode = "login"; return look("home"); }
   if (afterDemo) { afterDemo = false; return fillExample(); }
+  if (sMode === "newpw") return look("signup"); // 비밀번호 찾기의 인증번호가 맞아 새 비밀번호를 정하는 중
   if (before || view === "signup" || returned) return afterLogin();
   render();
 }
@@ -309,7 +345,7 @@ function startAuth() {
     const link = takeLink();
     if (!returned) return;
     history.replaceState(null, "", location.pathname);
-    if (USER && link) return void setTimeout(() => afterLink(link)); // 이 함수가 끝난 뒤에 확인
+    if (USER && link) return void setTimeout(async () => { await memWait; afterLink(link); }); // 이 함수가 끝나고 가입 정보를 읽은 뒤에 확인
     if (!USER) {
       sMode = "login";
       signupError((back.get("error_description") || "").includes(EMAIL_FIRST) ? NOT_LINKED
