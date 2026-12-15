@@ -289,3 +289,4 @@
 | 2026-12-15 | `pmj1124` | feat/웹: 왼쪽 메뉴 '추가 서비스'를 묶음 제목 크기로, '착용샷 만들기'를 아래 항목 크기로 | [#297](https://github.com/LLM-Academy/llm-02-p2-team05/pull/297) | [20261215_web_menu_extra_size.md](conversations/20261215_web_menu_extra_size.md) |
 | 2026-12-15 | `lovechoi527` | feat/웹: 내 작업실·안경원 소통·가입 화면 다듬기 | [#299](https://github.com/LLM-Academy/llm-02-p2-team05/pull/299) | [20261215_workspace_polish_round3.md](conversations/20261215_workspace_polish_round3.md) |
 | 2026-12-15 | `pmj1124` | test/웹: 자동 테스트의 상세페이지 목록·보내기 흐름을 지금 화면에 맞춤 | [#300](https://github.com/LLM-Academy/llm-02-p2-team05/pull/300) | [20261215_web_e2e_screens.md](conversations/20261215_web_e2e_screens.md) |
+| 2026-12-15 | `pmj1124` | feat/웹: 만든 상세페이지 목록에 판매처 거르기·정렬·보기 단추 다시 넣기 | [#301](https://github.com/LLM-Academy/llm-02-p2-team05/pull/301) | [20261215_web_made_filter.md](conversations/20261215_web_made_filter.md) |
