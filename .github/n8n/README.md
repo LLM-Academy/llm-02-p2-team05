@@ -21,10 +21,10 @@ n8n이 관리자 앱 API만 불러서 **점검 만들기 → 라운드마다 (�
 | 3 | `라운드 반복` (1..N) | - |
 | 4 | `점검 상태 읽기` | `GET /api/checks/{id}`. 관리자 웹에서 [중지]했으면(`stopped`) 여기서 끝 |
 | 5 | `라운드 실행` | `POST /api/checks/{id}/round` (`round_no`). 관리자 앱이 `e2e`·`e2e_optical`·`harness`를 한꺼번에 요청 |
-| 6 | `1분 기다림` → `라운드 묶음 읽기` → `끝났나` | `GET /api/checks/{id}/round/{n}`. 세 실행이 `passed·failed·error`가 되면 다음으로, **25분**(`run_wait_min`)이 넘으면 기다리다 말고 다음으로 |
-| 7 | `검토 요청` → 기다림 → `검토 실행 읽기` | `POST /api/tests/run` (`kind=review`, `review_of`=그 라운드 e2e 실행, `campaign_id`, `round_no`), `GET /api/tests/runs/{id}`. **60분**(`review_wait_min`)까지 기다림 |
+| 6 | `1분 기다림` → `라운드 묶음 읽기` → `끝났나` | `GET /api/checks/{id}/round/{n}`. 세 실행이 `passed·failed·error`가 되면 다음으로, **25분**(`run_wait_min`)이 넘으면 `POST /api/tests/expire`로 남은 실행을 `error`로 정리하고 다음으로 |
+| 7 | `검토 요청` → 기다림 → `검토 실행 읽기` | `POST /api/tests/run` (`kind=review`, `review_of`=그 라운드 e2e 실행, `campaign_id`, `round_no`), `GET /api/tests/runs/{id}`. 검토 작업이 끝나면 관리자 앱이 그 줄을 `passed`/`failed`로 바꾸므로(#372) **바로 다음으로** 갑니다. 끝나지 않으면 최대 **60분**(`review_wait_min`) 뒤 `POST /api/tests/expire`(`older_than_min`, `campaign_id`)로 `error`로 정리하고 다음으로 |
 | 8 | `라운드 결과` | 라운드를 한 줄로 기록(통과·시험 실패·막힘). **3번 연속 막히면** `POST /api/checks/{id}/stop` 후 멈춤 |
-| 9 | (10라운드 뒤) `점검 끝내기` → `요약` | `POST /api/checks/{id}/finish`. 완료 판정·사람 확정은 관리자 앱·관리자 웹에서 |
+| 9 | (10라운드 뒤) `종합 검토 요청` → 기다림 → `점검 끝내기` → `요약` | `POST /api/tests/run` (`kind=review`, `scope=final`, `campaign_id`)를 같은 방식으로 기다린 뒤(넘으면 expire) `POST /api/checks/{id}/finish`. 완료 판정·사람 확정은 관리자 앱·관리자 웹에서 |
 
 - 실행이 끝나면 Actions가 결과를 관리자 앱에 보내고(`/api/tests/report`), 관리자 앱이 점검 표 칸을 채웁니다 (n8n이 하는 일 아님). 검토 기록은 검토 작업이 `POST /api/reviews`로 직접 등록합니다.
 - "막힘" = 그 라운드를 시작하지 못함, 시간 초과로 기다리다 말았음, 세 실행이 모두 `error`, 검토 요청 실패. 시험이 **실패**한 것은 막힘이 아니라 정상 기록입니다 (멈추지 않음).
@@ -49,18 +49,14 @@ n8n을 어디에 둘지는 `[결정 필요]`입니다 (done_criteria_v2 8절). �
 내 컴퓨터, 2026-12-16, 지어낸 가짜 관리자 API:
 
 ```powershell
-python -m pytest .github/n8n -q          # 5개 통과: 구조·열쇠 값 없음, 웹훅 본문으로 주소를 못 바꿈, 10라운드, 2번 막힘은 계속, 3번 연속 막힘은 중지
+python -m pytest .github/n8n -q          # n8n 6개 통과 (가짜 API 시험 + 구조): 구조·열쇠 값 없음, 웹훅 본문으로 주소를 못 바꿈, 10라운드, 2번 막힘은 계속, 3번 연속 막힘은 중지
 ```
 
 - 시뮬레이터가 n8n의 식(`{{ }}`, `$('노드').last()`)·IF·반복·정적 데이터를 **흉내** 낸 것이라, 진짜 n8n에서 Import해 돌아가는지는 `[미검증]`입니다. 특히 확인할 곳: Wait 노드 1분 대기, IF·Set 노드 버전(2.2·3.4), `$getWorkflowStaticData`가 실행 중 유지되는지.
 - 가짜 API로 직접 돌려 보려면: `python .github/n8n/fake_admin_api.py 18765`, 다른 창에서 `USE_WEBHOOK=1 node .github/n8n/simulate_workflow.mjs .github/n8n/eyeon_check_rounds_v1.json --default=admin_url=http://127.0.0.1:18765 --default=web=https://w.vercel.app --default=optical=https://o.vercel.app --default=ai=https://a.vercel.app`.
 
-## 설계 문서와 다른 점, 관리자 앱(창1)에 부탁할 것
+## 설계 문서와 다른 점
 
-설계 6-1은 `POST /api/tests/run`을 세 번 부르는 것으로 썼지만, 만들어진 관리자 앱에는 한 번에 세 실행을 요청하는 `POST /api/checks/{id}/round`가 있어 그것을 씁니다. Slack 알림은 쓰지 않습니다 (열쇠를 `CHECK_ROBOT_TOKEN` 하나로 제한). 라운드 한 줄 요약은 n8n 실행 결과 마지막 노드(`요약`)에 남습니다.
+설계 6-1은 `POST /api/tests/run`을 세 번 부르는 것으로 썼지만, 만들어진 관리자 앱에는 한 번에 세 실행을 요청하는 `POST /api/checks/{id}/round`가 있어 그것을 씁니다. Slack 알림은 쓰지 않습니다 (열쇠를 `CHECK_ROBOT_TOKEN` 하나로 제한). 라운드 한 줄 요약과 종합 검토 결과는 n8n 실행 결과 마지막 노드(`요약`)에 남습니다.
 
-`apps/admin`은 고치지 않았습니다. 아래는 PR 설명에도 적어 창1에 부탁합니다.
-
-1. **검토 실행의 상태가 갱신되지 않습니다.** `test-review.yml`은 `test_runs`의 검토 줄을 `/api/tests/report`로 보고하지 않아 줄이 `queued`로 남습니다. 그래서 n8n은 검토가 끝났는지 알 수 없어 `review_wait_min`(60분)을 다 기다린 뒤 넘어갑니다. 부탁: 검토 작업이 끝날 때 그 줄을 `passed`/`failed`/`error`로 바꿔 주세요 (또는 n8n이 `GET /api/reviews?campaign=`을 읽게 허용).
-2. **종합 검토(10라운드 뒤)**: `POST /api/tests/run`에 `scope=final`을 넘길 입력이 없어 n8n이 종합 검토를 요청하지 못합니다. 부탁: `Run`에 `scope`를 받아 워크플로 `scope` 입력으로 넘겨 주세요. (넘겨 주면 워크플로 `점검 끝내기` 뒤에 노드 하나만 더하면 됩니다.)
-3. 25분을 넘긴 실행을 `error`로 표시하는 API가 없어, 시간 초과된 실행은 `queued`/`running`으로 남고 n8n은 라운드 줄에 "시간 초과"만 적습니다.
+앞서 관리자 앱에 부탁했던 세 가지(검토 줄 상태 갱신, `scope=final`, 시간 초과 정리)는 #372로 들어와 이 워크플로가 씁니다. 검토 작업이 결과를 보낼 때 `run_id`를 함께 보내(`.github/review/review_bot.py`) 관리자 앱이 정확히 그 줄을 끝냅니다.

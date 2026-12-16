@@ -358,3 +358,6 @@
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 찾는 안경 카드를 이미지·이름·매칭 기준만, 묶음은 제품 2개로 | [#373](https://github.com/LLM-Academy/llm-02-p2-team05/pull/373) | [20261216_optical_picks_card_simplify.md](conversations/20261216_optical_picks_card_simplify.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: n8n 요청 3가지 (검토 줄 상태, scope=final, expire API) | [#372](https://github.com/LLM-Academy/llm-02-p2-team05/pull/372) | [20261216_admin_n8n_api.md](conversations/20261216_admin_n8n_api.md) |
 | 2026-12-16 | `seongjihan-19` | fix/안경원: 제품 사진을 잘리지 않고 전체가 보이게 | [#374](https://github.com/LLM-Academy/llm-02-p2-team05/pull/374) | [20261216_optical_photo_contain.md](conversations/20261216_optical_photo_contain.md) |
+| 2026-12-16 | `so-jung0729` | feat/n8n: 시간 초과 expire·10라운드 뒤 종합 검토·검토 대기 정리 | [#375](https://github.com/LLM-Academy/llm-02-p2-team05/pull/375) | [20261216_n8n_expire_final.md](conversations/20261216_n8n_expire_final.md) |
+| 2026-12-16 | `pmj1124` | docs/웹: AI 안경원 매칭 화면 바꾸기 정리 추가 | [#376](https://github.com/LLM-Academy/llm-02-p2-team05/pull/376) | [20261216_web_match_view_plan.md](conversations/20261216_web_match_view_plan.md) |
+| 2026-12-16 | `seongjihan-19` | fix/안경원: 한눈에 비교 표 폭·줄바꿈, 맞춤 브랜드 카드, 카테고리 본문 폭 수정 | [#377](https://github.com/LLM-Academy/llm-02-p2-team05/pull/377) | [20261216_optical_table_brand_width.md](conversations/20261216_optical_table_brand_width.md) |
