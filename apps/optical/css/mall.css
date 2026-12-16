@@ -139,7 +139,7 @@ a.main:hover { background: var(--ink-2); }
 .with-side.closed { grid-template-columns: 56px minmax(0, 1fr); }
 .with-side.closed > .tree { display: none; }
 .with-side.closed > .side-rail { display: block; padding: 20px 8px; border-right: 1px solid var(--line); }
-.side-main { min-width: 0; max-width: 1320px; padding: 28px 32px 72px; }
+.side-main { min-width: 0; max-width: 1320px; margin: 0 auto; padding: 28px 32px 72px; }
 .side-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill); background: var(--warm); font-size: 13px; font-weight: 500; }
 .side-btn:hover { background: var(--warm-2); }
 .side-rail .side-btn { writing-mode: vertical-rl; width: 40px; padding: 16px 0; }
