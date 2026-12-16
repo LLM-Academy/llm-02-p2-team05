@@ -390,3 +390,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 맞춤 추천에서 내 매장 세부 정보를 팝업으로 바로 고치기 | [#407](https://github.com/LLM-Academy/llm-02-p2-team05/pull/407) | [20261216_optical_shop_popup.md](conversations/20261216_optical_shop_popup.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 세부 정보 창 모양을 팝업과 맞추고 다시 추천 버튼을 제목 옆으로 | [#408](https://github.com/LLM-Academy/llm-02-p2-team05/pull/408) | [20261216_optical_dialog_style.md](conversations/20261216_optical_dialog_style.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 정렬 목록에서 가격등급순 빼고 순서와 글자 정리 | [#409](https://github.com/LLM-Academy/llm-02-p2-team05/pull/409) | [20261216_optical_brand_sort_menu.md](conversations/20261216_optical_brand_sort_menu.md) |
+| 2026-12-16 | `pmj1124` | fix(web): 제품 파일 읽은 뒤 세부 정보로 넘어가고 여러 제품 등록 (피드백 10~15) | [#410](https://github.com/LLM-Academy/llm-02-p2-team05/pull/410) | 없음 |
