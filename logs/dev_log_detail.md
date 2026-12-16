@@ -5186,3 +5186,15 @@
     - | T5-04 | 메일 이미지 주소가 공개 주소 (localhost 아님) | 로컬은 localhost라 건너뜀(skipped). 가짜 공개 주소로 돌려 정상 통과, localhost·상대 주소 그림을 섞으면 실패함을 확인. 배포 미리보기 주소로 돌린 것은 아직 없음 | **미확인** (배포 주소로 돌려야 확정. 미리보기가 로그인 보호 뒤면 공개 여부를 못 봄 `[확인 필요]`) |
     - | T5-05 | 메일 글의 숫자·과장·연락처 검사 | 하네스 채점은 가짜 AI 답으로 `pytest` 352개 통과(새 9개 포함). 실제 AI 답 채점은 비용 때문에 안 돌림. Claude 검토(R)는 검토 작업 몫 | 채점 코드 통과 / 실제 AI 답은 **미확인** |
     - | T5-06 | 실제 Gmail로 임시보관함 저장·모양 | 수동 1번 (실제 Google 계정 동의 필요, 클라이언트 id가 먼저 필요) | **미확인** |
+
+### [#352](https://github.com/LLM-Academy/llm-02-p2-team05/pull/352) feat/웹: 문의 정리와 안경원 매칭 점수 연결
+
+- `so-jung0729` · `feat/웹-match-digest-link` → `dev` · 11:00 병합 · 파일 9개 · +116 −18
+- 대화 기록: [20261216_web_match_digest_link.md](conversations/20261216_web_match_digest_link.md)
+- 변경 내용
+
+    - 브랜드 웹 `match.js`: 매칭 뒤 `/ai/match`를 부름(안경원 ≤10곳). 줄마다 `점수 N (문의 +M)`과 서버 이유를 보이고 서버 점수로 먼저 정렬. 실패하면 기존 PageRank 결과 그대로. `/ai/shops`·PageRank는 그대로 둠.
+    - 브랜드 웹 `market.js`: 받은 문의에 저장된 요약·우선순위(`inquiry_notes`, AI 호출 없음)를 보이고, `[AI로 문의 정리하기]`를 눌렀을 때만 `/ai/inquiry_digest`를 부름. 데모에서는 버튼 숨김.
+    - 안경원 웹 `picks_ai.js`(이번 단계만 최소): `my_picks()`로 순위와 `reason_shop`만 읽어 카드별 추천 줄에 "브랜드도 추천"을 표시하고 순서에 반영. 점수는 보이지 않음(v7 9절). 함수가 없으면 조용히 건너뜀.
+    - `my_picks_v1.sql`: 안경원 본인 줄의 제품·순위·`best_want_id`·`reason_shop`만 돌려주는 보안 정의 함수. 브랜드용 이유·점수·브랜드 id는 안 줌.
+    - README 현재 상태, 대화 기록.

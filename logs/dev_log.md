@@ -337,3 +337,4 @@
 | 2026-12-16 | `so-jung0729` | feat/서버: 브랜드 매칭(C1)과 받은 문의 정리(D1) 추가 | [#349](https://github.com/LLM-Academy/llm-02-p2-team05/pull/349) | [20261216_server_match_digest.md](conversations/20261216_server_match_digest.md) |
 | 2026-12-16 | `so-jung0729` | test/파일읽기: T2 시험 추가와 7개째 파일 안내·일괄 올리기 저장소 경유·연도 상한·금속 소재 값 고침 | [#351](https://github.com/LLM-Academy/llm-02-p2-team05/pull/351) | [20261216_t2_read_tests.md](conversations/20261216_t2_read_tests.md) |
 | 2026-12-16 | `so-jung0729` | test/T5: 홍보 메일 시험 추가, 영업 문구 AI 연락처 거르기 | [#350](https://github.com/LLM-Academy/llm-02-p2-team05/pull/350) | [20261216_t5_promo_mail_tests.md](conversations/20261216_t5_promo_mail_tests.md) |
+| 2026-12-16 | `so-jung0729` | feat/웹: 문의 정리와 안경원 매칭 점수 연결 | [#352](https://github.com/LLM-Academy/llm-02-p2-team05/pull/352) | [20261216_web_match_digest_link.md](conversations/20261216_web_match_digest_link.md) |
