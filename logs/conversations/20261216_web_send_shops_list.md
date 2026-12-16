@@ -3,7 +3,7 @@
 - 날짜: 2026-12-16
 - 담당: 박민지
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/web-send-shops-list` / [PR 번호는 열고 채움]
+- 브랜치 / PR: `feat/web-send-shops-list` / #394
 
 ## 요청
 - "판매처 고르기 화면부터 시작하자" → 레퍼런스부터 진행.
