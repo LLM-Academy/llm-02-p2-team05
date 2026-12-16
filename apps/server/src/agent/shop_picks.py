@@ -13,6 +13,7 @@ from src.agent.registry import Ctx, register
 from src.agent.review import review
 
 PER_WANT = 6
+SHOP_KEYS = ("area", "ages", "price", "style")
 CAND_MAX = 30
 EVIDENCE = {"material": ("소재", ""), "weight": ("무게", "g"), "colors": ("색", "가지"), "moq": ("최소 주문", "장"), "lead": ("납기", "영업일"), "sample": ("샘플", "")}
 ITEM_KEYS = ("id", "brand", "name", "kind", "shape", "rim", "material", "weight", "colors", "moq", "lead", "sample")
@@ -128,7 +129,7 @@ def picks_clean(out: dict, inp: PicksIn, items: list[dict]) -> dict:
     for w in inp.wants:  # AI가 빠뜨린 카드는 빈 칸으로
         if not any(r["want_id"] == w.id for r in res):
             res.append({"want_id": w.id, "picks": [], "none_reason": ""})
-    facts = {"shop": {k: x for k, x in inp.shop.items() if k != "intro"}, "wants": [w.model_dump() for w in inp.wants]}
+    facts = rules.mask_all({"shop": {k: inp.shop.get(k) for k in SHOP_KEYS if k in inp.shop}, "wants": [w.model_dump() for w in inp.wants]})  # 검수 AI에도 가린 글만 (X3)
     bad, checked = review("shop_picks", facts, [{"text": p["reason"], "evidence": [f"{e['name']} · {e['text']}" for e in p["evidence"]], "want": want[wid].label} for wid, p in lines], how=HOW)
     drop = {id(lines[n][1]) for n in bad}
     for r in res:
@@ -139,7 +140,7 @@ def picks_clean(out: dict, inp: PicksIn, items: list[dict]) -> dict:
 @register("shop_picks", PicksIn, graph="g2", role="shop", max_tool_calls=0, fallback=picks_rule, prompt="shop_picks")
 def shop_picks(ctx: Ctx, inp: PicksIn) -> dict:
     items = [i for i in (_item(x) for x in inp.items) if i]
-    shop = {k: inp.shop.get(k) for k in ("area", "ages", "price", "style") if k in inp.shop}
+    shop = {k: inp.shop.get(k) for k in SHOP_KEYS if k in inp.shop}
     wants = [{"want_id": w.id, "label": w.label, "spec": w.spec, "priority": w.priority, "note": w.note} for w in inp.wants]
     data = rules.mask_all({"shop": shop, "wants": wants, "candidates": {w.id: candidates(w.spec, items) for w in inp.wants}})
     out = llm.ask("shop_picks", data, PICKS_SHAPE)

@@ -46,6 +46,16 @@ def test_contact_is_masked_and_name_never_sent(monkeypatch, db):
     assert "010-1234" not in str(asked[0][1])
 
 
+def test_review_ai_gets_masked_allowlisted_facts(monkeypatch, db):
+    seen = []
+    monkeypatch.setattr(shop_picks, "review", lambda task, facts, lines, **k: (seen.append(facts) or ({}, True)))
+    body = {**BODY, "shop": {**BODY["shop"], "owner": "홍길동", "area": "대구 010-1234-5678"}, "wants": [{**WANTS[0], "note": "연락은 010-9999-8888"}, WANTS[1]]}
+    ans = {"by_want": [{"want_id": "w1", "picks": [pick("G03", "예시 모델 C의 무게가 14g입니다.")], "none_reason": ""}]}
+    run(monkeypatch, db, ans, body)
+    text = str(seen[0])
+    assert "010-" not in text and "홍길동" not in text and "owner" not in text
+
+
 def test_good_pick_is_kept_with_checked_evidence(monkeypatch, db):
     ans = {"by_want": [{"want_id": "w1", "picks": [pick("G03", "예시 모델 C의 무게가 14g이라 가벼운 안경 카드에 맞습니다.")], "none_reason": ""}]}
     res, _ = run(monkeypatch, db, ans)
