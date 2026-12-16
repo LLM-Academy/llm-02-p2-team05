@@ -400,3 +400,4 @@
 | 2026-12-16 | `pmj1124` | fix/웹: 뒤로 가기 주소·메뉴 닫기·브랜드 정보 순서·카탈로그 생성 중 화면 (피드백) | [#418](https://github.com/LLM-Academy/llm-02-p2-team05/pull/418) | [20261216_web_feedback_nav_brand_catalog.md](conversations/20261216_web_feedback_nav_brand_catalog.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 작업 DB 자동 저장, 끌어다 놓기, 파일 종류 확대, 도매몰 조회 개선 | [#419](https://github.com/LLM-Academy/llm-02-p2-team05/pull/419) | [20261216_work_autosave.md](conversations/20261216_work_autosave.md) |
 | 2026-12-16 | `so-jung0729` | chore/CI: dev PR 미리보기 배포 끄기 | [#420](https://github.com/LLM-Academy/llm-02-p2-team05/pull/420) | [20261216_ci_no_preview.md](conversations/20261216_ci_no_preview.md) |
+| 2026-12-16 | `so-jung0729` | docs/자료: Dalion·망원 옵티컬 시연 자료 묶음 추가 | [#421](https://github.com/LLM-Academy/llm-02-p2-team05/pull/421) | [20261216_dalion_demo_pack.md](conversations/20261216_dalion_demo_pack.md) |
