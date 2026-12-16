@@ -346,3 +346,4 @@
 | 2026-12-16 | `so-jung0729` | feat/웹: 그룹 단위 카탈로그와 안경원별 맞춤 메일 (C3) | [#358](https://github.com/LLM-Academy/llm-02-p2-team05/pull/358) | [20261216_web_catalog_mail.md](conversations/20261216_web_catalog_mail.md) |
 | 2026-12-16 | `so-jung0729` | refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기 | [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) | [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기) | [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) | [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md) |
+| 2026-12-16 | `so-jung0729` | refactor/웹: 브랜드 웹을 새 에이전트 길로 (/ai/match, 유형 제거, A7 디자인) | [#362](https://github.com/LLM-Academy/llm-02-p2-team05/pull/362) | [20261216_web_agent_switch.md](conversations/20261216_web_agent_switch.md) |
