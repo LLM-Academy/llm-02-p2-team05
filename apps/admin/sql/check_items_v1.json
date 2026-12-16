@@ -725,7 +725,7 @@
    ],
    "rule": "10/10",
    "importance": "must",
-   "ready": false,
+   "ready": true,
    "track": "T8"
   },
   {
@@ -740,7 +740,7 @@
    ],
    "rule": ">=8/10+no_critical",
    "importance": "must",
-   "ready": false,
+   "ready": true,
    "track": "T8"
   },
   {
