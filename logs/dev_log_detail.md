@@ -6466,3 +6466,24 @@
 - 미확인
     - | 1 | 관리자 화면이 뜨고 주요 메뉴가 동작한다 | 로컬 실행 후 확인 | 미확인 |
     - | 2 | 관리자 시험이 통과한다 | `apps/admin/tests` 실행 | 미확인 |
+
+### [#439](https://github.com/LLM-Academy/llm-02-p2-team05/pull/439) feat/계정: 회원 탈퇴 추가 (브랜드·안경원 두 웹)
+
+- `so-jung0729` · `feat/account-withdraw` → `dev` · 03:02 병합 · 파일 7개 · +173 −5
+- 대화 기록: [20261217_account_withdraw.md](conversations/20261217_account_withdraw.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    두 웹(브랜드 웹, 안경원 웹)에 회원 탈퇴를 넣었습니다. 계정 관리(브랜드)와 내 매장(안경원)에 [탈퇴하기] 버튼과 확인 창이 생기고, 확인 문구 `탈퇴합니다`를 정확히 적어야 진행됩니다. DB 함수 `delete_my_account()`가 계정을 지웁니다.
+
+    **왜 바꿨나**
+    탈퇴 버튼이 있었지만 누르면 아무 일도 없었습니다 (완료 기준 v3 T7-03, 점검 기록 6-4절 2번). 완료 기준 9절 5번의 결정을 따랐습니다.
+
+    처리 순서: 내 업로드 파일 목록을 받음 → 브라우저가 Storage API로 그 파일을 지움 → `delete_my_account`가 `auth.users`를 지움. Supabase는 storage 표를 SQL로 지우지 못하게 막아 두므로 파일은 브라우저가 먼저 지웁니다. 남은 파일이 있으면 DB 함수가 거부합니다.
+
+    계정 한 줄을 지우면 members, brands, products, shops, proposals, conversations 등 `on delete cascade`로 연결된 내 줄이 함께 지워집니다. 대화·AI 기록은 `user_id`만 비워 남깁니다 (`on delete set null`). 같은 계정을 두 웹이 쓰므로 한 번 탈퇴하면 두 웹 모두에서 탈퇴됩니다.
+- 미확인
+    - | 2 | 확인 문구가 `탈퇴합니다`와 다르면 진행하지 않는다 | 코드 검토 (`submitWithdraw`, `delete_my_account`) | 미확인 (화면에서 입력 확인 안 함) |
+    - | 3 | 탈퇴하면 계정과 내 데이터가 지워지고 다시 로그인이 안 된다 (두 웹) | 전용 시험 계정으로 두 웹에서 실행 | 미확인 |
+    - | 4 | 안경원 웹 내 매장에 [회원 탈퇴] 확인 창이 뜬다 | 로컬 웹에서 확인 | 미확인 |
+    - | 5 | SQL 두 함수가 Supabase에서 실행된다 | Supabase SQL Editor에서 `withdraw_v1.sql` 실행 | 미확인 |
