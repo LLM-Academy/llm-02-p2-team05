@@ -1,6 +1,6 @@
 /* 안경원 그룹 화면 (js/groups.js). 시안 design_options/ux_flow/variants.html ?v=e
    색은 사이트 것만: 글 #14181b, 단추 #51626f, 선 #e4e9ed·#c4cbcf, 강조 바탕 #e8f1f7 + 글 #435360 */
-.gp-tabs { display: flex; gap: 28px; margin: -8px 0 16px; border-bottom: 1px solid #e4e9ed; }
+.gp-tabs { display: flex; gap: 28px; margin: 0 0 16px; border-bottom: 1px solid #e4e9ed; }
 .gp-tabs button { border-radius: 0; padding: 10px 0; font-size: 16px; font-weight: 500; color: #7a848c; background: none; border: 0; cursor: pointer; }
 .gp-tabs button[aria-current="page"] { color: #14181b; font-weight: 700; box-shadow: inset 0 -3px #51626f; }
 .gp .head { margin-bottom: 16px; }
