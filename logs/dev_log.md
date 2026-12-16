@@ -306,3 +306,4 @@
 | 2026-12-16 | `lovechoi527` | fix/웹: 시안 로그인 상태 새로고침·로그아웃 수정 | [#317](https://github.com/LLM-Academy/llm-02-p2-team05/pull/317) | [20261216_web_mock_login_state.md](conversations/20261216_web_mock_login_state.md) |
 | 2026-12-16 | `so-jung0729` | test/공통틀: AI 하네스 트랙 분리, 보고 detail, 가상 픽스처, 점검 항목 이름 맞춤 | [#318](https://github.com/LLM-Academy/llm-02-p2-team05/pull/318) | [20261216_check_frame_harness.md](conversations/20261216_check_frame_harness.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 에이전트 2단계 (A5 홍보 기획, 카피·디자인 개정) | [#320](https://github.com/LLM-Academy/llm-02-p2-team05/pull/320) | [20261216_page_agents_step2.md](conversations/20261216_page_agents_step2.md) |
+| 2026-12-16 | `so-jung0729` | feat/안경원: 샘플 문의 보내기 sendAsk 추가 | [#319](https://github.com/LLM-Academy/llm-02-p2-team05/pull/319) | [20261216_optical_send_ask.md](conversations/20261216_optical_send_ask.md) |

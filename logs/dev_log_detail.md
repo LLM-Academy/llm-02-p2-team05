@@ -4639,3 +4639,17 @@
     - | 7 | 브라우저에서 글 만들기 → 기획안 → 승인 뒤 저장 | 서버·Supabase·Gemini 필요 | 미확인 |
     - | 8 | SQL 운영 적용 | 아직 안 함 | 미확인 |
     - | 9 | 웹 E2E | 돌리지 않음 | 미확인 |
+
+### [#319](https://github.com/LLM-Academy/llm-02-p2-team05/pull/319) feat/안경원: 샘플 문의 보내기 sendAsk 추가
+
+- `so-jung0729` · `feat/안경원-send-ask` → `dev` · 09:35 병합 · 파일 5개 · +113 −8
+- 대화 기록: [20261216_optical_send_ask.md](conversations/20261216_optical_send_ask.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    도매몰(`apps/optical`)에 샘플 문의 보내기 `sendAsk`를 만들었습니다. 받은 제안 문의와 도매몰 제품 문의는 `inquiries`에 넣고, 예시 안경은 브라우저에만 남깁니다. 연락처 비면 막기, 중복(23505) → "이미 문의한 안경입니다", 표 없음(PGRST205·42P01) → "문의를 준비하고 있습니다", 그 밖의 실패는 글을 지우지 않고 오류만 보입니다. 문의 글 앞에 `[샘플] 제품 · 색`을 자동으로 적습니다(300자). 제품 항목에 `makerId`(`brand_id`)를 넣었습니다.
+
+    **왜 바꿨나**
+    폼 제출이 부르는 `sendAsk`가 없어 문의가 가지 않았습니다. 설계: `docs/agent/20261215_data_and_features_v2.md` 6-5-1.
+- 미확인
+    - | 새 E2E `optical_send_ask_product` | 목록 등록만 확인, 실행은 미확인 (`TEST_SHOP_*` 필요) |
