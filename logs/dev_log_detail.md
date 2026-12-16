@@ -4653,3 +4653,18 @@
     폼 제출이 부르는 `sendAsk`가 없어 문의가 가지 않았습니다. 설계: `docs/agent/20261215_data_and_features_v2.md` 6-5-1.
 - 미확인
     - | 새 E2E `optical_send_ask_product` | 목록 등록만 확인, 실행은 미확인 (`TEST_SHOP_*` 필요) |
+
+### [#321](https://github.com/LLM-Academy/llm-02-p2-team05/pull/321) docs/research: 안경원 DB 보강 자료 추가
+
+- `seongjihan-19` · `docs/research-optical-shops-data` → `dev` · 09:41 병합 · 파일 7개 · +60334 −1
+- 대화 기록: [20261216_optical_shops_data_upload.md](conversations/20261216_optical_shops_data_upload.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 DB 보강 자료 4개를 `docs/research/data/`에 추가. 안경원 11,005곳의 고객층·브랜드 스타일·가격대·매장 이미지 결과와 보고서입니다. 값은 텍스트 기반 추정입니다.
+
+    **왜 바꿨나**
+    보강 결과를 저장소에 보관해 팀이 같은 자료를 보게 하려고 합니다. 샘플 HTML은 외부 CDN 사진을 쓰므로 Pages 배포에서 뺍니다 (`.github/site/exclude.txt`).
+- 미확인
+    - | 3 | 샘플 HTML이 Pages 배포에서 빠진다 | `exclude.txt` 등록 확인 (빌드 실행은 안 함) | 미확인 |
+    - | 4 | CSV 행 수가 원본과 같다 | `wc -l` 비교 | 미확인 |
