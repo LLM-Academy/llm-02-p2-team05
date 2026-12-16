@@ -3,8 +3,8 @@
 - 작성일: 2026-12-16
 - 쓰임: 카탈로그·상세페이지·AI 매칭 시연 입력, 도면 확인
 - **이름, 연락처, 숫자, 이야기는 모두 지어낸 값입니다 `[가상]`.** 실제 브랜드·인물·업체가 아닙니다. 발표에서 조사 결과처럼 말하지 않습니다.
-- 바탕 자료: [테크팩 시안 v0.3](../../design/dalion/dalion_techpack_draft_v3.pdf), [DL-01 제작 도면](../../design/dalion/dalion_dl01_drawing_v1.html), 제품 사진 `apps/web/assets/products/dalion/`, [브랜드 시나리오](../../plan/flow/20261214_brand_scenario_v1.md), [안경원 시나리오](../../plan/flow/20261214_optical_scenario_v1.md), DB 시드 `apps/server/sql/demo/dalion_brand_seed_v1.sql`
-- 같이 만든 자료: [제품 10종 표](20261216_demo_dalion_products_v1.csv), [10종 제작 도면 요약](../../design/dalion/dalion_drawings_all_v1.html), [안경원 10곳](../mangwon_optical/20261216_demo_dalion_optical_shops_v1.csv)
+- 바탕 자료: [테크팩 시안 v0.3](../../../design/dalion/dalion_techpack_draft_v3.pdf), [DL-01 제작 도면](../../../design/dalion/dalion_dl01_drawing_v1.html), 제품 사진 `apps/web/assets/products/dalion/`, [브랜드 시나리오](../../flow/20261214_brand_scenario_v1.md), [안경원 시나리오](../../flow/20261214_optical_scenario_v1.md), DB 시드 `apps/server/sql/demo/dalion_brand_seed_v1.sql`
+- 같이 만든 자료: [제품 10종 표](20261216_demo_dalion_products_v1.csv), [10종 제작 도면 요약](../../../design/dalion/dalion_drawings_all_v1.html), [안경원 10곳](../mangwon_optical/20261216_demo_dalion_optical_shops_v1.csv)
 
 ## 1. 페르소나
 
@@ -68,7 +68,7 @@ DB 시드와 앱 코드는 이 작업에서 바꾸지 않았습니다.
 | 렌즈 높이 B (DL-02~06) | 제품 사진의 전체 폭 대비 높이 비율로 계산. DL-01의 31 mm로 보정. 실물 측정 아님 | `[미검증]` |
 | 렌즈 높이·크기·무게 (DL-07~10) | 새로 정함 | `[가상]` |
 | 전체 폭 W | 2A + DBL + 7 (DL-01 도면과 같은 규칙) | 계산값 |
-| 무게 범위 | 티타늄 관측 9~21 g, 금속 10~14 g ([무게 관측](../data/20261211_weight_observations_v3.md)). DL-02(20 g)·DL-04(15 g)는 DB 값이라 관측 범위 끝이거나 약간 넘음 | `[확인 필요]` |
+| 무게 범위 | 티타늄 관측 9~21 g, 금속 10~14 g ([무게 관측](../../../research/data/20261211_weight_observations_v3.md)). DL-02(20 g)·DL-04(15 g)는 DB 값이라 관측 범위 끝이거나 약간 넘음 | `[확인 필요]` |
 | 도면 | 한 쪽짜리 요약 도면. 치수·공차·부품은 시연용 가정, 실물 측정 아님 | `[미검증]` |
 
 ## 6. 안경원 10곳

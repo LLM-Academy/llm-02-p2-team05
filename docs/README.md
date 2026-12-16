@@ -10,7 +10,7 @@
 | `plan/board/` | 기획 보드: `20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 공용 `board_v1.css`·`.js`, 7개 페이지를 합친 PDF `20261208_board_v1.pdf` |
 | `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`). 12/11 초안(팀 확인 전): 기능 목록 v2(`service/20261211_feature_list_v2.md`), 유저 스토리 v2(`service/20261211_user_stories_v2.md`), MVP 정의서 v2(`service/20261211_mvp_definition_v2.md`), 제작 계획 v1(`service/20261211_build_plan_v1.md`) |
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
-| `plan/persona/` | 페르소나 상세 프로필(`.md`·`.html`), JTBD |
+| `plan/persona/` | 페르소나 상세 프로필(`.md`·`.html`), JTBD. 시연 페르소나별 자료(12/16, 가상): `dalion_brand/`(김나래 대표: 브랜드·제품 10종 정리, 단가표·소개서·견적서·거래조건, 카톡·폰 메모), `mangwon_optical/`(박도윤 사장 망원 옵티컬: 매입 장부, 매장 소개서, 거래처 신청서, 상담 메모, 안경원 10곳 표). 제작 도면은 `design/dalion/` |
 | `plan/flow/` | 화면 맵(`20261208_screen_map_v1.html`), 유저 플로우와 화면 흐름도(`20261210_userflow_v2.md` (12/10 UPDATE, 이전 판 `backup/20261210_userflow_v4.md`), 이전 판 `20261209_userflow_v3.md`), 이용 흐름(`20261209_usage_flow_v1.md`), As-Is → To-Be 시나리오(`backup/20261209_scenario_v1.md`). 12/11 초안: 유저 플로우 v5(`20261211_userflow_v5.md`), 정보 구조와 스토리-화면 대응표 v1(`20261211_ia_v1.md`). 안경원 도매몰 유저 플로우와 화면 예시 구도 v1(`20261211_optical_mall_userflow_v1.html`), 화면 10개 기획서 v1(`20261211_optical_mall_screens_v1.html`), 브랜드 사장님 웹 화면 기획서 v1(`20261211_brand_screens_v1.html`). 12/14 시연 시나리오 v1: 안경 브랜드 대표님(`20261214_brand_scenario_v1.md`), 안경원 사장님(`20261214_optical_scenario_v1.md`). 그림은 `plan/images/` |
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`20261210_feedback_triage_v2.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg, 화면 캡처) |
@@ -22,8 +22,6 @@
 | `research/category/` | 안경 카테고리 기준 조사: 쇼핑몰별 분류 방식과 우리 기준 제안(`20261210_eyewear_category_v1.md`) |
 | `research/matching/` | 안경 생산 위탁업체(발주처) 매칭 기준과 후보 조사(`20261210_partner_matching_criteria_v1.md`) |
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용), 안경원 DB 보강 자료(12/15: 보강 CSV 11,005행·이미지 URL CSV·보강 결과 md, `20261215_optical_shops_*_v1`. 값은 텍스트 기반 추정) |
-| `research/dalion_brand/` | Dalion(김나래 대표, 가상) 시연 자료: 브랜드·제품 10종 정리(`20261216_demo_dalion_brand_v1.md`, `..._products_v1.csv`)와 사장님이 실제로 들고 있을 법한 자료(단가표 xlsx, 회사소개서·견적서·거래조건 pdf, 카톡 대화·폰 메모). 제작 도면은 `design/dalion/` |
-| `research/mangwon_optical/` | 망원 옵티컬(박도윤 사장, 가상) 시연 자료: 매입 장부 xlsx, 매장 소개서·거래처 등록 신청서 pdf, 상담 메모, 시험용 안경원 10곳 표(`20261216_demo_dalion_optical_shops_v1.csv`) |
 | `research/reference/` | 실제 안경 상세페이지 레퍼런스 91곳(`20261210_eyewear_detail_page_reference_v1.html`, 캡처는 `research/reference/images/eyewear_*`, 추가 조사와 실제 화면 레퍼런스 섹션 포함), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`), 상세페이지를 만드는 곳 경쟁사 통합본(`20261210_competitor_detail_page_merged_v1.html`). 영업 첫 연락에 사진을 넣는 방법(`20261214_sales_message_images_v1.md`). 나머지 레퍼런스 조사 자료는 `backup/`(`docs/research/reference/backup/`)로 옮겼습니다 |
 | `pitch/` | 중간 발표 자료 초안: 구성안(`outline.md`), 원고(`script.md`), 예상 질문(`qa.md`). 팀 확인 전 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
