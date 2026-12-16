@@ -331,3 +331,4 @@
 | 2026-12-16 | `so-jung0729` | fix/CI: dev → main 자동 승격이 병합 커밋 뒤에도 동작하도록 수정 | [#343](https://github.com/LLM-Academy/llm-02-p2-team05/pull/343) | [20261216_promote_dev_to_main_fix.md](conversations/20261216_promote_dev_to_main_fix.md) |
 | 2026-12-16 | `so-jung0729` | test/T8: 점검 항목 T8-01·02 ready 켬 | [#344](https://github.com/LLM-Academy/llm-02-p2-team05/pull/344) | [20261216_t8_ready_on.md](conversations/20261216_t8_ready_on.md) |
 | 2026-12-16 | `pmj1124` | feat/웹: 첫 화면을 빛줄기 안경 사진과 새 카드·브랜드·안경원 칸으로 바꿈 | [#345](https://github.com/LLM-Academy/llm-02-p2-team05/pull/345) | [20261216_web_home_hero.md](conversations/20261216_web_home_hero.md) |
+| 2026-12-16 | `seongjihan-19` | feat/안경원: 홈·목록·상세에 왼쪽 카테고리 고정, 홈 카드 문구 정리 | [#346](https://github.com/LLM-Academy/llm-02-p2-team05/pull/346) | [20261216_optical_home_category.md](conversations/20261216_optical_home_category.md) |
