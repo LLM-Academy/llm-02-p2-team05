@@ -1,0 +1,206 @@
+{
+  "_note": "T1 매칭 시험용 지어낸 안경과 안경원 A·B·C (웹 입력 모양: apps/web/js/match.js의 matchCrits·matchStock이 읽는 칸). 실제 업체 아님.",
+  "product": {
+    "name": "무영 M-07",
+    "type": "optical",
+    "shape": "round",
+    "rim": "full",
+    "material": "ti",
+    "weight": 14,
+    "colors": [
+      "black",
+      "silver"
+    ],
+    "price": "high",
+    "moq": 30,
+    "lead": 30,
+    "sample": "free"
+  },
+  "brand_target": [
+    "middle",
+    "senior"
+  ],
+  "shops": [
+    {
+      "id": "A",
+      "name": "가상 안경원 A",
+      "what": "가볍고 단단한 티타늄 안경을 찾는 40~60대 손님이 많은 안경 전문점",
+      "price": "high",
+      "ages": [
+        "middle",
+        "senior"
+      ],
+      "want": {
+        "type": [
+          "optical"
+        ],
+        "shape": [
+          "round"
+        ],
+        "rim": [
+          "full"
+        ],
+        "material": [
+          "ti"
+        ],
+        "weight": 16,
+        "color": [
+          "black"
+        ],
+        "moq": 50,
+        "lead": 45,
+        "sample": "free"
+      },
+      "stock": {
+        "type": [
+          "optical"
+        ],
+        "shape": [
+          "round"
+        ],
+        "rim": [
+          "full"
+        ],
+        "material": [
+          "ti"
+        ],
+        "color": [
+          "black",
+          "silver"
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "name": "가상 안경원 B",
+      "what": "티타늄도 들이지만 사각 테를 더 찾는 중가 안경 전문점",
+      "price": "mid",
+      "ages": [
+        "middle"
+      ],
+      "want": {
+        "type": [
+          "optical"
+        ],
+        "shape": [
+          "square"
+        ],
+        "rim": [
+          "half"
+        ],
+        "material": [
+          "ti",
+          "ac"
+        ],
+        "weight": 20,
+        "color": [
+          "brown"
+        ],
+        "moq": 40,
+        "lead": 20,
+        "sample": "any"
+      },
+      "stock": {
+        "type": [
+          "optical"
+        ],
+        "shape": [
+          "square"
+        ],
+        "material": [
+          "ac"
+        ],
+        "color": [
+          "brown"
+        ]
+      }
+    },
+    {
+      "id": "C",
+      "name": "가상 안경원 C",
+      "what": "어린이·학생 선글라스와 저가 스포츠 안경 위주",
+      "price": "low",
+      "ages": [
+        "kids"
+      ],
+      "want": {
+        "type": [
+          "sun",
+          "sport"
+        ],
+        "shape": [
+          "aviator"
+        ],
+        "rim": [
+          "rimless"
+        ],
+        "material": [
+          "tr"
+        ],
+        "weight": 10,
+        "color": [
+          "gold"
+        ],
+        "moq": 10,
+        "lead": 7
+      },
+      "stock": {
+        "type": [
+          "sun"
+        ],
+        "shape": [
+          "aviator"
+        ],
+        "rim": [
+          "rimless"
+        ],
+        "material": [
+          "tr"
+        ],
+        "color": [
+          "gold"
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "order": [
+      "A",
+      "B",
+      "C"
+    ],
+    "fit": {
+      "A": "맞음",
+      "B": "맞음",
+      "C": "조건 다름"
+    },
+    "hits": {
+      "A": [
+        "type",
+        "shape",
+        "rim",
+        "material",
+        "weight",
+        "color",
+        "price",
+        "moq",
+        "lead",
+        "sample",
+        "age"
+      ],
+      "B": [
+        "type",
+        "material",
+        "weight",
+        "moq",
+        "sample",
+        "age"
+      ],
+      "C": []
+    },
+    "style_cases": {
+      "T1-03": "안경원 쪽 style=착용감(fit)이면 14g 안경이 첫째, style=소재(material)면 티타늄만 (하네스 brand_match_style_*에서 씀)"
+    },
+    "unverified": "hits·fit은 match.js의 matchCrits·matchStock 규칙을 읽고 손으로 계산한 값. 실제 match.js로 돌려 맞추는 일은 T1 창 [미검증]"
+  }
+}

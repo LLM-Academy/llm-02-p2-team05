@@ -1,0 +1,21 @@
+{
+  "_note": "T5 홍보 메일 글 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T5",
+  "cases": [
+    {
+      "name": "message_basic",
+      "items": [
+        "T5-05"
+      ],
+      "route": "/ai/message",
+      "kind": "message",
+      "body": {
+        "facts": "$facts",
+        "shop": {
+          "name": "가상 안경원 가",
+          "area": "서울"
+        }
+      }
+    }
+  ]
+}

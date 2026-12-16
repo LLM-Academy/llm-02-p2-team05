@@ -1,8 +1,9 @@
 name: AI 하네스 (정해 둔 입력으로 AI 답 채점)
 
 # 관리자 앱(apps/admin) "테스트 실행"이 workflow_dispatch로 부릅니다. Actions 화면에서 직접 실행해도 됩니다 (그때는 run_id 비움).
-# 배포된 AI 서버에 지어낸 공장·판매처 입력(apps/server/tests/harness/cases_v1.json)을 보내고, 서버와 같은 규칙으로 채점합니다.
-# 실제 AI와 시험 계정의 하루 사용 횟수를 씁니다 (한 번에 시험 5개).
+# 배포된 AI 서버에 지어낸 공장·판매처 입력(apps/server/tests/harness/cases/t<번호>_*.json, 공통 값은 shared.json)을 보내고, 서버와 같은 규칙으로 채점합니다.
+# 실제 AI와 시험 계정의 하루 사용 횟수를 씁니다 (돌리는 시험 하나당 1번. ready:false 시험은 돌리지 않고 unimpl로만 기록).
+# AI 답 원문은 artifact harness-out.json에 남깁니다 (검토 작업이 이 파일에서만 읽음).
 # 필요한 Secrets: ADMIN_URL, ADMIN_REPORT_TOKEN, TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD, SUPABASE_PUBLISHABLE_KEY
 # 저장소 변수(선택): AI_HARNESS_HOSTS — 하네스를 돌려도 되는 AI 서버 주소 (쉼표로 여럿, 기본 4sight-eyewear.vercel.app)
 on:
@@ -12,6 +13,10 @@ on:
         description: 'AI 서버 주소 (https://...vercel.app)'
         required: true
         default: 'https://4sight-eyewear.vercel.app'
+      only:
+        description: '이 트랙만 (예: T1,T5). 비우면 전부'
+        required: false
+        default: ''
       run_id:
         description: '관리자 앱 실행 id (직접 실행이면 비움)'
         required: false
@@ -31,6 +36,7 @@ jobs:
     env:
       TARGET: ${{ inputs.target }}
       RUN_ID: ${{ inputs.run_id }}
+      ONLY: ${{ inputs.only }}
       ADMIN_URL: ${{ secrets.ADMIN_URL }}
       ADMIN_REPORT_TOKEN: ${{ secrets.ADMIN_REPORT_TOKEN }}
       GH_RUN_ID: ${{ github.run_id }}
@@ -52,8 +58,9 @@ jobs:
           ok_target = (u.scheme == "https" and host in allowed and u.path in ("", "/")
                        and not (u.username or u.password or u.port or u.query or u.fragment))
           ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", os.environ["RUN_ID"])
-          if not (ok_target and ok_run):
-              sys.exit(f"AI 서버 주소는 {sorted(allowed)} 중 하나여야 하고(저장소 변수 AI_HARNESS_HOSTS), run_id는 uuid여야 합니다.")
+          ok_only = re.fullmatch(r"(T\d{1,2}(,T\d{1,2})*)?", os.environ["ONLY"].upper().replace(" ", ""))
+          if not (ok_target and ok_run and ok_only):
+              sys.exit(f"AI 서버 주소는 {sorted(allowed)} 중 하나여야 하고(저장소 변수 AI_HARNESS_HOSTS), run_id는 uuid, only는 T1,T5 형식이어야 합니다.")
           EOF
 
       - name: 시작 알림
@@ -74,7 +81,7 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           TEST_ACCOUNT_EMAIL: ${{ secrets.TEST_ACCOUNT_EMAIL }}
           TEST_ACCOUNT_PASSWORD: ${{ secrets.TEST_ACCOUNT_PASSWORD }}
-        run: python tests/harness/run_harness.py --target "$TARGET" --out ../../harness.json
+        run: python tests/harness/run_harness.py --target "$TARGET" --only "$ONLY" --out ../../harness.json --ai-out ../../harness-out.json
 
       - name: 결과 요약
         if: always()
@@ -85,14 +92,25 @@ jobs:
           if not p.exists():
               print("결과 파일이 없습니다."); raise SystemExit
           r = json.loads(p.read_text(encoding="utf-8"))
-          print(f"## AI 하네스: {r['status']}\n\n| 시험 | 결과 | 점수 | ms | 이유 |\n| --- | --- | --- | --- | --- |")
+          print(f"## AI 하네스: {r['status']}\n\n| 트랙 | 시험 | 결과 | 점수 | ms | 이유 |\n| --- | --- | --- | --- | --- | --- |")
           for c in r["cases"]:
-              print(f"| {c['name']} | {c['status']} | {c.get('score', '')} | {c.get('ms', '')} | {c.get('message', '').replace('|', '/')[:200]} |")
+              print(f"| {c.get('detail', {}).get('track', '')} | {c['name']} | {c['status']} | {c.get('score') if c.get('score') is not None else ''} | {c.get('ms', '')} | {c.get('message', '').replace('|', '/')[:200]} |")
           EOF
 
       - name: 관리자 앱에 결과 보내기
         if: always()
         run: python3 .github/scripts/report_tests.py harness.json
+
+      - name: AI 답 원문과 결과 파일 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-out
+          path: |
+            harness-out.json
+            harness.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: 실패하면 워크플로도 실패
         run: python3 -c "import json,sys; sys.exit(json.load(open('harness.json'))['status'] != 'passed')"

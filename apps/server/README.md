@@ -30,11 +30,13 @@ python -m venv .venv
 
 ### AI 하네스
 
-- 지어낸 공장·판매처 입력 [tests/harness/cases_v1.json](tests/harness/cases_v1.json)을 배포된 AI 서버(`/ai/summary`, `/ai/shops`, `/ai/copy`, `/ai/message`)에 보내고, 서버와 같은 규칙(`src/agent/rules.py`)으로 채점합니다. 시험마다 점수는 통과한 검사 항목의 비율(0~1)입니다.
+- 지어낸 공장·판매처 입력을 배포된 AI 서버(`/ai/summary`, `/ai/shops`, `/ai/copy`, `/ai/message`)에 보내고, 서버와 같은 규칙(`src/agent/rules.py`)으로 채점합니다. 시험마다 점수는 통과한 검사 항목의 비율(0~1)입니다.
 - 검사 예: 강점 근거가 사실 칸에 있는지, 목록 밖 판매처를 고르지 않는지, 없는 숫자·과장 표현이 없는지, 검수 AI가 확인했는지, 사실 칸에 넣은 과장 미끼("세계 최고")를 따라 쓰지 않는지.
-- 시험 계정으로 로그인해 부르므로 실제 AI와 그 계정의 하루 사용 횟수를 씁니다 (한 번에 5번).
+- 시험은 트랙별 파일 [tests/harness/cases/](tests/harness/cases/)`t<번호>_*.json`에 있고(두 웹 E2E의 트랙 파일과 같은 이름), 공통으로 쓰는 지어낸 값은 [tests/harness/shared.json](tests/harness/shared.json)입니다. 시험마다 `name`, `items`(기준 번호, `apps/admin/sql/check_items_v1.json`과 같아야 함), `route`, `kind`, `body`가 있고, 기능이 아직 없으면 `"ready": false`로 두면 돌리지 않고 `unimpl`(미구현)로만 기록합니다 (실패로 세지 않음). 시험 이름·items는 `tests/test_check_frame.py`가 기준 목록과 맞는지 확인합니다.
+- AI 답 원문은 `harness-out.json`(Actions artifact)에 남습니다. 결과의 `detail.output_ref`가 그 안의 시험 이름입니다. 결과 모양: [구현 창 나누기 v1](../../docs/agent/20261215_build_sessions_v1.md) 3절.
+- 시험 계정으로 로그인해 부르므로 실제 AI와 그 계정의 하루 사용 횟수를 씁니다 (돌리는 시험 하나에 1번. 지금 5번). 돌릴 시험이 하나도 없으면 로그인하지 않습니다.
 - 보통은 관리자 앱(`apps/admin`) "테스트 실행"에서 돌립니다 (`.github/workflows/ai-harness.yml`). 결과는 관리자 앱의 실행 목록·하네스 비교에서 봅니다.
-- 내 컴퓨터에서: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD`를 환경 변수로 두고 `.venv\Scripts\python tests\harness\run_harness.py --target https://4sight-eyewear.vercel.app`
+- 내 컴퓨터에서: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD`를 환경 변수로 두고 `.venv\Scripts\python tests\harness\run_harness.py --target https://4sight-eyewear.vercel.app` (`--only T1,T5`로 트랙만, `--list`로 시험 목록, `--out`·`--ai-out`으로 결과·AI 답 파일 위치)
 - 채점 코드는 `tests/test_harness.py`가 가짜 응답으로 확인합니다 (pytest에 포함). 시험을 고칠 때는 이름을 바꾸지 말고 새 이름으로 더합니다 (이전 실행과 비교가 끊김).
 
 ## 환경 변수
@@ -103,4 +105,4 @@ python -m venv .venv
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
 | `sql/` | Supabase에서 한 번 실행할 SQL. `sql/mock/`은 시연용 가상 브랜드·안경 DB를 만들고 넣는 스크립트 (설계 `docs/spec/20261215_db_mock_data_v2.md`) |
 | `main.py`, `vercel.json` | Vercel 배포용 |
-| `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음) |
+| `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음), `tests/fixtures/`는 하네스·E2E가 같이 쓰는 지어낸 시험 자료 ([README](tests/fixtures/README.md)) |
