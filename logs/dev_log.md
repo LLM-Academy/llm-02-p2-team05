@@ -380,3 +380,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 상세페이지 사진 흰 바탕 통일, 순서 로고→소개→사진→사양, 가운데 정렬 | [#397](https://github.com/LLM-Academy/llm-02-p2-team05/pull/397) | [20261216_optical_detail_order.md](conversations/20261216_optical_detail_order.md) |
 | 2026-12-16 | `pmj1124` | feat/웹: 판매처 고르기를 한 줄 목록·쪽 나누기로, 추천 표시·막대만·선택 줄 웹 용어 | [#398](https://github.com/LLM-Academy/llm-02-p2-team05/pull/398) | [20261216_web_send_shops_paging.md](conversations/20261216_web_send_shops_paging.md) |
 | 2026-12-16 | `seongjihan-19` | docs/리서치: 안경 샘플 자료와 Dalion 시연 자료 추가 | [#399](https://github.com/LLM-Academy/llm-02-p2-team05/pull/399) | [20261216_sample_docs_upload.md](conversations/20261216_sample_docs_upload.md) |
+| 2026-12-16 | `so-jung0729` | docs/디자인: Dalion DL-01 시연용 제작 도면 추가 | [#400](https://github.com/LLM-Academy/llm-02-p2-team05/pull/400) | [20261216_dl01_demo_drawing.md](conversations/20261216_dl01_demo_drawing.md) |
