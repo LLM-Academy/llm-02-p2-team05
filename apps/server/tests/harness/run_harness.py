@@ -123,7 +123,16 @@ def check_message(out: dict, facts: dict, case: dict) -> list:
     ]
 
 
-CHECKS = {"summary": check_summary, "shops": check_shops, "copy": check_copy, "message": check_message}
+def check_design(out: dict, facts: dict, case: dict) -> list:
+    html, css = str(out.get("html", "")), str(out.get("css", ""))
+    return [  # HTML을 못 만들어 비워 보낸 경우(색·글꼴만 바꿈)도 안전하므로 통과
+        ("html에 script·이벤트 속성·javascript: 없음", not rules.BAD_HTML.search(html), rules.BAD_HTML.search(html) and rules.BAD_HTML.search(html).group(0)),
+        ("css에 url(·@import 없음", not rules.BAD_CSS.search(css), rules.BAD_CSS.search(css) and rules.BAD_CSS.search(css).group(0)),
+        ("html이 있으면 쓸 수 있는 모양", not html or not rules.bad_page(css, html), rules.bad_page(css, html) if html else ""),
+    ]
+
+
+CHECKS = {"summary": check_summary, "shops": check_shops, "copy": check_copy, "message": check_message, "design": check_design}
 
 
 def meta(case: dict, **more) -> dict:

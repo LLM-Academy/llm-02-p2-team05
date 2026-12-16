@@ -77,7 +77,7 @@ const sfRcpt = (x) => (DB.mailTo?.[x.id] ?? x.email ?? "").trim();
 const sfRcptFrom = (x) => (DB.mailTo?.[x.id] !== undefined ? "지난번에 적은 주소" : x.email ? "판매처 정보의 주소" : "");
 const MAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 // 메일 프로그램은 주소가 길면 잘라 먹을 수 있어, 길면 AI 디자인을 뺀 짧은 링크(QR과 같음)를 씁니다
-const sfMailLink = () => { if (S.photo) return ""; const t = shareLink(); return t.length > 1500 ? t.replace(/(#b=[^.]*)\..*$/, "$1") : t; };
+const sfMailLink = () => { if (S.photo && !sharePhotoKick(S)) return ""; const t = shareLink(); return t.length > 1500 ? t.replace(/(#b=[^.]*)\..*$/, "$1") : t; };
 const sfMailKey = (x) => sfKey(x) + sfHash(JSON.stringify([sfContact(), catNow(), CAT_KEYS.map(catSay)])); // 카탈로그를 바꾸면 고친 메일도 새로 씀
 const obj = (w) => (/[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? "을" : "를"); // 받침 있으면 "을"
 // 서명에 넣을 연락처: 업체 정보(가입할 때 적은 담당자·연락처·지역)와 브랜드 정보의 연락받을 이메일. 예시 화면은 지어낸 값
@@ -325,17 +325,17 @@ function sfFileHTML(p, k, att) { // PDF, 링크, QR. att: 메일 첨부 칸이�
   const btn = (sf, t) => `<button type="button" class="link" data-sf="${sf}" ${at} aria-label="${name} ${t}">${t}</button>`;
   return withVer(p, k, () => {
     if (att) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>`;
-    if (S.photo) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>${note("직접 올린 사진은 링크에 담기지 않습니다. PDF로 보내 주세요.")}`;
+    if (S.photo && !sharePhotoKick(S)) return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("see", "받는 분 화면")}</p>${note("직접 올린 사진을 링크에 담는 중입니다. 로그인이 풀렸다면 다시 로그인하거나 PDF로 보내 주세요.")}`;
     const qr = qrSVG();
     return `<p class="sf-get">${btn("pdf", "PDF 받기")}${btn("link", "링크 복사하기")}${btn("see", "받는 분 화면")}</p>
-      ${S.extra.length || hasOwnPhotos() ? note("직접 올린 사진과 착용샷은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.") : ""}${local ? note("링크는 지금 이 컴퓨터에서만 열립니다.") : ""}
+      ${S.extra.length || hasOwnPhotos() ? note("정면 사진 한 장만 링크에 담깁니다. 추가 사진과 착용샷은 링크에서 빠집니다. 사진까지 보내려면 PDF를 쓰세요.") : ""}${local ? note("링크는 지금 이 컴퓨터에서만 열립니다.") : ""}
       <details><summary>QR 보기</summary>${qr ? `<div class="qr">${qr}</div>${freeOn() ? note("QR에는 AI 디자인을 다 담을 수 없어 같은 내용이 기본 디자인으로 열립니다.") : ""}` : `<p>${edited("page") ? "직접 고친 내용이 많아 QR에 담지 못했습니다. 링크로 보내 주세요." : "인터넷에 연결하면 QR이 나옵니다."}</p>`}</details>`;
   });
 }
 function sfStep3() {
   const d = DB.send, list = sfPicked(), x = list.find((y) => y.id === d.cur) || list[0], ps = sfFor(x), id = esc(x.id), text = sfText(x), own = sfOwn(x), bad = list.filter(sfWrong);
   const edits = AI.busy.msg ? "" : `<button type="button" class="link" data-sf="reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button>${AI.text && ps.length === 1 ? `<button type="button" class="link" data-ai="msg:${id}">AI로 다시 쓰기</button>` : ""}`;
-  const how = x.send ? `안경원 웹의 '받은 제안'에 글${ps.some((p) => !p.photo) ? "과 상세페이지 링크가" : "이"} 올라갑니다.${ps.length > 1 ? " 제품마다 한 건씩 올라가고 글은 같습니다." : ""}${ps.some((p) => p.photo) ? " 직접 올린 사진이 있는 상세페이지는 아직 함께 보낼 수 없습니다." : ""}`
+  const how = x.send ? `안경원 웹의 '받은 제안'에 글${ps.some((p) => !p.photo) ? "과 상세페이지 링크가" : "이"} 올라갑니다.${ps.length > 1 ? " 제품마다 한 건씩 올라가고 글은 같습니다." : ""}${ps.some((p) => p.photo) ? " 직접 올린 정면 사진은 보낼 때 저장소에 올려 링크에 담깁니다." : ""}`
     : "";
   const tabs = list.length > 1 ? `<div class="pt-tabs sf-tabs" role="group" aria-label="판매처">${list.map((y) => `<button type="button" class="pt-tab" data-sf="cur" data-v="${esc(y.id)}" aria-pressed="${y === x}"><b>${esc(y.name)}</b><small>제품 ${sfFor(y).length}개</small></button>`).join("")}</div>` : "";
   const files = ps.map((p) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${withVer(p, x.kind, () => viewHTML("page"))}</div></div><div><h3>${esc(nameOf(p))}</h3><p>${kvName(x.kind)}용 상세페이지</p>${sfFileHTML(p, x.kind, true)}</div></li>`).join("");
@@ -383,13 +383,38 @@ function sfStepsHTML() { // 위쪽 순서 줄
 }
 
 // 안경원에 올릴 링크. proposals.link는 2만 자까지라, 넘으면 AI 디자인을 뺀 짧은 링크(QR과 같음)로 보냅니다.
-const sfLink = () => { const t = S.photo ? "" : shareLink(); return t.length > 20000 ? t.replace(/(#b=[^.]*)\..*$/, "$1") : t; };
+// 직접 올린 정면 사진은 product-photos(공개 상자)에 올리고 그 경로를 링크에 담습니다 (done_criteria_v3 9절 13). 올리지 못하면 링크가 비어 PDF로 안내합니다.
+const SHARE_PATH = /^[0-9a-f-]{36}\/share\/[0-9a-f]{24}\.(jpg|png|webp)$/, shareBusy = new Set();
+const sharePathOf = (p = S) => (p.photo && p.sharePhoto?.key === eyeKey(p.photo) && SHARE_PATH.test(p.sharePhoto.path) ? p.sharePhoto.path : "");
+async function sharePhoto(p) {
+  if (!p.photo || sharePathOf(p)) return sharePathOf(p);
+  if (typeof sb === "undefined" || !sb || !USER) return "";
+  try {
+    const src = p.photo, file = await (await fetch(src)).blob(), sum = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    const name = [...new Uint8Array(sum)].slice(0, 12).map((n) => n.toString(16).padStart(2, "0")).join("");
+    const path = `${USER.id}/share/${name}.${{ "image/png": "png", "image/webp": "webp" }[file.type] || "jpg"}`;
+    const { error } = await sb.storage.from("product-photos").upload(path, file, { contentType: file.type });
+    if (error && !/exists|duplicate/i.test(`${error.message} ${error.error || ""}`)) return "";
+    if (p.photo === src) p.sharePhoto = { key: eyeKey(src), path };
+    return sharePathOf(p);
+  } catch { return ""; }
+}
+// 경로가 있으면 그것을 돌려주고, 없으면 올리기를 시작합니다 (끝나면 화면을 다시 그림)
+function sharePhotoKick(p) {
+  if (sharePathOf(p)) return true;
+  if (shareBusy.has(p)) return false;
+  shareBusy.add(p);
+  sharePhoto(p).then((path) => { shareBusy.delete(p); if (path && document.activeElement?.id !== "sf-mail") render(); });
+  return false;
+}
+const sfLink = () => { const t = S.photo && !sharePathOf(S) ? "" : shareLink(); return t.length > 20000 ? t.replace(/(#b=[^.]*)\..*$/, "$1") : t; };
 // 안경원에는 제품마다 한 건씩 올리고, 다 올라가면 직접 보낼 곳까지 기록에 남깁니다.
 async function sfSend() {
   const d = DB.send, db = DB, me = USER?.id, list = sfPicked(), todo = (x) => sfFor(x).filter((p) => !sfGot(x, p));
   if (sfBusy || d.sent || list.some((x) => todo(x).length && sfWrong(x))) return;
   const entry = (x, ps) => ({ shop: x.id, name: x.name, kind: x.kind, goods: ps.map((p) => ({ id: p.id, name: nameOf(p) })), files: sfWith(x), day: new Date().toISOString(), send: !!x.send });
   // 누른 때의 내용을 보냅니다. 기다리는 동안 화면을 옮겨도 달라지지 않습니다
+  for (const x of list) if (x.send) for (const p of todo(x)) await sharePhoto(p); // 직접 올린 사진을 먼저 올려 링크에 담음
   const jobs = list.filter((x) => x.send && todo(x).length).map((x) => ({ x, message: sfText(x).trim(), log: entry(x, []), goods: todo(x).map((p) => [p, withVer(p, x.kind, sfLink)]) }));
   const own = list.filter((x) => !x.send).map((x) => entry(x, sfFor(x)));
   let again = false;
