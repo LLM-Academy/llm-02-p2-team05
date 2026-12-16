@@ -86,6 +86,9 @@ a.main:hover { background: var(--ink-2); }
 .tag { display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--warm-2); color: var(--ink-2); font-size: 13px; font-weight: 500; font-style: normal; vertical-align: middle; }
 .tag.new { background: var(--new-soft); color: var(--new); }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
+/* 새 제안·읽음 표시: 둘 다 초록. 새 제안은 초록을 채우고, 읽음은 초록 테두리만 둠 */
+.tag.fresh { background: var(--ok); color: var(--on-ink); }
+.tag.seen { background: var(--white); color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
 .mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-size: 17px; font-weight: 700; }
 .mark.lg { width: 72px; height: 72px; font-size: 26px; }
 .mark.logo { width: auto; min-width: 48px; height: 48px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -917,9 +920,19 @@ h3.sec-h { justify-content: flex-start; }
 /* 내 매장: 네 제목(받은 제안, 보낸 문의, 매장 정보, 로그인 방법)을 같은 크기로, 화살표는 제목 옆 */
 #my .inbox-pair h2, #my-info .sec-h h2, #my .links .sec-h h2 { font-size: 20px; }
 #my details.card > summary.sec-h { justify-content: flex-start; align-items: center; }
+/* 내 매장: 매장 정보와 찾는 안경은 받은 제안·보낸 문의와 같은 두 칸으로 나란히 둡니다. 기본은 펼친 채로 시작하고, 제목 오른쪽의 접기 버튼으로 접습니다 (summary라 키보드로도 됨) */
+#my .pair-card { min-width: 0; }
+#my .pair-card > summary.sec-h { margin-bottom: 16px; cursor: pointer; }
+#my .pair-card:not([open]) > summary.sec-h { margin-bottom: 0; }
+#my .pair-card > summary::after { content: "접기"; flex: none; margin-left: auto; padding: 6px 14px; border-radius: var(--r-pill); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: 14px; font-weight: 500; line-height: 1.3; }
+#my .pair-card:not([open]) > summary::after { content: "펼치기"; }
+#my .pair-card > summary:hover::after { background: var(--warm); }
+#my .pair-card > summary:focus-visible { outline: 2px solid var(--anodised); outline-offset: 4px; border-radius: var(--r-sm); }
 /* 내 매장 미리보기의 "더 보기" 버튼 (화면 크기와 상관없이 보임) */
 .my-more { display: block; width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--white); color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; }
 .my-more:hover { background: var(--warm); }
+/* 받은 제안·보낸 문의 박스의 더 보기: 제목 줄 오른쪽 위에 작게 */
+.sec-h .my-more { display: inline-flex; align-items: center; width: auto; margin: 0; padding: 6px 14px; white-space: nowrap; flex: none; text-decoration: none; }
 /* 제안·문의 페이지: 받은 제안과 보낸 문의를 칸 형식으로 */
 .inbox-cards .plist, .inbox-cards .sent { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .inbox-cards .plist li, .inbox-cards .sent li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
@@ -937,19 +950,20 @@ h3.sec-h { justify-content: flex-start; }
 .my-upload h3 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
 .my-upload p { margin: 6px 0; }
 .my-upload .acts { margin: 14px 0; }
-.my-upload .acts .main { background: var(--anodised, #4e5d69); color: #fff; min-width: 140px; min-height: 40px; }
+.my-upload .acts .main { background: var(--anodised, #4e5d69); color: #fff; min-height: 44px; margin: 0; font-size: 14px; align-items: center; justify-content: center; } /* 크기는 옆 "매장 사진으로 분위기 읽기"(44px 높이, 14px 글자)와 같음 */
+.my-upload .acts > button { height: 44px; min-height: 44px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
 .my-upload details { margin: 10px 0; }
 .my-upload summary { cursor: pointer; color: var(--ink-2); }
 .my-upload textarea { width: 100%; margin-top: 8px; }
 .my-upload .ai-small { font-size: 13px; color: var(--sub); }
 /* 파일 올리기 버튼은 글자 크기만큼, 글을 붙여 넣기와 세부 정보 적기는 ▶ 표시 */
-.my-upload .acts .main { display: inline-flex; width: auto; min-width: 0; padding: 0 20px; }
+.my-upload .acts .main { display: inline-flex; width: auto; min-width: 0; padding: 0 14px; }
 .my-upload details > summary::before, .my-detail > summary::before { content: "▶"; display: inline-block; margin-right: 8px; font-size: 11px; color: var(--sub); }
 .my-upload details[open] > summary::before, .my-detail[open] > summary::before { content: "▼"; }
 .my-detail { margin: 16px 0 8px; }
 .my-detail > summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font-size: 15px; }
 .my-detail[open] > summary { margin-bottom: 12px; }
-.my-upload .acts { display: flex; justify-content: flex-start; }
+.my-upload .acts { display: flex; justify-content: flex-start; align-items: center; }
 
 /* 제품 사진: 칸 비율을 지키며 안에 맞춤 (찌그러짐·확대 차이 줄이기) */
 img.art { object-fit: contain; }

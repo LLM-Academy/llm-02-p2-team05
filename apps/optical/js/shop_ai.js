@@ -235,13 +235,13 @@ function readFill(keys) {
   const f = $("#my-form"), o = AI.read;
   if (!f) return;
   $("#my-info")?.setAttribute("open", "");
-  f.querySelector(".my-detail")?.setAttribute("open", "");
   const tick = (name, vals) => f.querySelectorAll(`[name="${name}"]`).forEach((i) => { i.checked = vals.includes(i.value); });
   if (keys.includes("area") && f.elements.area) f.elements.area.value = o.area;
   if (keys.includes("ages")) tick("ages", o.ages);
   if (keys.includes("price")) tick("price", [o.price]);
   if (keys.includes("style")) tick("style", o.style);
   aiClose();
+  openShopDlg(); // 채운 값은 세부 정보 창에서 바로 보고 고칩니다
   f.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -278,7 +278,7 @@ document.addEventListener("click", async (e) => {
   if (what === "upload") return $("#ai-files")?.click();
   if (what === "paste") { const t = $("#ai-paste")?.value.trim(); return t ? readStart([], t) : null; }
   if (what === "intro") return introStart();
-  if (what === "iyes") { const t = $("#my-form [name=intro]"); if (t) t.value = AI.intro.slice(0, 200); return aiClose(); }
+  if (what === "iyes") { const t = $("#my-form [name=intro]"); if (t) t.value = AI.intro.slice(0, 200); aiClose(); return openShopDlg(); }
   if (what === "lyes") return lookSave();
   if (what === "pyes") return photoSave(arg);
   if (what === "skip") { AI.done[arg] = "skip"; return aiDraw(); }
