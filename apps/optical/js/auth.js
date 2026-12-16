@@ -204,9 +204,11 @@ function openShopEditor() {
   document.body.insertAdjacentHTML("beforeend", `<dialog id="shop-pop" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-pop-h">
     <form id="shop-pop-form" novalidate>
       <div class="pop-top"><h2 id="shop-pop-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
-      <fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
-      ${shopDetailHTML(shop)}
-      <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
+      <div class="dlg-body">
+        <fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
+        ${shopDetailHTML(shop)}
+        <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
+      </div>
       <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div>
     </form></dialog>`);
   $("#shop-pop").showModal();
@@ -225,9 +227,9 @@ function drawMy() {
       <details><summary>글을 붙여 넣기</summary><textarea id="ai-paste" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 매장 소개를 붙여 넣으세요…"></textarea><p class="acts"><button type="button" class="sub sm" data-ai="paste">글 읽기</button></p></details>
       <ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul></section>
       <p class="acts"><button type="button" class="sub sm" data-do="shop-open">세부 정보 수정</button></p>
-      <dialog id="shop-dlg" class="want-dlg shop-dlg" aria-labelledby="shop-dlg-h"><h2 id="shop-dlg-h">세부 정보 수정</h2>
-      ${shopDetailHTML(shop, true)}
-      <div class="w-acts"><button type="button" class="sub" data-do="shop-close">닫기</button><button type="submit" class="main-btn">저장하기</button></div></dialog>
+      <dialog id="shop-dlg" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-dlg-h"><div class="pop-top"><h2 id="shop-dlg-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
+      <div class="dlg-body">${shopDetailHTML(shop, true)}</div>
+      <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div></dialog>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
     ${wantsSlot()}</div><details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
