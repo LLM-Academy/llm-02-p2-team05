@@ -5702,3 +5702,17 @@
 - 미확인
     - | 3 | 실제 AI·로그인 상태의 운영 화면 | - | 미확인 |
     - | 4 | 휴대폰 화면 | 문서대로 만들지 않음 | 미확인 |
+
+### [#386](https://github.com/LLM-Academy/llm-02-p2-team05/pull/386) fix/optical: 브랜드 이야기 글머리 목록이 화면을 덮던 문제 고침
+
+- `seongjihan-19` · `fix/optical-brand-bullets` → `dev` · 14:34 병합 · 파일 3개 · +47 −5
+- 대화 기록: [20261216_optical_brand_bullets.md](conversations/20261216_optical_brand_bullets.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 이야기의 공장 설비 목록과 품질 기준 목록에 `bullets` 클래스를 주고, CSS 선택자를 `.bstory .bullets`로 바꿨습니다.
+
+    **왜 바꿨나**
+    이 목록들이 홈 배너 점 표시용 `.dots`(absolute, flex)를 같이 써서, 목록이 페이지 왼쪽 끝에 가로로 펼쳐지며 사이드바와 제품 카드 위로 겹쳤습니다. 공통 `.dots`는 그대로 둬서 홈 배너에는 영향이 없습니다.
+- 미확인
+    - | 4 | 배포 사이트에서 실제 데이터로 확인한다 | 병합 후 4sight-optical.vercel.app에서 확인 | 미확인 |
