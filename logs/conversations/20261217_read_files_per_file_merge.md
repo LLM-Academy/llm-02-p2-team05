@@ -3,7 +3,7 @@
 - 날짜: 2026-12-17
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `fix/server-gemini-keys-read-per-file` / #[확인 필요]
+- 브랜치 / PR: `fix/server-gemini-keys-read-per-file` / #441
 
 ## 요청
 - 브랜드 정보 "파일 올리기"에서 "AI가 답하지 못했습니다 (400)"이 난다. 키는 제대로 넣었다.
