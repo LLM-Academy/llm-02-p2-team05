@@ -39,8 +39,8 @@ env:
 
 jobs:
   deploy:
-    # PR에서는 배포하지 않습니다 (push·수동 실행에서만).
-    if: github.event_name != 'pull_request'
+    # 배포(운영·미리보기 모두)는 main에서만 합니다. PR과 다른 브랜치의 수동 실행에서는 건너뜁니다.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
