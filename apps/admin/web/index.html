@@ -59,11 +59,38 @@
       <div class="row"><button id="blocked-retry" type="button" hidden>다시 시도</button><button id="out2" class="ghost" type="button">로그아웃</button></div>
     </section>
 
-    <div id="app" hidden>
+    <!-- 처음부터 보이는 뼈대(홈 화면 모양). 자바스크립트가 로그인과 데이터를 확인한 뒤 같은 자리에 실제 값을 넣습니다. -->
+    <div id="app">
       <div id="sub" class="sub"></div>
       <p id="rolehint" class="hint" hidden></p>
       <p id="msg" class="msg"></p>
-      <div id="view"></div>
+      <div id="view" data-skeleton="home">
+        <div class="card" id="home-live"><h2>지금 움직이는 것</h2><p class="hint">확인 중…</p></div>
+        <div class="card"><h2>완료 현황</h2><p class="hint">확인 중…</p></div>
+        <div class="grid2">
+          <div class="card"><h2>지금 점검</h2><p class="hint">확인 중…</p></div>
+          <div class="card"><h2>내가 할 일</h2><p class="hint">확인 중…</p></div>
+        </div>
+        <div class="card"><h2>메인 기능</h2>
+          <div class="tracks">
+            <div class="track"><div class="track-head"><b>T1 매칭</b></div><p class="hint">확인 중…</p></div>
+            <div class="track"><div class="track-head"><b>T2 파일 → 글 뽑기 → 추천</b></div><p class="hint">확인 중…</p></div>
+            <div class="track"><div class="track-head"><b>T3 상세페이지</b></div><p class="hint">확인 중…</p></div>
+            <div class="track"><div class="track-head"><b>T5 홍보 메일</b></div><p class="hint">확인 중…</p></div>
+          </div>
+        </div>
+        <div class="card"><h2>부가 기능</h2>
+          <div class="tracks">
+            <div class="track small"><b>T4 카탈로그</b></div>
+            <div class="track small"><b>T6 두 웹 연결</b></div>
+            <div class="track small"><b>T7 계정</b></div>
+            <div class="track small"><b>T8 매장 사진 → 매장 정보</b></div>
+            <div class="track small"><b>T9 제품군·이미지</b></div>
+            <div class="track small"><b>T10 UI 평가</b></div>
+          </div>
+        </div>
+        <div class="card"><h2>최근 일</h2><p class="hint">확인 중…</p></div>
+      </div>
     </div>
   </main>
   <aside id="panel" class="panel" hidden aria-label="자세히"></aside>

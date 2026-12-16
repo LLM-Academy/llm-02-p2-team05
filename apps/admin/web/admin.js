@@ -149,17 +149,19 @@ async function go(menu, tab, arg) {
   lastHash = hashOf(menu, tab, arg);
   if (location.hash !== lastHash) location.hash = lastHash;
   say("");
+  // 처음 화면(홈)은 HTML 뼈대가 이미 보이므로, 데이터가 올 때까지 뼈대를 그대로 둡니다.
+  const keepSkeleton = view.dataset.skeleton === "home" && menu === "home";
   // 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
   const wait = el("p", { class: "hint" }, "불러오는 중...");
-  view.replaceChildren(wait);
+  if (keepSkeleton) view.prepend(wait); else view.replaceChildren(wait);
   const t0 = Date.now();
   const count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
   try {
     const screen = SCREENS[`${menu}/${tab}`] || SCREENS[tab];
     const out = await screen(arg);
-    if (MENU === menu && TAB === tab) view.replaceChildren(out); // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
+    if (MENU === menu && TAB === tab) { view.replaceChildren(out); delete view.dataset.skeleton; } // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
   } catch (e) {
-    if (MENU === menu && TAB === tab) { view.replaceChildren(); say(e.message); }
+    if (MENU === menu && TAB === tab) { view.replaceChildren(); delete view.dataset.skeleton; say(e.message); }
   } finally {
     clearInterval(count);
   }
