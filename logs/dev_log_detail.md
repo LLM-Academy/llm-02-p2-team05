@@ -6231,3 +6231,24 @@
     - | 9 | 카탈로그 AI 생성 중 큰 화면 | 예시 화면(`?screen=cata`)에서 생성 중 상태로 그림 | 통과 (실제 AI 생성은 미확인) |
     - | 11 | e2e (`apps/web/tests/e2e`) | - | 미확인 |
     - | 12 | 실제 로그인(Supabase)에서 `?w=` 주소 열기 | - | 미확인 |
+
+### [#419](https://github.com/LLM-Academy/llm-02-p2-team05/pull/419) feat/웹: 작업 DB 자동 저장, 끌어다 놓기, 파일 종류 확대, 도매몰 조회 개선
+
+- `so-jung0729` · `feat/web-db-autosave` → `dev` · 21:25 병합 · 파일 23개 · +638 −16
+- 대화 기록: [20261216_work_autosave.md](conversations/20261216_work_autosave.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 브랜드 웹: 로그인 계정의 작업(브랜드 정보·제품·상세페이지·카탈로그·사진)을 DB(`brand_works`, `brand_work_items`, 비공개 `work-photos`)에 자동 저장하고 다른 기기에서 복원. 저장 상태를 왼쪽 아래에 표시.
+    - 로그인 직후 읽기 전의 빈 값이 이 브라우저의 저장된 작업을 덮어쓰던 버그 수정.
+    - 브랜드·안경원 웹 모두 끌어다 놓기 추가. 서버가 읽는 파일 종류 확대 (마크다운·JSON·HTML·ODT, DXF·SVG 도면, STL·OBJ·STEP 3D).
+    - 안경원 웹의 도매몰 제품 조회를 동시 3개에서 순서대로 1개로, 재시도 간격 확대. `pages_in_mall` 색인 추가.
+
+    **왜 바꿨나**
+    - 작업이 `localStorage`에만 있어 서버에 올라간 적이 없었음. 로그에서 `publish_product` 요청 0건.
+    - 도매몰 제품 조회가 3초 제한(statement timeout)을 넘겨 24시간 중 5건 실패 (동시 요청이 겹칠 때).
+
+    **리뷰어가 볼 것**
+    - Supabase 4sight에 `apps/server/sql/brand_works_v1.sql`, `mall_read_index_v1.sql`을 이미 적용함 (추가만 했고 기존 표·정책은 그대로).
+    - 색인이 시간 초과를 얼마나 줄이는지는 측정하지 못함 [미검증]. 정책 변경·제한 시간 변경은 하지 않음.
+    - 안경원 웹의 자동 저장은 이미 DB 표에 직접 저장하는 구조라 붙이지 않음 [확인 필요].
