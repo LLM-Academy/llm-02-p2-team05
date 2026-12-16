@@ -298,6 +298,7 @@ function onUser(user) {
   const id = USER.id;
   memWait = new Promise((done) => setTimeout(async () => {
     const m = await loadMem(id);
+    if (USER?.id === id) await cloudLoad(id); // 서버의 작업을 먼저 합친 뒤 화면을 그림
     if (USER?.id === id) { MEM = m; userReady(before); }
     done();
   }));

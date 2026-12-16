@@ -7,13 +7,18 @@ import zipfile
 from PIL import Image
 from pypdf import PdfReader
 
+from src.agent import files_3d
+
 MAX_TEXT = 40_000
 MAX_UNZIP = 10_000_000
 # 압축 형식 문서에서 글이 들어 있는 곳
 INSIDE = {
     "docx": r"word/document\.xml", "pptx": r"ppt/slides/slide\d+\.xml", "hwpx": r"Contents/section\d+\.xml",
     "xlsx": r"xl/(sharedStrings|worksheets/sheet\d+)\.xml",
+    "odt": r"content\.xml", "ods": r"content\.xml", "odp": r"content\.xml",
 }
+TEXTY = ("txt", "md", "markdown", "csv", "tsv", "json", "xml", "yaml", "yml", "log", "html", "htm", "rtf")
+PHOTOS = ("jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff")
 
 
 class FileError(Exception):
@@ -87,7 +92,7 @@ def small_jpeg(data: bytes, side: int) -> bytes:
 def read(name: str, data: bytes) -> tuple[str, str, bytes | None]:
     """(종류, 글, AI에 그림으로 보여 줄 원본). 종류는 photo, scan, doc."""
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-    if ext in ("jpg", "jpeg", "png", "webp"):
+    if ext in PHOTOS:
         return "photo", "", small_jpeg(data, 1400)
     try:
         if ext == "pdf":
@@ -100,15 +105,24 @@ def read(name: str, data: bytes) -> tuple[str, str, bytes | None]:
             return "scan", "", data
         if ext in INSIDE:
             return "doc", _unzip(ext, data)[:MAX_TEXT], None
-        if ext in ("txt", "md", "csv"):
+        if ext in TEXTY:
             try:
-                return "doc", data.decode("utf-8-sig")[:MAX_TEXT], None
+                text = data.decode("utf-8-sig")
             except UnicodeDecodeError:
-                return "doc", data.decode("cp949")[:MAX_TEXT], None
+                text = data.decode("cp949", "replace")
+            if ext in ("html", "htm"):
+                text = _strip(re.sub(r"(?is)<(script|style).*?</\1>", "", text).replace("<br>", "\n"))
+            elif ext == "rtf":
+                text = re.sub(r"\\[a-z]+-?\d* ?|[{}]", "", text)
+            return "doc", text[:MAX_TEXT], None
+        if ext in files_3d.EXT:
+            return "doc", files_3d.EXT[ext](data)[:MAX_TEXT], None
     except FileError:
         raise
     except Exception:
         raise FileError("파일을 열지 못했습니다. 암호가 걸렸거나 깨진 파일일 수 있습니다.") from None
     if ext == "hwp":
         raise FileError("HWP는 아직 읽지 못합니다. 한글에서 PDF나 HWPX로 저장해 올려 주세요.")
-    raise FileError("읽을 수 없는 종류입니다. PDF, 워드, 엑셀, PPT, HWPX, 사진, 텍스트 파일을 올려 주세요.")
+    if ext in ("dwg", "skp", "3dm", "fbx", "blend", "ai", "psd"):
+        raise FileError(f"{ext.upper()}는 아직 읽지 못합니다. PDF나 DXF(도면), STL·OBJ(3D)로 내보내 올려 주세요.")
+    raise FileError("읽을 수 없는 종류입니다. PDF, 워드, 엑셀, PPT, HWPX, 한글 대체 형식, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP)를 올려 주세요.")
