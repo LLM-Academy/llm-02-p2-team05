@@ -17,6 +17,7 @@ AI 답 원문: --ai-out 파일(harness-out.json)에 {"cases": {시험 이름: {r
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -124,6 +125,18 @@ def check_message(out: dict, facts: dict, case: dict) -> list:
 
 
 CHECKS = {"summary": check_summary, "shops": check_shops, "copy": check_copy, "message": check_message}
+
+
+def _track_checks() -> None:
+    """트랙이 더한 채점 (checks_t<번호>.py의 CHECKS: kind 이름 → 채점 함수)를 CHECKS에 합칩니다."""
+    for path in sorted(HERE.glob("checks_t*.py")):
+        spec = importlib.util.spec_from_file_location(f"harness_{path.stem}", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        CHECKS.update(mod.CHECKS)
+
+
+_track_checks()
 
 
 def meta(case: dict, **more) -> dict:

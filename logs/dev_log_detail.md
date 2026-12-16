@@ -4762,3 +4762,109 @@
     실행 단계 화면이 `agent_runs`·`agent_steps`의 칸 이름을 추측으로 써서 운영 표와 달랐습니다 (그대로면 400이 "표가 없음"으로 보임).
 - 미확인
     - | 7 | 운영 화면, 실제 Supabase 로그인·메일 링크 | 운영 | 미확인 |
+
+### [#328](https://github.com/LLM-Academy/llm-02-p2-team05/pull/328) fix/안경원웹: DB 제품의 용도(use)를 제품 종류에서 채움
+
+- `so-jung0729` · `fix/optical-use-from-db` → `dev` · 09:50 병합 · 파일 2개 · +55 −0
+- 대화 기록: [20261216_optical_brand_info_use_fill.md](conversations/20261216_optical_brand_info_use_fill.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/optical/js/products_db.js`에서 DB 제품의 `product_type`(안경/선글라스/블루라이트/스포츠)을 도매몰 용도(시력교정 안경/선글라스/기능성 안경/스포츠)로 바꿔 `use`에 넣습니다. 코드는 2줄입니다.
+
+    **왜 바꿨나**
+    도매몰의 사양표 '용도' 칸과 용도 필터는 제품의 `use` 값을 읽는데, DB에서 읽어 오는 제품에는 이 값이 비어 있었습니다 (`docs/agent/20261215_done_criteria_v3.md`에도 같은 문제로 적힘).
+
+    DB 쪽 변경(코드가 아니라 저장소에는 없음): 안경 183개를 `블루라이트`로 분류, 브랜드 소개·로고·상세페이지 빈 칸 채움. 자세한 내용은 대화 기록에 있습니다.
+- 미확인
+    - | 3 | 화면의 용도 칸과 용도 필터에 값이 보인다 | 브라우저 | 미확인 (DB 연결 설정이 저장소에 없어 실행하지 못함) |
+
+### [#329](https://github.com/LLM-Academy/llm-02-p2-team05/pull/329) feat/웹: 브랜드 파일 올리기·카탈로그 업로드 화면 정리, 메뉴·스크롤바 다듬기
+
+- `lovechoi527` · `feat/web-brand-polish-followup` → `dev` · 09:54 병합 · 파일 6개 · +73 −13
+- 대화 기록: [20261216_web_brand_polish_followup.md](conversations/20261216_web_brand_polish_followup.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 정보 1. 파일 올리기 화면과 카탈로그 빈 상태 업로드 박스에서 AI 자동 채움 부분을 나누고 설명을 줄였습니다. 메뉴 글자를 1px씩 줄이고, 스크롤바 옆 빈 띠를 없앴습니다.
+
+    **왜 바꿨나**
+    AI 자동 채움과 직접 입력이 한 블록에 섞여 구분이 어려웠고 여백이 많았습니다. 스크롤바 자리가 페이지 바깥에 잡혀 있어 오른쪽에 빈 띠가 생겼습니다.
+- 미확인
+    - | 짧은 화면·휴대폰 폭 | - | 미확인 |
+    - | 갈색→회색 | - | 미확인 |
+
+### [#330](https://github.com/LLM-Academy/llm-02-p2-team05/pull/330) docs/시연데이터: 브랜드 소개·상세페이지 문구·로고 연결 시드 추가
+
+- `so-jung0729` · `docs/demo-brand-info-seed` → `dev` · 09:54 병합 · 파일 3개 · +1264 −0
+- 대화 기록: [20261216_demo_brand_info_seed.md](conversations/20261216_demo_brand_info_seed.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/server/sql/demo/demo_brand_info_v1.sql`을 추가했습니다. 브랜드 소개·좌우명·인용구·설립연도 59개, 실제 브랜드 5곳의 긴 소개(`public_profile`), 실제 브랜드 5곳과 Dalion의 상세페이지 문구 514개, 상세페이지의 브랜드 소개 맞추기와 로고 경로 연결, 블루라이트 안경 분류(183개)가 들어 있습니다. 같은 폴더 README에 설명을 더했습니다.
+
+    **왜 바꿨나**
+    앞선 작업(#328과 대화 기록 `20261216_optical_brand_info_use_fill.md`)에서 DB에만 직접 반영한 내용이라, 시연 데이터를 다시 넣으면 사라질 수 있었습니다. 지금 DB의 값을 내보내 저장소에 남깁니다.
+- 미확인
+    - | 3 | 파일을 DB에 다시 실행해도 같은 결과다 | - | 미확인 (용량이 커서 실행하지 못함) |
+
+### [#331](https://github.com/LLM-Academy/llm-02-p2-team05/pull/331) feat/optical: 제품 목록 페이지 이동을 이전·다음 버튼만 남기고 번호 삭제
+
+- `seongjihan-19` · `feat/optical-pager-arrows` → `dev` · 09:54 병합 · 파일 2개 · +5 −1
+- 대화 기록: 없음
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 제품 목록 페이지 이동에서 번호 칸을 모두 지우고 "‹ 이전", "다음 ›" 버튼만 남김.
+    - 첫 쪽에는 이전이, 마지막 쪽에는 다음이 나오지 않음.
+
+    **왜 바꿨나**
+    쪽 수가 많을 때 번호 칸이 찌그러져 세로로 쌓여 보였음.
+- 미확인
+    - | 2 | 첫 쪽·마지막 쪽 버튼 숨김 | 로컬 테스트 화면 | 미확인 (3쪽만 확인) |
+    - | 3 | 실제 데이터와 모바일 화면 | 배포 미리보기 | 미확인 |
+
+### [#332](https://github.com/LLM-Academy/llm-02-p2-team05/pull/332) test/T7: 계정 시험 추가와 안경원 PASSWORD_RECOVERY·찾기 안내
+
+- `so-jung0729` · `test/t7-account` → `dev` · 10:00 병합 · 파일 6개 · +372 −7
+- 대화 기록: [20261216_t7_account_tests.md](conversations/20261216_t7_account_tests.md)
+- 변경 내용
+
+    - T7 계정 시험을 두 웹에 추가 (`check_items_v1.json` case_names 그대로).
+    - 안경원 웹: 비밀번호 찾기 링크로 오면(`PASSWORD_RECOVERY`) 새 비밀번호 화면, 아이디 찾기 안내에 카카오·Google 한 줄.
+    - `logout_both`·`password_rule_same`은 시험 이름이 유일해야 해서 브랜드 웹 파일에서 두 웹을 봄. 안경원 주소는 `E2E_OPTICAL_TARGET` (공통 틀 쪽 워크플로에 추가 필요).
+    - 안경원 `_login.py`가 낡은 선택자라 `_account.py`에 새 로그인 도우미를 둠 (`_login.py`는 고치지 않음).
+- 미확인
+    - | T7-01 | 미확인 | 화면 시험 통과, 인증번호 가입 시험(`signup_with_otp`, `optical_signup_with_otp`)은 `/api/tests/otp` 설정이 없어 skipped |
+    - | T7-02 | 미확인 | 화면 시험 통과, 로그인·`logout_both`는 시험 계정이 없어 skipped |
+    - | T7-05 | 미확인 | `password_reset_web/optical`은 인증번호·`TEST_RESET_EMAIL` 없어 skipped. 링크로 오는 경우는 실행 못 함 |
+
+### [#333](https://github.com/LLM-Academy/llm-02-p2-team05/pull/333) feat/서버: 상세페이지 에이전트 3단계 1차 (이미지 이력 product_assets, 편집기 구역 순서)
+
+- `so-jung0729` · `feat/서버-page-images` → `dev` · 10:03 병합 · 파일 8개 · +142 −3
+- 대화 기록: [20261216_page_agents_step3.md](conversations/20261216_page_agents_step3.md)
+- 변경 내용
+
+    - **A8·X2는 새 길을 만들지 않음**: 이미지는 이미 있는 `/ai/wear`가 만들고 `wearing_check`가 원본과 같은 안경인지 비교합니다(X2). 새로 한 일은 **이력**입니다.
+    - **이력**: AI가 만든 사진을 상세페이지에 넣을 때 만든 조건(모드·구도·각도), 어느 컷인지, 원본과 같은지(`same`·`different`·`unknown`), 짐작했는지를 붙여 두고 올린 뒤 `save_product_asset`으로 `product_assets`에 쌓음. 제품마다 최근 40개. **이미지 파일은 표에 넣지 않음**(올리기 때 기존 `product-photos` 저장소로 올라감). 쓰지 않고 버린 사진은 남기지 않음.
+    - **편집기 구역 모드 1차**: AI가 `data-block`을 붙여 만든 디자인이면 구역 순서를 ▲▼로 바꾸는 줄이 나옴. 구역별 글 고치기·이미지 바꾸기는 다음 PR.
+- 미확인
+    - | 4 | SQL 운영 적용 | 총괄 창이 적용 | 미확인 |
+    - | 5 | 실제 이미지 생성과 원본 확인, 브라우저에서 순서 바꾸기·이력 저장 | 비용·실행 환경 필요 | 미확인 |
+
+### [#335](https://github.com/LLM-Academy/llm-02-p2-team05/pull/335) test/매칭: T1 시험과 가짜 50점·매칭 키·want/stock 고침
+
+- `so-jung0729` · `test/t1-matching` → `dev` · 10:04 병합 · 파일 12개 · +821 −23
+- 대화 기록: [20261216_t1_match_tests.md](conversations/20261216_t1_match_tests.md)
+- 변경 내용
+
+    - T1 매칭 시험: 브랜드 웹 E2E(`match_order_abc`, `match_stale_notice`), 안경원 웹 E2E(`brand_match_style_comfort`), 하네스(`shops_fit_first`, `shops_web_format_hits`, `brand_match_style_material`, `brand_match_reason_grounded`, `shops_want_stock_used`, `shops_missing_no_fake`). 채점은 `apps/server/tests/harness/checks_t1.py`.
+    - 고침: AI가 빠뜨린 안경원에 가짜 50점 없음(`tasks.py shops`, T1-06), 매칭 키에 안경원 목록(`match.js`, T1-07), `/ai/brands`에 want·stock(`recommend.js`, T1-05), 하네스 입력을 웹 모양으로(T1-02).
+    - 그룹핑 운영 T1-08~12는 `ready=False`(미구현).
+    - 공통 틀 최소 변경 2곳(총괄 허용): `run_harness.py`가 `checks_t*.py`를 읽는 확장 지점, `test_harness.py`가 GOOD 답 하나로 채점되는 종류만 돌림. 시험 이름이 세 곳에서 겹치지 않는 규칙 때문에 T1-03은 comfort=안경원 E2E, material=하네스로 나눔.
+    - 프롬프트·SQL 변경 없음.
+- 미확인
+    - | T1-02 shops_web_format_hits | 통과 (가짜 AI). 실제 AI 미확인 |
+    - | T1-03 comfort / material | comfort 통과(로컬 E2E), material 채점 통과(가짜 AI). 실제 AI 미확인 |
+    - | T1-04 shops_fit_first, brand_match_reason_grounded | 채점 통과(가짜 AI). 실제 AI 미확인 |
+    - | T1-05 shops_want_stock_used | 통과(가짜 AI). 실제 AI 미확인 |

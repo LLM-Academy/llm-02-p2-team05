@@ -212,6 +212,10 @@ async function mlSaveAI(p) {
     if (p.analysis) await sb.rpc("save_product_analysis", { p_id: mlId(p), p_analysis: analysis });
     if (DB.frame) await sb.rpc("save_brand_frame", { p_frame: DB.frame });
     if (p.brief) { const { key: _k, source, ...brief } = p.brief; await sb.rpc("save_promo_brief", { p_product: mlId(p), p_kind: "detail", p_brief: brief, p_source: source || "ai" }); }
+    for (const e of p.extra.filter((x) => x.ai && x.asset)) { // AI가 만든 사진의 이력 (원본과 같다고 확인됐는지)
+      const { ref, view, status, diff, guessed, params } = e.asset;
+      await sb.rpc("save_product_asset", { p_product: mlId(p), p_ref: ref, p_view: view, p_status: status, p_diff: diff, p_params: params, p_guessed: guessed });
+    }
   } catch { /* 보조 저장 */ }
 }
 async function mlPublish() {

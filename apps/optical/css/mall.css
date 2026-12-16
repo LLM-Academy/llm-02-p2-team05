@@ -993,3 +993,7 @@ img.art { object-fit: contain; }
 .pdp details.fold>.fold-b{padding:0 2px 14px}
 .pdp .fold-all{display:flex;gap:8px;justify-content:flex-end;margin:10px 0 4px}
 .pdp .fold-all button{font:inherit;font-size:.82em;padding:5px 11px;border:1px solid var(--line,#d9d4c9);background:#fff;border-radius:999px;cursor:pointer}
+
+/* 페이지 이동: 이전·다음 칸 (번호 칸과 같은 모양, 글자가 줄지 않게) */
+.pg.pg-step { width: auto; min-width: 32px; padding: 0 10px; flex: none; }
+.pager .pg { flex: none; }

@@ -254,7 +254,7 @@ def test_web_plans_before_copy_and_saves_brief():
 
 
 # ----- A7 design: 구역 표기(data-block) -----
-from src.agent import tasks  # noqa: E402
+from src.agent import tasks
 
 PAGE = ('<section class="a"><p data-slot="x">1</p></section><section class="b" data-block="WRONG!"><img data-photo="p"></section>'
         '<section class="c"><section class="inner"></section></section><section class="d"></section>')
@@ -318,3 +318,22 @@ def test_design_prompt_and_web_know_blocks():
     web = Path(__file__).resolve().parents[2] / "web" / "js"
     assert "dataset.block" in (web / "free.js").read_text(encoding="utf-8")
     assert 'callAI("design"' in (web / "ai.js").read_text(encoding="utf-8") and "briefOf(of) || await aiPlan(of)" in (web / "ai.js").read_text(encoding="utf-8")
+
+
+# ----- A8·X2: 이미지 이력(product_assets), 편집기 구역 순서 -----
+def test_product_assets_sql_is_owner_only_and_keeps_no_image_bytes():
+    sql = (Path(__file__).resolve().parents[1] / "sql" / "product_assets_v1.sql").read_text(encoding="utf-8")
+    assert "enable row level security" in sql and "revoke all on public.product_assets from anon, authenticated" in sql
+    assert "grant select on public.product_assets to authenticated" in sql and "insert" not in sql.split("grant select")[1].split("create or replace")[0]
+    assert "brand_id = (select auth.uid())" in sql and "x.brand_id = me" in sql  # 본인 줄·본인 제품만
+    assert "revoke execute on function public.save_product_asset" in sql and "from public, anon" in sql
+    assert "base64" not in sql and "bytea" not in sql  # 이미지 파일은 표에 넣지 않음
+    assert "'same', 'different', 'unknown'" in sql  # X2 확인 결과
+
+
+def test_web_records_asset_history_and_reorders_blocks():
+    web = Path(__file__).resolve().parents[2] / "web" / "js"
+    ai, link, ed = ((web / n).read_text(encoding="utf-8") for n in ("ai.js", "mall_link.js", "editor.js"))
+    assert "asset" in ai and "check?.status" in ai  # 만든 사진마다 조건과 원본 확인 결과
+    assert "save_product_asset" in link and "e.asset" in link
+    assert "moveBlock" in ed and "blk:" in ed and "data-block" in ed

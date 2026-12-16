@@ -76,11 +76,23 @@ const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
 const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
+// 브랜드 파일 올리기: AI 자동 채우기와 직접 적기를 나눠 보입니다
+function brandReadHTML() {
+  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>
+      <span class="ai-tag">AI가 자동으로 채움</span>
+      <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
+      <p class="ai-how">파일을 올리면 AI가 읽어 브랜드 정보를 채웁니다. 채운 뒤 확인하고 저장합니다.</p>
+      <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
+      <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
+      ${errHTML("read")}${offHTML("text")}</div>
+    <p class="ai-manual">파일이 없다면 <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+}
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
   if (AI.busy.read) return `<section class="ai-read">${busyHTML("파일을 읽고 있습니다. 10~30초쯤 걸립니다.")}</section>`;
   if (mine) return reviewHTML(mine);
   const brand = view === "brand";
+  if (brand) return brandReadHTML();
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">${brand ? "회사 소개서·카탈로그" : "사양서·단가표"}</h2>
       <p>${brand ? "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다." : "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다."}</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
@@ -547,7 +559,10 @@ function cutJob(p, kind) {
 async function addShot(p, x) {
   const src = await smaller(x.image), was = confirmed(p);
   if (p.extra.length >= MAX_EXTRA) return false;
-  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot }];
+  // asset: 만든 조건과 원본 확인 결과 (올린 뒤 save_product_asset으로 이력에 남깁니다, apps/server/sql/product_assets_v1.sql)
+  const view = { mood: "scene" }[shotKind(x)] || shotKind(x), ref = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const asset = { ref, view, status: x.check?.status || "unknown", diff: (x.check?.diff || []).slice(0, 3).map((d) => String(d).slice(0, 80)), guessed: !!x.guess, params: Object.fromEntries(Object.entries({ mode: x.mode, shot: x.shot, angle: x.angle }).filter(([, v]) => v)) };
+  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot, asset }];
   if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
   return true;
 }

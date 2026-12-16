@@ -285,7 +285,7 @@ function listPage(view, q) {
     const rows = !list.length ? (brandHits.length ? "" : empty("찾는 안경이 없습니다", "", link(listHref(view, { ...st, sel: {}, cat: "", page: 1 }), "조건 지우기", "main")))
       : view === "items" ? cards(shown) : `<ul class="btiles">${shown.map(brandTile).join("")}</ul>`;
     body = (brandHits.length ? `<ul class="tiles">${brandHits.map((b) => tile(b, "브랜드관 보기")).join("")}</ul>` : "") + rows
-      + (pages > 1 && !mobile ? `<nav class="pager">${Array.from({ length: pages }, (_, k) => `<a class="pg${k + 1 === page ? " on" : ""}" href="${esc(listHref(view, { ...st, page: k + 1 }))}">${k + 1}</a>`).join("")}</nav>` : "")
+      + (pages > 1 && !mobile ? `<nav class="pager">${page > 1 ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page - 1 }))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${page < pages ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page + 1 }))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "")
       + (page < pages && mobile ? `<a class="more-btn" href="${esc(listHref(view, { ...st, page: page + 1 }))}">더 보기 (${list.length - shown.length}개)</a>` : "");
   }
   return side(view, st.cat, `${head}${panel}${body}`, list.length);

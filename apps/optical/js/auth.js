@@ -156,7 +156,7 @@ const to = (m, text) => `<button type="button" data-mode="${m}">${text}</button>
 function drawLogin() {
   const box = $('[data-screen="login"]');
   if (mode === "join") return drawJoin(box);
-  if (mode === "find") box.innerHTML = card("login-card", "아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다. 가입한 이메일로 인증번호를 보냅니다.",
+  if (mode === "find") box.innerHTML = card("login-card", "아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다. 가입한 이메일로 인증번호를 보냅니다. 카카오·Google을 연결했다면 로그인 화면의 그 버튼으로도 로그인할 수 있습니다.",
     `<form id="find" novalidate>${mailHTML(false)}${msgHTML()}<button type="submit" class="main">인증번호 받기</button></form><p class="switch">${to("login", "로그인으로 돌아가기")}</p>`);
   else if (mode === "code") box.innerHTML = card("login-card", "인증번호 적기", `<b>${esc(email)}</b>로 가입한 계정이 있으면 인증번호가 도착합니다.`,
     `<form id="code" novalidate><label class="f">인증번호<input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>${msgHTML()}<button type="submit" class="main">확인</button></form><p class="switch">${to("find", "인증번호 다시 받기")} ${to("login", "로그인으로 돌아가기")}</p>`);
@@ -205,12 +205,11 @@ function drawMy() {
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
     ${stockHTML(shop.stock)}
-    ${wantHTML(shop.want)}
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다. 브랜드 회원에게도 보이니 연락처는 적지 마세요.</small></label>
       </details>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
-    <details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
+    ${wantsSlot()}<details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
   paintSent(); // 받은 제안·보낸 문의 칸을 채움
 }
 
@@ -297,7 +296,7 @@ const SUBMIT = {
   async "my-form"(f, form) {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
-    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim(), want: readWant(f), stock: readStock(f) };
+    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim(), want: (meta().shop || {}).want || {}, stock: readStock(f) };
     const news = !!f.get("news"), id = USER.id;
     // 업체 정보는 members 표(join_site), 추천 기준은 계정의 user_metadata.shop에 저장합니다
     const m = demo || await ask(() => saveMember(biz, news));
@@ -473,6 +472,7 @@ function startAuth() {
       return go("login");
     }
     onUser(session?.user);
+    if (event === "PASSWORD_RECOVERY") { mode = "newpw"; error = info = ""; show(); } // 비밀번호 찾기 메일의 링크로 옴: 새 비밀번호 화면 (브랜드 웹과 같음)
     const link = first ? takeLink() : "";
     if (link && returned && USER) setTimeout(() => afterLink(link)); // 이 함수가 끝난 뒤에 확인
   });
