@@ -67,6 +67,8 @@ async function loadBrandPicks() {
 const bpOf = (id) => BP.map?.get(String(id));
 const bpSort = (rows) => (BP.map ? [...rows].sort((a, b) => (bpOf(a.product_id)?.rank ?? 999) - (bpOf(b.product_id)?.rank ?? 999)) : rows);
 
+// 찾는 안경 카드의 제품 칸에는 매칭 기준 이름만 씁니다 (예: 매칭 기준: 소재, 무게). 근거 문장은 아래 비교표에 있습니다
+const criteriaTag = (ev = []) => { const t = [...new Set(ev.map((e) => criterionOf(String(e.text || ""))).filter(Boolean))]; return t.length ? `<p class="proof"><span class="want-tag">매칭 기준: ${t.map((x) => esc(x)).join(", ")}</span></p>` : ""; };
 function cardPicksHTML() {
   if (CP.state === "wait" || CP.state === "idle") return `<p class="w-note" role="status">찾는 안경 카드에 맞는 안경을 찾는 중입니다…</p>`;
   if (CP.state === "nowant") return `<p class="w-note">내 매장의 "찾는 안경"을 적으면 카드마다 맞는 안경을 골라 드립니다. <a href="#my">찾는 안경 적으러 가기</a></p>`;
@@ -75,7 +77,7 @@ function cardPicksHTML() {
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
     return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
-      return `<li><a href="#item/${esc(x.id)}"><b>${esc(x.name)}</b></a>${proof({ ev: r.evidence })}</li>`; }).join("")}</ul>`
+      return `<li><a href="#item/${esc(x.id)}">${art(x)}<b>${esc(x.name)}</b></a>${criteriaTag(r.evidence)}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
   return `${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>

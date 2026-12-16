@@ -395,3 +395,89 @@ def test_browse_masks_brand_email_and_share_link_secret(client, db):
     assert "maker@example.test" not in str(brands) and brands["rows"][0]["name"] == "지어낸 브랜드"
     assert "0123456789abcdef" not in str(links) and "고객이 쓴 글" not in str(links)
     assert links["rows"][0]["kind"] == "page" and set(links["hidden"]) == {"id", "body"}
+
+
+# ── n8n 부탁 3가지 (PR #368) ──
+N8N_KEY = {"X-Robot-Token": "n8n-token"}
+
+
+def _review_run(client, cid, **kw):
+    return client.post("/api/tests/run", json={"kind": "review", "campaign_id": cid, **kw})
+
+
+def test_review_run_status_follows_review_verdict(team, client, db, robots):
+    cid = new_campaign(client)
+    e2e = client.post(f"/api/checks/{cid}/round", json={}).json()["runs"][0]["id"]
+    rid = _review_run(client, cid, review_of=e2e, round_no=1).json()["id"]
+    assert db.dispatched[-1][1].get("scope") is None  # scope를 안 주면 기존대로
+    assert next(r for r in db.tables["test_runs"] if r["id"] == rid)["status"] == "queued"
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, verdict="pass"))
+    row = next(r for r in db.tables["test_runs"] if r["id"] == rid)
+    assert row["status"] == "passed" and row["finished_at"]
+    assert TestClient(app).get(f"/api/tests/runs/{rid}", headers=N8N_KEY).json()["run"]["status"] == "passed"
+
+
+@pytest.mark.parametrize("verdict, want", [("pass", "passed"), ("fail", "failed"), ("hold", "failed")])
+def test_review_run_status_by_run_id(team, client, db, robots, verdict, want):
+    cid = new_campaign(client)
+    e2e = client.post(f"/api/checks/{cid}/round", json={}).json()["runs"][0]["id"]
+    a = _review_run(client, cid, review_of=e2e, round_no=1).json()["id"]
+    b = _review_run(client, cid, review_of=e2e, round_no=1).json()["id"]
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, verdict=verdict, run_id=b))
+    st = {r["id"]: r["status"] for r in db.tables["test_runs"]}
+    assert st[b] == want and st[a] == "queued"
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, verdict="fail", run_id=b))  # 이미 끝난 줄은 그대로
+    assert {r["id"]: r["status"] for r in db.tables["test_runs"]}[b] == want
+
+
+def test_tests_run_accepts_scope_final(team, client, db, robots):
+    cid = new_campaign(client)
+    r = TestClient(app).post("/api/tests/run", headers=N8N_KEY, json={"kind": "review", "campaign_id": cid, "scope": "final"})
+    assert r.status_code == 200
+    wf, inputs = db.dispatched[-1]
+    assert wf == "test-review.yml" and inputs["scope"] == "final" and inputs["campaign_id"] == cid and inputs["run_id"] == r.json()["id"]
+    assert "review_of" not in inputs
+    # 종합 검토가 등록되면 그 줄도 끝남
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, scope="final", round_no=None, verdict="pass"))
+    assert next(x for x in db.tables["test_runs"] if x["id"] == r.json()["id"])["status"] == "passed"
+
+
+def test_tests_run_scope_rules(team, client, db, robots):
+    cid = new_campaign(client)
+    assert _review_run(client, cid, scope="final").status_code == 200
+    assert client.post("/api/tests/run", json={"kind": "review", "scope": "final"}).status_code == 400   # campaign_id 없음
+    assert client.post("/api/tests/run", json={"kind": "review", "campaign_id": cid, "scope": "bogus"}).status_code == 422
+    assert client.post("/api/tests/run", json={"kind": "e2e", "target": TARGETS["web"], "scope": "final"}).status_code == 400
+    assert client.post("/api/tests/run", json={"kind": "review", "campaign_id": cid}).status_code == 400  # 기존: review_of 필요
+
+
+def _old_run(db, status, minutes, cid="c1"):
+    from datetime import datetime, timedelta, timezone
+    rid = f"run-{len(db.tables.setdefault('test_runs', []))}"
+    db.tables["test_runs"].append({"id": rid, "kind": "e2e", "status": status, "campaign_id": cid,
+                                   "started_at": (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat()})
+    return rid
+
+
+def test_expire_marks_only_stale_unfinished_runs(team, client, db, robots):
+    old_q, old_r = _old_run(db, "queued", 120), _old_run(db, "running", 120)
+    fresh, done = _old_run(db, "queued", 10), _old_run(db, "passed", 500)
+    r = TestClient(app).post("/api/tests/expire", headers=N8N_KEY, json={"older_than_min": 90})
+    assert r.status_code == 200 and sorted(r.json()["ids"]) == sorted([old_q, old_r]) and r.json()["expired"] == 2
+    st = {x["id"]: x["status"] for x in db.tables["test_runs"]}
+    assert st[old_q] == st[old_r] == "error" and st[fresh] == "queued" and st[done] == "passed"
+    assert db.tables["admin_actions"][-1]["action"] == "test.expire" and db.tables["admin_actions"][-1]["actor_kind"] == "n8n"
+
+
+def test_expire_can_be_limited_to_a_campaign(team, client, db, robots):
+    a, b = _old_run(db, "queued", 200, "c1"), _old_run(db, "queued", 200, "00000000-0000-0000-0000-0000000000c2")
+    r = TestClient(app).post("/api/tests/expire", headers=N8N_KEY, json={"campaign_id": "00000000-0000-0000-0000-0000000000c2"})
+    assert r.json()["ids"] == [b] and {x["id"]: x["status"] for x in db.tables["test_runs"]}[a] == "queued"
+
+
+def test_expire_only_for_n8n_key(team, client, db, robots):
+    assert TestClient(app).post("/api/tests/expire", headers={"X-Robot-Token": "review-token"}, json={}).status_code == 401
+    assert TestClient(app).post("/api/tests/expire", headers=REPORT, json={}).status_code == 401
+    assert TestClient(app).post("/api/tests/expire", json={}).status_code == 401
+    assert as_user(app, "owner").post("/api/tests/expire", json={}).status_code == 403  # 사람은 관리자도 못 부름
+    assert TestClient(app).post("/api/tests/expire", headers=N8N_KEY, json={"older_than_min": 1}).status_code == 422

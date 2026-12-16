@@ -5444,3 +5444,50 @@
 - 미확인
     - | 4 | 실제 AI 추천 결과에서 위 1~3이 맞는다 | 로그인 키가 없어 확인 불가 | 미확인 |
     - | 5 | 모바일 폭에서 레이아웃이 깨지지 않는다 | 확인하지 않음 | 미확인 |
+
+### [#371](https://github.com/LLM-Academy/llm-02-p2-team05/pull/371) fix/안경원: 안경원 본문을 가운데로 정렬 (넓은 화면에서 왼쪽 쏠림 수정)
+
+- `seongjihan-19` · `fix/optical-side-center` → `dev` · 12:46 병합 · 파일 2개 · +41 −1
+- 대화 기록: [20261216_optical_side_center.md](conversations/20261216_optical_side_center.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 웹의 카테고리 화면(메인, 브랜드, 제품 목록)에서 본문이 넓은 화면의 왼쪽에 쏠려 있던 문제를 고쳤습니다. `apps/optical/css/mall.css`의 `.side-main`에 `margin: 0 auto;` 한 줄을 넣었습니다. 카테고리 목록은 그대로 두고, 본문만 남은 영역 가운데로 옮깁니다.
+
+    **왜 바꿨나**
+    `.side-main`에 최대 너비(1320px)만 있고 가운데 정렬이 없어서, 넓은 화면에서 본문이 카테고리 목록 바로 오른쪽에 붙고 오른쪽에 빈 공간이 남았습니다.
+- 미확인
+    - | 4 | 좁은 화면에서 깨지지 않는다 | 확인하지 않음 | 미확인 |
+    - | 5 | 배포 사이트에서 같은 결과가 나온다 | 병합 후 확인 필요 | 미확인 |
+
+### [#373](https://github.com/LLM-Academy/llm-02-p2-team05/pull/373) feat/안경원: 찾는 안경 카드를 이미지·이름·매칭 기준만, 묶음은 제품 2개로
+
+- `seongjihan-19` · `feat/optical-picks-card-simplify` → `dev` · 13:09 병합 · 파일 4개 · +51 −2
+- 대화 기록: [20261216_optical_picks_card_simplify.md](conversations/20261216_optical_picks_card_simplify.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 매장이 찾는 안경 추천 카드: 제품명 아래 반복되던 근거 칩을 빼고, 제품 이미지·제품명·매칭 기준(이름만)만 보이게 했습니다.
+    - 브랜드와 함께 들일 안경 묶음: 브랜드당 제품을 2개만 보이게 했습니다.
+    - 묶음 카드: 카드 높이를 내용에 맞추고, "브랜드관 보기" 버튼 크기를 모든 카드에서 같게 고정했습니다.
+
+    **왜 바꿨나**
+    제품명 아래 내용이 반복되어 화면이 길었고, 묶음 카드에 제품이 너무 많이 보였습니다. 버튼 크기가 카드마다 달라 보여서 맞췄습니다.
+- 미확인
+    - | 4 | 실제 AI 추천 결과와 사진이 있는 제품 | 로그인 키가 없어 확인 못 함 | 미확인 |
+
+### [#372](https://github.com/LLM-Academy/llm-02-p2-team05/pull/372) feat/관리자: n8n 요청 3가지 (검토 줄 상태, scope=final, expire API)
+
+- `so-jung0729` · `feat/admin-n8n-api` → `dev` · 13:09 병합 · 파일 5개 · +165 −3
+- 대화 기록: [20261216_admin_n8n_api.md](conversations/20261216_admin_n8n_api.md)
+- 변경 내용
+
+    **무엇을 바꿨나** (PR #368 "창1에 부탁할 것" 3가지)
+    1. `POST /api/reviews` 등록 시 그 검토 실행 줄(`test_runs`, kind=review)을 `passed`(pass)·`failed`(fail·hold)로 갱신. 줄은 선택 `run_id`로, 없으면 같은 점검·라운드의 가장 오래된 queued 줄로 찾음(검토 봇 본문에 run_id가 없어서).
+    2. `POST /api/tests/run`이 `kind=review`에서 `scope`(round|final|ui)를 받아 워크플로로 넘김. `final`은 `campaign_id`만 필요. 기존 동작은 그대로.
+    3. `POST /api/tests/expire`: 오래된(기본 90분) queued·running 줄을 error로. `CHECK_ROBOT_TOKEN`(n8n) 전용.
+
+    **왜 바꿨나**
+    n8n이 검토마다 60분을 기다리지 않게, 10라운드 뒤 종합 검토를 요청하게, 멈춘 실행을 정리하게 하려고.
+- 미확인
+    - | 5 | 진짜 Supabase·n8n·Actions 연결 | - | 미확인 |

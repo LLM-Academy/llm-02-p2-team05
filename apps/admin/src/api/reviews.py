@@ -37,6 +37,7 @@ class Review(BaseModel):
     summary: str = Field(default="", max_length=1000)
     findings: list[dict] = Field(default_factory=list, max_length=200)
     gh_run_id: int | None = None
+    run_id: str | None = None                                 # 이 검토를 맡은 test_runs 줄 (없으면 점검·라운드로 찾음)
     sheets: list[Sheet] = Field(default_factory=list, max_length=2000)
 
 
@@ -51,6 +52,21 @@ def _from_sheets(sheets: list[dict]) -> dict[str, str]:
     for s in last.values():
         per.setdefault(s["item_id"], set()).add(s["answer"])
     return {i: "fail" if "no" in a else "hold" if "hold" in a else "pass" for i, a in per.items()}
+
+
+def _finish_review_run(cid: str, q: Review) -> None:
+    """검토가 등록되면 그 검토 실행 줄(kind=review)을 끝냅니다: pass→passed, fail→failed, hold→failed.
+    줄은 run_id로, 없으면 같은 점검·라운드의 가장 오래된 queued 검토 줄로 찾습니다. n8n이 끝을 알아채는 데 씁니다."""
+    rows = supabase.select("test_runs", {"select": "id,round_no,status", "kind": "eq.review", "campaign_id": f"eq.{cid}", "order": "started_at.asc", "limit": "200"})
+    if q.run_id:
+        pick = [r for r in rows if r["id"] == q.run_id]
+    else:
+        want = None if q.scope == "final" else q.round_no
+        pick = [r for r in rows if r["status"] in ("queued", "running") and r.get("round_no") == want][:1]
+    if not pick or pick[0]["status"] not in ("queued", "running"):
+        return
+    supabase.update("test_runs", {"id": f"eq.{pick[0]['id']}"}, {"status": "passed" if q.verdict == "pass" else "failed",
+                                                                 "finished_at": datetime.now(timezone.utc).isoformat()})
 
 
 @router.post("/reviews")
@@ -75,6 +91,8 @@ def add_review(q: Review, who: dict = auth.robot_only("review-bot")):
                                               for i, r in cells.items()], "campaign_id,round_no,item_id,source")
     if q.scope == "final":
         supabase.update("test_campaigns", {"id": f"eq.{c['id']}"}, {"verdict": "complete" if q.verdict == "pass" else "incomplete"})
+    if q.scope != "recheck":
+        _finish_review_run(c["id"], q)
     weak = sum(1 for s in q.sheets if s.answer == "yes" and not (s.quote_input or s.quote_output))
     return {"id": rev["id"], "no_evidence": weak}
 
