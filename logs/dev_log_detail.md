@@ -5221,3 +5221,30 @@
 - 변경 내용
 
     - `dev`에서 깨진 `test_names_are_unique_across_suites` 해소: 안경원 웹 T6 시험 `mall_publish_then_listed` → `mall_listed_after_publish`, 웹 쪽 주석 수정, `check_items_v1.json` T6-01 `case_names`에 새 이름 추가. 시험 내용은 그대로.
+
+### [#355](https://github.com/LLM-Academy/llm-02-p2-team05/pull/355) feat/서버: 안경원 다시 묶기·변경 비교·적용 (그룹 ②)
+
+- `so-jung0729` · `feat/서버-shop-groups-regroup` → `dev` · 11:06 병합 · 파일 7개 · +724 −1
+- 대화 기록: [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `POST /ai/group/regroup`: 지금 그룹을 C2 입력에 넣고 묶음을 **제안** → 코드가 이어 붙여 "제안" 판으로 저장 (지금 판은 안 바뀜) → 변경 비교(요약 통계, 그룹마다 들어옴·나감, 안경원은 번호만) 반환.
+    - 코드 규칙(`group.stitch`, AI 없음): 구성원 50% 겹치면 `stable_key`(앞세울 제품이 같으면 이름도) 이어받음 / 옮기는 문턱 15점 / 고정 안경원 안 옮김 / 2곳 미만 그룹은 가까운 그룹이나 "새로 들어온 곳" / 옮겨지는 안경원 30% 초과면 "큰 변화".
+    - `POST /ai/group/compare`, `apply`(큰 변화는 `confirm_big` 없으면 409, 이전 판은 `archived`로 보관), `discard`(제안만 `dismissed`).
+    - 새 지시문 `prompts/group.md` (C2). AI가 안 되면 규칙 묶음(`made_by=fallback`). 같은 입력이면 저장된 제안을 다시 씀 (AI 호출 없음).
+    - SQL(`shop_groups_v1.sql`): 위 함수들. 브랜드 본인만, 같은 브랜드의 동시 호출은 advisory lock, 제안을 만드는 사이 지금 판이 바뀌면 `stale`.
+
+    **왜 바꿨나**
+    - 월 1회 다시 묶기를 "제안 → 비교 → 사람이 [적용]"으로만 바뀌게 하고, 흔들림을 코드로 줄여 이미 만든 카탈로그·메일 초안이 어긋나지 않게 (`docs/agent/20261216_shop_grouping_ops_v1.md` 3-3).
+
+    **프롬프트 변경 (새 지시문 `group.md`, 바뀌기 전 응답은 없음)**
+    - 전: C2 지시문 없음. 그룹 묶기는 코드가 안경원별 최고 점수 제품으로 묶던 규칙(설계만, 구현 없음).
+    - 후 응답 예시 (지어낸 값, 지금 그룹 2개에 새 안경원 2곳이 들어온 경우):
+    ```json
+    {"groups": [
+      {"label": "가벼운 티타늄", "trait": "예시 모델 A의 점수가 높은 곳이 모였습니다.", "lead_product_id": "P1", "shop_ids": ["<안경원 번호 ×8>"]},
+      {"label": "두툼한 뿔테", "trait": "예시 모델 B를 앞세웁니다.", "lead_product_id": "P2", "shop_ids": ["<안경원 번호 ×4>"]}],
+     "unassigned": []}
+    ```
+      코드가 이름을 지금 그룹과 같게 이어받고(앞세울 제품이 같을 때), 안경원이 한 번만 나오게·모르는 번호는 버리게 정리하며, 이름·특징은 검수 AI가 한 번 더 봄 (걸리면 "<제품 이름> 중심").
