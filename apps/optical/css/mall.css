@@ -998,3 +998,43 @@ img.art { object-fit: contain; }
 /* 페이지 이동: 이전·다음 칸 (번호 칸과 같은 모양, 글자가 줄지 않게) */
 .pg.pg-step { width: auto; min-width: 32px; padding: 0 10px; flex: none; }
 .pager .pg { flex: none; }
+
+/* 맞춤 추천: 4개만 보이고 나머지는 접기 (펼치면 전부) */
+details.more { margin-top: 14px; }
+details.more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line, #d9d4c9); border-radius: 999px; background: #fff; font-weight: 600; font-size: 15px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "▾"; color: var(--sub); }
+details.more[open] > summary::after { content: "▴"; }
+details.more > .fold-b { margin-top: 14px; }
+
+/* 맞춤 안경: 한 줄에 4개 (휴대폰은 2개씩) */
+.pick4 .goods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+.pick4 .goods > li { flex: none; width: auto; min-width: 0; }
+@media (max-width: 640px) { .pick4 .goods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } }
+
+/* 맞춤 브랜드: 좌우 스크롤 없이 작은 카드 */
+ul.pick-brands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+/* 찾는 안경 추천: 제품 카드를 가로로 나열 (이름은 제품 링크) */
+.cp .cp-items { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+ul.pick-brands > li.bcard { flex: none; width: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+ul.pick-brands li.bcard > a { gap: 10px; }
+
+/* 브랜드와 함께 들일 안경: 카드 작게, 매칭 기준만, 제품 아래 브랜드 이름 숨김 */
+ul.rail.sets { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+ul.rail.sets > li.set { padding: 14px; gap: 10px; }
+ul.rail.sets > li.set .who { margin-bottom: 10px; }
+ul.rail.sets > li.set .goods { gap: 10px; }
+ul.rail.sets > li.set .goods b { margin-top: 6px; font-size: 14px; }
+ul.rail.sets > li.set .goods span { display: none; }
+
+/* 강조 표시: 주황 채움 (눈에 띄게). 매칭 기준 꼬리표, 한눈에 비교 칸, 맞는 안경 표시 */
+/* 강조색: 첨부 이미지의 남보라 안경테 색 #2c247c (흰 글자) */
+.proof .want-tag, .goods .fit { background: #2c247c; color: #ffffff; box-shadow: none; font-weight: 600; }
+.cmp .mt { display: inline-block; margin: 3px 6px 3px 0; padding: 4px 12px; border-radius: var(--r-pill); background: #2c247c; color: #ffffff; font-size: 14px; font-weight: 600; }
+/* 한눈에 비교의 문의 버튼: 샘플 문의는 강조색 채움, 문의함은 연한 같은 톤 */
+.cmp a.main.sm { background: #ffffff; color: #2c247c; box-shadow: inset 0 0 0 1.5px #2c247c; font-weight: 700; }
+.cmp a.main.sm:hover { background: #f3f1fb; }
+.cmp a.sub.sm { background: #ece9f8; color: #2c247c; box-shadow: none; }
+
+/* 카드: 흰색 바탕에 검정 테두리 (연회색 바탕 없앰) */
+ul.rail.sets > li.set { background: #ffffff; border: 1px solid #000000; box-shadow: none; }

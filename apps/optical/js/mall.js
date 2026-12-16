@@ -385,6 +385,26 @@ function setPicks() {
   return picks().map((p) => ({ ...p, list: fits.filter((x) => x.brand === p.b.id) })).filter((x) => x.list.length);
 }
 const whyOf = (list) => Object.fromEntries(list.map((p) => [p.x.id, p]));
+// 한눈에 비교에 넣을 제품 4개: 찾는 안경 카드별 추천에 나온 제품 가운데, 여러 카드에 든 제품부터, 같으면 카드 순서
+function cardFour() {
+  if (typeof CP === "undefined" || CP.state !== "ok") return [];
+  const seen = new Map();
+  CP.rows.filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)).forEach((r) => {
+    const e = seen.get(r.product_id) || { x: ITEMS.find((i) => i.id === r.product_id), ev: [], n: 0 };
+    e.n += 1; e.ev.push(...(r.evidence || [])); seen.set(r.product_id, e);
+  });
+  return [...seen.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+}
+// 한눈에 비교 표. 매칭 기준 칸에는 맞은 기준 이름만 적습니다 (예: 소재, 무게). 자세한 값은 아래 칸에 있습니다
+const CRITERIA = ["최소 주문", "소재", "무게", "색", "납기", "샘플", "크기"];
+const criterionOf = (text) => CRITERIA.find((c) => text.startsWith(c)) || text.split(" ")[0];
+function compareHTML(list) {
+  if (!list.length) return "";
+  const cols = list.map((p) => p.x);
+  const matchCell = (p) => { const t = [...new Set((p.ev || []).map((e) => criterionOf(String(e.text || ""))).filter(Boolean))]; return t.length ? t.map((x) => `<span class="mt">${esc(x)}</span>`).join("") : "-"; };
+  const rows = [["매칭 기준", matchCell], ["소재", (p) => esc(known(p.x.material))], ["무게", (p) => known(p.x.weight, "g")], ["크기", (p) => (p.x.size ? `${p.x.size.join(" / ")} mm` : "문의")], ["최소 주문", (p) => known(p.x.moq, "장")], ["납기", (p) => known(p.x.lead, p.x.colorNames ? "일" : "영업일")], ["샘플", (p) => esc(known(p.x.sample))]];
+  return sec("한눈에 비교", `<span class="peek">찾는 안경 추천에서 ${list.length}개</span>`, `<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x) => `<th scope="col"><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${list.map((p) => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x) => `<td>${askOf(x.id) ? link("my", "문의함", "sub sm") : link(`ask/${x.id}`, "샘플 문의", "main sm")}</td>`).join("")}</tr></tbody></table></div>`);
+}
 // 근거: 매장 기준과, 이유에 쓴 안경 값
 const proof = ({ ev = [], want = "" }) => (ev.length || want ? `<p class="proof">${want ? `<span class="want-tag">매장 기준: ${esc(want)}</span>` : ""}${ev.map((e) => `<span>${esc(e.name)}, ${esc(e.text)}</span>`).join("")}</p>` : "");
 const reasonHTML = (p) => `<p class="reason">${esc(p.why)}</p>${proof(p)}`;
@@ -423,16 +443,21 @@ const PAGE = {
     const by = `<p class="ai-by" role="status">${byLine()}</p>`;
     if (!brands.length && !items.length) return ban(`${shop}에 맞춘 추천`, by) + empty("지금은 매장 정보에 맞는 브랜드와 안경이 없습니다", "새 브랜드가 들어오면 다시 찾아 드립니다.", link("my", "매장 정보 고치기", "sub") + link("brands", "브랜드 둘러보기", "main"));
     const head = `<section class="reco-hero"><div class="rh-top"><h1>${shop}에 맞춘 추천</h1><a class="back-btn" href="#my">내 매장에서 정보 수정</a></div><dl class="rh-grid">${[["맞는 안경", `${items.length}개`], ["맞는 브랜드", `${brands.length}개`], ...factRows()].map(([k, v]) => `<div class="rh-cell"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>`;
-    const top = items.slice(0, 4), cols = top.map((p) => p.x); // 비교 표는 맞는 순서로 4개까지
-    const rows = [["맞는 점", (p) => proof(p) || "-"], ["소재", (p) => esc(known(p.x.material))], ["무게", (p) => known(p.x.weight, "g")], ["크기", (p) => (p.x.size ? `${p.x.size.join(" / ")} mm` : "문의")], ["최소 주문", (p) => known(p.x.moq, "장")], ["납기", (p) => known(p.x.lead, p.x.colorNames ? "일" : "영업일")], ["샘플", (p) => esc(known(p.x.sample))]];
-    const table = top.length ? sec("나란히 비교", `<span class="peek">맞는 순서로 ${top.length}개</span>`, `<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x, i) => `<th scope="col"${i ? "" : ' class="best"'}><span class="rank">${i + 1}위</span><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${top.map((p, i) => `<td${i ? "" : ' class="best"'}>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x, i) => `<td${i ? "" : ' class="best"'}>${askOf(x.id) ? link("my", "문의함", "sub sm") : link(`ask/${x.id}`, "샘플 문의", "main sm")}</td>`).join("")}</tr></tbody></table></div>`) : "";
-    const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${reasonHTML(p)}</div></div>${cards(p.list.filter(Boolean))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
-    const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${reasonHTML(p)}<p class="peek">${esc(p.unknown || "가격대는 아직 모름")}, ${esc(kindsOf(p.b.id))} 안경 ${itemsOf(p.b.id).length}개</p></li>`;
-    return head + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "")
-      + (sets.length ? sec(`브랜드와 함께 들일 안경 <small class="sec-cnt">${sets.length}묶음</small>`, "", `<ul class="rail sets">${sets.map(set).join("")}</ul>`) : "")
-      + (items.length ? sec("맞춤 안경", link("items", "전체 제품"), `<div class="rail">${cards(items.map((p) => p.x), whyOf(items))}</div>`) : "")
-      + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), `<ul class="rail bc">${brands.map(brandCard).join("")}</ul>`) : "")
-      + table;
+    // 한눈에 비교 표는 찾는 안경 카드별 추천이 끝나면 채웁니다 (compareHTML, 아래 cardFour)
+    const table = `<div id="compare-slot">${compareHTML(cardFour())}</div>`;
+    const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${matchTag(p)}</div></div>${cards(p.list.filter(Boolean))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
+    // 브랜드 카드: 이름과 매칭 기준만 보입니다 (이유·근거·가격 설명은 숨김)
+    const matchTag = (p) => (p.want ? `<p class="proof"><span class="want-tag">매칭 기준: ${esc(p.want)}</span></p>` : "");
+    const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${matchTag(p)}</li>`;
+    // 목록은 4개만 보이고, 나머지는 "더보기" 접기 안에 둡니다 (펼치면 전부 보임)
+    const SHOW = 4;
+    const capped = (list, render) => render(list.slice(0, SHOW)) + (list.length > SHOW ? `<details class="fold more"><summary>더보기</summary><div class="fold-b">${render(list.slice(SHOW))}</div></details>` : "");
+    const setsHTML = capped(sets, (xs) => `<ul class="rail sets">${xs.map(set).join("")}</ul>`);
+    const brandsHTML = capped(brands, (xs) => `<ul class="pick-brands">${xs.map(brandCard).join("")}</ul>`);
+    // 순서: 요약 → 한눈에 비교 → 찾는 안경 카드별 추천(제품 목록) → 맞춤 브랜드 → 묶음(맨 아래)
+    return head + table + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "")
+      + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), brandsHTML) : "")
+      + (sets.length ? sec("브랜드와 함께 들일 안경", "", setsHTML) : "");
   },
   brand(id, q) {
     const b = brandOf(id);
