@@ -5213,3 +5213,11 @@
 
     **왜 바꿨나**
     - 그룹이 자주 흔들리면 이미 만든 카탈로그·메일 초안이 어긋나므로, 스냅샷 칸을 F6보다 먼저 두고 새 안경원은 그룹을 건드리지 않고 더함 (`docs/agent/20261216_shop_grouping_ops_v1.md`).
+
+### [#353](https://github.com/LLM-Academy/llm-02-p2-team05/pull/353) fix/테스트: T6 시험 이름 중복 해소
+
+- `so-jung0729` · `fix/테스트-t6-이름중복` → `dev` · 11:01 병합 · 파일 4개 · +17 −3
+- 대화 기록: [20261216_test_t6_name_dup.md](conversations/20261216_test_t6_name_dup.md)
+- 변경 내용
+
+    - `dev`에서 깨진 `test_names_are_unique_across_suites` 해소: 안경원 웹 T6 시험 `mall_publish_then_listed` → `mall_listed_after_publish`, 웹 쪽 주석 수정, `check_items_v1.json` T6-01 `case_names`에 새 이름 추가. 시험 내용은 그대로.

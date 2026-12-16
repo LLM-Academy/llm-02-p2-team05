@@ -339,3 +339,4 @@
 | 2026-12-16 | `so-jung0729` | test/T5: 홍보 메일 시험 추가, 영업 문구 AI 연락처 거르기 | [#350](https://github.com/LLM-Academy/llm-02-p2-team05/pull/350) | [20261216_t5_promo_mail_tests.md](conversations/20261216_t5_promo_mail_tests.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 문의 정리와 안경원 매칭 점수 연결 | [#352](https://github.com/LLM-Academy/llm-02-p2-team05/pull/352) | [20261216_web_match_digest_link.md](conversations/20261216_web_match_digest_link.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 안경원 그룹 표(shop_groups_v1.sql)와 새 안경원 더하기 (그룹 ①) | [#354](https://github.com/LLM-Academy/llm-02-p2-team05/pull/354) | [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md) |
+| 2026-12-16 | `so-jung0729` | fix/테스트: T6 시험 이름 중복 해소 | [#353](https://github.com/LLM-Academy/llm-02-p2-team05/pull/353) | [20261216_test_t6_name_dup.md](conversations/20261216_test_t6_name_dup.md) |
