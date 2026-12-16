@@ -372,7 +372,8 @@
    ],
    "case_names": [
     "page_list",
-    "page_reopen_same"
+    "page_reopen_same",
+    "agent_path_match_page_catalog"
    ],
    "rule": "10/10",
    "importance": "must",
