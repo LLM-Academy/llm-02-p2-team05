@@ -6590,3 +6590,11 @@
 - 변경 내용
 
     - deploy-optical.yml: apps/optical을 $RUNNER_TEMP로 복사해 `vercel deploy` 실행. #445에서 생긴 루트 vercel.json(functions: api/index.py) 영향으로 배포가 실패하는 문제 대응
+
+### [#447](https://github.com/LLM-Academy/llm-02-p2-team05/pull/447) fix/CI: 안경원 배포를 원래 방식으로 되돌림 (#446 취소)
+
+- `so-jung0729` · `fix/optical-deploy-revert` → `dev` · 05:22 병합 · 파일 2개 · +13 −3
+- 대화 기록: [20261217_optical_deploy_revert.md](conversations/20261217_optical_deploy_revert.md)
+- 변경 내용
+
+    - deploy-optical.yml의 `vercel deploy`를 `--cwd apps/optical`로 되돌림 (#446 취소). vercel.json의 ignoreCommand는 그대로

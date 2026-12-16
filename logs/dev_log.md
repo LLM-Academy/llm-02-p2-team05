@@ -422,3 +422,4 @@
 | 2026-12-17 | `so-jung0729` | fix/CI: 웹 배포 스크립트가 git의 vercel.json과 합치도록 | [#444](https://github.com/LLM-Academy/llm-02-p2-team05/pull/444) | [20261217_deploy_script_merge_vercel_json.md](conversations/20261217_deploy_script_merge_vercel_json.md) |
 | 2026-12-17 | `so-jung0729` | chore/CI: 웹·AI 서버 배포를 Vercel Git 연동으로 (main만, 대시보드 Redeploy 가능) | [#445](https://github.com/LLM-Academy/llm-02-p2-team05/pull/445) | [20261217_web_git_deploy_main_only.md](conversations/20261217_web_git_deploy_main_only.md) |
 | 2026-12-17 | `so-jung0729` | fix/CI: 안경원 배포를 저장소 밖 복사본에서 실행 | [#446](https://github.com/LLM-Academy/llm-02-p2-team05/pull/446) | [20261217_optical_deploy_isolate.md](conversations/20261217_optical_deploy_isolate.md) |
+| 2026-12-17 | `so-jung0729` | fix/CI: 안경원 배포를 원래 방식으로 되돌림 (#446 취소) | [#447](https://github.com/LLM-Academy/llm-02-p2-team05/pull/447) | [20261217_optical_deploy_revert.md](conversations/20261217_optical_deploy_revert.md) |
