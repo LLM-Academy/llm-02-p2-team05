@@ -5410,3 +5410,18 @@
     - 코드(앱·서버)는 안 바꿈. README 한 줄, 대화 기록 추가.
 - 미확인
     - | 4 | 로그인 계정 저장(Supabase 저장소)에서의 다시 열기 | 시험 계정 필요 | 미확인 |
+
+### [#368](https://github.com/LLM-Academy/llm-02-p2-team05/pull/368) feat/n8n: 10라운드 점검 워크플로 (가짜 관리자 API로 시험)
+
+- `so-jung0729` · `feat/n8n-rounds` → `dev` · 12:07 병합 · 파일 7개 · +1584 −1
+- 대화 기록: [20261216_n8n_rounds.md](conversations/20261216_n8n_rounds.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    n8n 워크플로 `eyeon_check_rounds_v1.json`(점검 만들기 → 라운드마다 브랜치 E2E·안경원 E2E·하네스 실행 → 끝 기다림 → 검토 작업 → 다음 라운드, 10번). 쓰는 열쇠는 Credential 이름 `CHECK_ROBOT_TOKEN` 하나, 값은 파일에 없음. 가짜 관리자 API와 n8n 없이 워크플로를 흉내 내는 시뮬레이터, pytest 4개, 설치·사람이 할 일 README.
+
+    **왜 바꿨나**
+    점검 10라운드를 사람 손 없이 돌리기 위해 (done_criteria_v2 6-1·6-4, build_sessions 물결 4). 실제 관리자 앱 API에 맞춰 라운드 실행은 `POST /api/checks/{id}/round` 한 번으로 씀. `apps/admin`은 고치지 않음.
+- 미확인
+    - | 4 | 진짜 n8n에서 Import·실행 | n8n 2.50.12를 Node 26에 설치했으나 sqlite3가 없어 DB가 안 열림 | **미확인** |
+    - | 5 | 진짜 관리자 앱·Actions로 점검 표 칸이 채워지고 검토 기록이 보임 | 배포 주소·`CHECK_ROBOT_TOKEN` 필요 | **미확인** |

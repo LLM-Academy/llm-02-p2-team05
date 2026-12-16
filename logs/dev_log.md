@@ -352,3 +352,4 @@
 | 2026-12-16 | `so-jung0729` | fix/테스트: T3-04 case_names에 새 시험 이름 추가 | [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) | [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md) |
 | 2026-12-16 | `so-jung0729` | docs/관리자: 운영 웹과 검토 기록 링크 추가 | [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) | 없음 |
 | 2026-12-16 | `so-jung0729` | test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건 | [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) | [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md) |
+| 2026-12-16 | `so-jung0729` | feat/n8n: 10라운드 점검 워크플로 (가짜 관리자 API로 시험) | [#368](https://github.com/LLM-Academy/llm-02-p2-team05/pull/368) | [20261216_n8n_rounds.md](conversations/20261216_n8n_rounds.md) |
