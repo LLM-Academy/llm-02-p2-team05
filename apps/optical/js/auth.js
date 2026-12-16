@@ -37,7 +37,7 @@ async function loadMem(id) { // 실패하면 가입을 마치지 않은 것으�
 /* 칸 이름과 고르는 값은 브랜드 웹(BIZ, TARGETS, PRICES, STYLES)과 같습니다 */
 const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "주소지", "예: 대구 북구", false, "address-level2"]]; // 가입 때 받던 필수 칸. 가입 뒤 "내 매장 정보"에서 받음
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "제안 소식 받기 (선택)"]];
-const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
+const AGES = [["kids", "어린이·학생"], ["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"]];
 const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
 // 지금 들이는 안경(stock)과 더 필요한 안경(want). 값은 브랜드 웹의 안경 항목과 같아야 비교됩니다 (apps/web/js/studio.js, match.js)
