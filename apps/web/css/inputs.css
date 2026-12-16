@@ -29,14 +29,14 @@
 .in-dl dd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .in-dl button { padding: 0; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
 .in-dl button:hover { text-decoration: underline; text-underline-offset: 4px; }
-.in-dl .no button { color: #8a4b00; font-weight: 400; }
+.in-dl .no button { color: #6b7378; font-weight: 400; }
 .in-dl small { flex: none; color: #525557; font-size: 14px; }
 #in-live h3 { margin: 8px 0; font-size: 18px; }
 #in-live h3 small { font-size: 15px; font-weight: 400; color: #525557; }
 .in-str { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 6px; }
 .in-str li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 44px; padding: 8px 14px; border-radius: 4px; background: #fff; font-size: 16px; }
 .in-str span { color: #525557; font-size: 15px; }
-.in-str .need { color: #8a4b00; }
+.in-str .need { color: #6b7378; }
 .in-str .link { min-height: 28px; margin-left: auto; font-size: 15px; }
 .in-str .typing { background: none; box-shadow: inset 0 0 0 1px #81898e; }
 .in-none { margin: 0 0 18px; color: #525557; font-size: 16px; }
@@ -44,7 +44,7 @@
 #in-live [data-row] { margin-inline: -10px; padding-inline: 10px; transition: background .2s; }
 #in-live h3[data-row] { padding-block: 4px; border-radius: 4px; }
 #in-live .on { background: #d3dde3; }
-#in-live .no.on button { color: #6f3c00; }
+#in-live .no.on button { color: #14181b; }
 .in-left { margin: 8px 0 0; color: #525557; font-size: 15px; }
 .in-own { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .in-own button { min-height: 46px; padding: 8px 18px; }
@@ -56,7 +56,7 @@
 
 .in-ask { margin: 0 0 16px; padding: 14px 16px; border-radius: 4px; background: #fbefdc; color: #14181b; }
 .in-ask p { margin: 0 0 10px; font-size: 16px; }
-.in .ai-read { margin-bottom: 24px; }
+.in .ai-read { margin-bottom: 16px; }
 
 /* 사진 판독 (ai.js의 eyeHTML) */
 .eye { margin-top: 16px; padding: 14px 18px; border-radius: 4px; background: #eef1f2; }
@@ -85,4 +85,3 @@
 .ai-limits li + li { margin-top: 4px; }
 
 /* 단계가 바뀌어도 글자 자리가 흔들리지 않게 (세로 스크롤바 유무와 무관하게 폭 고정) */
-html { scrollbar-gutter: stable; }
