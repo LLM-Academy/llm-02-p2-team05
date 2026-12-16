@@ -362,7 +362,8 @@ def regroup(token: str, *, request_id: str | None = None) -> dict:
         return {**compare(token, last["id"]), "source": "saved", "reused": True}
     body = GroupIn(products=[{"id": str(p["id"]), "name": str(p.get("name") or "")[:80]} for p in products],
                    shops=[{"id": s, "fits": {p: fits[(s, p)] for p in pids if (s, p) in fits}} for s in shops], current=current)
-    res = registry.run_agent("group", body, token=token, subject={"kind": "group", "id": str(cur.get("id") or "first")}, request_id=request_id)
+    res = registry.run_agent("group", body, token=token, subject={"kind": "group", "id": str(cur.get("id") or "first")}, request_id=request_id,
+                             waits="group_approve")  # 그룹 승인(apply·discard)에서 멈춤
     out = res.out if res.out.get("groups") is not None else group_rule(body)
     done = stitch(inputs.get("groups") or [], out["groups"], fits, shops=shops, pinned=pinned, seed=h)
     saved = supabase.rpc_json(token, "save_group_set", {"p_based_on": cur.get("id"), "p_made_by": "ai" if res.source == "ai" else "fallback", "p_input_hash": h,

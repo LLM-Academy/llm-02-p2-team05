@@ -202,8 +202,13 @@ def _record_prompt(token: str, agent: Agent) -> None:
 
 
 def run_agent(name: str, raw: dict | BaseModel, *, token: str = "", subject: dict | None = None, suggested_by: str | None = None,
-              request_id: str | None = None) -> Result:
-    """등록된 에이전트를 돌립니다. 모양이 맞지 않은 입력만 InputError, 나머지 실패는 규칙 대체나 빈 결과로 돌려줍니다."""
+              request_id: str | None = None, waits: str | None = None) -> Result:
+    """등록된 에이전트를 돌립니다. 모양이 맞지 않은 입력만 InputError, 나머지 실패는 규칙 대체나 빈 결과로 돌려줍니다.
+
+    suggested_by: card(추천 카드) · user(사람이 누름, 기본) · planner(총괄 기획 AI).
+    waits: 이 일이 끝나면 사람 확인에서 멈추는 곳의 이름 (예: group_approve). 주면 성공한 실행은 done이 아니라 waiting_owner로 끝나고,
+           사람이 확인하면 record_human이 닫습니다 (관리자 앱이 "누가 무엇을 기다리나"를 봄). 사람 확인이 서버를 거치지 않는 에이전트는 주지 않습니다.
+    """
     agent = get(name)
     try:
         inp = raw if isinstance(raw, agent.input_model) else agent.input_model.model_validate(raw)
@@ -212,7 +217,7 @@ def run_agent(name: str, raw: dict | BaseModel, *, token: str = "", subject: dic
         raise InputError(f"{name}: 입력 칸이 맞지 않습니다 ({where})") from None
 
     run_id = str(uuid.uuid4())
-    started = supabase.agent_run_start(token, run_id, name, graph=agent.graph, subject=subject, suggested_by=suggested_by,
+    started = supabase.agent_run_start(token, run_id, name, graph=agent.graph, subject=subject, suggested_by=suggested_by or "user",
                                        actor_role=agent.role, request_id=request_id)
     ctx = Ctx(agent, run_id)
     ctx.step("code", input=inp)
@@ -261,5 +266,25 @@ def run_agent(name: str, raw: dict | BaseModel, *, token: str = "", subject: dic
 
     if started:
         supabase.agent_steps(token, run_id, ctx.rows)
-        supabase.agent_run_end(token, run_id, "done" if result.ok else "failed")
+        if result.ok and waits:
+            supabase.agent_run_end(token, run_id, "waiting_owner", waits)
+        else:
+            supabase.agent_run_end(token, run_id, "done" if result.ok else "failed")
     return result
+
+
+HUMAN_ACTIONS = ("approve", "reject", "edit")
+
+
+def record_human(token: str, agent: str, action: str, *, graph: str | None = None, subject: dict | None = None, closes: str | None = None,
+                 summary: str = "", actor_role: str = "maker") -> bool:
+    """사람이 확인 지점에서 한 일(승인·거절·고침)을 기록합니다. 값은 담지 않고 번호·건수 정도만 (subject, summary).
+
+    closes가 있으면 같은 사람의 waiting_owner 실행 중 그 이름으로 멈춘 것을 done으로 닫습니다 (run_agent의 waits와 같은 이름).
+    남기지 못해도 일은 막지 않습니다 (sql/agent_base_v2.sql을 안 돌렸으면 경고만).
+    """
+    if action not in HUMAN_ACTIONS:
+        raise ValueError(f"action은 {HUMAN_ACTIONS} 중 하나: {action}")
+    if graph is not None and graph not in GRAPHS:
+        raise ValueError(f"graph는 {GRAPHS} 중 하나: {graph}")
+    return supabase.agent_human(token, agent, action, graph=graph, subject=subject, closes=closes, summary=summary[:SUMMARY_MAX], actor_role=actor_role)

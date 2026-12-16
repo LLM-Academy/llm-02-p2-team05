@@ -5300,3 +5300,42 @@
     - **T5 창(#350)**: Gmail 임시보관함 저장 코드(`send_flow.js`, `auth.js`의 gm)는 **건드리지 않았다**. 이 PR의 보내기는 도매몰 안경원(`proposals`)만이고, 메일로 직접 보내는 판매처는 기존 보내기 화면을 그대로 씀.
 - 미확인
     - | T5-06 실제 Gmail 저장·모양 | **미확인** | 수동 한 번 (사람) |
+
+### [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기
+
+- `so-jung0729` · `refactor/서버-agent-cleanup` → `dev` · 11:36 병합 · 파일 10개 · +429 −26
+- 대화 기록: [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md)
+- 변경 내용
+
+    - **① 서버 기록**: 사람 확인에서 멈추는 실행은 `waiting_owner`(+`waiting_for`)로 끝나고(`run_agent(waits=)`: 그룹 다시 묶기 `group_approve`, 메일 초안 `mail_approve`), 사람이 [적용]·[버리기]·정리할 것·카탈로그/메일 승인을 누르면 `human` 단계(`human_action` approve·reject·edit)로 기록되고 멈춘 실행이 닫힙니다. `suggested_by` 기본값 `user`(카드·총괄은 직접 넘김). 값은 담지 않고 번호·건수 요약만.
+    - **③ 한도 확인**: 모든 AI 주소(등록 에이전트 14개 포함)가 `login` → `use_ai()` → `ai_limit_mode`·`ai_limits`를 거치고 시험 계정은 항상 test 값. **발견·수정**: AI를 안 쓰는 그룹 주소 13곳(적용·버리기·목록·카드·승인 등)도 하루 횟수를 올리고 있었음 → `login_free`(로그인만 확인)로 분리.
+    - **남은 한도 문제(이 PR에서 안 고침)**: `image_per_user_day`는 어디서도 세지 않음. `ai_calls_v13`의 `per_user constant 100`이 live 브랜드 한도(200)보다 작아 100번 뒤 호출·실행 기록이 막힘(다른 창이 같이 고치는 허용 목록 파일이라 v14 때 함께).
+
+### [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기)
+
+- `so-jung0729` · `feat/웹-editor-blocks` → `dev` · 11:36 병합 · 파일 13개 · +544 −6
+- 대화 기록: [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md)
+- 변경 내용
+
+    - 구역 줄(▲▼ 옆)에 **글**·**사진** 단추가 생겨 대화창이 열림. `data-block`이 없는 디자인(기획안 없음)은 지금처럼 구역 줄 자체가 안 나옴.
+    - **글 고치기**: 그 구역의 글 칸만 영어·한국어로 직접 고치거나, "이 구역 글만 AI로 다시 쓰기"(새 길 `POST /ai/block_text`). AI 글은 입력칸에 채워 보여 주고 사람이 "이 구역에 적용"을 눌러야 들어감. 고친 글은 구역 HTML의 `data-en`·`data-ko`에 적혀 다른 구역과 글 전체(`S.copy`)는 그대로.
+    - **사진 바꾸기**: 정면 사진과 만들어 넣은 사진 중 고름. 사진 바이트는 HTML에 안 넣고 `data-photo` 열쇠만 바꿈(원래 열쇠는 `data-was`, 안 그러면 맨 아래에 다시 붙음). A8 이력 배지(원본과 같음·다름·확인 못 함·짐작)는 `product_assets`(본인 줄 읽기)와 올릴 때 붙인 값. "다름"은 확인창.
+    - 1차 빈틈 보완: 구역 순서를 바꿔도 공유 링크용 `z`가 옛 모습이던 것을 `commitBlockDoc`으로 같이 갱신.
+    - `/ai/look`·`/ai/copy`·`/ai/design` 응답은 그대로 (코드 안 건드림).
+
+    ### 지시문 `prompts/block_text.md` (새 파일, 기존 지시문은 안 바꿈) — 응답 예시
+
+    기존 `/ai/copy` 응답은 바뀌지 않음(전/후 동일). 새 길 응답 (가짜 AI, 지어낸 값):
+
+    요청: `{"block":"hero","slots":{"lead":{"en":"Light titanium","ko":"가벼운 티타늄"},"sub":{...}},"note":"가볍게"}`
+
+    ```json
+    {"block": "hero",
+     "lines": [{"slot": "lead", "en": "Light frame for daily wear", "ko": "매일 쓰기 좋은 가벼운 안경", "evidence": ["무게"]}],
+     "dropped": [{"slot": "sub", "text": "무게 18g", "why": "숫자가 근거와 다름"}],
+     "checked": true}
+    ```
+    입력에 없는 칸 이름은 버리고, 근거 없는 줄·facts에 없는 숫자·과장은 코드가, 그 밖은 검수 AI가 뺌. 뺀 칸은 돌려주지 않아 화면이 그 칸을 바꾸지 않음. (실제 AI 문장 품질은 `[미확인]`)
+- 미확인
+    - | 5 | 고친 구역을 저장했다가 다시 열기 | 예시 화면은 저장하지 않음 | 미확인 |
+    - | 6 | SQL 운영 적용, 실제 AI 문장 품질, 운영 `product_assets` 읽기 | 총괄 창·실서버 필요 | 미확인 |
