@@ -5379,3 +5379,15 @@
 - 변경 내용
 
     서버 `/ai/kind` 삭제 (위).
+
+### [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) fix/테스트: T3-04 case_names에 새 시험 이름 추가
+
+- `so-jung0729` · `fix/테스트-t3-case-names` → `dev` · 11:59 병합 · 파일 2개 · +22 −1
+- 대화 기록: [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/admin/sql/check_items_v1.json`의 T3-04 `case_names`에 `agent_path_match_page_catalog`를 더했습니다.
+
+    **왜 바꿨나**
+    #362에서 생긴 웹 시험 이름이 기준 목록에 없어 `test_check_frame.py::test_items_and_track_match_check_items`가 dev CI에서 실패했습니다.
