@@ -50,26 +50,8 @@ function kvCatchUp(of, kind) {
   });
 }
 
-/* 유형 고르기: 여러 개를 골라 한 번에 만듭니다 */
-const kvPick = new Set();
-function typeHTML() {
-  for (const k of [...kvPick]) if (kvHas(S, k)) kvPick.delete(k);
-  const ai = aiKind(), made = kvMade(S), n = kvPick.size, i = DB.items.indexOf(S);
-  const group = (g) => KINDS.filter(([k]) => KIND_GROUP[k] === g).map(([, t]) => t).join(", ");
-  const card = ([k, name, where, order, tone, send]) => {
-    const has = made.includes(k), on = has || kvPick.has(k);
-    return `<li><button type="button" class="kd${on ? " on" : ""}" ${has ? `data-kv="${i}:${k}"` : `data-do="kind-${k}" aria-pressed="${on}"`}>
-      <span class="kd-top"><strong>${name}</strong>${ai && KIND_GROUP[k] === ai.pick ? `<span class="kd-ai">AI 추천</span>` : ""}</span><span class="kd-where">${where}</span>
-      ${has ? `<span class="kv-has">${kvOk(S, k) ? "승인함" : "승인 전"}. 눌러서 보기</span>` : `<span class="kd-check" aria-hidden="true"></span>`}
-      <dl><div><dt>앞에 오는 내용</dt><dd>${order}</dd></div><div><dt>글</dt><dd>${tone}</dd></div><div><dt>보내는 글</dt><dd>${send}</dd></div></dl></button></li>`;
-  };
-  const wait = AI.busy.summary ? "AI가 강점을 정리하고 있습니다. 끝나면 맞는 유형을 추천합니다." : AI.busy.kind ? "AI가 맞는 유형을 고르고 있습니다." : "";
-  return `<div class="wide kpage"><div class="head"><h1>유형 고르기${MUST_HTML}</h1></div><p class="tip">한 곳 이상 골라 주세요. 같은 제품 정보로 유형마다 상세페이지를 한 장씩 만듭니다.</p>
-    ${wait ? busyHTML(wait) : errHTML("kind")}
-    ${ai ? `<div class="kd-why"><p><b>AI 추천: ${esc(GROUP_NAME[ai.pick] || "")} 쪽 (${group(ai.pick)})</b>${esc(ai.why)}${ai.evidence?.length ? `<small>근거: ${esc(ai.evidence.join(", "))}</small>` : ""}</p>${ai.others?.length ? `<ul>${ai.others.map((o) => `<li><b>${esc(GROUP_NAME[o.kind] || "")}</b>${esc(o.fit)}</li>`).join("")}</ul>` : ""}</div>` : ""}
-    <ul class="kinds">${KINDS.map(card).join("")}</ul>
-    <div class="kd-bar"><p>${made.length === KINDS.length ? "모든 유형을 만들었습니다." : "나중에 유형을 더할 수 있습니다."}</p><p class="acts"><button type="button" class="main" data-do="kind-go"${n ? "" : " disabled"}>${n ? `${n > 1 ? `상세페이지 ${n}장` : `${kvName([...kvPick][0])}용`} 만들기` : "유형을 골라 주세요"}</button></p></div></div>`;
-}
+/* 유형 고르기는 없어졌습니다. 옛 주소(?screen=type)와 단계 이동은 상세페이지를 바로 만들어 엽니다 (studio.js go) */
+const typeHTML = () => { queueMicrotask(() => go("page")); return ""; };
 const kvCataState = () => (catAiBusy ? "만드는 중" : Object.values(catSteps || {}).some(([s]) => s === "fail") ? "일부 실패" : catNow().ai ? "만듦" : "기본 디자인");
 /* 상세페이지 한 화면. 카탈로그 화면처럼 왼쪽에 AI 생성과 정보, 오른쪽에 미리보기를 둡니다. "수정하기"를 누를 때만 편집 화면입니다 */
 const DT = { edit: false };
@@ -81,7 +63,7 @@ function dtStepsHTML() {
   return `<ol class="cat-steps" role="status">${steps.map(([t, run]) => `<li><p><b>${t}</b> ${run ? "만드는 중" : "끝"}</p></li>`).join("")}</ol>`;
 }
 function detailHTML() {
-  if (!S.kind) { queueMicrotask(() => go("type")); return ""; }
+  if (!S.kind) { queueMicrotask(() => go("page")); return ""; }
   const i = DB.items.indexOf(S), made = DB.items.map((p, k) => [p, k]).filter(([p]) => kvMade(p).length), busy = dtBusy(), ok = approved();
   const specs = [["material", "소재"], ["weight", "무게"], ["colors", "색상"]].map(([k, t]) => [t, S.a[k] === undefined || S.a[k] === "ask" ? "" : show(k)]).filter(([, v]) => v);
   const pick = made.length > 1 ? `<select data-dt-item aria-label="제품 고르기">${made.map(([p, k]) => `<option value="${k}"${k === i ? " selected" : ""}>${esc(nameOf(p))}</option>`).join("")}</select>` : `<b>${esc(nameOf(S))}</b>`;
@@ -129,12 +111,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => { if (e.target.matches?.("[data-dt-item]")) { DB.at = Number(e.target.value); S = DB.items[DB.at]; go("page"); } });
 document.addEventListener("input", (e) => { if (e.target.dataset?.pgnote !== undefined) pgNote = e.target.value; });
 
-// 브랜드·제품 정보(가격대, 주 손님)에 가장 잘 맞는 유형. 첫 상세페이지와 카탈로그의 강조점에 씁니다
-function bestKind(p) {
-  const fits = withProduct(p, () => KINDS.flatMap(([k]) => shopPicks(null, k).map((x) => ({ score: x.score, kind: k }))));
-  const max = Math.max(0, ...fits.map((x) => x.score)), top = fits.filter((x) => x.score === max), n = (k) => top.filter((x) => x.kind === k).length;
-  return top.map((x) => x.kind).sort((a, b) => n(b) - n(a))[0] || KINDS[0][0];
-}
+// 유형을 고르지 않으므로 늘 같은 값. 카탈로그 강조점 계산(catalog_tpl.js)이 씁니다
+const bestKind = () => ONLY_KIND;
 
 // 상세페이지 위쪽: 만든 유형을 눌러 바꿔 보고, 새 유형을 더합니다
 function kvSwitchHTML() {
@@ -154,14 +132,11 @@ document.addEventListener("click", (e) => {
   act("page"); // 아직 글이나 디자인이 없으면 AI가 만듭니다
 });
 
-// 예시 화면(?screen=): 제품 4개에 상세페이지 10장
+// 예시 화면(?screen=): 제품 4개에 상세페이지 4장 (유형은 안경 전문 하나)
 function kvDemo(screen) {
   if (!["list", "goods", "pages", "send", "sent", "ready"].includes(screen)) return;
   const [a, b, c, d] = DB.items, put = (p, k, ok, ago) => { kvUse(p, k); p.okPage = ok ? pageKey(p) : ""; p.day = Date.now() - ago * 864e5; };
   b.a.price = "low"; c.a.price = "high"; for (const p of [b, c]) p.okInfo = infoKey(p);
-  b.kind = "select"; b.look = { ...KV_LOOK.select };
-  put(a, "fashion", false, 0); put(a, "select", true, 2); put(a, "optician", true, 4);
-  put(b, "general", false, 1); put(b, "fashion", true, 2); put(b, "select", true, 3);
-  put(c, "funding", false, 0); put(c, "highend", true, 1); put(c, "optician", true, 5);
-  put(d, "optician", false, 0);
+  put(a, ONLY_KIND, true, 4); put(b, ONLY_KIND, false, 1); put(c, ONLY_KIND, true, 5); put(d, ONLY_KIND, false, 0);
+  for (const p of [a, b, c, d]) matchKeep(p, {}, false, {}); // 판매처 고르기는 안경원 매칭 결과를 씁니다. 예시는 규칙 매칭만 (AI 점수 없음)
 }
