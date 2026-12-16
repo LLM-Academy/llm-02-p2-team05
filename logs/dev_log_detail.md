@@ -5099,3 +5099,69 @@
     - 병합된 기록은 규칙에 따라 고치지 않아, 정정은 새 기록으로 남깁니다.
 - 미확인
     - | 5 | 배포본 화면이 정상이다 | 배포 후 확인 안 함 | 미확인 |
+
+### [#348](https://github.com/LLM-Academy/llm-02-p2-team05/pull/348) test/T6: 두 웹 연결 시험 6개 추가, 견본 사진·도매몰 안내 문구 수정
+
+- `so-jung0729` · `test/t6-두웹연결` → `dev` · 10:50 병합 · 파일 5개 · +336 −19
+- 대화 기록: [20261216_t6_two_web_link.md](conversations/20261216_t6_two_web_link.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 브랜드 웹 `mall_link.js`: `MALL_OPEN`을 지우고 안내를 "올린 제품은 도매몰에 바로 보입니다"로 바꿈. 견본 사진(`sample:s2`)은 `sample:` 이름 대신 `product-photos`에 올린 주소로 저장 (작은 결정 9절 10·11번).
+    - 안경원 웹 `products_db.js`: 이미 `sample:` 이름으로 올라간 옛 행도 견본 사진 주소로 읽어 깨지지 않게 함.
+    - T6 시험 6개 추가 (브랜드 웹 3, 안경원 웹 3). T6-03 `optical_send_ask`·`ask_reaches_brand`를 ready=True로.
+
+    **왜 바꿨나**
+    - 견본 사진으로 올린 제품이 도매몰에서 깨졌고 (`sample:s2`가 사진 상자 주소로 읽힘), 안경원 웹은 이미 제품 표를 읽는데 화면은 "예시 안경만 나옵니다"라고 말함 (test_features_v1의 T6 실패 예상 2건).
+- 미확인
+    - | T6-01 브랜드가 올린 제품이 도매몰 목록에 사진과 함께 (견본 포함) | `mall_publish_then_listed` (브랜드 웹·안경원 웹) | **통과** | 고치기 전 코드로 되돌리면 두 시험 모두 실패함을 확인 (`sample:s2`가 `…/product-photos/sample%3As2`로 읽혀 깨짐). 실제 계정으로 올려 도매몰에서 보는 것은 `[미확인]`, 브라우저에서 Unsplash 사진을 받아 올릴 때 CORS가 열려 있는지도 `[미확인]` |
+    - | T6-03 안경원이 보낸 샘플 문의가 브랜드 "받은 문의"에 | `optical_send_ask` (안경원 웹), `ask_reaches_brand` (브랜드 웹) | **통과** (ready=True) | 연락처 비면 막힘, 문의 값(받는 브랜드·제안 번호·연락처), 보낸 문의 목록, 두 번째는 "이미 문의한 안경입니다", 브랜드 화면에 새 문의·연락처·색 표시. **브랜드 시험 계정이 없어 실제 두 계정을 잇는 확인은 `[미확인]`** (가짜 DB로 대신) |
+
+### [#349](https://github.com/LLM-Academy/llm-02-p2-team05/pull/349) feat/서버: 브랜드 매칭(C1)과 받은 문의 정리(D1) 추가
+
+- `so-jung0729` · `feat/서버-match-digest` → `dev` · 10:53 병합 · 파일 12개 · +1448 −1
+- 대화 기록: [20261216_server_match_digest.md](conversations/20261216_server_match_digest.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `POST /ai/match` (C1): 내 제품 1개 × 안경원 ≤10곳을 한 호출로 판단해 카드별 `fit_by_want`와 가장 맞는 카드 `best_want_id`, `fit_base`, `interest`, `final`을 `match_results`에 저장. 같은 입력(`input_hash`)이면 저장본을 쓰고 달라진 곳만 AI에 물음.
+    - `POST /ai/inquiry_digest` (D1): 받은 문의 최신 20건을 요약(≤40자)·의도(제품·색·`want_id`)·우선순위로 `inquiry_notes`에 저장. 열 때만 돌고, 이미 정리했고 입력이 같으면 건너뜀. 문의 원문은 다시 저장하지도 응답에 싣지도 않음. D2 답장 초안은 만들지 않음.
+    - 기존 `/ai/shops`, `/ai/brands`와 브라우저 PageRank 매칭은 그대로 둠 (웹 JS는 이번에 안 건드림. 새 주소를 부르게 잇는 일은 후속).
+
+    **왜 바꿨나**
+    - 안경원이 "찾는 안경"을 카드 여러 장으로 적게 되어(F3) 매칭이 카드 단위가 되어야 하고, 점수가 브라우저·`/ai/shops`·안경원 웹에 따로 있어 한 값(`match_results.final`)으로 모을 길이 필요함 (v7 1절 C1, 3-5, 9절).
+    - 안경원이 문의 의도를 꾸밀 수 없게, 의도는 브랜드 요청에서만 읽고 입력은 서버가 브랜드 로그인 토큰으로 DB에서 읽음 (v7 5-4).
+
+    **나눈 방식**
+    - AI: 카드별 fit·한 줄 이유, `avoid_hit`, `interest`, 이유, 글 인용(`wish_hit`).
+    - 코드: 전체 조건→카드 물려주기(카드 값 우선, avoid는 전체만), priority 가중치(1:1.0, 2:0.85, 3:0.7), 전체 avoid·카드 조건(무게·최소 주문·납기·종류) 어기면 fit 상한(20·40), `interest` 규칙(이력 없으면 0, 같은 제품 문의가 아니면 7까지), `final=min(100, fit_base+interest)`, 이유 속 숫자·장담 검사, AI가 빠뜨린 안경원·카드에는 점수를 만들지 않음(가짜 50점 없음), AI 실패 시 칸 맞춤 비율 규칙(저장 안 함).
+    - 설계와 다르게 한 점: D1의 "새 문의 N건 중 우선 볼 것 ○건" 한 줄을 AI가 아니라 코드가 만듦(숫자라서). 의도의 이유는 `inquiry_notes`에 칸이 없어 `intent.reason`에 둠.
+- 미확인
+    - | T1-01 | 순서 A>B>C, C는 "맞음" 아님 (웹 E2E, AI 끔) | 웹과 브라우저 매칭을 이 PR이 바꾸지 않음. 새 길의 순서 시험은 만들지 않음 | 미확인 (이 PR이 안 건드림) |
+    - | T1-07 | 안경원 목록이 바뀌면 '다시 매칭' 안내 (웹 E2E) | 새 길: 입력(목록·카드·글)이 바뀐 곳만 다시 묻는 `input_hash` (`test_changed_input_asks_only_that_shop`). 웹 안내 화면은 이번에 안 만듦 | 서버 쪽 통과 / 웹 E2E 미확인 |
+    - | - | SQL 실제 실행·권한 | 실행하지 않음 (구문만 `pglast`) | 미확인 |
+    - | - | 실제 AI 호출 | 비용이 들어 가짜 LLM만 사용 | 미확인 |
+    - | - | 안경원 웹과 브랜드 웹이 같은 점수를 씀 | 두 웹이 `match_results.final`을 읽게 하는 일은 웹 연결 때 (이번은 서버 값 하나로 모음) | 미확인 |
+
+### [#351](https://github.com/LLM-Academy/llm-02-p2-team05/pull/351) test/파일읽기: T2 시험 추가와 7개째 파일 안내·일괄 올리기 저장소 경유·연도 상한·금속 소재 값 고침
+
+- `so-jung0729` · `test/t2-file-to-recommend` → `dev` · 10:53 병합 · 파일 14개 · +877 −34
+- 대화 기록: [20261216_t2_read_tests.md](conversations/20261216_t2_read_tests.md)
+- 변경 내용
+
+    - **시험 (기준마다 `case_names` 이름 그대로)**
+      - E2E (브랜드 웹, `t2_read.py`): `upload_limits_web`, `upload_big_via_storage`, `bulk_big_via_storage`, `read_confirm_checked_only`, `must_fields`(기존), `upload_ai_off_notice`. AI 서버·저장소는 가짜로 꽂아 같은 화면 코드 길을 탐.
+      - 하네스 (`cases/t2_read.json` + 새 `checks_t2.py`): `read_spec_txt/docx/xlsx/pdf_text/pdf_scan`, `read_drop_ungrounded`, `summary_basic`(기존), `read_limits_server`, `look_frame_metal/acetate/halfrim`, `look_not_glasses`. 채점은 코드로만(정답표 `answers.json`·`photos.json`).
+      - pytest `test_t2_read.py`: 채점이 정답은 통과·오답은 잡는지, 서버 규칙(7개째·11MB·합계 15MB·hwp·암호 PDF)을 서버 코드로 확인 (AI 안 부름).
+    - **고침 (실패 예상 3개 + T9-02)**
+      - 7개째 파일이 안내 없이 빠짐 → 6개까지 읽고 "한 번에 6개까지 올릴 수 있어요. 나머지 N개는 다시 올려 주세요" 표시 (9절 16). `ai.js`
+      - 일괄 올리기가 4MB 넘는 파일의 저장소 저장을 건너뜀 → 올리는 길을 `readUpload` 하나로 모아 일괄 올리기도 저장소 경유 후 삭제. `ai.js`, `catalog_bulk.js`
+      - 연도 상한 2026 → 올해 + 1 (9절 17). `rules.py`, `studio.js`(한 줄, 표에 없는 파일이라 이 한 줄만 고침)
+      - 금속 소재 읽기 값 `"금속테 (티타늄인지 확인 필요)"` → 분류표 값 `"금속"` (9절 22, T9-02). `tasks.py` `LOOK_MATERIAL`
+    - **공통 틀 최소 수정 (창2 파일)**: `run_harness.py`에 파일 올리기(multipart), 요청 여러 번 보내기(`requests`), 기대 상태 번호(`expect_status`)만 더함. `test_harness.py`는 T2 `/ai/read`·`/ai/look` 시험을 GOOD 답 하나로 채점하지 않게 제외(그 채점은 `test_t2_read.py`). T9가 제안한 사진 읽기 채점 `look`은 `checks_t2.py`에 넣음 (`$photo:` 채우기는 이미 dev에 있음).
+    - **프롬프트 변경 없음.** 다만 `/ai/look` 응답의 소재 값이 바뀜:
+      - 전: `{"key":"material","value":"금속테 (티타늄인지 확인 필요)"}` → 후: `{"key":"material","value":"금속"}` (화면은 같은 칸에 같은 안내 문구를 이미 보임)
+- 미확인
+    - | T2-01 사양서 값 정답표 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 5개, 정답/오답 채점 pytest 통과. 실제 AI 점수는 하네스 실행 후 |
+    - | T2-02 원문에 없는 값 버림 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | `read_drop_ungrounded`, `summary_basic`. 서버가 글만 올린 경우 지어낸 값을 버리는 것까지 가짜 답으로 확인 |
+    - | T2-05 사진 읽기 값이 선택지 안, 안경 없으면 '안경 아님' | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 `look_*` 4개 |

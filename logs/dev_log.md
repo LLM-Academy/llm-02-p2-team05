@@ -333,3 +333,6 @@
 | 2026-12-16 | `pmj1124` | feat/웹: 첫 화면을 빛줄기 안경 사진과 새 카드·브랜드·안경원 칸으로 바꿈 | [#345](https://github.com/LLM-Academy/llm-02-p2-team05/pull/345) | [20261216_web_home_hero.md](conversations/20261216_web_home_hero.md) |
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 홈·목록·상세에 왼쪽 카테고리 고정, 홈 카드 문구 정리 | [#346](https://github.com/LLM-Academy/llm-02-p2-team05/pull/346) | [20261216_optical_home_category.md](conversations/20261216_optical_home_category.md) |
 | 2026-12-16 | `seongjihan-19` | docs/안경원: vocab.js 설명 정정 기록 추가 | [#347](https://github.com/LLM-Academy/llm-02-p2-team05/pull/347) | [20261216_optical_vocab_note_correction.md](conversations/20261216_optical_vocab_note_correction.md) |
+| 2026-12-16 | `so-jung0729` | test/T6: 두 웹 연결 시험 6개 추가, 견본 사진·도매몰 안내 문구 수정 | [#348](https://github.com/LLM-Academy/llm-02-p2-team05/pull/348) | [20261216_t6_two_web_link.md](conversations/20261216_t6_two_web_link.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 브랜드 매칭(C1)과 받은 문의 정리(D1) 추가 | [#349](https://github.com/LLM-Academy/llm-02-p2-team05/pull/349) | [20261216_server_match_digest.md](conversations/20261216_server_match_digest.md) |
+| 2026-12-16 | `so-jung0729` | test/파일읽기: T2 시험 추가와 7개째 파일 안내·일괄 올리기 저장소 경유·연도 상한·금속 소재 값 고침 | [#351](https://github.com/LLM-Academy/llm-02-p2-team05/pull/351) | [20261216_t2_read_tests.md](conversations/20261216_t2_read_tests.md) |

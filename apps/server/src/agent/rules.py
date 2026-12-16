@@ -1,6 +1,7 @@
 """AI가 지킬 것을 코드로 막습니다: 값의 모양, 근거, 숫자, 과장 표현."""
 
 import re
+from datetime import date
 
 # 화면(apps/web/js/studio.js의 Q)과 같은 값
 CHOICES = {
@@ -13,7 +14,7 @@ CHOICES = {
 }
 MULTI = {"colors": ("black", "silver", "brown", "gold", "navy"), "pride": ("light", "flex"),
          "target": ("young", "middle", "senior", "kids"), "strengths": ("design", "fit", "material", "price", "few")}
-RANGES = {"weight": (3, 80), "moq": (1, 10000), "lead": (1, 365), "year": (1940, 2026)}
+RANGES = {"weight": (3, 80), "moq": (1, 10000), "lead": (1, 365), "year": (1940, None)}  # None = 올해 + 1 (done_criteria_v3 9절 17, 코드에 해를 박지 않음)
 TEXT = {"name": 40, "material": 60, "site": 30, "motto": 60, "story": 200}
 PRODUCT = ("name", "type", "shape", "rim", "size", "material", "weight", "lenses", "colors", "pride", "price", "moq", "lead", "sample")
 BRAND = ("site", "motto", "target", "story", "strengths", "year")
@@ -40,6 +41,7 @@ def clean_value(key: str, raw):
     if key in RANGES:
         m = NUMBER.search(text.replace(",", ""))
         low, high = RANGES[key]
+        high = date.today().year + 1 if high is None else high
         return m[0] if m and low <= float(m[0]) <= high else None
     return text[: TEXT[key]] if key in TEXT else None
 

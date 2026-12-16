@@ -112,7 +112,7 @@ function reviewHTML(r) {
   const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
   const none = !prod && !brand && !others.length && !r.photos.length;
   return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}${checkNote(r)}
-    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}
+    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
     ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
     ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
     ${brand ? `<h3>브랜드 정보</h3><ul class="ai-take">${brand}</ul>` : ""}
@@ -133,17 +133,24 @@ async function readStored(list, body) {
     return await callAI("read", body);
   } finally { if (paths.length) await box.remove(paths).catch(() => {}); }
 }
-function readFiles(files) {
-  const of = S, list = [...files].slice(0, 6), body = new FormData(), all = list.reduce((sum, f) => sum + f.size, 0), stored = all > DIRECT && sb && USER;
+// 파일을 읽으러 보냅니다. 합계 4MB가 넘으면 저장소에 올렸다가 읽은 뒤 지웁니다. 일괄 올리기(catalog_bulk.js)도 같은 길을 씁니다 (T2-04).
+async function readUpload(list, note = "") {
+  const big = list.find((f) => f.size > 10_000_000);
+  if (big) throw new Error(`${big.name}: 10MB보다 큽니다.`);
+  if (list.reduce((sum, f) => sum + f.size, 0) > 14_000_000) throw new Error("파일을 모두 더해 14MB까지 올릴 수 있습니다.");
+  const body = new FormData(), stored = list.reduce((sum, f) => sum + f.size, 0) > DIRECT && sb && USER;
   if (!stored) list.forEach((f) => body.append("files", f));
-  if (AI.note.trim()) body.append("note", AI.note);
+  if (note.trim()) body.append("note", note);
+  return stored ? readStored(list, body) : callAI("read", body);
+}
+// 한 번에 6개까지. 넘는 파일은 말없이 버리지 않고 알립니다 (done_criteria_v3 9절 16).
+const READ_MAX = 6;
+function readFiles(files) {
+  const of = S, all = [...files], list = all.slice(0, READ_MAX), over = all.length - list.length;
   return withAI("read", async () => {
-    const big = list.find((f) => f.size > 10_000_000);
-    if (big) throw new Error(`${big.name}: 10MB보다 큽니다.`);
-    if (all > 14_000_000) throw new Error("파일을 모두 더해 14MB까지 올릴 수 있습니다.");
-    const out = await (stored ? readStored(list, body) : callAI("read", body));
+    const out = await readUpload(list, AI.note);
     const order = [...out.glasses].sort((a, b) => (b.view === "front") - (a.view === "front"));
-    AI.read = { ...out, of, at: 0, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
+    AI.read = { ...out, of, at: 0, over, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
   });
 }
 async function takeRead() {

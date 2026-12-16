@@ -68,7 +68,7 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
 
 
 LOOK_KEYS = ("type", "shape", "rim", "colors", "material")
-LOOK_MATERIAL = {"acetate": "ac", "mix": "mix", "metal": "금속테 (티타늄인지 확인 필요)"}  # 사진으로는 티타늄인지 알 수 없어 금속까지만
+LOOK_MATERIAL = {"acetate": "ac", "mix": "mix", "metal": "금속"}  # 사진으로는 티타늄인지 알 수 없어 금속까지만. 분류표 값 그대로 (done_criteria_v3 9절 22). "티타늄인지 확인" 안내는 화면이 함
 
 
 def look_photo(photo: bytes) -> dict:
