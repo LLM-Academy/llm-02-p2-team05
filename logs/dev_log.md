@@ -373,3 +373,4 @@
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 맞춤 추천 섹션 순서 변경, 같은 화면 링크 맨 위로, 배너 문구 AI 추천 보기 | [#388](https://github.com/LLM-Academy/llm-02-p2-team05/pull/388) | [20261216_optical_picks_order_cta.md](conversations/20261216_optical_picks_order_cta.md) |
 | 2026-12-16 | `lovechoi527` | fix/웹: 홈에서 다른 화면으로 갈 때 위쪽 메뉴 흔들림 수정 | [#389](https://github.com/LLM-Academy/llm-02-p2-team05/pull/389) | [20261216_web_home_header_transition.md](conversations/20261216_web_home_header_transition.md) |
 | 2026-12-16 | `lovechoi527` | fix/테스트: T1 시험 기준을 최근 동작에 맞추고 잘못된 연결 제거 | [#391](https://github.com/LLM-Academy/llm-02-p2-team05/pull/391) | [20261216_test_check_frame_t1.md](conversations/20261216_test_check_frame_t1.md) |
+| 2026-12-16 | `lovechoi527` | fix/웹: 브랜드 정보 확인 칸 가운데 고정 유지, 항목 제목 한 줄 | [#393](https://github.com/LLM-Academy/llm-02-p2-team05/pull/393) | 없음 |
