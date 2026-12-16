@@ -342,3 +342,4 @@
 | 2026-12-16 | `so-jung0729` | fix/테스트: T6 시험 이름 중복 해소 | [#353](https://github.com/LLM-Academy/llm-02-p2-team05/pull/353) | [20261216_test_t6_name_dup.md](conversations/20261216_test_t6_name_dup.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 안경원 다시 묶기·변경 비교·적용 (그룹 ②) | [#355](https://github.com/LLM-Academy/llm-02-p2-team05/pull/355) | [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md) |
 | 2026-12-16 | `so-jung0729` | test/카탈로그: T4 시험 4개 추가, 견본 표지 crossOrigin·웹 카탈로그 링크 사진 고침 | [#356](https://github.com/LLM-Academy/llm-02-p2-team05/pull/356) | [20261216_t4_catalog_tests.md](conversations/20261216_t4_catalog_tests.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 그룹 정리할 것·주 1회 점검 카드·묶는 주기 설정 (그룹 ③) | [#357](https://github.com/LLM-Academy/llm-02-p2-team05/pull/357) | [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md) |

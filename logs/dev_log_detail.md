@@ -5267,3 +5267,18 @@
     **공통 틀·다른 트랙 파일**: 고치지 않음. `send_flow.js`의 기존 `sharePhotoKick`만 불러 씀.
 
     **프롬프트 변경**: 없음 (전후 응답 예시 해당 없음).
+
+### [#357](https://github.com/LLM-Academy/llm-02-p2-team05/pull/357) feat/서버: 그룹 정리할 것·주 1회 점검 카드·묶는 주기 설정 (그룹 ③)
+
+- `so-jung0729` · `feat/서버-shop-groups-cleanup` → `dev` · 11:08 병합 · 파일 6개 · +576 −3
+- 대화 기록: [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - **정리할 것 (설계 4-3)**: [적용] 뒤 `group.mark_unsent`가 안 보낸 카탈로그·메일 초안마다 스냅샷과 새 판을 비교해 `group_change`(구성원만 바뀜 / 앞세울 제품 바뀜 / 그룹 없어짐+합쳐진 곳)와 `resolution`(pending/kept)을 적음. `POST /ai/group/cleanup`은 문구와 선택(그대로 쓰기·다시 만들기·버리기, 권하는 것이 첫째), `/cleanup/resolve`로 고름. 메일 초안은 안경원 단위: 같은 그룹에 남은 초안은 pending이 아님. 고르지 않아도 보내기는 막지 않음. 보낸 기록은 어떤 경우에도 안 바뀜(함수가 `sent_at is null`만 건드림).
+    - **주 1회 점검 (코드만, AI 없음)** `POST /ai/group/check`: 7일이 지났으면 새로 더한 곳·아직 못 더한 새 안경원·"새로 들어온 곳"에 남은 곳·들어올 때보다 15점 이상 떨어진 곳을 세어 카드(`group_check`, `group_shop_moved`, `group_regroup`)를 만듦. 다시 묶기 추천은 전체의 20% 이상 또는 5곳 이상, 또는 주기(매월 30일·매주 7일, 직접만은 없음)가 됐을 때. 추천일 뿐 누르기 전에는 안 돎. 열린 같은 종류 카드는 새로 안 만들고 내용만 고침.
+    - **묶는 주기 설정** `POST /ai/group/settings` (매월 기본·매주·직접만, 브랜드마다), 카드 읽기·[승인하기]·[나중에] `POST /ai/group/cards`, `/cards/act`.
+    - 프롬프트 변경 없음 (이 PR은 AI를 쓰지 않음).
+
+    **왜 바꿨나**
+    - 그룹이 바뀐 뒤에도 이미 만든 카탈로그·메일 초안이 어긋나지 않게 하고(스냅샷 비교 + 브랜드가 하나씩 정함), 월 1회 묶기 + 주 1회 점검(AI 없음)을 완성 (`docs/agent/20261216_shop_grouping_ops_v1.md` 2·4-3절).
