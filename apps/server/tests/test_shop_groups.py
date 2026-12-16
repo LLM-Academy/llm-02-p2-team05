@@ -128,3 +128,191 @@ def test_match_calls_are_capped(fake):
     fake["state"] = state(groups=many, candidates=[f"0000{i:04d}-0000-4000-8000-000000000000" for i in range(60)])
     group.add_new_shops("t")
     assert len(fake["match"]) <= group.MAX_LEADS * 2  # 제품 8 × 안경원 20곳(10곳씩 2번)
+
+
+# ==== ② 다시 묶기 ===========================================================================
+# 지어낸 안경원 12곳, 제품 P1(티타늄)·P2(뿔테)·P3(선글라스). 지금 판 v1: 티타늄 6곳, 뿔테 4곳, 새로 들어온 곳 2곳.
+
+from src.agent import llm, review as review_mod  # noqa: E402
+from src.agent.registry import run_agent  # noqa: E402
+from tests.test_shop_agents import db, fake_llm  # noqa: E402, F401
+
+T = [f"1000000{i:02d}-0000-4000-8000-000000000000" for i in range(12)]  # 안경원 12곳
+
+
+def old_state(extra_members=None):
+    def g(i, key, label, lead, ids, kind="normal"):
+        return {"id": i, "stable_key": key, "kind": kind, "label": label, "trait": "", "lead_product_id": lead,
+                "members": [{"shop_id": s, "source": "full", "fit": 80, "pinned": False} for s in ids]}
+    return [g("og1", "k-ti", "가벼운 티타늄", "P1", T[0:6]), g("og2", "k-ac", "두툼한 뿔테", "P2", T[6:10]), g("og3", "k-un", "새로 들어온 곳", None, T[10:12], "unassigned")]
+
+
+def fits_for(best):
+    """best: 안경원 번호 → 가장 맞는 제품. 맞는 제품 90, 나머지 30."""
+    return {(s, p): (90 if best.get(s) == p else 30) for s in T for p in ("P1", "P2", "P3")}
+
+
+def prop(*groups):
+    return [{"label": l, "trait": "", "lead_product_id": p, "shop_ids": ids} for l, p, ids in groups]
+
+
+def test_identical_input_keeps_keys_and_moves_nobody():
+    best = {**{s: "P1" for s in T[0:6]}, **{s: "P2" for s in T[6:10]}, **{s: "P1" for s in T[10:12]}}
+    out = group.stitch(old_state(), prop(("티타늄 가볍게", "P1", T[0:6]), ("뿔테", "P2", T[6:10])), fits_for(best), shops=T)
+    keys = {g["key"] for g in out["groups"]}
+    assert {"k-ti", "k-ac"} <= keys  # stable_key 이어짐
+    assert out["stats"]["moved"] == 0 and out["stats"]["same"] == 2
+    ti = next(g for g in out["groups"] if g["key"] == "k-ti")
+    assert ti["label"] == "가벼운 티타늄"  # 앞세울 제품이 같으면 이름도 이어받음 (AI의 새 이름 "티타늄 가볍게"는 안 씀)
+    un = next(g for g in out["groups"] if g["kind"] == "unassigned")
+    assert [m["shop_id"] for m in un["members"]] == T[10:12] and un["key"] == "k-un"
+
+
+def test_move_needs_15_point_gain():
+    best = {**{s: "P1" for s in T[0:6]}, **{s: "P2" for s in T[6:10]}}
+    fits = fits_for(best)
+    fits[(T[0], "P1")], fits[(T[0], "P2")] = 70, 80  # 10점 차: 안 옮김
+    fits[(T[1], "P1")], fits[(T[1], "P2")] = 60, 80  # 20점 차: 옮김
+    out = group.stitch(old_state(), prop(("a", "P1", T[2:6]), ("b", "P2", [T[0], T[1], *T[6:10]])), fits, shops=T)
+    where = {m["shop_id"]: g["key"] for g in out["groups"] for m in g["members"]}
+    assert where[T[0]] == "k-ti" and where[T[1]] == "k-ac"
+    assert out["stats"]["moved"] == 1
+    moved = next(m for g in out["groups"] for m in g["members"] if m["shop_id"] == T[1])
+    assert moved["source"] == "moved"
+
+
+def test_overlap_50_percent_inherits_key_even_if_lead_changes():
+    fits = fits_for({s: "P3" for s in T})
+    out = group.stitch(old_state(), prop(("선글라스 쪽", "P3", T[0:4]), ("뿔테", "P2", T[6:10])), fits, shops=T)
+    ti = next(g for g in out["groups"] if g["lead_product_id"] == "P3")
+    assert ti["key"] == "k-ti" and ti["label"] == "선글라스 쪽"  # 키는 같고, 앞세울 제품이 바뀌어 이름은 새 것
+    assert out["stats"]["renamed"] == 1
+
+
+def test_big_change_flag_over_30_percent():
+    old = [old_state()[0] | {"members": [{"shop_id": x} for x in T[0:6]]}, old_state()[1] | {"members": [{"shop_id": x} for x in T[6:12]]}]
+    fits = {(s_, p): 30 for s_ in T for p in ("P1", "P2")}
+    new1, new2 = T[0:3] + T[6:9], T[3:6] + T[9:12]  # 두 그룹이 절반씩 섞임
+    for x in new1:
+        fits[(x, "P1")] = 90
+    for x in new2:
+        fits[(x, "P2")] = 90
+    out = group.stitch(old, prop(("a", "P1", new1), ("b", "P2", new2)), fits, shops=T)
+    assert out["stats"]["moved"] == 6 and out["stats"]["moved_pct"] == 50 and out["stats"]["big"] is True
+
+
+def test_group_with_one_member_is_merged_into_nearest():
+    fits = {(s_, p): 10 for s_ in T for p in ("P1", "P2", "P3")}
+    fits[(T[8], "P2")] = 70
+    out = group.stitch(old_state(), prop(("a", "P1", T[0:6]), ("b", "P2", T[6:8]), ("lonely", "P3", [T[8]])), fits, shops=T[0:10])
+    assert all(len(g["members"]) >= 2 for g in out["groups"])
+    assert next(m for g in out["groups"] for m in g["members"] if m["shop_id"] == T[8])  # 어느 곳엔가 들어감 (사라지지 않음)
+
+
+def test_pinned_shop_never_moves():
+    fits = fits_for({s: "P2" for s in T})
+    out = group.stitch(old_state(), prop(("a", "P1", T[1:6]), ("b", "P2", [T[0], *T[6:10]])), fits, shops=T, pinned={T[0]})
+    m = next(m for g in out["groups"] for m in g["members"] if m["shop_id"] == T[0])
+    assert next(g for g in out["groups"] if m in g["members"])["key"] == "k-ti" and m["source"] == "pinned"
+
+
+def test_same_input_same_result_deterministic():
+    fits = fits_for({s: "P1" for s in T})
+    a = group.stitch([], prop(("a", "P1", T[0:6]), ("b", "P2", T[6:12])), fits, shops=T, seed="h")
+    b = group.stitch([], prop(("a", "P1", T[0:6]), ("b", "P2", T[6:12])), fits, shops=T, seed="h")
+    assert a == b and len({g["key"] for g in a["groups"]}) == 2
+
+
+def test_clean_groups_drops_unknown_and_duplicate_shops():
+    inp = group.GroupIn(products=[{"id": "P1", "name": "예시 모델 A"}], shops=[{"id": T[0], "fits": {"P1": 90}}, {"id": T[1], "fits": {"P1": 80}}])
+    got = group.clean_groups({"groups": [{"label": "문의는 010-1234-5678", "trait": "", "lead_product_id": "PX", "shop_ids": [T[0], "unknown", T[0]]},
+                                         {"label": "둘째", "lead_product_id": "P1", "shop_ids": [T[0], T[1]]}]}, inp)
+    assert got[0]["shop_ids"] == [T[0]] and got[0]["lead_product_id"] == "P1" and "010" not in got[0]["label"]  # 연락처 든 이름은 버리고 제품 이름으로
+    assert got[1]["shop_ids"] == [T[1]]  # 안경원은 한 번만
+
+
+@pytest.fixture
+def regroup_env(monkeypatch, db):
+    got = {"saved": [], "rpc": [], "state": {"set": {"id": "set1", "version": 1}, "groups": old_state(), "products": [{"id": p, "name": f"모델 {p}"} for p in ("P1", "P2", "P3")],
+                                                 "candidates": T, "matches": [], "suggested": None}}
+    best = {**{s: "P1" for s in T[0:6]}, **{s: "P2" for s in T[6:10]}, **{s: "P1" for s in T[10:12]}}
+
+    def rpc(token, name, body):
+        got["rpc"].append(name)
+        if name == "brand_group_inputs":
+            return copy.deepcopy(got["state"])
+        if name == "save_group_set":
+            got["saved"].append(body)
+            return {"id": "new1", "version": 2}
+        if name == "brand_group_compare":
+            groups = [{"id": f"n{i}", "stable_key": g["key"], "kind": g["kind"], "label": g["label"], "members": [{"shop_id": m["shop_id"]} for m in g["members"]]}
+                      for i, g in enumerate(got["saved"][-1]["p_groups"])] if got["saved"] else []
+            return {"new": {"id": "new1", "version": 2, "status": "suggested", "made_by": "ai", "stats": got["saved"][-1]["p_stats"], "groups": groups},
+                    "old": {"id": "set1", "version": 1, "groups": [{"id": g["id"], "stable_key": g["stable_key"], "kind": g["kind"], "label": g["label"], "members": g["members"]} for g in old_state()]}}
+        raise AssertionError(name)
+
+    monkeypatch.setattr(supabase, "rpc_json", rpc)
+    monkeypatch.setattr(match, "compute", lambda token, pid, ids, request_id=None: {"shops": [{"id": i, "judged": True, "from": "ai", "fit_base": 90 if best.get(i) == pid else 30, "final": 90} for i in ids], "source": "ai"})
+    monkeypatch.setattr("src.agent.group.review", lambda *a, **k: ({}, True))
+    got["db"] = db
+    return got
+
+
+def test_regroup_saves_suggestion_only_and_returns_compare(regroup_env, monkeypatch):
+    ai = {"groups": [{"label": "티타늄 새 이름", "trait": "가벼운 티타늄을 찾는 곳", "lead_product_id": "P1", "shop_ids": T[0:6] + T[10:12]},
+                     {"label": "두툼한 뿔테", "trait": "", "lead_product_id": "P2", "shop_ids": T[6:10]}], "unassigned": []}
+    asked = fake_llm(monkeypatch, ai)
+    out = group.regroup("t")
+    assert set(regroup_env["rpc"]) <= {"brand_group_inputs", "save_group_set", "brand_group_compare"}  # apply·discard는 부르지 않음: 지금 판은 안 바뀜
+    assert asked[0][0] == "group" and "current" in asked[0][1] and asked[0][1]["current"][0]["key"] == "k-ti"  # 지금 그룹이 입력에 들어감
+    assert out["source"] == "ai" and out["stats"]["moved"] == 0 and out["big"] is False
+    saved = regroup_env["saved"][0]
+    assert saved["p_based_on"] == "set1" and saved["p_made_by"] == "ai"
+    ti = next(g for g in saved["p_groups"] if g["key"] == "k-ti")
+    assert len(ti["members"]) == 8 and ti["label"] == "가벼운 티타늄"  # 새로 들어온 곳 2곳이 티타늄에 들어옴, 이름은 이어받음
+    assert any(g["label"] == "가벼운 티타늄" and len(g["joined"]) == 2 for g in out["view"]["groups"])
+    assert "name" not in str(out["view"]["groups"][0].get("joined"))  # 번호만
+
+
+def test_regroup_without_ai_uses_rule_and_marks_fallback(regroup_env, monkeypatch):
+    fake_llm(monkeypatch, llm.AIError("down"))
+    out = group.regroup("t")
+    assert out["source"] == "fallback" and regroup_env["saved"][0]["p_made_by"] == "fallback"
+    assert out["stats"]["moved"] == 0  # 규칙 묶음도 지금 그룹과 이어 붙임
+
+
+def test_regroup_reuses_saved_suggestion_for_same_input(regroup_env, monkeypatch):
+    fake_llm(monkeypatch, {"groups": [{"label": "a", "lead_product_id": "P1", "shop_ids": T[0:6]}, {"label": "b", "lead_product_id": "P2", "shop_ids": T[6:10]}], "unassigned": []})
+    group.regroup("t")
+    h = regroup_env["saved"][0]["p_input_hash"]
+    regroup_env["state"]["suggested"] = {"id": "new1", "input_hash": h}
+    asked = fake_llm(monkeypatch, {"groups": []})
+    out = group.regroup("t")
+    assert asked == [] and out["reused"] is True  # 같은 입력이면 AI를 다시 부르지 않음 (캐시)
+
+
+def test_apply_requires_confirm_for_big_change(monkeypatch):
+    calls = []
+
+    def rpc(token, name, body):
+        calls.append(name)
+        return {"new": {"stats": {"big": True}}} if name == "brand_group_compare" else {"id": "x"}
+    monkeypatch.setattr(supabase, "rpc_json", rpc)
+    r = client.post("/ai/group/apply", json={"set_id": "11111111-1111-4111-8111-111111111111"})
+    assert r.status_code == 409 and "apply_group_set" not in calls
+    r = client.post("/ai/group/apply", json={"set_id": "11111111-1111-4111-8111-111111111111", "confirm_big": True})
+    assert r.status_code == 200 and "apply_group_set" in calls
+
+
+def test_discard_only_calls_discard(monkeypatch):
+    calls = []
+    monkeypatch.setattr(supabase, "rpc_json", lambda token, name, body: calls.append(name) or {"id": "x", "status": "dismissed"})
+    assert client.post("/ai/group/discard", json={"set_id": "11111111-1111-4111-8111-111111111111"}).status_code == 200
+    assert calls == ["discard_group_set"]
+
+
+def test_sql_regroup_functions():
+    sql = (SQL / "shop_groups_v1.sql").read_text(encoding="utf-8")
+    for needle in ("save_group_set", "apply_group_set", "discard_group_set", "brand_group_compare", "'archived'", "'dismissed'", "stale"):
+        assert needle in sql
+    assert "revoke all on function public.group_set_groups(uuid) from public, anon, authenticated" in sql  # 안쪽 도우미는 직접 못 부름

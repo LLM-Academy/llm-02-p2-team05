@@ -178,6 +178,8 @@ begin
     'candidates', coalesce((select jsonb_agg(x.shop_id) from (select distinct w.shop_id from public.shop_wants w where w.status = 'active') x), '[]'::jsonb),
     'matches', coalesce((select jsonb_agg(jsonb_build_object('shop_id', r.shop_id, 'product_id', r.product_id, 'fit_base', r.fit_base, 'final', r.final, 'best_want_id', r.best_want_id))
                            from (select * from public.match_results m where m.brand_id = me order by m.updated_at desc limit 3000) r), '[]'::jsonb),
+    'suggested', (select jsonb_build_object('id', s.id, 'version', s.version, 'input_hash', s.input_hash) from public.shop_group_sets s
+                   where s.brand_id = me and s.status = 'suggested' and s.based_on is not distinct from cur order by s.version desc limit 1),
     'settings', coalesce((select jsonb_build_object('group_cadence', b.group_cadence, 'last_check_at', b.last_check_at, 'last_regroup_at', b.last_regroup_at) from public.brand_settings b where b.brand_id = me),
                          jsonb_build_object('group_cadence', 'monthly', 'last_check_at', null, 'last_regroup_at', null)));
 end $$;
@@ -228,3 +230,154 @@ begin
 end $$;
 revoke all on function public.save_group_additions(jsonb) from public, anon;
 grant execute on function public.save_group_additions(jsonb) to authenticated;
+
+-- ==== 다시 묶기 (그룹 ②) ====================================================================================
+
+-- 9. 제안 저장: 새 판을 suggested로 만든다. 지금 판(approved)·그룹·구성원은 한 글자도 안 바뀐다. 이전 제안(suggested)은 dismissed로.
+--    p_groups = [{key(이어받은 stable_key, 새 그룹이면 코드가 정한 uuid), kind, label, trait, lead_product_id, members:[{shop_id, source, fit, pinned}]}]
+create or replace function public.save_group_set(p_based_on uuid, p_made_by text, p_input_hash text, p_stats jsonb, p_groups jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  cur uuid;
+  ver int;
+  sid uuid;
+  g jsonb;
+  m jsonb;
+  gid uuid;
+  n int := 0;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_groups) <> 'array' or jsonb_array_length(p_groups) > 31 or p_made_by not in ('ai', 'fallback') then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('shop_group_sets:' || me::text));
+  select s.id into cur from public.shop_group_sets s where s.brand_id = me and s.status = 'approved';
+  if cur is distinct from p_based_on then
+    raise exception 'stale' using errcode = 'check_violation';   -- 제안을 만드는 사이에 지금 판이 바뀜
+  end if;
+  select s.id into sid from public.shop_group_sets s where s.brand_id = me and s.status = 'suggested' and s.input_hash = p_input_hash and s.based_on is not distinct from cur;
+  if sid is not null then
+    return jsonb_build_object('id', sid, 'reused', true);
+  end if;
+  update public.shop_group_sets set status = 'dismissed' where brand_id = me and status = 'suggested';
+  select coalesce(max(s.version), 0) + 1 into ver from public.shop_group_sets s where s.brand_id = me;
+  insert into public.shop_group_sets (brand_id, version, status, made_by, based_on, stats, input_hash)
+  values (me, ver, 'suggested', p_made_by, cur, coalesce(p_stats, '{}'::jsonb), left(p_input_hash, 80)) returning id into sid;
+  for g in select * from jsonb_array_elements(p_groups) loop
+    insert into public.shop_groups (brand_id, set_id, stable_key, kind, label, trait, lead_product_id, sort)
+    values (me, sid, (g ->> 'key')::uuid, coalesce(g ->> 'kind', 'normal'), left(coalesce(g ->> 'label', ''), 40), left(coalesce(g ->> 'trait', ''), 120),
+            nullif(g ->> 'lead_product_id', ''), case when g ->> 'kind' = 'unassigned' then 9999 else n end)
+    returning id into gid;
+    n := n + 1;
+    for m in select * from jsonb_array_elements(coalesce(g -> 'members', '[]'::jsonb)) loop
+      insert into public.shop_group_members (set_id, shop_id, brand_id, group_id, source, fit, pinned)
+      values (sid, (m ->> 'shop_id')::uuid, me, gid, coalesce(nullif(m ->> 'source', ''), 'full'), nullif(m ->> 'fit', '')::int, coalesce((m ->> 'pinned')::boolean, false));
+    end loop;
+  end loop;
+  return jsonb_build_object('id', sid, 'version', ver, 'reused', false);
+end $$;
+revoke all on function public.save_group_set(uuid, text, text, jsonb, jsonb) from public, anon;
+grant execute on function public.save_group_set(uuid, text, text, jsonb, jsonb) to authenticated;
+
+-- 10. 변경 비교 읽기: 제안(또는 지금) 판과 그 판이 기준으로 삼은 지금 판. 안경원은 번호만.
+create or replace function public.brand_group_compare(p_set_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  s public.shop_group_sets;
+  base uuid;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  select * into s from public.shop_group_sets x where x.id = p_set_id and x.brand_id = me;
+  if s.id is null then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  base := coalesce(s.based_on, (select x.id from public.shop_group_sets x where x.brand_id = me and x.status = 'approved' and x.id <> s.id));
+  return jsonb_build_object(
+    'new', (select jsonb_build_object('id', s.id, 'version', s.version, 'status', s.status, 'made_by', s.made_by, 'stats', s.stats, 'groups', public.group_set_groups(s.id))),
+    'old', (select jsonb_build_object('id', o.id, 'version', o.version, 'status', o.status, 'groups', public.group_set_groups(o.id)) from public.shop_group_sets o where o.id = base and o.brand_id = me));
+end $$;
+revoke all on function public.brand_group_compare(uuid) from public, anon;
+grant execute on function public.brand_group_compare(uuid) to authenticated;
+
+-- 판 하나의 그룹과 구성원 (안쪽 도우미. 직접 부르지 못하게 권한을 거둠)
+create or replace function public.group_set_groups(p_set uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'stable_key', g.stable_key, 'kind', g.kind, 'label', g.label, 'trait', g.trait, 'lead_product_id', g.lead_product_id,
+           'members', coalesce((select jsonb_agg(jsonb_build_object('shop_id', m.shop_id, 'source', m.source, 'fit', m.fit, 'pinned', m.pinned) order by m.shop_id)
+                                  from public.shop_group_members m where m.group_id = g.id and m.left_at is null), '[]'::jsonb)) order by g.sort, g.created_at), '[]'::jsonb)
+  from public.shop_groups g where g.set_id = p_set;
+$$;
+revoke all on function public.group_set_groups(uuid) from public, anon, authenticated;
+
+-- 11. [적용]: 제안 판을 새 지금 판으로. 이전 판은 archived로 보관 (지우지 않음). 제안을 만든 뒤 지금 판에 더해진 안경원은 "새로 들어온 곳"으로 옮겨 담는다.
+--     열려 있던 그룹 카드는 dismissed. 승인 뒤 정리할 것 표시는 group_mark_unsent(그룹 ③)가 같은 함수 안에서 한다.
+create or replace function public.apply_group_set(p_set_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  s public.shop_group_sets;
+  cur uuid;
+  added int := 0;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('shop_group_sets:' || me::text));
+  select * into s from public.shop_group_sets x where x.id = p_set_id and x.brand_id = me for update;
+  if s.id is null then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  if s.status <> 'suggested' then
+    raise exception 'not a suggestion' using errcode = 'check_violation';
+  end if;
+  select x.id into cur from public.shop_group_sets x where x.brand_id = me and x.status = 'approved';
+  if cur is distinct from s.based_on then
+    raise exception 'stale' using errcode = 'check_violation';
+  end if;
+  if cur is not null then
+    -- 제안 뒤에 지금 판에 더해진 안경원 (제안에 없음) → 새 판의 "새로 들어온 곳"
+    insert into public.shop_groups (brand_id, set_id, kind, label, sort)
+    select me, s.id, 'unassigned', '새로 들어온 곳', 9999
+    where not exists (select 1 from public.shop_groups g where g.set_id = s.id and g.kind = 'unassigned')
+      and exists (select 1 from public.shop_group_members o where o.set_id = cur and o.left_at is null and not exists (select 1 from public.shop_group_members n where n.set_id = s.id and n.shop_id = o.shop_id));
+    insert into public.shop_group_members (set_id, shop_id, brand_id, group_id, source, fit)
+    select s.id, o.shop_id, me, (select g.id from public.shop_groups g where g.set_id = s.id and g.kind = 'unassigned'), 'added', null
+    from public.shop_group_members o
+    where o.set_id = cur and o.left_at is null and not exists (select 1 from public.shop_group_members n where n.set_id = s.id and n.shop_id = o.shop_id);
+    get diagnostics added = row_count;
+    update public.shop_group_sets set status = 'archived', archived_at = now() where id = cur;
+  end if;
+  update public.shop_group_sets set status = 'approved', approved_at = now() where id = s.id;
+  update public.suggestion_cards c set status = 'dismissed', acted_at = now() where c.brand_id = me and c.status = 'open' and c.group_set_id is not null and c.group_set_id <> s.id;
+  insert into public.brand_settings (brand_id, last_regroup_at) values (me, now())
+  on conflict (brand_id) do update set last_regroup_at = now(), updated_at = now();
+  return jsonb_build_object('id', s.id, 'version', s.version, 'archived', cur, 'late_added', added);
+end $$;
+revoke all on function public.apply_group_set(uuid) from public, anon;
+grant execute on function public.apply_group_set(uuid) to authenticated;
+
+-- 12. [버리기]: 제안 판만 dismissed로. 지금 판·그룹·구성원은 하나도 안 바뀐다 (T1-12).
+create or replace function public.discard_group_set(p_set_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  n int;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  update public.shop_group_sets set status = 'dismissed' where id = p_set_id and brand_id = me and status = 'suggested';
+  get diagnostics n = row_count;
+  if n = 0 then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+  return jsonb_build_object('id', p_set_id, 'status', 'dismissed');
+end $$;
+revoke all on function public.discard_group_set(uuid) from public, anon;
+grant execute on function public.discard_group_set(uuid) to authenticated;

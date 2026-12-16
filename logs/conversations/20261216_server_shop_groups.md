@@ -17,9 +17,18 @@
 - 새 주소는 `/ai/group/*`, 호출 기록 허용 목록은 `ai_calls_v12.sql` (v11을 이어서). AI를 쓰지 않는 적용·버리기·점검은 기록 대상이 아님.
 - 고르지 않은 것: 브랜드 웹 파일, `brand_ai.py`(다른 창 PR과 겹치지 않게 새 라우터 파일), `my_picks()`.
 
+### ② 다시 묶기
+- C2 지시문(`prompts/group.md`)은 지금 그룹을 입력(`current`)으로 받아 "유지가 가장 중요"라고 적음. 코드가 AI 답 뒤에 흔들림을 줄임: 이어 붙이기는 (새 그룹 구성원 중 지금 그룹 출신 비율 또는 지금 그룹 구성원 중 남은 비율) 50% 이상이면 같은 그룹으로 보고, 겹침이 큰 짝부터 하나씩만 이어받음. 앞세울 제품이 같으면 이름도 이어받고, 바뀌면 새 이름(키는 그대로).
+- 옮기는 문턱 15점은 두 그룹의 앞세울 제품에 대한 `fit_base` 차이로 계산. 점수를 모르면 옮기지 않음(그 자리).
+- 제안은 `suggested` 판으로 저장만. 같은 입력 해시면 저장본을 다시 씀(AI 호출 없음). 새 제안을 만들면 이전 제안은 `dismissed`.
+- [버리기]는 제안 판을 지우지 않고 `dismissed`로 바꿈(기록 보관). 지금 판·그룹·구성원은 그대로. 큰 변화(30% 초과)는 서버가 `confirm_big`을 요구(409).
+- 제안을 만든 뒤 지금 판에 더해진 안경원(새 안경원 더하기)은 적용할 때 새 판의 "새로 들어온 곳"으로 옮겨 담아 사라지지 않게 함.
+- 다시 묶기 매칭 호출 상한: 제품 8 × 안경원 60곳(10곳씩) ≤ 48번, 저장본이 있으면 AI를 안 부름.
+
 ## 바꾼 파일
 - `apps/server/sql/shop_groups_v1.sql`, `apps/server/sql/ai_calls_v12.sql`
 - `apps/server/src/agent/group.py`, `apps/server/src/api/brand_group.py`, `apps/server/src/main.py`
+- `apps/server/src/agent/prompts/group.md`
 - `apps/server/tests/test_shop_groups.py`, `apps/server/README.md`
 
 ## 검증
