@@ -4917,3 +4917,23 @@
     - 3단계 B6 `shop_picks`, 4단계 B5 문의 초안.
 - 미확인
     - | T8-01, T8-02 (실제 AI 품질), RLS·트리거 실제 동작 | 운영 적용·배포 전 | **미통과(미확인)**: 실제 AI·DB로 아직 안 돌림 |
+
+### [#337](https://github.com/LLM-Academy/llm-02-p2-team05/pull/337) test/상세페이지: T3 시험 추가, 직접 올린 사진이 있어도 공유 링크 만들기
+
+- `so-jung0729` · `test/t3-detail-page` → `dev` · 10:19 병합 · 파일 9개 · +226 −13
+- 대화 기록: [20261216_t3_detail_page_tests.md](conversations/20261216_t3_detail_page_tests.md)
+- 변경 내용
+
+    - **적용할 SQL 없음.**
+    - 직접 올린 정면 사진이 있어도 상세페이지 공유 링크(`#b=`)가 만들어지게 고침 (T3-03). 보낼 때 사진을 `product-photos`에 `<사용자>/share/<해시>.<확장자>`로 올리고 링크 끝 칸에 경로만 담음. 받는 쪽은 경로 모양이 맞을 때만 우리 저장소 주소로 바꿈. 로그인이 풀렸거나 올리기에 실패하면 예전처럼 링크가 비고 PDF 안내.
+    - T3 시험 추가: E2E `share_link_same_look`, `share_link_with_user_photo`, `page_reopen_same`(미구현), 하네스 `design_no_script`.
+    - 시험 문서·대화 기록 갱신.
+
+    ### 같이 봐 주세요
+    1. **공통 틀 최소 수정** (총괄 승인): `run_harness.py` CHECKS에 `design` 채점, `test_harness.py` GOOD에 `/ai/design` 가짜 답. T1 창도 같은 두 파일을 고치고 있으니 나중에 올리는 쪽이 먼저 병합된 쪽을 rebase해서 충돌을 풀기.
+    2. `screens.js`의 `pack`/`unpack`을 한 칸 고침 (3-2의 T3 줄에는 없지만 링크에 사진 경로를 담으려면 필요).
+    3. `apps/admin/sql/check_items_v1.json`의 T3-04가 `ready: true`인데 E2E는 `ready=False`(서버 표 `promo_docs` 없음, 9절 12). 관리자 창에서 맞춰야 함 (이 PR은 `apps/admin`을 건드리지 않음).
+    - 참고: 로컬(1280)에서 T5 `send_flow`는 사이드 메뉴가 콘텐츠를 가려 실패함 (T5 몫).
+- 미확인
+    - | T3-01 | 시험 있음, 가짜 답 채점 통과. 실제 AI 실행은 **미확인** |
+    - | T3-05 | 시험 있음 (`copy_basic`, `copy_no_hype_from_bait`). 실제 AI 실행은 **미확인** |
