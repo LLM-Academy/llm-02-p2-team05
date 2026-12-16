@@ -361,3 +361,4 @@
 | 2026-12-16 | `so-jung0729` | feat/n8n: 시간 초과 expire·10라운드 뒤 종합 검토·검토 대기 정리 | [#375](https://github.com/LLM-Academy/llm-02-p2-team05/pull/375) | [20261216_n8n_expire_final.md](conversations/20261216_n8n_expire_final.md) |
 | 2026-12-16 | `pmj1124` | docs/웹: AI 안경원 매칭 화면 바꾸기 정리 추가 | [#376](https://github.com/LLM-Academy/llm-02-p2-team05/pull/376) | [20261216_web_match_view_plan.md](conversations/20261216_web_match_view_plan.md) |
 | 2026-12-16 | `seongjihan-19` | fix/안경원: 한눈에 비교 표 폭·줄바꿈, 맞춤 브랜드 카드, 카테고리 본문 폭 수정 | [#377](https://github.com/LLM-Academy/llm-02-p2-team05/pull/377) | [20261216_optical_table_brand_width.md](conversations/20261216_optical_table_brand_width.md) |
+| 2026-12-16 | `pmj1124` | feat/웹: 왼쪽 메뉴 보내기에 AI 안경원 매칭 추가 | [#378](https://github.com/LLM-Academy/llm-02-p2-team05/pull/378) | [20261216_web_menu_match.md](conversations/20261216_web_menu_match.md) |
