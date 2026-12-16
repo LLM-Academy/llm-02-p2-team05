@@ -357,3 +357,11 @@
 .cat-dl-list button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 16px; }
 .cat-dl-list button:hover, .cat-dl-list button:focus-visible { background: #ebeeef; }
 .cat-saved { font-size: 14px; color: var(--steel); }
+/* 계정에 저장한 뒤: 이어서 할 일 */
+.cat-next { position: relative; margin: 0 0 20px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.cat-next > .cat-done { margin: 0 40px 12px 0; padding: 0; background: none; font-weight: 600; }
+.cat-next .cat-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: none; font-size: 18px; }
+.cat-next ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cat-next li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 4px; background: #f5f6f7; }
+.cat-next li span { flex: 1; font-size: 14px; color: var(--steel); }
+.cat-next li button { margin-top: 8px; }
