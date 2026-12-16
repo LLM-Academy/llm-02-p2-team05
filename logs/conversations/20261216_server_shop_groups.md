@@ -25,6 +25,12 @@
 - 제안을 만든 뒤 지금 판에 더해진 안경원(새 안경원 더하기)은 적용할 때 새 판의 "새로 들어온 곳"으로 옮겨 담아 사라지지 않게 함.
 - 다시 묶기 매칭 호출 상한: 제품 8 × 안경원 60곳(10곳씩) ≤ 48번, 저장본이 있으면 AI를 안 부름.
 
+### ③ 정리할 것·점검 카드·주기
+- 정리할 것 비교(`group.classify`)는 SQL이 아니라 서버 코드에 둠 (한 곳에서 시험하려고). F6 표(`promo_docs`, `proposal_drafts`)는 아직 없어서 SQL 함수가 `to_regclass`·`information_schema`로 표·칸(id, brand_id, sent_at, 스냅샷 다섯 칸)이 있을 때만 읽고 쓰며, 없으면 빈 목록. F6 SQL은 이 칸들을 가져야 한다.
+- `resolution` 기본값은 `kept`(그룹이 안 바뀜). 브랜드가 [그대로 쓰기]로 고른 것은 `group_change`가 남아 있으므로 다시 비교하지 않음. [적용] 뒤 표시를 못 남겨도 적용은 막지 않고, 정리할 것 목록을 열 때 다시 맞춤(같은 결과).
+- 메일 초안(안경원 단위)은 그 안경원이 같은 그룹에 남았으면 다른 구성원이 바뀌어도 pending이 아님 (T1-11).
+- 점검은 AI를 안 부름(시험에서 `llm.ask`가 불리면 실패하게 막음). 때(7일)가 안 됐으면 카드를 안 만들고 숫자만. 추천 기준 20%/5곳, 주기 30일(매월)·7일(매주)은 `[가설]`.
+
 ## 바꾼 파일
 - `apps/server/sql/shop_groups_v1.sql`, `apps/server/sql/ai_calls_v12.sql`
 - `apps/server/src/agent/group.py`, `apps/server/src/api/brand_group.py`, `apps/server/src/main.py`

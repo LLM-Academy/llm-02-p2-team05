@@ -316,3 +316,173 @@ def test_sql_regroup_functions():
     for needle in ("save_group_set", "apply_group_set", "discard_group_set", "brand_group_compare", "'archived'", "'dismissed'", "stale"):
         assert needle in sql
     assert "revoke all on function public.group_set_groups(uuid) from public, anon, authenticated" in sql  # 안쪽 도우미는 직접 못 부름
+
+
+# ==== ③ 정리할 것·점검 카드·주기 ==============================================================
+# 켜지는 기준: T1-11 ([적용] 뒤 안 보낸 카탈로그·메일 초안에 "그룹이 바뀜" 표시와 선택, 같은 그룹에 남은 초안은 pending 아님), T1-10 일부 (보낸 기록은 안 건드림).
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+NOW = datetime(2026, 12, 21, 9, 0, tzinfo=timezone.utc)
+
+
+def ng(key, label, lead, shops):
+    return {"stable_key": key, "kind": "normal", "label": label, "lead_product_id": lead, "members": [{"shop_id": s} for s in shops]}
+
+
+SNAP = {"label": "가벼운 티타늄", "lead_product": "P1", "shop_ids": T[0:6], "taken_at": "2026-12-01"}
+
+
+def test_classify_members_changed():
+    ch = group.classify(SNAP, "k-ti", [ng("k-ti", "가벼운 티타늄", "P1", T[1:6] + T[10:12])], at="2026-12-21")
+    assert ch["kind"] == "members_changed" and ch["added"] == T[10:12] and ch["removed"] == [T[0]] and "+2 −1" in ch["text"]
+
+
+def test_classify_lead_changed_and_dissolved_with_merge_target():
+    assert group.classify(SNAP, "k-ti", [ng("k-ti", "x", "P3", T[0:6])])["kind"] == "lead_changed"
+    ch = group.classify(SNAP, "k-ti", [ng("k-new", "가벼운 소재", "P1", T[0:6] + T[6:8])])
+    assert ch["kind"] == "dissolved" and ch["merged_into"]["label"] == "가벼운 소재" and "합쳐졌습니다" in ch["text"]
+    assert group.classify(SNAP, "k-ti", [ng("k-ti", "x", "P1", T[0:6])]) is None  # 안 바뀌면 정리할 것이 아님
+
+
+def test_draft_of_shop_that_stays_in_same_group_is_not_pending():
+    new = [ng("k-ti", "가벼운 티타늄", "P1", T[1:6] + T[10:12])]  # 구성원은 바뀜
+    assert group.classify(SNAP, "k-ti", new, shop_id=T[2]) is None  # 이 안경원은 같은 그룹에 남음 → pending 아님
+    assert group.classify(SNAP, "k-ti", [ng("k-ac", "뿔테", "P2", [T[0], T[6]]), *new], shop_id=T[0])["kind"] == "members_changed"  # 옮겨진 안경원은 정리할 것
+
+
+@pytest.fixture
+def refs(monkeypatch):
+    got = {"saved": [], "calls": []}
+    got["items"] = [
+        {"table": "promo_docs", "id": "c1", "group_key": "k-ti", "snapshot": SNAP, "change": None, "resolution": "kept", "shop_id": None},
+        {"table": "proposal_drafts", "id": "d1", "group_key": "k-ti", "snapshot": SNAP, "change": None, "resolution": "kept", "shop_id": T[2]},
+        {"table": "proposal_drafts", "id": "d2", "group_key": "k-ti", "snapshot": SNAP, "change": None, "resolution": "kept", "shop_id": T[0]},
+        {"table": "promo_docs", "id": "c2", "group_key": "k-ti", "snapshot": SNAP, "change": {"kind": "members_changed"}, "resolution": "kept", "shop_id": None},  # 브랜드가 그대로 쓰기로 고름
+        {"table": "promo_docs", "id": "c3", "group_key": "k-ti", "snapshot": SNAP, "change": {"kind": "members_changed"}, "resolution": "discarded", "shop_id": None}]
+    groups = [ng("k-ti", "가벼운 티타늄", "P1", T[1:6] + T[10:12]), ng("k-ac", "뿔테", "P2", [T[0], *T[6:10]])]
+
+    def rpc(token, name, body):
+        got["calls"].append(name)
+        if name == "brand_group_refs":
+            return {"items": copy.deepcopy(got["items"]), "set": "set2", "groups": groups}
+        if name == "save_group_changes":
+            got["saved"] += body["p_rows"]
+            for r in body["p_rows"]:
+                it = next(i for i in got["items"] if i["id"] == r["id"])
+                it["change"], it["resolution"] = r["change"], "pending" if r["pending"] else "kept"
+            return len(body["p_rows"])
+        if name == "resolve_group_item":
+            return None
+        raise AssertionError(name)
+    monkeypatch.setattr(supabase, "rpc_json", rpc)
+    return got
+
+
+def test_mark_unsent_flags_catalog_and_moved_shop_only(refs):
+    out = group.mark_unsent("t", at="2026-12-21")
+    by = {r["id"]: r for r in refs["saved"]}
+    assert by["c1"]["pending"] and by["c1"]["change"]["kind"] == "members_changed"  # 카탈로그: 구성원 바뀜
+    assert by["d1"]["pending"] is False and by["d1"]["change"] is None  # 같은 그룹에 남은 초안
+    assert by["d2"]["pending"] is True  # 옮겨진 안경원의 초안
+    assert "c2" not in by and "c3" not in by  # 이미 고른 것은 안 건드림
+    assert out == {"checked": 3, "pending": 2}
+
+
+def test_cleanup_list_has_choices_and_never_blocks_sending(refs):
+    out = group.cleanup_list("t")
+    assert {i["id"] for i in out["items"]} == {"c1", "d2"} and out["count"] == 2
+    cat = next(i for i in out["items"] if i["id"] == "c1")
+    assert cat["choices"] == ["kept", "remade"] and "고르지 않아도 보낼 수 있습니다" in cat["note"]  # 구성원만 바뀜: 그대로 쓰기가 첫째
+    assert group.cleanup_list("t") == out  # 몇 번을 불러도 같은 결과
+
+
+def test_cleanup_routes_validate_and_resolve(refs):
+    ok = client.post("/ai/group/cleanup/resolve", json={"table": "promo_docs", "id": "c1", "resolution": "remade"})
+    assert ok.status_code == 200 and "resolve_group_item" in refs["calls"]
+    assert client.post("/ai/group/cleanup/resolve", json={"table": "proposals", "id": "p1", "resolution": "discarded"}).status_code == 422  # 보낸 기록은 못 바꿈
+    assert client.post("/ai/group/cleanup/resolve", json={"table": "promo_docs", "id": "c1", "resolution": "sent"}).status_code == 422
+
+
+def check_state(**more):
+    base = state(settings={"group_cadence": "monthly", "last_check_at": (NOW - timedelta(days=8)).isoformat(), "last_regroup_at": (NOW - timedelta(days=10)).isoformat()})
+    base["candidates"] = [S[x] for x in "ABC"]
+    for g in base["groups"]:
+        for m in g["members"]:
+            m["added_at"] = (NOW - timedelta(days=3)).isoformat()
+    return {**base, **more}
+
+
+def test_check_counts_and_recommends_by_threshold():
+    inp = check_state(candidates=[S[x] for x in "ABCDE"])
+    inp["groups"][0]["members"][0]["source"] = "added"
+    inp["groups"].append({"id": "g-un", "stable_key": "k3", "kind": "unassigned", "label": "새로 들어온 곳", "lead_product_id": None, "members": [member("D")]})
+    inp["matches"] = [{"shop_id": S["B"], "product_id": "P1", "fit_base": 60}]  # B는 들어올 때 80 → 지금 60: 20점 하락
+    s = group.check_summary(inp, NOW)
+    assert s["added"] == 1 and s["unassigned"] == 1 and s["weak"] == [S["B"]] and s["waiting"] == 1  # candidates A~E 중 아직 구성원이 아닌 곳은 E뿐 (D는 "새로 들어온 곳"에 이미 있음)
+    assert s["recommend"] is True  # (1+1)/5 = 40% ≥ 20%
+    assert s["regroup_due"] is False  # 월 1회: 10일밖에 안 지남
+
+
+def test_check_no_recommend_when_stable_and_cadence_rules():
+    s = group.check_summary(check_state(), NOW)
+    assert s["recommend"] is False and s["weak"] == [] and s["check_due"] is True
+    old = check_state(settings={"group_cadence": "monthly", "last_check_at": None, "last_regroup_at": (NOW - timedelta(days=31)).isoformat()})
+    assert group.check_summary(old, NOW)["regroup_due"] is True
+    wk = check_state(settings={"group_cadence": "weekly", "last_check_at": None, "last_regroup_at": (NOW - timedelta(days=8)).isoformat()})
+    assert group.check_summary(wk, NOW)["regroup_due"] is True
+    man = check_state(settings={"group_cadence": "manual", "last_check_at": None, "last_regroup_at": (NOW - timedelta(days=400)).isoformat()})
+    assert group.check_summary(man, NOW)["regroup_due"] is False  # 직접만: 추천 카드 없음
+    first = check_state(set=None, groups=[])
+    assert group.check_summary(first, NOW)["regroup_due"] is True  # 첫 묶기
+
+
+def test_run_check_makes_cards_only_when_due_and_never_calls_ai(monkeypatch):
+    calls = []
+    inp = check_state()
+    inp["groups"].append({"id": "g-un", "stable_key": "k3", "kind": "unassigned", "label": "새로 들어온 곳", "lead_product_id": None, "members": [member("D"), member("E"), member("F")]})
+
+    def rpc(token, name, body):
+        calls.append((name, body))
+        return copy.deepcopy(inp) if name == "brand_group_inputs" else {"cards": ["c1", "c2"]}
+    monkeypatch.setattr(supabase, "rpc_json", rpc)
+    monkeypatch.setattr(llm, "ask", lambda *a, **k: (_ for _ in ()).throw(AssertionError("점검은 AI를 부르지 않음")))
+    out = group.run_check("t", now=NOW)
+    assert out["checked"] is True and [c["kind"] for _, b in calls if "p_cards" in b for c in b["p_cards"]] == ["group_check", "group_regroup"]
+    inp["settings"]["last_check_at"] = (NOW - timedelta(days=2)).isoformat()  # 이틀 전에 점검함 → 이번엔 안 함
+    calls.clear()
+    assert group.run_check("t", now=NOW)["checked"] is False and [n for n, _ in calls] == ["brand_group_inputs"]
+
+
+def test_cadence_route_and_card_routes(monkeypatch):
+    seen = []
+    monkeypatch.setattr(supabase, "rpc_json", lambda token, name, body: seen.append((name, body)) or ([] if name == "brand_suggestion_cards" else None))
+    assert client.post("/ai/group/settings", json={"cadence": "weekly"}).json() == {"cadence": "weekly"}
+    assert client.post("/ai/group/settings", json={"cadence": "daily"}).status_code == 422
+    assert client.post("/ai/group/cards").json() == {"cards": []}
+    assert client.post("/ai/group/cards/act", json={"id": "11111111-1111-4111-8111-111111111111", "status": "dismissed"}).status_code == 200
+    assert client.post("/ai/group/cards/act", json={"id": "11111111-1111-4111-8111-111111111111", "status": "sent"}).status_code == 422
+
+
+def test_apply_marks_unsent_and_survives_mark_failure(monkeypatch):
+    seq = []
+
+    def rpc(token, name, body):
+        seq.append(name)
+        if name == "brand_group_compare":
+            return {"new": {"stats": {"big": False}}}
+        if name == "apply_group_set":
+            return {"id": "x"}
+        raise HTTPException(503, "x")  # 정리 표시 단계 실패
+    from fastapi import HTTPException  # noqa: E402
+    monkeypatch.setattr(supabase, "rpc_json", rpc)
+    out = group.apply("t", "set2")
+    assert out["id"] == "x" and out["cleanup"]["failed"] is True and seq[:2] == ["brand_group_compare", "apply_group_set"]
+
+
+def test_sql_cleanup_functions():
+    sql = (SQL / "shop_groups_v1.sql").read_text(encoding="utf-8")
+    for needle in ("brand_group_refs", "save_group_changes", "resolve_group_item", "save_group_check", "brand_suggestion_cards", "act_suggestion_card", "set_group_cadence",
+                   "sent_at is null", "resolution in (''kept'', ''pending'')"):
+        assert needle in sql
+    assert "('promo_docs', 'proposal_drafts')" in sql and "proposals" not in sql.split("resolve_group_item", 1)[1].split("-- 15.", 1)[0]  # 보낸 기록 표는 안 건드림

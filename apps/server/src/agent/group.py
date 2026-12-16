@@ -383,9 +383,172 @@ def apply(token: str, set_id: str, *, confirm_big: bool = False) -> dict:
     raw = supabase.rpc_json(token, "brand_group_compare", {"p_set_id": set_id})
     if (raw.get("new") or {}).get("stats", {}).get("big") and not confirm_big:
         raise HTTPException(409, "옮겨지는 안경원이 많은 큰 변화입니다. 확인한 뒤 다시 적용해 주세요.")
-    return supabase.rpc_json(token, "apply_group_set", {"p_set_id": set_id})
+    out = supabase.rpc_json(token, "apply_group_set", {"p_set_id": set_id})
+    try:
+        marks = mark_unsent(token)  # 안 보낸 카탈로그·메일 초안에 "그룹이 바뀜" 표시 (설계 4-3)
+    except HTTPException:  # 적용은 이미 됐으므로 실패해도 막지 않음. 정리할 것 목록을 열 때 다시 비교함
+        marks = {"checked": 0, "pending": 0, "failed": True}
+    return {**out, "cleanup": marks}
 
 
 def discard(token: str, set_id: str) -> dict:
     """[버리기]: 제안 판만 dismissed로. 지금 판·그룹·구성원은 하나도 안 바뀜."""
     return supabase.rpc_json(token, "discard_group_set", {"p_set_id": set_id})
+
+
+# ==== 정리할 것 (적용한 뒤 아직 안 보낸 카탈로그·메일 초안) ==================================
+# 설계 4-3. 이미 보낸 것(proposals)은 어떤 경우에도 안 바뀝니다. 아무것도 안 골라도 보내기는 막지 않고 스냅샷(만들 때의 구성원)대로 보낼 수 있습니다.
+
+CHANGE_TEXT = {"members_changed": "그룹 구성원이 바뀜", "lead_changed": "이 그룹이 이제 다른 제품을 앞세웁니다", "dissolved": "그룹이 없어졌습니다"}
+CHOICES = {"members_changed": ["kept", "remade"], "lead_changed": ["remade", "kept", "discarded"], "dissolved": ["remade", "kept", "discarded"]}
+# kept = 그대로 쓰기(옛 구성대로 보내기 포함), remade = 다시 만들기, discarded = 버리기. 첫 항목이 권하는 선택.
+
+
+def classify(snapshot: dict, group_key: str, new_groups: list[dict], *, shop_id: str | None = None, at: str = "") -> dict | None:
+    """스냅샷(만들 때의 그룹)을 새 판과 비교해 group_change를 만듭니다. 바뀐 것이 없으면 None (정리할 것이 아님).
+
+    shop_id가 있으면(메일 초안은 안경원 단위) 그 안경원이 같은 그룹에 남았으면 다른 구성원이 바뀌어도 None입니다 (T1-11).
+    group_change = {kind: members_changed·lead_changed·dissolved, added[], removed[], text, at, merged_into?}. 안경원은 번호만."""
+    snap = {str(s) for s in (snapshot or {}).get("shop_ids") or []}
+    by_key = {str(g["stable_key"]): g for g in new_groups}
+    now_group = by_key.get(str(group_key))
+    where = {str(m["shop_id"]): str(g["stable_key"]) for g in new_groups for m in g.get("members") or []}
+    if shop_id is not None:
+        if where.get(str(shop_id)) == str(group_key) and now_group:
+            return None
+        if now_group:
+            return {"kind": "members_changed", "added": [], "removed": [str(shop_id)], "text": "이 안경원이 다른 그룹으로 옮겨졌습니다", "at": at}
+    if not now_group:
+        tally: dict[str, int] = {}
+        for s in snap:
+            if s in where:
+                tally[where[s]] = tally.get(where[s], 0) + 1
+        to = max(tally, key=lambda k: (tally[k], k)) if tally else None
+        into = by_key.get(to) if to else None
+        text = f"'{(snapshot or {}).get('label', '')}' 그룹이 '{into['label']}'에 합쳐졌습니다" if into else CHANGE_TEXT["dissolved"]
+        return {"kind": "dissolved", "added": [], "removed": sorted(snap), "text": text, "at": at, **({"merged_into": {"key": to, "label": into["label"]}} if into else {})}
+    now = _members(now_group)
+    added, removed = sorted(now - snap), sorted(snap - now)
+    if str(now_group.get("lead_product_id") or "") != str((snapshot or {}).get("lead_product") or ""):
+        return {"kind": "lead_changed", "added": added, "removed": removed, "text": CHANGE_TEXT["lead_changed"], "at": at}
+    if added or removed:
+        return {"kind": "members_changed", "added": added, "removed": removed, "text": f"{CHANGE_TEXT['members_changed']}: +{len(added)} −{len(removed)}", "at": at}
+    return None
+
+
+def mark_unsent(token: str, *, at: str = "") -> dict:
+    """[적용] 뒤 호출: 안 보낸 카탈로그·메일 초안마다 스냅샷과 지금 판을 비교해 group_change와 resolution(pending/kept)을 저장합니다.
+    고르지 않은 것만 다시 비교하고, 브랜드가 이미 고른 것(remade·discarded)과 보낸 것은 건드리지 않습니다. 몇 번을 불러도 같은 결과."""
+    raw = supabase.rpc_json(token, "brand_group_refs", {})
+    groups = raw.get("groups") or []
+    rows = []
+    for it in raw.get("items") or []:
+        if not (it.get("resolution") == "pending" or (it.get("resolution") == "kept" and not it.get("change"))):
+            continue  # 브랜드가 이미 고른 것(그대로 쓰기로 고른 것 포함, remade·discarded)은 다시 건드리지 않음
+        ch = classify(it.get("snapshot") or {}, str(it.get("group_key") or ""), groups, shop_id=it.get("shop_id"), at=at)
+        rows.append({"table": it["table"], "id": str(it["id"]), "change": ch, "pending": ch is not None})
+    if rows:
+        supabase.rpc_json(token, "save_group_changes", {"p_rows": rows})
+    return {"checked": len(rows), "pending": sum(1 for r in rows if r["pending"])}
+
+
+def cleanup_list(token: str) -> dict:
+    """"정리할 것" 목록: 적용 뒤 pending인 안 보낸 것. 항목마다 보이는 문구와 선택(권하는 것이 첫 번째). 적용한 판이 없으면 빈 목록."""
+    try:
+        mark_unsent(token)  # 적용 때 표시를 못 남겼어도 여기서 다시 맞춤 (몇 번을 불러도 같은 결과)
+    except HTTPException:
+        pass
+    raw = supabase.rpc_json(token, "brand_group_refs", {})
+    items = []
+    for it in raw.get("items") or []:
+        ch = it.get("change")
+        if it.get("resolution") != "pending" or not isinstance(ch, dict):
+            continue
+        snap = it.get("snapshot") or {}
+        items.append({"table": it["table"], "id": str(it["id"]), "label_then": snap.get("label", ""), "kind": ch.get("kind"), "text": ch.get("text", ""),
+                      "added": ch.get("added", []), "removed": ch.get("removed", []), "merged_into": ch.get("merged_into"), "choices": CHOICES.get(ch.get("kind"), ["kept"]),
+                      "note": "고르지 않아도 보낼 수 있습니다. 보낼 때 \"그룹이 바뀐 뒤에도 옛 구성입니다\" 한 줄이 보입니다."})
+    return {"items": items, "count": len(items)}
+
+
+def resolve(token: str, table: str, item_id: str, resolution: str) -> dict:
+    supabase.rpc_json(token, "resolve_group_item", {"p_table": table, "p_id": item_id, "p_resolution": resolution})
+    return {"table": table, "id": item_id, "resolution": resolution}
+
+
+# ==== 주 1회 점검 (코드만, AI 없음) ===========================================================
+
+CHECK_DAYS = 7  # 점검 주기
+REGROUP_DAYS = {"monthly": 30, "weekly": 7}  # 묶는 주기 (manual은 없음)
+RECOMMEND_PCT, RECOMMEND_COUNT = 0.20, 5  # 다시 묶기를 앞당겨 추천하는 기준: 전체의 20% 이상 또는 5곳 이상 [가설]
+CADENCES = ("monthly", "weekly", "manual")
+
+
+def _when(raw):
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(str(raw).replace("Z", "+00:00")) if raw else None
+    except ValueError:
+        return None
+
+
+def check_summary(inputs: dict, now) -> dict:
+    """점검 숫자: 새로 더한 곳(지난 점검 뒤), 아직 못 더한 새 안경원, 새로 들어온 곳에 남은 곳, 지금 그룹과 덜 맞게 된 곳(들어올 때보다 15점 이상 낮음), 추천 여부."""
+    st = inputs.get("settings") or {}
+    groups = inputs.get("groups") or []
+    last_check, last_regroup = _when(st.get("last_check_at")), _when(st.get("last_regroup_at"))
+    cadence = st.get("group_cadence") if st.get("group_cadence") in CADENCES else "monthly"
+    fits = fit_map(inputs.get("matches") or [])
+    added = unassigned = 0
+    weak: list[str] = []
+    for g in groups:
+        for m in g.get("members") or []:
+            if g.get("kind") == "unassigned":
+                unassigned += 1
+                continue
+            when = _when(m.get("added_at"))
+            if m.get("source") == "added" and when and (last_check is None or when > last_check):
+                added += 1
+            joined, cur = m.get("fit"), fits.get((str(m["shop_id"]), str(g.get("lead_product_id"))))
+            if isinstance(joined, int) and cur is not None and joined - cur >= MOVE_GAIN:
+                weak.append(str(m["shop_id"]))
+    total = sum(len(g.get("members") or []) for g in groups)
+    waiting = len(new_shops(inputs)) if inputs.get("set") else 0
+    pending = unassigned + len(weak)
+    recommend = bool(total) and (pending / total >= RECOMMEND_PCT or pending >= RECOMMEND_COUNT)
+    if not inputs.get("set"):
+        due = bool(inputs.get("candidates"))  # 첫 묶기
+    elif cadence == "manual":
+        due = False
+    else:
+        due = last_regroup is None or (now - last_regroup).days >= REGROUP_DAYS[cadence]
+    return {"cadence": cadence, "added": added, "waiting": waiting, "unassigned": unassigned, "weak": sorted(weak), "total": total, "recommend": recommend, "regroup_due": due,
+            "check_due": last_check is None or (now - last_check).days >= CHECK_DAYS}
+
+
+def run_check(token: str, *, now=None) -> dict:
+    """브랜드가 그룹 화면을 열 때 부름. 점검 때가 됐으면(주 1회) 숫자를 세어 카드를 만들고, 아니면 숫자만 돌려줍니다. AI를 안 씁니다."""
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
+    inputs = supabase.rpc_json(token, "brand_group_inputs", {})
+    s = check_summary(inputs, now)
+    cards = []
+    if s["check_due"]:
+        if inputs.get("set"):
+            cards.append({"kind": "group_check", "subject": {"added": s["added"], "waiting": s["waiting"], "unassigned": s["unassigned"], "weak": len(s["weak"]),
+                                                              "text": f"이번 주: 새 안경원 {s['added']}곳을 그룹에 더했습니다 · 새로 들어온 곳 {s['unassigned']}곳 · 지금 그룹과 덜 맞는 곳 {len(s['weak'])}곳"}})
+        if s["weak"]:
+            cards.append({"kind": "group_shop_moved", "subject": {"shop_ids": s["weak"][:50], "text": f"{len(s['weak'])}곳이 지금 그룹과 덜 맞습니다. 옮겨 볼까요?"}})
+        if s["recommend"] or s["regroup_due"]:
+            why = "첫 묶기" if not inputs.get("set") else "묶을 때가 됐습니다" if s["regroup_due"] else "다시 묶기를 추천합니다"
+            cards.append({"kind": "group_regroup", "subject": {"reason": why, "unassigned": s["unassigned"], "weak": len(s["weak"]), "text": f"{why}. 제안을 보고 [적용]해야 바뀝니다."}})
+        out = supabase.rpc_json(token, "save_group_check", {"p_cards": cards[:5]})
+        return {**s, "checked": True, "cards": out.get("cards", [])}
+    return {**s, "checked": False, "cards": []}
+
+
+def set_cadence(token: str, cadence: str) -> dict:
+    if cadence not in CADENCES:
+        raise HTTPException(400, "묶는 주기는 매월·매주·직접만 중 하나입니다.")
+    supabase.rpc_json(token, "set_group_cadence", {"p_cadence": cadence})
+    return {"cadence": cadence}
