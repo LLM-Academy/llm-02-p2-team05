@@ -502,7 +502,7 @@ li.set > .sub { align-self: flex-start; }
 .thead .count { margin: 0; font-size: 13px; color: var(--sub); }
 .sortwrap { position: relative; }
 /* 대분류 화면: 정렬 버튼을 칩 칸 아래 왼쪽에 둠. 메뉴도 왼쪽으로 펼침 */
-.sort-under { display: flex; justify-content: flex-start; margin: 0 0 18px; }
+.sort-under { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin: 0 0 18px; flex-wrap: wrap; }
 .sort-under .sortmenu { right: auto; left: 0; }
 .sortbtn { border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: var(--r-pill); font-size: 13px; cursor: pointer; font-family: inherit; color: var(--ink); white-space: nowrap; }
 .sortbtn:hover { background: var(--warm); }
