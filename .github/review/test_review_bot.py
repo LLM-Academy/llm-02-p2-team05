@@ -185,6 +185,21 @@ def test_round2_logs_counts(work, monkeypatch, capsys):
     assert '"yes": 1' in capsys.readouterr().out and (rb.WORK / "result.json").exists()
 
 
+def test_post_sends_run_id_only_when_known(work, monkeypatch):
+    """검토 실행 줄 id(run_id)가 있으면 본문에 실어 관리자 앱이 그 줄을 끝내게 하고, 없으면 지금처럼 보내지 않음."""
+    monkeypatch.setattr(rb, "ask", fake_ask({"sheets": [sheet()], "findings": []}))
+    rb.review()
+    sent = []
+    monkeypatch.setattr(rb, "api", lambda m, p, b=None: sent.append(b) or {"id": 1, "no_evidence": 0})
+    rb.post()
+    assert "run_id" not in sent[0]
+    man = json.loads((rb.WORK / "manifest.json").read_text(encoding="utf-8")) | {"run_id": "11111111-1111-4111-8111-111111111111"}
+    (rb.WORK / "manifest.json").write_text(json.dumps(man), encoding="utf-8")
+    sent.clear()
+    rb.post()
+    assert sent[0]["run_id"] == man["run_id"]
+
+
 # ── 관리자 앱과 맞는 모양 ──────────────────────────────────────────────────────
 def test_post_body_matches_admin_models(work, monkeypatch):
     models = pytest.importorskip("fastapi") and pytest.importorskip("pydantic")  # noqa: F841
