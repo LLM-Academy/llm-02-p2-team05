@@ -5371,3 +5371,11 @@
 - 미확인
     - | 8 | 서버 그룹 데이터를 읽는다 | 서버 표 없음 | 미확인 |
     - | 9 | 자동 E2E 시험 | 실행하지 않음 | 미확인 |
+
+### [#364](https://github.com/LLM-Academy/llm-02-p2-team05/pull/364) refactor/서버: 웹이 안 부르는 /ai/kind 삭제
+
+- `so-jung0729` · `refactor/서버-legacy-cleanup` → `dev` · 11:57 병합 · 파일 6개 · +31 −52
+- 대화 기록: [20261216_server_kind_removal.md](conversations/20261216_server_kind_removal.md)
+- 변경 내용
+
+    서버 `/ai/kind` 삭제 (위).
