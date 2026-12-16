@@ -287,14 +287,18 @@ def test_catalog_without_products_is_409(world):
     assert getattr(e.value, "status_code", None) == 409
 
 
-def test_group_list_has_counts_only_and_skips_unassigned(monkeypatch):
-    raw = {"products": [{"id": "P1", "name": "무영 M-07"}], "groups": [
-        {"id": G, "label": "가벼운 소재", "trait": "", "kind": "normal", "lead_product_id": "P1", "members": [{"shop_id": SH["A"]}, {"shop_id": SH["B"]}]},
+def test_group_list_has_shop_numbers_new_count_and_suggested(monkeypatch):
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 16, tzinfo=timezone.utc)
+    raw = {"set": {"id": "S1", "version": 2}, "suggested": {"id": "S2", "version": 3, "input_hash": "h"}, "products": [{"id": "P1", "name": "무영 M-07"}], "groups": [
+        {"id": G, "label": "가벼운 소재", "trait": "", "kind": "normal", "lead_product_id": "P1", "members": [
+            {"shop_id": SH["A"], "source": "ai", "added_at": "2026-12-01T00:00:00Z"}, {"shop_id": SH["B"], "source": "added", "added_at": "2026-12-14T00:00:00Z"}]},
         {"id": "u", "label": "새로 들어온 곳", "kind": "unassigned", "lead_product_id": None, "members": [{"shop_id": SH["C"]}]}]}
     monkeypatch.setattr(supabase, "rpc_json", lambda token, name, body: raw)
-    out = promo.groups("tok")
-    assert out == {"groups": [{"id": G, "label": "가벼운 소재", "trait": "", "lead_product_id": "P1", "lead_name": "무영 M-07", "members": 2}]}
-    assert SH["A"] not in str(out)
+    out = promo.groups("tok", now=now)
+    assert out == {"set_id": "S1", "suggested": {"id": "S2", "version": 3, "input_hash": "h"}, "groups": [
+        {"id": G, "label": "가벼운 소재", "trait": "", "lead_product_id": "P1", "lead_name": "무영 M-07", "members": 2, "shop_ids": [SH["A"], SH["B"]], "new_count": 1}]}
+    assert SH["C"] not in str(out)  # 새로 들어온 곳은 뺌
 
 
 # ---------- 주소 ----------
