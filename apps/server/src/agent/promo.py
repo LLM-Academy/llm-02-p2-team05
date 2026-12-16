@@ -116,7 +116,7 @@ def catalog(token: str, group_id: str, brand: dict[str, str], note: str = "", *,
 
 
 def _mail_one(inp: mail_plan.In, token: str, request_id: str | None) -> dict:
-    res = registry.run_agent("mail_plan", inp, token=token, subject={"kind": "shop", "id": inp.shop_id}, request_id=request_id)
+    res = registry.run_agent("mail_plan", inp, token=token, subject={"kind": "shop", "id": inp.shop_id}, request_id=request_id, waits="mail_approve")
     plan = (res.out or {}).get("plan") or mail_plan.by_rule(inp)["plan"]
     return {"shop_id": inp.shop_id, "source": res.source if res.source == "ai" else "fallback", "sections": inp.sections, "plan": plan, **mail_plan.render(inp, plan)}
 

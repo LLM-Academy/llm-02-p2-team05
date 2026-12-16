@@ -7,10 +7,16 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from src import supabase
-from src.agent import calls, group, promo
+from src.agent import calls, group, promo, registry
 from src.api import ai
 
-router = APIRouter(prefix="/ai/group", dependencies=[Depends(supabase.login)])
+router = APIRouter(prefix="/ai/group", dependencies=[Depends(supabase.login)])  # AI를 부르는 주소: 오늘 쓴 횟수(ai_limits)를 1 올림
+free = APIRouter(prefix="/ai/group", dependencies=[Depends(supabase.login_free)])  # AI를 안 쓰는 주소: 로그인만 확인, 횟수는 안 올림
+
+
+def human(req: Request, agent: str, action: str, *, graph: str, subject: dict | None = None, closes: str | None = None, summary: str = "") -> None:
+    """사람 확인 지점의 결정을 agent_runs·agent_steps에 남깁니다 (실패해도 일은 그대로)."""
+    registry.record_human(supabase.token_of(req), agent, action, graph=graph, subject=subject, closes=closes, summary=summary)
 
 
 @router.post("/add")
@@ -33,22 +39,26 @@ def regroup_route(req: Request):
     return ai.run(req, lambda: group.regroup(supabase.token_of(req), request_id=calls.request_id()))
 
 
-@router.post("/compare")
+@free.post("/compare")
 def compare_route(req: Request, q: SetReq):
     """변경 비교 화면의 자료 (읽기만, AI 없음)."""
     return group.compare(supabase.token_of(req), str(q.set_id))
 
 
-@router.post("/apply")
+@free.post("/apply")
 def apply_route(req: Request, q: ApplyReq):
     """[적용]: 새 판 승인, 이전 판 보관. 큰 변화는 confirm_big이 있어야 함 (없으면 409). AI 없음."""
-    return group.apply(supabase.token_of(req), str(q.set_id), confirm_big=q.confirm_big)
+    out = group.apply(supabase.token_of(req), str(q.set_id), confirm_big=q.confirm_big)
+    human(req, "group", "approve", graph="g3", subject={"kind": "group_set", "id": str(q.set_id)}, closes="group_approve", summary="그룹 새 판 적용")
+    return out
 
 
-@router.post("/discard")
+@free.post("/discard")
 def discard_route(req: Request, q: SetReq):
     """[버리기]: 제안만 dismissed. 지금 판은 안 바뀜. AI 없음."""
-    return group.discard(supabase.token_of(req), str(q.set_id))
+    out = group.discard(supabase.token_of(req), str(q.set_id))
+    human(req, "group", "reject", graph="g3", subject={"kind": "group_set", "id": str(q.set_id)}, closes="group_approve", summary="그룹 제안 버림")
+    return out
 
 
 class ResolveReq(BaseModel):
@@ -66,37 +76,40 @@ class CardReq(BaseModel):
     status: str = Field(pattern="^(approved|dismissed)$")
 
 
-@router.post("/check")
+@free.post("/check")
 def check_route(req: Request):
     """주 1회 점검 (코드만, AI 없음): 브랜드가 그룹 화면을 열 때 부름. 때가 되면 카드를 만들고, 아니면 숫자만 돌려줌."""
     return group.run_check(supabase.token_of(req))
 
 
-@router.post("/cleanup")
+@free.post("/cleanup")
 def cleanup_route(req: Request):
     """"정리할 것" 목록: 적용 뒤 아직 안 보낸 카탈로그·메일 초안 중 그룹이 바뀐 것 (AI 없음)."""
     return group.cleanup_list(supabase.token_of(req))
 
 
-@router.post("/cleanup/resolve")
+@free.post("/cleanup/resolve")
 def resolve_route(req: Request, q: ResolveReq):
     """정리할 것 하나를 고름: kept(그대로 쓰기) · remade(다시 만들기) · discarded(버리기). 보낸 것은 못 바꿈."""
-    return group.resolve(supabase.token_of(req), q.table, q.id, q.resolution)
+    out = group.resolve(supabase.token_of(req), q.table, q.id, q.resolution)
+    human(req, "group", {"kept": "approve", "remade": "edit", "discarded": "reject"}[q.resolution], graph="g3", subject={"kind": q.table, "id": q.id[:60]},
+          summary=f"정리할 것: {q.resolution}")
+    return out
 
 
-@router.post("/settings")
+@free.post("/settings")
 def settings_route(req: Request, q: CadenceReq):
     """묶는 주기: monthly(기본) · weekly · manual. 브랜드마다."""
     return group.set_cadence(supabase.token_of(req), q.cadence)
 
 
-@router.post("/cards")
+@free.post("/cards")
 def cards_route(req: Request):
     """열린 추천 카드 (그룹 점검·다시 묶기 추천)."""
     return {"cards": supabase.rpc_json(supabase.token_of(req), "brand_suggestion_cards", {})}
 
 
-@router.post("/cards/act")
+@free.post("/cards/act")
 def card_act_route(req: Request, q: CardReq):
     """카드의 [승인하기]·[나중에]. 승인만으로는 아무것도 돌지 않고, 화면이 해당 주소(예: /ai/group/regroup)를 부름."""
     supabase.rpc_json(supabase.token_of(req), "act_suggestion_card", {"p_id": str(q.id), "p_status": q.status})
@@ -129,7 +142,7 @@ class SentReq(BaseModel):
     ids: list[UUID] = Field(min_length=1, max_length=60)
 
 
-@router.post("/list")
+@free.post("/list")
 def list_route(req: Request):
     """카탈로그를 만들 수 있는 그룹 목록 (안경원은 수만, AI 없음)."""
     return promo.groups(supabase.token_of(req))
@@ -147,19 +160,22 @@ def mail_route(req: Request, q: MailReq):
     return ai.run(req, lambda: promo.mail(supabase.token_of(req), str(q.group_id), str(q.doc_id), q.brand_name, q.catalog_link, request_id=calls.request_id()))
 
 
-@router.post("/promo/approve")
+@free.post("/promo/approve")
 def promo_approve_route(req: Request, q: ApproveReq):
     """카탈로그 한 권 승인, 또는 그 카탈로그의 메일 초안 전부를 한 번에 승인 (카탈로그 승인 뒤에만). AI 없음."""
-    return promo.approve(supabase.token_of(req), str(q.doc_id), q.what)
+    out = promo.approve(supabase.token_of(req), str(q.doc_id), q.what)
+    human(req, "mail_plan" if q.what == "mail" else "promo_plan", "approve", graph="g3", subject={"kind": "promo_doc", "id": str(q.doc_id)},
+          closes="mail_approve" if q.what == "mail" else None, summary="카탈로그 승인" if q.what == "catalog" else "메일 초안 한 번에 승인")
+    return out
 
 
-@router.post("/promo/drafts")
+@free.post("/promo/drafts")
 def promo_drafts_route(req: Request, q: DocReq):
     """한 카탈로그의 메일 초안 목록 (읽기만)."""
     return promo.drafts(supabase.token_of(req), str(q.doc_id))
 
 
-@router.post("/promo/sent")
+@free.post("/promo/sent")
 def promo_sent_route(req: Request, q: SentReq):
     """보냄 표시: 승인된 초안만 sent_at을 찍음. Gmail 임시보관함에 만든 것은 보낸 것이 아니므로 부르지 않음."""
     return promo.mark_sent(supabase.token_of(req), [str(i) for i in q.ids])

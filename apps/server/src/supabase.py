@@ -59,6 +59,22 @@ def login(authorization: str = Header("")) -> str:
     return token
 
 
+def login_free(authorization: str = Header("")) -> str:
+    """로그인한 사람인지만 확인합니다. login()과 달리 오늘 쓴 AI 횟수를 올리지 않습니다 (AI를 안 쓰는 주소: 읽기·승인·버리기 등).
+
+    AI를 부르지 않는 주소가 하루 한도(ai_limits)를 깎지 않게 합니다. 토큰이 맞는지는 Supabase 로그인 서버가 판단합니다.
+    """
+    if os.getenv("AI_LOGIN") == "off" and not os.getenv("VERCEL"):  # 내 컴퓨터에서만
+        return ""
+    kind, _, token = authorization.partition(" ")
+    if kind.lower() != "bearer" or not token:
+        raise HTTPException(401, "로그인한 뒤 쓸 수 있습니다.")
+    r = _call("GET", "/auth/v1/user", token)
+    if r.status_code != 200:
+        raise HTTPException(401, "로그인이 끝났습니다. 다시 로그인해 주세요.")
+    return token
+
+
 def take_file(token: str, path: str) -> bytes:
     """웹이 Supabase에 올려 둔 파일을 가져오고, 저장소에서는 지웁니다."""
     if not token or not PATH.fullmatch(path):
@@ -159,6 +175,14 @@ def agent_steps(token: str, run_id: str, rows: list[dict]) -> None:
 
 def agent_run_end(token: str, run_id: str, status: str, waiting_for: str | None = None) -> None:
     _rpc(token, "agent_run_end", {"p_id": run_id, "p_status": status, "p_waiting_for": waiting_for}, "에이전트 실행 끝", "agent_base_v1.sql")
+
+
+def agent_human(token: str, agent: str, action: str, *, graph: str | None = None, subject: dict | None = None, closes: str | None = None,
+                summary: str = "", actor_role: str = "maker") -> bool:
+    """사람 확인(승인·거절·고침)을 한 줄 실행 + human 단계로 남기고, closes로 멈춰 있던 실행을 닫습니다 (sql/agent_base_v2.sql)."""
+    body = {"p_agent": agent, "p_action": action, "p_graph": graph, "p_subject": subject or {}, "p_closes": closes,
+            "p_summary": summary, "p_actor_role": actor_role}
+    return _rpc(token, "agent_human_add", body, "사람 확인 기록", "agent_base_v2.sql") is not None
 
 
 def rpc_json(token: str, name: str, body: dict):
