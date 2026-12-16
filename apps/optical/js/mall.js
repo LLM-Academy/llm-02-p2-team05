@@ -176,14 +176,18 @@ const LIST = {
       { id: "ages", label: "고객층", groups: [{ h: null, k: "ages", vals: CAT_BRAND[1].vals }] },
       { id: "borigin", label: "생산지", groups: [{ h: null, k: "borigin", vals: CAT_BRAND[2].vals }] },
     ],
-    sorts: [["default", "추천순"], ["price_asc", "가격 낮은순"], ["price_desc", "가격 높은순"], ["count", "제품 많은순"]],
+    sorts: [["default", "추천순"], ["grade", "가격등급순"], ["inquiry", "문의 많은 순"], ["newest", "최근 등록 순"], ["count", "제품 많은순"]],
     ofs: CAT_BRAND,
   },
 };
 const ofOf = (view, k) => LIST[view].ofs.find((c) => c.k === k).of;
 const allOf = (view) => (view === "brands" ? BRANDS.filter((b) => itemsOf(b.id).length) : ITEMS);
 const countOf = (view, k, v) => allOf(view).filter((o) => ofOf(view, k)(o).includes(v)).length;
-const priceNo = (b) => { const i = CAT_BRAND[0].vals.indexOf(b.price); return i < 0 ? 99 : i; };
+// 브랜드 정렬 값: 브랜드에는 가격·등록일·문의 수가 따로 없으므로 제품 값으로 정함 (제품 목록과 같은 네 가지 기준)
+// 가격등급: 제품 가격등급 중 가장 많은 등급 (동률이면 고가 쪽). 제품이 없으면 맨 뒤
+const brandGrade = (b) => { const c = {}; itemsOf(b.id).forEach((x) => { if (x.price) c[x.price] = (c[x.price] || 0) + 1; }); const best = Object.entries(c).sort((p, q) => q[1] - p[1] || (GRADE_RANK[p[0]] ?? 9) - (GRADE_RANK[q[0]] ?? 9))[0]; return best ? best[0] : ""; };
+const brandInq = (b) => itemsOf(b.id).reduce((s, x) => s + (x.inq || 0), 0);
+const brandNewest = (b) => String(b.joined || ""); // 최근 등록 순 = 브랜드 웹 가입 날짜
 const NUM = (v) => (v === undefined || v === null ? 1e9 : v);
 const GRADE_RANK = { "고가": 0, "중가": 1, "저가": 2 };
 const GRADE_LOW = { "저가": 0, "중가": 1, "고가": 2 };
@@ -197,7 +201,13 @@ function sortBy(view, key, list) {
       inquiry: (a, b) => (b.inq || 0) - (a.inq || 0), // 문의 많은 순
       newest: (a, b) => String(b.created || "").localeCompare(String(a.created || "")), // 최근 등록 순
     },
-    brands: { price_asc: (a, b) => priceNo(a) - priceNo(b), price_desc: (a, b) => priceNo(b) - priceNo(a), count: (a, b) => itemsOf(b.id).length - itemsOf(a.id).length },
+    brands: {
+      grade: (a, b) => (GRADE_RANK[brandGrade(a)] ?? 9) - (GRADE_RANK[brandGrade(b)] ?? 9), // 고가순
+      grade_low: (a, b) => (GRADE_LOW[brandGrade(a)] ?? 9) - (GRADE_LOW[brandGrade(b)] ?? 9), // 저가순
+      inquiry: (a, b) => brandInq(b) - brandInq(a), // 문의 많은 순
+      newest: (a, b) => brandNewest(b).localeCompare(brandNewest(a)), // 최근 등록 순 (가장 최근 제품 등록일)
+      count: (a, b) => itemsOf(b.id).length - itemsOf(a.id).length, // 제품 많은 순
+    },
   }[view][key];
   return cmp ? [...list].sort(cmp) : list;
 }
