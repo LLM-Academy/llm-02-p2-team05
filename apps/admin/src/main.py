@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from src import config
-from src.api import ai, data, team, tests
+from src.api import ai, checks, data, team, tests
 
 WEB = config.ROOT / "web"
 app = FastAPI(title="EyeOn 관리자", docs_url=None, redoc_url=None, openapi_url=None)
@@ -19,6 +19,7 @@ app.include_router(ai.router)
 app.include_router(data.router)
 app.include_router(tests.router)
 app.include_router(team.router)
+app.include_router(checks.router)
 
 CSP = ("default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self' https://*.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")

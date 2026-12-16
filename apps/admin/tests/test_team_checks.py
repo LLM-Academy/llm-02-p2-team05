@@ -1,15 +1,23 @@
-"""관리자 앱 v2: 계정·역할·초대(AW-01~03, 08)."""
+"""관리자 앱 v2: 계정·역할·로봇(AW-01~04, 08), 점검 표(AW-07), 보정·검토 기록·승인(AW-05~06)."""
 
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from src import checkdata
 from src.main import app
 
 from conftest import ADMIN, OWNER, REVIEWER, VIEWER, as_user
 
 TARGETS = {"web": "https://web-git-x.vercel.app", "optical": "https://optical-git-x.vercel.app", "ai": "https://4sight-eyewear.vercel.app"}
+REPORT = {"X-Report-Token": "report-token"}
+
+
+@pytest.fixture
+def robots(monkeypatch):
+    monkeypatch.setenv("CHECK_ROBOT_TOKEN", "n8n-token")
+    monkeypatch.setenv("REVIEW_BOT_TOKEN", "review-token")
 
 
 @pytest.fixture
@@ -21,6 +29,20 @@ def client(team, db, env, monkeypatch):
     return as_user(app, "owner")
 
 
+N8N, REVIEW = {"X-Robot-Token": "n8n-token"}, {"X-Robot-Token": "review-token"}
+
+
+def new_campaign(c, **kw) -> str:
+    r = c.post("/api/checks", json={"name": "1차 완료 점검", "web": TARGETS["web"], "optical": TARGETS["optical"], "ai": TARGETS["ai"], **kw})
+    assert r.status_code == 200, r.text
+    return r.json()["id"]
+
+
+def report_round(db, cid, round_no, names, status="passed"):
+    """한 라운드의 e2e 결과를 Actions처럼 보냄."""
+    [row] = db.insert("test_runs", {"kind": "e2e", "target": TARGETS["web"], "campaign_id": cid, "round_no": round_no, "status": "queued"})
+    body = {"run_id": row["id"], "status": "passed", "cases": [{"name": n, "status": status if isinstance(status, str) else status[n]} for n in names]}
+    assert TestClient(app).post("/api/tests/report", json=body, headers=REPORT).status_code == 200
 
 
 # ── AW-01 ──
@@ -50,6 +72,7 @@ def test_roles_limit_what_can_be_done(team, client, monkeypatch):
     assert viewer.post("/api/tests/run", json={"kind": "e2e", "target": TARGETS["web"]}).status_code == 403
     assert viewer.post("/api/data/cleanup/preview", json={"job": "uploads"}).status_code == 403
     assert viewer.post("/api/data/seed", json={"brands": 1, "shops": 1}).status_code == 403
+    assert viewer.post("/api/checks", json={"name": "x", "web": TARGETS["web"]}).status_code == 403
     assert reviewer.post("/api/data/cleanup/preview", json={"job": "uploads"}).status_code == 200
     assert reviewer.post("/api/data/cleanup/run", json={"job": "uploads", "expected": 0}).status_code == 403
     assert reviewer.post("/api/data/seed/clear", json={"expected": 0}).status_code == 403
@@ -104,9 +127,109 @@ def test_activate_after_setting_password(team, client):
     assert as_user(app, "viewer").get("/api/me").status_code == 200
 
 
+# ── AW-04 ──
+def test_robot_keys_cannot_cross(team, client, robots):
+    plain = TestClient(app)
+    assert plain.post("/api/checks", headers=REVIEW, json={"name": "x", "web": TARGETS["web"]}).status_code == 401  # review-bot으로 점검 시작
+    assert plain.post("/api/checks", headers=N8N, json={"name": "자동 점검", "web": TARGETS["web"]}).status_code == 200
+    for path in ("/api/data/tables", "/api/data/actions", "/api/data/seed", "/api/team", "/api/calls", "/api/status"):
+        assert plain.get(path, headers=N8N).status_code == 401 and plain.get(path, headers=REVIEW).status_code == 401
+    assert plain.post("/api/data/cleanup/run", headers=N8N, json={"job": "uploads", "expected": 0}).status_code == 401
+    assert plain.get("/api/tests/otp?email=a@eyeon.test", headers=REVIEW).status_code == 401
+    assert plain.post("/api/checks", headers={"X-Robot-Token": "wrong"}, json={}).status_code == 401
+    assert plain.post("/api/tests/report", headers=N8N, json={"run_id": "x", "status": "passed"}).status_code == 401  # 결과 열쇠는 Actions만
+
+
+def test_same_robot_keys_are_all_refused(team, client, monkeypatch):
+    monkeypatch.setenv("CHECK_ROBOT_TOKEN", "report-token")
+    assert TestClient(app).get("/api/checks", headers={"X-Robot-Token": "report-token"}).status_code == 503
+
+
+def test_robot_actions_are_logged_with_kind(team, client, robots):
+    TestClient(app).post("/api/checks", headers=N8N, json={"name": "자동 점검", "web": TARGETS["web"]})
+    log = team.tables["admin_actions"][-1]
+    assert (log["actor_kind"], log["admin_email"], log["admin_id"]) == ("n8n", "n8n", None)
+
+
+def test_otp_only_for_test_domain(team, client, robots):
+    assert TestClient(app).get("/api/tests/otp?email=shop@eyeon.test", headers=N8N).json()["otp"] == "123456"
+    assert TestClient(app).get("/api/tests/otp?email=real@gmail.com", headers=N8N).status_code == 400
+
+
+# ── AW-07: 결과 받기 → 점검 표 ──
+def test_report_fills_matrix_with_unimpl_and_tracks(team, client, db):
+    cid = new_campaign(client)
+    it = {i["id"]: i for i in checkdata.file_items()}
+    ready = [i for i in it.values() if i["ready"] and i["case_names"] and i["importance"] == "must"][:3]
+    names = [n for i in ready for n in i["case_names"]]
+    status = {n: "passed" for n in names} | {ready[1]["case_names"][0]: "failed"}
+    report_round(db, cid, 1, names, status)
+    m = client.get(f"/api/checks/{cid}/matrix").json()
+    cells = {i["id"]: i for t in m["tracks"] for i in t["items"]}
+    assert cells[ready[0]["id"]]["cells"]["1"] == "pass" and cells[ready[1]["id"]]["cells"]["1"] == "fail"
+    assert cells[ready[1]["id"]]["state"] == "fail" or cells[ready[1]["id"]]["rule"] != "10/10"
+    assert m["rounds_done"] == 1 and m["rounds_planned"] == 10
+    notready = next(i for i in it.values() if not i["ready"])
+    assert cells[notready["id"]]["state"] == "unimpl"
+
+
+def test_unimpl_cases_are_not_failures(team, client, db):
+    cid = new_campaign(client)
+    item = next(i for i in checkdata.file_items() if i["ready"] and i["case_names"])
+    report_round(db, cid, 1, item["case_names"], "unimpl")
+    row = next(r for r in db.tables["check_results"] if r["item_id"] == item["id"])
+    assert row["result"] == "unimpl"
+    assert db.tables["test_runs"][-1]["failed"] == 0
+
+
+def test_rule_evaluation():
+    ev = checkdata.evaluate
+    assert ev("10/10", ["pass"] * 3 + [None] * 7, 10)["state"] == "ok"
+    assert ev("10/10", ["pass"] * 10, 10)["state"] == "met"
+    assert ev("10/10", ["pass", "fail"] + [None] * 8, 10) | {} == {"state": "fail", "passes": 1, "decided": 2, "flaky": True}
+    assert ev(">=9/10", ["pass"] * 8 + ["fail", None], 10)["state"] == "ok"
+    assert ev(">=9/10", ["fail", "fail"] + [None] * 8, 10)["state"] == "fail"
+    assert ev(">=8/10+no_critical", ["pass"] * 10, 10, critical=1)["state"] == "fail"
+    assert ev("once", [None] * 10, 10)["state"] == "pending" and ev("once", ["pass"] + [None] * 9, 10)["state"] == "met"
+    assert ev("10/10", ["unimpl"] * 3 + [None] * 7, 10)["state"] == "unimpl"
+    assert ev(">=9/10", ["hold"] + ["pass"] * 9, 10)["state"] == "met"
+
+
+def test_manual_result_only_for_manual_items(team, client, db):
+    cid = new_campaign(client)
+    m_item = next(i for i in checkdata.file_items() if "M" in i["methods"])
+    other = next(i for i in checkdata.file_items() if "M" not in i["methods"])
+    assert client.post(f"/api/checks/{cid}/manual", json={"round_no": 1, "item_id": m_item["id"], "result": "pass"}).status_code == 200
+    assert client.post(f"/api/checks/{cid}/manual", json={"round_no": 1, "item_id": other["id"], "result": "pass"}).status_code == 400
+    assert as_user(app, "viewer").post(f"/api/checks/{cid}/manual", json={"round_no": 1, "item_id": m_item["id"], "result": "pass"}).status_code == 403
+
+
+def test_round_run_dispatches_each_target(team, client, db):
+    cid = new_campaign(client)
+    r = client.post(f"/api/checks/{cid}/round", json={}).json()
+    assert r["round_no"] == 1 and [x["kind"] for x in r["runs"]] == ["e2e", "e2e_optical", "harness"]
+    assert [w for w, _ in db.dispatched] == ["e2e.yml", "e2e_optical.yml", "ai-harness.yml"]
+    assert all(row["campaign_id"] == cid and row["round_no"] == 1 for row in db.tables["test_runs"])
+    assert client.post(f"/api/checks/{cid}/round", json={}).json()["round_no"] == 2
+    assert client.post("/api/checks", json={"name": "x", "web": "https://evil.example.com"}).status_code == 400
+
+
+def test_check_items_are_mirrored_into_table(team, client, db):
+    new_campaign(client)
+    assert len(db.tables["check_items"]) == len(checkdata.file_items()) == 50 or len(db.tables["check_items"]) == len(checkdata.file_items())
+
+
+def test_keys_status_shows_only_set_flags(team, client, robots):
+    out = as_user(app, "owner").get("/api/team/keys/status")
+    text = out.text
+    assert "n8n-token" not in text and "review-token" not in text and "report-token" not in text
+    assert {k["robot"]: k["set"] for k in out.json()["keys"]} == {"actions": True, "n8n": True, "review-bot": True}
+    assert as_user(app, "reviewer").get("/api/team/keys/status").status_code == 403
+
+
 # ── AW-08 ──
-def test_no_secret_values_in_config_js_or_pages(team, client):
+def test_no_secret_values_in_config_js_or_pages(team, client, robots):
     cfg = client.get("/config.js").text
-    for secret in ("secret-value-never-shown", "report-token"):
+    for secret in ("secret-value-never-shown", "report-token", "n8n-token", "review-token"):
         assert secret not in cfg
     assert "secret-value-never-shown" not in client.get("/api/status").text

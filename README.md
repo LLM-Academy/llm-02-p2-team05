@@ -76,7 +76,7 @@
 | 🧾 **AI 호출 기록** (개발자용) | AI를 부를 때마다 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 남김. 사용자가 넣은 글과 AI 답은 남기지 않음. Supabase에 [ai_calls_v1.sql](apps/server/sql/ai_calls_v1.sql)을 실행한 뒤부터 쌓임 ([설계](docs/plan/20261214_admin_page_needs_v1.md)) | 🟢 |
 | 📡 **AI 실행 기록·대시보드** (개발자용) | 요청마다 시작·끝을 남겨(`ai_runs`), 관리자 앱 대시보드에서 누가 어느 AI를 돌리는지, 지금 몇 건 도는지 5초마다 봄. 실행 중인 기능 카드는 깜빡임. AI 키별 오늘 사용량·하루 한도·남은 횟수도 봄. Supabase에 [ai_runs_v1.sql](apps/server/sql/ai_runs_v1.sql), [ai_calls_v2.sql](apps/server/sql/ai_calls_v2.sql), [ai_calls_v3.sql](apps/server/sql/ai_calls_v3.sql), [ai_calls_v4.sql](apps/server/sql/ai_calls_v4.sql)을 실행한 뒤부터 쌓임. 지어낸 기록으로 화면만 확인 | 🟡 |
 | 🔑 **AI 키 넘기기** | 한 키가 429(한도)를 받으면 1분 쉬게 하고 `GEMINI_API_KEY_2`, `_3`…으로 다시 부름. 착샷도 `CLOUDFLARE_ACCOUNT_ID`·`CLOUDFLARE_API_TOKEN`에 쉼표로 적은 계정을 같은 방식으로 돌려 씀. 어느 키·계정으로 불렀는지 번호만 기록. 무료 한도는 Google·Cloudflare 계정마다 세므로 다른 계정에서 만든 키여야 한도가 늘어남. 단위 테스트로만 확인 | 🟡 |
-| 🛠️ **관리자 앱** (개발자용) | 대시보드(접속자·에이전트·키·최근 실행), AI 호출 기록·사용량·품질, 데이터 둘러보기·정리·시험 데이터, 테스트 실행 결과, 팀(역할 관리자·검토자·보기, 초대 링크, 비밀번호 찾기·정하기). 사용자 웹과 따로 배포 ([apps/admin](apps/admin/README.md)). 내 컴퓨터에서 pytest 48개 통과 (가짜 Supabase·GitHub, 2026-12-16). 운영 배포 전 `[확인 필요]` | 🟡 |
+| 🛠️ **관리자 앱** (개발자용) | 대시보드·AI 기록·데이터·테스트 실행에 더해, 팀 열쇠 상태와 점검 서버 쪽(10회 점검 표 읽기·쓰기, 시험 결과 받기, 로봇 열쇠 3개). 점검 화면은 다음 PR. 사용자 웹과 따로 배포 ([apps/admin](apps/admin/README.md)). 내 컴퓨터에서 pytest 59개 통과 (가짜 Supabase·GitHub, 2026-12-16). 운영 배포 전 `[확인 필요]` | 🟡 |
 
 하지 않는 것: 판매처에 대신 연락하기, 계약 중개, 광고 집행, 결제·쇼핑몰 자동 등록.
 

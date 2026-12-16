@@ -1,8 +1,8 @@
 """누가 부르는지 확인합니다. 화면의 단추 숨기기는 안내용이고, 모든 /api는 여기서 다시 확인합니다.
 
 사람: 로그인 토큰 → Supabase 계정 → 팀원 표(admin_members)의 역할 (owner 관리자 · reviewer 검토자 · viewer 보기).
+로봇: 열쇠(헤더 X-Robot-Token) 하나가 로봇 하나. actions(TEST_REPORT_TOKEN), n8n(CHECK_ROBOT_TOKEN), review-bot(REVIEW_BOT_TOKEN).
 비상 열쇠: 팀원 표가 비었거나 읽을 수 없을 때만 ADMIN_USER_IDS의 사람이 관리자로 통합니다.
-Actions가 결과를 보낼 때는 열쇠(헤더 X-Report-Token, TEST_REPORT_TOKEN)를 씁니다.
 """
 
 import hmac
@@ -42,12 +42,30 @@ def _person(token: str, *, allow_invited: bool = False) -> dict:
             "name": me.get("display_name") or "", "status": me["status"]}
 
 
-def who(roles: tuple = ()):
-    """roles에 든 사람이면 통과. 아니면 401·403."""
+def robot_name(token: str) -> str | None:
+    """열쇠가 맞는 로봇 이름. 세 열쇠가 서로 같으면 아무도 인정하지 않습니다 (하나가 새면 다 새므로)."""
+    values = {n: config.env(k) for n, k in config.ROBOT_KEYS.items()}
+    filled = [v for v in values.values() if v]
+    if len(filled) != len(set(filled)):
+        raise HTTPException(503, "로봇 열쇠 값이 서로 같습니다. TEST_REPORT_TOKEN, CHECK_ROBOT_TOKEN, REVIEW_BOT_TOKEN은 서로 달라야 합니다.")
+    found = None
+    for name, want in values.items():
+        if want and hmac.compare_digest(token.encode(), want.encode()):
+            found = name
+    return found
 
-    def check(authorization: str = Header("")) -> dict:
+
+def who(roles: tuple = (), robots: tuple = ()):
+    """roles에 든 사람, 또는 robots에 든 로봇이면 통과. 아니면 401·403."""
+
+    def check(authorization: str = Header(""), x_robot_token: str = Header("")) -> dict:
         if config.login_off():
             return {"id": None, "email": "local", "role": "owner", "kind": "person", "name": "내 컴퓨터"}
+        if x_robot_token:
+            name = robot_name(x_robot_token)
+            if not name or name not in robots:
+                raise HTTPException(401, "이 열쇠로는 할 수 없습니다.")
+            return {"id": None, "email": name, "role": None, "kind": name, "name": name}
         kind, _, token = authorization.partition(" ")
         if kind.lower() != "bearer" or not token:
             raise HTTPException(401, "로그인해 주세요.")
@@ -66,6 +84,18 @@ owner = Depends(who(OWNER))                             # 관리자만
 admin = who(ALL)                                        # 예전 이름 (모든 팀원)
 
 
+def member_or(*robots: str):
+    return Depends(who(ALL, robots))
+
+
+def writer_or(*robots: str):
+    return Depends(who(WRITE, robots))
+
+
+def robot_only(*robots: str):
+    return Depends(who((), robots))
+
+
 def me_even_if_invited(authorization: str = Header("")) -> dict:
     """비밀번호를 정하고 초대를 끝낼 때만 (invited 상태도 통과)."""
     kind, _, token = authorization.partition(" ")
@@ -74,13 +104,13 @@ def me_even_if_invited(authorization: str = Header("")) -> dict:
     return _person(token, allow_invited=True)
 
 
-def reporter(x_report_token: str = Header("")) -> None:
+def reporter(x_report_token: str = Header("")) -> dict:
     """GitHub Actions가 테스트 결과를 보낼 때. TEST_REPORT_TOKEN이 같아야 합니다."""
-    want = config.env("TEST_REPORT_TOKEN")
-    if not want:
+    if not config.env("TEST_REPORT_TOKEN"):
         raise HTTPException(503, "관리자 앱에 TEST_REPORT_TOKEN이 없습니다.")
-    if not hmac.compare_digest(x_report_token.encode(), want.encode()):
+    if robot_name(x_report_token) != "actions":
         raise HTTPException(401, "결과를 보낼 수 없습니다.")
+    return {"id": None, "email": "actions", "role": None, "kind": "actions", "name": "actions"}
 
 
 def touch(person: dict) -> None:

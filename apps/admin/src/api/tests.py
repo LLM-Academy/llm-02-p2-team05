@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from src import actions, auth, config, github, supabase
+from src import actions, auth, checkdata, config, github, supabase
 
 router = APIRouter(prefix="/api/tests")
 
@@ -41,20 +41,43 @@ def _target_ok(kind: str, url: str) -> str:
     return f"https://{host}{u.path.rstrip('/')}"
 
 
+KINDS = "e2e|e2e_optical|harness|review"
+ONLY = re.compile(r"T([1-9]|10)(,T([1-9]|10))*")  # 트랙만 돌릴 때 (예: T1,T5). 워크플로에 넘기므로 글자를 좁게 받습니다
+
+
 class Run(BaseModel):
-    kind: str = Field(pattern="^(e2e|harness)$")
-    target: str = Field(max_length=200)
+    kind: str = Field(pattern=f"^({KINDS})$")
+    target: str = Field(default="", max_length=200)
     note: str = Field(default="", max_length=500)
+    only: str = Field(default="", max_length=60)             # 이 트랙만 (비우면 전부)
+    campaign_id: str | None = None                            # 점검에 딸린 실행이면
+    round_no: int | None = Field(default=None, ge=1, le=20)
+    review_of: str | None = None                              # 검토 작업: 검토할 실행 id
 
 
-@router.post("/run")
-def run(q: Run, who: dict = auth.writer):
-    target = _target_ok(q.kind, q.target)
-    actions.record(who, f"test.{q.kind}", target, {})
-    [row] = supabase.insert("test_runs", {"kind": q.kind, "target": target, "requested_by": who.get("id"),
-                                          "requested_email": (who.get("email") or "")[:200], "note": q.note})
+def start_run(who: dict, q: Run) -> dict:
+    """실행 한 줄을 만들고 GitHub Actions를 부릅니다. 부르지 못하면 그 줄을 error로 남기고 오류를 올립니다."""
+    if q.only and not ONLY.fullmatch(q.only):
+        raise HTTPException(400, "트랙은 T1,T5 처럼 적어 주세요.")
+    for v in (q.campaign_id, q.review_of):
+        if v and not config.UUID.fullmatch(v.lower()):
+            raise HTTPException(400, "id 형식이 아닙니다.")
+    if q.kind == "review":
+        if not q.review_of:
+            raise HTTPException(400, "검토할 실행을 골라야 합니다.")
+        base = supabase.select("test_runs", {"select": "target", "id": f"eq.{q.review_of}"})
+        if not base:
+            raise HTTPException(404, "검토할 실행이 없습니다.")
+        target = base[0]["target"]
+    else:
+        target = _target_ok("harness" if q.kind == "harness" else "e2e", q.target)
+    actions.record(who, f"test.{q.kind}", target, {"only": q.only, "campaign": q.campaign_id, "round": q.round_no})
+    row = {"kind": q.kind, "target": target, "requested_by": who.get("id"), "requested_email": (who.get("email") or "")[:200],
+           "note": q.note, "only_tracks": q.only or None, "campaign_id": q.campaign_id, "round_no": q.round_no}
+    [row] = supabase.insert("test_runs", row)
+    inputs = {"run_id": row["id"], "target": target} | ({"only": q.only} if q.only else {}) | ({"review_of": q.review_of} if q.review_of else {})
     try:
-        github.dispatch(config.WORKFLOWS[q.kind], {"run_id": row["id"], "target": target})
+        github.dispatch(config.WORKFLOWS[q.kind], inputs)
     except HTTPException as e:
         supabase.update("test_runs", {"id": f"eq.{row['id']}"}, {"status": "error", "note": str(e.detail)[:500],
                                                                   "finished_at": datetime.now(timezone.utc).isoformat()})
@@ -62,11 +85,20 @@ def run(q: Run, who: dict = auth.writer):
     return {"id": row["id"], "status": "queued"}
 
 
-@router.get("/runs", dependencies=[auth.member])
-def runs(kind: str = Query("", pattern="^(|e2e|harness)$"), limit: int = Query(30, ge=1, le=100)):
+@router.post("/run")
+def run(q: Run, who: dict = auth.writer_or("n8n")):
+    return start_run(who, q)
+
+
+@router.get("/runs", dependencies=[auth.member_or("n8n")])
+def runs(kind: str = Query("", pattern=f"^(|{KINDS})$"), campaign: str = "", limit: int = Query(30, ge=1, le=100)):
     params = {"select": "*", "order": "started_at.desc", "limit": str(limit)}
     if kind:
         params["kind"] = f"eq.{kind}"
+    if campaign:
+        if not config.UUID.fullmatch(campaign.lower()):
+            raise HTTPException(400, "id 형식이 아닙니다.")
+        params["campaign_id"] = f"eq.{campaign}"
     rows = supabase.select("test_runs", params)
     gh = {}
     for k in ([kind] if kind else list(config.WORKFLOWS)):
@@ -77,7 +109,7 @@ def runs(kind: str = Query("", pattern="^(|e2e|harness)$"), limit: int = Query(3
     return {"rows": rows, "repo": github.repo()}
 
 
-@router.get("/runs/{run_id}", dependencies=[auth.member])
+@router.get("/runs/{run_id}", dependencies=[auth.member_or("n8n", "review-bot")])
 def detail(run_id: str):
     if not config.UUID.fullmatch(run_id.lower()):
         raise HTTPException(400, "실행 id 형식이 아닙니다.")
@@ -109,7 +141,7 @@ def compare(a: str, b: str):
 # GitHub Actions가 결과를 보냄
 class Case(BaseModel):
     name: str = Field(max_length=200)
-    status: str = Field(pattern="^(passed|failed|skipped|error)$")
+    status: str = Field(pattern="^(passed|failed|skipped|error|unimpl)$")
     ms: int | None = Field(default=None, ge=0)
     message: str = Field(default="", max_length=2000)
     score: float | None = Field(default=None, ge=0, le=1)
@@ -124,18 +156,32 @@ class Report(BaseModel):
     cases: list[Case] = Field(default_factory=list, max_length=500)
 
 
-@router.post("/report", dependencies=[Depends(auth.reporter)])
-def report(q: Report):
+@router.post("/report")
+def report(q: Report, who: dict = Depends(auth.reporter)):
     if not config.UUID.fullmatch(q.run_id.lower()):
         raise HTTPException(400, "실행 id 형식이 아닙니다.")
-    if not supabase.select("test_runs", {"select": "id", "id": f"eq.{q.run_id}"}):
+    found = supabase.select("test_runs", {"select": "id,campaign_id,round_no", "id": f"eq.{q.run_id}"})
+    if not found:
         raise HTTPException(404, "없는 실행입니다.")
     values = {"status": q.status, "gh_run_id": q.gh_run_id, "commit_sha": q.commit_sha or None}
     if q.status != "running":
         values |= {"finished_at": datetime.now(timezone.utc).isoformat(),
-                   "passed": sum(c.status == "passed" for c in q.cases), "failed": sum(c.status in ("failed", "error") for c in q.cases)}
+                   "passed": sum(c.status == "passed" for c in q.cases), "failed": sum(c.status in ("failed", "error") for c in q.cases)}  # unimpl은 실패로 세지 않음
         supabase.delete("test_cases", {"run_id": f"eq.{q.run_id}"})
         if q.cases:
             supabase.insert("test_cases", [c.model_dump() | {"run_id": q.run_id} for c in q.cases])
     supabase.update("test_runs", {"id": f"eq.{q.run_id}"}, values)
+    if q.status != "running" and found[0].get("campaign_id") and found[0].get("round_no"):
+        checkdata.ingest(found[0]["campaign_id"], found[0]["round_no"])  # 점검 표 칸을 채움
     return {"ok": True}
+
+
+@router.get("/otp")
+def otp(email: str, who: dict = auth.robot_only("n8n")):
+    """시험 안경원·브랜드 계정의 일회용 인증번호 (n8n 전용, 시험 도메인만). 번호는 응답에만 있고 저장하지 않습니다."""
+    email = email.strip().lower()
+    if not email.endswith("@" + config.test_domain()):
+        raise HTTPException(400, f"시험 도메인(@{config.test_domain()}) 계정만 받을 수 있습니다.")
+    actions.record(who, "test.otp", email, {})
+    g = supabase.generate_link("magiclink", email)
+    return {"email": email, "otp": g.get("email_otp")}

@@ -1,4 +1,4 @@
-// 팀 메뉴: 팀원(초대 링크·있는 계정으로 더하기·역할·빼기).
+// 팀 메뉴: 팀원(초대 링크·있는 계정으로 더하기·역할·빼기), 열쇠 상태.
 "use strict";
 
 const STATUS_TEXT = { invited: "초대됨", active: "사용 중", removed: "뺌" };
@@ -72,4 +72,12 @@ SCREENS["team/members"] = async () => {
     mine ? card("내 정보", el("div", { class: "row" }, nameIn, el("button", { onclick: async () => {
       try { await api("/api/team/me", { display_name: nameIn.value }); say("이름을 바꿨습니다.", true); } catch (e) { say(e.message); }
     } }, "이름 바꾸기"), sb ? el("button", { class: "ghost", onclick: pw }, "비밀번호 바꾸기") : null)) : null);
+};
+
+SCREENS["team/keys"] = async () => {
+  const d = await api("/api/team/keys/status");
+  const WHO = { actions: "Actions 결과 보내기", n8n: "n8n (점검 순서)", "review-bot": "Claude 검토 (review-bot)" };
+  return card("열쇠", el("p", { class: "hint" }, "값은 보이지 않고 여기서 바꿀 수도 없습니다 (Vercel 관리자 프로젝트의 환경 변수에서 바꿈). 세 열쇠는 서로 다른 값이어야 합니다."),
+    table([{ label: "열쇠", key: "name", mono: true }, { label: "쓰는 곳", get: (k) => WHO[k.robot] }, { label: "채워짐", get: (k) => yes(k.set) }, { label: "마지막으로 쓴 때", get: (k) => time(k.last_used) }], d.keys),
+    el("p", {}, `비상 열쇠 ADMIN_USER_IDS: ${d.emergency}명 설정됨 (팀원 표가 비었을 때만 통함)`));
 };
