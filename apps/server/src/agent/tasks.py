@@ -374,6 +374,33 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
     return {"copy": result, "dropped": dropped, "checked": checked}
 
 
+def block_text(facts: dict[str, str], shop: dict, block: str, slots: dict[str, dict], note: str = "") -> dict:
+    """편집기 구역 모드 2차: 구역 하나의 글 칸만 다시 씁니다. 다른 구역과 /ai/copy의 글은 건드리지 않습니다.
+
+    slots: {칸 이름: {en, ko}}. 입력에 없는 칸은 버리고, copy와 같은 코드 검사와 검수 AI(review.py)를 거칩니다.
+    걸린 칸은 돌려주지 않아(지금 글 그대로) 화면이 그 칸을 바꾸지 않습니다."""
+    slots = {k: {"en": str(v.get("en", ""))[:240], "ko": str(v.get("ko", ""))[:240]} for k, v in slots.items() if isinstance(v, dict)}
+    out = llm.ask("block_text", {"facts": facts, "shop": rules.mask_all(shop), "block": block, "slots": slots, "request": note},
+                  {"lines": [{"slot": "입력의 칸 이름", **LINE}]}, smart=True)
+    dropped, got = [], {}
+    for x in out.get("lines", [])[:20]:
+        if not isinstance(x, dict) or x.get("slot") not in slots or x["slot"] in got:
+            continue
+        if not x.get("en") or not x.get("ko"):
+            continue
+        ev = [e for e in x.get("evidence", []) if e in facts]
+        why = rules.bad_line(f"{x['en']} {x['ko']}", facts) or ("" if ev else "근거가 없음")
+        if why:
+            dropped.append({"slot": x["slot"], "text": x["ko"], "why": why})
+            continue
+        got[x["slot"]] = {"slot": x["slot"], "en": x["en"][:240], "ko": x["ko"][:240], "evidence": ev}
+    llm.tell("rules", dropped=dropped)
+    lines = list(got.values())
+    bad, checked = review("copy", facts, [{"en": x["en"], "ko": x["ko"], "evidence": x["evidence"]} for x in lines], smart=True)
+    dropped += [{"slot": lines[i]["slot"], "text": lines[i]["ko"], "why": why} for i, why in bad.items()]
+    return {"block": block, "lines": [x for i, x in enumerate(lines) if i not in bad], "dropped": dropped, "checked": checked}
+
+
 def message(facts: dict[str, str], shop: dict) -> dict:
     """영업 문구 AI: 판매처에 보낼 글. 보내기는 대표님이 직접 합니다."""
     out = llm.ask("message", rules.mask_all({"facts": facts, "shop": shop}), {"subject": "제목 한 줄", "lines": ["본문 문장 하나"]}, smart=True)  # 연락처는 AI에 보내지 않음 (서명은 화면이 붙임)

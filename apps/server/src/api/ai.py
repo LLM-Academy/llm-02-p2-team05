@@ -252,6 +252,19 @@ def copy(req: Request, q: CopyIn, accept: str = Header("")):
     return answer(req, accept, tasks.copy, q.facts, q.shop, None, "", q.brief, q.frame)
 
 
+class BlockTextIn(FactsIn):
+    shop: dict = {}
+    block: str = Field(pattern=r"^[a-z][a-z0-9_]{0,20}$")  # 구역 이름 (data-block)
+    slots: dict[str, dict[str, str]] = Field(min_length=1, max_length=12)  # 그 구역의 글 칸 {칸 이름: {en, ko}}
+    note: str = Field(default="", max_length=200)
+
+
+@router.post("/block_text")
+def block_text(req: Request, q: BlockTextIn):
+    """편집기 구역 모드 2차: 구역 하나의 글만 다시 씁니다 (/ai/copy와 /ai/design 응답은 그대로)."""
+    return run(req, tasks.block_text, q.facts, q.shop, q.block, q.slots, q.note)
+
+
 @router.post("/design")
 def design(req: Request, q: DesignIn, accept: str = Header("")):
     try:
