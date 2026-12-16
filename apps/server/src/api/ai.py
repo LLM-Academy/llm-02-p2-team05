@@ -7,12 +7,21 @@ import queue
 import threading
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    Header,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src import config, supabase
-from src.agent import calls, llm, tasks, wearing
+from src.agent import calls, frame, llm, photo_analyze, registry, tasks, wearing
 from src.agent.files import FileError
 
 router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 모두 로그인해야 씀
@@ -182,6 +191,24 @@ def look(req: Request, q: LookIn):
     except ValueError:
         raise HTTPException(400, "사진을 열지 못했습니다.") from None
     return run(req, tasks.look_photo, photo)
+
+
+def agent(req: Request, name: str, body: BaseModel, subject: dict | None = None):
+    """등록된 에이전트(agent/registry.py)를 돌려 {out, source}로 돌려줍니다. source: ai | fallback | empty."""
+    def go():
+        r = registry.run_agent(name, body, token=supabase.token_of(req), subject=subject, request_id=calls.request_id())
+        return {"out": r.out, "source": r.source}
+    return run(req, go)
+
+
+@router.post("/photo_analyze")
+def photo_analyze_route(req: Request, q: photo_analyze.In):
+    return agent(req, "photo_analyze", q)
+
+
+@router.post("/frame")
+def frame_route(req: Request, q: frame.In):
+    return agent(req, "frame", q)
 
 
 @router.post("/strengths")

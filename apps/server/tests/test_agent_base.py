@@ -338,7 +338,7 @@ def test_problem_text_has_no_user_values():
 # 옛 길은 그대로 ----------------------------------------------------------
 
 def test_base_does_not_register_agents_by_itself():
-    assert registry.REGISTRY == {} or all(n.startswith("t_") for n in registry.REGISTRY)
+    assert all(a.run.__module__ != "src.agent.registry" for a in registry.REGISTRY.values())  # 틀 파일은 직접 등록하지 않음 (에이전트는 각자 파일에서)
 
 
 # SQL 파일 모양 (운영 DB에 적용하지 않고 글만 확인) -----------------------------
