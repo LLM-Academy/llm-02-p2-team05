@@ -180,6 +180,25 @@ async function changePassword(password) {
   } catch { return authText(); }
 }
 
+// 회원 탈퇴: 내 업로드 파일을 먼저 지우고 (DB 함수가 남은 파일이 있으면 거부), 계정을 지웁니다.
+// 순서와 근거: apps/server/sql/withdraw_v1.sql. 실패하면 던집니다 (화면이 안내).
+async function withdrawAccount() {
+  if (!sb || !USER) throw new Error("no session");
+  const { data: files, error: listError } = await sb.rpc("my_upload_paths");
+  if (listError) throw listError;
+  const byBucket = {};
+  for (const f of files || []) (byBucket[f.bucket] ||= []).push(f.name);
+  for (const [bucket, names] of Object.entries(byBucket)) {
+    for (let i = 0; i < names.length; i += 100) {
+      const { error } = await sb.storage.from(bucket).remove(names.slice(i, i + 100));
+      if (error) throw error;
+    }
+  }
+  const { error } = await sb.rpc("delete_my_account", { p_confirm: "탈퇴합니다" });
+  if (error) throw error;
+  await sb.auth.signOut({ scope: "local" }).catch(() => {}); // 계정은 이미 지워졌으므로 이 기기의 로그인만 끊음
+}
+
 // 인증번호를 확인한 뒤 새 비밀번호를 저장합니다.
 async function saveNewPassword(password) {
   if (!sb || !USER) return signupError(AUTH_ERROR.session_not_found);

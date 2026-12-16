@@ -232,7 +232,11 @@ function drawMy() {
       <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div></dialog>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
-    ${wantsSlot()}</div><details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
+    ${wantsSlot()}</div><details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="withdraw-open">회원 탈퇴</button> <button type="button" class="sub sm" data-do="logout">로그아웃</button></div>
+    <dialog id="withdraw-dlg" class="want-dlg" aria-labelledby="withdraw-h"><form id="withdraw-form" novalidate><div class="pop-top"><h2 id="withdraw-h">회원 탈퇴</h2><button type="button" class="pop-x" data-do="withdraw-close" aria-label="닫기">✕</button></div>
+      <div class="dlg-body"><p>계정과 올린 자료가 모두 지워지고 되돌릴 수 없습니다. 같은 계정으로 쓰는 브랜드 웹에서도 탈퇴됩니다. 계속하려면 <b>탈퇴합니다</b>라고 적어 주세요.</p>
+      <label class="f">확인 문구<input name="confirm" type="text" autocomplete="off"></label><div class="dlg-msg" aria-live="polite"></div></div>
+      <div class="w-acts"><button type="submit" class="main-btn">탈퇴하기</button></div></form></dialog></div>`);
   paintSent(); // 받은 제안·보낸 문의 칸을 채움
 }
 
@@ -316,6 +320,15 @@ const SUBMIT = {
     if (!m) return fail(error);
     MEM = m; draft = {}; info = "가입이 끝났습니다. 매장 정보를 적어 저장해 주세요. 저장하면 브랜드가 매장을 찾을 수 있습니다."; toMy(); paintUser(); show();
   },
+  async "withdraw-form"(f, form) {
+    const msg = form.querySelector(".dlg-msg");
+    if (String(f.get("confirm") || "").trim() !== "탈퇴합니다") { msg.textContent = '확인 문구 "탈퇴합니다"를 그대로 적어 주세요.'; return; }
+    if (!sb) { msg.textContent = "화면 시안이라 실제로 탈퇴되지 않습니다."; return; }
+    try { await withdrawAccount(); }
+    catch { msg.textContent = "탈퇴하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 팀에 알려 주세요."; return; }
+    $("#withdraw-dlg")?.close();
+    onUser(null);
+  },
   async "my-form"(f, form) {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
@@ -349,6 +362,24 @@ function openShopDlg() {
   d.querySelector(".dlg-msg").innerHTML = "";
   if (!d.open) d.showModal();
 }
+// 회원 탈퇴: 내 업로드 파일을 먼저 지우고 (DB 함수가 남은 파일이 있으면 거부), 계정을 지웁니다.
+// 순서와 근거: apps/server/sql/withdraw_v1.sql (브랜드 웹 apps/web/js/auth.js의 withdrawAccount와 같음). 실패하면 던집니다.
+async function withdrawAccount() {
+  if (!sb || !USER) throw new Error("no session");
+  const { data: files, error: listError } = await sb.rpc("my_upload_paths");
+  if (listError) throw listError;
+  const byBucket = {};
+  for (const f of files || []) (byBucket[f.bucket] ||= []).push(f.name);
+  for (const [bucket, names] of Object.entries(byBucket)) {
+    for (let i = 0; i < names.length; i += 100) {
+      const { error } = await sb.storage.from(bucket).remove(names.slice(i, i + 100));
+      if (error) throw error;
+    }
+  }
+  const { error } = await sb.rpc("delete_my_account", { p_confirm: "탈퇴합니다" });
+  if (error) throw error;
+  await sb.auth.signOut({ scope: "local" }).catch(() => {}); // 계정은 이미 지워졌으므로 이 기기의 로그인만 끊음
+}
 const ACT = {
   async "mail-send"() {
     const r = check?.step ? { email, err: "" } : readMail($("#join-form"));
@@ -381,6 +412,8 @@ const ACT = {
   "shop-open"() { openShopDlg(); },
   "shop-close"() { closeShopDlgs(); },
   "shop-edit"() { openShopEditor(); }, // 추천 화면의 "내 매장에서 정보 수정"
+  "withdraw-open"() { const d = $("#withdraw-dlg"); if (d && !d.open) { d.querySelector(".dlg-msg").textContent = ""; d.showModal(); } },
+  "withdraw-close"() { $("#withdraw-dlg")?.close(); },
   async logout() { if (demo) { location.href = location.pathname; return; } if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
 };
 // Supabase 기본값은 카카오에 이메일까지 요청해 막히므로(KOE205) 동의 항목을 비워 요청합니다. 설명: docs/spec/20261211_login_v1.md
