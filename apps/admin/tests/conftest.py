@@ -81,6 +81,10 @@ class FakeDB:
         for t in ("shops", "ai_usage"):
             self.tables[t] = [r for r in self.tables.get(t, []) if uid not in (r.get("id"), r.get("user_id"))]
 
+    def generate_link(self, kind, email, redirect_to=""):
+        uid = str(uuid.uuid4())
+        return {"id": uid, "action_link": f"https://db.example/auth/v1/verify?token=SECRET-LINK-{uid}&type={kind}", "email_otp": "123456"}
+
     def list_files(self, prefix=""):
         if not prefix:
             return [{"id": None, "name": k} for k in self.files]
@@ -97,6 +101,7 @@ def db(monkeypatch):
         monkeypatch.setattr(supabase, name, getattr(d, name))
     monkeypatch.setattr(supabase, "files", d.list_files)
     monkeypatch.setattr(supabase, "users", lambda: d.users)
+    monkeypatch.setattr(supabase, "generate_link", d.generate_link)
     monkeypatch.setattr(github, "dispatch", lambda wf, inputs: d.dispatched.append((wf, inputs)))
     monkeypatch.setattr(github, "runs", lambda wf, n=10: [])
     return d
@@ -116,10 +121,30 @@ def env(monkeypatch):
     monkeypatch.setenv("AI_SERVER_URL", "https://4sight-eyewear.vercel.app")
 
 
+OWNER, REVIEWER, VIEWER, STRANGER = (f"{n}{n}{n}{n}{n}{n}{n}{n}-0000-0000-0000-000000000000" for n in "abcd")
+TOKENS = {"admin": ADMIN, "owner": OWNER, "reviewer": REVIEWER, "viewer": VIEWER, "stranger": STRANGER}
+
+
+@pytest.fixture
+def team(db):
+    """팀원 표에 관리자·검토자·보기 한 명씩 (표가 비지 않으므로 비상 열쇠는 꺼짐)."""
+    db.tables["admin_members"] = [
+        {"user_id": OWNER, "email": "owner@example.com", "display_name": "", "role": "owner", "status": "active"},
+        {"user_id": REVIEWER, "email": "reviewer@example.com", "display_name": "", "role": "reviewer", "status": "active"},
+        {"user_id": VIEWER, "email": "viewer@example.com", "display_name": "", "role": "viewer", "status": "active"}]
+    return db
+
+
+def as_user(client_app, token):
+    c = TestClient(client_app)
+    c.headers["Authorization"] = f"Bearer {token}"
+    return c
+
+
 @pytest.fixture
 def client(db, env, monkeypatch):
     """ADMIN으로 로그인한 화면."""
-    monkeypatch.setattr(supabase, "user_of", lambda token: {"id": ADMIN if token == "admin" else OTHER, "email": f"{token}@example.com"})
+    monkeypatch.setattr(supabase, "user_of", lambda token: {"id": TOKENS.get(token, OTHER), "email": f"{token}@example.com"})
     c = TestClient(app)
     c.headers["Authorization"] = "Bearer admin"
     return c

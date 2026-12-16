@@ -93,6 +93,18 @@ def create_user(email: str, password: str, meta: dict) -> dict:
         "email": email, "password": password, "email_confirm": True, "user_metadata": meta}), "계정 만들기").json()
 
 
+def generate_link(kind: str, email: str, redirect_to: str = "") -> dict:
+    """Supabase가 만든 일회용 링크·인증번호 (메일은 보내지 않음). kind: invite · recovery · magiclink.
+
+    응답: action_link(링크), email_otp(인증번호), id(invite면 새 계정 id). 값은 호출한 쪽이 화면에 한 번만 보이고 저장하지 않습니다.
+    """
+    body = {"type": kind, "email": email} | ({"redirect_to": redirect_to} if redirect_to else {})
+    r = call("POST", "/auth/v1/admin/generate_link", json=body)
+    if r.status_code in (400, 422):
+        raise HTTPException(409, "이미 있는 계정이거나 이메일 형식이 맞지 않습니다.")
+    return _ok(r, "링크 만들기").json()
+
+
 def delete_user(user_id: str) -> None:
     _ok(call("DELETE", f"/auth/v1/admin/users/{user_id}"), "계정 지우기")
 

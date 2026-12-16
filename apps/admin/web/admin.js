@@ -1,4 +1,5 @@
 // EyeOn 관리자 화면. 모든 값은 글자(textContent)로만 넣습니다. 오류 문구·사용자 데이터를 HTML로 해석하지 않습니다.
+// 파일 순서: admin.js(바탕·AI·데이터·테스트 화면) → screens_team.js(팀) → boot.js(시작)
 "use strict";
 
 const CFG = window.ADMIN_CONFIG || {};
@@ -84,26 +85,119 @@ async function api(path, body) {
   return data;
 }
 
-// 로그인
-function showLogin(text = "") {
-  $("#login").hidden = false; $("#app").hidden = true; $("#menu").hidden = true; $("#out").hidden = true;
-  $("#login-msg").textContent = text;
+// 역할, 메뉴, 오른쪽 판, 주소(#메뉴/탭/id), 로그인 화면들
+const ROLE_LABEL = { owner: "관리자", reviewer: "검토자", viewer: "보기" };
+const WRITE = ["owner", "reviewer"], OWNER = ["owner"];
+let ME = null;
+const can = (...roles) => roles.flat().includes(ME?.role);
+
+// 메뉴: [탭 키, 이름, 볼 수 있는 역할(없으면 모두)]. 역할에 없는 탭·단추는 숨깁니다 (서버가 다시 확인).
+const MENUS = {
+  checks: { label: "점검", tabs: [["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"]] },
+  ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"]] },
+  data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
+  team: { label: "팀", tabs: [["members", "팀원"]] },
+};
+// 메뉴 목록에는 없지만 주소로 열리는 화면 → 어느 탭이 켜져 보이나
+const HIDDEN_TABS = {};
+const visibleTabs = (menu) => MENUS[menu].tabs.filter((t) => !t[2] || can(t[2]));
+
+// 오른쪽 판 (표의 줄·칸을 누르면 열림). Esc로 닫음
+const panel = $("#panel");
+function openPanel(title, ...kids) {
+  panel.replaceChildren(el("div", { class: "panel-head" }, el("b", {}, title), el("button", { class: "ghost", onclick: closePanel }, "닫기")), ...kids);
+  panel.hidden = false;
 }
+function closePanel() { panel.hidden = true; panel.replaceChildren(); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) closePanel(); });
+
+// 주소: #메뉴/탭/id 또는 #메뉴/탭?키=값. 새로 고침해도 같은 화면
+const hashOf = (menu, tab, arg) => {
+  let h = `#${menu}/${tab}`;
+  if (typeof arg === "string" && arg) h += `/${encodeURIComponent(arg)}`;
+  else if (arg && typeof arg === "object") { const q = new URLSearchParams(Object.entries(arg).filter(([, v]) => v)).toString(); if (q) h += `?${q}`; }
+  return h;
+};
+function parseHash() {
+  const [path, q] = location.hash.replace(/^#/, "").split("?");
+  const [menu, tab, id] = path.split("/");
+  return { menu, tab, arg: q ? Object.fromEntries(new URLSearchParams(q)) : id ? decodeURIComponent(id) : undefined };
+}
+let lastHash = "";
+window.addEventListener("hashchange", () => { if (ME && location.hash !== lastHash) goHash(); });
+function goHash() { const { menu, tab, arg } = parseHash(); go(MENUS[menu] ? menu : "ai", tab, arg); }
+
+function buildMenu() {
+  const nav = $("#menu");
+  nav.replaceChildren(...Object.entries(MENUS).map(([k, m]) => el("button", { "data-menu": k, onclick: () => go(k, visibleTabs(k)[0][0]) }, m.label)));
+}
+function buildSub(menu, tab) {
+  document.querySelectorAll("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.menu === menu));
+  const on = HIDDEN_TABS[`${menu}/${tab}`] || tab;
+  $("#sub").replaceChildren(...visibleTabs(menu).map(([k, label]) => el("button", { class: k === on ? "on" : "", onclick: () => go(menu, k) }, label)));
+}
+
+async function go(menu, tab, arg) {
+  if (!MENUS[menu]) { menu = "ai"; tab = "dashboard"; arg = undefined; }
+  if (!visibleTabs(menu).some((t) => t[0] === tab) && !HIDDEN_TABS[`${menu}/${tab}`]) { tab = visibleTabs(menu)[0][0]; arg = undefined; }
+  MENU = menu; TAB = tab;
+  clearTimeout(tick);
+  closePanel();
+  buildSub(menu, tab);
+  lastHash = hashOf(menu, tab, arg);
+  if (location.hash !== lastHash) location.hash = lastHash;
+  say("");
+  // 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
+  const wait = el("p", { class: "hint" }, "불러오는 중...");
+  view.replaceChildren(wait);
+  const t0 = Date.now();
+  const count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
+  try {
+    const screen = SCREENS[`${menu}/${tab}`] || SCREENS[tab];
+    const out = await screen(arg);
+    if (MENU === menu && TAB === tab) view.replaceChildren(out); // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
+  } catch (e) {
+    if (MENU === menu && TAB === tab) { view.replaceChildren(); say(e.message); }
+  } finally {
+    clearInterval(count);
+  }
+}
+
+// 로그인 화면들 (#login 로그인 · #forgot 비밀번호 찾기 · #setpw 비밀번호 정하기 · #blocked 팀원 아님·오류)
+const SCREEN_IDS = ["login", "forgot", "setpw", "blocked"];
+function show(id, text = "") {
+  for (const s of SCREEN_IDS) $(`#${s}`).hidden = s !== id;
+  $("#app").hidden = true; $("#menu").hidden = true; $("#panel").hidden = true;
+  $("#out").hidden = !(sb && !CFG.loginOff && id === "blocked");
+  const m = $(`#${id} .msg`); if (m) m.textContent = text;
+}
+const showLogin = (text = "") => show("login", text);
+function blocked(title, text, retry) {
+  $("#blocked h1").textContent = title;
+  $("#blocked-text").textContent = text;
+  $("#blocked-who").textContent = ME?.email || "";
+  $("#blocked-retry").hidden = !retry;
+  show("blocked");
+}
+$("#blocked-retry").addEventListener("click", () => enter());
+
+const PW_RULE = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,20}$/;
 async function enter() {
   try {
-    await api("/api/status");
+    ME = await api("/api/me");
   } catch (e) {
-    // 로그인·권한 문제(4xx)만 로그인 화면에 둡니다. 서버·DB 오류(5xx, 예: SQL을 아직 안 돌림)는
-    // 로그인 문제가 아니므로 화면에 들어가고, 각 화면이 자기 오류를 보여 줍니다.
-    if (!(e.status >= 500)) {
-      showLogin(e.message);
-      return;
-    }
+    if (e.status === 401) return showLogin(e.message);
+    if (e.status === 403) { ME = { email: (await sb?.auth.getUser())?.data?.user?.email || "" }; return blocked("팀원이 아닙니다", "팀원이 아닙니다. 관리자에게 초대를 받아 주세요.", false); }
+    return blocked("관리자 화면을 열지 못했습니다", e.message, true);
   }
-  const { data } = sb ? await sb.auth.getUser() : { data: {} };
-  $("#who").textContent = data?.user?.email || (CFG.loginOff ? "내 컴퓨터 (로그인 끔)" : "");
-  $("#login").hidden = true; $("#app").hidden = false; $("#menu").hidden = false; $("#out").hidden = !sb || CFG.loginOff;
-  go(MENU, TAB);
+  ME.shown = ME.name || (ME.email || "").split("@")[0];
+  $("#who").textContent = CFG.loginOff ? "내 컴퓨터 (로그인 끔)" : `${ME.shown} (${ME.role_label})`;
+  $("#login").hidden = $("#forgot").hidden = $("#setpw").hidden = $("#blocked").hidden = true;
+  $("#app").hidden = false; $("#menu").hidden = false; $("#out").hidden = !sb || CFG.loginOff;
+  $("#rolehint").hidden = ME.role !== "viewer";
+  $("#rolehint").textContent = ME.role === "viewer" ? "보기 역할: 읽기만 됩니다." : "";
+  buildMenu();
+  if (location.hash) goHash(); else go("ai", "dashboard");
 }
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -113,35 +207,47 @@ $("#login-form").addEventListener("submit", async (e) => {
   if (error) { $("#login-msg").textContent = "로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요."; return; }
   enter();
 });
-$("#out").addEventListener("click", async () => { await sb?.auth.signOut(); showLogin(); });
+$("#to-forgot").addEventListener("click", () => show("forgot"));
+$("#to-login").addEventListener("click", () => show("login"));
+$("#forgot-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = new FormData(e.target).get("email");
+  try { await sb?.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/?set-password=1` }); } catch { /* 있는 계정인지 알려 주지 않으려고 결과를 보여 주지 않음 */ }
+  $("#forgot-msg").className = "msg good";
+  $("#forgot-msg").textContent = "팀원 이메일이면 메일이 갑니다. 메일의 링크를 열어 주세요.";
+});
+$("#setpw-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), pw = f.get("pw");
+  const m = $("#setpw-msg");
+  if (pw !== f.get("pw2")) { m.textContent = "두 비밀번호가 같지 않습니다."; return; }
+  if (!PW_RULE.test(pw)) { m.textContent = "8~20자, 영문·숫자·특수문자를 모두 넣어 주세요."; return; }
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if (error) { m.textContent = "비밀번호를 정하지 못했습니다. 링크가 만료됐을 수 있습니다. 관리자에게 다시 받아 주세요."; return; }
+  try { await api("/api/me/activate", {}); } catch (err) { m.textContent = err.message; return; }
+  history.replaceState(null, "", location.pathname);
+  enter();
+});
+$("#out").addEventListener("click", async () => { await sb?.auth.signOut(); ME = null; showLogin(); });
+$("#out2").addEventListener("click", async () => { await sb?.auth.signOut(); ME = null; showLogin(); });
 
-// 메뉴
-document.querySelectorAll("#menu button").forEach((b) => b.addEventListener("click", () => {
-  const first = document.querySelector(`.sub[data-for="${b.dataset.menu}"] button`).dataset.tab;
-  go(b.dataset.menu, first);
-}));
-document.querySelectorAll(".sub button").forEach((b) => b.addEventListener("click", () => go(b.closest(".sub").dataset.for, b.dataset.tab)));
-async function go(menu, tab, arg) {
-  MENU = menu; TAB = tab;
-  clearTimeout(tick);
-  document.querySelectorAll("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.menu === menu));
-  document.querySelectorAll(".sub").forEach((s) => { s.hidden = s.dataset.for !== menu; });
-  document.querySelectorAll(".sub button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
-  say("");
-  // 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
-  const wait = el("p", { class: "hint" }, "불러오는 중...");
-  view.replaceChildren(wait);
-  const t0 = Date.now();
-  const count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
-  try {
-    const out = await SCREENS[tab](arg);
-    if (TAB === tab) view.replaceChildren(out); // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
-  } catch (e) {
-    if (TAB === tab) { view.replaceChildren(); say(e.message); }
-  } finally {
-    clearInterval(count);
+// 초대·재설정 링크로 들어온 경우 (?set-password=1): 로그인 세션이 생기면 비밀번호 정하기 화면
+async function startFromLink() {
+  for (let i = 0; i < 20; i++) { // supabase-js가 주소의 토큰을 읽을 시간을 줌 (최대 약 4초)
+    const { data } = await sb.auth.getSession();
+    if (data.session) return show("setpw");
+    await new Promise((r) => setTimeout(r, 200));
   }
+  show("setpw", "링크가 만료됐습니다. 관리자에게 다시 받아 주세요.");
+  $("#setpw-form").hidden = true;
 }
+
+// 윗줄의 [운영]·[미리보기]·[내 컴퓨터] 표시. 미리보기에는 비밀 키가 없어 데이터가 비어 보일 수 있습니다.
+(() => {
+  const h = location.hostname, e = $("#env");
+  const [text, kind] = ["localhost", "127.0.0.1"].includes(h) ? ["내 컴퓨터", "local"] : /-git-/.test(h) ? ["미리보기", "preview"] : ["운영", "prod"];
+  e.textContent = text; e.className = `tag env env-${kind}`; e.hidden = false;
+})();
 
 // 화면
 // 대시보드: 몇 초마다 조용히 다시 불러옵니다 (화면을 보고 있을 때만). 키·사용량은 무거워서 30초마다.
@@ -150,7 +256,7 @@ let keysCache = null;
 function liveAgain() {
   clearTimeout(tick);
   tick = setTimeout(async () => {
-    if (TAB !== "dashboard") return;
+    if (MENU !== "ai" || TAB !== "dashboard") return;
     if (document.hidden) { liveAgain(); return; }
     try { view.replaceChildren(await SCREENS.dashboard()); say(""); } catch (e) { say(e.message); liveAgain(); }
   }, LIVE_SEC * 1000);
@@ -341,19 +447,19 @@ const SCREENS = {
   async cleanup() {
     const jobs = [["uploads", "지우지 못하고 남은 업로드 파일 (1시간 넘음)"], ["ai_calls", "오래된 AI 호출·실행 기록"], ["test_usage", "시험 계정의 오늘 사용 횟수 되돌리기"]];
     return card("정리",
-      el("p", { class: "hint" }, "먼저 \"몇 개인지 보기\"를 누르고, 숫자를 확인한 뒤 지웁니다. 지우기 전에 작업 기록에 남습니다. 지운 것은 되돌릴 수 없습니다."),
+      el("p", { class: "hint" }, can(OWNER) ? "먼저 \"몇 개인지 보기\"를 누르고, 숫자를 확인한 뒤 지웁니다. 지우기 전에 작업 기록에 남습니다. 지운 것은 되돌릴 수 없습니다." : "검토자는 몇 개인지 보기까지 할 수 있습니다. 지우기는 관리자만 합니다."),
       ...jobs.map(([job, label]) => {
         const out = el("span", { class: "hint" });
-        const run = el("button", { class: "danger", disabled: true });
+        const run = can(OWNER) ? el("button", { class: "danger", disabled: true }) : null;
         let count = null;
-        run.textContent = "지우기";
-        run.addEventListener("click", async () => {
+        if (run) run.textContent = "지우기";
+        if (run) run.addEventListener("click", async () => {
           if (!confirm(`${label}: ${count}개를 지웁니다. 되돌릴 수 없습니다.`)) return;
           try { const r = await api("/api/data/cleanup/run", { job, expected: count }); say(`${label}: ${r.done}개를 지웠습니다.`, true); run.disabled = true; }
           catch (e) { say(e.message); }
         });
         const look = el("button", { class: "ghost", onclick: async () => {
-          try { const r = await api("/api/data/cleanup/preview", { job }); count = r.count; out.textContent = `${num(r.count)}개`; run.disabled = !r.count; run.textContent = `${num(r.count)}개 지우기`; }
+          try { const r = await api("/api/data/cleanup/preview", { job }); count = r.count; out.textContent = `${num(r.count)}개`; if (run) { run.disabled = !r.count; run.textContent = `${num(r.count)}개 지우기`; } }
           catch (e) { say(e.message); }
         } }, "몇 개인지 보기");
         return el("div", { class: "row" }, el("b", {}, label), look, out, run);
@@ -367,14 +473,14 @@ const SCREENS = {
     return el("div", {},
       card("시험 계정",
         el("p", { class: "hint" }, `지어낸 브랜드·안경원 계정을 만듭니다. 메일 주소는 @${s.domain}으로 끝나고, 안경원 정보도 함께 넣습니다.`),
-        el("div", { class: "row" }, "브랜드", brands, "안경원", shops,
+        !can(WRITE) ? el("p", { class: "hint" }, "시험 계정은 검토자 이상만 만듭니다.") : el("div", { class: "row" }, "브랜드", brands, "안경원", shops,
           el("button", { onclick: async () => {
             try { const r = await api("/api/data/seed", { brands: +brands.value, shops: +shops.value });
               say(`${r.made.length}개 계정을 만들었습니다.${r.password_set ? "" : " 비밀번호는 임의로 만들어 보여 주지 않습니다 (TEST_ACCOUNT_PASSWORD 없음)."}`, true); go("data", "seed"); }
             catch (e) { say(e.message); }
           } }, "만들기"))),
       card(`시험 계정 (${s.accounts.length}개)`,
-        el("div", { class: "row" }, el("button", { class: "danger", disabled: !s.accounts.length, onclick: async () => {
+        !can(OWNER) ? null : el("div", { class: "row" }, el("button", { class: "danger", disabled: !s.accounts.length, onclick: async () => {
           if (!confirm(`@${s.domain} 계정 ${s.accounts.length}개와 그 계정의 안경원·제안·문의·사용 횟수를 모두 지웁니다.`)) return;
           try { const r = await api("/api/data/seed/clear", { expected: s.accounts.length }); say(`${r.done}개 계정을 지웠습니다.`, true); go("data", "seed"); }
           catch (e) { say(e.message); }
@@ -386,7 +492,8 @@ const SCREENS = {
   async actions() {
     const { rows } = await api("/api/data/actions");
     return card("작업 기록", table([
-      { label: "시각", get: (r) => time(r.at) }, { label: "누가", key: "admin_email" }, { label: "작업", key: "action", mono: true },
+      { label: "시각", get: (r) => time(r.at) }, { label: "실행자", get: (r) => (r.actor_kind && r.actor_kind !== "person" ? `${r.admin_email} (${r.actor_kind})` : r.admin_email) },
+      { label: "역할", get: (r) => ROLE_LABEL[r.role] || "-" }, { label: "작업", key: "action", mono: true },
       { label: "대상", key: "target" }, { label: "내용", get: (r) => JSON.stringify(r.detail), mono: true },
     ], rows));
   },
@@ -398,7 +505,7 @@ const SCREENS = {
     return card("실행",
       el("p", { class: "hint" }, "GitHub Actions에서 돌립니다. 끝나면 실행 목록에 결과가 들어옵니다 (몇 분 걸림). 미리보기 주소는 PR 댓글에 있습니다."),
       el("div", { class: "row" }, kind, target, note, el("button", { onclick: async () => {
-        try { const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("tests", "runs"); }
+        try { const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("checks", "runs"); }
         catch (e) { say(e.message); }
       } }, "실행")));
   },
@@ -407,7 +514,7 @@ const SCREENS = {
     if (id) {
       const d = await api(`/api/tests/runs/${id}`);
       return el("div", {},
-        el("div", { class: "row" }, el("button", { class: "ghost", onclick: () => go("tests", "runs") }, "목록으로"),
+        el("div", { class: "row" }, el("button", { class: "ghost", onclick: () => go("checks", "runs") }, "목록으로"),
           d.run.actions_url ? el("a", { href: d.run.actions_url, target: "_blank", rel: "noopener noreferrer" }, "GitHub Actions 실행 (스크린샷·로그)") : null),
         card(`${d.run.kind} · ${d.run.target}`, el("div", {}, pill(d.run.status), ` 통과 ${d.run.passed} · 실패 ${d.run.failed} · ${time(d.run.started_at)} ~ ${time(d.run.finished_at)}`),
           d.run.note ? el("p", { class: "hint" }, d.run.note) : null),
@@ -421,7 +528,7 @@ const SCREENS = {
       { label: "시작", get: (r) => time(r.started_at) }, { label: "종류", key: "kind" }, { label: "주소", key: "target" },
       { label: "결과", get: (r) => pill(r.status) }, { label: "통과", key: "passed", num: true }, { label: "실패", key: "failed", num: true },
       { label: "Actions", get: (r) => (r.actions ? r.actions.status : "-") }, { label: "누가", key: "requested_email" }, { label: "메모", key: "note" },
-    ], rows, (r) => go("tests", "runs", r.id)));
+    ], rows, (r) => go("checks", "runs", r.id)));
   },
 
   async compare(arg) {
@@ -430,7 +537,7 @@ const SCREENS = {
     const opt = (sel) => done.map((r) => el("option", { value: r.id, selected: r.id === sel }, `${time(r.started_at)} ${r.note || ""}`));
     const a = el("select", {}, opt(arg?.a || done[1]?.id)), b = el("select", {}, opt(arg?.b || done[0]?.id));
     const head = card("비교", el("p", { class: "hint" }, "지시문을 고치기 전·후 하네스 결과를 항목별로 봅니다."), el("div", { class: "row" }, "전", a, "후", b,
-      el("button", { onclick: () => go("tests", "compare", { a: a.value, b: b.value }) }, "비교")));
+      el("button", { onclick: () => go("checks", "compare", { a: a.value, b: b.value }) }, "비교")));
     if (!arg?.a || !arg?.b) return head;
     const c = await api(`/api/tests/compare?a=${encodeURIComponent(arg.a)}&b=${encodeURIComponent(arg.b)}`);
     return el("div", {}, head, card("항목별", table([
@@ -441,8 +548,3 @@ const SCREENS = {
     ], c.rows)));
   },
 };
-
-// 시작
-if (CFG.loginOff) enter();
-else if (!sb) showLogin("관리자 앱에 SUPABASE_URL·SUPABASE_PUBLISHABLE_KEY가 없습니다.");
-else sb.auth.getSession().then(({ data }) => (data.session ? enter() : showLogin()));

@@ -14,7 +14,7 @@ from src import actions, auth, config, supabase
 from src.api.ai import since, today
 
 router = APIRouter(prefix="/api/data")
-admin = Depends(auth.admin)
+admin = auth.member
 UPLOAD_AGE = timedelta(hours=1)  # 서버는 읽은 뒤 바로 지우므로, 1시간 넘게 남은 파일은 지우지 못한 것
 
 # 시험 데이터: 지어낸 업체만 씁니다 (실제 업체·사람 아님). D8 [결정 필요]
@@ -99,14 +99,14 @@ class Job(BaseModel):
     expected: int | None = Field(default=None, ge=0)
 
 
-@router.post("/cleanup/preview", dependencies=[admin])
+@router.post("/cleanup/preview", dependencies=[auth.writer])
 def cleanup_preview(q: Job):
     n, _ = _plan(q.job)
     return {"job": q.job, "label": JOBS[q.job], "count": n}
 
 
 @router.post("/cleanup/run")
-def cleanup_run(q: Job, who: dict = admin):
+def cleanup_run(q: Job, who: dict = auth.owner):
     n, plan = _plan(q.job)
     if q.expected is None or q.expected != n:
         raise HTTPException(409, f"미리 본 숫자와 지금 숫자({n})가 다릅니다. 다시 미리 보고 확인해 주세요.")
@@ -145,7 +145,7 @@ class Seed(BaseModel):
 
 
 @router.post("/seed")
-def seed_create(q: Seed, who: dict = admin):
+def seed_create(q: Seed, who: dict = auth.writer):
     """지어낸 브랜드·안경원 계정을 만듭니다. 메일 주소 끝이 시험 도메인이라 시험 데이터 지우기로 한 번에 지울 수 있습니다.
 
     비밀번호는 TEST_ACCOUNT_PASSWORD(관리자 앱 환경 변수)를 씁니다. 없으면 임의로 만들고 화면에 보여 주지 않습니다.
@@ -172,7 +172,7 @@ class Clear(BaseModel):
 
 
 @router.post("/seed/clear")
-def seed_clear(q: Clear, who: dict = admin):
+def seed_clear(q: Clear, who: dict = auth.owner):
     """시험 도메인 계정을 모두 지웁니다. 그 계정의 안경원·제안·문의·사용 횟수도 함께 지워집니다 (on delete cascade)."""
     ids = _test_user_ids()
     if q.expected != len(ids):
