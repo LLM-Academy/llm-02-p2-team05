@@ -37,7 +37,7 @@ async function catPNGButton(button, make, copy) {
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
     button.textContent = copy ? "복사했습니다" : "받았습니다";
-  } catch { button.textContent = copy ? "복사하지 못했습니다. PNG 받기를 써 주세요" : "만들지 못했습니다"; }
+  } catch { button.textContent = copy ? "복사하지 못했습니다. 다운로드 ▽에서 PNG를 받아 주세요" : "만들지 못했습니다"; }
   button.disabled = false; setTimeout(() => (button.textContent = was), 2500);
 }
 const catFileName = (name, kind) => `${String(name || "brand").replace(/[^\w가-힣-]+/g, "_")}_${kind}`;
