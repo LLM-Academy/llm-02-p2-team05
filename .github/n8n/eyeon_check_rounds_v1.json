@@ -1,0 +1,1121 @@
+{
+  "name": "eyeon_check_rounds_v1 (10라운드 점검)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "n01-00000000",
+      "name": "수동 시작",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eyeon-check-start-CHANGE_ME",
+        "responseMode": "onReceived"
+      },
+      "id": "n02-00000000",
+      "name": "웹훅 시작 (선택)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s_admin_url",
+              "name": "admin_url",
+              "value": "={{ $json.body?.admin_url || 'https://ADMIN_APP_URL.vercel.app' }}",
+              "type": "string"
+            },
+            {
+              "id": "s_name",
+              "name": "name",
+              "value": "={{ $json.body?.name || ('10회 점검 ' + $now.toFormat('yyyy-MM-dd HH:mm')) }}",
+              "type": "string"
+            },
+            {
+              "id": "s_web",
+              "name": "web",
+              "value": "={{ $json.body?.web || 'https://WEB_APP_URL.vercel.app' }}",
+              "type": "string"
+            },
+            {
+              "id": "s_optical",
+              "name": "optical",
+              "value": "={{ $json.body?.optical || 'https://OPTICAL_APP_URL.vercel.app' }}",
+              "type": "string"
+            },
+            {
+              "id": "s_ai",
+              "name": "ai",
+              "value": "={{ $json.body?.ai || 'https://AI_SERVER_URL.vercel.app' }}",
+              "type": "string"
+            },
+            {
+              "id": "s_commit_sha",
+              "name": "commit_sha",
+              "value": "={{ $json.body?.commit_sha || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "s_rounds",
+              "name": "rounds",
+              "value": "={{ Number($json.body?.rounds || 10) }}",
+              "type": "number"
+            },
+            {
+              "id": "s_run_wait_min",
+              "name": "run_wait_min",
+              "value": "={{ Number($json.body?.run_wait_min || 25) }}",
+              "type": "number"
+            },
+            {
+              "id": "s_review_wait_min",
+              "name": "review_wait_min",
+              "value": "={{ Number($json.body?.review_wait_min || 60) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n03-00000000",
+      "name": "설정",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 자리표시자(대문자_URL)가 남았으면 멈춥니다. 'ADMIN_APP_URL' 같은 값을 n8n의 [설정] 노드에서 실제 주소로 바꿔야 합니다.\nconst c = $input.first().json;\nconst bad = ['admin_url','web','optical','ai'].filter(k => !/^https?:\\/\\//.test(c[k]) || /(ADMIN_APP_URL|WEB_APP_URL|OPTICAL_APP_URL|AI_SERVER_URL)/.test(c[k]));\nif (bad.length) throw new Error('설정 노드의 주소를 실제 값으로 바꿔 주세요: ' + bad.join(', '));\nreturn [{ json: c }];"
+      },
+      "id": "n04-00000000",
+      "name": "설정 확인",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.admin_url.replace(/\\/+$/, '') }}/api/checks",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({name: $json.name, web: $json.web, optical: $json.optical, ai: $json.ai, rounds: $json.rounds, commit_sha: $json.commit_sha, note: 'n8n 자동 점검'}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n05-00000000",
+      "name": "점검 만들기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 점검 만들기 응답으로 라운드 1..N 목록을 만들고, 연속 막힘 세는 값을 비웁니다.\nconst c = $('설정').first().json;\nconst made = $input.first().json;\nif (!made.id) throw new Error('점검 만들기 응답에 id가 없습니다: ' + JSON.stringify(made).slice(0, 200));\nconst sd = $getWorkflowStaticData('global');\nsd.results = []; sd.blockedStreak = 0;\nconst base = String(c.admin_url).replace(/\\/+$/, '');\nconst n = Number(made.rounds_planned || c.rounds);\nreturn Array.from({ length: n }, (_, i) => ({ json: { cid: made.id, base, round: i + 1, rounds: n,\n  run_wait_min: c.run_wait_min, review_wait_min: c.review_wait_min } }));"
+      },
+      "id": "n06-00000000",
+      "name": "라운드 목록",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "n07-00000000",
+      "name": "라운드 반복",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json }];"
+      },
+      "id": "n08-00000000",
+      "name": "라운드 준비",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/checks/{{ $('라운드 준비').last().json.cid }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n09-00000000",
+      "name": "점검 상태 읽기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        500
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c9",
+              "leftValue": "={{ !['stopped','done'].includes($json.campaign?.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n10-00000000",
+      "name": "점검이 아직 진행 중?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1940,
+        500
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "n11-00000000",
+      "name": "멈춤 (관리자가 중지)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2180,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/checks/{{ $('라운드 준비').last().json.cid }}/round",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({round_no: $('라운드 준비').last().json.round}) }}"
+      },
+      "id": "n12-00000000",
+      "name": "라운드 실행",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2180,
+        500
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('라운드 준비').last().json;\nconst r = $input.first().json;\nconst runs = Array.isArray(r.runs) ? r.runs : [];\nreturn [{ json: { ...ctx,\n  startError: r.error ? JSON.stringify(r.error).slice(0, 300) : null,\n  startedRunErrors: runs.filter(x => x.error).map(x => x.kind + ': ' + x.error),\n  started: runs.filter(x => x.id).map(x => x.kind),\n  t0: Date.now() } }];"
+      },
+      "id": "n13-00000000",
+      "name": "시작 기록",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c13",
+              "leftValue": "={{ $json.started.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n14-00000000",
+      "name": "시작된 실행이 있나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2660,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "n15-00000000",
+      "name": "1분 기다림 (실행)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2900,
+        400
+      ],
+      "webhookId": "00000000-0000-4000-8000-000000000014"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/checks/{{ $('라운드 준비').last().json.cid }}/round/{{ $('라운드 준비').last().json.round }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n16-00000000",
+      "name": "라운드 묶음 읽기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3140,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('시작 기록').last().json;\nconst b = $input.first().json;\nconst runs = Array.isArray(b.runs) ? b.runs : [];\nconst term = ['passed', 'failed', 'error'];\nconst pending = runs.filter(r => !term.includes(r.status));\nconst readFail = !!b.error;\nconst elapsed = (Date.now() - s.t0) / 60000;\nconst res = Array.isArray(b.results) ? b.results : [];\nreturn [{ json: { ...s,\n  runs: runs.map(r => ({ id: r.id, kind: r.kind, status: r.status, passed: r.passed, failed: r.failed })),\n  allDone: !readFail && runs.length >= s.started.length && pending.length === 0,\n  timedOut: elapsed > s.run_wait_min, readFail,\n  pendingKinds: pending.map(r => r.kind),\n  cellsPass: res.filter(x => x.result === 'pass').length, cellsFail: res.filter(x => x.result === 'fail').length,\n  cases: (Array.isArray(b.cases) ? b.cases : []).length } }];"
+      },
+      "id": "n17-00000000",
+      "name": "끝났나",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3380,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c17",
+              "leftValue": "={{ $json.allDone || $json.timedOut }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n18-00000000",
+      "name": "실행이 끝났거나 시간 초과?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3620,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c18",
+              "leftValue": "={{ $json.runs.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n19-00000000",
+      "name": "검토할 실행이 있나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3860,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/tests/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({kind: 'review', review_of: ($json.runs.find(r => r.kind === 'e2e') || $json.runs[0]).id, campaign_id: $json.cid, round_no: $json.round, note: 'n8n 라운드 ' + $json.round + ' 검토'}) }}"
+      },
+      "id": "n20-00000000",
+      "name": "검토 요청",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4100,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('끝났나').last().json;\nconst r = $input.first().json;\nreturn [{ json: { ...ctx, reviewRunId: r.id || null, reviewError: r.id ? null : JSON.stringify(r.error || r).slice(0, 300), t1: Date.now() } }];"
+      },
+      "id": "n21-00000000",
+      "name": "검토 요청 기록",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4340,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c21",
+              "leftValue": "={{ !!$json.reviewRunId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n22-00000000",
+      "name": "검토가 요청됐나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 60,
+        "unit": "seconds"
+      },
+      "id": "n23-00000000",
+      "name": "1분 기다림 (검토)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4820,
+        200
+      ],
+      "webhookId": "00000000-0000-4000-8000-000000000022"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/tests/runs/{{ $('검토 요청 기록').last().json.reviewRunId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n24-00000000",
+      "name": "검토 실행 읽기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5060,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('검토 요청 기록').last().json;\nconst r = $input.first().json;\nconst st = r.run && r.run.status;\nconst elapsed = (Date.now() - s.t1) / 60000;\nreturn [{ json: { ...s, reviewStatus: st || (r.error ? 'read-error' : 'unknown'),\n  reviewDone: ['passed', 'failed', 'error'].includes(st), reviewTimedOut: elapsed > s.review_wait_min } }];"
+      },
+      "id": "n25-00000000",
+      "name": "검토 끝났나",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c25",
+              "leftValue": "={{ $json.reviewDone || $json.reviewTimedOut }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n26-00000000",
+      "name": "검토가 끝났거나 시간 초과?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// 이 라운드를 한 줄로 기록하고, 3번 연속 막혔는지 셉니다.\nconst sd = $getWorkflowStaticData('global');\nsd.results = sd.results || []; sd.blockedStreak = sd.blockedStreak || 0;\nconst start = $('시작 기록').last().json;\nconst pick = n => { try { const j = $(n).last().json; return j && j.cid === start.cid && j.round === start.round ? j : null; } catch (e) { return null; } };\nconst fin = pick('끝났나'), rq = pick('검토 요청 기록'), rv = pick('검토 끝났나');\nconst runs = fin ? fin.runs : [];\nconst notes = [];\nlet blocked = false;\nif (start.started.length === 0) { blocked = true; notes.push('라운드 시작 실패: ' + (start.startError || start.startedRunErrors.join(' / ') || '실행 0개')); }\nif (start.startedRunErrors.length) notes.push('일부 실행 요청 실패: ' + start.startedRunErrors.join(' / '));\nif (fin && fin.timedOut && !fin.allDone) { blocked = true; notes.push('시간 초과로 기다리다 말았음: ' + (fin.pendingKinds.join(',') || '묶음 읽기 실패')); }\nif (runs.length && runs.every(r => r.status === 'error')) { blocked = true; notes.push('실행이 모두 error'); }\nif (rq && !rq.reviewRunId) { blocked = true; notes.push('검토 요청 실패: ' + rq.reviewError); }\nif (rv && !rv.reviewDone) notes.push('검토 끝을 확인하지 못함(상태 ' + rv.reviewStatus + '). 검토 기록은 관리자 웹에서 확인');\nconst failedRuns = runs.filter(r => r.status === 'failed' || r.status === 'error').map(r => r.kind + ':' + r.status);\nconst line = `라운드 ${start.round}/${start.rounds}: ` + (blocked ? '막힘' : failedRuns.length ? '시험 실패 ' + failedRuns.join(',') : '통과') +\n  (fin ? ` (칸 통과 ${fin.cellsPass}, 실패 ${fin.cellsFail})` : '') + (notes.length ? ' — ' + notes.join('; ') : '');\nsd.blockedStreak = blocked ? sd.blockedStreak + 1 : 0;\nsd.results.push(line);\nreturn [{ json: { cid: start.cid, round: start.round, blocked, blockedStreak: sd.blockedStreak, stop: sd.blockedStreak >= 3, line } }];"
+      },
+      "id": "n27-00000000",
+      "name": "라운드 결과",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c27",
+              "leftValue": "={{ $json.stop }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n28-00000000",
+      "name": "3번 연속 막혔나?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6020,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/checks/{{ $json.cid }}/stop",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n29-00000000",
+      "name": "점검 중지",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6260,
+        540
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('라운드 준비').last().json.base }}/api/checks/{{ $('라운드 목록').first().json.cid }}/finish",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "n30-00000000",
+      "name": "점검 끝내기",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "check-robot-token",
+          "name": "CHECK_ROBOT_TOKEN"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nconst c = $input.first().json;\nreturn [{ json: { campaign_id: $('라운드 목록').first().json.cid, status: c.status || (c.error ? '끝내기 실패' : '?'), lines: sd.results || [] } }];"
+      },
+      "id": "n31-00000000",
+      "name": "요약",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1700,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nreturn [{ json: { stopped: '3번 연속 막혀 점검을 중지했습니다', lines: sd.results || [] } }];"
+      },
+      "id": "n32-00000000",
+      "name": "중지 요약",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6500,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "수동 시작": {
+      "main": [
+        [
+          {
+            "node": "설정",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "웹훅 시작 (선택)": {
+      "main": [
+        [
+          {
+            "node": "설정",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "설정": {
+      "main": [
+        [
+          {
+            "node": "설정 확인",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "설정 확인": {
+      "main": [
+        [
+          {
+            "node": "점검 만들기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "점검 만들기": {
+      "main": [
+        [
+          {
+            "node": "라운드 목록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 목록": {
+      "main": [
+        [
+          {
+            "node": "라운드 반복",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 반복": {
+      "main": [
+        [
+          {
+            "node": "점검 끝내기",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "라운드 준비",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 준비": {
+      "main": [
+        [
+          {
+            "node": "점검 상태 읽기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "점검 상태 읽기": {
+      "main": [
+        [
+          {
+            "node": "점검이 아직 진행 중?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "점검이 아직 진행 중?": {
+      "main": [
+        [
+          {
+            "node": "라운드 실행",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "멈춤 (관리자가 중지)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 실행": {
+      "main": [
+        [
+          {
+            "node": "시작 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "시작 기록": {
+      "main": [
+        [
+          {
+            "node": "시작된 실행이 있나?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "시작된 실행이 있나?": {
+      "main": [
+        [
+          {
+            "node": "1분 기다림 (실행)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "라운드 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1분 기다림 (실행)": {
+      "main": [
+        [
+          {
+            "node": "라운드 묶음 읽기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 묶음 읽기": {
+      "main": [
+        [
+          {
+            "node": "끝났나",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "끝났나": {
+      "main": [
+        [
+          {
+            "node": "실행이 끝났거나 시간 초과?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "실행이 끝났거나 시간 초과?": {
+      "main": [
+        [
+          {
+            "node": "검토할 실행이 있나?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "1분 기다림 (실행)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토할 실행이 있나?": {
+      "main": [
+        [
+          {
+            "node": "검토 요청",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "라운드 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토 요청": {
+      "main": [
+        [
+          {
+            "node": "검토 요청 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토 요청 기록": {
+      "main": [
+        [
+          {
+            "node": "검토가 요청됐나?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토가 요청됐나?": {
+      "main": [
+        [
+          {
+            "node": "1분 기다림 (검토)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "라운드 결과",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1분 기다림 (검토)": {
+      "main": [
+        [
+          {
+            "node": "검토 실행 읽기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토 실행 읽기": {
+      "main": [
+        [
+          {
+            "node": "검토 끝났나",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토 끝났나": {
+      "main": [
+        [
+          {
+            "node": "검토가 끝났거나 시간 초과?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "검토가 끝났거나 시간 초과?": {
+      "main": [
+        [
+          {
+            "node": "라운드 결과",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "1분 기다림 (검토)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "라운드 결과": {
+      "main": [
+        [
+          {
+            "node": "3번 연속 막혔나?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3번 연속 막혔나?": {
+      "main": [
+        [
+          {
+            "node": "점검 중지",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "라운드 반복",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "점검 끝내기": {
+      "main": [
+        [
+          {
+            "node": "요약",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "점검 중지": {
+      "main": [
+        [
+          {
+            "node": "중지 요약",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
