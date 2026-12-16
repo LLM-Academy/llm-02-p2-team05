@@ -1,4 +1,4 @@
-// 홈(완료 현황), 점검(10회 점검 표·UI 평가), 검토(기록·보정·승인). admin.js의 도우미를 씁니다.
+// 홈(완료 현황), 점검(10회 점검 표·UI 평가), 검토(기록·보정·승인), AI 실행 단계. admin.js의 도우미를 씁니다.
 "use strict";
 
 const SYM = { pass: "✓", fail: "✗", skip: "–", unimpl: "◌", hold: "?", none: "·" };
@@ -293,4 +293,18 @@ SCREENS["review/approval"] = async (arg) => {
     card("못 채운 기준", a.unmet.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unmet) : el("p", { class: "hint" }, "없음")),
     card("미구현", a.unimpl.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unimpl) : el("p", { class: "hint" }, "없음")),
     a.final ? card("종합 검토 요약", el("p", {}, a.final.summary || "(요약 없음)"), el("p", { class: "hint" }, `판정 ${a.final.verdict}`)) : null);
+};
+
+// ── AI: 실행 단계 ──
+SCREENS["ai/steps"] = async () => {
+  const d = await api("/api/agent/runs");
+  if (d.missing) return card("실행 단계", el("p", { class: "hint" }, "에이전트 실행 기록 표가 아직 없습니다 (v7 9절 agent_runs·agent_steps)."));
+  return card("에이전트 실행", el("p", { class: "hint" }, "줄을 누르면 단계(도구, 요약, 걸린 시간)를 봅니다. 원문은 기록하지 않고 요약만 남깁니다."), table([
+    { label: "시작", get: (r) => time(r.started_at) }, { label: "에이전트", key: "agent" }, { label: "그래프", key: "graph" }, { label: "대상", key: "subject", mono: true },
+    { label: "상태", get: (r) => pill(r.status) }, { label: "기다림", key: "waiting_for" }, { label: "사용자", key: "user", mono: true }], d.rows, async (r) => {
+    const s = await api(`/api/agent/runs/${r.id}/steps`);
+    openPanel(`${r.agent || "-"} · ${short8(r.id)}`, table([{ label: "#", key: "n", num: true }, { label: "종류", key: "kind" }, { label: "도구", key: "tool", mono: true },
+      { label: "입력 요약", key: "input_summary" }, { label: "결과 요약", key: "output_summary" }, { label: "ok", get: (x) => (x.ok == null ? "-" : x.ok ? "○" : "×") },
+      { label: "사람", key: "human_action" }, { label: "ms", get: (x) => num(x.ms), num: true }, { label: "모델", key: "model", mono: true }, { label: "오류", key: "error" }], s.rows));
+  }));
 };

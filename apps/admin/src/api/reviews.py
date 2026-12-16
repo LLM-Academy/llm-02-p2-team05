@@ -1,4 +1,4 @@
-"""검토 메뉴: Claude 검토 기록(덧붙이기만), 검토표, 보정(사람 판정 vs Claude 판정), 승인, UI 평가.
+"""검토 메뉴: Claude 검토 기록(덧붙이기만), 검토표, 보정(사람 판정 vs Claude 판정), 승인, UI 평가, AI 실행 단계.
 
 검토·검토표·UI 평가는 등록만 있고 고치기·지우기 API가 없습니다 (표에는 같은 막기 트리거가 있음, admin_v3.sql).
 """
@@ -304,3 +304,27 @@ def add_ui(rows: list[UiRow], who: dict = auth.writer_or("review-bot")):
 def ui_reviews(campaign: str, web: str = Query("web", pattern="^(web|optical)$"), who: dict = auth.member):
     rows = supabase.select("ui_reviews", {"select": "*", "campaign_id": f"eq.{campaign_id(campaign)}", "web": f"eq.{web}", "order": "at.asc", "limit": "5000"})
     return {"rows": rows}
+
+
+# ── AI 실행 단계 (agent_runs·agent_steps: v7 9절 표. 칸 이름은 운영 DB 칸 목록으로 확인, 2026-12-16) ──
+# agent_runs.state(진행 상태 원문)는 읽지 않습니다. 단계는 요약만 남기므로 원문이 없습니다.
+@router.get("/agent/runs")
+def agent_runs(who: dict = auth.member, limit: int = Query(50, ge=1, le=200)):
+    try:
+        rows = supabase.select("agent_runs", {"select": "id,user_id,actor_role,agent,graph,subject,suggested_by,status,waiting_for,started_at,updated_at",
+                                              "order": "started_at.desc", "limit": str(limit)})
+    except HTTPException as e:
+        if "(404)" in str(e.detail):  # 표가 없을 때만 "없음". 칸 이름 오류 같은 다른 문제는 화면에 이유를 보임
+            return {"missing": True, "rows": []}
+        raise
+    for r in rows:
+        r["user"] = str(r.pop("user_id", "") or "")[:8]
+    return {"missing": False, "rows": rows}
+
+
+@router.get("/agent/runs/{run_id}/steps")
+def agent_steps(run_id: str, who: dict = auth.member):
+    if not config.UUID.fullmatch(run_id.lower()):
+        raise HTTPException(400, "id 형식이 아닙니다.")
+    return {"rows": supabase.select("agent_steps", {"select": "n,actor_role,kind,agent,tool,input_summary,output_summary,ms,model,tokens_in,tokens_out,human_action,ok,error,at",
+                                                    "run_id": f"eq.{run_id}", "order": "n.asc", "limit": "500"})}
