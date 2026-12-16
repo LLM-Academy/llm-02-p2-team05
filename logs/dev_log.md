@@ -372,3 +372,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 이야기 글머리 목록이 화면을 덮던 문제 고침 | [#386](https://github.com/LLM-Academy/llm-02-p2-team05/pull/386) | [20261216_optical_brand_bullets.md](conversations/20261216_optical_brand_bullets.md) |
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 맞춤 추천 섹션 순서 변경, 같은 화면 링크 맨 위로, 배너 문구 AI 추천 보기 | [#388](https://github.com/LLM-Academy/llm-02-p2-team05/pull/388) | [20261216_optical_picks_order_cta.md](conversations/20261216_optical_picks_order_cta.md) |
 | 2026-12-16 | `lovechoi527` | fix/웹: 홈에서 다른 화면으로 갈 때 위쪽 메뉴 흔들림 수정 | [#389](https://github.com/LLM-Academy/llm-02-p2-team05/pull/389) | [20261216_web_home_header_transition.md](conversations/20261216_web_home_header_transition.md) |
+| 2026-12-16 | `lovechoi527` | fix/테스트: T1 시험 기준을 최근 동작에 맞추고 잘못된 연결 제거 | [#391](https://github.com/LLM-Academy/llm-02-p2-team05/pull/391) | [20261216_test_check_frame_t1.md](conversations/20261216_test_check_frame_t1.md) |
