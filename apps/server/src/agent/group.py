@@ -11,7 +11,8 @@ from src import supabase
 from src.agent import match
 
 ADD_MIN = 60  # 새 안경원이 그룹에 들어가는 최소 점수 [가설]
-MAX_ADD = 40  # 한 번에 더하는 안경원 수 (매칭 호출 상한을 지키려고)
+MAX_ADD = 20  # 한 번에 더하는 안경원 수 (매칭은 10곳씩이므로 제품마다 최대 2번)
+MAX_LEADS = 8  # 매칭할 앞세울 제품 수. 호출은 제품 × ⌈안경원/10⌉ ≤ 16번 (AI 사용량 상한을 넘지 않게). 남는 안경원은 다음에 더함
 
 
 def fit_map(matches: list[dict]) -> dict[tuple[str, str], int]:
@@ -60,7 +61,7 @@ def add_new_shops(token: str, *, request_id: str | None = None) -> dict:
         return {"added": [], "unassigned": [], "note": "", "no_set": False}
     groups = inputs.get("groups") or []
     fits = fit_map(inputs.get("matches") or [])
-    lead_ids = sorted({str(g["lead_product_id"]) for g in groups if g.get("kind") == "normal" and g.get("lead_product_id")})
+    lead_ids = sorted({str(g["lead_product_id"]) for g in groups if g.get("kind") == "normal" and g.get("lead_product_id")})[:MAX_LEADS]
     for pid in lead_ids:  # 그 안경원 × 그룹 앞세울 제품만 매칭 (그 안경원 수 ÷ 10 호출)
         for i in range(0, len(fresh), match.MAX_SHOPS):
             out = match.compute(token, pid, fresh[i:i + match.MAX_SHOPS], request_id=request_id)

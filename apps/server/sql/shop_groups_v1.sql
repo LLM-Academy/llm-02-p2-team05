@@ -106,19 +106,40 @@ create policy "suggestion_cards: own" on public.suggestion_cards for select to a
 -- 6. 그룹을 가리키는 기록에 스냅샷 칸 (카탈로그·메일 초안이 만들어지기 전에 칸부터. 나중에 넣으면 이미 만든 것의 "그때의 구성"을 복구할 수 없음).
 --    group_snapshot = {label, lead_product, shop_ids[], taken_at}, group_change = {kind: members_changed·lead_changed·dissolved, added[], removed[], at}
 --    resolution = pending(정리할 것) · kept(그대로 씀) · remade(다시 만듦) · discarded(버림). 기본은 kept: 그룹이 안 바뀐 기록은 정리할 것이 아님.
-alter table public.proposals add column if not exists group_label_then text check (group_label_then is null or char_length(group_label_then) <= 40);
-alter table public.proposals add column if not exists group_set_id uuid references public.shop_group_sets (id) on delete set null;
--- 보낸 기록은 그룹 칸을 insert 때만 적고 고치지 않는다 (사실은 안 바뀜).
-create or replace function public.proposals_group_frozen() returns trigger language plpgsql set search_path = '' as $$
+-- 보낸 기록(proposals)은 안경원도 읽는 표라서 그룹 칸을 거기에 더하지 않는다 (그룹 이름·판 번호가 안경원에게 새지 않게).
+-- 대신 브랜드만 읽는 별도 표에 "보낼 때의 그룹 이름"을 굳은 값으로 적는다. 한 번 적으면 고치지 못한다 (insert만 허용, update·delete 권한 없음).
+create table if not exists public.proposal_group_marks (
+  proposal_id uuid primary key references public.proposals (id) on delete cascade,
+  brand_id uuid not null references auth.users (id) on delete cascade,
+  group_label_then text not null default '' check (char_length(group_label_then) <= 40),
+  group_set_id uuid references public.shop_group_sets (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.proposal_group_marks enable row level security;
+revoke all on public.proposal_group_marks from anon, authenticated;
+grant select on public.proposal_group_marks to authenticated;
+drop policy if exists "proposal_group_marks: own" on public.proposal_group_marks;
+create policy "proposal_group_marks: own" on public.proposal_group_marks for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+create or replace function public.record_proposal_group(p_proposal uuid, p_label text, p_set uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
 begin
-  if new.group_label_then is distinct from old.group_label_then or new.group_set_id is distinct from old.group_set_id then
-    raise exception 'group columns are frozen' using errcode = '42501';
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
   end if;
-  return new;
+  if not exists (select 1 from public.proposals q where q.id = p_proposal and q.maker_id = me) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if p_set is not null and not exists (select 1 from public.shop_group_sets s where s.id = p_set and s.brand_id = me) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  insert into public.proposal_group_marks (proposal_id, brand_id, group_label_then, group_set_id) values (p_proposal, me, left(coalesce(p_label, ''), 40), p_set)
+  on conflict (proposal_id) do nothing;
 end $$;
-drop trigger if exists proposals_group_frozen on public.proposals;
-create trigger proposals_group_frozen before update on public.proposals for each row execute function public.proposals_group_frozen();
+revoke all on function public.record_proposal_group(uuid, text, uuid) from public, anon;
+grant execute on function public.record_proposal_group(uuid, text, uuid) to authenticated;
 
+-- 카탈로그·메일 초안(브랜드만 읽는 표)에는 스냅샷 칸을 그대로 더한다.
 do $$
 declare t text;
 begin

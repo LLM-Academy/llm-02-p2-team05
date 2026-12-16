@@ -116,7 +116,15 @@ def test_route_returns_ids_and_note_only(fake):
 def test_sql_has_snapshot_columns_and_one_approved_index():
     sql = (SQL / "shop_groups_v1.sql").read_text(encoding="utf-8")
     for needle in ("shop_group_sets_one_approved", "group_snapshot", "group_change", "resolution", "group_set_id", "group_key", "brand_settings", "suggestion_cards",
-                   "save_group_additions", "proposals_group_frozen"):
+                   "save_group_additions", "proposal_group_marks", "record_proposal_group"):
         assert needle in sql
+    assert "alter table public.proposals" not in sql  # 안경원이 읽는 표에는 그룹 칸을 안 더함
     v12 = (SQL / "ai_calls_v12.sql").read_text(encoding="utf-8")
     assert "/ai/group/add" in v12 and "'group'" in v12 and "'/ai/match'" in v12  # v11 허용 목록을 이어서
+
+
+def test_match_calls_are_capped(fake):
+    many = [{"id": f"g{i}", "stable_key": f"k{i}", "kind": "normal", "label": "x", "lead_product_id": f"P{i}", "members": [member("A")]} for i in range(30)]
+    fake["state"] = state(groups=many, candidates=[f"0000{i:04d}-0000-4000-8000-000000000000" for i in range(60)])
+    group.add_new_shops("t")
+    assert len(fake["match"]) <= group.MAX_LEADS * 2  # 제품 8 × 안경원 20곳(10곳씩 2번)
