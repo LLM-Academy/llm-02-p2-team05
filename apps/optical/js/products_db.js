@@ -22,14 +22,14 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
     // 제품이 1000개를 넘어도 다 읽도록 400개씩 나눠 한꺼번에 받는다 (서버가 한 번에 주는 행 수 제한 때문)
     const base = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc,id.asc&product_images.image_type=eq.front`; // 목록에는 대표(정면) 사진만. 나머지는 상세를 열 때 읽음
     const hdr = { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` };
-    const PAGE = 300, GROUP = 3, MAXP = 20;
+    const PAGE = 300, GROUP = 1, MAXP = 20; // 한 번에 하나씩: 세 개를 동시에 보내면 DB가 3초 제한(statement timeout)을 넘겨 실패한 적이 있음 (2026-12-16 로그)
     const one = async (k) => {
-      for (let t = 0; t < 3; t++) {   // 한꺼번에 몰리면 실패할 수 있어 세 번까지 다시 시도
+      for (let t = 0; t < 4; t++) {   // 바쁠 때 실패할 수 있어 간격을 늘려 가며 네 번까지 다시 시도
         try {
           const r = await fetch(`${base}&limit=${PAGE}&offset=${k * PAGE}`, { headers: hdr });
           if (r.ok) return await r.json();
         } catch { /* 다시 시도 */ }
-        await new Promise((res) => setTimeout(res, 400 * (t + 1)));
+        await new Promise((res) => setTimeout(res, 800 * (t + 1)));
       }
       return null;
     };
@@ -38,8 +38,8 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
     for (let g = 0; g < MAXP; g += GROUP) {
       const got = await Promise.all(Array.from({ length: GROUP }, (_, i) => one(g + i)));
       let end = false;
+      if (got.includes(null)) break; // 한 쪽이 끝내 실패하면 빈 곳이 생기므로 거기서 멈추고 읽은 만큼만 보여 줌
       for (const part of got) {
-        if (!part) continue;
         rows.push(...part.filter((x) => x && x.id));
         if (part.length < PAGE) end = true;
       }

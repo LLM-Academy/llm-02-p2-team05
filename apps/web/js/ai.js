@@ -71,11 +71,11 @@ const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.sho
 const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : null);
 
 /* 파일에서 정보 채우기 */
-const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv,.jpg,.jpeg,.png,.webp";
+const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.odt,.ods,.odp,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.rtf,.dxf,.svg,.stl,.obj,.step,.stp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff";
 const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해", ...Object.fromEntries(BPROF.map(([k, n]) => [k, n])) };
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
-const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
+const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP). 끌어다 놓아도 됩니다</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
 // 브랜드 파일 올리기: AI 자동 채우기와 직접 적기를 나눠 보입니다
 function brandReadHTML() {
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>

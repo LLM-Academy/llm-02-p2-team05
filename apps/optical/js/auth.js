@@ -223,9 +223,9 @@ function drawMy() {
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
     <section class="my-upload" aria-labelledby="my-up-t"><h3 id="my-up-t">매장 소개 자료가 있으면 올려 주세요</h3>
       <p>AI가 매장 정보(지역, 나이대, 가격대, 중요하게 보는 것, 소개)를 찾아 채워 드립니다. 여기에 끌어다 놓아도 됩니다.</p>
-      <p class="acts"><button type="button" class="main" data-ai="upload">파일 올리기</button><input type="file" id="ai-files" multiple hidden accept=".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.jpg,.jpeg,.png,.webp"> <button type="button" class="sub sm" data-ai="look">매장 사진으로 분위기 읽기</button></p>
+      <p class="acts"><button type="button" class="main" data-ai="upload">파일 올리기</button><input type="file" id="ai-files" multiple hidden accept=".pdf,.docx,.xlsx,.pptx,.hwpx,.odt,.ods,.odp,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.rtf,.dxf,.svg,.stl,.obj,.step,.stp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff"> <button type="button" class="sub sm" data-ai="look">매장 사진으로 분위기 읽기</button></p>
       <details><summary>글을 붙여 넣기</summary><textarea id="ai-paste" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 매장 소개를 붙여 넣으세요…"></textarea><p class="acts"><button type="button" class="sub sm" data-ai="paste">글 읽기</button></p></details>
-      <ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul></section>
+      <ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP). 끌어다 놓아도 됩니다</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul></section>
       <p class="acts"><button type="button" class="sub sm" data-do="shop-open">세부 정보 수정</button></p>
       <dialog id="shop-dlg" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-dlg-h"><div class="pop-top"><h2 id="shop-dlg-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
       <div class="dlg-body">${shopDetailHTML(shop, true)}</div>

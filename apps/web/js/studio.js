@@ -92,6 +92,7 @@ function oldShop(x) {
   if (old && old !== ONLY_KIND && x.vers?.[ONLY_KIND]) { const { [ONLY_KIND]: mine, ...rest } = x.vers; return { ...mine, vers: { ...rest, [old]: kvSnap(x) }, kind, step: x.step === "type" ? "page" : x.step }; } // 안경 전문 장이 따로 있으면 그것을 보는 장으로
   return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "info" } : {}) };
 }
+let DBKEY = null; // 지금 DB에 읽어 둔 저장 칸. 로그인 직후 읽기 전의 빈 값이 저장된 작업을 덮어쓰지 않게 save가 확인함
 function loadDB() {
   DB = { items: [fresh()], at: 0, brand: {}, site: {}, sent: [], send: null };
   const key = saveKey(); // 로그인 전이면 null
@@ -101,10 +102,11 @@ function loadDB() {
     if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, contact: db.contact || {}, shots: db.shots || [], cat: db.cat, sent: db.sent || [], send: db.send || null, match: db.match || {} };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
+  DBKEY = key;
 }
 loadDB();
 
-const save = () => { if (demo || shared || !saveKey()) return; DB.items[DB.at] = S; try { localStorage.setItem(saveKey(), JSON.stringify(DB)); } catch { $(".note").textContent = "사진이 커서 이 브라우저에 저장하지 못했습니다. 창을 닫으면 방금 바꾼 내용이 사라집니다."; } };
+const save = () => { if (demo || shared || !saveKey() || DBKEY !== saveKey()) return; DB.items[DB.at] = S; try { localStorage.setItem(saveKey(), JSON.stringify(DB)); } catch { csState("fail", "이 브라우저 저장 공간이 가득 찼습니다."); } cloudSoon(); };
 const say = (text) => S.log.push({ who: "agent", text });
 const me = (text) => S.log.push({ who: "me", text });
 const size = () => (S.a.size || "48-21-145").split("-").map(Number);
