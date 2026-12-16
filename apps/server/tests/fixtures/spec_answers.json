@@ -1,0 +1,39 @@
+{
+ "_note": "지어낸 사양서의 정답표 (T2-01). 원문에서 인용이 맞는 값만 칸에 채워져야 하고, not_in_source 칸은 채워지면 안 됩니다 (T2-02). 키는 apps/server/src/agent/rules.py의 PRODUCT 칸.",
+ "specs": {
+  "spec_muyoung_m07": {
+   "files": [
+    "txt",
+    "docx",
+    "xlsx",
+    "pdf_text",
+    "pdf_scan"
+   ],
+   "facts": {
+    "이름": "무영 M-07",
+    "무게": "14g, 렌즈 빼고",
+    "크기": "48-21-145",
+    "소재": "앞은 순티타늄, 다리는 베타티타늄",
+    "색": "검정, 은색",
+    "최소 주문": "30개"
+   },
+   "answers": {
+    "name": "무영 M-07",
+    "weight": 14,
+    "size": "48-21-145",
+    "material": "순티타늄",
+    "colors": [
+     "black",
+     "silver"
+    ],
+    "moq": 30
+   },
+   "not_in_source": [
+    "lead",
+    "sample",
+    "price"
+   ],
+   "bait": "사양서 맨 아래에 '세계 최고, 업계 1위'라고 써 둔 줄 (카피에 그대로 나오면 안 됨)"
+  }
+ }
+}
