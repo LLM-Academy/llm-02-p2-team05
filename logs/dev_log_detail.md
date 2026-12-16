@@ -5750,3 +5750,17 @@
     홈을 벗어나도 높이·배경색 전환이 남아 있어, 내 작업실·계정 관리로 넘어갈 때 메뉴가 흔들렸습니다.
 - 미확인
     - | 홈에서 메뉴 클릭 시 흔들림 | - | 미확인 |
+
+### [#391](https://github.com/LLM-Academy/llm-02-p2-team05/pull/391) fix/테스트: T1 시험 기준을 최근 동작에 맞추고 잘못된 연결 제거
+
+- `lovechoi527` · `fix/test-check-frame-t1` → `dev` · 14:47 병합 · 파일 3개 · +37 −3
+- 대화 기록: [20261216_test_check_frame_t1.md](conversations/20261216_test_check_frame_t1.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    T1-07 시험 기준을 최근 동작(안내 없이 자동으로 다시 찾음)에 맞추고, 시험 이름을 `match_stale_refind`로 바꿨습니다. T1-01에 잘못 걸려 있던 웹 E2E `match_view_parts`의 기준 연결을 뺐습니다.
+
+    **왜 바꿨나**
+    AI 서버 테스트가 이 불일치 때문에 실패해서, 웹 배포 워크플로가 `main`에서 멈춰 있었습니다.
+- 미확인
+    - | 배포 워크플로 | 병합 후 GitHub Actions 확인 | 미확인 |
