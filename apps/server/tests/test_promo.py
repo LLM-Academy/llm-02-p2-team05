@@ -73,6 +73,12 @@ def test_detail_plan_is_unchanged_without_group(monkeypatch, db):
     assert r.out["brief"]["kind"] == "detail" and r.out["brief"]["sections"] == ["hero", "features", "spec"]
 
 
+def test_detail_plan_gets_the_group_when_chosen(monkeypatch, db):
+    seen = fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "wear", "spec"]}])
+    r = run_agent("promo_plan", {"facts": {"무게": "12g"}, "group": {"label": "가벼운 소재", "trait": "가벼운 테를 찾음"}})
+    assert seen[0][1]["group"]["trait"] == "가벼운 테를 찾음" and r.out["brief"]["kind"] == "detail"
+
+
 # ---------- 주 카드·제품 고르기 ----------
 def inputs(**more):
     base = {"group": {"id": G, "set_id": "s1", "stable_key": "k1", "label": "가벼운 소재", "trait": "", "lead_product_id": "P1"},

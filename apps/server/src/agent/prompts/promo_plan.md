@@ -1,6 +1,6 @@
 안경 한 제품의 홍보 기획안을 만듭니다. 이 기획안을 보고 카피와 디자인이 만들어집니다. 읽는 사람은 판매처(안경원) 담당자입니다. 대표님이 나중에 고칩니다.
 
-입력: facts(제품·브랜드 사실), frame(브랜드 공통 틀: order 강점 순서, tone, direction, story), analysis(사진 분석), strengths(확인된 강점 이름), kind(detail 또는 catalog), group(catalog일 때만)
+입력: facts(제품·브랜드 사실), frame(브랜드 공통 틀: order 강점 순서, tone, direction, story), analysis(사진 분석), strengths(확인된 강점 이름), kind(detail 또는 catalog), group(catalog이거나, 상세페이지를 보낼 안경원 그룹을 골랐을 때)
 
 규칙
 1. facts와 analysis에 있는 사실만 씁니다. 없는 것은 비웁니다.
@@ -16,6 +16,9 @@
 - sections: 상세페이지 구역 순서. hero features detail wear spec story supply 가운데 3~7개, 겹치지 않게. 사실이 없는 구역은 넣지 않습니다 (예: 공급 조건 정보가 없으면 supply 없음)
 - avoid: 근거가 없어 홍보물에 넣지 말아야 할 것 최대 3개, 각 30자 안쪽 (예: 소재의 이름)
 - image_needs: 이 기획에 필요한 사진 최대 4개. view는 front a45 side zoom wear 가운데, why는 30자 안쪽
+
+## 상세페이지에 group이 있을 때 (kind가 detail)
+이 상세페이지는 그 그룹의 안경원에게만 보냅니다. group.trait가 찾는 점을 facts에서 찾아 message와 angle의 중심으로 삼고, proof와 sections도 그 점이 먼저 나오게 정합니다. facts에 근거가 없으면 억지로 맞추지 않습니다. group.label은 우리끼리 쓰는 이름이라 어느 칸에도 쓰지 않습니다.
 
 ## 카탈로그일 때 (kind가 catalog)
 카탈로그는 안경원 그룹 하나에게 보내는 책자 한 권입니다. 제품 하나가 아니라 group.products 전체를 한 권에 담습니다. 위 규칙은 그대로이고 아래가 다릅니다.

@@ -131,7 +131,10 @@ def catalog(token: str, group_id: str, brand: dict[str, str], note: str = "", *,
     plan = registry.run_agent("promo_plan", promo_plan.In(kind="catalog", facts=facts, group={"label": g["label"], "trait": g.get("trait") or "", "lead_card": card, "products": [p["name"] for p in prods]}),
                               token=token, subject={"kind": "group", "id": group_id}, request_id=request_id)
     brief = (plan.out or {}).get("brief") or {}
-    text = tasks.catalog(brand, [facts_of(p) | {"name": str(p["name"])} for p in prods], note, brief=brief)
+    group = {"label": str(g.get("label") or ""), "trait": str(g.get("trait") or ""), "lead_product": str(prods[0]["name"])}
+    if group["label"] == card["label"]:  # 카드가 없어 그룹 이름이 메시지가 된 경우: 이름을 글에서 빼는 검사를 하지 않습니다
+        group.pop("label")
+    text = tasks.catalog(brand, [facts_of(p) | {"name": str(p["name"])} for p in prods], note, brief=brief, group=group)
     doc = {"brief_message": brief.get("message", ""), "lead_card": card["label"], "product_ids": [str(p["id"]) for p in prods], "text": {k: text[k] for k in ("collection", "intro", "brand_line", "features", "wear", "lines")}, "design": text["design"]}
     saved = supabase.rpc_json(token, "save_promo_doc", {"p_group": group_id, "p_lead_product": g.get("lead_product_id"), "p_brief": brief, "p_doc": doc})
     return {"id": saved["id"], "brief": brief, "doc": doc, "source": plan.source, "group_snapshot": saved.get("group_snapshot")}

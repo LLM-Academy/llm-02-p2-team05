@@ -603,7 +603,17 @@ def brand_ideas(brand: dict[str, str], products: list[dict[str, str]]) -> dict:
             "target": rules.clean_value("target", out["target"]) or [], "checked": checked}
 
 
-CATALOG_TPLS = ("a", "b", "c", "d", "e")  # 카탈로그 모양 5가지(apps/web/js/catalog_tpl.js CAT_STYLES). prompts/catalog.md의 설명과 같은 순서
+CATALOG_TPLS = ("a", "b", "c", "d", "e")  # 카탈로그 모양 5가지(apps/web/js/catalog_tpl.js CAT_STYLES). prompts/catalog.md의 설명과 같은 순서. 예시일 뿐이고 실제 구성은 CATALOG_LAYOUT으로 따로 고릅니다
+# 카탈로그 구성: 브랜드·보낼 그룹·제품을 보고 칸마다 따로 고릅니다. 값은 apps/web/js/catalog_fit.js CF_SET과 같아야 합니다
+CATALOG_LAYOUT = {"cover": ("split", "band", "dark", "photo"), "title": ("sans", "serif"), "goods": ("1", "2", "4"), "shots": ("full", "mosaic", "strip")}
+CATALOG_ORDER = ("brand", "wear", "goods", "terms")
+
+
+def catalog_layout(out: dict) -> dict:
+    """AI가 고른 구성에서 아는 값만 남깁니다. 순서는 네 구역이 한 번씩 다 있을 때만 씁니다 (빠진 칸은 화면이 정함)."""
+    got = {k: str(out.get(k)) for k, allowed in CATALOG_LAYOUT.items() if str(out.get(k)) in allowed}
+    order = [str(x) for x in out.get("order") or []]
+    return {**got, "order": order} if sorted(order) == sorted(CATALOG_ORDER) else got
 
 
 def shared_only(features: list[str], products: list[dict[str, str]]) -> list[str]:
@@ -614,19 +624,19 @@ def shared_only(features: list[str], products: list[dict[str, str]]) -> list[str
     return [f for f in features if not any(w in f for w in partial)]
 
 
-def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "", brief: dict | None = None) -> dict:
-    """카탈로그 AI: 대표가 확인한 브랜드·제품 정보로 디자인(틀과 색)을 정하고 짧은 글(컬렉션 이름, 소개, 공통 강점, 제품별 한 줄)을 씁니다.
+def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "", brief: dict | None = None, group: dict | None = None) -> dict:
+    """카탈로그 AI: 대표가 확인한 브랜드·제품 정보와 보낼 안경원 그룹(group: label, trait, lead_product)으로 디자인(색과 구성)을 정하고 짧은 글(컬렉션 이름, 소개, 공통 강점, 제품별 한 줄)을 씁니다.
 
     기획: docs/plan/20261215_catalog_bulk_upload_v1.md"""
     parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
-    design_shape = {"tpl": CATALOG_TPLS, "main": "#rrggbb", "accent": "#rrggbb", "paper": "#rrggbb", "why": "이 디자인을 고른 이유 한 문장"}
+    design_shape = {"tpl": CATALOG_TPLS, "main": "#rrggbb", "accent": "#rrggbb", "paper": "#rrggbb", **CATALOG_LAYOUT, "order": [CATALOG_ORDER], "why": "이 디자인을 고른 이유 한 문장"}
     text_shape = {
         "collection": "컬렉션 이름 (영어 2~3단어)", "intro": "표지 한 줄", "brand_line": "브랜드 소개 한 문장. 근거가 없으면 빈칸",
         "features": ["공통 강점 (15자 안쪽)"], "wear": "착용 장면 한 줄", "lines": [{"name": "products의 name", "line": "한 줄 설명"}],
     }
     # part: design, text, ""(둘 다). 화면이 단계별로 나란히 부릅니다
     shape = design_shape if part == "design" else text_shape if part == "text" else {**design_shape, **text_shape}
-    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid, **({"brief": rules.mask_all(brief)} if brief else {})}, shape, parts=parts)
+    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid, **({"brief": rules.mask_all(brief)} if brief else {}), **({"group": rules.mask_all(group)} if group else {})}, shape, parts=parts)
     out = {"tpl": "", "main": "", "accent": "", "paper": "", "why": "", "collection": "", "intro": "", "brand_line": "", "features": [], "wear": "", "lines": [], **out}
     tpl = out["tpl"] if out["tpl"] in CATALOG_TPLS else "a"
     if tpl == avoid and not note.strip():  # 다시 만들기는 다른 틀로
@@ -634,10 +644,11 @@ def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "
     colors = {k: str(out[k]).lower() for k in ("main", "accent", "paper") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k]))}
     known = {**brand, **{f"{i}.{k}": v for i, p in enumerate(products) for k, v in p.items()}}
     names = {p.get("name", "") for p in products}
+    inner = str((group or {}).get("label") or "").strip()  # 그룹 이름은 우리끼리 쓰는 말이라 안경원이 보는 글에 나오면 뺍니다
 
     def ok(text: str, n: int) -> str:
         text = str(text or "").strip()[:n]
-        return "" if not text or rules.bad_line(text, known) else text
+        return "" if not text or rules.bad_line(text, known) or (inner and inner in text) else text
 
     got = {"collection": ok(out["collection"], 40), "intro": ok(out["intro"], 60), "brand_line": ok(out["brand_line"], 100),
            "features": [f for f in (ok(x, 30) for x in out["features"][:3]) if f], "wear": ok(out["wear"], 60),
@@ -651,5 +662,5 @@ def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "
             got[k] = ""
     got["features"] = [f for f in got["features"] if f not in gone]
     got["lines"] = {k: v for k, v in got["lines"].items() if f"{k}: {v}" not in gone}
-    return {**got, "design": {"tpl": tpl, "colors": colors, "why": str(out["why"]).strip()[:120]},
+    return {**got, "design": {"tpl": tpl, "colors": colors, "layout": catalog_layout(out), "why": str(out["why"]).strip()[:120]},
             "dropped": [{"text": rows[n]["text"], "why": why} for n, why in bad.items()], "checked": checked}
