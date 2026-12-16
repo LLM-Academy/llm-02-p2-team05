@@ -87,7 +87,8 @@ def test_shops_keeps_every_shop_and_sorts_by_score(monkeypatch):
     fake(monkeypatch, {"picks": [{"id": "5", "needs": "100", "see": "100", "reason": "착용감을 봅니다"}]})  # 나머지는 AI가 빠뜨림
     picks = tasks.shops({}, {}, shops)["picks"]
     assert len(picks) == len(shops) and picks[0]["id"] == "5"  # 전체를 점수 순으로
-    assert picks[1]["score"] == 50 and picks[1]["reason"] == ""  # 빠뜨린 곳은 모름
+    assert picks[1]["score"] is None and picks[1]["judged"] is False and picks[1]["reason"] == ""  # 빠뜨린 곳은 가짜 50점 없이 "AI 판단 없음" (T1-06)
+    assert picks[1]["needs"] is None and picks[1]["fit"] == "AI 판단 없음"
 
 
 def test_match_score_is_harmonic_mean_of_both_sides():

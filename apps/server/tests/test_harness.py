@@ -14,7 +14,8 @@ h = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(h)
 DATA = h.load()
 CASES = {c["name"]: c for c in DATA["cases"]}
-READY = [n for n, c in CASES.items() if c["ready"]]
+BASE_KINDS = {"summary", "shops", "copy", "message"}  # GOOD 답 하나로 채점되는 종류. 트랙이 더한 채점(checks_t*.py)은 그 트랙 시험(test_t1_match.py 등)에서 봄
+READY = [n for n, c in CASES.items() if c["ready"] and c["kind"] in BASE_KINDS]
 
 GOOD = {
     "/ai/summary": {"strengths": [{"name": "가벼운 무게", "evidence": ["무게"]}], "customer": "편한 안경을 찾는 손님", "nature": "기능", "conflicts": []},
@@ -109,6 +110,7 @@ def _fake_main(tmp_path, *extra):
     def answer(q):
         return httpx.Response(200, json=GOOD["/" + q.url.path.lstrip("/")])
     out, ai = tmp_path / "harness.json", tmp_path / "harness-out.json"
+    extra = extra or ("--only", "T2,T3,T4,T5,T8,T9")  # T1은 입력마다 다른 답이 있어야 해 GOOD 하나로는 채점하지 않음 (test_t1_match.py)
     status = h.main(["--target", "https://x.vercel.app", "--out", str(out), "--ai-out", str(ai), *extra], httpx.MockTransport(answer))
     return status, json.loads(out.read_text(encoding="utf-8")), json.loads(ai.read_text(encoding="utf-8"))
 
