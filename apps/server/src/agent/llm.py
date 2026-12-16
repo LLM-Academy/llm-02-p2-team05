@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 import os
 import time
 from contextvars import ContextVar
@@ -145,7 +146,7 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
                 r = None
             else:
                 r = _gemini_once(model, body, wait)
-                status, text = r.status_code, ""
+                status, text = r.status_code, (r.text if r.status_code != 200 else "")
         except AIError as e:
             log("timeout", error=str(e))
             raise
@@ -165,7 +166,8 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
             turn += 1
             continue
         if status != 200:
-            e = AIError(f"AI가 답하지 못했습니다 ({status}). 잠시 뒤 다시 해 주세요.")
+            why = _reason(text)
+            e = AIError(f"AI가 답하지 못했습니다 ({status}{': ' + why if why else ''}). 잠시 뒤 다시 해 주세요.")
             log("busy" if status == 503 else "error", http_status=status, error=str(e))
             raise e
         try:
@@ -182,6 +184,15 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
         log("bad_shape", http_status=200)
         turn += 1
     raise AIError("AI의 답을 읽지 못했습니다. 다시 해 주세요.")
+
+
+def _reason(body: str) -> str:
+    """구글이 돌려준 오류 사유 한 줄 (키는 가려서). 없으면 빈 글."""
+    try:
+        msg = str(json.loads(body)["error"]["message"])
+    except (ValueError, KeyError, TypeError):
+        return ""
+    return re.sub(r"AIza\S+|AQ\.\S+", "***", msg)[:160]
 
 
 def _tokens(answer: dict) -> tuple | None:
@@ -228,7 +239,8 @@ def _gemini_live(model: str, body: dict, wait: float, quiet: float, note: dict |
     try:
         with httpx.stream("POST", **_address(model, "streamGenerateContent?alt=sse"), json=body, timeout=min(wait, quiet)) as r:
             if r.status_code != 200:
-                return r.status_code, ""
+                r.read()
+                return r.status_code, r.text
             for row in r.iter_lines():
                 if time.monotonic() > min(end, last + quiet):
                     raise AIError(LATE)
