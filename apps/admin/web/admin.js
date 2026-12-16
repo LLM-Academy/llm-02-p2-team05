@@ -94,13 +94,14 @@ const can = (...roles) => roles.flat().includes(ME?.role);
 // 메뉴: [탭 키, 이름, 볼 수 있는 역할(없으면 모두)]. 역할에 없는 탭·단추는 숨깁니다 (서버가 다시 확인).
 const MENUS = {
   home: { label: "홈", tabs: [["overview", "완료 현황"]] },
-  checks: { label: "점검", tabs: [["list", "점검"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"]] },
+  checks: { label: "점검", tabs: [["list", "점검"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"], ["ui", "UI 평가"]] },
+  review: { label: "검토", tabs: [["records", "검토 기록"], ["calibration", "보정", WRITE], ["approval", "승인"]] },
   ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"]] },
   data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
   team: { label: "팀", tabs: [["members", "팀원"], ["keys", "열쇠", OWNER]] },
 };
 // 메뉴 목록에는 없지만 주소로 열리는 화면 → 어느 탭이 켜져 보이나
-const HIDDEN_TABS = { "checks/matrix": "list" };
+const HIDDEN_TABS = { "checks/matrix": "list", "review/sheet": "records" };
 const visibleTabs = (menu) => MENUS[menu].tabs.filter((t) => !t[2] || can(t[2]));
 
 // 오른쪽 판 (표의 줄·칸을 누르면 열림). Esc로 닫음
