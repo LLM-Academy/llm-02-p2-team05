@@ -205,12 +205,11 @@ function drawMy() {
     <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
     <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
     ${stockHTML(shop.stock)}
-    ${wantHTML(shop.want)}
     <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다. 브랜드 회원에게도 보이니 연락처는 적지 마세요.</small></label>
       </details>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
-    <details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
+    ${wantsSlot()}<details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
   paintSent(); // 받은 제안·보낸 문의 칸을 채움
 }
 
@@ -297,7 +296,7 @@ const SUBMIT = {
   async "my-form"(f, form) {
     const biz = readBiz(f), bad = missBiz(biz);
     if (bad) return note(form, bad, true);
-    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim(), want: readWant(f), stock: readStock(f) };
+    const shop = { ages: f.getAll("ages"), price: f.get("price") || "", style: f.getAll("style"), intro: String(f.get("intro")).trim(), want: (meta().shop || {}).want || {}, stock: readStock(f) };
     const news = !!f.get("news"), id = USER.id;
     // 업체 정보는 members 표(join_site), 추천 기준은 계정의 user_metadata.shop에 저장합니다
     const m = demo || await ask(() => saveMember(biz, news));
