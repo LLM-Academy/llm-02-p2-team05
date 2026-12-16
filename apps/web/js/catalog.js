@@ -55,8 +55,11 @@ function cataHTML() {
     const at = on.indexOf(p), ok = confirmed(p), name = esc(p.a.name || "이름 없는 제품");
     return `<li><div class="cat-row"><label class="cat-use"><input type="checkbox" data-cat="item" data-v="${p.id}"${at >= 0 ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b>${ok ? "" : "<small>사양을 확인하면 넣을 수 있습니다</small>"}</span></label>${at >= 0 ? `<span class="cat-move"><button type="button" data-cat="up" data-v="${p.id}" aria-label="${name} 앞으로"${at ? "" : " disabled"}>↑</button><button type="button" data-cat="down" data-v="${p.id}" aria-label="${name} 뒤로"${at < on.length - 1 ? "" : " disabled"}>↓</button></span>` : ""}</div></li>`;
   };
-  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts"><button type="button" class="main" data-cat="pdf"${ready ? "" : " disabled"}>PDF 받기</button></span></div>
-    ${catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>` : ""}
+  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>다운로드 <span aria-hidden="true">▽</span></button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
+    ${catNext ? `<section class="cat-next" aria-labelledby="cat-next-t"><p class="cat-done" role="status" id="cat-next-t">계정에 저장했습니다. 이어서 할 일을 골라 주세요.</p><button type="button" class="cat-x" data-cat="next-x" aria-label="닫기">✕</button>
+      <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="new">보내기</button></li>
+        <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><button type="button" class="sub" data-cat="dl">다운로드 ▽</button></li>
+        <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>` : ""}
     <div class="cat-two">
     <section class="cat-view" aria-label="카탈로그 미리보기">${ready ? catViewHTML() : `<p class="cat-wait">카탈로그에 넣을 제품을 골라 주세요.</p>`}</section>
     <div class="cat-set">
@@ -115,12 +118,30 @@ function catDropEdit() {
   return true;
 }
 
+let catNext = false; // 계정에 저장한 바로 뒤에만 "이어서 할 일"을 보여 줍니다
+// 다운로드 ▽ 펼치기·접기. 바깥을 누르거나 Esc를 누르면 접습니다
+function catDl(open) {
+  const b = $('.head [data-cat="dl"]'), list = $("#cat-dl"); if (!b || !list) return;
+  b.setAttribute("aria-expanded", open); list.hidden = !open;
+  if (open) list.querySelector("button").focus();
+}
+document.addEventListener("click", (e) => { if (!e.target.closest?.('.cat-dl, [data-cat="dl"]')) catDl(false); if (e.target.closest?.(".cat-next [data-sf], .cat-next [data-look]")) catNext = false; }); // 이어서 할 일로 다른 화면에 가면 접습니다
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#cat-dl")?.hidden) { catDl(false); $('[data-cat="dl"]')?.focus(); } });
 function startCatalog() {
   const full = $("#full");
   full.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-cat]");
     if (!b || ED.cat || /^[bi]-/.test(b.dataset.cat)) return; // 편집 화면은 editor.js, b- 는 catalog_bulk.js, i- 는 brand_ideas.js
     const { cat, v } = b.dataset, c = catNow(), self = `button[data-cat="${cat}"][data-v="${v}"]`;
+    if (cat === "save") { // 계정에 저장하기: 로그인한 계정에 지금 카탈로그를 저장합니다
+      if (demo || shared || !saveKey()) { catNote = "로그인하면 계정에 저장할 수 있습니다."; sMode = "login"; return look("signup"); }
+      c.saved = new Date().toISOString(); save(); catNext = true; render(); return $(".cat-next .main")?.focus(); // 저장한 뒤 이어서 할 일 (피드백 21)
+    }
+    if (cat === "next-x") { catNext = false; return render(); }
+    if (cat === "dl" && b.closest(".cat-next")) { const top = $('.head [data-cat="dl"]'); top?.scrollIntoView({ block: "center" }); return catDl(true); }
+    if (cat === "dl") return catDl(b.getAttribute("aria-expanded") !== "true"); // 다운로드 ▽: PDF · PNG · HTML
+    if (["pdf", "png", "html"].includes(cat)) catDl(false);
+    if (cat === "png") return catPNGButton($('[data-cat="dl"]'), catMailImage, false);
     if (cat === "pdf") return catTplPrint();
     if (cat === "html") return catTplSave();
     if (cat === "ai") return catGenerate();

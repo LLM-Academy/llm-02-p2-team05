@@ -160,14 +160,20 @@ async function takeRead() {
     bSaved = true; inFrom("b").add(f.key);
   }
   (r.products[r.at] || []).forEach((f) => { if (on.has("p:" + f.key)) { put(S.a, f); delete fErr[f.key]; inFrom("p").add(f.key); } });
-  r.products.forEach((x, i) => { if (on.has("n:" + i)) { const p = newProduct(); x.forEach((f) => put(p.a, f)); p.a.name ||= withBrand(`제품 ${i + 1}`); DB.items.push(p); } });
+  const added = [];
+  r.products.forEach((x, i) => { if (on.has("n:" + i)) { const p = newProduct(); x.forEach((f) => put(p.a, f)); p.a.name ||= withBrand(`제품 ${i + 1}`); p.step = "info"; DB.items.push(p); added.push(p); } });
+  S.filed = true; added.forEach((p) => (p.filed = true)); // 파일 올리기(필수)를 마침
+  IN.list = added.length ? [S, ...added] : null; // 세부 정보 위에 제품 줄로 보입니다
   AI.read = null; AI.note = "";
   if (on.has("photos")) try {
     const [first, ...rest] = r.photos;
     S.photo = await preparePhoto(first.file); S.a.photo = "upload";
     S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
   } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
-  render();
+  if (view) return render(); // 브랜드 정보 화면은 그대로
+  go("info"); save(); // 채우면 바로 세부 정보로
+  inNote(added.length ? `제품 ${added.length + 1}개를 내 제품에 등록했습니다.` : "파일에서 찾은 정보를 채웠습니다.");
+  scrollTo(0, 0);
 }
 
 /* 사진 판독: 정면 사진을 올리자마자 AI가 종류, 테 모양, 림, 색, 소재를 읽어 빈 칸에 채웁니다. 채운 칸은 "사진에서"로 표시하고 대표님이 확인합니다. */

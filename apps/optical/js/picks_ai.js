@@ -76,12 +76,11 @@ function cardPicksHTML() {
   const wants = cpWants(), by = (id) => CP.rows.filter((r) => r.want_id === id);
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
-    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
+    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}</h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
       return `<li><a href="#item/${esc(x.id)}">${art(x)}<b>${esc(x.name)}</b></a>${criteriaTag(r.evidence)}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
-  return `${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>
-    <p><button type="button" class="sub sm" data-cp="again">다시 추천</button></p>`;
+  return `${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>`;
 }
 function paintCardPicks() {
   const el = $("#card-picks"); if (el) el.innerHTML = cardPicksHTML();
@@ -92,7 +91,7 @@ function cardPicksSlot() {
   if (!USER || !joined()) return "";
   loadBrandPicks();
   setTimeout(() => (CP.state === "idle" || CP.state === "nowant" || CP.state === "fail" || CP.hash !== cpKeySafe() ? loadCardPicks() : paintCardPicks()));
-  return `<section class="sec-m cp" id="card-picks-sec"><div class="sec-h"><h2>매장이 찾는 안경 추천</h2></div><div id="card-picks">${cardPicksHTML()}</div></section>`;
+  return `<section class="sec-m cp" id="card-picks-sec"><div class="sec-h cp-head"><h2>매장이 찾는 안경 추천</h2><button type="button" class="sub sm cp-again" data-cp="again"><span aria-hidden="true">↻</span> 다시 추천</button></div><div id="card-picks">${cardPicksHTML()}</div></section>`;
 }
 const cpKeySafe = () => { try { return WS.state === "ok" && ITEMS.length ? cpKey(cpWants()) : ""; } catch { return ""; } };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-cp]"); if (b && !b.disabled) loadCardPicks(true); });

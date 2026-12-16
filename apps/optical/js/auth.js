@@ -37,7 +37,7 @@ async function loadMem(id) { // 실패하면 가입을 마치지 않은 것으�
 /* 칸 이름과 고르는 값은 브랜드 웹(BIZ, TARGETS, PRICES, STYLES)과 같습니다 */
 const BIZ = [["shopName", "안경원 이름", "예: 밝은안경원", true, "organization"], ["person", "담당자 이름", "예: 홍길동", true, "name"], ["phone", "연락처", "010-0000-0000", true, "tel"], ["area", "주소지", "예: 대구 북구", false, "address-level2"]]; // 가입 때 받던 필수 칸. 가입 뒤 "내 매장 정보"에서 받음
 const AGREE = [["terms", "이용약관 동의 (필수)"], ["privacy", "개인정보 수집·이용 동의 (필수)"], ["news", "제안 소식 받기 (선택)"]];
-const AGES = [["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"], ["kids", "어린이·학생"]];
+const AGES = [["kids", "어린이·학생"], ["young", "20~30대"], ["middle", "40~50대"], ["senior", "60대 이상"]];
 const PRICES = [["low", "10만 원 아래"], ["mid", "10만~20만 원"], ["high", "20만 원 넘게"]];
 const STYLES = [["design", "디자인"], ["fit", "착용감"], ["material", "소재"], ["price", "가격"], ["few", "한정 생산"]];
 // 지금 들이는 안경(stock)과 더 필요한 안경(want). 값은 브랜드 웹의 안경 항목과 같아야 비교됩니다 (apps/web/js/studio.js, match.js)
@@ -187,29 +187,52 @@ function drawFinish() {
   $('[data-screen="login"]').innerHTML = card("join-card", "안경원 가입 마무리", "약관에 동의하면 이 계정으로 안경원 도매몰에 가입합니다. 브랜드 웹에 가입한 계정도 같이 쓸 수 있습니다.",
     `<form id="finish" novalidate>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
 }
+// 세부 정보 창의 본문: 내 매장 화면의 창과 추천 화면의 팝업이 같이 씁니다. withAi는 내 매장 화면에서만 (AI 초안은 매장 화면의 form을 읽음)
+function shopDetailHTML(shop = {}, withAi = false) {
+  return `<p class="w-note">나이대, 가격대, 스타일, 재고, 매장 소개를 적습니다.<br>저장하기를 누르면 매장 정보와 함께 저장됩니다.</p>
+    <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
+    <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
+    <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
+    ${stockHTML(shop.stock)}
+    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다.</small>${withAi ? `<span class="ai-row"><button type="button" class="sub sm" data-ai="intro">AI 초안 만들기</button></span>` : ""}</label>
+      <div class="dlg-msg" aria-live="polite"></div>`;
+}
+// 추천 화면의 "내 매장에서 정보 수정": 기본 정보와 세부 정보를 팝업에서 바로 고칩니다. 저장은 내 매장 저장과 같은 함수(SUBMIT["my-form"])를 씁니다
+function openShopEditor() {
+  document.querySelector("#shop-pop")?.remove();
+  const { biz = {}, shop = {}, news } = meta();
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="shop-pop" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-pop-h">
+    <form id="shop-pop-form" novalidate>
+      <div class="pop-top"><h2 id="shop-pop-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
+      <div class="dlg-body">
+        <fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
+        ${shopDetailHTML(shop)}
+        <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
+      </div>
+      <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div>
+    </form></dialog>`);
+  $("#shop-pop").showModal();
+}
 function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
   // 위: 매장 정보(추천 기준)를 가장 먼저, 오른쪽 위 작은 숫자 줄. 아래: 보낸 문의와 받은 제안(mall.js의 paintSent가 채움), 로그인 방법
   $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1></div>
-    <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 문의</h2></div><div id="my-asks"></div></section></div>
-    <div class="dash-grid auth flat"><details class="card" id="my-info"${biz.shopName ? "" : " open"}><summary class="sec-h"><h2>매장 정보</h2></summary>
+    <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2><span id="my-proposals-more"></span></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 문의</h2><span id="my-asks-more"></span></div><div id="my-asks"></div></section></div>
+    <div class="dash-grid auth flat"><div class="inbox-pair my-pair"><details class="card pair-card" id="my-info" open><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
     <section class="my-upload" aria-labelledby="my-up-t"><h3 id="my-up-t">매장 소개 자료가 있으면 올려 주세요</h3>
       <p>AI가 매장 정보(지역, 나이대, 가격대, 중요하게 보는 것, 소개)를 찾아 채워 드립니다. 여기에 끌어다 놓아도 됩니다.</p>
       <p class="acts"><button type="button" class="main" data-ai="upload">파일 올리기</button><input type="file" id="ai-files" multiple hidden accept=".pdf,.docx,.xlsx,.pptx,.hwpx,.odt,.ods,.odp,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.rtf,.dxf,.svg,.stl,.obj,.step,.stp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff"> <button type="button" class="sub sm" data-ai="look">매장 사진으로 분위기 읽기</button></p>
       <details><summary>글을 붙여 넣기</summary><textarea id="ai-paste" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="카톡이나 메모에 있던 매장 소개를 붙여 넣으세요…"></textarea><p class="acts"><button type="button" class="sub sm" data-ai="paste">글 읽기</button></p></details>
-      <p class="ai-small">PDF, 워드, 엑셀, PPT, HWPX, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP). 한 번에 6개, 파일마다 10MB까지. 올린 자료는 Google의 무료 AI로 보내지므로 비밀 자료는 빼 주세요. 모두 더해 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</p></section>
-      <details class="my-detail"><summary>세부 정보 수정</summary>
-    <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
-    <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
-    <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
-    ${stockHTML(shop.stock)}
-    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다. 브랜드 회원에게도 보이니 연락처는 적지 마세요.</small><span class="ai-row"><button type="button" class="sub sm" data-ai="intro">AI 초안 만들기</button></span></label>
-      </details>
+      <ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP). 끌어다 놓아도 됩니다</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul></section>
+      <p class="acts"><button type="button" class="sub sm" data-do="shop-open">세부 정보 수정</button></p>
+      <dialog id="shop-dlg" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-dlg-h"><div class="pop-top"><h2 id="shop-dlg-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
+      <div class="dlg-body">${shopDetailHTML(shop, true)}</div>
+      <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div></dialog>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
-    ${wantsSlot()}<details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
+    ${wantsSlot()}</div><details class="card links"><summary class="sec-h"><h2>로그인 방법</h2></summary><p>연결해 두면 어느 방법으로 로그인해도 같은 계정이 열립니다.</p><ul>${USER.email ? `<li><b>이메일</b><span class="on">${esc(USER.email)}</span></li>` : ""}${rows.map((k) => `<li><b>${SNS[k]}</b>${on.includes(k) ? `<span class="on">연결됨</span>` : `<button type="button" data-link="${k}" aria-label="${SNS[k]} 연결하기">연결하기</button>`}</li>`).join("")}</ul></details></div><div class="logout-row"><button type="button" class="sub sm" data-do="logout">로그아웃</button></div></div>`);
   paintSent(); // 받은 제안·보낸 문의 칸을 채움
 }
 
@@ -303,15 +326,28 @@ const SUBMIT = {
     const d = demo ? { user: { ...USER, user_metadata: { ...meta(), biz, shop, news } } } : m && await ask(() => sb.auth.updateUser({ data: { shop } }));
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
     if (!demo && m) MEM = m;
-    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); }
+    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); closeShopDlgs(); }
     note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
-    if (d && infoDone()) form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<a class="sub next-go" href="#picks">맞춤 추천 보기</a>`);
+  },
+  async "shop-pop-form"(f, form) { // 추천 화면의 팝업 저장: 내 매장 저장과 같고, 끝나면 추천을 다시 그림
+    await SUBMIT["my-form"](f, form);
+    if (location.hash === "#picks") show();
   },
 };
+const closeShopDlgs = () => document.querySelectorAll("dialog.shop-dlg[open]").forEach((d) => d.close());
 function note(form, text, bad) {
   error = info = "";
+  const p = `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(text)}</p>`;
+  const box = document.querySelector("dialog.shop-dlg[open] .dlg-msg"); // 세부 정보 창(매장 화면·추천 팝업)이 열려 있으면 그 안에 적음
+  if (box) return (box.innerHTML = p);
   form.querySelectorAll(":scope > .error, :scope > .info, :scope > .next-go").forEach((x) => x.remove());
-  form.querySelector("[type=submit]").insertAdjacentHTML("beforebegin", `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(text)}</p>`);
+  (form.querySelector(":scope > [type=submit]") || form.querySelector("[type=submit]")).insertAdjacentHTML("beforebegin", p);
+}
+// 세부 정보 창: 매장 정보 칸과 같은 form(#my-form)에 있어서 저장하기가 같은 함수로 저장됩니다
+function openShopDlg() {
+  const d = $("#shop-dlg"); if (!d) return;
+  d.querySelector(".dlg-msg").innerHTML = "";
+  if (!d.open) d.showModal();
 }
 const ACT = {
   async "mail-send"() {
@@ -342,6 +378,9 @@ const ACT = {
     show();
   },
   "mail-edit"() { check = null; show(); },
+  "shop-open"() { openShopDlg(); },
+  "shop-close"() { closeShopDlgs(); },
+  "shop-edit"() { openShopEditor(); }, // 추천 화면의 "내 매장에서 정보 수정"
   async logout() { if (demo) { location.href = location.pathname; return; } if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
 };
 // Supabase 기본값은 카카오에 이메일까지 요청해 막히므로(KOE205) 동의 항목을 비워 요청합니다. 설명: docs/spec/20261211_login_v1.md
@@ -375,7 +414,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("submit", async (e) => {
   if (!SUBMIT[e.target.id]) return;
   e.preventDefault();
-  const form = e.target, button = form.querySelector("[type=submit]");
+  const form = e.target, button = e.submitter || form.querySelector("[type=submit]");
   if (button.disabled) return;
   keepDraft(); error = info = "";
   button.disabled = true; // 두 번 눌리지 않게
