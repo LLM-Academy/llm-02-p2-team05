@@ -417,3 +417,4 @@
 | 2026-12-17 | `so-jung0729` | feat/계정: 회원 탈퇴 추가 (브랜드·안경원 두 웹) | [#439](https://github.com/LLM-Academy/llm-02-p2-team05/pull/439) | [20261217_account_withdraw.md](conversations/20261217_account_withdraw.md) |
 | 2026-12-17 | `so-jung0729` | feat/관리자: 서비스 현황 홈, 탭 즉시 표시, 화면 방문 기록, 브랜드 웹 같은 모양 | [#440](https://github.com/LLM-Academy/llm-02-p2-team05/pull/440) | [20261217_admin_home_dashboard.md](conversations/20261217_admin_home_dashboard.md) |
 | 2026-12-17 | `so-jung0729` | fix/서버: 파일을 파일마다 읽고 AI가 전체에서 합치기, Gemini 키 쉼표 입력 허용 | [#441](https://github.com/LLM-Academy/llm-02-p2-team05/pull/441) | [20261217_read_files_per_file_merge.md](conversations/20261217_read_files_per_file_merge.md) |
+| 2026-12-17 | `so-jung0729` | fix/관리자: 모든 화면 틀을 먼저 보이고, 홈을 전체·브랜드·안경원으로 나눔 | [#442](https://github.com/LLM-Academy/llm-02-p2-team05/pull/442) | [20261217_admin_blank_screen.md](conversations/20261217_admin_blank_screen.md) |
