@@ -416,12 +416,16 @@ function pageText() {
   return { mat, w, colors, maker: ai?.brand?.length ? ai.brand.map(two) : maker, lead: ai?.lead ? two(ai.lead) : lead, short, sub: made[0], subKo: made[1], points: ai?.points?.length ? ai.points.map(two) : null, specs, terms };
 }
 
+let lastPageKey = "";
 function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || (S.step === "page" && !DT.edit && !shared ? "detail" : S.step), rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   if (ED.cat && screen !== "cata") Object.assign(ED, { cat: false, of: null }); // 카탈로그를 고치다 다른 화면으로 가면 편집을 끝냄
   document.body.dataset.screen = screen; syncSide();
+  // 화면(페이지)이 바뀌면 떠 있는 메뉴를 닫습니다. 버튼으로 옮긴 경우도 포함합니다
+  const pageKey = `${screen}|${WS.open || ""}|${DB.at}`;
+  if (pageKey !== lastPageKey) { lastPageKey = pageKey; floatMenu(false); }
   ["list", "brand"].includes(screen) ? $("#mine").setAttribute("aria-current", "page") : $("#mine").removeAttribute("aria-current"); // 내 작업실 안에 있으면 위쪽 단추에 표시
   if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
