@@ -378,3 +378,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드관 제품 쪽 나눔, 상세페이지 배경 칸 제거와 가운데 정렬 | [#395](https://github.com/LLM-Academy/llm-02-p2-team05/pull/395) | [20261216_optical_brand_page_layout.md](conversations/20261216_optical_brand_page_layout.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 그룹 화면 연결용 응답 보강 (안경원 번호·새 수·제안 판·보낸 기록 그룹) | [#396](https://github.com/LLM-Academy/llm-02-p2-team05/pull/396) | [20261216_server_group_ui_fields.md](conversations/20261216_server_group_ui_fields.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 상세페이지 사진 흰 바탕 통일, 순서 로고→소개→사진→사양, 가운데 정렬 | [#397](https://github.com/LLM-Academy/llm-02-p2-team05/pull/397) | [20261216_optical_detail_order.md](conversations/20261216_optical_detail_order.md) |
+| 2026-12-16 | `pmj1124` | feat/웹: 판매처 고르기를 한 줄 목록·쪽 나누기로, 추천 표시·막대만·선택 줄 웹 용어 | [#398](https://github.com/LLM-Academy/llm-02-p2-team05/pull/398) | [20261216_web_send_shops_paging.md](conversations/20261216_web_send_shops_paging.md) |
