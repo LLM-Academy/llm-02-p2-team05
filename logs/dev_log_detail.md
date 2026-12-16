@@ -5491,3 +5491,18 @@
     n8n이 검토마다 60분을 기다리지 않게, 10라운드 뒤 종합 검토를 요청하게, 멈춘 실행을 정리하게 하려고.
 - 미확인
     - | 5 | 진짜 Supabase·n8n·Actions 연결 | - | 미확인 |
+
+### [#374](https://github.com/LLM-Academy/llm-02-p2-team05/pull/374) fix/안경원: 제품 사진을 잘리지 않고 전체가 보이게
+
+- `seongjihan-19` · `fix/optical-photo-contain` → `dev` · 13:22 병합 · 파일 2개 · +38 −1
+- 대화 기록: [20261216_optical_photo_contain.md](conversations/20261216_optical_photo_contain.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    제품 목록의 사진이 확대되어 잘려 보이던 문제를 고쳤습니다. `apps/optical/css/preview.css`의 `img.art` `object-fit`을 `cover`에서 `contain`으로 바꿨습니다.
+
+    **왜 바꿨나**
+    `preview.css`는 `mall.css`보다 뒤에 불러와져서, `mall.css`의 `contain` 설정을 덮어쓰고 있었습니다. 그래서 세로로 긴 사진이 2:1 칸을 꽉 채우도록 잘렸습니다.
+- 미확인
+    - | 3 | 실제 제품 사진에서 보인다 | 데모에는 실제 사진이 없음 | 미확인 |
+    - | 4 | 배포 사이트에서 같은 결과 | 병합 후 확인 필요 | 미확인 |

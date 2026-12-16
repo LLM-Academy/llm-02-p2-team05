@@ -357,3 +357,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/안경원: 안경원 본문을 가운데로 정렬 (넓은 화면에서 왼쪽 쏠림 수정) | [#371](https://github.com/LLM-Academy/llm-02-p2-team05/pull/371) | [20261216_optical_side_center.md](conversations/20261216_optical_side_center.md) |
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 찾는 안경 카드를 이미지·이름·매칭 기준만, 묶음은 제품 2개로 | [#373](https://github.com/LLM-Academy/llm-02-p2-team05/pull/373) | [20261216_optical_picks_card_simplify.md](conversations/20261216_optical_picks_card_simplify.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: n8n 요청 3가지 (검토 줄 상태, scope=final, expire API) | [#372](https://github.com/LLM-Academy/llm-02-p2-team05/pull/372) | [20261216_admin_n8n_api.md](conversations/20261216_admin_n8n_api.md) |
+| 2026-12-16 | `seongjihan-19` | fix/안경원: 제품 사진을 잘리지 않고 전체가 보이게 | [#374](https://github.com/LLM-Academy/llm-02-p2-team05/pull/374) | [20261216_optical_photo_contain.md](conversations/20261216_optical_photo_contain.md) |
