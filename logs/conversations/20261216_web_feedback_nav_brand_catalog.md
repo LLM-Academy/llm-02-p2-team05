@@ -3,7 +3,7 @@
 - 날짜: 2026-12-16
 - 담당: 박민지
 - 도구: Claude Code (로컬, 데스크톱 앱)
-- 브랜치 / PR: `fix/web-feedback-nav-brand-catalog` / #[확인 필요]
+- 브랜치 / PR: `fix/web-feedback-nav-brand-catalog` / #418
 
 ## 요청
 - 피드백 문서(그림 8장과 글)를 차례대로 보고 브랜드 웹(4sight-eyewear.vercel.app)을 고쳐 달라. 시안을 보여 주고, 이미 고쳐졌거나 겹치는 PR이 있으면 알려 달라.
