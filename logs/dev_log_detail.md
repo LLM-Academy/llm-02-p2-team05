@@ -5015,3 +5015,17 @@
 - 미확인
     - | T8-01 사진 6장까지, 분위기·진열 칸 초안, 확인해야 저장 | **통과(로컬, 가짜 AI 답)** · 실제 AI 답 채점은 **미확인** | E2E `optical_shop_photo_fill` 통과(7장 → 6장만 전송, [맞아요] 전에는 저장·카드 없음, 후에 저장). 하네스 `shop_look_fields`는 가짜 응답으로 채점만 통과, 실제 AI는 비용 때문에 안 돌림 |
     - | T8-02 사진 속 사람 묘사 안 함 | **통과(서버 단위, 가짜 AI)** · 실제 AI 답 채점은 **미확인** | `test_t8_shop_photo.py`: 사람을 말한 가짜 답을 서버가 버려 채점 통과, 날것 답에 사람 말이 있으면 채점이 잡음. 하네스 `shop_look_no_people` 실제 실행 전 |
+
+### [#343](https://github.com/LLM-Academy/llm-02-p2-team05/pull/343) fix/CI: dev → main 자동 승격이 병합 커밋 뒤에도 동작하도록 수정
+
+- `so-jung0729` · `fix/ci-promote-merge` → `dev` · 10:31 병합 · 파일 3개 · +62 −11
+- 대화 기록: [20261216_promote_dev_to_main_fix.md](conversations/20261216_promote_dev_to_main_fix.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `promote-dev-to-main.yml`의 push 단계를 "main을 받아 그 위에서 dev를 병합한 뒤 push"로 바꿨습니다. main이 dev의 조상이면 fast-forward, 아니면 병합 커밋이 생깁니다. 충돌이 나면 멈춥니다. `docs/git-convention.md`의 설명도 맞췄습니다.
+
+    **왜 바꿨나**
+    사람이 dev → main PR을 병합 커밋으로 올리면(#288, #314) main에만 커밋이 생겨, 봇의 fast-forward push가 `non-fast-forward`로 계속 거절됐습니다. 2026-12-15 07:01 UTC 이후 8번 중 7번 실패했습니다(`gh run list`).
+- 미확인
+    - | 2 | main에만 커밋이 있어도 승격된다 | 병합 후 Run workflow | 미확인 |
