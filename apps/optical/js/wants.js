@@ -86,7 +86,7 @@ function wantsHTML() {
     <div class="w-all"><div><h3>전체 <small>모든 안경에 공통인 방향과 조건</small></h3>${all ? `<p class="w-story">${esc(all.story || "")}</p><p class="wc-spec">${esc(specText(all.spec)) || ""}${all.spec?.avoid?.length ? ` · 피하고 싶은 것: ${esc(all.spec.avoid.join(", "))}` : ""}</p>` : `<p class="w-note">아직 없습니다. 매장이 찾는 방향을 한두 문장으로 적어 두세요.</p>`}</div>
       <button type="button" class="sub sm" data-want="all">${all ? "고치기" : "적기"}</button></div>
     <div class="w-items"><h3>세부 <small>${cards.length}/${WANT_MAX}장</small></h3>${cards.length ? `<ul class="wcards">${cards.map(wantCard).join("")}</ul>` : `<p class="w-note">세부 카드가 없으면 전체를 카드 1장처럼 씁니다.</p>`}
-      <p class="w-add"><button type="button" class="sub sm" data-want="new"${full ? " disabled" : ""}>+ 안경 더하기: 직접</button>${full ? ` <span class="w-note">가득 찼습니다</span>` : ""}</p></div>
+      <p class="w-add"><button type="button" class="sub sm" data-want="new"${full ? " disabled" : ""}>+ 안경 더하기: 직접</button> ${typeof aiAddButtons === "function" ? aiAddButtons(full) : ""}${full ? ` <span class="w-note">가득 찼습니다</span>` : ""}</p></div>
     ${WS.msg ? `<p class="${WS.bad ? "error" : "info"}" role="${WS.bad ? "alert" : "status"}">${esc(WS.msg)}</p>` : ""}`;
 }
 function paintWants() {
