@@ -94,3 +94,14 @@
 .ai-limits li + li { margin-top: 4px; }
 
 /* 단계가 바뀌어도 글자 자리가 흔들리지 않게 (세로 스크롤바 유무와 무관하게 폭 고정) */
+/* 파일에서 읽은 제품 줄 (세부 정보 위) */
+.in-plist { margin: 0 0 16px; padding: 12px 16px; border: 1px solid #d5dadd; border-radius: 4px; background: #f5f6f7; }
+.in-plist p { margin: 0 0 8px; font-size: 15px; color: #33373a; }
+.in-plist div { display: flex; flex-wrap: wrap; gap: 6px; }
+.in-plist button { min-height: 40px; padding: 0 14px; border: 1px solid #c4cbcf; border-radius: 4px; background: #fff; font-size: 15px; }
+.in-plist button[aria-current] { border-color: #14181b; background: #14181b; color: #fff; }
+.in-form > .in-photo { margin-bottom: 20px; }
+#in-live .in-only { width: 100%; margin: 0 0 8px; }
+#in-note { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 12px); margin: 0; padding: 12px 18px; border-radius: 4px; background: #14181b; color: #fff; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+#in-note.on { opacity: 1; transform: translate(-50%, 0); }
+.kd-bar .error { color: var(--check); font-weight: 600; }

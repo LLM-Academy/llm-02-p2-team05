@@ -764,6 +764,7 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
+  if (what === "save-goods") { save(); look("goods"); return inNote(`${S.a.name || "제품"}을(를) 내 제품에 등록했습니다. 상세페이지는 나중에 따로 만들 수 있어요.`); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
     if (inStop("p")) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
@@ -771,7 +772,10 @@ function act(what, button) {
     if (AI.text && !demo && S.sum?.key !== factsKey()) aiSummary();
     return go("type");
   }
-  if (what === "tidy") return go("info");
+  if (what === "tidy") { // 파일 올리기는 필수입니다
+    if (!S.filed && !S.ex && !inFrom("p").size) { error = "사양서·단가표·도면 파일을 올려 주세요. 필수 항목입니다."; render(); return document.querySelector('[data-ai="pick-files"], .in .main')?.focus(); }
+    error = ""; return go("info");
+  }
   if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 홍보물 → 판매처 고르기 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
