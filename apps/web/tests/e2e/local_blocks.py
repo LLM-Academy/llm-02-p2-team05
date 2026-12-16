@@ -72,6 +72,7 @@ def main() -> int:
     try:
         wait_port(api), wait_port(web)
         run(f"http://localhost:{web}/?screen=page&ai={api}", Path(args.shots) if args.shots else None)
+        reopen(f"http://localhost:{web}/?ai={api}", Path(args.shots) if args.shots else None)
     finally:
         for p in procs:
             p.terminate()
@@ -149,6 +150,59 @@ def run(url: str, shots: Path | None) -> None:
         norm = lambda h: re.sub(r'class="f\d+ ', 'class="f ', h)  # 화면이 위치마다 붙이는 f0, f1 이름은 뺌
         assert norm(moved["hero"]) == norm(after["hero"]) and list(moved) == ["features", "hero", "spec"], list(moved)
         if shots: page.screenshot(path=str(shots / "2_after.png"))
+        assert not errors, errors
+        b.close()
+
+
+def reopen(url: str, shots: Path | None) -> None:
+    """T3-04: 구역 하나를 고쳐 저장한 뒤 새로고침해서 다시 열면, 고친 구역만 바뀌어 있고 나머지는 그대로.
+    예시 화면(?screen=)은 저장하지 않으므로, 보통 화면에서 이 브라우저의 localStorage(시험용 빈 브라우저)에 저장되게 합니다."""
+    from playwright.sync_api import expect, sync_playwright
+
+    seed = """([css, html, front, wear]) => {
+      AI.text = true;
+      const item = exampleItems(true)[0];
+      DB = { ...DB, items: [item], at: 0 }; S = item;
+      S.a.name = "무영 M-07 (지어낸 시험 브랜드)"; S.photo = front;
+      S.extra = [{ src: wear, kind: "wear", ai: true, cut: "face", asset: { ref: "a_test0001", view: "wear", status: "same", diff: [], guessed: false, params: {} } }];
+      S.look = { ...LOOK0, css, html }; S.step = "page"; DT.edit = true; view = ""; render(); save(); // 보통 화면은 홈(view)에서 시작하므로 작업 화면으로
+    }"""
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page(viewport={"width": 1400, "height": 900})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.wait_for_function("typeof S !== 'undefined' && typeof exampleItems !== 'undefined'", timeout=15000)
+        assert page.evaluate("!!saveKey()"), "저장 위치가 없음 (로그인 없이 저장되는 설정이어야 함)"
+        page.evaluate(seed, [CSS, HTML, data_url("frame_metal.png"), data_url("frame_acetate.png")])
+        expect(page.locator(".ed-blocks li")).to_have_count(3, timeout=10000)
+        norm = lambda h: re.sub(r'class="f\d+ ', 'class="f ', h)
+        blocks = lambda: {k: norm(v) for k, v in page.evaluate("Object.fromEntries([...document.querySelectorAll('.fd [data-block]')].map((x) => [x.dataset.block, x.outerHTML]))").items()}
+        before = blocks()
+        dlg = page.locator("dialog.be")
+        page.locator('.ed-blocks li:nth-child(2) [data-ed="btxt:1"]').click()  # 가운데 구역(features) 하나만 고침
+        dlg.locator('[data-be="en:points_title"]').fill("Edited points title")
+        dlg.locator('[data-be="ko:points_title"]').fill("고친 특징 제목")
+        dlg.get_by_role("button", name="이 구역에 적용").click()
+        page.locator('.ed-blocks li:nth-child(2) [data-ed="bpic:1"]').click()
+        dlg.locator('[data-be="pic:0:front"]').click()  # features의 착용 사진을 정면 사진으로
+        dlg.get_by_role("button", name="이 구역에 적용").click()
+        edited = blocks()
+        assert "고친 특징 제목" in edited["features"] and edited["hero"] == before["hero"] and edited["spec"] == before["spec"]
+        page.wait_for_function("S.look.z && S.look.z.length > 0")
+        stored = page.evaluate("localStorage.getItem(saveKey()) || ''")
+        assert "data-en" in stored and "고친 특징 제목" in stored, "저장소에 고친 내용이 없음"
+        # 다시 열기: 브라우저를 새로 고침
+        page.reload()
+        page.wait_for_function("typeof S !== 'undefined' && typeof LOOK0 !== 'undefined'", timeout=15000)
+        page.evaluate("AI.text = true; DT.edit = true; view = \"\"; render()")
+        expect(page.locator(".ed-blocks li")).to_have_count(3, timeout=10000)
+        again = blocks()
+        assert again == edited, {k: (again[k] == edited[k]) for k in edited}
+        assert again["hero"] == before["hero"] and again["spec"] == before["spec"], "다시 열었더니 고치지 않은 구역이 바뀜"
+        assert "고친 특징 제목" in again["features"] and 'data-was="wear1"' in page.evaluate("S.look.html")
+        if shots: page.screenshot(path=str(shots / "3_reopened.png"))
         assert not errors, errors
         b.close()
 
