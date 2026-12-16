@@ -1,0 +1,2 @@
+/* 파일을 끌고 오는 동안 화면 가장자리를 표시 (js/drop.js) */
+body.dropping::after { content: "여기에 놓으면 올라갑니다"; position: fixed; inset: 8px; z-index: 60; display: grid; place-items: center; border: 3px dashed #2a6df4; border-radius: 16px; background: rgba(42, 109, 244, .08); color: #1b4fc4; font-size: 18px; font-weight: 600; pointer-events: none; }
