@@ -6,6 +6,8 @@ const itemsOf = (id) => ITEMS.filter((x) => x.brand === id);
 const known = (v, unit = "") => (v === undefined || v === "" ? "문의" : `${v}${unit}`);
 const dayOf = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("ko-KR", { month: "long", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
 const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0] || "");
+// 긴 글은 문장마다 한 줄씩 보이게 나눕니다 (줄 바꿈을 브라우저에 맡기면 글자가 어색하게 끊깁니다)
+const sentsHTML = (t) => String(t || "").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean).map((s) => `<span class="sent">${esc(s)}</span>`).join("");
 
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
@@ -26,7 +28,7 @@ const story = (pf, full) => {
   const insp = li(q.inspection_steps).map((e) => `<li><b>${esc(e.stage || "")}</b><span>${esc(e.check || "")}</span></li>`).join("");
   const std = li(q.internal_standards).map((e) => `<li>${esc(e)}</li>`).join("");
   const faq = li(pf.faq).map((e) => `<details><summary>${esc(e.q || "")}</summary><p>${esc(e.a || "")}</p></details>`).join("");
-  const para = (t) => (t ? `<p>${esc(t)}</p>` : "");
+  const para = (t) => (t ? `<p>${sentsHTML(t)}</p>` : "");
   const head = `${pf.quote ? `<blockquote class="bq">${esc(pf.quote)}</blockquote>` : ""}${para(pf.story_long)}`;
   if (!full) return `<div class="bstory">${head}</div>`;
   return `<div class="bstory">${head}
@@ -474,6 +476,11 @@ const PAGE = {
     const all = itemsOf(id), why = picks().find((x) => x.b.id === id);
     if (!all.length) return side("brand", "", ban(esc(b.name), "") + empty("지금 볼 수 있는 안경이 없습니다", "", link("brands", "브랜드 목록", "main")));
     const m = matsOf(id).includes(q.get("mat")) ? q.get("mat") : "", list = all.filter((x) => !m || x.material === m);
+    // 제품은 한 쪽에 3개씩 3줄(9개)로 나눠 보여 줍니다. 쪽 번호는 주소의 page 값
+    const pages = Math.max(1, Math.ceil(list.length / 9)), pg = Math.min(Math.max(1, parseInt(q.get("page"), 10) || 1), pages), shown = list.slice((pg - 1) * 9, pg * 9);
+    const pageHref = (n) => { const qs = new URLSearchParams([...(m ? [["mat", m]] : []), ...(n > 1 ? [["page", String(n)]] : [])]).toString(); return `#brand/${id}${qs ? `?${qs}` : ""}`; };
+    const pager = pages > 1 ? `<nav class="pager bpager" aria-label="제품 쪽 나눔">${pg > 1 ? `<a class="pg pg-step" href="${esc(pageHref(pg - 1))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${Array.from({ length: pages }, (_, i) => `<a class="pg${i + 1 === pg ? " on" : ""}" href="${esc(pageHref(i + 1))}"${i + 1 === pg ? ' aria-current="page"' : ""} aria-label="${i + 1}쪽">${i + 1}</a>`).join("")}${pg < pages ? `<a class="pg pg-step" href="${esc(pageHref(pg + 1))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "";
+    const sel = m ? `#brand/${id}?${new URLSearchParams({ mat: m })}` : `#brand/${id}`; // 지금 고른 분류 링크 (왼쪽 메뉴를 되돌릴 때 씀)
     const span = (k, unit) => { // 안경마다 다르면 범위로
       const v = [...new Set(all.map((x) => x[k]))];
       if (v.length === 1) return known(v[0], unit);
@@ -481,13 +488,13 @@ const PAGE = {
     };
     const samples = [...new Set(all.map((x) => x.sample))];
     const about = [["한 줄 소개", b.motto], ["생산지", b.origin], ["주력 소재", kindsOf(id)], ["가격대", b.price], ["시작한 해", b.year && `${b.year}년`], ["시작한 이야기", b.story]].filter(([, v]) => v);
-    const nav = `<nav class="bnav" aria-label="브랜드 안"><a href="#brand/${id}"${m ? "" : ' aria-current="true"'}>전체 제품<span>${all.length}</span></a>${matsOf(id).map((t) => `<a class="in" href="#brand/${id}?${new URLSearchParams({ mat: t })}"${m === t ? ' aria-current="true"' : ""}>${esc(t)}<span>${all.filter((x) => x.material === t).length}</span></a>`).join("")}<hr>${b.profile ? `<button type="button" data-jump="b-story">브랜드 이야기</button>` : ""}<button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-terms">거래 조건</button></nav>`;
+    const nav = `<nav class="bnav" data-sel="${esc(sel)}" aria-label="브랜드 안"><a href="#brand/${id}"${m ? "" : ' aria-current="true"'}>전체 제품<span>${all.length}</span></a>${matsOf(id).map((t) => `<a class="in" href="#brand/${id}?${new URLSearchParams({ mat: t })}"${m === t ? ' aria-current="true"' : ""}>${esc(t)}<span>${all.filter((x) => x.material === t).length}</span></a>`).join("")}<hr>${b.profile ? `<button type="button" data-jump="b-story">브랜드 이야기</button>` : ""}<button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-terms">거래 조건</button></nav>`;
     return side("brand", "", `<p class="crumb">${link("brands", "브랜드", "")} / ${esc(b.name)}</p>
       <section class="bhero">${badge(b.name, "lg")}<div><h1>${esc(b.name)}</h1><p>${esc(b.motto || `${kindsOf(id)} 안경테를 만듭니다.`)}</p><p class="tags">${[b.origin, kindsOf(id), b.price, ...usesOf(id)].filter(Boolean).map((t) => pill(t)).join("")}</p></div></section>
       ${why ? `<div class="why"><b>추천 이유</b>${reasonHTML(why)}</div>` : ""}
-      <div class="binner">${nav}<div>${cards(list, {}, "c3")}
+      <div class="binner">${nav}<div>${cards(shown, {}, "c3")}${pager}
         ${b.profile ? sec("브랜드 이야기", "", story(b.profile, true), "b-story") : ""}
-        ${sec("브랜드 소개", "", `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`, "b-about")}
+        ${sec("브랜드 소개", "", `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${sentsHTML(v)}</dd>`).join("")}</dl>`, "b-about")}
         ${sec("거래 조건", "", `<div class="terms"><div><small>최소 주문</small><b>${span("moq", "장")}</b></div><div><small>납기</small><b>${span("lead", all[0].colorNames ? "일" : "영업일")}</b></div><div><small>샘플</small><b>${samples.length === 1 ? esc(known(samples[0])) : "상품마다 다름"}</b></div><div><small>도매가</small><b>문의</b></div></div>`, "b-terms")}</div></div>`);
   },
   item(id, q) {
@@ -668,12 +675,35 @@ function show() {
   $("#search input").value = base === "items" ? q.get("q") || "" : "";
   scrollTo(0, 0);
 }
+// 브랜드관 왼쪽 메뉴: 고른 절(브랜드 이야기·소개·거래 조건)을 표시합니다. cur가 비면 고른 분류 링크를 표시합니다.
+function markBrandNav(cur) {
+  const nav = document.querySelector(".bnav");
+  if (!nav) return;
+  nav.dataset.cur = cur;
+  nav.querySelectorAll("[data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === cur));
+  const links = [...nav.querySelectorAll("a")];
+  links.forEach((a) => a.removeAttribute("aria-current"));
+  if (!cur) links.find((a) => a.getAttribute("href") === nav.dataset.sel)?.setAttribute("aria-current", "true");
+}
+// 스크롤하면 지금 보고 있는 절을 왼쪽 메뉴에 표시 (맨 아래에서는 맨 마지막 절)
+function brandNavSpy() {
+  const nav = document.querySelector(".bnav");
+  if (!nav || !nav.querySelector("[data-jump]")) return;
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let cur = "";
+  for (const b of nav.querySelectorAll("[data-jump]")) {
+    const s = document.getElementById(b.dataset.jump);
+    if (s && (atEnd || s.getBoundingClientRect().top < 160)) cur = b.dataset.jump;
+  }
+  if (cur !== (nav.dataset.cur || "")) markBrandNav(cur);
+}
 function startMall() {
   // 위쪽 줄은 검색과 계정만 둡니다. 맞춤 추천·브랜드·제품 목록은 왼쪽 카테고리에 있습니다. 모바일 두 번째 줄에는 맞춤 추천만 둡니다.
   $(".cats").innerHTML = `<a href="#picks">맞춤 추천</a>`;
   $("#foot").innerHTML = demo ? `예시 안경원으로 둘러보는 중입니다. 아무것도 저장하거나 보내지 않습니다. <a href="${esc(location.pathname)}">그만 보기</a>` : `지금 보이는 브랜드와 안경은 모두 지어낸 예시입니다. <a href="?demo">예시 안경원으로 둘러보기</a>`;
   if (demo) USER = DEMO_USER();
   window.addEventListener("hashchange", show);
+  window.addEventListener("scroll", () => requestAnimationFrame(brandNavSpy), { passive: true });
   // 이미 보고 있는 주소를 다시 누르면 hashchange가 없으므로, 맨 위로 올려 처음 화면과 같게 맞춤
   document.addEventListener("click", (e) => {
     const a = e.target.closest?.('a[href^="#"]');
@@ -755,7 +785,7 @@ function startMall() {
       setSide(w, !w.classList.contains("closed"));
     }
     if (b.dataset.mall) { loadMall(true); paintMall(); }
-    if (b.dataset.jump) { const s = $(`#${b.dataset.jump}`); s.scrollIntoView(); s.focus({ preventScroll: true }); }
+    if (b.dataset.jump) { const s = $(`#${b.dataset.jump}`); markBrandNav(b.dataset.jump); s.scrollIntoView(); s.focus({ preventScroll: true }); }
     if (b.dataset.color) { $(".big-art").innerHTML = art(findItem(readHash().id), Number(b.dataset.color)); b.parentNode.querySelectorAll("button").forEach((c) => c.setAttribute("aria-pressed", c === b)); }
   });
   startAuth();
@@ -795,7 +825,10 @@ function detailBody(d, photos, x) {
   const cks = (bp.checkpoints || []).map(ck).join("");
   // 브랜드 이야기(긴 글): 상세페이지 첫머리에 바로 보여 주고, 전체는 브랜드관 링크로
   const brandStory = ""; // 브랜드 이야기는 상세페이지가 아니라 브랜드관에만 둔다
-  const hero = `<div class="pdp-hero">${bp.logo ? `<img class="brand-logo" src="${esc(bp.logo)}" alt="${esc(x?.brand || "")} 로고" loading="lazy">` : ""}<p class="motto">${esc(bp.motto || "")}</p>${bp.quote ? `<p class="quote">${esc(bp.quote)}</p>` : ""}${bp.story ? `<p>${esc(bp.story)}</p>` : ""}</div>${brandStory}`;
+  // 브랜드 이야기: 문장마다 한 줄씩 보이고, 첫 문장만 먼저 보입니다. 나머지는 접기 안에 둡니다.
+  const sents = String(bp.story || "").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  const storyBody = sents.length ? `<div class="story-1"><p>${esc(sents[0])}</p>${sents.length > 1 ? `<details class="fold story-more"><summary>브랜드 이야기 더 읽기</summary><div class="fold-b">${sents.slice(1).map((s) => `<p>${esc(s)}</p>`).join("")}</div></details>` : ""}</div>` : "";
+  const hero = `<div class="pdp-hero">${bp.logo ? `<img class="brand-logo" src="${esc(bp.logo)}" alt="${esc(x?.brand || "")} 로고" loading="lazy">` : ""}<p class="motto">${esc(bp.motto || "")}</p>${bp.quote ? `<p class="quote">${esc(bp.quote)}</p>` : ""}${storyBody}</div>${brandStory}`;
   const strip = `<div class="strip">
     <div><small>크기</small><b>${esc(sp["렌즈 폭"] || "")} / ${esc(sp["브릿지"] || "")} / ${esc(sp["다리 길이"] || "")}</b><span>렌즈 폭 / 브릿지 / 다리 길이</span></div>
     <div><small>소재</small><b>${esc(sp["소재(앞)"] || "")}</b><span>다리 ${esc(sp["소재(다리)"] || "")}</span></div>
