@@ -92,6 +92,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       const photos = pics.map((x) => pubUrl(x.image_url));
       items.push({
         id: p.id,
+        makerId: p.brand_id, // 샘플 문의(inquiries.maker_id)로 보낼 브랜드
         photo,
         photos,
         brand: brandIds.get(key),
