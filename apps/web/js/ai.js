@@ -316,13 +316,14 @@ function liveHTML() {
     if (x.tips.length) body += `<h3>더 적으면 좋은 것</h3><ul class="lv-tip">${x.tips.map((t) => `<li><b>${esc(t.name)}</b>${esc(t.why)}</li>`).join("")}</ul>`;
     if (x.lines.length) body += `<h3>추천 문구</h3><ul class="lv-line">${x.lines.map((l) => `<li>${esc(l.ko)}<small>근거: ${esc(l.evidence.join(", "))}</small></li>`).join("")}</ul>`;
   }
-  if (!body) body = `<div class="pf-none"><b>적는 대로 확인해 드립니다</b><p>값을 적고 잠시 멈추면 AI가 서로 맞는지 보고, 더 적을 것과 홍보물에 쓸 만한 문구를 알려 드립니다.</p></div>`;
+  // 결과도 확인 중도 없으면 카드를 아예 보이지 않습니다 (빈 안내 문구는 두지 않음)
+  if (!body && !(CHECK.busy && mine) && !(mine && CHECK.err)) return "";
   const state = CHECK.busy && mine ? busyHTML("AI가 확인하고 있습니다.") : mine && CHECK.err ? `<p class="bf-err" role="alert">${esc(CHECK.err)}</p>` : "";
   return `<section class="ai-live" id="ai-live" aria-labelledby="ai-live-t" aria-live="polite"><p class="pv-cap" id="ai-live-t"><span class="pv-dot" aria-hidden="true"></span>적는 동안 AI 확인</p><div class="pf-card">${state}${body}</div></section>`;
 }
 function paintLive() {
-  const old = document.getElementById("ai-live");
-  if (!old) return;
+  const old = document.getElementById("ai-live"), box = document.getElementById("in-live");
+  if (!old) { if (box) box.insertAdjacentHTML("beforeend", liveHTML()); return; } // 카드가 아직 없으면 정보 확인 끝에 붙임
   const t = document.createElement("template"); t.innerHTML = liveHTML();
   old.replaceWith(t.content);
 }

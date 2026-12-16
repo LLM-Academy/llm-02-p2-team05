@@ -31,7 +31,8 @@ function menuHTML(screen, skip = []) {
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
     if (!kids) return leaf([k, name]);
-    return `<div class="mg-group"><button type="button" class="mg-glabel" data-mgo="${k}" aria-expanded="${!!menuOpen[k]}" aria-controls="mg-${k}">${name}<span class="mg-caret" aria-hidden="true"></span></button><div class="mg-kids" id="mg-${k}"${menuOpen[k] ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
+    // 묶음 이름은 글만 두고, 안의 메뉴는 늘 펼쳐 보입니다 (접기·펼치기 없음)
+    return `<div class="mg-group"><p class="mg-glabel">${name}</p><div class="mg-kids" id="mg-${k}">${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };
   return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
     ${MENU_EXTRA.length ? `<div class="mg-extra">${MENU_EXTRA.map(node).join("")}</div>` : ""}`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
