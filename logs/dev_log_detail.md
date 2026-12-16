@@ -4823,3 +4823,18 @@
 - 미확인
     - | 2 | 첫 쪽·마지막 쪽 버튼 숨김 | 로컬 테스트 화면 | 미확인 (3쪽만 확인) |
     - | 3 | 실제 데이터와 모바일 화면 | 배포 미리보기 | 미확인 |
+
+### [#332](https://github.com/LLM-Academy/llm-02-p2-team05/pull/332) test/T7: 계정 시험 추가와 안경원 PASSWORD_RECOVERY·찾기 안내
+
+- `so-jung0729` · `test/t7-account` → `dev` · 10:00 병합 · 파일 6개 · +372 −7
+- 대화 기록: [20261216_t7_account_tests.md](conversations/20261216_t7_account_tests.md)
+- 변경 내용
+
+    - T7 계정 시험을 두 웹에 추가 (`check_items_v1.json` case_names 그대로).
+    - 안경원 웹: 비밀번호 찾기 링크로 오면(`PASSWORD_RECOVERY`) 새 비밀번호 화면, 아이디 찾기 안내에 카카오·Google 한 줄.
+    - `logout_both`·`password_rule_same`은 시험 이름이 유일해야 해서 브랜드 웹 파일에서 두 웹을 봄. 안경원 주소는 `E2E_OPTICAL_TARGET` (공통 틀 쪽 워크플로에 추가 필요).
+    - 안경원 `_login.py`가 낡은 선택자라 `_account.py`에 새 로그인 도우미를 둠 (`_login.py`는 고치지 않음).
+- 미확인
+    - | T7-01 | 미확인 | 화면 시험 통과, 인증번호 가입 시험(`signup_with_otp`, `optical_signup_with_otp`)은 `/api/tests/otp` 설정이 없어 skipped |
+    - | T7-02 | 미확인 | 화면 시험 통과, 로그인·`logout_both`는 시험 계정이 없어 skipped |
+    - | T7-05 | 미확인 | `password_reset_web/optical`은 인증번호·`TEST_RESET_EMAIL` 없어 skipped. 링크로 오는 경우는 실행 못 함 |
