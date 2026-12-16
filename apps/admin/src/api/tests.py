@@ -15,7 +15,6 @@ from pydantic import BaseModel, Field
 from src import actions, auth, config, github, supabase
 
 router = APIRouter(prefix="/api/tests")
-admin = Depends(auth.admin)
 
 
 SAFE_PATH = re.compile(r"[A-Za-z0-9/_.\-]{0,100}")  # 워크플로에 넘기는 값이라 글자를 좁게 받습니다
@@ -49,7 +48,7 @@ class Run(BaseModel):
 
 
 @router.post("/run")
-def run(q: Run, who: dict = admin):
+def run(q: Run, who: dict = auth.writer):
     target = _target_ok(q.kind, q.target)
     actions.record(who, f"test.{q.kind}", target, {})
     [row] = supabase.insert("test_runs", {"kind": q.kind, "target": target, "requested_by": who.get("id"),
@@ -63,7 +62,7 @@ def run(q: Run, who: dict = admin):
     return {"id": row["id"], "status": "queued"}
 
 
-@router.get("/runs", dependencies=[admin])
+@router.get("/runs", dependencies=[auth.member])
 def runs(kind: str = Query("", pattern="^(|e2e|harness)$"), limit: int = Query(30, ge=1, le=100)):
     params = {"select": "*", "order": "started_at.desc", "limit": str(limit)}
     if kind:
@@ -78,7 +77,7 @@ def runs(kind: str = Query("", pattern="^(|e2e|harness)$"), limit: int = Query(3
     return {"rows": rows, "repo": github.repo()}
 
 
-@router.get("/runs/{run_id}", dependencies=[admin])
+@router.get("/runs/{run_id}", dependencies=[auth.member])
 def detail(run_id: str):
     if not config.UUID.fullmatch(run_id.lower()):
         raise HTTPException(400, "실행 id 형식이 아닙니다.")
@@ -91,7 +90,7 @@ def detail(run_id: str):
     return {"run": run_, "cases": cases}
 
 
-@router.get("/compare", dependencies=[admin])
+@router.get("/compare", dependencies=[auth.member])
 def compare(a: str, b: str):
     """하네스 두 번의 결과를 항목별로 나란히 (지시문을 고치기 전·후)."""
     left, right = detail(a), detail(b)
