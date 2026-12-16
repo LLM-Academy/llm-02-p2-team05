@@ -310,3 +310,4 @@
 | 2026-12-16 | `seongjihan-19` | docs/research: 안경원 DB 보강 자료 추가 | [#321](https://github.com/LLM-Academy/llm-02-p2-team05/pull/321) | [20261216_optical_shops_data_upload.md](conversations/20261216_optical_shops_data_upload.md) |
 | 2026-12-16 | `so-jung0729` | fix/관리자: 대시보드가 멈추지 않고 오류 이유를 보여 줌 | [#322](https://github.com/LLM-Academy/llm-02-p2-team05/pull/322) | [20261216_admin_dashboard_error_text.md](conversations/20261216_admin_dashboard_error_text.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: 계정·역할·팀 관리와 로그인 화면 추가 | [#323](https://github.com/LLM-Academy/llm-02-p2-team05/pull/323) | [20261216_admin_accounts_team.md](conversations/20261216_admin_accounts_team.md) |
+| 2026-12-16 | `so-jung0729` | feat/관리자: 로봇 열쇠와 점검 표 서버 쪽 추가 | [#324](https://github.com/LLM-Academy/llm-02-p2-team05/pull/324) | [20261216_admin_check_tables_api.md](conversations/20261216_admin_check_tables_api.md) |
