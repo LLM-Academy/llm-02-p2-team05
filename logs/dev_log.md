@@ -408,3 +408,4 @@
 | 2026-12-17 | `so-jung0729` | fix/서버: 카드 이름 트리거 함수의 호출 권한 회수 | [#426](https://github.com/LLM-Academy/llm-02-p2-team05/pull/426) | [20261217_quote_trigger_revoke.md](conversations/20261217_quote_trigger_revoke.md) |
 | 2026-12-17 | `so-jung0729` | rename/문서: Dalion·망원 옵티컬 자료를 docs/persona/로 이동 | [#429](https://github.com/LLM-Academy/llm-02-p2-team05/pull/429) | [20261216_dalion_demo_pack.md](conversations/20261216_dalion_demo_pack.md) |
 | 2026-12-17 | `so-jung0729` | rename/문서: 브랜드 자료를 about과 product 폴더로 나눔 | [#432](https://github.com/LLM-Academy/llm-02-p2-team05/pull/432) | [20261216_persona_brand_split.md](conversations/20261216_persona_brand_split.md) |
+| 2026-12-17 | `so-jung0729` | docs/발표: 최종 발표 PPT v7(36쪽)와 내용·대본 v8 올리기 (dev) | [#433](https://github.com/LLM-Academy/llm-02-p2-team05/pull/433) | [20261217_ppt_deck_final.md](conversations/20261217_ppt_deck_final.md) |

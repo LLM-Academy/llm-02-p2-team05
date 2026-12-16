@@ -6380,3 +6380,15 @@
     **참고:** #429 → #430 → 이 PR 순서로 쌓여 있어 base는 `docs/persona-product-needs`입니다. 앞 PR이 병합되면 base를 차례로 `dev`로 바꿉니다.
 - 미확인
     - | 2 | 브랜드 정리 md 링크가 열린다 | 링크 대상 존재 확인은 하지 않음 | 미확인 |
+
+### [#433](https://github.com/LLM-Academy/llm-02-p2-team05/pull/433) docs/발표: 최종 발표 PPT v7(36쪽)와 내용·대본 v8 올리기 (dev)
+
+- `so-jung0729` · `docs/presentation-ppt-deck-v7-dev` → `dev` · 02:03 병합 · 파일 85개 · +23805 −4
+- 대화 기록: [20261217_ppt_deck_final.md](conversations/20261217_ppt_deck_final.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    최종 발표 PPT(36쪽, 편집 가능한 네이티브 PPTX v7)와 내용·대본 md v8을 `presentation/20261218/` 바로 아래에 올렸습니다. 만드는 과정(이전 덱 v1~v6, 내용 v1~v7, 구성안 v2~v11, 생성 스크립트)은 `backup/`, 덱에 쓴 이미지는 `assets/`에 두었습니다. `presentation/README.md` 발표 목록을 갱신했습니다.
+
+    **왜 바꿨나**
+    #431로 `presentation`에 올린 같은 자료를 `dev`에도 두기 위해서입니다 (발표 자료 규칙). `presentation/20261218/`에 이미 있던 구성안·근거 보충자료·이미지도 함께 들어옵니다.
