@@ -178,13 +178,17 @@ def live():
             return r["status"]
         return "running" if (now - _ts(r["started_at"])).total_seconds() < STALE_SEC else "lost"
 
-    agents = {route: {"route": route, "name": name, "running": 0, "today": 0, "errors": 0, "lost": 0} for route, name in AGENTS.items()}
+    agents = {route: {"route": route, "name": name, "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0} for route, name in AGENTS.items()}
+    times: dict[str, list[int]] = defaultdict(list)  # 기능별로 끝난 실행이 걸린 시간(ms)
     users: dict[str, dict] = {}
     recent_cut = now - timedelta(minutes=ACTIVE_MIN)
     for r in rows:
         st = state(r)
-        a = agents.setdefault(r["route"], {"route": r["route"], "name": r["route"], "running": 0, "today": 0, "errors": 0, "lost": 0})
+        a = agents.setdefault(r["route"], {"route": r["route"], "name": r["route"], "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0})
         a["today"] += 1
+        a["ok"] += st == "ok"
+        if st == "ok" and r.get("ms_total") is not None:
+            times[r["route"]].append(r["ms_total"])
         a["running"] += st == "running"
         a["errors"] += st == "error"
         a["lost"] += st == "lost"
@@ -198,6 +202,9 @@ def live():
         if st == "running":
             u["running"].append({"route": r["route"], "name": AGENTS.get(r["route"], r["route"]),
                                  "secs": int((now - _ts(r["started_at"])).total_seconds())})
+    for route, a in agents.items():
+        a["avg_ms"] = round(sum(times[route]) / len(times[route])) if times[route] else None
+        a["p95_ms"] = _pct(times[route], 0.95)
     active = [u for u in users.values() if u["running"] or (u["last"] and _ts(u["last"]) >= recent_cut)]
     active.sort(key=lambda u: u["last"] or "", reverse=True)  # 최근에 쓴 사람부터
     active.sort(key=lambda u: -len(u["running"]))  # 지금 돌리는 사람을 맨 위로 (위 순서는 유지)

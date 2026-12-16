@@ -45,9 +45,12 @@ const card = (title, ...kids) => el("div", { class: "card" }, title ? el("h2", {
 // 로그인 정보 읽기. supabase-js의 getSession()이 응답하지 않는 경우가 있어(잠금이 안 풀림) 8초만 기다리고,
 // 여러 요청이 동시에 부르지 않도록 하나로 묶습니다.
 const TOKEN_WAIT_SEC = 8, API_WAIT_SEC = 30;
-let tokenJob = null;
+let tokenJob = null, tokenCache = null;
+// 로그인 정보가 바뀔 때마다 기억해 두면, 요청마다 getSession()을 기다리지 않아도 됩니다.
+if (sb) sb.auth.onAuthStateChange((_e, s) => { tokenCache = s?.access_token ? { v: s.access_token, exp: (s.expires_at || 0) * 1000 } : null; });
 function token() {
   if (!sb) return Promise.resolve("");
+  if (tokenCache && tokenCache.exp - Date.now() > 60000) return Promise.resolve(tokenCache.v);
   tokenJob ||= Promise.race([
     sb.auth.getSession().then(({ data }) => data.session?.access_token || ""),
     new Promise((_, no) => setTimeout(() => no(new Error(`로그인 정보를 읽지 못했습니다 (${TOKEN_WAIT_SEC}초 동안 응답 없음). 새로고침하거나 로그아웃 후 다시 로그인해 주세요.`)), TOKEN_WAIT_SEC * 1000)),
@@ -93,8 +96,8 @@ const can = (...roles) => roles.flat().includes(ME?.role);
 
 // 메뉴: [탭 키, 이름, 볼 수 있는 역할(없으면 모두)]. 역할에 없는 탭·단추는 숨깁니다 (서버가 다시 확인).
 const MENUS = {
-  home: { label: "홈", tabs: [["overview", "완료 현황"]] },
-  checks: { label: "점검", tabs: [["list", "점검"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"], ["ui", "UI 평가"]] },
+  home: { label: "홈", tabs: [["overview", "현황"]] },
+  checks: { label: "점검", tabs: [["list", "점검"], ["done", "완료 현황"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"], ["ui", "UI 평가"]] },
   review: { label: "검토", tabs: [["records", "검토 기록"], ["calibration", "보정", WRITE], ["approval", "승인"]] },
   ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"], ["steps", "실행 단계"]] },
   data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
@@ -102,6 +105,17 @@ const MENUS = {
 };
 // 메뉴 목록에는 없지만 주소로 열리는 화면 → 어느 탭이 켜져 보이나
 const HIDDEN_TABS = { "checks/matrix": "list", "review/sheet": "records" };
+// 화면 위 제목 띠에 쓰는 한 줄 설명 (메뉴/탭 → 설명). 홈은 자기 제목 영역이 있어 띠를 쓰지 않습니다.
+const LEDE = {
+  "checks/list": "10회 점검 목록과 시작. 기준 × 라운드 표로 어디가 비는지 봅니다.", "checks/done": "점검 기준을 얼마나 채웠는지, 기능 트랙별로 봅니다.",
+  "checks/run": "e2e·AI 하네스·검토 작업을 GitHub Actions에서 한 번 돌립니다.", "checks/runs": "돌린 시험의 결과와 항목별 이유.",
+  "checks/compare": "지시문을 고치기 전·후 하네스 결과를 항목별로 비교합니다.", "checks/ui": "0·5·10라운드의 화면 평가 점수.",
+  "review/records": "Claude 검토가 남긴 요약·검토표·채점 구멍.", "review/calibration": "사람 판정 20개와 Claude 판정의 일치율.", "review/approval": "점검을 완료로 확정하기 전 조건 확인.",
+  "ai/dashboard": "지금 돌아가는 AI, 접속자, 키 한도.", "ai/status": "AI 서버·환경 변수·최근 응답 모델.", "ai/calls": "AI 호출 한 건 한 건의 기록 (글·답은 남기지 않음).",
+  "ai/usage": "오늘 사용 횟수와 최근 날짜별 사용량.", "ai/quality": "지시문별 성공률·속도·토큰·비용.", "ai/steps": "에이전트가 거친 단계(도구·요약·시간).",
+  "data/tables": "표별 줄 수와 최근 50줄 (연락처는 가림).", "data/cleanup": "오래된 기록·업로드를 미리 보고 지웁니다.", "data/seed": "지어낸 브랜드·안경원 시험 계정.", "data/actions": "관리자가 한 일의 기록.",
+  "team/members": "팀원과 역할. 초대·이름 바꾸기.", "team/keys": "로봇 열쇠와 서버 키가 채워졌는지 (값은 보이지 않음).",
+};
 const visibleTabs = (menu) => MENUS[menu].tabs.filter((t) => !t[2] || can(t[2]));
 
 // 오른쪽 판 (표의 줄·칸을 누르면 열림). Esc로 닫음
@@ -136,7 +150,13 @@ function buildMenu() {
 function buildSub(menu, tab) {
   document.querySelectorAll("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.menu === menu));
   const on = HIDDEN_TABS[`${menu}/${tab}`] || tab;
+  const head = $("#pagehead"), t = MENUS[menu].tabs.find((x) => x[0] === on);
+  head.hidden = menu === "home"; // 홈은 자기 제목 영역(hero)이 있음
+  head.querySelector(".eyebrow").textContent = MENUS[menu].label;
+  head.querySelector("h1").textContent = t ? t[1] : "";
+  head.querySelector(".lede").textContent = LEDE[`${menu}/${on}`] || "";
   $("#sub").replaceChildren(...visibleTabs(menu).map(([k, label]) => el("button", { class: k === on ? "on" : "", onclick: () => go(menu, k) }, label)));
+  $("#sub").hidden = visibleTabs(menu).length < 2; // 탭이 하나뿐이면 (홈) 탭 줄을 숨김
 }
 
 async function go(menu, tab, arg) {
@@ -149,25 +169,59 @@ async function go(menu, tab, arg) {
   lastHash = hashOf(menu, tab, arg);
   if (location.hash !== lastHash) location.hash = lastHash;
   say("");
-  // 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
-  const wait = el("p", { class: "hint" }, "불러오는 중...");
-  view.replaceChildren(wait);
-  const t0 = Date.now();
-  const count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
-  try {
-    const screen = SCREENS[`${menu}/${tab}`] || SCREENS[tab];
-    const out = await screen(arg);
-    if (MENU === menu && TAB === tab) view.replaceChildren(out); // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
-  } catch (e) {
-    if (MENU === menu && TAB === tab) { view.replaceChildren(); say(e.message); }
-  } finally {
-    clearInterval(count);
+  // 전에 본 화면(또는 미리 읽어 둔 화면)이 있으면 바로 보여 주고, 뒤에서 새로 읽어 바꿔 끼웁니다.
+  const key = lastHash;
+  const cached = CACHE.get(key);
+  let count = null;
+  const frame = document.querySelector(`template[data-frame="${menu}/${tab}"]`); // index.html에 적어 둔 화면 틀
+  if (cached) view.replaceChildren(cached);
+  else if (frame && !arg) view.replaceChildren(frame.content.cloneNode(true)); // 틀(제목·표 머리·칸)은 서버를 기다리지 않고 바로 보여 줌
+  else {
+    // 틀이 없는 화면이 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
+    const wait = el("p", { class: "hint" }, "불러오는 중...");
+    view.replaceChildren(wait);
+    const t0 = Date.now();
+    count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
   }
+  try {
+    const out = await (PENDING.get(key) || build(key, menu, tab, arg));
+    if (lastHash === key) { // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
+      const y = window.scrollY;
+      view.replaceChildren(out);
+      if (cached) window.scrollTo(0, y);
+    }
+  } catch (e) {
+    if (lastHash === key) { if (!cached) view.replaceChildren(); say(e.message); }
+  } finally {
+    if (count) clearInterval(count);
+  }
+}
+
+// 화면 보관: 만든 화면을 주소별로 기억해 두었다가, 다시 열면 바로 보여 줍니다 (로그아웃하면 비움).
+const CACHE = new Map(), PENDING = new Map();
+function build(key, menu, tab, arg) {
+  const screen = SCREENS[`${menu}/${tab}`] || SCREENS[tab];
+  const p = Promise.resolve().then(() => screen(arg)).then((n) => { CACHE.set(key, n); return n; }).finally(() => PENDING.delete(key));
+  PENDING.set(key, p);
+  return p;
+}
+// 로그인한 뒤 다른 탭들을 뒤에서 미리 읽어 둡니다 (두 개씩). 탭을 누르면 이미 있는 화면이 바로 뜹니다.
+async function warm() {
+  const keys = Object.keys(MENUS).flatMap((m) => visibleTabs(m).map(([t]) => [m, t])).filter(([m, t]) => !(m === MENU && t === TAB));
+  const next = async () => {
+    for (let job = keys.shift(); job; job = keys.shift()) {
+      const [m, t] = job, key = hashOf(m, t);
+      if (!ME || CACHE.has(key) || PENDING.has(key)) continue;
+      try { await build(key, m, t); } catch { /* 못 읽은 탭은 눌렀을 때 다시 읽고 오류를 보여 줌 */ }
+    }
+  };
+  await Promise.all([next(), next()]);
 }
 
 // 로그인 화면들 (#login 로그인 · #forgot 비밀번호 찾기 · #setpw 비밀번호 정하기 · #blocked 팀원 아님·오류)
 const SCREEN_IDS = ["login", "forgot", "setpw", "blocked"];
 function show(id, text = "") {
+  CACHE.clear(); // 로그인 화면으로 가면 보관한 화면(다른 사람 데이터)을 비움
   for (const s of SCREEN_IDS) $(`#${s}`).hidden = s !== id;
   $("#app").hidden = true; $("#menu").hidden = true; $("#panel").hidden = true;
   $("#out").hidden = !(sb && !CFG.loginOff && id === "blocked");
@@ -200,6 +254,7 @@ async function enter() {
   $("#rolehint").textContent = ME.role === "viewer" ? "보기 역할: 읽기만 됩니다." : "";
   buildMenu();
   if (location.hash) goHash(); else go("home", "overview");
+  setTimeout(warm, 300);
 }
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -256,6 +311,7 @@ async function startFromLink() {
 const LIVE_SEC = 5, KEYS_SEC = 30;
 let keysCache = null;
 function liveAgain() {
+  if (MENU !== "ai" || TAB !== "dashboard") return; // 뒤에서 미리 읽을 때는 다른 화면의 타이머를 건드리지 않음
   clearTimeout(tick);
   tick = setTimeout(async () => {
     if (MENU !== "ai" || TAB !== "dashboard") return;
@@ -447,7 +503,7 @@ const SCREENS = {
   },
 
   async cleanup() {
-    const jobs = [["uploads", "지우지 못하고 남은 업로드 파일 (1시간 넘음)"], ["ai_calls", "오래된 AI 호출·실행 기록"], ["test_usage", "시험 계정의 오늘 사용 횟수 되돌리기"]];
+    const jobs = [["uploads", "지우지 못하고 남은 업로드 파일 (1시간 넘음)"], ["ai_calls", "오래된 AI 호출·실행·화면 방문 기록"], ["test_usage", "시험 계정의 오늘 사용 횟수 되돌리기"]];
     return card("정리",
       el("p", { class: "hint" }, can(OWNER) ? "먼저 \"몇 개인지 보기\"를 누르고, 숫자를 확인한 뒤 지웁니다. 지우기 전에 작업 기록에 남습니다. 지운 것은 되돌릴 수 없습니다." : "검토자는 몇 개인지 보기까지 할 수 있습니다. 지우기는 관리자만 합니다."),
       ...jobs.map(([job, label]) => {
