@@ -284,7 +284,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail", "groups"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
