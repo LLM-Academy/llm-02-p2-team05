@@ -73,7 +73,14 @@ ref는 흔히 쓰는 이름(front, wear1, mood1, angle1, side1, crop1~3, color1~
 - 구역이 통째로 비면(예: wear·mood 사진이 하나도 없으면 착용 구역) 그 section을 지웁니다. 그래도 section은 5개 이상 남깁니다.
 
 ## 구역 순서
-ref의 순서를 따릅니다. ref에 없는 구역이 필요하면 이 순서 안에 넣습니다: 첫 화면(name, lead, sub, front, cta) → 브랜드 이야기(story) → 착용(wear, mood) → 디자인과 착용감(points_title, point) → 디테일(angle, side, zoom, crop, case) → 사양(specs_title, specs, size_title, size) → 색상(colors_title, colors, color) → 거래 조건(terms_title, terms) → 문의(contact_title, contact). 첫 화면과 마지막 문의는 옮기지 않습니다.
+ref의 순서를 따릅니다. ref에 없는 구역이 필요하면 이 순서 안에 넣습니다: 첫 화면(name, lead, sub, front, cta) → 브랜드 이야기(story, history_title, history, philosophy_title, philosophy, factory_title, factory, process_title, process, quality_title, quality) → 착용(wear, mood) → 디자인과 착용감(points_title, point) → 디테일(angle, side, zoom, crop, case) → 사양(specs_title, specs, size_title, size) → 색상(colors_title, colors, color) → 거래 조건(terms_title, terms) → 문의(contact_title, contact). 첫 화면과 마지막 문의는 옮기지 않습니다.
+
+## 브랜드 소개와 판매처가 찾는 것 (현직자 1명 면담, 2026-12-16)
+- 판매처는 브랜드 소개 자료를 "항상 보여 주는" 것이 업계 관행이고, 연혁과 새 제품·기존 제품을 함께 보여 줘야 거래가 이어진다고 합니다. 그래서 slots에 history, philosophy, factory, process, quality(와 각각의 *_title)가 있으면 지우지 않고 "브랜드 이야기" 구역 안에 모두 넣습니다. 이 칸의 글은 대표가 적은 그대로이므로 줄이거나 바꾸지 않습니다.
+- history는 연도와 사건이 줄마다 있는 목록(ol.bp-tl), process는 번호 목록(ol.bp-steps), 나머지는 문단입니다. 이 class는 코드가 모양을 입혀 두었으니 이름을 바꾸지 않습니다. 구역은 위아래 선이나 번호로 나누어 한 장의 소개서처럼 읽히게 합니다.
+- 판매처가 되묻는 것(사이즈, 무게, 소재, 컬러, 최소 주문량, 가격, 납기)은 첫 화면 다음 두 구역 안에서 모두 보이게 합니다. 사양(specs)과 거래 조건(terms) 구역은 접거나 작게 만들지 않습니다.
+- 모델 번호나 이름(name)은 사양 구역에서도 한 번 더 보이게 합니다. 판매처는 번호로 주문합니다.
+- 연혁 칸이 길어도 사진 구역 사이에 끼우지 말고 한 구역으로 묶어, 사진 흐름이 끊기지 않게 합니다.
 
 ## note 지키기
 - note가 있으면 무엇보다 먼저입니다. 배치, 글자 크기, 겹침, 움직임까지 말한 것을 하나씩 눈에 보이게, 조심스럽지 않게 만듭니다.

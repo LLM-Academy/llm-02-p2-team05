@@ -966,12 +966,12 @@ img.art { object-fit: contain; }
 .bstory p { margin: 0 0 14px; line-height: 1.8; }
 .bstory h3 { margin: 34px 0 10px; font-size: 19px; }
 .bstory .bq { margin: 0 0 20px; padding: 6px 0 6px 18px; border-left: 3px solid currentColor; font-size: 18px; line-height: 1.6; font-weight: 500; }
-.bstory .tl, .bstory .steps, .bstory .dots { margin: 0 0 14px; padding: 0; list-style: none; }
+.bstory .tl, .bstory .steps, .bstory .bullets { margin: 0 0 14px; padding: 0; list-style: none; }
 .bstory .tl li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
 .bstory .steps li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
 .bstory .steps li b, .bstory .tl li b { font-weight: 600; }
-.bstory .dots li { position: relative; padding: 4px 0 4px 16px; line-height: 1.6; }
-.bstory .dots li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .5; }
+.bstory .bullets li { position: relative; padding: 4px 0 4px 16px; line-height: 1.6; }
+.bstory .bullets li::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .5; }
 .bstory details { padding: 12px 0; border-top: 1px solid rgba(0, 0, 0, .1); }
 .bstory summary { cursor: pointer; font-weight: 600; line-height: 1.5; }
 .bstory details p { margin: 8px 0 0; }
@@ -1057,3 +1057,7 @@ ul.rail.sets > li.set { background: #ffffff; border: 1px solid #000000; box-shad
 /* 맞춤 브랜드 카드: 로고 아래에 브랜드 이름 전체를 카드 안에 둠 */
 ul.pick-brands li.bcard > a { flex-direction: column; align-items: flex-start; gap: 10px; }
 ul.pick-brands li.bcard b { word-break: keep-all; }
+/* 데스크톱: 카테고리 메뉴를 스크롤해도 화면에 남게 고정 (위 머리글 아래). 길면 메뉴 안에서 스크롤 */
+@media (min-width: 821px) {
+  .with-side.col > .tree { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 104px); overflow-y: auto; }
+}

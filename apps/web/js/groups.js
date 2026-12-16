@@ -55,14 +55,15 @@ function gpSent() {
   const row = ([pic, shop, day, g, now]) => `<li><img src="${GP_PIC(pic)}" alt="" loading="lazy"><b>${esc(shop)}</b><span class="gp-day">${day}</span><span>${esc(g)}${now ? `<small>현재 ${esc(now)}</small>` : ""}</span></li>`;
   return `<div class="head"><h1>안경원 그룹</h1></div>${gpNote()}
     <div class="gp-stats">${gpStat("보낸 제안", `${d.sentN}건`)}${gpStat("이번 달", `${d.monthN}건`)}${gpStat("받은 안경원", `${d.shopsN}곳`)}</div>
-    <div class="gp-hd"><h2>보낸 기록</h2><p>보낼 당시의 그룹으로 표시됩니다.</p></div>
+    <div class="gp-hd"><h2>보낸 기록</h2></div>
     <ul class="gp-tbl"><li class="hd"><span>제품</span><span>안경원</span><span>보낸 날</span><span>그룹</span></li>${d.sent.map(row).join("")}</ul>`;
 }
 function groupsHTML() {
   const tabs = [["g", "그룹"], ["c", "그룹 변경"], ["h", "보낸 기록"]];
   const at = tabs.some(([k]) => k === gp.at) ? gp.at : "g";
-  return `<div class="wide gp"><nav class="gp-tabs" aria-label="안경원 그룹 화면">${tabs.map(([k, t]) => `<button type="button" data-gp="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>
-    ${{ g: gpPick, c: gpChange, h: gpSent }[at]()}</div>`;
+  // 제목은 맨 위(다른 화면과 같은 자리), 세부 탭은 제목 아래에 둡니다
+  const view = { g: gpPick, c: gpChange, h: gpSent }[at](), cut = view.indexOf("</h1></div>") + "</h1></div>".length;
+  return `<div class="wide gp">${view.slice(0, cut)}<nav class="gp-tabs" aria-label="안경원 그룹 화면">${tabs.map(([k, t]) => `<button type="button" data-gp="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>${view.slice(cut)}</div>`;
 }
 
 document.addEventListener("click", (e) => {

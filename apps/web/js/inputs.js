@@ -12,7 +12,7 @@ const inFrom = (w) => { const of = w === "b" ? DB.brand : S; if (!IN.from.has(of
 /* 강점 직접 쓰기. 보기에 없는 것을 한 줄씩 더합니다 */
 const own = (w) => (w === "b" ? DB.brand : S).own || [];
 const setOwn = (w, list) => { const of = w === "b" ? DB.brand : S; if (list.length) of.own = list; else delete of.own; };
-const ownHTML = (w) => `<div class="in-own"><label class="sr" for="own-${w}">강점 직접 쓰기</label><input id="own-${w}" data-own="${w}" type="text" maxlength="40" autocomplete="off" placeholder="${w === "b" ? "직접 쓰기. 예: 수리를 오래 맡아 드려요" : "직접 쓰기. 예: 코받침을 손으로 맞춰요"}"><button type="button" class="sub" data-in="own" data-v="${w}">추가</button></div>`;
+const ownHTML = (w) => `<div class="in-own"><label class="sr" for="own-${w}">강점 직접 쓰기</label><input id="own-${w}" data-own="${w}" type="text" maxlength="40" autocomplete="off" placeholder="${w === "b" ? "직접 쓰기 (예: 수리를 오래 맡아 드려요)" : "직접 쓰기 (예: 코받침을 손으로 맞춰요)"}"><button type="button" class="sub" data-in="own" data-v="${w}">추가</button></div>`;
 function inAddOwn(w) {
   const f = document.querySelector(`#own-${w}`), t = f.value.trim();
   f.value = "";
@@ -31,8 +31,8 @@ function formHTML() {
 
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
 const inRow = (k, cap, v, w) => {
-  const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, none = MUST.includes(k) ? "필수, 아직 없음" : "아직 없음"; IN.was[k] = v;
-  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
+  const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, need = MUST.includes(k), none = "-"; IN.was[k] = v;
+  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}${need ? '<span class="need-mark">*</span>' : ""}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
 };
 // 강점: 적은 값에서 바로 뽑습니다. 근거가 없는 말은 근거를 적어 달라고 알립니다. [강점, 근거, 직접 적은 것의 번호]
 function inStrong() {
@@ -55,14 +55,14 @@ const inAskHTML = () => { const k = inAsk(); return k ? `<div class="in-ask" rol
 function inLive(w) {
   const must = mustLeft(w).length;
   if (w === "b") {
-    const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"]], q = Object.fromEntries(BQ());
+    const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"], ...BPROF.map(([k, n]) => [k, n])], q = Object.fromEntries(BQ());
     const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
     const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
-    return `<h2>브랜드 정보 확인</h2>${must ? `<p class="in-left">필수 ${must}개가 남았습니다.</p>` : ""}${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button>${liveHTML()}`;
+    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button>${liveHTML()}`;
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
   return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    <button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 유형 고르기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+    <button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); };
@@ -78,8 +78,13 @@ function brandHTML() {
   if (!IN.brand) IN.brand = BMAIN.some((k) => k !== "site" && bGet(k)) ? "detail" : "file";
   const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
   // 제목과 탭은 왼쪽 위에, 정보 확인은 그 옆 맨 위에서 시작해 처음부터 모든 줄이 보이게 합니다
-  if (IN.brand === "detail") return `<div class="wide in brandchat">${inTwo(inHead("브랜드 정보") + tabs + ideaBarHTML() + brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
-  return `<div class="wide in"><div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}<div class="in-two">${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
+  // 두 단계 모두 제목 → 탭 순서로 같은 자리에 둡니다. 탭이 단계마다 위치를 바꾸지 않게 합니다
+  const head = `<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>`; // 두 단계의 문구 길이가 같아야 탭 높이가 같습니다
+  // 제목·탭은 왼쪽 열 맨 위에 둡니다. 오른쪽 칸은 그 줄에서 시작하므로 처음부터 화면 위에 온전히 보입니다
+  // 2단계: 제목·탭은 왼쪽 맨 위, 질문 칸은 그 아래, 브랜드 정보 확인은 질문 칸과 같은 줄에 둡니다
+  if (IN.brand === "detail") return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${head}${tabs}</div><div class="in-form">${ideaBarHTML()}${brandFormHTML()}</div><aside id="in-live" aria-label="브랜드 정보 확인">${inLive("b")}</aside></div></div>`;
+  // 파일 안내는 올리기 카드와 같은 줄(맨 위)에 맞춥니다
+  return `<div class="wide in"><div class="in-two in-file"><div class="in-lead">${head}${tabs}</div>${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
 }
 
 /* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */

@@ -16,12 +16,12 @@ const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52
 // DB 제품의 origin_status 코드를 화면 글자로 (ok/no/unsure 그대로 보이던 것을 고침)
 // 브랜드 이야기: brands.public_profile (긴 글). 브랜드관에는 전부, 제품 상세에는 앞부분만 보여 줍니다.
 const story = (pf, full) => {
-  if (!pf || !pf.story_long) return "";
+  if (!pf || !(pf.story_long || pf.history || pf.factory || pf.process || pf.quality || pf.philosophy)) return "";
   const li = (a) => (Array.isArray(a) ? a : []).filter(Boolean);
   const hist = li(pf.history).map((h) => `<li><b>${esc(h.year || "")}</b><span>${esc(h.event || "")}</span></li>`).join("");
   const proc = li(pf.process).map((h, i) => `<li><b>${String(i + 1).padStart(2, "0")} ${esc(h.step || "")}</b><span>${esc(h.detail || "")}</span></li>`).join("");
   const f = pf.factory || {}, q = pf.quality || {};
-  const fac = [["위치", f.location], ["규모", f.size], ["인원", f.staff], ["생산 능력", f.monthly_capacity_note]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  const fac = [["공장 소개", f.summary], ["위치", f.location], ["규모", f.size], ["인원", f.staff], ["생산 능력", f.monthly_capacity_note]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   const eq = li(f.equipment).map((e) => `<li>${esc(e)}</li>`).join("");
   const insp = li(q.inspection_steps).map((e) => `<li><b>${esc(e.stage || "")}</b><span>${esc(e.check || "")}</span></li>`).join("");
   const std = li(q.internal_standards).map((e) => `<li>${esc(e)}</li>`).join("");
@@ -32,10 +32,10 @@ const story = (pf, full) => {
   return `<div class="bstory">${head}
     ${pf.philosophy ? `<h3>만드는 생각</h3>${para(pf.philosophy)}` : ""}
     ${hist ? `<h3>걸어 온 길</h3><ol class="tl">${hist}</ol>` : ""}
-    ${fac ? `<h3>공장</h3><dl class="spec">${fac}</dl>${eq ? `<ul class="dots">${eq}</ul>` : ""}` : ""}
+    ${fac ? `<h3>공장</h3><dl class="spec">${fac}</dl>${eq ? `<ul class="bullets">${eq}</ul>` : ""}` : ""}
     ${proc ? `<h3>만드는 순서</h3><ol class="steps">${proc}</ol>` : ""}
     ${pf.materials_policy ? `<h3>소재를 고르는 기준</h3>${para(pf.materials_policy)}` : ""}
-    ${insp || q.defect_policy ? `<h3>품질 검사와 불량 대응</h3>${insp ? `<ol class="steps">${insp}</ol>` : ""}${para(q.defect_policy)}${std ? `<ul class="dots">${std}</ul>` : ""}` : ""}
+    ${insp || q.defect_policy ? `<h3>품질 검사와 불량 대응</h3>${insp ? `<ol class="steps">${insp}</ol>` : ""}${para(q.defect_policy)}${std ? `<ul class="bullets">${std}</ul>` : ""}` : ""}
     ${pf.design_team ? `<h3>디자인 팀</h3>${para(pf.design_team)}` : ""}
     ${pf.signature_lineup ? `<h3>대표 라인업</h3>${para(pf.signature_lineup)}` : ""}
     ${faq ? `<h3>자주 묻는 질문</h3>${faq}` : ""}</div>`;
@@ -254,7 +254,7 @@ function tree(base, cat, count) {
   const grp = (view, name) => `<a class="grp-link" href="#${view}"${base === view && !cat ? ' aria-current="page"' : ""}>${name}</a>`;
   return `<nav class="tree" aria-label="카테고리"><div class="tree-h"><span>카테고리</span><button type="button" class="x-btn" data-side aria-label="카테고리 닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`
     + ""
-    + `${grp("brands", "브랜드")}${TREE_SUB(base, cat, "brands", LIST.brands)}<hr>${grp("items", "제품")}${TREE_SUB(base, cat, "items", LIST.items)}`
+    + `${grp("picks", "AI 추천")}<hr>${grp("brands", "브랜드")}${TREE_SUB(base, cat, "brands", LIST.brands)}<hr>${grp("items", "제품")}${TREE_SUB(base, cat, "items", LIST.items)}`
     + (count === undefined ? "" : `<div class="sheet-f"><button type="button" class="hbtn primary" data-side>결과 ${count}개 보기</button></div>`) + `</nav>`;
 }
 const shownSide = (q = ".with-side") => [...document.querySelectorAll(q)].find((x) => x.offsetParent !== null); // 지금 보이는 화면의 카테고리 창 (숨은 화면의 것은 건너뜀)

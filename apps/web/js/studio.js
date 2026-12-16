@@ -145,7 +145,7 @@ function prompt() {
   if (S.step === "info") {
     if (S.follow.length) return { ...FOLLOW[S.follow[0]], place: "위에서 골라 주세요" };
     if (S.cur) return { ...Q[S.cur], skip: !["photo", "name"].includes(S.cur) };
-    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["type", "유형 고르기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
+    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["type", "상세페이지 보기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
     const left = ORDER.filter(isOpen).length;
     return { ask: "AI가 이렇게 정리했습니다. 맞나요?", hint: (left ? `답하지 않은 ${left}개는 빼거나 'Ask us'로 씁니다. ` : "") + "틀린 곳이 있으면 안경 주변의 글을 누르거나, 입력한 내용으로 돌아가 고치세요.", chips: [["ok", "맞아요", "go"], ["fix", "틀린 곳 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
   }
@@ -259,11 +259,12 @@ function go(step) {
 function approvePage() {
   if (approved()) return look("ready");
   if (S.photo) return go("share");
-  S.okPage = pageKey(); me("승인하기"); say(`${kvName(S.kind)}용을 승인했습니다.`);
+  S.okPage = pageKey(); me("승인하기"); say("상세페이지를 승인했습니다.");
   look("ready");
 }
 
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
+  floatMenu(false); // 페이지를 옮기면 떠 있는 메뉴를 닫습니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
   if (name !== view && !onPage()) foldSide(true); // 다른 페이지로 넘어가면 왼쪽 메뉴를 접습니다 (저장된 설정은 그대로)
   view = name; error = ""; render(); $("#full").scrollTop = top;
@@ -415,12 +416,16 @@ function pageText() {
   return { mat, w, colors, maker: ai?.brand?.length ? ai.brand.map(two) : maker, lead: ai?.lead ? two(ai.lead) : lead, short, sub: made[0], subKo: made[1], points: ai?.points?.length ? ai.points.map(two) : null, specs, terms };
 }
 
+let lastPageKey = "";
 function render() {
   const stop = gate(view || S.step);
   if (stop) { if (stop === "signup") sMode = "login"; view = stop; }
   const screen = view || (S.step === "page" && !DT.edit && !shared ? "detail" : S.step), rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   if (ED.cat && screen !== "cata") Object.assign(ED, { cat: false, of: null }); // 카탈로그를 고치다 다른 화면으로 가면 편집을 끝냄
   document.body.dataset.screen = screen; syncSide();
+  // 화면(페이지)이 바뀌면 떠 있는 메뉴를 닫습니다. 버튼으로 옮긴 경우도 포함합니다
+  const pageKey = `${screen}|${WS.open || ""}|${DB.at}`;
+  if (pageKey !== lastPageKey) { lastPageKey = pageKey; floatMenu(false); }
   ["list", "brand"].includes(screen) ? $("#mine").setAttribute("aria-current", "page") : $("#mine").removeAttribute("aria-current"); // 내 작업실 안에 있으면 위쪽 단추에 표시
   if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
@@ -675,6 +680,7 @@ function pinPanels() {
     const natural = el.getBoundingClientRect().top - full.getBoundingClientRect().top + full.scrollTop;
     el.style.position = "";
     if (getComputedStyle(el).position !== "sticky") return;
+    if (el.id === "in-live") return; // 브랜드 정보 확인은 CSS에서 화면 가운데에 둡니다
     // 브랜드 정보 확인은 처음 자리가 아래쪽이면 단추가 화면 밖으로 나가므로 위에 고정합니다
     el.style.top = `${el.id === "in-live" ? 16 : Math.max(0, Math.round(natural))}px`;
   });

@@ -24,6 +24,22 @@ function mallData(p) {
 const mlBrandVal = (k) => (DB.brand[k] === "skip" ? undefined : DB.brand[k]);
 const mallBrand = () => ({ name: DB.site.name || "브랜드 이름", motto: mlBrandVal("motto") ? mlSaid(MOTTOS, DB.brand.motto) : "", year: mlBrandVal("year") || "", story: mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "" });
 
+// 브랜드관 "브랜드 이야기"에 올릴 상세 소개 (brands.public_profile, save_brand_profile). 도매몰 mall.js story()가 읽는 모양입니다.
+// 값이 없는 칸은 null로 보내 도매몰에서도 지웁니다. 대표가 적은 글을 그대로 옮기고 AI가 새로 쓰지 않습니다 (brand_profile.js).
+function mallProfile() {
+  const L = (k) => bprofLines(bprofText(k)), has = (k) => L(k).length;
+  const story = mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "", quote = (mlBrandVal("quote") || "").slice(0, 120);
+  const text = (k) => (has(k) ? L(k).join("\n") : null);
+  return {
+    story_long: story || mlBrandVal("motto") || null, quote: quote || null,
+    philosophy: text("philosophy"),
+    history: has("history") ? L("history").map((l) => { const y = bprofYear(l); return { year: y ? y[0] : "", event: y ? y[1] : l }; }) : null,
+    process: has("process") ? L("process").map((l) => ({ step: bprofStep(l), detail: "" })) : null,
+    factory: has("factory") ? { summary: text("factory") } : null,
+    quality: has("quality") ? { defect_policy: text("quality") } : null,
+  };
+}
+
 /* 제품 표에 올릴 값 (products_v1.sql의 칸 이름). 묻지 않는 칸은 보내지 않아 비어 있습니다. */
 // 값은 분류 값 사전(vocab.js)의 값으로 저장합니다: 순티타늄은 티타늄 묶음, 베타티타늄은 "베타 티타늄"
 const ML_MATERIAL = { ti: ["티타늄", "베타 티타늄"], tiall: ["티타늄", "티타늄"], ac: ["아세테이트", "아세테이트"], mix: ["아세테이트", "티타늄"] };
@@ -40,6 +56,7 @@ function mallBody(p) {
       front_material: vocabMaterial(front) || front, temple_material: vocabMaterial(side) || side, material_group: mallData(p).group, weight_g: whole(a.weight), weight_with_lenses: { yes: true, no: false }[a.lenses] ?? null,
       selling_points: (a.pride || []).filter((x) => ["light", "flex"].includes(x)), // 근거가 필요한 말(피부, 안 부러짐)은 보내지 않음
       origin_status: a.origin || "", price_band: a.price || "", moq: whole(a.moq), lead_time_days: whole(a.lead), sample_policy: ["paid", "free"].includes(a.sample) ? a.sample : null },
+    profile: mallProfile(),
     colors: (a.colors || []).map((c, i) => ({ color_group: c, color_name: vocabOf("color", c) || mlSaid(COLORS, c), color_code: `C${i + 1}` })),
   };
 }
@@ -92,10 +109,10 @@ function mlSet(k, raw) {
 const mlShown = () => DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
 function mallHTML() {
   const list = mlShown();
-  if (!list.length) return `<div class="wide ml"><div class="head"><h1>안경원 도매몰</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
+  if (!list.length) return `<div class="wide ml"><div class="head"><h1>도매몰 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
-  return `<div class="wide ml"><div class="head"><h1>안경원 도매몰</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+  return `<div class="wide ml"><div class="head"><h1>도매몰 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
     <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 도매몰이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">
@@ -128,7 +145,7 @@ function mlGoHTML(st) {
   if (st === "wait") {
     if (!DB.site.name) return `<h2>아직 올릴 수 없습니다</h2><p>안경원이 어느 브랜드인지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="main" data-look="brand">브랜드 정보 적기</button></p>`;
     const [why, todo, to] = !confirmed() ? ["제품 정보를 먼저 확인해 주세요.", "정보 확인하기", "info"]
-      : S.kind !== "optician" ? [S.kind ? "도매몰에는 '안경 전문'용만 나옵니다. 안경 전문용 상세페이지를 하나 더 만들어 주세요." : "어디에 팔지 먼저 골라 주세요. '안경 전문'을 고르면 도매몰에 올릴 수 있습니다.", "유형 고르기", "type"]
+      : S.kind !== "optician" ? ["상세페이지를 먼저 만들어 주세요.", "상세페이지 만들기", "type"]
       : ["홍보물을 승인하면 올릴 수 있습니다.", "홍보물 보기", "page"];
     return `<h2>아직 올릴 수 없습니다</h2><p>${why}</p><p class="acts"><button type="button" class="main" data-item="${DB.at}" data-to="${to}">${todo}</button></p>`;
   }
@@ -234,7 +251,9 @@ async function mlPublish() {
   if (!mlMock()) try {
     body.images = await mlPhotos(p, me);
     body.page = { listing_type: "optician", copy: p.copy || {} };
-    ({ error } = await sb.rpc("publish_product", { body }));
+    const { profile, ...main } = body;
+    ({ error } = await sb.rpc("publish_product", { body: main }));
+    if (!error) try { await sb.rpc("save_brand_profile", { profile }); } catch { /* 브랜드 소개는 보조: 못 올려도 제품은 올라간 것입니다 */ }
   } catch (e) { error = e; }
   mlBusy = null;
   if (USER?.id !== me) return; // 올리는 사이에 로그아웃함

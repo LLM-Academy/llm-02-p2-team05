@@ -1150,7 +1150,7 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .ai-read .ai-tag { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-weight: 700; }
 .ai-read .ai-how { margin: 0; color: #525557; font-size: 16px; }
 .ai-manual { margin: 10px 0 0; padding: 10px 2px 0; border-top: 1px solid #e4e9ed; color: #525557; font-size: 15px; }
-.ai-manual .link { min-height: 36px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
+.ai-manual .link { min-height: 36px; padding: 0 2px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ai-read h2 { margin: 0 0 6px; } .ai-read h3 { margin: 20px 0 8px; font-size: 16px; }
 .ai-read .acts { margin-top: 16px; }
 .ai-read details { margin-top: 14px; } .ai-read summary { cursor: pointer; color: var(--steel); padding: 6px 0; }
@@ -1183,7 +1183,9 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .wear-set textarea { width: 100%; margin-top: 12px; padding: 12px 14px; font: inherit; line-height: 1.5; border: 1.5px solid var(--line); background: #fff; resize: vertical; }
 .wear-models img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; margin-bottom: 8px; }
 .wear-models b, .wear-models small { display: block; padding: 0 10px; font-size: 15px; } .wear-models small { font-size: 13px; color: var(--steel); }
-.wear-out { position: sticky; top: 24px; display: grid; gap: 16px; } .wear-out .acts { margin: 0; }
+/* 결과 칸은 준비 중·만드는 중·결과가 나와도 높이가 같게 최소 높이를 둡니다. 사진을 올리거나 결과가 나와도 위치가 밀리지 않습니다 */
+.wear-out { position: sticky; top: 24px; display: grid; gap: 16px; align-content: start; min-height: 640px; } .wear-out .acts { margin: 0; }
+.wear-set .bf-chips { min-height: 44px; }
 .wear-empty { display: grid; gap: 14px; justify-items: center; padding: 28px; background: var(--mist); color: var(--steel); text-align: center; } .wear-empty img { width: min(100%, 260px); }
 .wear-ref { margin: 0; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--steel); } .wear-ref img { width: 120px; height: 76px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 .wear-shots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -1507,6 +1509,8 @@ html.pc .home .hv-stage { min-height: 0; }
 .bc .bcards .bf-chips button { white-space: nowrap; }
 /* 브랜드 소개 글 칸: 왼쪽 제목 열을 건너 가로 전체를 씁니다 */
 :is(#bcards, #pform) .bf > textarea { width: 100% !important; max-width: none !important; }
+.bc .bcards .bf input, .bc .bcards .bf textarea { box-sizing: border-box; } /* 테두리가 칸 밖으로 튀어나오지 않게 */
+.bc .bcards .bf > .in-own:not(.bf-top):not(.bf-hint) { grid-column: 1 / -1; width: 100%; }
 @media (max-width: 720px) { .bc .bcards .bf { grid-template-columns: minmax(0, 1fr); } .bc .bcards .bf-chips { flex-wrap: wrap !important; max-width: 100%; } }
 /* 직접 쓰기 칸이 붙은 보기: 앞의 한 줄 묶음 규칙보다 우선 */ :is(#bcards, #pform) .bf-chips:has(+ input), :is(#bcards, #pform) .bf-chips:has(+ textarea) { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; min-width: 0; }
 /* 채움 표시: 질문 맨 앞 동그라미로 (빈 칸은 빈 동그라미, 채우면 금색 체크) */
@@ -1971,7 +1975,7 @@ body[data-screen="page"] main { position: relative; }
 .brandchat .bcards .bf { border-radius: 12px !important; }
 .brandchat #in-live { border-radius: 12px; }
 .brandchat #in-live [data-row] { border-radius: 8px; } /* 확인 상자 안 줄(이름 등)도 살짝 둥글게 */
-@media (min-width: 901px) { .brandchat #in-live { top: 16px; max-height: calc(100dvh - 116px); } } /* 스크롤해도 화면 안에 통째로 보이며 따라 내려옴 */
+@media (min-width: 901px) { .brandchat #in-live { top: 50%; transform: translateY(-50%); max-height: calc(100dvh - 140px); } } /* 스크롤해도 화면 안에 통째로 보이며 따라 내려옴 */
 .brandchat .bcards input, .brandchat .bcards textarea, .brandchat :is(#bcards, .bcards) .bf-chips button, .brandchat #in-live :is(button, li, .in-pick) { border-radius: 8px !important; }
 
 /* 계정 관리: 아이디·비밀번호 줄, 비밀번호 팝업, 회원 탈퇴 */
@@ -2179,7 +2183,7 @@ body[data-screen="page"] main { position: relative; }
 .ask-split .ws-box, .asks { border-radius: 8px; overflow: hidden; }
 
 /* 가입 동의: 데스크톱에서는 전체 동의부터 모든 항목을 한 줄로 */
-@media (min-width: 821px) { .auth .agree { flex-wrap: nowrap; justify-content: center; gap: 4px 14px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14.5px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
+@media (min-width: 821px) { .auth .agree { flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
 .ed-blocks { display: flex; gap: 8px; margin: 0 8px 0 0; padding: 0; list-style: none; }
 .ed-blocks li { display: flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
 .ed-blocks button { min-width: 28px; height: 28px; padding: 0; }
@@ -2200,3 +2204,15 @@ body[data-screen="page"] main { position: relative; }
 .be .be-cands button.on { border-color: var(--accent, #14181b); }
 .be .be-cands img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
 .be .be-cands small.ok { color: #24543a; } .be .be-cands small.warn { color: var(--check, #8a5a00); }
+
+/* 브랜드 상세 소개 (brand_profile.js): 연혁, 만드는 생각, 공장, 만드는 순서, 품질 */
+.page .binfo .bp { padding: 22px 0; border-top: 1px solid var(--pl); }
+.page .binfo .bp:first-child { border-top: 0; padding-top: 0; }
+.page .bp-body p { margin: 0 0 8px; line-height: 1.75; }
+.page .bp-tl, .page .bp-steps { margin: 0; padding: 0; list-style: none; }
+.page .bp-tl li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--pl); }
+.page .bp-tl li b { font-variant-numeric: tabular-nums; }
+.page .bp-tl li:only-child span:only-child { grid-column: 1 / -1; }
+.page .bp-steps { counter-reset: bp; }
+.page .bp-steps li { counter-increment: bp; display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pl); }
+.page .bp-steps li::before { content: counter(bp, decimal-leading-zero); font-weight: 700; color: var(--pa); }

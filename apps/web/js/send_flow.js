@@ -283,12 +283,12 @@ const sfTo = (v, t, ok) => `<button type="button" class="main" data-sf="at" data
 /* 1. 보낼 제품 */
 function sfStep1() {
   const d = DB.send, all = goodsList(), n = d.goods.length;
-  if (!all.length) return goodsEmpty("보낼 제품 고르기");
+  if (!all.length) return `<div class="head"><h1>안경원에 보내기</h1></div><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">제품 추가</button></p></div>`;
   const row = ([p, i]) => {
     const ok = kvOks(p).length > 0, m = mallData(p), name = esc(nameOf(p)), wait = kvMade(p).find((k) => !kvOk(p, k));
     return `<li class="${ok ? "" : "off"}"><label class="sf-pick"><input type="checkbox" data-sf-good="${i}"${d.goods.includes(p.id) ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b><small>${esc([p.a.material && m.short, m.weight && `${m.weight}g`].filter(Boolean).join(" · "))}</small></span></label><span class="sf-for">${kvMade(p).map((k) => kvChip(p, k)).join("") || "상세페이지가 아직 없습니다"}</span>${wait ? `<button type="button" class="sub" data-kv="${i}:${wait}" aria-label="${name} 승인하러 가기">승인하러 가기</button>` : "<span></span>"}</li>`;
   };
-  return `<div class="head"><h1>보낼 제품 고르기</h1></div><p class="tip">상세페이지를 승인한 제품을 하나 또는 여러 개 골라 주세요. 어떤 유형을 보낼지는 판매처에 맞춰 자동으로 정합니다.</p>
+  return `<div class="head"><h1>안경원에 보내기</h1></div><p class="tip">상세페이지를 승인한 제품을 하나 또는 여러 개 골라 주세요.</p>
     <ul class="sf-rows">${all.map(row).join("")}</ul>
     <label class="sf-cat"><input type="checkbox" data-sf-cat${d.cat ? " checked" : ""}${n ? "" : " disabled"}><span><b>카탈로그도 함께 보내기</b><small>${n ? `고른 제품 ${n}개와 브랜드 소개를 담은 인쇄용 PDF를 첨부 파일로 준비합니다. 메일 본문에는 이 칸과 상관없이 카탈로그가 늘 들어갑니다.` : "제품을 먼저 골라 주세요."}</small></span></label>
     ${sfBar(n ? `제품 ${n}개${d.cat ? "와 카탈로그 1권을" : "를"} 보냅니다.` : "", 0, sfTo(2, n ? "판매처 고르기" : "제품을 골라 주세요", n))}`;
@@ -305,9 +305,9 @@ function sfStep2() {
       const was = sfGot(x, f.p), log = !x.send && sfLog(x.id, f.p);
       return `<label class="${was ? "off" : ""}"><input type="checkbox" data-sf-fit="${esc(x.id)}" data-v="${f.p.id}"${got.includes(f.p) ? " checked" : ""}${was ? " disabled" : ""}><span><b>${esc(nameOf(f.p))}</b><small>${was ? `${dayText(was.sent_at || was.day)}에 이미 보냄` : `${esc(f.why)}${log ? `. ${dayText(log.day)}에도 준비함` : ""}`}</small></span></label>`;
     };
-    const why = (p) => `${esc(nameOf(p))}: ${kvOk(p, x.kind) ? "가격대와 주 손님이 달라 뺐습니다." : kvHas(p, x.kind) ? `${kvName(x.kind)}용이 아직 승인 전입니다.` : `${kvName(x.kind)}용이 없습니다. <button type="button" class="link" data-kv="${DB.items.indexOf(p)}:${x.kind}">만들기</button>`}`;
+    const why = (p) => `${esc(nameOf(p))}: ${kvOk(p, x.kind) ? "가격대와 주 손님이 달라 뺐습니다." : kvHas(p, x.kind) ? "상세페이지가 아직 승인 전입니다." : `상세페이지가 없습니다. <button type="button" class="link" data-kv="${DB.items.indexOf(p)}:${x.kind}">만들기</button>`}`;
     return `<li class="sf-shop${got.length ? " on" : ""}"><label class="sf-top"><input type="checkbox" data-sf-shop="${esc(x.id)}"${got.length ? " checked" : ""}${can ? "" : " disabled"}><span><strong>${esc(x.name)}</strong><small>${esc(x.what)}</small></span><em class="sp-level${x.n ? " high" : ""}">${x.n ? "잘 맞음" : "맞음"}</em></label>
-      <div class="sf-fits" role="group" aria-label="${esc(x.name)}에 보낼 제품"><h2>${kvName(x.kind)}용 상세페이지로 보냅니다</h2>${x.fits.map(row).join("")}${out.length ? `<p>${out.map(why).join("<br>")}</p>` : ""}${x.unknown?.length ? `<p>아직 모름: ${esc([].concat(x.unknown).join(", "))}</p>` : ""}</div>
+      <div class="sf-fits" role="group" aria-label="${esc(x.name)}에 보낼 제품"><h2>보낼 제품</h2>${x.fits.map(row).join("")}${out.length ? `<p>${out.map(why).join("<br>")}</p>` : ""}${x.unknown?.length ? `<p>아직 모름: ${esc([].concat(x.unknown).join(", "))}</p>` : ""}</div>
       <p class="sf-how">${x.send ? "여기서 바로 보냅니다" : "글과 파일을 받아 직접 보냅니다"}</p></li>`;
   };
   const fake = real ? (list.some((x) => !x.send) ? " 안경원 말고는 예시 판매처이며 실제 업체가 아닙니다." : "") : " 예시 판매처이며 실제 업체가 아닙니다.";
@@ -315,7 +315,7 @@ function sfStep2() {
     ${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}
     ${unmatched.length ? `<div class="mt-need"><p>안경원은 AI 매칭을 먼저 해야 제안할 수 있습니다: ${unmatched.map((p) => esc(nameOf(p))).join(", ")}</p><button type="button" class="sub" data-mt="go" data-v="${esc(unmatched[0].id)}">AI 매칭 하러 가기</button></div>` : ""}
     <div class="sp-band"><p><b>보낼 제품 ${goods.length}개</b>${goods.map((p) => `<span>${esc(nameOf(p))}</span>`).join("")}${d.cat ? "<span>카탈로그</span>" : ""}</p><button type="button" class="link" data-sf="at" data-v="1">${d.one ? "다른 제품도 함께 보내기" : "제품 바꾸기"}</button></div>
-    ${list.length ? `<ul class="sf-shops">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>다른 유형의 상세페이지를 만들면 더 많은 판매처가 나옵니다.</p></div>`}
+    ${list.length ? `<ul class="sf-shops">${list.map(card).join("")}</ul>` : `<div class="empty"><h2>조건에 맞는 판매처가 없습니다</h2><p>상세페이지를 승인한 제품을 더 고르면 더 많은 판매처가 나옵니다.</p></div>`}
     ${sfBar("아직 아무것도 보내지 않습니다.", 1, sfTo(3, on.length ? `${on.length}곳에 보낼 글 보기` : "보낼 곳을 골라 주세요", on.length))}`;
 }
 /* 3. 보낼 글 확인 */
@@ -373,8 +373,10 @@ function sendHTML() {
   const d = (DB.send ||= sfNew());
   d.goods = d.goods.filter((id) => { const p = sfItem(id); return p && kvOks(p).length; });
   if (!d.goods.length) Object.assign(d, { at: 1, sent: false }); else if (d.at > 2 && !sfPicked().length) d.at = 2;
-  // 단계는 오른쪽에 세로로 둡니다. 제목은 왼쪽 위에서 다른 화면과 같은 자리에 둡니다
-  return `<div class="wide kpage pt sf sf-wrap"><div class="sf-main">${[sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1]()}</div><nav class="sf-steps" aria-label="보내는 순서">${sfStepsHTML()}</nav></div>`;
+  // 제목은 다른 화면과 같은 자리(맨 위)에 두고, 단계는 제목 아래 가로 줄로 둡니다 (브랜드 정보와 같은 방식)
+  const step = [sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1](), cut = step.indexOf("</h1></div>") + "</h1></div>".length;
+  const head = step.slice(0, cut), body = step.slice(cut);
+  return `<div class="wide kpage sf">${head}<nav class="in-tabs sf-steps" aria-label="보내는 순서">${sfStepsHTML()}</nav><div class="sf-main">${body}</div></div>`;
 }
 function sfStepsHTML() { // 위쪽 순서 줄
   const d = (DB.send ||= sfNew()), can = (i) => !d.sent && !sfBusy && (i === 0 || (d.goods.length && (i === 1 || Object.values(d.shops).some((x) => x.length))));
@@ -461,7 +463,7 @@ function sentHTML() {
 function readyHTML() {
   const n = sfReady().length, i = DB.items.indexOf(S), wait = kvMade(S).filter((k) => !kvOk(S, k)), more = KINDS.filter(([k]) => !kvHas(S, k)).map(([, t]) => t);
   const card = (t, x, btn) => `<li><h2>${t}</h2><p>${x}</p>${btn}</li>`;
-  return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} ${kvName(S.kind)}용을 승인했습니다</h1></div><p class="tip">이어서 할 일을 골라 주세요.</p>
+  return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} 상세페이지를 승인했습니다</h1></div><p class="tip">이어서 할 일을 골라 주세요.</p>
     <p class="kv-chips">${kvMade(S).map((k) => kvChip(S, k)).join("")}</p><ul class="sf-next">
       ${wait.length ? card(`${kvName(wait[0])}용도 확인하기`, "같이 만든 상세페이지가 승인을 기다립니다.", `<button type="button" class="main" data-kv="${i}:${wait[0]}">보고 승인하기</button>`) : more.length ? card("다른 유형도 만들기", `${more.join(", ")}용을 더 만들 수 있습니다.`, `<button type="button" class="sub" data-do="type">유형 고르기</button>`) : ""}
       ${card("이 제품만 보내기", "판매처 고르기로 바로 이어집니다.", `<button type="button" class="${wait.length ? "sub" : "main"}" data-sf="one">판매처 고르기</button>`)}

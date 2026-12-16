@@ -60,7 +60,7 @@ function aiFacts(p = S) {
     put("대표가 직접 적은 강점", (S.own || []).join(", "));
     put("대표가 직접 적은 브랜드 강점", (DB.brand.own || []).join(", "));
     put("브랜드 이름", DB.site.name);
-    for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k], q.show(v)); }
+    for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k] || q.cap, q.show(v)); }
     return out;
   });
 }
@@ -72,7 +72,7 @@ const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : 
 
 /* 파일에서 정보 채우기 */
 const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv,.jpg,.jpeg,.png,.webp";
-const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해" };
+const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해", ...Object.fromEntries(BPROF.map(([k, n]) => [k, n])) };
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
 const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
@@ -81,11 +81,10 @@ function brandReadHTML() {
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>
       <span class="ai-tag">AI가 자동으로 채움</span>
       <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
-      <p class="ai-how">파일을 올리면 AI가 읽어 브랜드 정보를 채웁니다. 채운 뒤 확인하고 저장합니다.</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
       ${errHTML("read")}${offHTML("text")}</div>
-    <p class="ai-manual">파일이 없다면 <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+    <p class="ai-manual">파일이 없다면? <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
 }
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
@@ -377,7 +376,7 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
     j.dropped = r.dropped;
     inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
-    of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
+    of.log.push({ who: "agent", text: `상세페이지 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
 /* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
@@ -640,8 +639,12 @@ async function startAI() {
   full.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-ai]");
     if (!b || b.disabled) return;
+    // 착용샷 선택 단추를 누르면 아래 칸(모델·포즈 등)의 높이가 바뀝니다. 누른 단추가 같은 자리에 남도록 스크롤을 보정합니다.
+    const keep = b.dataset.ai.startsWith("w-") ? b.getBoundingClientRect().top : null;
     await aiClick(b.dataset.ai, b);
-    document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`)?.focus({ preventScroll: true });
+    const again = document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`);
+    if (keep !== null && again) full.scrollTop += again.getBoundingClientRect().top - keep;
+    again?.focus({ preventScroll: true });
   });
   full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; if (e.target.id === "w-note") AI.wear.note = e.target.value; liveTyping(e); });
   full.addEventListener("compositionstart", (e) => { e.target.dataset.typing = "1"; }); // 한글을 조합하는 중에는 저장하지 않음

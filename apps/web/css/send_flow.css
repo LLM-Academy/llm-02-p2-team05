@@ -4,15 +4,13 @@
 .sf small { display: block; font-size: 15px; font-weight: 400; color: #666e74; }
 .sf .kd-bar .acts { align-items: center; margin-left: auto; }
 .sf-rows, .sf-last, .sf-shops, .sf-next { list-style: none; margin: 0; padding: 0; }
-/* 보내기 화면: 본문 왼쪽, 단계는 오른쪽에 세로로 (제목 위치는 다른 화면과 같음) */
-.sf-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 40px; align-items: start; }
-.sf-steps ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+/* 보내기 화면: 제목 아래 가로 단계 줄 (브랜드 정보의 .in-tabs와 같은 모양) */
+.sf-steps ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; margin: 0; padding: 0; list-style: none; }
 .sf-steps li { display: block; }
-.sf-steps button { display: block; width: 100%; min-height: 48px; padding: 8px 14px; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; text-align: left; color: #525557; cursor: pointer; }
-.sf-steps button[aria-current] { border-left-color: #51626f; color: #14181b; font-weight: 700; }
+.sf-steps button { min-height: 48px; padding: 0 2px; font-size: 17px; font-weight: 600; color: #525557; }
+.sf-steps button[aria-current] { color: #14181b; font-weight: 700; box-shadow: inset 0 -3px #51626f; }
 .sf-steps button.done { color: #14181b; }
 .sf-steps button:disabled { color: #9aa2a7; cursor: default; }
-@media (max-width: 820px) { .sf-wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; } .sf-steps { order: -1; } .sf-steps ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sf-steps button { border-left: 0; border-bottom: 4px solid transparent; text-align: center; padding-inline: 6px; font-size: 15px; } .sf-steps button[aria-current] { border-bottom-color: #51626f; } }
 .sf-rows { border-top: 1px solid #aeb8bf; }
 .sf-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 200px 160px; align-items: center; gap: 20px; min-height: 88px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .sf-rows li > :last-child { justify-self: end; }

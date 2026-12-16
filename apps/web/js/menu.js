@@ -3,7 +3,7 @@
 // [키, 이름, 묶음 안 메뉴]
 const MENU_MAIN = [
   ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
-  ["ship", "보내기", [["groups", "안경원 그룹"], ["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
+  ["ship", "보내기", [["match", "AI 안경원 매칭"], ["groups", "안경원 그룹"], ["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
 ];
 const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
@@ -106,7 +106,7 @@ function goodHTML(p, i) {
           ${FORM.map(([t, ks]) => `<section><h2>${t}</h2><ul class="gd-rows">${ks.filter(needed).map(row).join("")}</ul></section>`).join("")}
           ${confirmed() ? `<p class="cat-note">정보를 고치면 정보 확인과 홍보물 승인을 다시 받습니다.</p>` : ""}
           <section><h2>이 제품으로 만든 것</h2><ul class="gd-made">
-            ${made("상세페이지", vers.length ? vers.map((k) => `${kvName(k)}용 ${kvOk(p, k) ? "승인함" : "승인 전"}`).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
+            ${made("상세페이지", vers.length ? vers.map((k) => (kvOk(p, k) ? "승인함" : "승인 전")).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
             ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : !confirmed() ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
             ${made("착용샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착용샷 만들기</button>`)}
             ${made("안경원 도매몰", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">도매몰에서 보기</button>`)}
