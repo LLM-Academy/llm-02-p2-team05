@@ -387,3 +387,4 @@
 | 2026-12-16 | `seongjihan-19` | feat/optical: 내 매장 화면 다듬기 | [#404](https://github.com/LLM-Academy/llm-02-p2-team05/pull/404) | [20261216_optical_my_page_polish.md](conversations/20261216_optical_my_page_polish.md) |
 | 2026-12-16 | `seongjihan-19` | feat/optical: 매장 정보 파일 올리기 아래 안내 박스로 바꾸기 | [#405](https://github.com/LLM-Academy/llm-02-p2-team05/pull/405) | [20261216_optical_upload_limits_box.md](conversations/20261216_optical_upload_limits_box.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 고객층 나이대 순서를 어린이·학생 먼저로 맞춤 | [#406](https://github.com/LLM-Academy/llm-02-p2-team05/pull/406) | [20261216_optical_age_order.md](conversations/20261216_optical_age_order.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 맞춤 추천에서 내 매장 세부 정보를 팝업으로 바로 고치기 | [#407](https://github.com/LLM-Academy/llm-02-p2-team05/pull/407) | [20261216_optical_shop_popup.md](conversations/20261216_optical_shop_popup.md) |
