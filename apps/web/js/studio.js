@@ -670,6 +670,7 @@ $("#full").addEventListener("submit", (e) => {
   if (e.target.id === "jform") submitJoin(e.target);
   if (e.target.id === "bizform") submitBiz(e.target);
   if (e.target.id === "pwform") submitPw(e.target);
+  if (e.target.id === "withdrawform") submitWithdraw(e.target);
   if (e.target.id === "qform") { const t = $("#qtext").value.trim(); if (t) submit(t); }
 });
 document.addEventListener("click", (e) => {
