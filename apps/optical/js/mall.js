@@ -284,14 +284,13 @@ function listPage(view, q) {
     return chips ? `<div class="fgroup">${g.h ? `<span class="fh">${g.h}</span>` : ""}${chips}</div>` : "";
   }).join("") : "";
   const panel = fchips ? `<div class="fpanel">${hasSel ? `<div class="fhead"><a class="chip-clear" href="${esc(listHref(view, { ...st, sel: {}, page: 1 }))}">초기화</a></div>` : ""}${fchips}</div>` : "";
-  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${view === "items" ? sortControl(view, st) : ""}</div>${iniBar}`;
+  // 정렬: 대분류(소분류 칩이 있는) 화면은 칩 아래 왼쪽에 두고, 그 밖의 제품 화면은 제목 줄 오른쪽에 둠
+  const underChips = cat && !word;
+  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${view === "items" && !underChips ? sortControl(view, st) : ""}</div>${iniBar}`;
+  const sortUnder = underChips ? `<div class="sort-under">${sortControl(view, st)}</div>` : "";
   let body;
-  if (cat && !word && !hasSel && !st.ini) { // 소분류를 골랐고 칩을 고르지 않았으면 값별 묶음으로 보여 줌
-    body = cat.groups.map((g) => g.vals.map((v) => {
-      const xs = sortBy(view, sortKeyOf(st), allOf(view).filter((o) => ofOf(view, g.k)(o).includes(v)));
-      return xs.length ? `<div class="sec"><h3 class="sec-h">${v}<span>${xs.length}개</span></h3>${view === "items" ? cards(xs) : `<ul class="btiles">${xs.map(brandTile).join("")}</ul>`}</div>` : "";
-    }).join("")).join("");
-  } else {
+  // 대분류(가격대·고객층·생산지·소재·디자인·용도 등)도 브랜드·제품 목록과 같이 12개씩 나눠 보여 줌 (이전·다음으로 넘김)
+  {
     const per = 12, pages = Math.max(1, Math.ceil(list.length / per)), page = Math.min(st.page, pages), mobile = small();
     const shown = mobile ? list.slice(0, page * per) : list.slice((page - 1) * per, page * per);
     const rows = !list.length ? (brandHits.length ? "" : empty("찾는 안경이 없습니다", "", link(listHref(view, { ...st, sel: {}, cat: "", page: 1 }), "조건 지우기", "main")))
@@ -300,7 +299,7 @@ function listPage(view, q) {
       + (pages > 1 && !mobile ? `<nav class="pager">${page > 1 ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page - 1 }))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${page < pages ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page + 1 }))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "")
       + (page < pages && mobile ? `<a class="more-btn" href="${esc(listHref(view, { ...st, page: page + 1 }))}">더 보기 (${list.length - shown.length}개)</a>` : "");
   }
-  return side(view, st.cat, `${head}${panel}${body}`, list.length);
+  return side(view, st.cat, `${head}${panel}${sortUnder}${body}`, list.length);
 }
 
 /* 홈 배너 (프로토타입 v2): 3장이 5초마다 넘어가고, 화살표·점으로 넘기거나 끌어서 넘김. 가리키고 있거나 끌 때는 멈춤 */
@@ -887,30 +886,28 @@ function detailBody(d, photos, x) {
   const lead = `${d.intro ? `<p class="lead">${esc(d.intro)}</p>` : ""}${pts}${d.material_note ? `<p>${esc(d.material_note)}</p>` : ""}${d.fit_tip ? `<p class="tip">${esc(d.fit_tip)}</p>` : ""}${more}`;
   // 상세 순서는 모든 제품 공통: 브랜드 로고 → 브랜드 소개 → 제품 이미지 → 제품 사양. 제품 설명과 접기 글은 그 뒤에 둡니다.
   // 제품마다 사진 배치 형태(템플릿)는 그대로 두고, 순서만 맞춥니다.
-  const CK = cks ? `<div class="ck-row">${cks}</div>` : "";
   const SPEC = `${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}`;
+  // 체크포인트 1개 → 사진 1개씩 세로로 (모든 형태 공통). 체크포인트보다 남은 사진은 각 형태의 배치로 이어서 보여 줌
+  const cps = bp.checkpoints || [];
+  const stack = cps.length ? `<div class="pair-stack">${cps.map((c, i) => `<div class="zig">${ck(c, i)}</div>${img(i, "wide")}`).join("")}</div>` : "";
+  const rest = (cls, imgCls = "") => (cps.length < photos.length ? `<div class="${cls}">${imgs(cps.length, imgCls)}</div>` : "");
   const body = {
-    // 가온아이: 브랜드 소개 → 체크포인트 → 사진 2열 → 사양
-    c_night_spec: () => `${hero}${CK}<div class="grid-2">${imgs()}</div>${SPEC}${lead}${care}`,
-    // 루미나: 사진과 체크포인트를 번갈아 한 줄씩 → 사양
-    d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${SPEC}${lead}${care}`,
-    // 다솜광학: 사진 3열 → 사양
-    // 체크포인트 1개 → 사진 1개씩 세로로. 체크포인트보다 남은 사진은 3열로 이어서 보여 줌
-    a_swiss_mono: () => {
-      const cps = bp.checkpoints || [];
-      const pairs = cps.map((c, i) => `<div class="zig">${ck(c, i)}</div>${img(i, "wide")}`).join("");
-      return `${hero}${cps.length ? `<div class="pair-stack">${pairs}</div>` : ""}${cps.length < photos.length ? `<div class="grid-3">${imgs(cps.length)}</div>` : ""}${SPEC}${lead}${care}`;
-    },
-    // 모아프레임: 가로로 넘겨 보는 사진 띠 → 사양
-    b_cobalt_pop: () => `${hero}${CK}<div class="rail">${imgs()}</div>${SPEC}${lead}${care}`,
-    // 빛결아이: 위쪽이 둥근 사진 2열 → 사양
-    c_atelier: () => `${hero}${CK}<div class="grid-2 arch">${imgs()}</div>${SPEC}${lead}${care}`,
-    // 소나무안경: 설계도 타일 (첫 사진은 가로 2칸) → 사양
-    b_blueprint: () => `${hero}${CK}<div class="bento-p">${photos.map((_, i) => img(i, i === 0 ? "span2" : "")).join("")}</div>${SPEC}${lead}${care}`,
-    // 하늘결: 번호 목록 타일 3열 → 사양
-    e_terra_index: () => `${hero}${CK}<div class="grid-3 idx">${photos.map((_, i) => `<div class="cell"><b>${String(i + 1).padStart(2, "0")}</b>${img(i)}</div>`).join("")}</div>${SPEC}${lead}${care}`,
-    // 유채아이웨어: 사진 한 장씩 전체 폭, 그다음 두 장씩 → 사양
-    a_gallery: () => `${hero}${photos.map((_, i) => img(i, i % 3 === 0 ? "wide" : "")).join("")}${SPEC}${lead}${care}`,
-  }[tpl] || (() => `${hero}${CK}${imgs()}${SPEC}${lead}${care}`);
+    // 가온아이: 브랜드 소개 → 체크포인트·사진 세로 → 남은 사진 2열 → 사양
+    c_night_spec: () => `${hero}${stack}${rest("grid-2")}${SPEC}${lead}${care}`,
+    // 루미나: 체크포인트·사진 세로 → 사양
+    d_wear_story: () => `${hero}${stack}${rest("", "wide")}${SPEC}${lead}${care}`,
+    // 다솜광학: 체크포인트·사진 세로 → 남은 사진 3열 → 사양
+    a_swiss_mono: () => `${hero}${stack}${rest("grid-3")}${SPEC}${lead}${care}`,
+    // 모아프레임: 체크포인트·사진 세로 → 남은 사진 띠 → 사양
+    b_cobalt_pop: () => `${hero}${stack}${rest("rail")}${SPEC}${lead}${care}`,
+    // 빛결아이: 체크포인트·사진 세로 → 남은 사진 2열 (위가 둥근) → 사양
+    c_atelier: () => `${hero}${stack}${rest("grid-2 arch")}${SPEC}${lead}${care}`,
+    // 소나무안경: 체크포인트·사진 세로 → 남은 사진 설계도 타일 (첫 사진은 가로 2칸) → 사양
+    b_blueprint: () => `${hero}${stack}${cps.length < photos.length ? `<div class="bento-p">${photos.slice(cps.length).map((_, k) => img(cps.length + k, k === 0 ? "span2" : "")).join("")}</div>` : ""}${SPEC}${lead}${care}`,
+    // 하늘결: 체크포인트·사진 세로 → 남은 사진 번호 타일 3열 → 사양
+    e_terra_index: () => `${hero}${stack}${cps.length < photos.length ? `<div class="grid-3 idx">${photos.slice(cps.length).map((_, k) => `<div class="cell"><b>${String(cps.length + k + 1).padStart(2, "0")}</b>${img(cps.length + k)}</div>`).join("")}</div>` : ""}${SPEC}${lead}${care}`,
+    // 유채아이웨어: 체크포인트·사진 세로 → 남은 사진은 한 장씩 전체 폭, 그다음 두 장씩 → 사양
+    a_gallery: () => `${hero}${stack}${photos.slice(cps.length).map((_, k) => img(cps.length + k, k % 3 === 0 ? "wide" : "")).join("")}${SPEC}${lead}${care}`,
+  }[tpl] || (() => `${hero}${stack}${rest("grid-2")}${SPEC}${lead}${care}`);
   return `<div class="pdp lay-${esc(tpl)}">${body()}</div>`;
 }
