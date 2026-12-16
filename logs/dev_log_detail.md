@@ -4851,3 +4851,20 @@
 - 미확인
     - | 4 | SQL 운영 적용 | 총괄 창이 적용 | 미확인 |
     - | 5 | 실제 이미지 생성과 원본 확인, 브라우저에서 순서 바꾸기·이력 저장 | 비용·실행 환경 필요 | 미확인 |
+
+### [#335](https://github.com/LLM-Academy/llm-02-p2-team05/pull/335) test/매칭: T1 시험과 가짜 50점·매칭 키·want/stock 고침
+
+- `so-jung0729` · `test/t1-matching` → `dev` · 10:04 병합 · 파일 12개 · +821 −23
+- 대화 기록: [20261216_t1_match_tests.md](conversations/20261216_t1_match_tests.md)
+- 변경 내용
+
+    - T1 매칭 시험: 브랜드 웹 E2E(`match_order_abc`, `match_stale_notice`), 안경원 웹 E2E(`brand_match_style_comfort`), 하네스(`shops_fit_first`, `shops_web_format_hits`, `brand_match_style_material`, `brand_match_reason_grounded`, `shops_want_stock_used`, `shops_missing_no_fake`). 채점은 `apps/server/tests/harness/checks_t1.py`.
+    - 고침: AI가 빠뜨린 안경원에 가짜 50점 없음(`tasks.py shops`, T1-06), 매칭 키에 안경원 목록(`match.js`, T1-07), `/ai/brands`에 want·stock(`recommend.js`, T1-05), 하네스 입력을 웹 모양으로(T1-02).
+    - 그룹핑 운영 T1-08~12는 `ready=False`(미구현).
+    - 공통 틀 최소 변경 2곳(총괄 허용): `run_harness.py`가 `checks_t*.py`를 읽는 확장 지점, `test_harness.py`가 GOOD 답 하나로 채점되는 종류만 돌림. 시험 이름이 세 곳에서 겹치지 않는 규칙 때문에 T1-03은 comfort=안경원 E2E, material=하네스로 나눔.
+    - 프롬프트·SQL 변경 없음.
+- 미확인
+    - | T1-02 shops_web_format_hits | 통과 (가짜 AI). 실제 AI 미확인 |
+    - | T1-03 comfort / material | comfort 통과(로컬 E2E), material 채점 통과(가짜 AI). 실제 AI 미확인 |
+    - | T1-04 shops_fit_first, brand_match_reason_grounded | 채점 통과(가짜 AI). 실제 AI 미확인 |
+    - | T1-05 shops_want_stock_used | 통과(가짜 AI). 실제 AI 미확인 |
