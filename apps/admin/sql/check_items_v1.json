@@ -372,6 +372,7 @@
    ],
    "case_names": [
     "page_list",
+    "agent_path_match_page_catalog",
     "page_reopen_same"
    ],
    "rule": "10/10",
