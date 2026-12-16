@@ -385,3 +385,4 @@
 | 2026-12-16 | `so-jung0729` | fix/웹: 카탈로그·상세페이지에서 병합 때 빠진 CSS 되살리기 | [#402](https://github.com/LLM-Academy/llm-02-p2-team05/pull/402) | [20261216_web_catalog_css_restore.md](conversations/20261216_web_catalog_css_restore.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 정렬을 제품과 같은 기준으로 바꾸고 최근 등록 순은 브랜드 가입 날짜로 | [#403](https://github.com/LLM-Academy/llm-02-p2-team05/pull/403) | [20261216_optical_brand_sort.md](conversations/20261216_optical_brand_sort.md) |
 | 2026-12-16 | `seongjihan-19` | feat/optical: 내 매장 화면 다듬기 | [#404](https://github.com/LLM-Academy/llm-02-p2-team05/pull/404) | [20261216_optical_my_page_polish.md](conversations/20261216_optical_my_page_polish.md) |
+| 2026-12-16 | `seongjihan-19` | feat/optical: 매장 정보 파일 올리기 아래 안내 박스로 바꾸기 | [#405](https://github.com/LLM-Academy/llm-02-p2-team05/pull/405) | [20261216_optical_upload_limits_box.md](conversations/20261216_optical_upload_limits_box.md) |

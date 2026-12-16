@@ -5981,3 +5981,18 @@
 - 미확인
     - | 8 | `apps/optical/tests/local` Python 테스트 통과 | 이 PC에 Python 없음 | 미확인 |
     - | 9 | 실제 Supabase 로그인 흐름에서 동작 | 데모 모드만 확인 | 미확인 |
+
+### [#405](https://github.com/LLM-Academy/llm-02-p2-team05/pull/405) feat/optical: 매장 정보 파일 올리기 아래 안내 박스로 바꾸기
+
+- `seongjihan-19` · `feat/optical-upload-limits-box` → `dev` · 17:58 병합 · 파일 3개 · +42 −3
+- 대화 기록: [20261216_optical_upload_limits_box.md](conversations/20261216_optical_upload_limits_box.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    매장 정보의 '글을 붙여 넣기' 아래 문장을 지우고, 브랜드 웹과 같은 회색 안내 박스(형식, 개수, 비밀 자료, 합계 4MB)를 넣었습니다. 파일 올리기와 매장 사진으로 분위기 읽기 버튼 사이에 간격 12px을 넣었습니다.
+
+    **왜 바꿨나**
+    화면 정리 요청을 반영했습니다. 올리기 안내를 브랜드 웹과 같은 모양으로 맞춥니다.
+- 미확인
+    - | 3 | `apps/optical/tests/local` Python 테스트 통과 | 이 PC에 Python 없음 | 미확인 |
+    - | 4 | 실제 Supabase 로그인 흐름에서 동작 | 데모 모드만 확인 | 미확인 |
