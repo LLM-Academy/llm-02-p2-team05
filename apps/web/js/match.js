@@ -107,7 +107,8 @@ const matchInput = (p) => withProduct(p, () => {
 });
 // 매칭에 꼭 필요한 것. 안경(가격대)과 브랜드(주 고객) 둘 다 있어야 합니다
 const matchMissing = (p) => [!PRICES.some((x) => x[0] === p.a.price) && "안경 가격대", !(Array.isArray(DB.brand.target) && DB.brand.target.length) && "브랜드의 주 고객"].filter(Boolean);
-const matchKey = (p) => sfHash(JSON.stringify(matchInput(p)));
+// 키에는 안경원 목록(번호와 적은 값)도 들어갑니다: 안경원이 늘거나 줄거나 매장 정보를 고치면 "다시 매칭" 안내가 뜹니다 (T1-07)
+const matchKey = (p) => sfHash(JSON.stringify([matchInput(p), matchPool().map(shopRow)]));
 const matchOf = (p) => (p.id && DB.match?.[p.id]) || null;
 const matchKeep = (p, said, ai) => { (DB.match ||= {})[mlId(p)] = { key: matchKey(p), ai, said }; };
 // 맞는 조건이나 문의가 있는 곳이 앞. 그 안에서는 안경→안경원, 안경원→안경 두 값의 조화평균 순
@@ -131,7 +132,7 @@ async function matchRun(p) {
   let ai = false;
   if (AI.text && !demo) {
     try {
-      for (let i = 0; i < pool.length; i += 50) for (const r of (await callAI("shops", { ...base, shops: pool.slice(i, i + 50).map(shopRow) })).picks) said[r.id] = { needs: r.needs, see: r.see, reason: r.reason, unknown: r.unknown }; // 서버는 한 번에 50곳
+      for (let i = 0; i < pool.length; i += 50) for (const r of (await callAI("shops", { ...base, shops: pool.slice(i, i + 50).map(shopRow) })).picks) if (r.judged !== false) said[r.id] = { needs: r.needs, see: r.see, reason: r.reason, unknown: r.unknown }; // 서버는 한 번에 50곳. AI가 판단하지 못한 곳(judged:false)은 점수도 선도 만들지 않음
       ai = true;
     } catch (e) { matchErr = e.message; }
   }

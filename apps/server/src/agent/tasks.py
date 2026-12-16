@@ -206,7 +206,8 @@ def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
     """판매처 매칭 AI: 목록의 모든 곳에 점수를 매겨 높은 순으로 돌려줍니다.
 
     AI는 글을 읽어야 하는 두 가지(needs, see)와 이유만 씁니다. 가격대·나이대 비교와 합치기는 코드가 합니다.
-    AI가 빠뜨린 곳은 모름(50)으로 넣고, 걸린 이유 문장은 지우되 그 판매처는 남깁니다."""
+    AI가 빠뜨린 곳은 점수를 매기지 않고(judged=False, needs·see·score는 None, fit은 "AI 판단 없음") 목록 끝에 남깁니다 (가짜 50점을 붙이지 않음).
+    걸린 이유 문장은 지우되 그 판매처는 남깁니다."""
     candidates = [{k: rules.mask(v)[:400] if isinstance(v, str) and k != "id" else v for k, v in c.items()} for c in candidates]  # 판매처가 적은 글은 모든 칸을 가리고 자름
     out = llm.ask("shops", {"facts": facts, "wants": wants, "shops": candidates}, {
         "picks": [{"id": "shops의 id", "needs": "0~100 숫자", "see": "0~100 숫자",
@@ -219,13 +220,17 @@ def shops(facts: dict[str, str], wants: dict, candidates: list[dict]) -> dict:
             said[p["id"]] = p
     picks = []
     for i, c in by_id.items():
+        price, age = _same(wants.get("가격대"), c.get("가격대")), _same(wants.get("나이대"), c.get("나이대"))
         p = said.get(i, {})
         text = {k: str(p.get(k) or "")[:120] for k in ("reason", "unknown")}
         if rules.bad_line(f"{text['reason']} {text['unknown']}", known):
             text = {"reason": "", "unknown": ""}
-        picks.append({"id": i, **match_scores(p.get("needs"), p.get("see"), _same(wants.get("가격대"), c.get("가격대")),
-                                               _same(wants.get("나이대"), c.get("나이대"))), **text})
-    picks.sort(key=lambda x: -x["score"])
+        if p.get("needs") is None and p.get("see") is None:  # AI가 이 곳의 점수를 안 줌(빠뜨림): 모름(50)으로 점수를 만들면 웹이 가짜 선을 그립니다
+            picks.append({"id": i, "judged": False, "needs": None, "see": None, "score": None, "shop_score": None, "brand_score": None,
+                          "price_hit": price, "age_hit": age, "fit": "AI 판단 없음", **text})
+            continue
+        picks.append({"id": i, "judged": True, **match_scores(p.get("needs"), p.get("see"), price, age), **text})
+    picks.sort(key=lambda x: (not x["judged"], -(x["score"] or 0)))  # 판단한 곳이 점수 순으로 앞, 못 한 곳은 뒤
     written = [p for p in picks if p["reason"]]
     bad, checked = review("shops", {"제품": facts, "원하는 판매처": wants, "판매처": [by_id[p["id"]] for p in written]},
                           [{"shop": p["id"], "text": p["reason"], "unknown": p["unknown"]} for p in written],
