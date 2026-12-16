@@ -17,6 +17,7 @@ AI 답 원문: --ai-out 파일(harness-out.json)에 {"cases": {시험 이름: {r
 """
 
 import argparse
+import base64
 import importlib.util
 import json
 import os
@@ -33,6 +34,7 @@ from src.agent import rules  # noqa: E402  서버와 같은 규칙으로 채점
 HERE = Path(__file__).resolve().parent
 CASES_DIR = HERE / "cases"
 SHARED = HERE / "shared.json"
+FIXTURES = HERE.parent / "fixtures"
 TRACK = re.compile(r"T\d{1,2}")
 
 
@@ -50,8 +52,12 @@ def login() -> str:
 
 def fill(value, data: dict):
     """"$facts"처럼 $로 시작하는 값을 cases 파일 위쪽 값으로 바꿉니다."""
+    if isinstance(value, str) and value.startswith("$photo:"):  # 시험 그림 파일 → base64 (apps/server/tests/fixtures/photos, 지어낸 그림)
+        return base64.b64encode((FIXTURES / "photos" / value[7:]).read_bytes()).decode()
     if isinstance(value, str) and value.startswith("$"):
         return data[value[1:]]
+    if isinstance(value, list):
+        return [fill(x, data) for x in value]
     if isinstance(value, dict):
         return {k: fill(v, data) for k, v in value.items()}
     return value
@@ -163,7 +169,7 @@ def run_case(client: httpx.Client, target: str, token: str, case: dict, data: di
     case["body"] = fill(case["body"], data)
     if extra := case.get("extra_facts"):
         case["body"]["facts"] = {**case["body"]["facts"], **extra}
-    facts = case["body"]["facts"]
+    facts = case["body"].get("facts", {})
     out = {"route": case["route"], "request": case["body"]}
     ref = meta(case, route=case["route"], output_ref=case["name"] if outs is not None else None)
     began = time.monotonic()

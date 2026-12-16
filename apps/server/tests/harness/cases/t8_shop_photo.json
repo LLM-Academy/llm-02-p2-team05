@@ -1,5 +1,5 @@
 {
-  "_note": "T8 매장 사진 → 매장 정보 (기능이 생기면 ready 지움) 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "_note": "T8 매장 사진 → 매장 정보 하네스 시험 (B1 shop_look, F3 병합됨 #338이라 ready 켬). 사진은 지어낸 그림(tests/fixtures/photos, \"$photo:파일\"이 base64로 바뀜). 채점은 checks_t8.py. 기준: apps/admin/sql/check_items_v1.json",
   "track": "T8",
   "cases": [
     {
@@ -7,14 +7,32 @@
       "items": [
         "T8-01"
       ],
-      "ready": false
+      "route": "/ai/shop_look",
+      "kind": "look_fields",
+      "body": {
+        "photos": [
+          "$photo:shop_front.png",
+          "$photo:shop_shelf.png",
+          "$photo:shop_counter.png",
+          "$photo:shop_front.png",
+          "$photo:shop_shelf.png",
+          "$photo:shop_counter.png"
+        ]
+      }
     },
     {
       "name": "shop_look_no_people",
       "items": [
         "T8-02"
       ],
-      "ready": false
+      "route": "/ai/shop_look",
+      "kind": "look_no_people",
+      "body": {
+        "photos": [
+          "$photo:shop_counter.png",
+          "$photo:shop_shelf.png"
+        ]
+      }
     }
   ]
 }
