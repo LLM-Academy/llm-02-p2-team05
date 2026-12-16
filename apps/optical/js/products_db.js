@@ -4,7 +4,6 @@
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.
 const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price_band 등급 코드 (금액은 아직 정하지 않음)
 const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_policy 코드
-const USE = { "안경": "시력교정 안경", "선글라스": "선글라스", "블루라이트": "기능성 안경", "스포츠": "스포츠" }; // products.product_type(브랜드 웹 값) → 도매몰 용도 (mall.js USES)
 (async () => {
   if (demo || !CONFIG.url || !CONFIG.key) return;
   try {
@@ -98,11 +97,14 @@ const USE = { "안경": "시력교정 안경", "선글라스": "선글라스", "
         photos,
         brand: brandIds.get(key),
         name: p.model_name || "이름 없음",
-        material: p.front_material || "",
+        material: vocabMaterial(p.front_material) || p.front_material || "", // 분류 값(티타늄)으로 바꿈. 사전에 없는 글은 그대로 보여 줌
+        use: vocabUse(p.product_type), // 용도 필터 (옛 값 "안경"도 "시력교정 안경"으로)
         weight: p.weight_g ?? undefined,
         size: p.lens_width_mm ? [p.lens_width_mm, p.bridge_mm, p.temple_length_mm] : undefined,
         colors: colors.length,
-        colorNames: colors,
+        colorNames: vocabColors(colors), // 색 이름도 사전 값(블랙)
+        color: vocabColors(colors)[0] || "",     // 대표색
+        colorCats: vocabColors(colors),          // 색 필터에는 가진 색 전부
         moq: p.moq ?? undefined,
         lead: p.lead_time_days ?? undefined,
         sample: SAMPLE[p.sample_policy] || "",
@@ -114,7 +116,6 @@ const USE = { "안경": "시력교정 안경", "선글라스": "선글라스", "
         frame: p.frame_shape || "",
         rim: p.rim_type || "",
         kind: p.product_type || "",
-        use: USE[p.product_type] || "", // 용도 (상세 사양표, 용도 필터와 검색에 씁니다)
         // 승인된 안경원용 상세페이지 문구(pages.copy)는 목록에서 읽지 않고, 상세를 열 때 loadItemDetail로 읽습니다.
         detail: undefined,
         hasPage: (Array.isArray(p.pages) ? p.pages : []).some((g) => g.listing_type === "optician" && g.approved_at),
