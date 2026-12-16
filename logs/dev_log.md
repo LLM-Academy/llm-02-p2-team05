@@ -393,3 +393,4 @@
 | 2026-12-16 | `pmj1124` | fix(web): 제품 파일 읽은 뒤 세부 정보로 넘어가고 여러 제품 등록 (피드백 10~15) | [#410](https://github.com/LLM-Academy/llm-02-p2-team05/pull/410) | 없음 |
 | 2026-12-16 | `pmj1124` | fix(web): 상세페이지 승인 뒤 도매몰 올리기 · 제품 홍보 · 다른 제품도 만들기 (피드백 16) | [#411](https://github.com/LLM-Academy/llm-02-p2-team05/pull/411) | 없음 |
 | 2026-12-16 | `pmj1124` | fix(web): 카탈로그 받기를 "다운로드 ▽" 하나로 (PDF · PNG · HTML) (피드백 19) | [#412](https://github.com/LLM-Academy/llm-02-p2-team05/pull/412) | 없음 |
+| 2026-12-16 | `pmj1124` | feat(web): 카탈로그 "계정에 저장하기" (피드백 20) | [#413](https://github.com/LLM-Academy/llm-02-p2-team05/pull/413) | 없음 |
