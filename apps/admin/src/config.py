@@ -45,13 +45,7 @@ TABLES = {  # 둘러볼 표: 사용자 id가 들어 있는 칸, 정렬할 칸
     "share_links": ((), "created_at"),
     "admin_members": (("user_id",), "added_at"),
 }
-HIDDEN = {  # 둘러보기에서 가리는 칸 (연락처, 공유 주소의 비밀 번호, 고객이 쓴 글)
-    "inquiries": ("contact",),
-    "members": ("phone", "person"),
-    "admin_members": ("email",),
-    "brands": ("email",),
-    "share_links": ("id", "body"),  # id가 곧 공유 주소의 비밀 번호, body는 사용자가 만든 글
-}
+HIDDEN = {"inquiries": ("contact",), "members": ("phone", "person"), "admin_members": ("email",)}  # 둘러보기에서 가리는 칸 (연락처)
 
 WORKFLOWS = {"e2e": "e2e.yml", "e2e_optical": "e2e_optical.yml", "harness": "ai-harness.yml", "review": "test-review.yml"}
 CHECK_ITEMS_FILE = ROOT / "sql" / "check_items_v1.json"  # 점검 기준 원본
