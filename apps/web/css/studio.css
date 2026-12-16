@@ -2022,7 +2022,7 @@ body[data-screen="page"] main { position: relative; }
 .brandchat .bcards .bf { border-radius: 12px !important; }
 .brandchat #in-live { border-radius: 12px; }
 .brandchat #in-live [data-row] { border-radius: 8px; } /* 확인 상자 안 줄(이름 등)도 살짝 둥글게 */
-@media (min-width: 901px) { .brandchat #in-live { top: 16px; max-height: calc(100dvh - 116px); } } /* 스크롤해도 화면 안에 통째로 보이며 따라 내려옴 */
+@media (min-width: 901px) { .brandchat #in-live { top: 50%; transform: translateY(-50%); max-height: calc(100dvh - 140px); } } /* 스크롤해도 화면 안에 통째로 보이며 따라 내려옴 */
 .brandchat .bcards input, .brandchat .bcards textarea, .brandchat :is(#bcards, .bcards) .bf-chips button, .brandchat #in-live :is(button, li, .in-pick) { border-radius: 8px !important; }
 
 /* 계정 관리: 아이디·비밀번호 줄, 비밀번호 팝업, 회원 탈퇴 */

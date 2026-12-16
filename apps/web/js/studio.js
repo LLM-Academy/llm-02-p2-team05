@@ -674,6 +674,7 @@ function pinPanels() {
     const natural = el.getBoundingClientRect().top - full.getBoundingClientRect().top + full.scrollTop;
     el.style.position = "";
     if (getComputedStyle(el).position !== "sticky") return;
+    if (el.id === "in-live") return; // 브랜드 정보 확인은 CSS에서 화면 가운데에 둡니다
     // 브랜드 정보 확인은 처음 자리가 아래쪽이면 단추가 화면 밖으로 나가므로 위에 고정합니다
     el.style.top = `${el.id === "in-live" ? 16 : Math.max(0, Math.round(natural))}px`;
   });
