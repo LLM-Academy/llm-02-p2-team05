@@ -64,7 +64,6 @@ python -m venv .venv
 | `POST /ai/summary` | 정보 요약: 근거 있는 강점을 개수 제한 없이 모두 찾고 꼭 넣을 내용도 고름 |
 | `POST /ai/look` | 사진 판독: 정면 사진을 올리자마자 종류, 테 모양, 림, 색, 소재(아세테이트·혼합·금속까지)를 짐작. 화면은 빈 칸만 채우고 "사진에서"로 표시 |
 | `POST /ai/strengths` | 브랜드 강점 추천: 강점 보기 5개 가운데 적은 정보에 근거가 있는 것을 3개까지 고름. 화면은 추천을 위에, 나머지는 접어 둠 |
-| `POST /ai/kind` | 유형(카테고리) 추천: 안경 전문 / 패션몰 / 종합몰 가운데 하나와 이유 |
 | `POST /ai/shops` | 판매처 매칭 (웹이 보낸 후보 전체에 점수와 이유. `needs`, `see`는 AI, 가격대·나이대 비교는 코드) |
 | `POST /ai/wishes_chat`, `/ai/want_photo`, `/ai/shop_look`, `/ai/shop_read`, `/ai/intro_draft`, `/ai/shop_picks`, `/ai/inquiry_draft` | 안경원 웹 AI 도우미 (B4 이야기로 찾는 안경, B7 사진으로 찾는 안경, B1 매장 사진 읽기, B2 자료·글 읽기, B3 소개글 초안, B5 샘플 문의 초안(초안만, 제품·색·글 길이·연락처·숫자를 코드가 확인), B6 카드별 맞춤 추천: 코드가 카드 조건으로 후보를 거르고 AI가 그 안에서 고른 뒤 코드·검수 AI가 근거를 다시 확인, AI가 안 되면 규칙 추천). 로그인 필요, 모두 `{out, source}`로 초안만 돌려주고 저장하지 않음. 값은 코드가 보기 목록(`shop_vocab.py`)·원문과 맞춰 걸러 냄. 쓴 글은 `rules.mask`로 연락처를 가린 뒤 AI에 보냄 |
 | `POST /ai/match` | 브랜드 매칭 (C1): 내 제품 1개 × 안경원 ≤10곳을 한 번에. 입력은 서버가 브랜드 로그인으로 DB에서 읽음 (`brand_match_inputs`). 카드마다 `fit_by_want`와 가장 맞는 카드 `best_want_id`, `fit_base`(카드 priority 가중치 1.0·0.85·0.7 적용), `interest`(0~15, 이력 없으면 0), `final = min(100, fit_base+interest)`. 전체의 avoid·카드 조건(무게·최소 주문·납기·종류)은 코드가 점수를 낮춤. 입력이 같은 곳은 `match_results` 저장본을 쓰고 모자란 곳만 AI에 묻음. AI가 안 되면 칸 맞춤 비율 규칙(저장 안 함). 기존 `/ai/shops`와 브라우저 매칭은 그대로 둠. SQL `sql/match_notes_v1.sql`, `sql/ai_calls_v11.sql` |
