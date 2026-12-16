@@ -661,8 +661,12 @@ async function startAI() {
   full.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-ai]");
     if (!b || b.disabled) return;
+    // 착용샷 선택 단추를 누르면 아래 칸(모델·포즈 등)의 높이가 바뀝니다. 누른 단추가 같은 자리에 남도록 스크롤을 보정합니다.
+    const keep = b.dataset.ai.startsWith("w-") ? b.getBoundingClientRect().top : null;
     await aiClick(b.dataset.ai, b);
-    document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`)?.focus({ preventScroll: true });
+    const again = document.querySelector(`[data-ai="${CSS.escape(b.dataset.ai)}"]`);
+    if (keep !== null && again) full.scrollTop += again.getBoundingClientRect().top - keep;
+    again?.focus({ preventScroll: true });
   });
   full.addEventListener("input", (e) => { if (e.target.id === "ai-note") AI.note = e.target.value; if (e.target.id === "w-note") AI.wear.note = e.target.value; liveTyping(e); });
   full.addEventListener("compositionstart", (e) => { e.target.dataset.typing = "1"; }); // 한글을 조합하는 중에는 저장하지 않음
