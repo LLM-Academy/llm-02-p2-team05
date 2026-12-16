@@ -3,16 +3,19 @@
 // 진짜 n8n에서의 동작을 증명하지는 않습니다. 연결·식·분기·반복 논리를 가짜 관리자 API(fake_admin_api.py)로 확인하는 용도입니다.
 //
 // 사용: FAKE_ROBOT_TOKEN=... node simulate_workflow.mjs <workflow.json> [--wait-seconds=1] [--set key=value ...]
-//   --set: 설정 노드의 자리표시자 주소 대신 쓸 값 (admin_url, web, optical, ai, rounds, run_wait_min, review_wait_min)을 웹훅 본문처럼 넣음
+//   --set: 웹훅 본문처럼 넣는 값 (워크플로가 받는 것만: name, commit_sha, rounds)
+//   --default: 설정 노드에 고정된 주소(admin_url, web, optical, ai)를 시험용 값으로 바꿈. 웹훅 본문으로는 주소를 못 바꾸게 막았기 때문
 import { readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));
 const waitSec = Number((args.find((a) => a.startsWith('--wait-seconds=')) || '=1').split('=')[1]);
 const body = Object.fromEntries(args.filter((a) => a.startsWith('--set=')).map((a) => a.slice(6).split(/=(.*)/s).slice(0, 2)));
-for (const k of ['rounds', 'run_wait_min', 'review_wait_min']) if (k in body) body[k] = Number(body[k]);
+if ('rounds' in body) body.rounds = Number(body.rounds);
+const defaults = Object.fromEntries(args.filter((a) => a.startsWith('--default=')).map((a) => a.slice(10).split(/=(.*)/s).slice(0, 2)));
 const TOKEN = process.env.FAKE_ROBOT_TOKEN || 'fake-test-token';
 const wf = JSON.parse(readFileSync(file, 'utf8'));
+for (const n of wf.nodes) if (n.name === '설정') for (const a of n.parameters.assignments.assignments) if (a.name in defaults) a.value = defaults[a.name];
 const byName = Object.fromEntries(wf.nodes.map((n) => [n.name, n]));
 const runs = {};           // 노드 이름 → [{branches: [[items]...]}...]
 const statics = {};

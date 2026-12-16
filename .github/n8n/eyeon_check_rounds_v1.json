@@ -35,55 +35,55 @@
             {
               "id": "s_admin_url",
               "name": "admin_url",
-              "value": "={{ $json.body?.admin_url || 'https://ADMIN_APP_URL.vercel.app' }}",
+              "value": "https://ADMIN_APP_URL.vercel.app",
               "type": "string"
             },
             {
               "id": "s_name",
               "name": "name",
-              "value": "={{ $json.body?.name || ('10회 점검 ' + $now.toFormat('yyyy-MM-dd HH:mm')) }}",
+              "value": "={{ String($json.body?.name || '').slice(0, 80) || ('10회 점검 ' + $now.toFormat('yyyy-MM-dd HH:mm')) }}",
               "type": "string"
             },
             {
               "id": "s_web",
               "name": "web",
-              "value": "={{ $json.body?.web || 'https://WEB_APP_URL.vercel.app' }}",
+              "value": "https://WEB_APP_URL.vercel.app",
               "type": "string"
             },
             {
               "id": "s_optical",
               "name": "optical",
-              "value": "={{ $json.body?.optical || 'https://OPTICAL_APP_URL.vercel.app' }}",
+              "value": "https://OPTICAL_APP_URL.vercel.app",
               "type": "string"
             },
             {
               "id": "s_ai",
               "name": "ai",
-              "value": "={{ $json.body?.ai || 'https://AI_SERVER_URL.vercel.app' }}",
+              "value": "https://AI_SERVER_URL.vercel.app",
               "type": "string"
             },
             {
               "id": "s_commit_sha",
               "name": "commit_sha",
-              "value": "={{ $json.body?.commit_sha || '' }}",
+              "value": "={{ String($json.body?.commit_sha || '').replace(/[^0-9a-f]/gi, '').slice(0, 40) }}",
               "type": "string"
             },
             {
               "id": "s_rounds",
               "name": "rounds",
-              "value": "={{ Number($json.body?.rounds || 10) }}",
+              "value": "={{ Math.min(10, Math.max(1, Number($json.body?.rounds) || 10)) }}",
               "type": "number"
             },
             {
               "id": "s_run_wait_min",
               "name": "run_wait_min",
-              "value": "={{ Number($json.body?.run_wait_min || 25) }}",
+              "value": "={{ 25 }}",
               "type": "number"
             },
             {
               "id": "s_review_wait_min",
               "name": "review_wait_min",
-              "value": "={{ Number($json.body?.review_wait_min || 60) }}",
+              "value": "={{ 60 }}",
               "type": "number"
             }
           ]

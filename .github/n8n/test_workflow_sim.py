@@ -39,8 +39,8 @@ def fake(request):
 
 
 def _simulate(port: int, rounds: int = 10) -> dict:
-    cmd = [NODE, str(HERE / "simulate_workflow.mjs"), str(WF), "--wait-seconds=0.02", f"--set=admin_url=http://127.0.0.1:{port}",
-           "--set=web=https://w.vercel.app", "--set=optical=https://o.vercel.app", "--set=ai=https://a.vercel.app", f"--set=rounds={rounds}"]
+    cmd = [NODE, str(HERE / "simulate_workflow.mjs"), str(WF), "--wait-seconds=0.02", f"--default=admin_url=http://127.0.0.1:{port}",
+           "--default=web=https://w.vercel.app", "--default=optical=https://o.vercel.app", "--default=ai=https://a.vercel.app", f"--set=rounds={rounds}"]
     out = subprocess.run(cmd, env=os.environ | {"USE_WEBHOOK": "1"}, capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)["summary"]
@@ -66,6 +66,8 @@ def test_workflow_structure_and_no_secret():
     text = WF.read_text(encoding="utf-8")
     assert "X-Robot-Token" not in text and "ghp_" not in text and "sk-" not in text
     # 부르는 경로는 허용된 것뿐 (done_criteria_v2 6-4): /api/data, /api/tests/otp 같은 것은 없음
+    # 웹훅 본문(누구나 보낼 수 있음)으로 열쇠가 가는 주소를 바꿀 수 없어야 함
+    assert not any(k in text for k in ("body?.admin_url", "body?.web", "body?.optical", "body?.ai"))
     for bad in ("/api/data", "/api/tests/otp", "/api/reviews", "/api/team", "/api/ai"):
         assert bad not in text
 
@@ -94,3 +96,14 @@ def test_three_blocked_rounds_in_a_row_stop(fake):
     s = _simulate(fake)
     assert "3번 연속" in s["stopped"] and len(s["lines"]) == 4
     assert [c["status"] for c in _state(fake)["campaigns"].values()] == ["stopped"]
+
+
+@pytest.mark.skipif(not NODE, reason="node 없음")
+def test_webhook_body_cannot_redirect_the_token(fake):
+    """웹훅 본문의 admin_url은 무시되고 설정 노드의 주소로만 열쇠가 감 (SSRF·열쇠 유출 방지)."""
+    cmd = [NODE, str(HERE / "simulate_workflow.mjs"), str(WF), "--wait-seconds=0.02", f"--default=admin_url=http://127.0.0.1:{fake}",
+           "--default=web=https://w.vercel.app", "--default=optical=https://o.vercel.app", "--default=ai=https://a.vercel.app",
+           "--set=admin_url=http://127.0.0.1:1", "--set=rounds=99"]
+    out = subprocess.run(cmd, env=os.environ | {"USE_WEBHOOK": "1"}, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert len(json.loads(out.stdout)["summary"]["lines"]) == 10      # rounds=99는 10으로 제한
