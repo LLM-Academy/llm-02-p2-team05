@@ -2,7 +2,7 @@ name: 웹 배포 (Vercel)
 
 # apps/web/(화면)과 apps/server/(AI 서버)를 한 Vercel 프로젝트에 배포합니다. Vercel GitHub 연동(조직 소유자 승인 필요) 대신 Vercel CLI를 씁니다.
 # 방식: Vercel 문서 "Deploying from CLI" (vercel pull → vercel build → vercel deploy --prebuilt)
-# - dev로 가는 PR: 미리보기 배포, PR에 주소 댓글
+# - dev로 가는 PR: AI 서버 테스트만 합니다. 미리보기 배포는 하지 않습니다 (Vercel 무료 플랜 하루 배포 100회 한도, 2026-12-16)
 # - main: 운영 배포 (자동 승격은 병합 뒤 이 워크플로를 직접 실행)
 # 필요한 Secrets (저장소 관리자가 1회): VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
 # Root Directory(apps/web)는 Vercel 프로젝트 설정에서 가져옵니다 (vercel pull).
@@ -26,7 +26,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write   # 미리보기 주소 댓글
 
 # 같은 브랜치의 배포가 겹치면 앞의 것을 취소합니다.
 concurrency:
@@ -58,12 +57,15 @@ jobs:
 
       # vercel build가 Python(AI 서버) 패키지를 설치할 때 uv를 씁니다. 없으면 빌드가 실패합니다.
       - name: uv 설치
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: pip install -q uv
 
       - name: Vercel CLI 설치
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: npm install --global vercel@latest
 
       - name: 배포 환경 정하기 (main이면 운영, 그 밖은 미리보기)
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         id: target
         run: |
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
@@ -75,30 +77,26 @@ jobs:
           fi
 
       - name: Vercel 프로젝트 설정 가져오기
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: vercel pull --yes --environment=${{ steps.target.outputs.env }} --token="$VERCEL_TOKEN"
 
       # Vercel 환경 변수 SUPABASE_PUBLISHABLE_KEY를 씁니다. 없으면 로그인 없이 시안으로 배포합니다.
       - name: 로그인 공개 키 넣기
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: python3 .github/scripts/set_login_key.py ".vercel/.env.${{ steps.target.outputs.env }}.local"
 
       - name: AI 서버를 웹에 합치기
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: python3 .github/scripts/add_server_to_web.py
 
       - name: 빌드
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         run: vercel build ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN"
 
       - name: 배포
+        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
         id: deploy
         run: |
           url=$(vercel deploy --prebuilt ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN")
           echo "url=${url}" >> "$GITHUB_OUTPUT"
           echo "배포 (${{ steps.target.outputs.env }}): ${url}" >> "$GITHUB_STEP_SUMMARY"
-
-      # 같은 PR에 push할 때마다 댓글이 늘지 않게, 마지막 댓글을 고쳐 씁니다.
-      - name: PR에 미리보기 주소 남기기
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none \
-            --body "Vercel 미리보기: ${{ steps.deploy.outputs.url }} (커밋 ${{ github.event.pull_request.head.sha }})"
