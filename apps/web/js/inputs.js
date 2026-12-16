@@ -12,7 +12,7 @@ const inFrom = (w) => { const of = w === "b" ? DB.brand : S; if (!IN.from.has(of
 /* 강점 직접 쓰기. 보기에 없는 것을 한 줄씩 더합니다 */
 const own = (w) => (w === "b" ? DB.brand : S).own || [];
 const setOwn = (w, list) => { const of = w === "b" ? DB.brand : S; if (list.length) of.own = list; else delete of.own; };
-const ownHTML = (w) => `<div class="in-own"><label class="sr" for="own-${w}">강점 직접 쓰기</label><input id="own-${w}" data-own="${w}" type="text" maxlength="40" autocomplete="off" placeholder="${w === "b" ? "직접 쓰기. 예: 수리를 오래 맡아 드려요" : "직접 쓰기. 예: 코받침을 손으로 맞춰요"}"><button type="button" class="sub" data-in="own" data-v="${w}">추가</button></div>`;
+const ownHTML = (w) => `<div class="in-own"><label class="sr" for="own-${w}">강점 직접 쓰기</label><input id="own-${w}" data-own="${w}" type="text" maxlength="40" autocomplete="off" placeholder="${w === "b" ? "직접 쓰기 (예: 수리를 오래 맡아 드려요)" : "직접 쓰기 (예: 코받침을 손으로 맞춰요)"}"><button type="button" class="sub" data-in="own" data-v="${w}">추가</button></div>`;
 function inAddOwn(w) {
   const f = document.querySelector(`#own-${w}`), t = f.value.trim();
   f.value = "";
@@ -32,7 +32,7 @@ function formHTML() {
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
 const inRow = (k, cap, v, w) => {
   const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, need = MUST.includes(k), none = "-"; IN.was[k] = v;
-  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}${need ? "*" : ""}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
+  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}${need ? '<span class="need-mark">*</span>' : ""}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
 };
 // 강점: 적은 값에서 바로 뽑습니다. 근거가 없는 말은 근거를 적어 달라고 알립니다. [강점, 근거, 직접 적은 것의 번호]
 function inStrong() {
@@ -80,8 +80,9 @@ function brandHTML() {
   // 제목과 탭은 왼쪽 위에, 정보 확인은 그 옆 맨 위에서 시작해 처음부터 모든 줄이 보이게 합니다
   // 두 단계 모두 제목 → 탭 순서로 같은 자리에 둡니다. 탭이 단계마다 위치를 바꾸지 않게 합니다
   const head = `<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>`; // 두 단계의 문구 길이가 같아야 탭 높이가 같습니다
-  if (IN.brand === "detail") return `<div class="wide in brandchat">${head}${tabs}${inTwo(ideaBarHTML() + brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
-  return `<div class="wide in">${head}${tabs}<div class="in-two">${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
+  // 제목·탭은 왼쪽 열 맨 위에 둡니다. 오른쪽 칸은 그 줄에서 시작하므로 처음부터 화면 위에 온전히 보입니다
+  if (IN.brand === "detail") return `<div class="wide in brandchat">${inTwo(`<div class="in-main">${head}${tabs}${ideaBarHTML()}${brandFormHTML()}</div>`, "b", "브랜드 정보 확인")}</div>`;
+  return `<div class="wide in"><div class="in-two"><div class="in-main">${head}${tabs}${readHTML()}</div><aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
 }
 
 /* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */

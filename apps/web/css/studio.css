@@ -1150,7 +1150,7 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .ai-read .ai-tag { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-weight: 700; }
 .ai-read .ai-how { margin: 0; color: #525557; font-size: 16px; }
 .ai-manual { margin: 10px 0 0; padding: 10px 2px 0; border-top: 1px solid #e4e9ed; color: #525557; font-size: 15px; }
-.ai-manual .link { min-height: 36px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
+.ai-manual .link { min-height: 36px; padding: 0 2px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ai-read h2 { margin: 0 0 6px; } .ai-read h3 { margin: 20px 0 8px; font-size: 16px; }
 .ai-read .acts { margin-top: 16px; }
 .ai-read details { margin-top: 14px; } .ai-read summary { cursor: pointer; color: var(--steel); padding: 6px 0; }
@@ -1509,6 +1509,8 @@ html.pc .home .hv-stage { min-height: 0; }
 .bc .bcards .bf-chips button { white-space: nowrap; }
 /* 브랜드 소개 글 칸: 왼쪽 제목 열을 건너 가로 전체를 씁니다 */
 :is(#bcards, #pform) .bf > textarea { width: 100% !important; max-width: none !important; }
+.bc .bcards .bf input, .bc .bcards .bf textarea { box-sizing: border-box; } /* 테두리가 칸 밖으로 튀어나오지 않게 */
+.bc .bcards .bf > .in-own:not(.bf-top):not(.bf-hint) { grid-column: 1 / -1; width: 100%; }
 @media (max-width: 720px) { .bc .bcards .bf { grid-template-columns: minmax(0, 1fr); } .bc .bcards .bf-chips { flex-wrap: wrap !important; max-width: 100%; } }
 /* 직접 쓰기 칸이 붙은 보기: 앞의 한 줄 묶음 규칙보다 우선 */ :is(#bcards, #pform) .bf-chips:has(+ input), :is(#bcards, #pform) .bf-chips:has(+ textarea) { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; min-width: 0; }
 /* 채움 표시: 질문 맨 앞 동그라미로 (빈 칸은 빈 동그라미, 채우면 금색 체크) */
