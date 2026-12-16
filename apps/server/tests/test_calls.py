@@ -151,7 +151,7 @@ def saved(monkeypatch):
         calls.add("gemini", "small", "ok", 0.0, prompt="summary")
         return {"done": True}
     monkeypatch.setattr(tasks, "summary", summary)
-    monkeypatch.setattr(tasks, "copy", lambda facts, shop: summary(facts))
+    monkeypatch.setattr(tasks, "copy", lambda facts, shop, *rest: summary(facts))
     return got
 
 

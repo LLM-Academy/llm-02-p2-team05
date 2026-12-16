@@ -179,3 +179,142 @@ def test_sql_adds_only_two_columns():
     assert "products add column if not exists analysis jsonb" in text and "brands add column if not exists frame jsonb" in text
     assert "drop table" not in text.lower() and "drop column" not in text.lower()
     assert rules  # import 사용
+
+
+# ----- A5 promo_plan (F2 2단계) -----
+PLAN_FACTS = {"무게": "12g", "소재": "아세테이트", "story": "대구에서 만듭니다"}
+GOOD_PLAN = {"message": "가볍게 하루 종일 쓰는 아세테이트 안경", "angle": "출근길 거울 앞의 가벼움",
+             "proof": [{"point": "무게 12g", "evidence": ["무게"]}, {"point": "근거 없는 말", "evidence": ["없는이름"]}, {"point": "소재 이야기", "evidence": []}],
+             "sections": ["hero", "wear", "wear", "없는구역", "spec", "story"], "avoid": ["소재 이름 단정", "연락처 a@b.com"],
+             "image_needs": [{"view": "front", "why": "첫 화면"}, {"view": "아무거나", "why": "x"}, {"view": "front", "why": "겹침"}]}
+
+
+def test_promo_plan_keeps_only_grounded_and_known_values(monkeypatch, db):
+    asked = fake_llm(monkeypatch, GOOD_PLAN)
+    r = run_agent("promo_plan", {"facts": PLAN_FACTS, "frame": {"tone": "담백"}, "strengths": ["가벼운 착용감"]})
+    b = r.out["brief"]
+    assert r.source == "ai" and asked[0][0] == "promo_plan"
+    assert [p["point"] for p in b["proof"]] == ["무게 12g"]  # 근거 없는 것·없는 이름은 버림
+    assert b["sections"] == ["hero", "wear", "spec", "story"]  # 겹침·모르는 구역 제거
+    assert b["image_needs"] == [{"view": "front", "why": "첫 화면"}]
+    assert b["avoid"] == ["소재 이름 단정"]  # 연락처가 든 줄은 버림
+
+
+def test_promo_plan_drops_numbers_not_in_facts(monkeypatch, db):
+    fake_llm(monkeypatch, {**GOOD_PLAN, "message": "무게 99g의 최고 안경", "angle": "가벼운 장면"})
+    b = run_agent("promo_plan", {"facts": PLAN_FACTS}).out["brief"]
+    assert b["message"] == "" and b["angle"] == "가벼운 장면"
+
+
+def test_promo_plan_too_few_sections_get_default(monkeypatch, db):
+    fake_llm(monkeypatch, {**GOOD_PLAN, "sections": ["hero"]})
+    assert run_agent("promo_plan", {"facts": PLAN_FACTS}).out["brief"]["sections"] == ["hero", "features", "detail", "spec", "story"]
+
+
+def test_promo_plan_fallback_and_masking(monkeypatch, db):
+    asked = fake_llm(monkeypatch, {**GOOD_PLAN})
+    run_agent("promo_plan", {"facts": {"story": "문의 a@b.com", "무게": "12g"}, "frame": {"story": "010-1234-5678"}})
+    assert "a@b.com" not in str(asked[0][1]) and "010-1234-5678" not in str(asked[0][1])
+    fake_llm(monkeypatch, llm.AIError("한도"))
+    r = run_agent("promo_plan", {"facts": PLAN_FACTS})
+    assert r.source == "fallback" and r.out["brief"]["proof"] == [] and len(r.out["brief"]["sections"]) >= 3
+
+
+def test_promo_plan_route_and_kind():
+    assert client.post("/ai/promo_plan", json={"facts": PLAN_FACTS, "kind": "mail"}).status_code == 422  # 지금은 상세페이지만
+
+
+def test_copy_receives_brief_and_frame_only_when_given(monkeypatch):
+    from src.agent import tasks
+    seen = []
+
+    def ask(name, data, shape, **kw):
+        seen.append((name, data))
+        return {"lead": None, "sub": None, "points": [], "brand": [], "ads": []} if name == "copy" else {"problems": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    tasks.copy({"무게": "12g"}, {})
+    tasks.copy({"무게": "12g"}, {}, brief={"message": "연락 a@b.com"}, frame={"tone": "따뜻"})
+    plain, planned = seen[0][1], next(d for n, d in seen[1:] if n == "copy")
+    assert "brief" not in plain and "frame" not in plain  # 예전 호출은 그대로
+    assert planned["frame"] == {"tone": "따뜻"} and "a@b.com" not in str(planned["brief"])
+
+
+def test_promo_briefs_sql_is_owner_only():
+    text = (SQL.parent / "promo_briefs_v1.sql").read_text(encoding="utf-8")
+    assert "enable row level security" in text and "revoke all on public.promo_briefs from anon, authenticated" in text
+    assert "brand_id = (select auth.uid())" in text and "x.brand_id = me" in text  # 읽기도 쓰기도 본인 것만
+    assert "insert" not in text.split("grant select")[1].split("create or replace function")[0]  # 웹에 직접 쓰기 권한 없음
+    assert "version <= v - 10" in text
+
+
+def test_web_plans_before_copy_and_saves_brief():
+    web = Path(__file__).resolve().parents[2] / "web" / "js"
+    ai, link = (web / "ai.js").read_text(encoding="utf-8"), (web / "mall_link.js").read_text(encoding="utf-8")
+    assert 'callAI("promo_plan"' in ai and "await aiPlan(of)" in ai and "save_promo_brief" in link
+
+
+# ----- A7 design: 구역 표기(data-block) -----
+from src.agent import tasks  # noqa: E402
+
+PAGE = ('<section class="a"><p data-slot="x">1</p></section><section class="b" data-block="WRONG!"><img data-photo="p"></section>'
+        '<section class="c"><section class="inner"></section></section><section class="d"></section>')
+
+
+def test_top_sections_ignore_nested():
+    assert len(rules.top_sections(PAGE)) == 4 and len(rules.top_sections('<section><section></section></section>')) == 1
+
+
+def test_bad_blocks_catches_missing_wrong_and_duplicate():
+    assert rules.bad_blocks(PAGE)
+    assert rules.bad_blocks('<section data-block="hero"></section><section data-block="hero"></section>')
+    assert rules.bad_blocks('<section data-block="hero"></section><section data-block="spec"></section>') == ""
+    assert rules.bad_blocks("<div>구역 없음</div>") == ""
+
+
+def test_mark_blocks_fills_in_brief_order_and_keeps_good_names():
+    html = tasks.mark_blocks('<section data-block="story"></section>' + PAGE, ["hero", "story", "wear", "spec"])
+    keys = [rules.BLOCK_ATTR.search(m.group(0)).group(1) for m in rules.top_sections(html)]
+    assert keys == ["story", "hero", "wear", "spec", "extra"]  # 이미 바른 story는 두고, 나머지는 기획안 순서, 모자라면 extra
+    assert rules.bad_blocks(html) == ""
+    again = tasks.mark_blocks(html, ["hero"])
+    assert again == html  # 두 번 해도 같음
+
+
+def test_mark_blocks_numbers_extra_sections():
+    html = tasks.mark_blocks("<section></section><section></section><section></section>", [])
+    assert [rules.BLOCK_ATTR.search(m.group(0)).group(1) for m in rules.top_sections(html)] == ["extra", "extra2", "extra3"]
+
+
+def test_check_rules_blocks_option():
+    out = {"html": PAGE}
+    assert [p.code for p in rules.check_rules(out, blocks=("html",))] == ["bad_blocks"]
+    assert rules.check_rules({"html": tasks.mark_blocks(PAGE)}, blocks=("html",)) == []
+
+
+def test_design_marks_blocks_only_with_brief(monkeypatch):
+    css = "a{color:#111}" * 30
+    html = "".join(f'<section class="s{i}"><h2 data-slot="t{i}"></h2><img data-photo="p{i}"></section>' for i in range(4))
+    calls = []
+
+    def ask(name, data, shape, **kw):
+        calls.append((name, data))
+        if name == "review":
+            return {"problems": []}
+        if name == "design_pick":
+            return {"tpl": "c", "why": ""}
+        return {"plan": "p", "css": css, "html": html, "why": "w", "missed": "", **{k: (v[0] if isinstance(v, tuple) else "#112233") for k, v in tasks.LOOK.items()}}
+    monkeypatch.setattr(llm, "ask", ask)
+    plain = tasks.design({}, {})
+    assert "data-block" not in plain["html"] and "blocks" not in plain  # 기획안이 없으면 예전과 같음
+    planned = tasks.design({}, {}, brief={"sections": ["hero", "features", "wear", "spec"], "angle": "연락 a@b.com"}, frame={"tone": "따뜻"}, analysis={"mood": ["단정"]})
+    assert planned["blocks"] == ["hero", "features", "wear", "spec"] and 'data-block="hero"' in planned["html"]
+    sent = [d for n, d in calls if n == "design"][-1]
+    assert sent["frame"] == {"tone": "따뜻"} and "a@b.com" not in str(sent["brief"]) and sent["analysis"] == {"mood": ["단정"]}
+
+
+def test_design_prompt_and_web_know_blocks():
+    prompt = (Path(llm.__file__).parent / "prompts" / "design.md").read_text(encoding="utf-8")
+    assert "data-block" in prompt and "brief.sections" in prompt
+    web = Path(__file__).resolve().parents[2] / "web" / "js"
+    assert "dataset.block" in (web / "free.js").read_text(encoding="utf-8")
+    assert 'callAI("design"' in (web / "ai.js").read_text(encoding="utf-8") and "briefOf(of) || await aiPlan(of)" in (web / "ai.js").read_text(encoding="utf-8")
