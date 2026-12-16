@@ -219,6 +219,15 @@ def test_check_items_are_mirrored_into_table(team, client, db):
     assert len(db.tables["check_items"]) == len(checkdata.file_items()) == 50 or len(db.tables["check_items"]) == len(checkdata.file_items())
 
 
+def test_home_without_and_with_campaign(team, client, db):
+    h = as_user(app, "viewer").get("/api/home").json()
+    assert h["campaign"] is None and len(h["tracks"]) == 10 and h["todo"] == []
+    cid = new_campaign(client)
+    h = as_user(app, "owner").get("/api/home").json()
+    assert h["campaign"]["id"] == cid and h["campaign"]["rounds_done"] == 0
+    assert {t["track"] for t in h["tracks"] if t["main"]} == {"T1", "T2", "T3", "T5"}
+
+
 def test_keys_status_shows_only_set_flags(team, client, robots):
     out = as_user(app, "owner").get("/api/team/keys/status")
     text = out.text

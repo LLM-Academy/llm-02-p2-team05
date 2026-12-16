@@ -1,12 +1,12 @@
 // EyeOn 관리자 화면. 모든 값은 글자(textContent)로만 넣습니다. 오류 문구·사용자 데이터를 HTML로 해석하지 않습니다.
-// 파일 순서: admin.js(바탕·AI·데이터·테스트 화면) → screens_team.js(팀) → boot.js(시작)
+// 파일 순서: admin.js(바탕·AI·데이터·테스트 화면) → screens_checks.js(홈·점검·검토) → screens_team.js(팀) → boot.js(시작)
 "use strict";
 
 const CFG = window.ADMIN_CONFIG || {};
 const sb = CFG.url && CFG.key && window.supabase ? window.supabase.createClient(CFG.url, CFG.key) : null;
 const $ = (s) => document.querySelector(s);
 const view = $("#view");
-let MENU = "ai", TAB = "dashboard";
+let MENU = "home", TAB = "overview";
 let tick = null; // 대시보드를 다시 부르는 타이머
 
 // 작은 도우미
@@ -93,13 +93,14 @@ const can = (...roles) => roles.flat().includes(ME?.role);
 
 // 메뉴: [탭 키, 이름, 볼 수 있는 역할(없으면 모두)]. 역할에 없는 탭·단추는 숨깁니다 (서버가 다시 확인).
 const MENUS = {
-  checks: { label: "점검", tabs: [["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"]] },
+  home: { label: "홈", tabs: [["overview", "완료 현황"]] },
+  checks: { label: "점검", tabs: [["list", "점검"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"]] },
   ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"]] },
   data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
   team: { label: "팀", tabs: [["members", "팀원"], ["keys", "열쇠", OWNER]] },
 };
 // 메뉴 목록에는 없지만 주소로 열리는 화면 → 어느 탭이 켜져 보이나
-const HIDDEN_TABS = {};
+const HIDDEN_TABS = { "checks/matrix": "list" };
 const visibleTabs = (menu) => MENUS[menu].tabs.filter((t) => !t[2] || can(t[2]));
 
 // 오른쪽 판 (표의 줄·칸을 누르면 열림). Esc로 닫음
@@ -125,7 +126,7 @@ function parseHash() {
 }
 let lastHash = "";
 window.addEventListener("hashchange", () => { if (ME && location.hash !== lastHash) goHash(); });
-function goHash() { const { menu, tab, arg } = parseHash(); go(MENUS[menu] ? menu : "ai", tab, arg); }
+function goHash() { const { menu, tab, arg } = parseHash(); go(MENUS[menu] ? menu : "home", tab, arg); }
 
 function buildMenu() {
   const nav = $("#menu");
@@ -138,7 +139,7 @@ function buildSub(menu, tab) {
 }
 
 async function go(menu, tab, arg) {
-  if (!MENUS[menu]) { menu = "ai"; tab = "dashboard"; arg = undefined; }
+  if (!MENUS[menu]) { menu = "home"; tab = "overview"; arg = undefined; }
   if (!visibleTabs(menu).some((t) => t[0] === tab) && !HIDDEN_TABS[`${menu}/${tab}`]) { tab = visibleTabs(menu)[0][0]; arg = undefined; }
   MENU = menu; TAB = tab;
   clearTimeout(tick);
@@ -197,7 +198,7 @@ async function enter() {
   $("#rolehint").hidden = ME.role !== "viewer";
   $("#rolehint").textContent = ME.role === "viewer" ? "보기 역할: 읽기만 됩니다." : "";
   buildMenu();
-  if (location.hash) goHash(); else go("ai", "dashboard");
+  if (location.hash) goHash(); else go("home", "overview");
 }
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
