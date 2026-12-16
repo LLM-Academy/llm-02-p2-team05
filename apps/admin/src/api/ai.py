@@ -135,23 +135,42 @@ def quality(days: int = Query(7, ge=1, le=30)):
 
 
 # 지금: 누가 어느 AI를 돌리고 있는지 (ai_runs, apps/server/sql/ai_runs_v1.sql)
-AGENTS = {  # 기능 주소 → 화면에 보일 이름 (apps/server/src/agent/tasks.py)
+AGENTS = {  # 기능 주소 → 화면에 보일 이름. 주소 목록은 apps/server/src/api/*.py 의 라우터 [확인 필요: 새 기능이 생기면 여기에도 추가]
     "/ai/read": "파일 읽기 (제품·브랜드 정보)",
     "/ai/summary": "요약 (강점·고객)",
     "/ai/shops": "판매처 추천",
-    "/ai/kind": "유형 추천",
     "/ai/live": "적는 동안 확인",
-    "/ai/brands": "브랜드·안경 추천 (안경원)",
     "/ai/look": "사진 판독 (테 모양·소재)",
+    "/ai/photo_analyze": "사진 분석",
+    "/ai/frame": "프레임 정리",
+    "/ai/promo_plan": "홍보물 기획",
     "/ai/strengths": "브랜드 강점 추천",
     "/ai/copy": "문구 쓰기·검수",
+    "/ai/block_text": "블록 문구",
     "/ai/design": "상세페이지 디자인",
+    "/ai/ideas": "아이디어",
+    "/ai/catalog": "카탈로그 만들기",
     "/ai/message": "영업 문구",
     "/ai/chat": "대화 (기획 AI)",
     "/ai/wear": "착용 사진",
-    "/ai/catalog": "카탈로그 만들기",
-    "/ai/ideas": "브랜드 내세울 점 추천",
+    "/ai/match": "판매처 맞춤",
+    "/ai/inquiry_digest": "문의 요약",
+    "/ai/group/add": "묶음 추가",
+    "/ai/group/regroup": "묶음 다시 나누기",
+    "/ai/group/catalog": "묶음 카탈로그",
+    "/ai/group/mail": "묶음 메일",
+    "/ai/brands": "브랜드·안경 추천",
+    "/ai/wishes_chat": "원하는 안경 대화",
+    "/ai/want_photo": "원하는 사진 분석",
+    "/ai/shop_look": "매장 사진 판독",
+    "/ai/intro_draft": "소개 글 초안",
+    "/ai/shop_read": "매장 정보 읽기",
+    "/ai/shop_picks": "매장 맞춤 안경 추천",
+    "/ai/inquiry_draft": "문의 글 초안",
 }
+# 기능이 어느 웹에서 쓰이는지: 서버 파일 기준 (shop_ai.py와 /ai/brands = 안경원 웹, 나머지 ai.py·brand_ai.py·brand_group.py = 브랜드 웹). 실행 기록에는 부른 웹이 남지 않음 [확인 필요]
+OPTICAL_ROUTES = {"/ai/brands", "/ai/wishes_chat", "/ai/want_photo", "/ai/shop_look", "/ai/intro_draft", "/ai/shop_read", "/ai/shop_picks", "/ai/inquiry_draft"}
+app_of = lambda route: "optical" if route in OPTICAL_ROUTES else "web"
 ACTIVE_MIN = 5   # 최근 몇 분 안에 AI를 쓴 사람을 "접속"으로 봄
 STALE_SEC = 330  # AI 서버 최대 실행 300초(apps/server/vercel.json) + 여유. 넘도록 running이면 끝을 못 남긴 것 ("끊김")
 
@@ -178,17 +197,21 @@ def live():
             return r["status"]
         return "running" if (now - _ts(r["started_at"])).total_seconds() < STALE_SEC else "lost"
 
-    agents = {route: {"route": route, "name": name, "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0} for route, name in AGENTS.items()}
+    agents = {route: {"route": route, "name": name, "app": app_of(route), "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0, "last_ok": None} for route, name in AGENTS.items()}
     times: dict[str, list[int]] = defaultdict(list)  # 기능별로 끝난 실행이 걸린 시간(ms)
     users: dict[str, dict] = {}
     recent_cut = now - timedelta(minutes=ACTIVE_MIN)
     for r in rows:
         st = state(r)
-        a = agents.setdefault(r["route"], {"route": r["route"], "name": r["route"], "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0})
+        a = agents.setdefault(r["route"], {"route": r["route"], "name": r["route"], "app": app_of(r["route"]), "running": 0, "today": 0, "errors": 0, "lost": 0, "ok": 0, "last_ok": None})
         a["today"] += 1
         a["ok"] += st == "ok"
-        if st == "ok" and r.get("ms_total") is not None:
-            times[r["route"]].append(r["ms_total"])
+        if st == "ok":
+            end = r.get("ended_at") or r["started_at"]
+            if a["last_ok"] is None or end > a["last_ok"]:
+                a["last_ok"] = end  # 마지막으로 성공한 시각
+            if r.get("ms_total") is not None:
+                times[r["route"]].append(r["ms_total"])
         a["running"] += st == "running"
         a["errors"] += st == "error"
         a["lost"] += st == "lost"
