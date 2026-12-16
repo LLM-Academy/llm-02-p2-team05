@@ -384,3 +384,14 @@ def test_no_secret_values_in_config_js_or_pages(team, client, robots):
     for secret in ("secret-value-never-shown", "report-token", "n8n-token", "review-token"):
         assert secret not in cfg
     assert "secret-value-never-shown" not in client.get("/api/status").text
+
+
+def test_browse_masks_brand_email_and_share_link_secret(client, db):
+    """둘러보기에서 브랜드 이메일, 공유 주소의 비밀 번호(id)와 사용자가 만든 글은 가려진다."""
+    db.tables["brands"] = [{"id": "b1", "name": "지어낸 브랜드", "email": "maker@example.test", "updated_at": "2026-12-16T00:00:00Z"}]
+    db.tables["share_links"] = [{"id": "0123456789abcdef", "kind": "page", "body": "고객이 쓴 글", "created_at": "2026-12-16T00:00:00Z"}]
+    brands = client.get("/api/data/table/brands").json()
+    links = client.get("/api/data/table/share_links").json()
+    assert "maker@example.test" not in str(brands) and brands["rows"][0]["name"] == "지어낸 브랜드"
+    assert "0123456789abcdef" not in str(links) and "고객이 쓴 글" not in str(links)
+    assert links["rows"][0]["kind"] == "page" and set(links["hidden"]) == {"id", "body"}
