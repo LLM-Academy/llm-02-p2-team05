@@ -88,7 +88,7 @@ function openBlockEdit(i, kind) {
     busy = true; msg = ""; draw();
     try {
       const slots = Object.fromEntries(Object.entries(text).map(([k, v]) => [k, { en: v.en, ko: v.ko }]));
-      const r = await callAI("block_text", { facts: aiFacts(), shop: shopFacts(), block: info.key, slots, note });
+      const r = await callAI("block_text", { facts: aiFacts(), shop: pageShop(), block: info.key, slots, note });
       for (const l of r.lines || []) if (text[l.slot]) text[l.slot] = { en: l.en, ko: l.ko };
       msg = (r.lines?.length ? `${r.lines.length}칸을 다시 썼습니다. 읽어 보고 '이 구역에 적용'을 눌러 주세요.` : "바꿀 수 있는 글이 없었습니다.") + (r.dropped?.length ? ` 근거가 맞지 않아 뺀 글 ${r.dropped.length}칸은 그대로 둡니다.` : "") + (r.checked ? "" : " 검수 AI가 확인하지 못했습니다.");
     } catch (e) { msg = esc(e.message); }

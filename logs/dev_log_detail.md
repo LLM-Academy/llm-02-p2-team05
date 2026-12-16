@@ -6392,3 +6392,62 @@
 
     **왜 바꿨나**
     #431로 `presentation`에 올린 같은 자료를 `dev`에도 두기 위해서입니다 (발표 자료 규칙). `presentation/20261218/`에 이미 있던 구성안·근거 보충자료·이미지도 함께 들어옵니다.
+
+### [#434](https://github.com/LLM-Academy/llm-02-p2-team05/pull/434) docs/에이전트: 작업 창 프롬프트와 인수인계 자료 추가
+
+- `so-jung0729` · `docs/agent-window-prompts-2` → `dev` · 02:41 병합 · 파일 6개 · +1230 −0
+- 대화 기록: [20261216_agent_window_prompts.md](conversations/20261216_agent_window_prompts.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    작업 창별 프롬프트, 총괄 창 프롬프트, 붙여넣기용 프롬프트(v1·v2), 인수인계 자료를 추가했습니다.
+
+    **왜 바꿨나**
+    워크트리 `check-design`에 커밋되지 않고 남아 있던 파일을 최신 `dev` 기준으로 옮겼습니다. 옛 브랜치는 `dev`보다 423커밋 뒤처져 있어 그 위에 커밋하면 `dev`의 변경을 되돌리게 됩니다.
+- 미확인
+    - | 1 | 프롬프트 내용이 현재 설계와 맞는다 | 읽기 검토 | 미확인 |
+
+### [#435](https://github.com/LLM-Academy/llm-02-p2-team05/pull/435) feat/DB: 안경원 후보 적재 SQL·스크립트와 제외 목록 추가
+
+- `so-jung0729` · `feat/db-shop-candidates-2` → `dev` · 02:43 병합 · 파일 5개 · +260 −1
+- 대화 기록: [20261216_shop_candidates.md](conversations/20261216_shop_candidates.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 후보 적재 SQL과 적재 스크립트를 추가하고, 적재에서 제외된 후보 목록 CSV를 추가했습니다. 설계 문서에 한 줄을 고쳤습니다.
+
+    **왜 바꿨나**
+    워크트리 `shop-candidates`에 커밋되지 않고 남아 있던 파일을 최신 `dev` 기준으로 옮겼습니다. 옛 브랜치는 `dev`보다 102커밋 뒤처져 있었습니다.
+- 미확인
+    - | 1 | SQL이 오류 없이 실행된다 | 테스트 DB에서 실행 | 미확인 |
+    - | 2 | 적재 스크립트가 제외 목록과 맞게 동작한다 | 스크립트 실행 후 결과 대조 | 미확인 |
+
+### [#436](https://github.com/LLM-Academy/llm-02-p2-team05/pull/436) feat/웹: 그룹별 페이지 구성과 카탈로그 맞춤 화면 반영
+
+- `so-jung0729` · `feat/web-page-by-group-2` → `dev` · 02:43 병합 · 파일 30개 · +642 −133
+- 대화 기록: [20261216_page_by_group.md](conversations/20261216_page_by_group.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    그룹별 페이지 구성과 카탈로그 맞춤 화면 변경을 반영했습니다. 새 파일 `catalog_fit.js`가 추가됐고, 스튜디오·발송 흐름·카탈로그·AI 호출 관련 파일이 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `page-compose`에 커밋되지 않고 남아 있던 최신 UI 작업입니다. 옛 브랜치는 `dev`보다 114커밋 뒤처져 있어, 충돌 3파일(`README.md`, `copy.md`, `menu.css`)은 워크트리 최신 쪽을 택해 해결했습니다.
+- 미확인
+    - | 1 | 그룹별 페이지가 화면에 뜬다 | 로컬 웹 실행 후 확인 | 미확인 |
+    - | 2 | 서버 테스트가 통과한다 | `test_promo.py`, `test_t4_catalog.py` 실행 | 미확인 |
+
+### [#437](https://github.com/LLM-Academy/llm-02-p2-team05/pull/437) test/하네스: 체크 프레임 시험 틀과 케이스 자료 반영
+
+- `so-jung0729` · `test/tests-check-frame-2` → `dev` · 02:47 병합 · 파일 10개 · +293 −274
+- 대화 기록: [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    체크 프레임 시험 틀(하네스)과 케이스 자료를 반영했습니다. 하네스 실행 스크립트, 리포트 스크립트, 워크플로, 시험 케이스 JSON(t1~t9), 시험 자료(fixtures)가 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `test-check-frame`에 커밋되지 않고 남아 있던 변경입니다. 옛 브랜치는 `dev`보다 413커밋 뒤처져 있어 충돌이 많았습니다. 그래서 워크트리의 최신 파일로 덮어썼습니다.
+- 미확인
+    - | 1 | 하네스가 로컬에서 실행된다 | `run_harness.py` 실행 | 미확인 |
+    - | 2 | 워크플로가 CI에서 통과한다 | CI 실행 결과 확인 | 미확인 |

@@ -30,7 +30,7 @@ class In(BaseModel):
     analysis: dict = Field(default={}, max_length=12)  # A3 결과
     strengths: list[str] = Field(default=[], max_length=10)
     kind: Literal["detail", "catalog"] = "detail"
-    group: dict = Field(default={}, max_length=8)  # 카탈로그만: {label, trait, lead_card: {label, summary}, products: [제품 이름]}
+    group: dict = Field(default={}, max_length=8)  # 카탈로그: {label, trait, lead_card: {label, summary}, products: [제품 이름]}. 상세페이지: 보낼 그룹을 골랐을 때만 {label, trait}
 
 
 def lead_label(inp: "In") -> str:
@@ -91,7 +91,7 @@ def check(out: dict, inp: In):
 
 @register("promo_plan", In, graph="g1", role="maker", max_tool_calls=0, fallback=by_rule, check=check, prompt="promo_plan")
 def run(ctx: Ctx, inp: In) -> dict:
-    data = rules.mask_all({"facts": inp.facts, "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind, **({"group": inp.group} if inp.kind == "catalog" else {})})
+    data = rules.mask_all({"facts": inp.facts, "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind, **({"group": inp.group} if inp.group else {})})
     out = llm.ask("promo_plan", data, {
         "message": "핵심 메시지 한 줄 (80자 안쪽)", "angle": "첫 화면에서 보여 줄 한 가지 (40자 안쪽)",
         "proof": [{"point": "근거 한 줄 (30자 안쪽)", "evidence": ["facts의 이름"]}],

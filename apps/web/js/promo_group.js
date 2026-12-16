@@ -11,8 +11,8 @@ const pgPost = (path, body) => callAI("group/" + path, body);
 async function pgLoad() {
   if (PGRP.groups !== null) return;
   PGRP.groups = [];
-  try { const out = await pgPost("list", {}); PGRP.groups = out.groups; PGRP.setId = out.set_id || null; if (!PGRP.gid && PGRP.groups[0]) PGRP.gid = PGRP.groups[0].id; } catch (e) { PGRP.err = e.message; }
-  catPaint();
+  try { const out = await pgPost("list", {}); PGRP.groups = out.groups; PGRP.setId = out.set_id || null; if (!PGRP.groups.some((x) => x.id === PGRP.gid)) PGRP.gid = PGRP.groups.find((x) => x.id === catNow().group)?.id || PGRP.groups[0]?.id || ""; } catch (e) { PGRP.err = e.message; }
+  if (view === "cata") catPaint(); else if (!ED.text && !ED.busy) render(); // 상세페이지의 그룹 고르기도 씁니다 (kinds.js)
 }
 // 카탈로그 웹 링크: 공개 주소(https)일 때만 메일에 넣습니다 (내 컴퓨터 주소는 받는 사람이 못 엶, T5-04와 같은 이유)
 const pgLink = () => {
@@ -26,14 +26,26 @@ async function pgRun(label, fn) {
   try { await fn(); } catch (e) { PGRP.err = e.message || "처리하지 못했습니다. 다시 해 주세요."; }
   PGRP.busy = ""; catPaint();
 }
+// 서버가 만든 그룹 카탈로그(글, 디자인, 담은 제품 순서)를 지금 카탈로그에 넣습니다. 대표가 직접 쓴 글은 그대로 앞섭니다
+function pgApply(doc) {
+  const c = catNow(), ids = (doc.product_ids || []).map(pgLocal).filter((p) => p && confirmed(p)).map((p) => p.id);
+  if (ids.length) Object.assign(c, { items: ids, cover: ids[0] });
+  if (doc.text) c.ai = doc.text;
+  if (doc.design) Object.assign(c, { design: doc.design, tpl: Object.keys(CAT_STYLES).find((k) => k.startsWith(doc.design.tpl + "_")) || "a_swiss_mono" });
+  delete c.edit; save();
+}
 const pgStep = {
   catalog: () => pgRun("카탈로그를 만드는 중", async () => {
+    if (!catGroupUse(PGRP.gid)) throw new Error("다른 작업이 끝난 뒤 다시 해 주세요."); // 미리보기·PDF·링크도 이 그룹의 카탈로그로 바꿉니다
+    if (edited("cata") && !confirm("다시 만들면 직접 고친 것이 지워집니다. 계속할까요?")) return;
     const brand = { 이름: DB.site.name || "", 한줄소개: catShown("motto"), 이야기: catShown("story") };
     PGRP.doc = await pgPost("catalog", { group_id: PGRP.gid, brand: Object.fromEntries(Object.entries(brand).filter(([, v]) => v)), note: (catNow().note || "").slice(0, 200) });
+    pgApply(PGRP.doc.doc);
     PGRP.drafts = null; PGRP.skipped = []; PGRP.approved = { catalog: false, mail: false };
   }),
   "approve-catalog": () => pgRun("승인하는 중", async () => { await pgPost("promo/approve", { doc_id: PGRP.doc.id, what: "catalog" }); PGRP.approved.catalog = true; PGRP.done = "카탈로그를 승인했습니다."; }),
   mail: () => pgRun("안경원마다 메일을 만드는 중", async () => {
+    catGroupUse(PGRP.gid); // 메일에 넣는 링크가 이 그룹의 카탈로그를 가리키게
     const out = await pgPost("mail", { group_id: PGRP.gid, doc_id: PGRP.doc.id, brand_name: (DB.site.name || "").slice(0, 60), catalog_link: pgLink() });
     PGRP.skipped = out.skipped;
     PGRP.drafts = (await pgPost("promo/drafts", { doc_id: PGRP.doc.id })).drafts;
@@ -41,6 +53,7 @@ const pgStep = {
   }),
   "approve-mail": () => pgRun("승인하는 중", async () => { await pgPost("promo/approve", { doc_id: PGRP.doc.id, what: "mail" }); PGRP.drafts = (await pgPost("promo/drafts", { doc_id: PGRP.doc.id })).drafts; PGRP.approved.mail = true; PGRP.done = `메일 ${PGRP.drafts.length}통을 한 번에 승인했습니다.`; }),
   send: () => pgRun("보내는 중", async () => {
+    catGroupUse(PGRP.gid);
     const todo = PGRP.drafts.filter((d) => d.status === "approved"), link = pgLink(), key = `catalog:${PGRP.doc.id}`.slice(0, 60), sent = [];
     for (const d of todo) {
       const { data: row, error } = await sb.from("proposals").insert({ shop_id: d.shop_id, brand: (DB.site.name || "브랜드").slice(0, 60), item_key: key, item: (PGRP.doc.doc.text.collection || "맞춤 제안").slice(0, 80),
@@ -79,5 +92,5 @@ function pgHTML() {
 function startPromoGroup() {
   const full = $("#full");
   full.addEventListener("click", (e) => { const b = e.target.closest("button[data-pg]"); if (b && pgStep[b.dataset.pg]) pgStep[b.dataset.pg](); });
-  full.addEventListener("change", (e) => { if (e.target.matches("[data-pg-group]")) { PGRP.gid = e.target.value; PGRP.doc = PGRP.drafts = null; PGRP.skipped = []; PGRP.approved = { catalog: false, mail: false }; PGRP.done = PGRP.err = ""; catPaint(); } });
+  full.addEventListener("change", (e) => { if (e.target.matches("[data-pg-group]")) { if (!catGroupUse(e.target.value)) return catPaint(); PGRP.gid = e.target.value; PGRP.doc = PGRP.drafts = null; PGRP.skipped = []; PGRP.approved = { catalog: false, mail: false }; PGRP.done = PGRP.err = ""; catPaint(); } });
 }
