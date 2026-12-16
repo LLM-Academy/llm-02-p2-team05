@@ -243,7 +243,7 @@ def test_log_sql_allows_every_name_the_server_uses():
     sql = max((root / "sql").glob("ai_calls_v*.sql")).read_text(encoding="utf-8")  # 가장 새 버전
     code = "\n".join(p.read_text(encoding="utf-8") for p in (root / "src").rglob("*.py"))
     prompts = set(re.findall(r'(?:llm\.ask|review)\(\s*"([a-z_]+)"', code))
-    routes = {"/ai" + r for r in re.findall(r'@router\.post\("(/[a-z_]+)"', (root / "src" / "api" / "ai.py").read_text(encoding="utf-8"))}
+    routes = {"/ai" + r for f in ("ai.py", "shop_ai.py") for r in re.findall(r'@router\.post\("(/[a-z_]+)"', (root / "src" / "api" / f).read_text(encoding="utf-8"))}
     allowed = set(re.findall(r"'([a-z_/]+)'", sql))
     assert prompts and routes
     assert prompts <= allowed, prompts - allowed
