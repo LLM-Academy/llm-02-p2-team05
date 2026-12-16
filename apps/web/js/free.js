@@ -87,7 +87,7 @@ function freeRules(list, nested) {
 
 /* 3. HTML: 아는 태그로 새로 만들며 빈자리를 채웁니다 */
 function freeSections(html, parts, draft) {
-  const { slots, photos } = parts, used = new Set(), aiPics = new Set();
+  const { slots, photos } = parts, used = new Set(), aiPics = new Set(), worn = new Set();
   const make = (from, inside) => {
     let tag = from.tagName.toLowerCase();
     if (["script", "style", "iframe", "svg", "object", "embed", "form", "input", "template"].includes(tag)) return null;
@@ -107,6 +107,7 @@ function freeSections(html, parts, draft) {
       if (!p.src) { const d = document.createElement("div"); d.className = cls.join(" "); d.innerHTML = productImage("Product photo"); d.firstElementChild?.setAttribute("preserveAspectRatio", "xMidYMid meet"); return d; } // 사진이 없으면 그림
       el.src = p.src; el.alt = hide ? "" : p.say ? "Product photo" : "";
       if (p.ai) aiPics.add(el);
+      if (p.kind === "wear" || p.kind === "mood") worn.add(el);
       return el;
     }
     if (s) {
@@ -136,13 +137,22 @@ function freeSections(html, parts, draft) {
   // 디자인에 빠진 것과 나중에 더한 사진은 맨 아래에 기본 모양으로 붙입니다
   const rest = (name, inner) => { const el = document.createElement("section"); el.className = `${name} rest`; el.innerHTML = inner; out.push(el); };
   const lost = Object.keys(slots).filter((k) => slots[k].need && !used.has(k)), pics = Object.keys(photos).filter((k) => photos[k].need && photos[k].src && !used.has("@" + k));
+  // 디자인한 뒤에 더한 착용 사진은 맨 아래가 아니라 착용 사진이 있는 구역 바로 뒤(없으면 첫 구역 뒤)에 모아 둡니다
+  const late = pics.filter((k) => photos[k].kind === "wear" || photos[k].kind === "mood");
+  if (late.length && out.length) {
+    const at = out.findLastIndex((el) => [...worn].some((i) => el.contains(i))), el = document.createElement("section");
+    el.className = `f19 rest more-wear n${Math.min(late.length, 3)}`;
+    el.innerHTML = `<div class="mw">${late.map((k) => `<img src="${esc(photos[k].src)}" alt="Worn">`).join("")}</div>${late.some((k) => photos[k].ai) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""}`;
+    out.splice(at < 0 ? 1 : at + 1, 0, el);
+    for (const k of late) pics.splice(pics.indexOf(k), 1);
+  }
   const words = lost.filter((k) => !slots[k].box);
   if (pics.length || words.length) rest("f20", words.map((k) => `<p>${slots[k].html}</p>`).join("") + pics.map((k) => `<img src="${esc(photos[k].src)}" alt="Product photo">`).join("") + (pics.some((k) => photos[k].ai) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""));
   lost.filter((k) => slots[k].box).forEach((k, i) => rest("f" + (21 + i), `${slots[k + "_title"] ? `<h3>${slots[k + "_title"].html}</h3>` : ""}<div${k === "contact" ? ' id="contact"' : ""}>${slots[k].html}</div>`));
   return out.map((x) => x.outerHTML).join("");
 }
 // 브랜드 상세 소개 칸(brand_profile.js)의 기본 모양. 디자인 AI가 따로 꾸미지 않아도 읽기 편하게 (AI의 css가 뒤에 와서 덮어쓸 수 있음)
-const FREE_BASE = ".fd .bp-body p{margin:0 0 8px;line-height:1.75}.fd .bp-tl,.fd .bp-steps{list-style:none;margin:0;padding:0}.fd .bp-tl li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-tl li:only-child span:only-child{grid-column:1/-1}.fd .bp-steps{counter-reset:bp}.fd .bp-steps li{counter-increment:bp;display:grid;grid-template-columns:40px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-steps li::before{content:counter(bp,decimal-leading-zero);font-weight:700}";
+const FREE_BASE = ".fd .more-wear .mw{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fd .more-wear.n1 .mw{grid-template-columns:1fr}.fd .more-wear .mw img{width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}.fd .more-wear.n3 .mw img:first-child:nth-last-child(odd){grid-column:1/-1;aspect-ratio:4/3}.fd .bp-body p{margin:0 0 8px;line-height:1.75}.fd .bp-tl,.fd .bp-steps{list-style:none;margin:0;padding:0}.fd .bp-tl li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-tl li:only-child span:only-child{grid-column:1/-1}.fd .bp-steps{counter-reset:bp}.fd .bp-steps li{counter-increment:bp;display:grid;grid-template-columns:40px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-steps li::before{content:counter(bp,decimal-leading-zero);font-weight:700}";
 function freeHTML(korean, draft) {
   const css = freeCSS(S.look.css);
   if (draft) freeCssCache.delete(S.look.css);

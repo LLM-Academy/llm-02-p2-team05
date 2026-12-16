@@ -1,6 +1,6 @@
 // 제안·문의 페이지의 '대화'와 '홍보' 구역. 브랜드와 주고받은 글·문의 카드(대화)와 브랜드가 보낸 홍보(이미지·HTML·첨부)를 나눠 보여 줍니다.
 // 표와 함수는 apps/server/sql/chat_v1.sql. 남이 적은 값은 모두 esc(), 홍보 HTML은 스크립트가 막힌 칸막이(sandbox) 안에서만 보입니다.
-const NO_CHAT = { state: "idle", convs: [], msgs: {}, open: "", draft: {}, err: "", busy: false, promoOpen: "" }; // state: idle, wait, ok, none(함수 없음), fail
+const NO_CHAT = { state: "idle", convs: [], msgs: {}, open: "", draft: {}, err: "", busy: false, promoOpen: "", replyOpen: "" }; // state: idle, wait, ok, none(함수 없음), fail
 let CT = { ...NO_CHAT };
 const clearChat = () => { CT = { ...NO_CHAT, msgs: {}, draft: {} }; PROMO_TRIED.clear(); };
 const chatRooms = () => (CT.state === "ok" ? CT.convs : []);
@@ -21,6 +21,7 @@ function demoChat() {
     msgs: { c1: [
       { id: "a1", sender_role: "shop", kind: "inquiry_card", body: "[샘플 문의] 예시 모델 D · C1, C2 샘플 2개", payload: card, created_at: ago(30), read_at: ago(28), files: [] },
       { id: "a1b", sender_role: "shop", kind: "text", body: "납기가 어떻게 되나요?", payload: {}, created_at: ago(29.9), read_at: ago(28), files: [] },
+      { id: "aq", sender_role: "maker", kind: "quote", body: "", payload: { doc: "quote", card_id: "a1", type: "order", item: "예시 모델 D", color: "C1", qty: 50, unit_price: 12000, total: 600000, want_date: "2026-12-24", asap: false, delivery: "courier", ship_to: "동네 A 예시로 1, 1층", lead_days: 14, valid_until: "2027-01-15", terms: "선입금 30%", promo: "12월 한정 5% 할인" }, created_at: ago(3), read_at: ago(2.5), files: [] },
       { id: "a2", sender_role: "maker", kind: "text", body: "샘플은 이번 주에 보내 드리겠습니다", payload: {}, created_at: ago(2), read_at: null, files: [] },
       { id: "a3", sender_role: "maker", kind: "promo", body: "", payload: { title: "겨울 신제품 안내", html: '<h2>겨울 신제품</h2><p>가벼운 티타늄 테를 소개합니다.</p><script>window.top.__x=1<\/script>', catalog_link: "https://example.com/catalog", pdf_link: null }, created_at: ago(5), read_at: null, files: [{ id: "f1", name: "catalog.pdf", path: "promo/m1/x.pdf", mime: "application/pdf", size_bytes: 204800 }] }] } };
 }
@@ -97,9 +98,46 @@ function cardView(m) {
   const tr = typeof traitsLine === "function" ? traitsLine(p.traits) : "";
   return `<div class="ct-card"><b>[${esc(CARD_NAME[p.type] || "문의")}] ${esc(p.item || p.product_id || "")}${p.color ? ` · ${esc(p.color)}` : ""}</b><dl>${row(p.type === "sample" ? "샘플 개수" : "수량", p.qty ? `${Number(p.qty)}${p.type === "sample" ? "개" : "장"}` : "")}${row("받고 싶은 날짜", p.asap ? "빠를수록 좋음" : esc(mdOf(p.want_date)))}${row("업체 위치", esc(p.area))}${row("샘플 받을 주소", esc(p.ship_to))}${row("샘플 용도", esc(PURPOSE_NAME[p.purpose] || ""))}${row("받는 방법", esc(DELIV_NAME[p.delivery]))}${row("업체 특성", esc(tr))}${row("연락", p.contact ? `${esc(CONTACT_NAME[p.contact_method] || "")} ${esc(p.contact)}` : "")}${p.legacy ? row("문구", esc(m.body)) : ""}</dl>${m.deal ? `<p class="ct-deal" data-st="${esc(m.deal.status)}">${m.deal.status === "won" ? `성사 · ${Number(m.deal.qty)}장` : "불발"}</p>` : ""}</div>`;
 }
+// 브랜드가 보낸 견적서·확정서(kind=quote). 제품·수량·날짜·받을 곳은 서버가 문의 카드에서 채운 값입니다.
+const wonText = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
+function docView(m) {
+  const p = m.payload || {}, row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
+  const name = p.doc === "confirm" ? (p.type === "sample" ? "확인서" : "확정서") : "견적서";
+  const when = p.asap ? "빠를수록 좋음" : mdOf(p.want_date);
+  return `<div class="ct-card ct-doc" data-doc="${esc(p.doc || "")}"><b>[${esc(name)}] ${esc(p.item || p.product_id || "")}${p.color ? ` · ${esc(p.color)}` : ""}</b>${p.promo ? `<p class="ct-promo-line">${esc(p.promo)}</p>` : ""}
+    <dl>${row("수량", p.qty ? `${Number(p.qty)}${p.type === "sample" ? "개" : "장"}` : "")}${row("단가", p.unit_price != null ? wonText(p.unit_price) : "")}${row("받고 싶은 날짜", esc(when))}${row("받는 방법", esc(DELIV_NAME[p.delivery] || ""))}${row("받을 곳", esc(p.ship_to))}${row("납기", p.lead_days != null ? `주문 후 ${Number(p.lead_days)}일` : "")}${row("유효기간", p.valid_until ? `${esc(p.valid_until)}까지` : "")}${row("조건", esc(p.terms))}</dl>
+    ${p.total != null ? `<p class="ct-total"><span>${p.doc === "confirm" ? "확정 금액" : "총액"}</span> <b>${wonText(p.total)}</b></p>` : ""}</div>`;
+}
+const REPLY_TEXT = { accept: "수락", revise: "수정 요청", decline: "거절" };
+const myReplyOf = (m) => [...(CT.msgs[CT.open] || [])].reverse().find((x) => x.kind === "quote_reply" && x.payload?.quote_id === m.id);
+function replyLine(m) {
+  const p = m.payload || {};
+  return `<p class="ct-text"><b>견적서 ${esc(REPLY_TEXT[p.action] || "답")}</b> · ${esc(p.item || "")}${p.note ? `<br>${esc(p.note)}` : ""}</p>`;
+}
+// 견적서 아래: 안경원이 수락·수정 요청·거절로 답함 (브랜드가 보낸 견적서에만, 확정서에는 없음)
+function quoteAnswer(m) {
+  if (m.sender_role !== "maker" || m.payload?.doc !== "quote") return "";
+  const r = myReplyOf(m), open = CT.replyOpen === m.id;
+  const done = r ? `<p class="ct-qreply" data-act="${esc(r.payload.action)}">내 답: <b>${esc(REPLY_TEXT[r.payload.action] || "")}</b>${r.payload.note ? ` · ${esc(r.payload.note)}` : ""}</p>` : "";
+  const form = open ? `<form class="ct-qform" data-ct-qr="${esc(m.id)}" novalidate><label>수정해 달라는 내용 <textarea name="note" maxlength="300" placeholder="예: 단가를 11,000원으로 부탁드립니다"></textarea></label><p class="acts"><button type="button" class="back-btn" data-ct="qr-close">취소</button> <button type="submit" class="sub">수정 요청 보내기</button></p></form>` : "";
+  const buttons = `<p class="acts ct-qacts"><button type="button" class="sub" data-ct="qr" data-act="accept" data-id="${esc(m.id)}"${CT.busy ? " disabled" : ""}>수락</button> <button type="button" class="back-btn" data-ct="qr-open" data-id="${esc(m.id)}">수정 요청</button> <button type="button" class="back-btn" data-ct="qr" data-act="decline" data-id="${esc(m.id)}"${CT.busy ? " disabled" : ""}>거절</button></p>`;
+  return done + (r ? "" : open ? form : buttons); // 답한 뒤에는 버튼을 숨김
+}
+async function quoteAnswerSend(id, action, note) {
+  const q = (CT.msgs[CT.open] || []).find((x) => x.id === id);
+  if (!q || CT.busy) return;
+  CT.busy = true; CT.err = ""; paintMall();
+  if (demo) (CT.msgs[CT.open] ||= []).push({ id: `r${Date.now()}`, sender_role: "shop", kind: "quote_reply", body: "", payload: { quote_id: id, action, note, item: q.payload?.item, total: q.payload?.total }, created_at: new Date().toISOString(), read_at: null, files: [] });
+  else {
+    const r = await ctCall("quote_reply", { p_quote: id, p_action: action, p_note: note });
+    if (r.error) CT.err = r.error.code === "22023" ? "견적서 유효기간이 지났거나 내용이 맞지 않습니다. 수정 요청은 내용을 적어 주세요." : "보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
+    else await loadRoom(CT.open);
+  }
+  CT.replyOpen = ""; CT.busy = false; paintMall();
+}
 function bubble(m) {
   const mine = m.sender_role === "shop";
-  const body = m.kind === "inquiry_card" ? cardView(m) : `${m.body ? `<p class="ct-text">${esc(m.body)}</p>` : ""}${filesList(m)}`;
+  const body = m.kind === "inquiry_card" ? cardView(m) : m.kind === "quote" ? docView(m) + quoteAnswer(m) : m.kind === "quote_reply" ? replyLine(m) : `${m.body ? `<p class="ct-text">${esc(m.body)}</p>` : ""}${filesList(m)}`;
   const seen = mine ? `<span class="ct-read${m.read_at ? " on" : ""}">${m.read_at ? `읽음 ${clockOf(m.read_at)}` : "안읽음"}</span>` : "";
   return `<li class="ct-m ${mine ? "me" : "you"}"><div class="ct-bub">${body}</div><small>${dayOf(m.created_at)} ${clockOf(m.created_at)} ${seen}</small></li>`;
 }
@@ -134,6 +172,9 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const { ct, id, path, room } = b.dataset;
   if (ct === "room") openRoom(id);
+  if (ct === "qr") quoteAnswerSend(id, b.dataset.act, "");
+  if (ct === "qr-open") { CT.replyOpen = id; paintMall(); }
+  if (ct === "qr-close") { CT.replyOpen = ""; paintMall(); }
   if (ct === "promo") {
     CT.promoOpen = CT.promoOpen === id ? "" : id; paintMall();
     if (CT.promoOpen) { await markRead(room, [id]); paintMall(); }
@@ -145,4 +186,4 @@ document.addEventListener("click", async (e) => {
   }
 });
 document.addEventListener("input", (e) => { const t = e.target; if (t.matches?.("[data-ct-draft]")) CT.draft[t.dataset.ctDraft] = t.value; });
-document.addEventListener("submit", (e) => { const f = e.target.closest?.("[data-ct-form]"); if (f) { e.preventDefault(); sendReply(f.dataset.ctForm); } });
+document.addEventListener("submit", (e) => { const q = e.target.closest?.("[data-ct-qr]"); if (q) { e.preventDefault(); const note = q.elements.note.value.trim(); if (!note) { CT.err = "수정해 달라는 내용을 적어 주세요."; paintMall(); return; } quoteAnswerSend(q.dataset.ctQr, "revise", note); return; } const f = e.target.closest?.("[data-ct-form]"); if (f) { e.preventDefault(); sendReply(f.dataset.ctForm); } });

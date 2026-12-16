@@ -6331,3 +6331,138 @@
     - | 1 | 처음 열 때 홈 뼈대가 바로 보인다 | 배포된 미리보기 주소에서 로그인 전후 화면 확인 | 미확인 |
     - | 2 | 홈 맨 위 "지금 움직이는 것"이 5초마다 값이 바뀐다 | 미리보기에서 로그인 후 실행 중 값이 갱신되는지 확인 | 미확인 |
     - | 3 | 로그인하지 않은 사용자는 로그인 화면이 보인다 | 미리보기 로그아웃 상태에서 확인 | 미확인 |
+
+### [#425](https://github.com/LLM-Academy/llm-02-p2-team05/pull/425) feat/채팅: 견적서·확정서 보내기, 안경원 답하기, 카드에 안경원 이름 추가
+
+- `so-jung0729` · `feat/quote-docs` → `dev` · 00:28 병합 · 파일 15개 · +793 −12
+- 대화 기록: [20261217_quote_docs.md](conversations/20261217_quote_docs.md)
+- 변경 내용
+
+    - 견적서·확정서: 브랜드가 본 주문·가격 확인 카드에 견적서(단가·납기·유효기간·조건·프로모션 문구 한 줄, 총액=수량×단가), 성사 표시 뒤 확정서(샘플은 금액 없는 확인서)를 카드 내용 자동 채움 → 미리보기 → 보내기로 대화방에 올림
+    - 안경원이 견적서에 수락·수정 요청(내용 필수)·거절로 답함 (`quote_reply`), 브랜드 화면에 답이 보임
+    - 문의 카드에 안경원 이름·담당자 이름을 서버 트리거가 채워 브랜드 카드에 표시
+    - SQL: `apps/server/sql/quote_v1.sql` (chat_v1 뒤에 실행). 설계: `docs/plan/20261217_quote_docs_design_v1.md`
+
+### [#426](https://github.com/LLM-Academy/llm-02-p2-team05/pull/426) fix/서버: 카드 이름 트리거 함수의 호출 권한 회수
+
+- `so-jung0729` · `fix/server-quote-trigger-revoke` → `dev` · 01:08 병합 · 파일 2개 · +16 −0
+- 대화 기록: [20261217_quote_trigger_revoke.md](conversations/20261217_quote_trigger_revoke.md)
+- 변경 내용
+
+    - `quote_v1.sql`에 `messages_card_who()` 호출 권한 회수 한 줄 추가 (#425 병합 때 빠진 것). 운영 DB에는 이미 같은 내용을 적용함.
+
+### [#429](https://github.com/LLM-Academy/llm-02-p2-team05/pull/429) rename/문서: Dalion·망원 옵티컬 자료를 docs/persona/로 이동
+
+- `so-jung0729` · `rename/docs-persona-folder` → `dev` · 02:02 병합 · 파일 19개 · +39 −9
+- 대화 기록: [20261216_dalion_demo_pack.md](conversations/20261216_dalion_demo_pack.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    PR #421이 병합된 뒤에 올린 이동 커밋이 dev에 들어가지 않아 따로 올립니다. 페르소나 자료를 `docs/plan/`에서 `docs/persona/`로 옮깁니다. 내용은 고치지 않고 링크와 README 경로만 맞췄습니다.
+
+    **왜 바꿨나**
+    조사 자료나 기획 문서가 아니라 시연 페르소나(김나래 대표, 박도윤 사장)별 자료라서 페르소나 폴더로 모읍니다. 폴더 이름은 영문 소문자 규칙에 맞춰 `persona/brand`, `persona/optical`로 했습니다.
+- 미확인
+    - | 3 | 브랜드 md의 상대 링크가 열린다 | 링크 대상 파일 존재 확인은 하지 않음 | 미확인 |
+
+### [#432](https://github.com/LLM-Academy/llm-02-p2-team05/pull/432) rename/문서: 브랜드 자료를 about과 product 폴더로 나눔
+
+- `so-jung0729` · `rename/persona-brand-split` → `dev` · 02:02 병합 · 파일 12개 · +32 −6
+- 대화 기록: [20261216_persona_brand_split.md](conversations/20261216_persona_brand_split.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `docs/persona/brand/` 안의 자료를 브랜드 설명(`about/`)과 제품(`product/`) 폴더로 나눴습니다. 내용은 고치지 않았고 상대 링크와 README 경로만 맞췄습니다.
+
+    **왜 바꿨나**
+    브랜드 소개·거래 자료와 제품 자료가 한 폴더에 섞여 있어 찾기 어려웠습니다.
+
+    **참고:** #429 → #430 → 이 PR 순서로 쌓여 있어 base는 `docs/persona-product-needs`입니다. 앞 PR이 병합되면 base를 차례로 `dev`로 바꿉니다.
+- 미확인
+    - | 2 | 브랜드 정리 md 링크가 열린다 | 링크 대상 존재 확인은 하지 않음 | 미확인 |
+
+### [#433](https://github.com/LLM-Academy/llm-02-p2-team05/pull/433) docs/발표: 최종 발표 PPT v7(36쪽)와 내용·대본 v8 올리기 (dev)
+
+- `so-jung0729` · `docs/presentation-ppt-deck-v7-dev` → `dev` · 02:03 병합 · 파일 85개 · +23805 −4
+- 대화 기록: [20261217_ppt_deck_final.md](conversations/20261217_ppt_deck_final.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    최종 발표 PPT(36쪽, 편집 가능한 네이티브 PPTX v7)와 내용·대본 md v8을 `presentation/20261218/` 바로 아래에 올렸습니다. 만드는 과정(이전 덱 v1~v6, 내용 v1~v7, 구성안 v2~v11, 생성 스크립트)은 `backup/`, 덱에 쓴 이미지는 `assets/`에 두었습니다. `presentation/README.md` 발표 목록을 갱신했습니다.
+
+    **왜 바꿨나**
+    #431로 `presentation`에 올린 같은 자료를 `dev`에도 두기 위해서입니다 (발표 자료 규칙). `presentation/20261218/`에 이미 있던 구성안·근거 보충자료·이미지도 함께 들어옵니다.
+
+### [#434](https://github.com/LLM-Academy/llm-02-p2-team05/pull/434) docs/에이전트: 작업 창 프롬프트와 인수인계 자료 추가
+
+- `so-jung0729` · `docs/agent-window-prompts-2` → `dev` · 02:41 병합 · 파일 6개 · +1230 −0
+- 대화 기록: [20261216_agent_window_prompts.md](conversations/20261216_agent_window_prompts.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    작업 창별 프롬프트, 총괄 창 프롬프트, 붙여넣기용 프롬프트(v1·v2), 인수인계 자료를 추가했습니다.
+
+    **왜 바꿨나**
+    워크트리 `check-design`에 커밋되지 않고 남아 있던 파일을 최신 `dev` 기준으로 옮겼습니다. 옛 브랜치는 `dev`보다 423커밋 뒤처져 있어 그 위에 커밋하면 `dev`의 변경을 되돌리게 됩니다.
+- 미확인
+    - | 1 | 프롬프트 내용이 현재 설계와 맞는다 | 읽기 검토 | 미확인 |
+
+### [#435](https://github.com/LLM-Academy/llm-02-p2-team05/pull/435) feat/DB: 안경원 후보 적재 SQL·스크립트와 제외 목록 추가
+
+- `so-jung0729` · `feat/db-shop-candidates-2` → `dev` · 02:43 병합 · 파일 5개 · +260 −1
+- 대화 기록: [20261216_shop_candidates.md](conversations/20261216_shop_candidates.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원 후보 적재 SQL과 적재 스크립트를 추가하고, 적재에서 제외된 후보 목록 CSV를 추가했습니다. 설계 문서에 한 줄을 고쳤습니다.
+
+    **왜 바꿨나**
+    워크트리 `shop-candidates`에 커밋되지 않고 남아 있던 파일을 최신 `dev` 기준으로 옮겼습니다. 옛 브랜치는 `dev`보다 102커밋 뒤처져 있었습니다.
+- 미확인
+    - | 1 | SQL이 오류 없이 실행된다 | 테스트 DB에서 실행 | 미확인 |
+    - | 2 | 적재 스크립트가 제외 목록과 맞게 동작한다 | 스크립트 실행 후 결과 대조 | 미확인 |
+
+### [#436](https://github.com/LLM-Academy/llm-02-p2-team05/pull/436) feat/웹: 그룹별 페이지 구성과 카탈로그 맞춤 화면 반영
+
+- `so-jung0729` · `feat/web-page-by-group-2` → `dev` · 02:43 병합 · 파일 30개 · +642 −133
+- 대화 기록: [20261216_page_by_group.md](conversations/20261216_page_by_group.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    그룹별 페이지 구성과 카탈로그 맞춤 화면 변경을 반영했습니다. 새 파일 `catalog_fit.js`가 추가됐고, 스튜디오·발송 흐름·카탈로그·AI 호출 관련 파일이 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `page-compose`에 커밋되지 않고 남아 있던 최신 UI 작업입니다. 옛 브랜치는 `dev`보다 114커밋 뒤처져 있어, 충돌 3파일(`README.md`, `copy.md`, `menu.css`)은 워크트리 최신 쪽을 택해 해결했습니다.
+- 미확인
+    - | 1 | 그룹별 페이지가 화면에 뜬다 | 로컬 웹 실행 후 확인 | 미확인 |
+    - | 2 | 서버 테스트가 통과한다 | `test_promo.py`, `test_t4_catalog.py` 실행 | 미확인 |
+
+### [#437](https://github.com/LLM-Academy/llm-02-p2-team05/pull/437) test/하네스: 체크 프레임 시험 틀과 케이스 자료 반영
+
+- `so-jung0729` · `test/tests-check-frame-2` → `dev` · 02:47 병합 · 파일 10개 · +293 −274
+- 대화 기록: [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    체크 프레임 시험 틀(하네스)과 케이스 자료를 반영했습니다. 하네스 실행 스크립트, 리포트 스크립트, 워크플로, 시험 케이스 JSON(t1~t9), 시험 자료(fixtures)가 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `test-check-frame`에 커밋되지 않고 남아 있던 변경입니다. 옛 브랜치는 `dev`보다 413커밋 뒤처져 있어 충돌이 많았습니다. 그래서 워크트리의 최신 파일로 덮어썼습니다.
+- 미확인
+    - | 1 | 하네스가 로컬에서 실행된다 | `run_harness.py` 실행 | 미확인 |
+    - | 2 | 워크플로가 CI에서 통과한다 | CI 실행 결과 확인 | 미확인 |
+
+### [#438](https://github.com/LLM-Academy/llm-02-p2-team05/pull/438) fix/관리자: 대시보드 화면 최신 변경 반영
+
+- `so-jung0729` · `fix/admin-dashboard-screens` → `dev` · 02:53 병합 · 파일 5개 · +45 −13
+- 대화 기록: [20261216_admin_web_wrapup.md](conversations/20261216_admin_web_wrapup.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    관리자 대시보드 화면을 최신 변경으로 맞췄습니다. 관리자 웹(`admin.js`, `index.html`, `admin.css`), 설정, 시험 파일, 관리자 README와 루트 README가 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `admin-dash`에 커밋되지 않고 남아 있던 최신 변경입니다. 옛 브랜치는 `dev`보다 423커밋 뒤처져 있었습니다. 충돌 6파일은 워크트리 쪽을 택해 해결했습니다.
+- 미확인
+    - | 1 | 관리자 화면이 뜨고 주요 메뉴가 동작한다 | 로컬 실행 후 확인 | 미확인 |
+    - | 2 | 관리자 시험이 통과한다 | `apps/admin/tests` 실행 | 미확인 |

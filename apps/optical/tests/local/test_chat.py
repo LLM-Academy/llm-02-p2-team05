@@ -182,3 +182,61 @@ def test_talk_card_shows_sample_fields_and_question_as_separate_message(page, ba
         expect(card).to_contain_text(t)
     expect(card).not_to_contain_text("문구")
     expect(page.locator(".ct-m.me .ct-text").first).to_have_text("납기가 어떻게 되나요?")
+
+
+def test_talk_shows_quote_doc_from_brand_with_total_and_promo(page, base):
+    open_inbox(page, base, "talk")
+    page.locator(".ct-room").first.click()
+    doc = page.locator(".ct-doc").first
+    for t in ["[견적서] 예시 모델 D · C1", "50장", "12,000원", "600,000원", "주문 후 14일", "2027-01-15까지", "선입금 30%", "동네 A 예시로 1, 1층"]:
+        expect(doc).to_contain_text(t)
+    expect(doc.locator(".ct-promo-line")).to_have_text("12월 한정 5% 할인")
+    expect(page.locator(".ct-m.you .ct-doc")).to_have_count(1)  # 브랜드가 보낸 쪽(왼쪽)에 보임
+    expect(page.locator(".ct-thread")).not_to_contain_text("겨울 신제품")
+
+
+def test_quote_doc_text_is_escaped_and_confirm_has_own_name(page, base):
+    open_inbox(page, base, "talk")
+    page.locator(".ct-room").first.click()
+    page.evaluate("""() => { CT.msgs[CT.open].push({ id: 'x2', sender_role: 'maker', kind: 'quote', body: '', files: [], created_at: new Date().toISOString(), read_at: null,
+      payload: { doc: 'confirm', type: 'sample', item: '<img src=x onerror=window.__x=1>', qty: 2, terms: '<b>굵게</b>', promo: '<script>window.__y=1</script>' } }); paintMall(); }""")
+    last = page.locator(".ct-doc").last
+    expect(last).to_contain_text("[확인서] <img src=x")
+    expect(last).to_contain_text("2개")
+    assert last.locator(".ct-total").count() == 0  # 샘플 확인서는 금액이 없음
+    assert page.evaluate("() => !window.__x && !window.__y")
+
+
+def open_quote_room(page, base):
+    open_inbox(page, base, "talk")
+    page.locator(".ct-room").first.click()
+    expect(page.locator(".ct-doc").first).to_be_visible()
+
+
+def test_shop_accepts_quote_and_sees_my_answer(page, base):
+    open_quote_room(page, base)
+    page.get_by_role("button", name="수락").click()
+    expect(page.locator(".ct-qreply")).to_contain_text("내 답: 수락")
+    expect(page.locator(".ct-m.me .ct-text").last).to_contain_text("견적서 수락")
+    assert page.get_by_role("button", name="수락").count() == 0  # 답한 뒤에는 버튼이 사라짐
+
+
+def test_shop_revise_needs_note_then_sends(page, base):
+    open_quote_room(page, base)
+    page.get_by_role("button", name="수정 요청", exact=True).click()
+    form = page.locator("[data-ct-qr]")
+    form.get_by_role("button", name="수정 요청 보내기").click()
+    expect(page.locator(".error")).to_contain_text("내용을 적어")
+    form.locator("[name=note]").fill("단가를 11,000원으로 부탁드립니다")
+    form.get_by_role("button", name="수정 요청 보내기").click()
+    expect(page.locator(".ct-qreply")).to_contain_text("수정 요청 · 단가를 11,000원으로 부탁드립니다")
+
+
+def test_shop_declines_and_confirm_doc_has_no_answer_buttons(page, base):
+    open_quote_room(page, base)
+    page.get_by_role("button", name="거절").click()
+    expect(page.locator(".ct-qreply")).to_contain_text("내 답: 거절")
+    page.evaluate("""() => { CT.msgs[CT.open].push({ id: 'x9', sender_role: 'maker', kind: 'quote', body: '', files: [], created_at: new Date().toISOString(), read_at: null,
+      payload: { doc: 'confirm', type: 'order', item: '예시 모델 D', qty: 5, total: 60000 } }); paintMall(); }""")
+    assert page.locator(".ct-doc[data-doc=confirm] ~ .ct-qacts").count() == 0
+    assert page.locator("[data-ct=qr]").count() == 0
