@@ -227,6 +227,24 @@ def test_all_keys_rate_limited_gives_the_usual_message(three_keys):
     assert used == ["x", "y", "z"] and [r["key_slot"] for r in rows] == [1, 2, 3]
 
 
+BAD_KEY = httpx.Response(400, json={"error": {"message": "API key not valid. Please pass a valid API key."}})
+
+
+def test_invalid_key_hands_over_to_the_next(three_keys):
+    replies, used = three_keys
+    replies.extend([BAD_KEY, httpx.Response(200, json=ANSWER)])
+    assert llm.ask("summary", {}, {"a": ""}) == {"a": "1"}
+    assert used == ["x", "y"]
+
+
+def test_all_keys_invalid_says_why(three_keys):
+    replies, used = three_keys
+    replies.extend([BAD_KEY] * 3)
+    with pytest.raises(llm.AIError, match="400: API key not valid"):
+        llm.ask("summary", {}, {"a": ""})
+    assert used == ["x", "y", "z"]
+
+
 def test_one_key_still_works_like_before(gemini):
     llm._key_rest.clear()
     gemini.append(httpx.Response(429))

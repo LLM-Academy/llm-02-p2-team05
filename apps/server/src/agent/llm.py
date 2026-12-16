@@ -160,6 +160,14 @@ def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, qu
                 raise e
             _key.set(nxt)  # 다음 키로 같은 질문을 다시 (횟수에 넣지 않음)
             continue
+        if status == 400 and "API key not valid" in text:  # 이 키만 잘못됨: 쉬게 하고 다음 키로 같은 질문을 다시 (횟수에 넣지 않음)
+            log("error", http_status=400, error=_reason(text))
+            _key_rest[key] = time.monotonic() + KEY_REST
+            tried.add(key)
+            nxt = _pick_key(tried)
+            if nxt is not None:
+                _key.set(nxt)
+                continue
         if status == 503 and turn < turns - 1 and wait > SMART_WAIT:  # 작은 모델도 붐비면 잠깐 쉬고 다시
             log("busy", http_status=503)
             time.sleep(2 + turn * 3)
