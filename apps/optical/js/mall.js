@@ -96,18 +96,27 @@ async function loadMall(force) {
   if (!sb || !USER || !joined() || MD.state === "wait" || (MD.state !== "idle" && !force)) return;
   const id = USER.id, now = { ...MD, state: "wait" };
   MD = now;
-  const [p, q] = await Promise.all([
+  const [p, q, more] = await Promise.all([
     sb.from("proposals").select("id,maker_id,brand,item_key,item,message,link,sent_at,seen_at").eq("shop_id", id).order("sent_at", { ascending: false }).limit(200),
     sb.from("inquiries").select("proposal_id,item_key,item,color,message,created_at,seen_at,replied_at,proposals(brand)").eq("shop_id", id).order("created_at", { ascending: false }).limit(200),
-  ]).catch((e) => [{ error: e }, {}]);
+    // 맞춤 메일·카탈로그 링크 칸(apps/server/sql/promo_v1.sql). 아직 만들지 않았으면 실패하므로 따로 읽고, 실패하면 없는 것으로 봅니다
+    (async () => { try { return await sb.from("proposals").select("id,mail_html,catalog_link,pdf_link").eq("shop_id", id).not("mail_html", "is", null).limit(200); } catch { return { data: [] }; } })(),
+  ]).catch((e) => [{ error: e }, {}, { data: [] }]);
   if (MD !== now) return; // 불러오는 사이에 로그아웃함
   const e = p.error || q.error;
   MD = e ? { ...NO_DB, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", asks: localAsks() }
-    : { state: "ok", proposals: p.data.map((x) => ({ ...x, itemId: x.id })), asks: [...q.data.map((x) => { const itemId = x.proposal_id || x.item_key; return { ...x, itemId, fresh: FRESH.has(itemId), brand: x.proposals?.brand || brandOf(ITEMS.find((i) => i.id === x.item_key)?.brand)?.name || "브랜드" }; }), ...localAsks()] };
+    : { state: "ok", proposals: p.data.map((x) => ({ ...x, ...((more?.data || []).find((m) => m.id === x.id) || {}), itemId: x.id })), asks: [...q.data.map((x) => { const itemId = x.proposal_id || x.item_key; return { ...x, itemId, fresh: FRESH.has(itemId), brand: x.proposals?.brand || brandOf(ITEMS.find((i) => i.id === x.item_key)?.brand)?.name || "브랜드" }; }), ...localAsks()] };
   paintMall();
 }
 const clearMall = () => { MD = { ...NO_DB }; };
 const askOf = (itemId) => MD.asks.find((x) => x.itemId === itemId);
+// 브랜드가 그룹에 맞춰 보낸 제안: 카탈로그 한 권 + 맞춤 메일 + PDF 링크. 메일 글은 스크립트·주소 이동이 막힌 칸막이(sandbox) 안에서만 보여 줍니다
+const httpsOnly = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+function customMail(p) {
+  if (!p.mail_html) return "";
+  const a = (u, t) => (httpsOnly(u) ? `<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : "");
+  return `<section class="pm" aria-label="브랜드가 보낸 맞춤 메일"><iframe sandbox="" referrerpolicy="no-referrer" title="브랜드가 보낸 맞춤 메일" srcdoc="${esc(p.mail_html)}"></iframe><p class="acts">${a(p.catalog_link, "카탈로그 한 권 보기")}${a(p.pdf_link, "PDF로 저장")}</p></section>`;
+}
 const newCount = () => MD.proposals.filter((x) => !x.seen_at).length;
 // 예시 안경이거나, 브랜드가 실제로 보낸 제안의 안경(주소의 번호가 제안 번호)
 function findItem(id) {
@@ -493,7 +502,7 @@ const PAGE = {
       const x = findItem(p.itemId), asked = askOf(p.itemId), ex = ITEMS.find((i) => i.id === p.itemId);
       const to = p.maker_id ? `item/${p.id}` : `item/${p.itemId}?from=${p.id}`;
       const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "제품 정보", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
-      read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p><div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
+      read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p>${customMail(p)}<div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
     }
     // 받은 제안 한 건을 열었을 때: 왼쪽 목록 없이 그 제안의 내용만 보임 (목록으로 돌아가는 링크만 둠)
     if (q.get("p") && p) return `<p class="back-row"><a class="back-btn" href="#inbox?tab=new">제안·문의 목록으로</a></p><div class="mail one">${read}</div>`;
