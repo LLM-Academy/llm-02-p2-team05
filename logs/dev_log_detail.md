@@ -5084,3 +5084,18 @@
     - | 4 | 휴대폰 폭(375px)에서 ☰ 시트가 기존처럼 동작한다 | 이전 테스트 사본에서 확인. 최신 적용본은 확인 안 함 | 통과 (이전 기준), 최신 적용본은 미확인 |
     - | 7 | 배포본에서 화면이 정상이다 | 배포 전이라 확인 안 함 | 미확인 |
     - | 8 | e2e (`apps/optical/tests/e2e`) | 실행 안 함 | 미확인 |
+
+### [#347](https://github.com/LLM-Academy/llm-02-p2-team05/pull/347) docs/안경원: vocab.js 설명 정정 기록 추가
+
+- `seongjihan-19` · `docs/optical-vocab-correction` → `dev` · 10:47 병합 · 파일 1개 · +38 −0
+- 대화 기록: [20261216_optical_vocab_note_correction.md](conversations/20261216_optical_vocab_note_correction.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 대화 기록 `logs/conversations/20261216_optical_vocab_note_correction.md`를 추가했습니다. PR #346 기록의 "vocab.js 누락을 별도 PR로 고쳐야 한다"는 내용을 정정합니다.
+
+    **왜 바꿨나**
+    - `apps/optical/js/vocab.js`와 `assets/`는 git에 올리지 않고 `.github/scripts/add_shared_to_optical.py`가 복사합니다. 배포 워크플로도 같은 스크립트를 실행하므로 배포본에는 문제가 없습니다. 복사 없이 로컬에서 열었을 때만 빈 화면이 나옵니다.
+    - 병합된 기록은 규칙에 따라 고치지 않아, 정정은 새 기록으로 남깁니다.
+- 미확인
+    - | 5 | 배포본 화면이 정상이다 | 배포 후 확인 안 함 | 미확인 |
