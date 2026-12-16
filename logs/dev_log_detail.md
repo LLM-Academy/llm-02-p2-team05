@@ -5300,3 +5300,13 @@
     - **T5 창(#350)**: Gmail 임시보관함 저장 코드(`send_flow.js`, `auth.js`의 gm)는 **건드리지 않았다**. 이 PR의 보내기는 도매몰 안경원(`proposals`)만이고, 메일로 직접 보내는 판매처는 기존 보내기 화면을 그대로 씀.
 - 미확인
     - | T5-06 실제 Gmail 저장·모양 | **미확인** | 수동 한 번 (사람) |
+
+### [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기
+
+- `so-jung0729` · `refactor/서버-agent-cleanup` → `dev` · 11:36 병합 · 파일 10개 · +429 −26
+- 대화 기록: [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md)
+- 변경 내용
+
+    - **① 서버 기록**: 사람 확인에서 멈추는 실행은 `waiting_owner`(+`waiting_for`)로 끝나고(`run_agent(waits=)`: 그룹 다시 묶기 `group_approve`, 메일 초안 `mail_approve`), 사람이 [적용]·[버리기]·정리할 것·카탈로그/메일 승인을 누르면 `human` 단계(`human_action` approve·reject·edit)로 기록되고 멈춘 실행이 닫힙니다. `suggested_by` 기본값 `user`(카드·총괄은 직접 넘김). 값은 담지 않고 번호·건수 요약만.
+    - **③ 한도 확인**: 모든 AI 주소(등록 에이전트 14개 포함)가 `login` → `use_ai()` → `ai_limit_mode`·`ai_limits`를 거치고 시험 계정은 항상 test 값. **발견·수정**: AI를 안 쓰는 그룹 주소 13곳(적용·버리기·목록·카드·승인 등)도 하루 횟수를 올리고 있었음 → `login_free`(로그인만 확인)로 분리.
+    - **남은 한도 문제(이 PR에서 안 고침)**: `image_per_user_day`는 어디서도 세지 않음. `ai_calls_v13`의 `per_user constant 100`이 live 브랜드 한도(200)보다 작아 100번 뒤 호출·실행 기록이 막힘(다른 창이 같이 고치는 허용 목록 파일이라 v14 때 함께).
