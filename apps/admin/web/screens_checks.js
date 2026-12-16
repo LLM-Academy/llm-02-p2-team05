@@ -26,8 +26,12 @@ function trackCard(t, cid, small) {
   return c;
 }
 SCREENS["home/overview"] = async () => {
-  const h = await api("/api/home");
+  // 홈은 읽기에 실패해도 기본 화면(칸과 안내)은 항상 보입니다. 못 읽은 부분만 알립니다.
+  let h = { campaign: null, tracks: [], todo: [], recent: [], role: "viewer", warnings: [] }, down = "";
+  try { h = { ...h, ...(await api("/api/home")) }; } catch (e) { down = e.message || "서버에 연결하지 못했습니다."; }
   const c = h.campaign;
+  const warn = down ? card("읽지 못한 것", el("p", { class: "hint" }, `홈 정보를 읽지 못했습니다: ${down}`), el("button", { onclick: () => go("home", "overview") }, "다시 읽기"))
+    : h.warnings?.length ? card("읽지 못한 것", el("p", { class: "hint" }, `${h.warnings.join(", ")}을(를) 읽지 못했습니다. 나머지는 그대로 보입니다. 서버 로그를 확인해 주세요.`)) : null;
   const now = !c ? card("지금 점검", el("p", { class: "hint" }, "아직 점검이 없습니다."), can(WRITE) ? el("button", { onclick: () => go("checks", "list", { new: "1" }) }, "10회 점검 시작") : null)
     : card("지금 점검", el("div", { class: "row" }, el("b", {}, c.name), pill(c.status === "running" ? "running" : c.status === "done" ? "passed" : "skipped"),
       c.verdict ? chip(c.approved_at ? "확정됨" : c.verdict === "complete" ? "확정 대기" : "미완료", c.approved_at) : null),
@@ -36,7 +40,7 @@ SCREENS["home/overview"] = async () => {
     el("button", { onclick: () => go("checks", "matrix", c.id) }, "점검 열기"));
   const todo = h.role === "viewer" ? null : card("내가 할 일", h.todo.length ? el("ul", { class: "todo" }, h.todo.map((t) => el("li", {}, el("a", { href: t.go }, t.text)))) : el("p", { class: "hint" }, "남은 일이 없습니다."));
   const main = h.tracks.filter((t) => t.main), rest = h.tracks.filter((t) => !t.main);
-  return el("div", {}, el("div", { class: "grid2" }, now, todo),
+  return el("div", {}, warn, el("div", { class: "grid2" }, now, todo),
     card("메인 기능", el("div", { class: "tracks" }, main.map((t) => trackCard(t, c?.id)))),
     card("부가 기능", el("div", { class: "tracks" }, rest.map((t) => trackCard(t, c?.id, true)))),
     card("최근 일", table([{ label: "시각", get: (r) => time(r.at) }, { label: "실행자", get: (r) => (r.actor_kind === "person" ? r.admin_email : `${r.admin_email} (${r.actor_kind})`) },

@@ -25,6 +25,7 @@ async function ideaAsk() {
   if (IDEA.busy || !AI.text) return false;
   const brand = {};
   for (const [k, t] of [["site", "브랜드 이름"], ["motto", "브랜드 한 문장"], ["story", "브랜드 이야기"], ["year", "시작한 해"], ["strengths", "브랜드 강점"]]) { const v = k === "site" ? DB.site.name : catPart(k); if (v) brand[t] = String(v); }
+  bprofFacts(brand);
   const products = DB.items.filter((p) => started(p) && confirmed(p)).slice(0, 30).map((p) => ({ name: p.a.name || "", ...Object.fromEntries(Object.entries(aiFacts(p)).filter(([k]) => !k.startsWith("대표가") && !k.startsWith("브랜드"))) }));
   Object.assign(IDEA, { busy: true, err: "", tried: true }); ideaRepaint();
   try { catNow().idea = await callAI("ideas", { brand, products }); save(); } catch (e) { IDEA.err = e.message; }

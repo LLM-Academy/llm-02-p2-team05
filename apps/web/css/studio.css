@@ -2204,3 +2204,15 @@ body[data-screen="page"] main { position: relative; }
 .be .be-cands button.on { border-color: var(--accent, #14181b); }
 .be .be-cands img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
 .be .be-cands small.ok { color: #24543a; } .be .be-cands small.warn { color: var(--check, #8a5a00); }
+
+/* 브랜드 상세 소개 (brand_profile.js): 연혁, 만드는 생각, 공장, 만드는 순서, 품질 */
+.page .binfo .bp { padding: 22px 0; border-top: 1px solid var(--pl); }
+.page .binfo .bp:first-child { border-top: 0; padding-top: 0; }
+.page .bp-body p { margin: 0 0 8px; line-height: 1.75; }
+.page .bp-tl, .page .bp-steps { margin: 0; padding: 0; list-style: none; }
+.page .bp-tl li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--pl); }
+.page .bp-tl li b { font-variant-numeric: tabular-nums; }
+.page .bp-tl li:only-child span:only-child { grid-column: 1 / -1; }
+.page .bp-steps { counter-reset: bp; }
+.page .bp-steps li { counter-increment: bp; display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pl); }
+.page .bp-steps li::before { content: counter(bp, decimal-leading-zero); font-weight: 700; color: var(--pa); }

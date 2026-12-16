@@ -340,7 +340,7 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
         return {"en": x["en"][:240], "ko": x["ko"][:240], "evidence": ev}
 
     result = {"lead": ok(out["lead"]), "sub": ok(out["sub"]),
-              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:3] if (y := ok(x))],
+              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:4] if (y := ok(x))],
               "ads": [y for x in out.get("ads", [])[:3] if (y := ok(x))]}
     lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"], *result["ads"]) if x]
     llm.tell("rules", dropped=dropped)

@@ -16,12 +16,12 @@ const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52
 // DB 제품의 origin_status 코드를 화면 글자로 (ok/no/unsure 그대로 보이던 것을 고침)
 // 브랜드 이야기: brands.public_profile (긴 글). 브랜드관에는 전부, 제품 상세에는 앞부분만 보여 줍니다.
 const story = (pf, full) => {
-  if (!pf || !pf.story_long) return "";
+  if (!pf || !(pf.story_long || pf.history || pf.factory || pf.process || pf.quality || pf.philosophy)) return "";
   const li = (a) => (Array.isArray(a) ? a : []).filter(Boolean);
   const hist = li(pf.history).map((h) => `<li><b>${esc(h.year || "")}</b><span>${esc(h.event || "")}</span></li>`).join("");
   const proc = li(pf.process).map((h, i) => `<li><b>${String(i + 1).padStart(2, "0")} ${esc(h.step || "")}</b><span>${esc(h.detail || "")}</span></li>`).join("");
   const f = pf.factory || {}, q = pf.quality || {};
-  const fac = [["위치", f.location], ["규모", f.size], ["인원", f.staff], ["생산 능력", f.monthly_capacity_note]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  const fac = [["공장 소개", f.summary], ["위치", f.location], ["규모", f.size], ["인원", f.staff], ["생산 능력", f.monthly_capacity_note]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   const eq = li(f.equipment).map((e) => `<li>${esc(e)}</li>`).join("");
   const insp = li(q.inspection_steps).map((e) => `<li><b>${esc(e.stage || "")}</b><span>${esc(e.check || "")}</span></li>`).join("");
   const std = li(q.internal_standards).map((e) => `<li>${esc(e)}</li>`).join("");

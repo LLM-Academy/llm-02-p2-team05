@@ -24,6 +24,22 @@ function mallData(p) {
 const mlBrandVal = (k) => (DB.brand[k] === "skip" ? undefined : DB.brand[k]);
 const mallBrand = () => ({ name: DB.site.name || "브랜드 이름", motto: mlBrandVal("motto") ? mlSaid(MOTTOS, DB.brand.motto) : "", year: mlBrandVal("year") || "", story: mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "" });
 
+// 브랜드관 "브랜드 이야기"에 올릴 상세 소개 (brands.public_profile, save_brand_profile). 도매몰 mall.js story()가 읽는 모양입니다.
+// 값이 없는 칸은 null로 보내 도매몰에서도 지웁니다. 대표가 적은 글을 그대로 옮기고 AI가 새로 쓰지 않습니다 (brand_profile.js).
+function mallProfile() {
+  const L = (k) => bprofLines(bprofText(k)), has = (k) => L(k).length;
+  const story = mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "", quote = (mlBrandVal("quote") || "").slice(0, 120);
+  const text = (k) => (has(k) ? L(k).join("\n") : null);
+  return {
+    story_long: story || mlBrandVal("motto") || null, quote: quote || null,
+    philosophy: text("philosophy"),
+    history: has("history") ? L("history").map((l) => { const y = bprofYear(l); return { year: y ? y[0] : "", event: y ? y[1] : l }; }) : null,
+    process: has("process") ? L("process").map((l) => ({ step: bprofStep(l), detail: "" })) : null,
+    factory: has("factory") ? { summary: text("factory") } : null,
+    quality: has("quality") ? { defect_policy: text("quality") } : null,
+  };
+}
+
 /* 제품 표에 올릴 값 (products_v1.sql의 칸 이름). 묻지 않는 칸은 보내지 않아 비어 있습니다. */
 // 값은 분류 값 사전(vocab.js)의 값으로 저장합니다: 순티타늄은 티타늄 묶음, 베타티타늄은 "베타 티타늄"
 const ML_MATERIAL = { ti: ["티타늄", "베타 티타늄"], tiall: ["티타늄", "티타늄"], ac: ["아세테이트", "아세테이트"], mix: ["아세테이트", "티타늄"] };
@@ -40,6 +56,7 @@ function mallBody(p) {
       front_material: vocabMaterial(front) || front, temple_material: vocabMaterial(side) || side, material_group: mallData(p).group, weight_g: whole(a.weight), weight_with_lenses: { yes: true, no: false }[a.lenses] ?? null,
       selling_points: (a.pride || []).filter((x) => ["light", "flex"].includes(x)), // 근거가 필요한 말(피부, 안 부러짐)은 보내지 않음
       origin_status: a.origin || "", price_band: a.price || "", moq: whole(a.moq), lead_time_days: whole(a.lead), sample_policy: ["paid", "free"].includes(a.sample) ? a.sample : null },
+    profile: mallProfile(),
     colors: (a.colors || []).map((c, i) => ({ color_group: c, color_name: vocabOf("color", c) || mlSaid(COLORS, c), color_code: `C${i + 1}` })),
   };
 }
@@ -234,7 +251,9 @@ async function mlPublish() {
   if (!mlMock()) try {
     body.images = await mlPhotos(p, me);
     body.page = { listing_type: "optician", copy: p.copy || {} };
-    ({ error } = await sb.rpc("publish_product", { body }));
+    const { profile, ...main } = body;
+    ({ error } = await sb.rpc("publish_product", { body: main }));
+    if (!error) try { await sb.rpc("save_brand_profile", { profile }); } catch { /* 브랜드 소개는 보조: 못 올려도 제품은 올라간 것입니다 */ }
   } catch (e) { error = e; }
   mlBusy = null;
   if (USER?.id !== me) return; // 올리는 사이에 로그아웃함

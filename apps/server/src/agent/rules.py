@@ -15,9 +15,10 @@ CHOICES = {
 MULTI = {"colors": ("black", "silver", "brown", "gold", "navy"), "pride": ("light", "flex"),
          "target": ("young", "middle", "senior", "kids"), "strengths": ("design", "fit", "material", "price", "few")}
 RANGES = {"weight": (3, 80), "moq": (1, 10000), "lead": (1, 365), "year": (1940, None)}  # None = 올해 + 1 (done_criteria_v3 9절 17, 코드에 해를 박지 않음)
-TEXT = {"name": 40, "material": 60, "site": 30, "motto": 60, "story": 200}
+PROFILE = ("history", "philosophy", "factory", "process", "quality")  # 브랜드 상세 소개 (apps/web/js/brand_profile.js). 여러 줄 글
+TEXT = {"name": 40, "material": 60, "site": 30, "motto": 60, "story": 200, **{k: 700 for k in PROFILE}}
 PRODUCT = ("name", "type", "shape", "rim", "size", "material", "weight", "lenses", "colors", "pride", "price", "moq", "lead", "sample")
-BRAND = ("site", "motto", "target", "story", "strengths", "year")
+BRAND = ("site", "motto", "target", "story", "strengths", "year", *PROFILE)
 
 BANNED = re.compile(
     r"최고|최초|1위|유일|완벽|절대|무조건|100\s?%|보장|치료|시력\s?회복|저자극|알레르기|부러지지"
@@ -30,6 +31,8 @@ def clean_value(key: str, raw):
     text = str(raw or "").strip()
     if not text:
         return None
+    if key in PROFILE:  # 줄 단위로 읽으므로 줄바꿈은 남깁니다
+        return "\n".join(x.strip() for x in text.splitlines() if x.strip())[: TEXT[key]] or None
     if key in CHOICES:
         return text if text in CHOICES[key] else None
     if key in MULTI:

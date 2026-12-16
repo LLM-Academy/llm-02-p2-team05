@@ -148,6 +148,7 @@ function pageHTML(korean, slots) {
     <section class="hero h-${l.hero}${mark("hero")}">${l.hero === "title" ? text + pic : pic + text}</section>
     ${x.maker.length || mood ? sec(mood ? "mood over" : "mood", `${mood ? img(mood, "Lifestyle") + '<i class="shade"></i>' : ""}<div class="msay">${x.maker.map((m, i) => line(m[0], m[1], i ? "p" : "h2")).join("")}</div>${mood ? moodNote : ""}`) : ""}
     ${mood ? "" : gap("moodslot")}
+    ${bprofKeys().length ? sec("binfo", BPROF.filter(([k]) => bprofText(k)).map(([k, , en, , , ]) => `<div class="bp">${line(en, BPROF.find((x) => x[0] === k)[1], "h3")}<div class="bp-body">${bprofBody(k)}</div></div>`).join("")) : ""}
     ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "Worn")).join("")}${aiNote(wears)}`) : gap("wear")}
     ${points.length ? `<section class="design f-${l.feat}${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}${points.map((p, i) => `<div class="feat">${shown[i] ? img(shown[i], "Product detail") : ""}<div class="ft"><p class="no">0${i + 1}</p><div class="pt">${line(p[0], p[1])}</div></div></div>`).join("")}${aiNote(shown)}</section>` : ""}
     ${colorPics.length ? sec("colors", `${line("Colors", "색상", "h3")}${x.colors.length ? line(x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")) : ""}<div class="two">${colorPics.map((s) => img(s, "Color option")).join("")}</div>`) : x.colors.length > 1 ? gap("colors") : ""}

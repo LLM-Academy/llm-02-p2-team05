@@ -55,7 +55,7 @@ const inAskHTML = () => { const k = inAsk(); return k ? `<div class="in-ask" rol
 function inLive(w) {
   const must = mustLeft(w).length;
   if (w === "b") {
-    const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"]], q = Object.fromEntries(BQ());
+    const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"], ...BPROF.map(([k, n]) => [k, n])], q = Object.fromEntries(BQ());
     const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
     const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
     return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button>${liveHTML()}`;

@@ -19,6 +19,8 @@ function freeParts(coming = []) {
   if (!P.short) put("sub", x.sub, x.subKo, true);
   raw("cta", '<a class="cta" href="#contact">Request a sample<span class="ko">샘플 문의</span></a>', "Request a sample (버튼)");
   x.maker.forEach((m, i) => put("story" + (i + 1), m[0], m[1], true));
+  // 브랜드 상세 소개 (연혁, 만드는 생각, 공장, 만드는 순서, 품질). 대표가 적은 글을 그대로 싣습니다 (brand_profile.js)
+  for (const [k, ko, en] of BPROF) if (bprofText(k)) { put(k + "_title", en, ko); raw(k, `<div class="bp-body">${bprofBody(k)}</div>`, bprofPlain(k), true); }
   const pts = pointsOf(x);
   if (pts.length) put("points_title", "Design and fit", "디자인과 착용감");
   pts.forEach((p, i) => put("point" + (i + 1), p[0], p[1], true));
@@ -139,12 +141,14 @@ function freeSections(html, parts, draft) {
   lost.filter((k) => slots[k].box).forEach((k, i) => rest("f" + (21 + i), `${slots[k + "_title"] ? `<h3>${slots[k + "_title"].html}</h3>` : ""}<div${k === "contact" ? ' id="contact"' : ""}>${slots[k].html}</div>`));
   return out.map((x) => x.outerHTML).join("");
 }
+// 브랜드 상세 소개 칸(brand_profile.js)의 기본 모양. 디자인 AI가 따로 꾸미지 않아도 읽기 편하게 (AI의 css가 뒤에 와서 덮어쓸 수 있음)
+const FREE_BASE = ".fd .bp-body p{margin:0 0 8px;line-height:1.75}.fd .bp-tl,.fd .bp-steps{list-style:none;margin:0;padding:0}.fd .bp-tl li{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-tl li:only-child span:only-child{grid-column:1/-1}.fd .bp-steps{counter-reset:bp}.fd .bp-steps li{counter-increment:bp;display:grid;grid-template-columns:40px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}.fd .bp-steps li::before{content:counter(bp,decimal-leading-zero);font-weight:700}";
 function freeHTML(korean, draft) {
   const css = freeCSS(S.look.css);
   if (draft) freeCssCache.delete(S.look.css);
   const body = css ? freeSections(S.look.html, freeParts(), draft) : "";
   if (!body) return "";
-  return `<article class="fdbox" lang="en"><style>${css}</style><div class="fd ${korean ? "korean" : ""} ${S.page.minimal ? "minimal" : ""} ${S.page.big ? "big" : ""}" style="${lookStyle(lookOf())}">${body}</div></article>`;
+  return `<article class="fdbox" lang="en"><style>${FREE_BASE}${css}</style><div class="fd ${korean ? "korean" : ""} ${S.page.minimal ? "minimal" : ""} ${S.page.big ? "big" : ""}" style="${lookStyle(lookOf())}">${body}</div></article>`;
 }
 
 // 글자가 바탕과 비슷해 안 보이면 보이는 색으로 옮깁니다

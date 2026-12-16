@@ -47,6 +47,15 @@ function catBook() {
     sheets.push(`<section class="sheet about">${words}${wear.length ? `<div class="wear">${photo(wear[0])}</div>` : `<div class="wear frame">${cover ? pic(list[1] || cover) : ""}</div>`}</section>`);
   }
 
+  // 2-2. 브랜드 상세 소개: 연혁, 만드는 생각, 공장, 만드는 순서, 품질. 대표가 적은 글을 그대로 싣습니다 (brand_profile.js)
+  const bp = BPROF.filter(([k]) => bprofText(k));
+  if (bp.length) {
+    const block = ([k, name]) => { const ls = bprofCut(k); const body = k === "history" ? ls.map((l) => { const y = bprofYear(l); return `<div class="tl"><b>${y ? e(y[0]) : ""}</b><span>${e(y ? y[1] : l)}</span></div>`; }).join("")
+      : k === "process" ? ls.map((l, i) => `<div class="tl"><b>${String(i + 1).padStart(2, "0")}</b><span>${e(bprofStep(l))}</span></div>`).join("") : ls.map((l) => `<p>${e(l)}</p>`).join(""); return `<div class="bp"><div class="t">${e(name)}</div>${body}</div>`; };
+    const side = (keys) => { const xs = bp.filter(([k]) => keys.includes(k)); return xs.length ? `<div class="col">${xs.map(block).join("")}</div>` : ""; };
+    sheets.push(`<section class="sheet bprof">${side(["history", "philosophy"])}${side(["factory", "process", "quality"])}</section>`);
+  }
+
   // 3. 제품. 6개까지는 한 장에 2개씩 크게, 많으면 4개씩
   const per = list.length > 6 ? 4 : 2;
   for (let i = 0; i < list.length; i += per) {
@@ -90,6 +99,12 @@ function catBook() {
 .about .point{font-size:22px;font-weight:700;padding:18px 0;border-bottom:1px solid ${L.line}}
 .about .wear{width:600px;height:849px;background:#ffffff}
 .about .wear.frame{padding:60px}
+.bprof{padding:56px 64px;gap:56px}
+.bprof .col{flex:1;display:flex;flex-direction:column;gap:22px;overflow:hidden}
+.bprof .t{font-family:${T};font-size:22px;font-weight:800;padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid ${L.main}}
+.bprof p{font-size:15px;line-height:1.7;margin:0 0 6px;color:${L.soft}}
+.bprof .tl{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:15px;line-height:1.6;padding:6px 0;border-bottom:1px solid ${L.line}}
+.bprof .tl b{font-weight:800}
 .goods .card{display:flex;background:${L.paper}}
 .goods .shot{background:#ffffff}
 .goods .model{font-family:${T};font-weight:800;line-height:1.3}
@@ -238,6 +253,7 @@ const catStepsHTML = () => (catSteps ? `<ul class="cat-steps" role="status">${CA
 function catAskBody() {
   const brand = {};
   for (const [k, t] of [["site", "브랜드 이름"], ["motto", "브랜드 한 문장"], ["story", "브랜드 이야기"], ["year", "시작한 해"], ["strengths", "브랜드 강점"]]) { const v = k === "site" ? DB.site.name : catPart(k); if (v) brand[t] = String(v); }
+  bprofFacts(brand);
   const products = catItems().map((p) => ({ name: p.a.name || "", ...Object.fromEntries(Object.entries(aiFacts(p)).filter(([x]) => !x.startsWith("대표가") && !x.startsWith("브랜드"))) })).slice(0, 30);
   return { brand, products };
 }
