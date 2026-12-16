@@ -96,7 +96,7 @@ const MENUS = {
   home: { label: "홈", tabs: [["overview", "완료 현황"]] },
   checks: { label: "점검", tabs: [["list", "점검"], ["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"], ["ui", "UI 평가"]] },
   review: { label: "검토", tabs: [["records", "검토 기록"], ["calibration", "보정", WRITE], ["approval", "승인"]] },
-  ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"]] },
+  ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"], ["steps", "실행 단계"]] },
   data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
   team: { label: "팀", tabs: [["members", "팀원"], ["keys", "열쇠", OWNER]] },
 };

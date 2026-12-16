@@ -328,7 +328,7 @@ def test_approval_needs_conditions_and_owner(team, client, db, robots):
     assert db.tables["admin_actions"][-1]["action"] == "check.approve"
 
 
-# ── UI 평가 · 홈 · 열쇠 ──
+# ── UI 평가 · 홈 · 열쇠 · 에이전트 ──
 def test_ui_reviews_add_and_read(team, client, db, robots):
     cid = new_campaign(client)
     row = {"campaign_id": cid, "round_no": 0, "web": "web", "screen": "홈", "viewport": 1280, "role": "designer", "scores": {"hierarchy": 4, "contrast": 2}}
@@ -355,6 +355,27 @@ def test_keys_status_shows_only_set_flags(team, client, robots):
     assert "n8n-token" not in text and "review-token" not in text and "report-token" not in text
     assert {k["robot"]: k["set"] for k in out.json()["keys"]} == {"actions": True, "n8n": True, "review-bot": True}
     assert as_user(app, "reviewer").get("/api/team/keys/status").status_code == 403
+
+
+def test_agent_runs_missing_table_is_not_an_error(team, client, monkeypatch):
+    from fastapi import HTTPException
+
+    real = __import__("src.supabase", fromlist=["select"]).select
+
+    def boom(table, params):
+        if table == "agent_runs":
+            raise HTTPException(502, "Supabase가 agent_runs을(를) 처리하지 못했습니다 (404). SQL을 실행했는지 확인하세요.")
+        return real(table, params)
+    monkeypatch.setattr("src.supabase.select", boom)
+    assert client.get("/api/agent/runs").json() == {"missing": True, "rows": []}
+
+
+def test_agent_runs_reads_real_columns_and_shows_other_errors(team, client):
+    team.tables["agent_runs"] = [{"id": "r1", "user_id": "abcdef12-0000-0000-0000-000000000000", "actor_role": "shop", "agent": "a1", "graph": "g1",
+                                  "subject": "s", "suggested_by": "card", "status": "done", "waiting_for": None, "state": {"raw": "NEVER"},
+                                  "started_at": "2026-12-16T00:00:00Z"}]
+    out = client.get("/api/agent/runs").json()
+    assert out["rows"][0]["user"] == "abcdef12" and "user_id" not in out["rows"][0]
 
 
 # ── AW-08 ──

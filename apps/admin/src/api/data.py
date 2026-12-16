@@ -162,7 +162,12 @@ def seed_create(q: Seed, who: dict = auth.writer):
     for i in range(q.shops):
         shop = FAKE_SHOPS[i]
         u = supabase.create_user(f"shop{i + 1}.{tag}@{config.test_domain()}", password, _meta("shop", shop["name"], shop["area"]))
-        supabase.insert("shops", {"id": u["id"]} | shop)
+        # 매칭 시험용: 소개·찾는 안경(want)·들이는 안경(stock)과 가입을 마친 회원 줄. want·stock의 모양은 지어낸 값 [확인 필요: apps/optical 저장 모양]
+        supabase.insert("shops", {"id": u["id"]} | shop | {"intro": f"{shop['name']}은(는) 시험용으로 만든 지어낸 안경원입니다.",
+                                                           "want": {"style": shop["styles"][0], "price": shop["price"]},
+                                                           "stock": {"brands": [FAKE_BRANDS[0]]}})
+        supabase.upsert("members", {"user_id": u["id"], "role": "shop", "name": shop["name"], "person": "시험 담당자", "phone": "010-0000-0000",
+                                    "area": shop["area"], "news": False, "joined_at": datetime.now(timezone.utc).isoformat()}, "user_id")
         made.append(u.get("email"))
     return {"made": made, "password_set": bool(config.env("TEST_ACCOUNT_PASSWORD"))}
 
