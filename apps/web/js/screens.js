@@ -295,7 +295,7 @@ function renderSide(screen) {
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
   const which = items.length > 1 ? `<select aria-label="제품 고르기">${items.map(([p, i]) => `<option value="${i}"${p === S ? " selected" : ""}>${name(p)}</option>`).join("")}</select>` : `<b>${name(S)}</b>`;
-  $(".steps").hidden = !making;
+  $(".steps").hidden = !making || screen === "send"; // 보내기 화면은 단계를 화면 안 오른쪽에 세로로 둡니다
   if (screen !== "cata") catOnly = null;
   $(".steps").innerHTML = screen === "send" ? sfStepsHTML() : `<p class="crumb">${which}</p><ol class="top-steps">${STEPS.map(([k, t]) => `<li><button type="button" data-step="${k}"${k === step ? ' aria-current="step"' : ""}${done[k] && k !== step ? ' class="done"' : ""}${canOpen(k) ? "" : " disabled"}>${t}${done[k] && k !== step ? '<span class="sr"> (끝냄)</span>' : ""}</button></li>`).join("")}</ol>${goal ? `<p class="goal">${goal === "book" ? "카탈로그를" : "상세페이지를"} 만들려면 이 단계를 먼저 해 주세요.</p>` : ""}${screen === "page" && S.kind ? kvSwitchHTML() : ""}`;
   if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
@@ -408,11 +408,12 @@ function hello() { // 로그인한 아이디(이메일 앞부분)로 인사합�
   const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || (mockEmail || saved).split("@")[0] || "";
   return id ? `${esc(id)} 님, ` : "";
 }
-document.addEventListener("input", (e) => { // 전화번호 입력: 숫자만 받고 000-0000-0000 형식으로 하이픈을 넣습니다
+// 전화번호: 숫자만 받고 000-0000-0000 형식으로 합니다 (입력 중에도, 저장되거나 보일 때도 같은 형식)
+const fmtPhone = (s) => { const d = String(s ?? "").replace(/\D/g, "").slice(0, 11); return d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; };
+document.addEventListener("input", (e) => {
   const t = e.target;
   if (!(t.matches?.('input[name="phone"]') || t.matches?.('input[type="tel"]'))) return;
-  const d = t.value.replace(/\D/g, "").slice(0, 11);
-  const f = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d;
+  const f = fmtPhone(t.value);
   if (t.value !== f) t.value = f;
 });
 function listHTML() {
@@ -497,7 +498,7 @@ const TARGETS = [["young", "20~30대", "For people in their 20s and 30s"], ["mid
 const BQ = () => [
   ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영, 무영안경", show: (v) => v }],
   ["person", { ask: "담당자 이름을 알려 주세요.", hint: "안경원이 연락할 때 보는 이름입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => t.trim().slice(0, 60) || null, retry: "담당자 이름을 적어 주세요.", place: "예: 홍길동", show: (v) => v }],
-  ["phone", { ask: "연락받을 전화번호를 알려 주세요.", hint: "안경원 문의를 받을 번호입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => (t.replace(/\D/g, "").length >= 8 ? t.trim().slice(0, 60) : null), retry: "연락처를 확인해 주세요. 예: 010-1234-5678", place: "010-0000-0000", show: (v) => v }],
+  ["phone", { ask: "연락받을 전화번호를 알려 주세요.", hint: "안경원 문의를 받을 번호입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => (t.replace(/\D/g, "").length >= 8 ? fmtPhone(t) : null), retry: "연락처를 확인해 주세요. 예: 010-1234-5678", place: "010-0000-0000", show: (v) => fmtPhone(v) }],
   ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요.", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],

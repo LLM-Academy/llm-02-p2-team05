@@ -374,7 +374,8 @@ function sendHTML() {
   const d = (DB.send ||= sfNew());
   d.goods = d.goods.filter((id) => { const p = sfItem(id); return p && kvOks(p).length; });
   if (!d.goods.length) Object.assign(d, { at: 1, sent: false }); else if (d.at > 2 && !sfPicked().length) d.at = 2;
-  return `<div class="wide kpage pt sf">${[sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1]()}</div>`;
+  // 단계는 오른쪽에 세로로 둡니다. 제목은 왼쪽 위에서 다른 화면과 같은 자리에 둡니다
+  return `<div class="wide kpage pt sf sf-wrap"><div class="sf-main">${[sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1]()}</div><nav class="sf-steps" aria-label="보내는 순서">${sfStepsHTML()}</nav></div>`;
 }
 function sfStepsHTML() { // 위쪽 순서 줄
   const d = (DB.send ||= sfNew()), can = (i) => !d.sent && !sfBusy && (i === 0 || (d.goods.length && (i === 1 || Object.values(d.shops).some((x) => x.length))));
