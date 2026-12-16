@@ -1048,3 +1048,12 @@ ul.rail.sets > li.set { background: #ffffff; border: 1px solid #000000; box-shad
 .pm { margin: 16px 0; }
 .pm iframe { display: block; width: 100%; height: 520px; border: 1px solid var(--line); border-radius: var(--r-lg); background: #fff; }
 .pm .acts { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 본문 폭: 가운데 정렬(margin auto)과 함께 쓰면 격자 칸이 내용 폭으로 줄어드므로 칸 폭을 전부 쓰게 함 (최대 1320px) */
+.side-main { width: 100%; }
+/* 한눈에 비교 표: 칸 폭을 고정하고, 단어·숫자·단위가 잘리지 않게 칸 안에서 줄바꿈 */
+.cmp { table-layout: fixed; }
+.cmp :is(th, td) { overflow-wrap: break-word; word-break: keep-all; }
+/* 맞춤 브랜드 카드: 로고 아래에 브랜드 이름 전체를 카드 안에 둠 */
+ul.pick-brands li.bcard > a { flex-direction: column; align-items: flex-start; gap: 10px; }
+ul.pick-brands li.bcard b { word-break: keep-all; }
