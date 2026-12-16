@@ -209,6 +209,7 @@ async function mlSaveAI(p) {
     const { key, ...analysis } = p.analysis || {};
     if (p.analysis) await sb.rpc("save_product_analysis", { p_id: mlId(p), p_analysis: analysis });
     if (DB.frame) await sb.rpc("save_brand_frame", { p_frame: DB.frame });
+    if (p.brief) { const { key: _k, source, ...brief } = p.brief; await sb.rpc("save_promo_brief", { p_product: mlId(p), p_kind: "detail", p_brief: brief, p_source: source || "ai" }); }
   } catch { /* 보조 저장 */ }
 }
 async function mlPublish() {

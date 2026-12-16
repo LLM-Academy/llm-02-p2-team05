@@ -385,13 +385,30 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
   if (!AI.text || demo || (copyNow() && !again)) return;
   const of = S, kind = S.kind, key = copyKey(), was = confirmed();
   return withAI("copy", () => liveRun("copy", of, async (j) => {
-    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() }, (x) => liveNote(j, x));
+    const brief = await aiPlan(of), frame = DB.frame || null; // 홍보 기획안(A5)과 공통 틀(A4)이 있으면 글이 그 방향을 따릅니다. 없으면 예전처럼
+    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts(), ...(brief ? { brief } : {}), ...(frame ? { frame } : {}) }, (x) => liveNote(j, x));
     j.dropped = r.dropped;
     inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
     of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
+/* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
+   못 만들어도 글은 예전처럼 만듭니다. 승인(올리기) 때 promo_briefs로 저장됩니다. */
+async function aiPlan(of = S) {
+  if (!AI.text || demo) return null;
+  const key = copyKey(of);
+  try {
+    const { key: _k, ...analysis } = of.analysis || {};
+    const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
+    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names });
+    of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
+    save();
+  } catch { of.brief = null; }
+  return briefOf(of);
+}
+// 서버에 보내는 기획안 (key·source는 화면이 붙인 표시라 뺍니다)
+const briefOf = (of = S) => { if (!of.brief) return null; const { key: _a, source: _b, ...brief } = of.brief; return brief; };
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
   if (!AI.text || demo || shared || AI.busy.design) return;
@@ -400,7 +417,8 @@ function aiDesign(note = "") {
   return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
     const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
-    const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask }, (x) => liveNote(j, x));
+    const brief = briefOf(of) || await aiPlan(of), frame = DB.frame || null, { key: _k, ...analysis } = of.analysis || {}; // 기획안·공통 틀·사진 분석이 있으면 구역 순서와 분위기를 따릅니다
+    const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask, ...(brief ? { brief } : {}), ...(frame ? { frame } : {}), ...(of.analysis ? { analysis } : {}) }, (x) => liveNote(j, x));
     const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
     if (!first && of === S && of.kind === kind) keepUndo();
     inVer(of, kind, () => {
