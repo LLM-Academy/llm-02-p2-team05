@@ -92,8 +92,21 @@ def unsupported_numbers(request, response) -> list[str]:
     return out[:20]
 
 
+SECRET = re.compile(r"(sk-ant-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,})")
+SECRET_ENV = ("ANTHROPIC_API_KEY", "REVIEW_BOT_TOKEN", "GH_TOKEN", "GITHUB_TOKEN", "ADMIN_URL")
+
+
+def redact(text: str) -> str:
+    """모델이 비밀 값을 인용·지적에 옮겨 적었을 때를 대비해, 등록·요약 전에 토큰 모양과 환경 변수 값을 가립니다."""
+    for k in SECRET_ENV:
+        v = os.environ.get(k, "")
+        if len(v) >= 8:
+            text = text.replace(v, "[가림]")
+    return SECRET.sub("[가림]", text)
+
+
 def clip(v, n: int) -> str | None:
-    return None if v in (None, "") else str(v)[:n]
+    return None if v in (None, "") else redact(str(v))[:n]
 
 
 def safe(name: str) -> str:
@@ -289,11 +302,15 @@ def ask(prompt: str, budget: str = "3") -> dict | None:
     """claude -p 한 번. 읽기 전용 도구(Read, Grep, Glob)만. 읽을 수 없는 출력이면 한 번 더 요청하고, 그래도 안 되면 None."""
     cmd = shlex.split(os.environ.get("CLAUDE_BIN", "claude")) + [
         "-p", "--model", os.environ.get("REVIEW_MODEL") or "claude-opus-5-5", "--tools", "Read,Grep,Glob",
-        "--output-format", "json", "--no-session-persistence", "--max-budget-usd", budget]
+        "--output-format", "json", "--no-session-persistence", "--max-budget-usd", budget,
+        # 프롬프트 주입으로 모델이 환경 변수(/proc)나 저장소 인증 정보(.git)를 읽지 못하게 막음 [확인 필요: 규칙 문법은 Actions 첫 실행에서]
+        "--disallowedTools", "Read(//proc/**)", "Read(//sys/**)", "Read(**/.git/**)", "Read(//home/**/.config/**)", "Read(//home/**/.claude/**)",
+        "Bash", "Edit", "Write", "WebFetch", "WebSearch"]
+    env = {k: v for k, v in os.environ.items() if k not in ("REVIEW_BOT_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")}  # claude에는 API 키만 남김
     for attempt in (1, 2):
         try:
             r = subprocess.run(cmd, input=prompt if attempt == 1 else prompt + "\n\n앞 답은 JSON으로 읽을 수 없었습니다. JSON 객체 하나만 다시 쓰세요.",
-                               capture_output=True, text=True, timeout=1500, cwd=ROOT, encoding="utf-8")
+                               capture_output=True, text=True, timeout=1500, cwd=ROOT, encoding="utf-8", env=env)
             wrapper = json.loads(r.stdout)
             return extract_json(wrapper["result"] if isinstance(wrapper, dict) and "result" in wrapper else r.stdout)
         except (OSError, subprocess.TimeoutExpired, ValueError, KeyError):

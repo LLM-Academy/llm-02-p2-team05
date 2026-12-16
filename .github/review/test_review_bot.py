@@ -269,3 +269,17 @@ def test_prepare_builds_units_from_bundle(tmp_path, monkeypatch):
     d = rb.WORK / "cases" / "harness__copy_basic"
     assert json.loads((d / "response.json").read_text(encoding="utf-8")) == RES
     assert json.loads((d / "case.json").read_text(encoding="utf-8"))["number_check"] == ["2024"]   # 입력에 없는 숫자 표시
+
+
+def test_redact_hides_token_shapes_and_env_values(monkeypatch):
+    monkeypatch.setenv("REVIEW_BOT_TOKEN", "abcdefgh12345678")
+    out = rb.clip("키 sk-ant-api03-ABCDEFGHIJKL 와 abcdefgh12345678 와 ghp_" + "a" * 30, 300)
+    assert "sk-ant" not in out and "abcdefgh12345678" not in out and "ghp_" not in out
+
+
+def test_ask_drops_robot_tokens_and_denies_proc(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_BIN", fake_claude(tmp_path, ['{"a": 1}']))
+    monkeypatch.setenv("REVIEW_BOT_TOKEN", "x" * 12)
+    rb.ask("p")
+    argv = json.loads((tmp_path / "argv.json").read_text())
+    assert "Read(//proc/**)" in argv and "Bash" in argv

@@ -64,6 +64,8 @@ jobs:
       REVIEW_MODEL: ${{ vars.REVIEW_MODEL || 'claude-opus-5-5' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # 모델이 .git에서 토큰을 읽지 못하게
 
       - name: 비밀 값 확인
         env:
