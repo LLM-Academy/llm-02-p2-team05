@@ -58,7 +58,7 @@ function cataHTML() {
   return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>${CAT_DL_IC}다운로드</button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
     ${catNext ? `<section class="cat-next" aria-labelledby="cat-next-t"><p class="cat-done" role="status" id="cat-next-t">계정에 저장했습니다. 이어서 할 일을 골라 주세요.</p><button type="button" class="cat-x" data-cat="next-x" aria-label="닫기">✕</button>
       <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="new">보내기</button></li>
-        <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><button type="button" class="sub" data-cat="dl">${CAT_DL_IC}다운로드</button></li>
+        <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><span class="cat-next-dl" role="group" aria-label="파일로 받기">${["pdf", "png", "html"].map((k) => `<button type="button" class="sub" data-cat="${k}">${CAT_DL_IC}${k.toUpperCase()}</button>`).join("")}</span></li>
         <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>` : ""}
     ${catAiBusy ? catMakingHTML() : ""}
     <div class="cat-two"${catAiBusy ? " hidden" : ""}>
@@ -148,10 +148,9 @@ function startCatalog() {
       c.saved = new Date().toISOString(); save(); catNext = true; render(); return $(".cat-next .main")?.focus(); // 저장한 뒤 이어서 할 일 (피드백 21)
     }
     if (cat === "next-x") { catNext = false; return render(); }
-    if (cat === "dl" && b.closest(".cat-next")) { const top = $('.head [data-cat="dl"]'); top?.scrollIntoView({ block: "center" }); return catDl(true); }
-    if (cat === "dl") return catDl(b.getAttribute("aria-expanded") !== "true"); // 다운로드 ▽: PDF · PNG · HTML
+    if (cat === "dl") return catDl(b.getAttribute("aria-expanded") !== "true"); // 다운로드: PDF · PNG · HTML
     if (["pdf", "png", "html"].includes(cat)) catDl(false);
-    if (cat === "png") return catPNGButton($('[data-cat="dl"]'), catMailImage, false);
+    if (cat === "png") return catPNGButton(b.closest(".cat-next") ? b : $('[data-cat="dl"]'), catMailImage, false); // 이어서 할 일 칸에서 누르면 그 단추에 진행을 보여 줌
     if (cat === "pdf") return catTplPrint();
     if (cat === "html") return catTplSave();
     if (cat === "ai") return catGenerate();

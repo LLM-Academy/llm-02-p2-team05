@@ -384,3 +384,7 @@
 .cat-next li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 4px; background: #f5f6f7; }
 .cat-next li span { flex: 1; font-size: 14px; color: var(--steel); }
 .cat-next li button { margin-top: 8px; }
+/* 파일로 받기: 위쪽 목록을 펼치면 칸들을 가려서, 칸 안에 PDF · PNG · HTML 단추를 바로 둡니다 */
+.cat-next-dl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cat-next-dl button { display: inline-flex; align-items: center; gap: 5px; margin: 0 !important; padding-inline: 12px; }
+@media (max-width: 760px) { .cat-next ul { grid-template-columns: minmax(0, 1fr); } } /* 휴대폰: 세 칸을 위아래로 (전에는 글자가 한 자씩 꺾였음) */
