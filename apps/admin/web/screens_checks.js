@@ -15,7 +15,7 @@ function campaignSelect(rows, current, onPick) {
   return el("select", { onchange: (e) => onPick(e.target.value) }, rows.map((c) => el("option", { value: c.id, selected: c.id === current }, `${c.name} (${day(c.started_at)})`)));
 }
 
-// ── 홈 ──
+// ── 점검 > 완료 현황 (예전 홈) ──
 function trackCard(t, cid, small) {
   const c = el("div", { class: `track ${small ? "small" : ""}`.trim(), tabindex: 0, role: "button", onclick: () => { TRACK_FILTER = t.track; if (cid) go("checks", "matrix", cid); else go("checks", "list"); } },
     el("div", { class: "track-head" }, el("b", {}, `${t.track} ${t.name}`), t.must_total || t.unimpl ? chip(`must ${t.must_met}/${t.must_total}`, t.must_total && t.must_met === t.must_total ? true : "") : chip("아직 없음")),
@@ -25,16 +25,25 @@ function trackCard(t, cid, small) {
   c.addEventListener("keydown", (e) => { if (e.key === "Enter") c.click(); });
   return c;
 }
-// 홈 맨 위: 지금 도는 AI 실행·접속 상황. /api/live를 5초마다 다시 읽습니다 (홈을 떠나면 멈춤).
+// 완료 현황 맨 위: 지금 도는 AI 실행·접속 상황. /api/live를 5초마다 다시 읽습니다 (떠나면 멈춤).
+let homeLiveLast = null; // 마지막으로 그린 실시간 칸 (홈을 다시 열 때 빈 칸 없이 바로 보이게)
 function homeLiveBox() {
-  return el("div", { class: "card live-home", id: "home-live" }, el("h2", {}, "지금 움직이는 것"), el("p", { class: "hint" }, "확인 중…"));
+  const box = el("div", { class: "card live-home", id: "home-live" });
+  if (homeLiveLast) box.append(...homeLiveLast.map((n) => n.cloneNode(true)));
+  else box.append(el("h2", {}, "지금 움직이는 것"), el("p", { class: "hint" }, "·"));
+  return box;
 }
+// /api/live는 오늘 기록을 많이 읽어 느릴 수 있습니다. LIVE_WAIT_SEC초 안에 못 받으면 알리고, 다음 주기에 다시 읽습니다.
+const LIVE_WAIT_SEC = 10;
 async function drawHomeLive() {
   const box = document.getElementById("home-live");
-  if (!box || MENU !== "home" || TAB !== "overview") return;
+  if (!box || MENU !== "checks" || TAB !== "done") return;
   if (!document.hidden) {
     try {
-      const s = await api("/api/live");
+      const s = await Promise.race([
+        api("/api/live"),
+        new Promise((_, no) => setTimeout(() => no(new Error(`${LIVE_WAIT_SEC}초 넘게 응답이 없습니다 (서버 /api/live 확인)`)), LIVE_WAIT_SEC * 1000)),
+      ]);
       const running = s.agents.filter((a) => a.running);
       box.replaceChildren(el("h2", {}, "지금 움직이는 것"),
         el("div", { class: "row" },
@@ -48,6 +57,7 @@ async function drawHomeLive() {
           ? `지금 도는 기능: ${running.map((a) => `${a.name} ${a.running}건`).join(" · ")}`
           : "지금 도는 기능은 없습니다."),
         el("a", { href: "#ai/dashboard" }, "AI 대시보드에서 자세히"));
+      homeLiveLast = [...box.childNodes].map((n) => n.cloneNode(true));
     } catch (e) {
       box.replaceChildren(el("h2", {}, "지금 움직이는 것"), el("p", { class: "msg" }, `실시간 상태를 읽지 못했습니다: ${e.message}`));
     }
@@ -56,12 +66,12 @@ async function drawHomeLive() {
   tick = setTimeout(drawHomeLive, LIVE_SEC * 1000);
 }
 
-SCREENS["home/overview"] = async () => {
-  // 홈은 읽기에 실패해도 기본 화면(칸과 안내)은 항상 보입니다. 못 읽은 부분만 알립니다.
+SCREENS["checks/done"] = async () => {
+  // 완료 현황은 읽기에 실패해도 기본 화면(칸과 안내)은 항상 보입니다. 못 읽은 부분만 알립니다.
   let h = { campaign: null, tracks: [], todo: [], recent: [], role: "viewer", warnings: [] }, down = "";
   try { h = { ...h, ...(await api("/api/home")) }; } catch (e) { down = e.message || "서버에 연결하지 못했습니다."; }
   const c = h.campaign;
-  const warn = down ? card("읽지 못한 것", el("p", { class: "hint" }, `홈 정보를 읽지 못했습니다: ${down}`), el("button", { onclick: () => go("home", "overview") }, "다시 읽기"))
+  const warn = down ? card("읽지 못한 것", el("p", { class: "hint" }, `홈 정보를 읽지 못했습니다: ${down}`), el("button", { onclick: () => go("checks", "done") }, "다시 읽기"))
     : h.warnings?.length ? card("읽지 못한 것", el("p", { class: "hint" }, `${h.warnings.join(", ")}을(를) 읽지 못했습니다. 나머지는 그대로 보입니다. 서버 로그를 확인해 주세요.`)) : null;
   const now = !c ? card("지금 점검", el("p", { class: "hint" }, "아직 점검이 없습니다."), can(WRITE) ? el("button", { onclick: () => go("checks", "list", { new: "1" }) }, "10회 점검 시작") : null)
     : card("지금 점검", el("div", { class: "row" }, el("b", {}, c.name), pill(c.status === "running" ? "running" : c.status === "done" ? "passed" : "skipped"),

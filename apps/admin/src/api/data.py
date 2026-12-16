@@ -71,6 +71,14 @@ def _test_user_ids() -> list[str]:
     return [u["id"] for u in supabase.users() if (u.get("email") or "").lower().endswith(end)]
 
 
+def _old_views(cut: str) -> int:
+    """오래된 화면 방문 기록 수. page_views_v1.sql을 아직 실행하지 않았으면 0으로 봅니다."""
+    try:
+        return supabase.count("page_views", {"at": f"lt.{cut}"})
+    except HTTPException:
+        return 0
+
+
 def _plan(job: str) -> tuple[int, dict]:
     """job을 하면 몇 개가 지워지는지, 그리고 지울 때 쓸 값."""
     if job == "uploads":
@@ -78,7 +86,7 @@ def _plan(job: str) -> tuple[int, dict]:
         return len(paths), {"paths": paths}
     if job == "ai_calls":
         cut = since(config.keep_days())
-        return supabase.count("ai_calls", {"at": f"lt.{cut}"}) + supabase.count("ai_runs", {"started_at": f"lt.{cut}"}), {"cut": cut}
+        return supabase.count("ai_calls", {"at": f"lt.{cut}"}) + supabase.count("ai_runs", {"started_at": f"lt.{cut}"}) + _old_views(cut), {"cut": cut}
     if job == "test_usage":
         ids = _test_user_ids()
         if not ids:
@@ -89,7 +97,7 @@ def _plan(job: str) -> tuple[int, dict]:
 
 JOBS = {
     "uploads": "지우지 못하고 남은 업로드 파일 (1시간 넘음)",
-    "ai_calls": "오래된 AI 호출·실행 기록",
+    "ai_calls": "오래된 AI 호출·실행·화면 방문 기록",
     "test_usage": "시험 계정의 오늘 사용 횟수 되돌리기",
 }
 
@@ -118,6 +126,8 @@ def cleanup_run(q: Job, who: dict = auth.owner):
         done = n
     elif q.job == "ai_calls":
         done = supabase.delete("ai_calls", {"at": f"lt.{plan['cut']}"}) + supabase.delete("ai_runs", {"started_at": f"lt.{plan['cut']}"})
+        if _old_views(plan["cut"]):
+            done += supabase.delete("page_views", {"at": f"lt.{plan['cut']}"})
     else:
         done = supabase.delete("ai_usage", {"day": f"eq.{today()}", "user_id": f"in.({','.join(plan['ids'])})"})
     return {"job": q.job, "done": done}

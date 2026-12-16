@@ -12,7 +12,7 @@
 </head>
 <body>
   <header class="top">
-    <b>EyeOn 관리자</b><span class="tag">개발자용</span><span id="env" class="tag env" hidden></span>
+    <b class="wordmark">EYEON</b><span class="tag">관리자</span><span class="tag">개발자용</span><span id="env" class="tag env" hidden></span>
     <nav id="menu" hidden></nav>
     <span id="who" class="who"></span>
     <button id="out" class="ghost" hidden>로그아웃</button>
@@ -60,37 +60,38 @@
     </section>
 
     <div id="app" hidden>
+      <header id="pagehead" class="pagehead" hidden><p class="eyebrow"></p><h1></h1><p class="lede"></p></header>
       <div id="sub" class="sub"></div>
       <p id="rolehint" class="hint" hidden></p>
       <p id="msg" class="msg"></p>
       <div id="view" data-skeleton="home">
-        <div class="card" id="home-live"><h2>지금 움직이는 것</h2><p class="hint">확인 중…</p></div>
-        <div class="card"><h2>완료 현황</h2><p class="hint">확인 중…</p></div>
-        <div class="grid2">
-          <div class="card"><h2>지금 점검</h2><p class="hint">확인 중…</p></div>
-          <div class="card"><h2>내가 할 일</h2><p class="hint">확인 중…</p></div>
-        </div>
-        <div class="card"><h2>메인 기능</h2>
-          <div class="tracks">
-            <div class="track"><div class="track-head"><b>T1 매칭</b></div><p class="hint">확인 중…</p></div>
-            <div class="track"><div class="track-head"><b>T2 파일 → 글 뽑기 → 추천</b></div><p class="hint">확인 중…</p></div>
-            <div class="track"><div class="track-head"><b>T3 상세페이지</b></div><p class="hint">확인 중…</p></div>
-            <div class="track"><div class="track-head"><b>T5 홍보 메일</b></div><p class="hint">확인 중…</p></div>
-          </div>
-        </div>
-        <div class="card"><h2>부가 기능</h2>
-          <div class="tracks">
-            <div class="track small"><b>T4 카탈로그</b></div>
-            <div class="track small"><b>T6 두 웹 연결</b></div>
-            <div class="track small"><b>T7 계정</b></div>
-            <div class="track small"><b>T8 매장 사진 → 매장 정보</b></div>
-            <div class="track small"><b>T9 제품군·이미지</b></div>
-            <div class="track small"><b>T10 UI 평가</b></div>
-          </div>
-        </div>
-        <div class="card"><h2>최근 일</h2><p class="hint">확인 중…</p></div>
+        <div class="card" id="home-live"><h2>지금 움직이는 것</h2><p class="hint">·</p></div><div class="grid2"><div class="card"><h2>지금 점검</h2><p class="hint">·</p></div><div class="card"><h2>내가 할 일</h2><p class="hint">·</p></div></div><div class="card"><h2>메인 기능</h2><div class="tracks"><div class="track"><div class="track-head"><b>T1 매칭</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T2 파일 → 글 뽑기 → 추천</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T3 상세페이지</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T5 홍보 메일</b></div><p class="hint">기준 목록만</p></div></div></div><div class="card"><h2>부가 기능</h2><div class="tracks"><div class="track small"><div class="track-head"><b>T4 카탈로그</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T6 두 웹 연결</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T7 계정</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T8 매장 사진 → 매장 정보</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T9 제품군·이미지</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T10 UI 평가</b></div><p class="hint">기준 목록만</p></div></div></div><div class="card"><h2>최근 일</h2><div class="scroll"><table><thead><tr><th>시각</th><th>실행자</th><th>일</th><th>대상</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div>
       </div>
     </div>
+
+    <!-- 탭별 화면 틀: 서버를 기다리지 않고 바로 보여 줄 고정 모양. 값은 admin.js가 채웁니다. -->
+    <template data-frame="home/overview"><section class="hero"><p class="hero-eyebrow">오늘의 EyeOn</p><h1 class="hero-title">서비스 현황</h1><div class="kpis"><div class="kpi"><b>·</b><span>지금 실행 중</span></div><div class="kpi"><b>·</b><span>오늘 AI 요청</span></div><div class="kpi"><b>·</b><span>오늘 화면 방문</span></div><div class="kpi"><b>·</b><span>오늘 방문한 탭</span></div><div class="kpi"><b>·</b><span>오늘 오류</span></div></div></section><div class="card"><h2>주의할 것</h2><p class="hint">·</p></div><div class="card"><h2>기능별 오늘 현황</h2><div class="feats"><div class="feat idle"><b>파일 읽기</b><div class="feat-num">·</div></div><div class="feat idle"><b>판매처 추천</b><div class="feat-num">·</div></div><div class="feat idle"><b>문구 쓰기·검수</b><div class="feat-num">·</div></div><div class="feat idle"><b>상세페이지 디자인</b><div class="feat-num">·</div></div><div class="feat idle"><b>카탈로그 만들기</b><div class="feat-num">·</div></div><div class="feat idle"><b>영업 문구</b><div class="feat-num">·</div></div></div></div><div class="grid2"><div class="card"><h2>어디에 사람이 많이 가나</h2><div class="scroll"><table><thead><tr><th>화면</th><th>방문</th><th>탭 수</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div><div class="card"><h2>최근 7일</h2><p class="hint">·</p></div></div><div class="card"><h2>최근 실행</h2><div class="scroll"><table><thead><tr><th>시작</th><th>기능</th><th>결과</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="checks/done"><div class="card" id="home-live"><h2>지금 움직이는 것</h2><p class="hint">·</p></div><div class="grid2"><div class="card"><h2>지금 점검</h2><p class="hint">·</p></div><div class="card"><h2>내가 할 일</h2><p class="hint">·</p></div></div><div class="card"><h2>메인 기능</h2><div class="tracks"><div class="track"><div class="track-head"><b>T1 매칭</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T2 파일 → 글 뽑기 → 추천</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T3 상세페이지</b></div><p class="hint">기준 목록만</p></div><div class="track"><div class="track-head"><b>T5 홍보 메일</b></div><p class="hint">기준 목록만</p></div></div></div><div class="card"><h2>부가 기능</h2><div class="tracks"><div class="track small"><div class="track-head"><b>T4 카탈로그</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T6 두 웹 연결</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T7 계정</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T8 매장 사진 → 매장 정보</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T9 제품군·이미지</b></div><p class="hint">기준 목록만</p></div><div class="track small"><div class="track-head"><b>T10 UI 평가</b></div><p class="hint">기준 목록만</p></div></div></div><div class="card"><h2>최근 일</h2><div class="scroll"><table><thead><tr><th>시각</th><th>실행자</th><th>일</th><th>대상</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="checks/list"><div class="card"><h2>점검</h2><div class="scroll"><table><thead><tr><th>이름</th><th>상태</th><th>진행</th><th>결론</th><th>커밋</th><th>시작</th><th>시각</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="checks/run"><div class="card"><h2>실행</h2><p class="hint">·</p></div><div class="card"><h2>최근 실행 5개</h2><div class="scroll"><table><thead><tr><th>시작</th><th>종류</th><th>결과</th><th>통과</th><th>실패</th><th>트랙</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="checks/runs"><div class="card"><h2>결과</h2><div class="scroll"><table><thead><tr><th>시작</th><th>종류</th><th>주소</th><th>결과</th><th>통과</th><th>실패</th><th>점검·라운드</th><th>Actions</th><th>누가</th><th>메모</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="checks/compare"><div class="card"><h2>비교</h2><p class="hint">·</p></div></template>
+    <template data-frame="checks/ui"><div class="card"><h2>UI 평가</h2><p class="hint">·</p></div></template>
+    <template data-frame="review/records"><div class="card"><h2>검토 기록</h2><p class="hint">·</p></div></template>
+    <template data-frame="review/calibration"><div class="card"><h2>보정</h2><p class="hint">·</p></div></template>
+    <template data-frame="review/approval"><div class="card"><h2>승인</h2><p class="hint">·</p></div><div class="card"><h2>트랙별 must</h2><div class="scroll"><table><thead><tr><th>트랙</th><th>충족</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div><div class="card"><h2>못 채운 기준</h2><div class="scroll"><table><thead><tr><th>기준</th><th>내용</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div><div class="card"><h2>미구현</h2><div class="scroll"><table><thead><tr><th>기준</th><th>내용</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/dashboard"><div class="card"><h2>접속자</h2><div class="scroll"><table><thead><tr><th>사용자</th><th>실행 중</th><th>오늘</th><th>오류</th><th>마지막</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div><div class="card"><h2>에이전트</h2><p class="hint">·</p></div><div class="card"><h2>키</h2><div class="scroll"><table><thead><tr><th>키</th><th>상태</th><th>호출</th><th>성공</th><th>429</th><th>사용 / 한도</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div><div class="card"><h2>최근 실행</h2><div class="scroll"><table><thead><tr><th>시작</th><th>사용자</th><th>기능</th><th>걸린 시간</th><th>결과</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/status"><div class="card"><h2>AI 서버</h2><p class="hint">·</p></div><div class="card"><h2>환경 변수</h2><p class="hint">·</p></div><div class="card"><h2>마지막 성공</h2><p class="hint">·</p></div><div class="card"><h2>응답 모델</h2><div class="scroll"><table><thead><tr><th>지시문</th><th>모델</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/calls"><div class="card"><h2>호출 기록</h2><div class="scroll"><table><thead><tr><th>시각</th><th>기능</th><th>지시문</th><th>모델</th><th>시도</th><th>결과</th><th>HTTP</th><th>걸린 ms</th><th>첫 글자 ms</th><th>토큰 in/out</th><th>사용자</th><th>오류</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/usage"><div class="card"><h2>전체</h2><p class="hint">·</p></div><div class="card"><h2>사용자 수</h2><p class="hint">·</p></div><div class="card"><h2>날짜별</h2><p class="hint">·</p></div><div class="card"><h2>사용자별</h2><div class="scroll"><table><thead><tr><th>사용자</th><th>횟수</th><th></th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/quality"><div class="card"><h2>지시문별</h2><div class="scroll"><table><thead><tr><th>지시문</th><th>호출</th><th>요청</th><th>성공률</th><th>다시 물은 비율</th><th>다음 모델로</th><th>p50 ms</th><th>p95 ms</th><th>토큰 in</th><th>토큰 out</th><th>비용 $</th><th>지시문 버전</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="ai/steps"><div class="card"><h2>에이전트 실행</h2><div class="scroll"><table><thead><tr><th>시작</th><th>에이전트</th><th>그래프</th><th>대상</th><th>상태</th><th>기다림</th><th>사용자</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="data/tables"><div class="card"><h2>표</h2><div class="scroll"><table><thead><tr><th>표</th><th>줄 수</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="data/cleanup"><div class="card"><h2>정리</h2><p class="hint">·</p></div></template>
+    <template data-frame="data/seed"><div class="card"><h2>시험 계정</h2><p class="hint">·</p></div><div class="card"><h2>시험 계정 목록</h2><div class="scroll"><table><thead><tr><th>메일</th><th>역할</th><th>이름</th><th>만든 때</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="data/actions"><div class="card"><h2>작업 기록</h2><div class="scroll"><table><thead><tr><th>시각</th><th>실행자</th><th>역할</th><th>작업</th><th>대상</th><th>내용</th></tr></thead><tbody><tr><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td><td class="hint">·</td></tr></tbody></table></div></div></template>
+    <template data-frame="team/members"><div class="card"><h2>팀원</h2><p class="hint">·</p></div></template>
+    <template data-frame="team/keys"><div class="card"><h2>열쇠</h2><p class="hint">·</p></div></template>
   </main>
   <aside id="panel" class="panel" hidden aria-label="자세히"></aside>
 
@@ -98,6 +99,7 @@
   <script src="/config.js"></script>
   <script src="/admin.js"></script>
   <script src="/screens_checks.js"></script>
+  <script src="/screens_home.js"></script>
   <script src="/screens_team.js"></script>
   <script src="/boot.js"></script>
 </body>
