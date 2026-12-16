@@ -3,8 +3,8 @@
 - 작성일: 2026-12-16
 - 쓰임: 카탈로그·상세페이지·AI 매칭 시연 입력, 도면 확인
 - **이름, 연락처, 숫자, 이야기는 모두 지어낸 값입니다 `[가상]`.** 실제 브랜드·인물·업체가 아닙니다. 발표에서 조사 결과처럼 말하지 않습니다.
-- 바탕 자료: [테크팩 시안 v0.3](../../design/dalion/dalion_techpack_draft_v3.pdf), [DL-01 제작 도면](../../design/dalion/dalion_dl01_drawing_v1.html), 제품 사진 `apps/web/assets/products/dalion/`, [브랜드 시나리오](../flow/20261214_brand_scenario_v1.md), [안경원 시나리오](../flow/20261214_optical_scenario_v1.md), DB 시드 `apps/server/sql/demo/dalion_brand_seed_v1.sql`
-- 같이 만든 자료: [제품 10종 표](20261216_demo_dalion_products_v1.csv), [10종 제작 도면 요약](../../design/dalion/dalion_drawings_all_v1.html), [안경원 10곳](../mangwon_optical/20261216_demo_dalion_optical_shops_v1.csv)
+- 바탕 자료: [테크팩 시안 v0.3](../../design/dalion/dalion_techpack_draft_v3.pdf), [DL-01 제작 도면](../../design/dalion/dalion_dl01_drawing_v1.html), 제품 사진 `apps/web/assets/products/dalion/`, [브랜드 시나리오](../../plan/flow/20261214_brand_scenario_v1.md), [안경원 시나리오](../../plan/flow/20261214_optical_scenario_v1.md), DB 시드 `apps/server/sql/demo/dalion_brand_seed_v1.sql`
+- 같이 만든 자료: [제품 10종 표](20261216_demo_dalion_products_v1.csv), [10종 제작 도면 요약](dalion_drawings_all_v1.html), [안경원 10곳](../optical/20261216_demo_dalion_optical_shops_v1.csv)
 
 ## 1. 페르소나
 
@@ -73,7 +73,7 @@ DB 시드와 앱 코드는 이 작업에서 바꾸지 않았습니다.
 
 ## 6. 안경원 10곳
 
-손님 나이, 가격대, 원하는 모양·소재, 무게 상한, 월 샘플 예산이 서로 다르게 짜여 제품마다 맞는 안경원이 갈립니다. 마지막 열의 "예상 1~3순위"는 규칙을 손으로 대 본 값이며 실제 매칭 점수가 아닙니다. A10은 최소 주문 30장이 부담이라 거래 조건 충돌을 보여 주는 용도입니다. 파일: [안경원 10곳](../mangwon_optical/20261216_demo_dalion_optical_shops_v1.csv). 이름이 실제 상호와 같다면 우연이며, 겹치는지는 확인하지 않았습니다 `[확인 필요]`.
+손님 나이, 가격대, 원하는 모양·소재, 무게 상한, 월 샘플 예산이 서로 다르게 짜여 제품마다 맞는 안경원이 갈립니다. 마지막 열의 "예상 1~3순위"는 규칙을 손으로 대 본 값이며 실제 매칭 점수가 아닙니다. A10은 최소 주문 30장이 부담이라 거래 조건 충돌을 보여 주는 용도입니다. 파일: [안경원 10곳](../optical/20261216_demo_dalion_optical_shops_v1.csv). 이름이 실제 상호와 같다면 우연이며, 겹치는지는 확인하지 않았습니다 `[확인 필요]`.
 
 ## 7. 쓰지 않는 표현 (시연 입력 규칙)
 
