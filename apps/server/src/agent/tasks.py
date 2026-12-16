@@ -9,7 +9,7 @@ from src.agent.review import review
 
 FOUND = {"key": rules.PRODUCT, "value": "화면에서 쓰는 값", "quote": "이 값을 찾은 원문 그대로. 사진에서 봤으면 빈칸"}
 BRAND_FOUND = {**FOUND, "key": rules.BRAND}
-LINE = {"en": "영어 문장", "ko": "같은 뜻의 한국어 문장", "evidence": ["근거가 된 facts의 이름"]}
+LINE = {"en": "짧은 영어 단어나 구 (예: Titanium). 영어 문장은 쓰지 않음", "ko": "한국인에게 쓰는 홍보 문장 (한국어)", "evidence": ["근거가 된 facts의 이름"]}
 
 
 def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
@@ -337,10 +337,10 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
         if why:
             dropped.append({"text": x["ko"], "why": why})
             return None
-        return {"en": x["en"][:240], "ko": x["ko"][:240], "evidence": ev}
+        return {"en": x["en"][:240], "ko": x["ko"][:4000], "evidence": ev}
 
     result = {"lead": ok(out["lead"]), "sub": ok(out["sub"]),
-              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:4] if (y := ok(x))],
+              "points": [y for x in out["points"][:5] if (y := ok(x))], "brand": [y for x in out["brand"][:30] if (y := ok(x))],
               "ads": [y for x in out.get("ads", [])[:3] if (y := ok(x))]}
     lines = [x for x in (result["lead"], result["sub"], *result["points"], *result["brand"], *result["ads"]) if x]
     llm.tell("rules", dropped=dropped)
