@@ -1,9 +1,11 @@
 """Supabase 공개 키를 apps/web/js/auth_config.js에 넣습니다. 웹은 환경 변수를 직접 읽지 못해서 필요합니다.
 
-- 배포: deploy-vercel.yml이 Vercel에서 받은 환경 변수 파일로 실행합니다.
+- 웹 배포: Vercel 빌드가 루트 vercel.json의 buildCommand로 `set_login_key.py -`를 실행합니다 (`-`는 빌드의 환경 변수를 그대로 읽음).
+- 안경원 배포: deploy-optical.yml이 Vercel에서 받은 환경 변수 파일로 실행합니다.
 - 내 컴퓨터: python .github/scripts/set_login_key.py apps/server/.env
 """
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -17,8 +19,12 @@ def read_env(text: str) -> dict[str, str]:
     return {name.strip(): value.strip().strip("\"'") for name, value in pairs}
 
 
-def main(env_file: Path, root: Path = ROOT) -> None:
-    env = read_env(env_file.read_text(encoding="utf-8-sig")) if env_file.exists() else {}
+def main(env_file: Path | None, root: Path = ROOT) -> None:
+    """env_file이 None이면 지금 실행 환경의 환경 변수를 읽습니다."""
+    if env_file is None:
+        env = dict(os.environ)
+    else:
+        env = read_env(env_file.read_text(encoding="utf-8-sig")) if env_file.exists() else {}
     key = env.get(NAME, "")
     if not key:
         print(f"::warning::{NAME}가 없어 로그인 없이 시안으로 배포합니다. Vercel 환경 변수에 있는지, Sensitive가 꺼져 있는지 확인하세요.")
@@ -37,4 +43,4 @@ def main(env_file: Path, root: Path = ROOT) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("환경 변수 파일의 위치를 적어 주세요.")
-    main(Path(sys.argv[1]))
+    main(None if sys.argv[1] == "-" else Path(sys.argv[1]))

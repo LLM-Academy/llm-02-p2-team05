@@ -1,46 +1,36 @@
-name: 웹 배포 (Vercel)
+name: 웹 테스트 (Vercel은 Git 연동이 배포)
 
-# apps/web/(화면)과 apps/server/(AI 서버)를 한 Vercel 프로젝트에 배포합니다. Vercel GitHub 연동(조직 소유자 승인 필요) 대신 Vercel CLI를 씁니다.
-# 방식: Vercel 문서 "Deploying from CLI" (vercel pull → vercel build → vercel deploy --prebuilt)
-# - dev로 가는 PR: AI 서버 테스트만 합니다. 미리보기 배포는 하지 않습니다 (Vercel 무료 플랜 하루 배포 100회 한도, 2026-12-16)
-# - main: 운영 배포 (자동 승격은 병합 뒤 이 워크플로를 직접 실행)
-# 필요한 Secrets (저장소 관리자가 1회): VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
-# Root Directory(apps/web)는 Vercel 프로젝트 설정에서 가져옵니다 (vercel pull).
+# 웹과 AI 서버의 배포는 Vercel이 합니다. `main`이 바뀌면 Vercel이 직접 빌드해 운영에 올리고, 대시보드에서 Redeploy도 됩니다.
+# 설정: 루트 vercel.json (빌드 명령, api/index.py 서버 함수, ignoreCommand: production만 빌드). 순서: apps/server/README.md "배포"
+# 이 워크플로는 배포하지 않고 AI 서버 테스트만 합니다 (dev로 가는 PR, main).
 on:
   pull_request:
     branches: [dev]
     paths:
       - 'apps/web/**'
       - 'apps/server/**'
-      - '.github/scripts/add_server_to_web.py'
-      - '.github/workflows/deploy-vercel.yml'
+      - 'api/**'
+      - 'vercel.json'
       - '.github/scripts/set_login_key.py'
+      - '.github/workflows/deploy-vercel.yml'
   push:
     branches: [main]
     paths:
       - 'apps/web/**'
       - 'apps/server/**'
-      - '.github/scripts/add_server_to_web.py'
-      - '.github/workflows/deploy-vercel.yml'
+      - 'api/**'
+      - 'vercel.json'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# 같은 브랜치의 배포가 겹치면 앞의 것을 취소합니다.
 concurrency:
   group: deploy-vercel-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
 jobs:
-  deploy:
-    # 배포(운영·미리보기 모두)는 main에서만 합니다. PR과 다른 브랜치의 수동 실행에서는 건너뜁니다.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,49 +44,3 @@ jobs:
         run: |
           pip install -q -r requirements-dev.txt
           python -m pytest -q
-
-      # vercel build가 Python(AI 서버) 패키지를 설치할 때 uv를 씁니다. 없으면 빌드가 실패합니다.
-      - name: uv 설치
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: pip install -q uv
-
-      - name: Vercel CLI 설치
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: npm install --global vercel@latest
-
-      - name: 배포 환경 정하기 (main이면 운영, 그 밖은 미리보기)
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        id: target
-        run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "env=production" >> "$GITHUB_OUTPUT"
-            echo "flag=--prod" >> "$GITHUB_OUTPUT"
-          else
-            echo "env=preview" >> "$GITHUB_OUTPUT"
-            echo "flag=" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Vercel 프로젝트 설정 가져오기
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: vercel pull --yes --environment=${{ steps.target.outputs.env }} --token="$VERCEL_TOKEN"
-
-      # Vercel 환경 변수 SUPABASE_PUBLISHABLE_KEY를 씁니다. 없으면 로그인 없이 시안으로 배포합니다.
-      - name: 로그인 공개 키 넣기
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: python3 .github/scripts/set_login_key.py ".vercel/.env.${{ steps.target.outputs.env }}.local"
-
-      - name: AI 서버를 웹에 합치기
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: python3 .github/scripts/add_server_to_web.py
-
-      - name: 빌드
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        run: vercel build ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN"
-
-      - name: 배포
-        if: github.event_name != 'pull_request' # 미리보기는 만들지 않음
-        id: deploy
-        run: |
-          url=$(vercel deploy --prebuilt ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN")
-          echo "url=${url}" >> "$GITHUB_OUTPUT"
-          echo "배포 (${{ steps.target.outputs.env }}): ${url}" >> "$GITHUB_STEP_SUMMARY"
