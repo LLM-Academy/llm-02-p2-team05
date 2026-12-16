@@ -19,8 +19,8 @@ summary { list-style: none; cursor: pointer; }
 .inbox-pair .tag-br { position: absolute; bottom: 14px; right: 14px; }
 .inbox-pair.grid .plist li, .inbox-pair.grid .sent li { position: relative; }
 .inbox-pair.grid .sent li { padding-bottom: 44px; }
-.home-card b { font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: inherit; }
-.home-card small { font-size: 16px; line-height: 1.5; color: inherit; }
+.home-card b { display: flex; align-items: flex-end; justify-content: center; min-height: 2.5em; font-size: 30px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: inherit; }
+.home-card small { min-height: 3em; font-size: 16px; line-height: 1.5; color: inherit; }
 .home-card span { font-size: 16px; font-weight: 600; color: inherit; }
 .home-search { display: flex; justify-content: center; margin: 0 0 32px; }
 .home-search #search { justify-self: center; width: min(640px, 100%); height: 60px; background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); }
@@ -575,7 +575,8 @@ li.set > .sub { align-self: flex-start; }
 /* 프로토타입 맞춤: 데스크톱은 목록 화면에 왼쪽 카테고리, 그 밖의 화면은 ☰로 왼쪽에서 서랍이 밀려 나옴 (화면 크기는 그대로). 세로 막대 버튼은 두지 않음 */
 @media (min-width: 821px) {
   .with-side > .side-rail { display: none !important; }
-  .with-side.col { grid-template-columns: 240px minmax(0, 1fr); }
+  .with-side.col { grid-template-columns: 180px minmax(0, 1fr); }
+  .with-side.col.closed { grid-template-columns: minmax(0, 1fr); }
   .with-side.drawer-page { display: block; min-height: 70vh; }
   .with-side.drawer-page > .tree { position: fixed; top: 0; left: 0; bottom: 0; z-index: 45; width: 260px; overflow-y: auto; border-right: 0; background: var(--white); box-shadow: 4px 0 18px rgb(0 0 0 / .12); animation: dslide .25s ease; }
   .with-side.drawer-page.closed > .tree { display: none; }
