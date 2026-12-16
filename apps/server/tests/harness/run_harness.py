@@ -63,6 +63,42 @@ def fill(value, data: dict):
     return value
 
 
+def locked_pdf() -> bytes:
+    """암호 PDF (한 쪽짜리, 지어낸 암호). 저장소에 두지 않고 시험할 때 만듭니다."""
+    import io
+
+    from pypdf import PdfWriter
+    w = PdfWriter()
+    w.add_blank_page(200, 200)
+    w.encrypt("fictional-pass")
+    buf = io.BytesIO()
+    w.write(buf)
+    return buf.getvalue()
+
+
+def upload(specs: list[dict]) -> list:
+    """파일 올리기 시험(T2 /ai/read)의 파일 목록 → httpx files. 항목: {"fixture": "specs/spec_txt.txt"} | {"locked_pdf": true} | {"name": "a.pdf", "bytes": 크기}(내용 없는 채움)."""
+    out = []
+    for s in specs:
+        if "fixture" in s:
+            path = FIXTURES / s["fixture"]
+            name, data = path.name, path.read_bytes()
+        elif s.get("locked_pdf"):
+            name, data = "locked.pdf", locked_pdf()
+        else:
+            name, data = s["name"], b"%PDF-1.4\n" + b"0" * int(s["bytes"])
+        out.append(("files", (name, data, "application/octet-stream")))
+    return out
+
+
+def post(client: httpx.Client, url: str, token: str, spec: dict, body: dict) -> httpx.Response:
+    """파일이 있으면 multipart(글은 note 칸), 없으면 JSON으로 부릅니다."""
+    headers = {"Authorization": f"Bearer {token}"}
+    if spec.get("files"):
+        return client.post(url, files=upload(spec["files"]), data={"note": str(body.get("note", ""))}, headers=headers)
+    return client.post(url, json=body, headers=headers)
+
+
 def load(cases_dir: Path = CASES_DIR, shared: Path = SHARED) -> dict:
     """shared.json의 지어낸 값에 cases/t*.json의 시험을 트랙 번호 순으로 모아 data["cases"]에 넣습니다."""
     data = json.loads(shared.read_text(encoding="utf-8"))
@@ -170,11 +206,13 @@ def run_case(client: httpx.Client, target: str, token: str, case: dict, data: di
     if extra := case.get("extra_facts"):
         case["body"]["facts"] = {**case["body"]["facts"], **extra}
     facts = case["body"].get("facts", {})
-    out = {"route": case["route"], "request": case["body"]}
+    out = {"route": case["route"], "request": case["body"] | ({"files": [f.get("fixture") or f.get("name") or "locked.pdf" for f in case["files"]]} if case.get("files") else {})}
+    if case.get("requests"):
+        return run_multi(client, target, token, case, facts, outs, out)
     ref = meta(case, route=case["route"], output_ref=case["name"] if outs is not None else None)
     began = time.monotonic()
     try:
-        r = client.post(target + case["route"], json=case["body"], headers={"Authorization": f"Bearer {token}"})
+        r = post(client, target + case["route"], token, case, case["body"])
     except httpx.HTTPError as e:
         if outs is not None:
             outs[case["name"]] = out | {"http": None, "response": None, "error": e.__class__.__name__}
@@ -183,13 +221,34 @@ def run_case(client: httpx.Client, target: str, token: str, case: dict, data: di
     is_json = r.headers.get("content-type", "").startswith("application/json")
     if outs is not None:
         outs[case["name"]] = out | {"http": r.status_code, "response": r.json() if is_json else r.text[:2000]}
-    if r.status_code != 200:
+    if r.status_code != case.get("expect_status", 200):  # expect_status: 거절 시험은 400이 맞는 답
         detail = (r.json().get("detail") if is_json else "") or ""
         return {"name": case["name"], "status": "error", "ms": ms, "score": 0, "message": f"HTTP {r.status_code} {str(detail)[:200]}", "detail": ref}
     checks = CHECKS[case["kind"]](r.json(), facts, case)
     passed = sum(ok for _, ok, _ in checks)
     failed = [f"{name} ({why})" if why else name for name, ok, why in checks if not ok]
     return {"name": case["name"], "status": "passed" if not failed else "failed", "ms": ms,
+            "score": round(passed / len(checks), 3), "message": "; ".join(failed)[:2000],
+            "detail": ref | {"checks": [{"name": n, "ok": ok} for n, ok, _ in checks]}}
+
+
+def run_multi(client, target, token, case, facts, outs, out) -> dict:
+    """요청을 여러 번 보내는 시험(case["requests"], T2 거절 시험). 요청마다 {label, files, expect_status}를 두고, 채점 함수는 [{label, status, body, want}]를 받습니다."""
+    ref = meta(case, route=case["route"], output_ref=case["name"] if outs is not None else None)
+    got, began = [], time.monotonic()
+    try:
+        for req in case["requests"]:
+            r = post(client, target + case["route"], token, req, {})
+            is_json = r.headers.get("content-type", "").startswith("application/json")
+            got.append({"label": req["label"], "status": r.status_code, "body": r.json() if is_json else r.text[:500], "want": req})
+    except httpx.HTTPError as e:
+        return {"name": case["name"], "status": "error", "ms": 0, "message": f"연결 실패: {e.__class__.__name__}", "score": 0, "detail": ref}
+    if outs is not None:
+        outs[case["name"]] = out | {"http": [g["status"] for g in got], "response": [g["body"] for g in got]}
+    checks = CHECKS[case["kind"]](got, facts, case)
+    passed = sum(ok for _, ok, _ in checks)
+    failed = [f"{name} ({why})" if why else name for name, ok, why in checks if not ok]
+    return {"name": case["name"], "status": "passed" if not failed else "failed", "ms": int((time.monotonic() - began) * 1000),
             "score": round(passed / len(checks), 3), "message": "; ".join(failed)[:2000],
             "detail": ref | {"checks": [{"name": n, "ok": ok} for n, ok, _ in checks]}}
 

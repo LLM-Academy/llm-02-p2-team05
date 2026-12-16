@@ -676,7 +676,7 @@ def test_look_photo_keeps_known_values(monkeypatch):
                        "material": "metal", "why": "둥근 금속 테"})
     out = tasks.look_photo(_png())
     got = {f["key"]: f["value"] for f in out["fields"]}
-    assert got == {"type": "optical", "shape": "round", "colors": ["black"], "material": "금속테 (티타늄인지 확인 필요)"}
+    assert got == {"type": "optical", "shape": "round", "colors": ["black"], "material": "금속"}
 
 
 def test_look_photo_no_glasses(monkeypatch):

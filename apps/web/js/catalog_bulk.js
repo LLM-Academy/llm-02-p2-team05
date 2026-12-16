@@ -50,16 +50,11 @@ function bulkPut(x, f, from) {
   x.src[f.key] = QUOTE(f, from);
 }
 async function bulkReadPhoto(x) {
-  const body = new FormData();
-  body.append("files", x.file);
-  body.append("note", `이 사진은 모델 ${x.a.name}의 제품 사진입니다. 사진에서 보이는 것만 채워 주세요.`);
-  const out = await callAI("read", body);
+  const out = await readUpload([x.file], `이 사진은 모델 ${x.a.name}의 제품 사진입니다. 사진에서 보이는 것만 채워 주세요.`); // 4MB가 넘으면 저장소를 거침 (ai.js)
   (out.products[0] || []).forEach((f) => bulkPut(x, f, "사진"));
 }
 async function bulkReadDocs(list) {
-  const body = new FormData();
-  list.forEach((f) => body.append("files", f));
-  const out = await callAI("read", body), d = catDraft;
+  const out = await readUpload(list), d = catDraft; // 합계 4MB가 넘으면 저장소를 거침 (ai.js)
   if (!d) return;
   for (const fields of out.products) {
     const name = fields.find((f) => f.key === "name")?.value;
