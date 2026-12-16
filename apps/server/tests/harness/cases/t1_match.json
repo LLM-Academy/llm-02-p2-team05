@@ -1,0 +1,41 @@
+{
+  "_note": "T1 매칭 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T1",
+  "cases": [
+    {
+      "name": "shops_fit_first",
+      "items": [
+        "T1-04"
+      ],
+      "route": "/ai/shops",
+      "kind": "shops",
+      "body": {
+        "facts": "$facts",
+        "wants": {
+          "ages": [
+            "middle"
+          ],
+          "styles": [
+            "fit"
+          ]
+        },
+        "shops": "$shops"
+      },
+      "expect": "S1"
+    },
+    {
+      "name": "group_incremental_add",
+      "items": [
+        "T1-08"
+      ],
+      "ready": false
+    },
+    {
+      "name": "group_regroup_stable",
+      "items": [
+        "T1-09"
+      ],
+      "ready": false
+    }
+  ]
+}

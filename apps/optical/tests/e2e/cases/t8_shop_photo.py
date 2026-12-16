@@ -15,6 +15,6 @@ def optical_shop_photo_notice(page: Page, base: str):
     expect(page.get_by_text("AI가 매장 정보를 채워 드립니다")).to_have_count(0)
 
 
-@case("T8", items=["T8-01", "T8-02"], ready=False)
+@case("T8", items=["T8-01"], ready=False)
 def optical_shop_photo_fill(page: Page, base: str):
     """매장 사진 6장까지 → 분위기·진열 칸 초안 → 안경원이 확인해야 저장."""

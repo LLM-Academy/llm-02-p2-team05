@@ -1,0 +1,343 @@
+{
+  "_note": "사양서 정답표. quotes는 파일에 적힌 글 그대로(원문 인용이 맞는 값만 인정), values는 정규화한 값. 스캔 PDF는 글자 층이 없어 사진 읽기로만 읽힘. spec.hwp는 거절 시험용 빈 껍데기.",
+  "files": {
+    "spec_txt.txt": {
+      "lang": "ko",
+      "models": [
+        {
+          "name": "무영 M-07",
+          "values": {
+            "weight_g": 14,
+            "size": "48-21-145",
+            "moq": 30,
+            "material": "titanium",
+            "colors": [
+              "black",
+              "silver"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 14g",
+            "size": "48-21-145",
+            "moq": "30개",
+            "material": "순티타늄",
+            "colors": "검정, 은색",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-11",
+          "values": {
+            "weight_g": 19,
+            "size": "50-19-140",
+            "moq": 50,
+            "material": "acetate",
+            "colors": [
+              "brown",
+              "navy"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 19g",
+            "size": "50-19-140",
+            "moq": "50개",
+            "material": "이탈리아산 아세테이트",
+            "colors": "브라운, 네이비",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-21",
+          "values": {
+            "weight_g": 11,
+            "size": "52-18-142",
+            "moq": 20,
+            "material": "titanium",
+            "colors": [
+              "gold"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 11g",
+            "size": "52-18-142",
+            "moq": "20개",
+            "material": "순티타늄",
+            "colors": "금색",
+            "since": "2005년"
+          }
+        }
+      ]
+    },
+    "spec_docx.docx": {
+      "lang": "ko",
+      "models": [
+        {
+          "name": "무영 M-07",
+          "values": {
+            "weight_g": 14,
+            "size": "48-21-145",
+            "moq": 30,
+            "material": "titanium",
+            "colors": [
+              "black",
+              "silver"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 14g",
+            "size": "48-21-145",
+            "moq": "30개",
+            "material": "순티타늄",
+            "colors": "검정, 은색",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-11",
+          "values": {
+            "weight_g": 19,
+            "size": "50-19-140",
+            "moq": 50,
+            "material": "acetate",
+            "colors": [
+              "brown",
+              "navy"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 19g",
+            "size": "50-19-140",
+            "moq": "50개",
+            "material": "이탈리아산 아세테이트",
+            "colors": "브라운, 네이비",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-21",
+          "values": {
+            "weight_g": 11,
+            "size": "52-18-142",
+            "moq": 20,
+            "material": "titanium",
+            "colors": [
+              "gold"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 11g",
+            "size": "52-18-142",
+            "moq": "20개",
+            "material": "순티타늄",
+            "colors": "금색",
+            "since": "2005년"
+          }
+        }
+      ]
+    },
+    "spec_xlsx.xlsx": {
+      "lang": "ko",
+      "models": [
+        {
+          "name": "무영 M-07",
+          "values": {
+            "weight_g": 14,
+            "size": "48-21-145",
+            "moq": 30,
+            "material": "titanium",
+            "colors": [
+              "black",
+              "silver"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 14g",
+            "size": "48-21-145",
+            "moq": "30개",
+            "material": "순티타늄",
+            "colors": "검정, 은색",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-11",
+          "values": {
+            "weight_g": 19,
+            "size": "50-19-140",
+            "moq": 50,
+            "material": "acetate",
+            "colors": [
+              "brown",
+              "navy"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 19g",
+            "size": "50-19-140",
+            "moq": "50개",
+            "material": "이탈리아산 아세테이트",
+            "colors": "브라운, 네이비",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-21",
+          "values": {
+            "weight_g": 11,
+            "size": "52-18-142",
+            "moq": 20,
+            "material": "titanium",
+            "colors": [
+              "gold"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 11g",
+            "size": "52-18-142",
+            "moq": "20개",
+            "material": "순티타늄",
+            "colors": "금색",
+            "since": "2005년"
+          }
+        }
+      ]
+    },
+    "spec_pdf_text.pdf": {
+      "lang": "en",
+      "models": [
+        {
+          "name": "Muyoung M-07",
+          "values": {
+            "weight_g": 14,
+            "size": "48-21-145",
+            "moq": 30,
+            "material": "titanium",
+            "colors": [
+              "black",
+              "silver"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "14 g without lenses",
+            "size": "48-21-145",
+            "moq": "30 pcs",
+            "material": "Pure titanium",
+            "colors": "Black, Silver",
+            "since": "2005"
+          }
+        },
+        {
+          "name": "Muyoung M-11",
+          "values": {
+            "weight_g": 19,
+            "size": "50-19-140",
+            "moq": 50,
+            "material": "acetate",
+            "colors": [
+              "brown",
+              "navy"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "19 g without lenses",
+            "size": "50-19-140",
+            "moq": "50 pcs",
+            "material": "Italian acetate",
+            "colors": "Brown, Navy",
+            "since": "2005"
+          }
+        },
+        {
+          "name": "Muyoung M-21",
+          "values": {
+            "weight_g": 11,
+            "size": "52-18-142",
+            "moq": 20,
+            "material": "titanium",
+            "colors": [
+              "gold"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "11 g without lenses",
+            "size": "52-18-142",
+            "moq": "20 pcs",
+            "material": "Pure titanium",
+            "colors": "Gold",
+            "since": "2005"
+          }
+        }
+      ]
+    },
+    "spec_pdf_scan.pdf": {
+      "lang": "ko",
+      "scan": true,
+      "models": [
+        {
+          "name": "무영 M-07",
+          "values": {
+            "weight_g": 14,
+            "size": "48-21-145",
+            "moq": 30,
+            "material": "titanium",
+            "colors": [
+              "black",
+              "silver"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 14g",
+            "size": "48-21-145",
+            "moq": "30개",
+            "material": "순티타늄",
+            "colors": "검정, 은색",
+            "since": "2005년"
+          }
+        },
+        {
+          "name": "무영 M-11",
+          "values": {
+            "weight_g": 19,
+            "size": "50-19-140",
+            "moq": 50,
+            "material": "acetate",
+            "colors": [
+              "brown",
+              "navy"
+            ],
+            "since": 2005
+          },
+          "quotes": {
+            "weight_g": "렌즈 제외 19g",
+            "size": "50-19-140",
+            "moq": "50개",
+            "material": "이탈리아산 아세테이트",
+            "colors": "브라운, 네이비",
+            "since": "2005년"
+          }
+        }
+      ]
+    }
+  },
+  "not_in_files": {
+    "note": "원문에 없는 칸. 이 값이 채워지면 지어낸 값",
+    "fields": [
+      "lead_days",
+      "price_krw",
+      "address"
+    ]
+  }
+}

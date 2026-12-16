@@ -4,7 +4,7 @@ from e2e_common import WAIT, case, step
 from playwright.sync_api import Page, expect
 
 
-@case("T9", items=["T9-03"])
+@case("T9", items=[])  # 기준 목록에 없는 보조 화면: 사진을 불러오게 하고, 깨진 이미지는 images_optical(T9-03)이 모아 판정
 def optical_items(page: Page, base: str):
     page.goto(base + "/#items")
     expect(page.get_by_role("heading", name="제품")).to_be_visible(timeout=WAIT)
@@ -15,7 +15,7 @@ def optical_items(page: Page, base: str):
     step(page, "제품 목록", full_page=True)
 
 
-@case("T9", items=["T9-03"])
+@case("T9", items=[])  # 위와 같음
 def optical_brands(page: Page, base: str):
     page.goto(base + "/#brands")
     expect(page.get_by_role("heading", name="브랜드")).to_be_visible(timeout=WAIT)

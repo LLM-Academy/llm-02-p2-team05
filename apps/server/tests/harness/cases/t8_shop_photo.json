@@ -1,0 +1,20 @@
+{
+  "_note": "T8 매장 사진 → 매장 정보 (기능이 생기면 ready 지움) 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T8",
+  "cases": [
+    {
+      "name": "shop_look_fields",
+      "items": [
+        "T8-01"
+      ],
+      "ready": false
+    },
+    {
+      "name": "shop_look_no_people",
+      "items": [
+        "T8-02"
+      ],
+      "ready": false
+    }
+  ]
+}

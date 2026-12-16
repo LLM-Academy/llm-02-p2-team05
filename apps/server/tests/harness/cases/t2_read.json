@@ -1,0 +1,17 @@
+{
+  "_note": "T2 파일 읽기·요약 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T2",
+  "cases": [
+    {
+      "name": "summary_basic",
+      "items": [
+        "T2-02"
+      ],
+      "route": "/ai/summary",
+      "kind": "summary",
+      "body": {
+        "facts": "$facts"
+      }
+    }
+  ]
+}

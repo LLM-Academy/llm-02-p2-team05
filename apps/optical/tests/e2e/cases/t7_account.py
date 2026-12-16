@@ -15,7 +15,7 @@ def optical_home(page: Page, base: str):
     step(page, "첫 화면")
 
 
-@case("T7", items=["T7-02", "T7-05"])
+@case("T7", items=["T7-02"])
 def optical_login_screen(page: Page, base: str):
     page.goto(base + "/#home")
     page.get_by_role("button", name="로그인").first.click()
