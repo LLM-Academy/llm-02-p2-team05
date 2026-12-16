@@ -895,7 +895,12 @@ function detailBody(d, photos, x) {
     // 루미나: 사진과 체크포인트를 번갈아 한 줄씩 → 사양
     d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${SPEC}${lead}${care}`,
     // 다솜광학: 사진 3열 → 사양
-    a_swiss_mono: () => `${hero}${CK}<div class="grid-3">${imgs()}</div>${SPEC}${lead}${care}`,
+    // 체크포인트 1개 → 사진 1개씩 세로로. 체크포인트보다 남은 사진은 3열로 이어서 보여 줌
+    a_swiss_mono: () => {
+      const cps = bp.checkpoints || [];
+      const pairs = cps.map((c, i) => `<div class="zig">${ck(c, i)}</div>${img(i, "wide")}`).join("");
+      return `${hero}${cps.length ? `<div class="pair-stack">${pairs}</div>` : ""}${cps.length < photos.length ? `<div class="grid-3">${imgs(cps.length)}</div>` : ""}${SPEC}${lead}${care}`;
+    },
     // 모아프레임: 가로로 넘겨 보는 사진 띠 → 사양
     b_cobalt_pop: () => `${hero}${CK}<div class="rail">${imgs()}</div>${SPEC}${lead}${care}`,
     // 빛결아이: 위쪽이 둥근 사진 2열 → 사양
