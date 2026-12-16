@@ -376,10 +376,11 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
 
 def message(facts: dict[str, str], shop: dict) -> dict:
     """영업 문구 AI: 판매처에 보낼 글. 보내기는 대표님이 직접 합니다."""
-    out = llm.ask("message", {"facts": facts, "shop": shop}, {"subject": "제목 한 줄", "lines": ["본문 문장 하나"]}, smart=True)
+    out = llm.ask("message", rules.mask_all({"facts": facts, "shop": shop}), {"subject": "제목 한 줄", "lines": ["본문 문장 하나"]}, smart=True)  # 연락처는 AI에 보내지 않음 (서명은 화면이 붙임)
     known = {**facts, "shop": str(shop)}
-    lines = [x for x in out["lines"][:10] if x and not rules.bad_line(x, known)]
-    subject = out["subject"] if not rules.bad_line(out["subject"], known) else facts.get("이름", "")
+    clean = lambda x: rules.mask(x) == x and "@" not in x  # 연락처를 지어내거나 베끼면 그 문장은 뺌
+    lines = [x for x in out["lines"][:10] if x and clean(x) and not rules.bad_line(x, known)]
+    subject = out["subject"] if clean(out["subject"]) and not rules.bad_line(out["subject"], known) else facts.get("이름", "")
     bad, checked = review("message", known, [{"text": subject}] + [{"text": x} for x in lines], smart=True)
     dropped = [{"text": ([subject] + lines)[n], "why": why} for n, why in bad.items()]
     subject = facts.get("이름", "") if 0 in bad else subject
