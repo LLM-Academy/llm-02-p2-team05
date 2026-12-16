@@ -299,3 +299,4 @@
 | 2026-12-16 | `so-jung0729` | test/e2e: 시험 공통 틀(트랙 나누기·화면 저장)과 안경원 웹 E2E | [#308](https://github.com/LLM-Academy/llm-02-p2-team05/pull/308) | [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md) |
 | 2026-12-16 | `so-jung0729` | feat/DB: 가상 브랜드 54곳·안경 873개 목업, 로고·브랜드 이야기, 상세페이지 접기 | [#309](https://github.com/LLM-Academy/llm-02-p2-team05/pull/309) | [20261215_db_mock_brands_v2.md](conversations/20261215_db_mock_brands_v2.md) |
 | 2026-12-16 | `so-jung0729` | test/e2e: 시험용 가상 브랜드·안경원·치수 도면 데이터 추가 | [#310](https://github.com/LLM-Academy/llm-02-p2-team05/pull/310) | [20261216_e2e_fixtures.md](conversations/20261216_e2e_fixtures.md) |
+| 2026-12-16 | `lovechoi527` | feat/안경원: 로그인·가입 화면을 브랜드 구조로, 내 매장 버튼과 푸른 색 정리 | [#311](https://github.com/LLM-Academy/llm-02-p2-team05/pull/311) | [20261216_optical_login_nav_theme.md](conversations/20261216_optical_login_nav_theme.md) |
