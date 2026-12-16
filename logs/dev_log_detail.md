@@ -4522,3 +4522,21 @@
     - | 6 | 카카오·Google 로그인이 된다 | 소셜 설정 상태에서 확인 | 미확인 |
     - | 7 | 브랜드 웹 회원가입 창이 720px, 모서리 24px로 보인다 | 브랜드 웹 미리보기 | 미확인 |
     - | 8 | 모바일 폭에서 가입 화면이 깨지지 않는다 | 휴대폰 폭 확인 | 미확인 |
+
+### [#313](https://github.com/LLM-Academy/llm-02-p2-team05/pull/313) feat/서버: 에이전트 기반 F0 (기록·한도 표, 등록 틀, shops 읽기 제한)
+
+- `so-jung0729` · `feat/서버-agent-base` → `dev` · 09:02 병합 · 파일 8개 · +1069 −0
+- 대화 기록: [20261216_agent_base_f0.md](conversations/20261216_agent_base_f0.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `shops` 읽기를 본인과 브랜드 회원으로 제한하고, 쓰기는 안경원 회원의 본인 줄만 허용 (`has_role()`).
+    - 에이전트 기록 표(`agent_runs`, `agent_steps`), 지시문 버전(`prompt_versions`), 한도(`ai_limits`, `ai_limit_mode`)와 기록 함수 4개. 웹에서는 읽기·쓰기 불가.
+    - `use_ai(p_role)`이 `ai_limits`를 읽음. 역할 값을 주면 내 `members`에 그 역할 줄이 있어야 하고 아니면 `role mismatch`로 거부 (안경원이 브랜드 한도를 받는 우회를 막음).
+    - 서버: 에이전트 등록 틀(`registry.py`), `check_rules`, `mask_all`, 기록 함수 4개. 기존 `/ai/*`는 그대로.
+
+    **왜 바꿨나**
+    에이전트 기능 F1~F7이 공통으로 쓸 기반을 먼저 둠. 안경원 정보 노출을 줄이고, 호출 기록은 원문 없이 요약만 남기며, 한도는 표에서 바꿀 수 있게 함.
+- 미확인
+    - | 4 | 안경원·브랜드 계정으로 `shops` 읽기 | 실제 로그인 필요 (SQL Editor는 RLS 우회) | 미확인 |
+    - | 5 | `role mismatch` 거부 | 실제 로그인으로 호출 필요 | 미확인 |
