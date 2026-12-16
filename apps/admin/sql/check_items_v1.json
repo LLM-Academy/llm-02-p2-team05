@@ -125,12 +125,12 @@
   },
   {
    "id": "T1-07",
-   "title": "안경원 목록이 바뀌면 '다시 매칭' 안내",
+   "title": "안경원 목록이 바뀌면 '다시 매칭해 주세요' 안내 없이 자동으로 다시 찾음",
    "methods": [
     "E"
    ],
    "case_names": [
-    "match_stale_notice"
+    "match_stale_refind"
    ],
    "rule": "10/10",
    "importance": "must",
