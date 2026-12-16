@@ -507,9 +507,12 @@ def hidden() -> bool:
 
 # ── 보내기 ────────────────────────────────────────────────────────────────
 def review_body(m: dict, res: dict, scope: str, sheets: list[dict], verdict: str, summary: str) -> dict:
-    return {"campaign_id": m["campaign_id"], "round_no": m.get("round_no") if scope != "final" else None, "scope": scope,
+    body = {"campaign_id": m["campaign_id"], "round_no": m.get("round_no") if scope != "final" else None, "scope": scope,
             "model": (os.environ.get("REVIEW_MODEL") or "claude-opus-5-5")[:80], "prompt_hash": res["prompt_hash"], "verdict": verdict,
             "summary": summary[:1000], "findings": res["findings"][:200], "gh_run_id": m.get("gh_run_id"), "sheets": sheets[:2000]}
+    if m.get("run_id"):  # 이 검토를 맡은 관리자 앱 test_runs 줄. 관리자 앱이 그 줄을 passed/failed로 끝냄 (없으면 점검·라운드로 찾음)
+        body["run_id"] = m["run_id"]
+    return body
 
 
 def post() -> None:
