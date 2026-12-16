@@ -397,3 +397,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 카테고리별 정렬 순서와 글자순·가격 등급 칩 정리 | [#414](https://github.com/LLM-Academy/llm-02-p2-team05/pull/414) | [20261216_optical_category_sort.md](conversations/20261216_optical_category_sort.md) |
 | 2026-12-16 | `pmj1124` | feat(web): 카탈로그 저장 뒤 "이어서 할 일" (피드백 21) | [#416](https://github.com/LLM-Academy/llm-02-p2-team05/pull/416) | 없음 |
 | 2026-12-16 | `so-jung0729` | fix/서버: 나이대 목록 순서를 안경원 웹과 맞춤 | [#417](https://github.com/LLM-Academy/llm-02-p2-team05/pull/417) | [20261216_server_ages_order.md](conversations/20261216_server_ages_order.md) |
+| 2026-12-16 | `pmj1124` | fix/웹: 뒤로 가기 주소·메뉴 닫기·브랜드 정보 순서·카탈로그 생성 중 화면 (피드백) | [#418](https://github.com/LLM-Academy/llm-02-p2-team05/pull/418) | [20261216_web_feedback_nav_brand_catalog.md](conversations/20261216_web_feedback_nav_brand_catalog.md) |
