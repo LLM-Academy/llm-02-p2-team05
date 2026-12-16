@@ -6582,3 +6582,11 @@
 - 미확인
     - | 4 | Vercel이 `api/`를 함수로 잡고 빌드가 성공 | 병합 후 첫 배포 | 미확인 |
     - | 5 | `/ai/status`가 켜짐, 대시보드 Redeploy 동작 | 병합 후 확인 | 미확인 |
+
+### [#446](https://github.com/LLM-Academy/llm-02-p2-team05/pull/446) fix/CI: 안경원 배포를 저장소 밖 복사본에서 실행
+
+- `so-jung0729` · `fix/optical-deploy-isolate` → `dev` · 05:13 병합 · 파일 2개 · +23 −1
+- 대화 기록: [20261217_optical_deploy_isolate.md](conversations/20261217_optical_deploy_isolate.md)
+- 변경 내용
+
+    - deploy-optical.yml: apps/optical을 $RUNNER_TEMP로 복사해 `vercel deploy` 실행. #445에서 생긴 루트 vercel.json(functions: api/index.py) 영향으로 배포가 실패하는 문제 대응
