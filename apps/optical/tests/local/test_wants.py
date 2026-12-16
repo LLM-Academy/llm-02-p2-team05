@@ -12,7 +12,7 @@ def test_demo_cards_show_all_and_items(page, base):
     open_my(page, base)
     assert page.locator("#wants-box .wcard").count() == 2
     expect(page.locator("#wants-box .w-story")).to_have_text("중장년 손님이 많고 가벼운 테를 찾아요")
-    expect(page.locator("#wants-box")).to_contain_text("2/6")
+    expect(page.locator("#wants-box")).to_contain_text("최대 6개")
     page.locator("#my-wants").screenshot(path=str(page._shots / "wants_list.png")) if hasattr(page, "_shots") else None
     assert not page.errors, page.errors
 
@@ -20,7 +20,7 @@ def test_demo_cards_show_all_and_items(page, base):
 def test_old_want_chips_are_gone_from_store_form(page, base):
     open_my(page, base)
     page.locator("summary", has_text="매장 정보").click()
-    page.locator("summary", has_text="세부 정보 수정").click()
+    page.locator("button", has_text="세부 정보 수정").click()  # 세부 정보 창이 열림
     assert page.locator("#my-form [name^=w_]").count() == 0  # 예전 한 묶음 칩은 이제 카드로
 
 

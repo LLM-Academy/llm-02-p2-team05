@@ -75,7 +75,7 @@ function wantCard(r) {
   const on = r.status === "active", draft = r.status === "draft";
   return `<li class="wcard${on ? "" : " is-off"}" data-id="${esc(r.id)}"><div class="wc-top">${r.priority ? `<span class="wc-pri">${r.priority}순위</span>` : ""}<b>${esc(r.label || "찾는 안경")}</b><span class="wc-st ${r.status}">${STATUS_TEXT[r.status] || ""}</span></div>
     <p class="wc-spec">${esc(specText(r.spec)) || "조건 없음"}</p>${r.note ? `<p class="wc-note">${esc(r.note)}</p>` : ""}
-    <div class="wc-acts"><button type="button" class="sub sm" data-want="edit:${esc(r.id)}">세부 고치기</button>${draft ? `<button type="button" class="sub sm" data-want="on:${esc(r.id)}">맞아요</button>` : on ? `<button type="button" class="sub sm" data-want="off:${esc(r.id)}">끄기</button>` : `<button type="button" class="sub sm" data-want="on:${esc(r.id)}">켜기</button>`}<button type="button" class="plain" data-want="del:${esc(r.id)}">지우기</button></div></li>`;
+    <div class="wc-acts"><button type="button" class="sub sm" data-want="edit:${esc(r.id)}">고치기</button>${draft ? `<button type="button" class="sub sm" data-want="on:${esc(r.id)}">맞아요</button>` : on ? `<button type="button" class="sub sm" data-want="off:${esc(r.id)}">끄기</button>` : `<button type="button" class="sub sm" data-want="on:${esc(r.id)}">켜기</button>`}<button type="button" class="plain" data-want="del:${esc(r.id)}">지우기</button></div></li>`;
 }
 function wantsHTML() {
   if (WS.state === "none") return `<p class="w-note">찾는 안경 기능을 준비하고 있습니다. 조금만 기다려 주세요.</p>`;
@@ -85,7 +85,7 @@ function wantsHTML() {
   return `<p class="w-lead">매장이 찾는 안경을 적어 두면 맞춤 추천과 브랜드 매칭에 씁니다. 카드는 바로 저장됩니다.</p>
     <div class="w-all"><div><h3>전체 <small>모든 안경에 공통인 방향과 조건</small></h3>${all ? `<p class="w-story">${esc(all.story || "")}</p><p class="wc-spec">${esc(specText(all.spec)) || ""}${all.spec?.avoid?.length ? ` · 피하고 싶은 것: ${esc(all.spec.avoid.join(", "))}` : ""}</p>` : `<p class="w-note">아직 없습니다. 매장이 찾는 방향을 한두 문장으로 적어 두세요.</p>`}</div>
       <button type="button" class="sub sm" data-want="all">${all ? "고치기" : "적기"}</button></div>
-    <div class="w-items"><h3>세부 <small>${cards.length}/${WANT_MAX}장</small></h3>${cards.length ? `<ul class="wcards">${cards.map(wantCard).join("")}</ul>` : `<p class="w-note">세부 카드가 없으면 전체를 카드 1장처럼 씁니다.</p>`}
+    <div class="w-items"><h3>세부 조건 <small>최대 ${WANT_MAX}개</small></h3>${cards.length ? `<ul class="wcards">${cards.map(wantCard).join("")}</ul>` : `<p class="w-note">세부 카드가 없으면 전체를 카드 1장처럼 씁니다.</p>`}
       <p class="w-add"><button type="button" class="sub sm" data-want="new"${full ? " disabled" : ""}>+ 안경 더하기: 직접</button> ${typeof aiAddButtons === "function" ? aiAddButtons(full) : ""}${full ? ` <span class="w-note">가득 찼습니다</span>` : ""}</p></div>
     ${WS.msg ? `<p class="${WS.bad ? "error" : "info"}" role="${WS.bad ? "alert" : "status"}">${esc(WS.msg)}</p>` : ""}`;
 }
@@ -98,7 +98,7 @@ function paintWants() {
 // auth.js의 내 매장 화면이 부르는 자리. 화면 문자열을 돌려주고 칸은 바로 뒤에 채웁니다.
 function wantsSlot() {
   setTimeout(paintWants);
-  return `<section class="card wants" id="my-wants" aria-labelledby="wants-h"><div class="sec-h"><h2 id="wants-h">찾는 안경</h2></div><div id="wants-box"></div></section>`;
+  return `<details class="card wants pair-card" id="my-wants" open><summary class="sec-h"><h2>찾는 안경</h2></summary><div id="wants-box"></div></details>`;
 }
 
 /* 고치는 창 */
@@ -114,7 +114,7 @@ function wantForm(r) {
     : `<label class="f"><span>이름 <small>비우면 고른 값으로 붙입니다</small></span><input name="label" maxlength="40" placeholder="예: 가벼운 티타늄 반무테" value="${esc(r.label || "")}"></label>
        <div class="w-two"><label class="f"><span>우선순위</span>${selHTML("priority", PRIORITY, r.priority, "정하지 않음")}</label><label class="f"><span>들이고 싶은 수량</span><input name="qty" type="number" min="1" max="100000" inputmode="numeric" placeholder="예: 50" value="${esc(r.qty || "")}"></label></div>`;
   const tail = isAll ? `<label class="f"><span>피하고 싶은 것 <small>쉼표로 나눠 5개까지</small></span><input name="avoid" maxlength="100" placeholder="예: 너무 화려한 색, 무거운 테" value="${esc((s.avoid || []).join(", "))}"></label>` : "";
-  return `<form id="want-form" class="auth-form" data-level="${r.level}" data-id="${esc(r.id || "")}" novalidate><h2>${isAll ? "찾는 안경 전체" : r.id ? "세부 카드 고치기" : "안경 더하기"}</h2>
+  return `<form id="want-form" class="auth-form" data-level="${r.level}" data-id="${esc(r.id || "")}" novalidate><h2>${isAll ? "찾는 안경 전체" : r.id ? "세부 조건 고치기" : "안경 더하기"}</h2>
     <p class="w-note">${isAll ? "여기 적은 조건은 모든 카드가 물려받습니다. 카드에 따로 적으면 카드 값이 이깁니다." : "이 카드 안에서 고른 값은 \"또는\"입니다. 카드끼리는 섞이지 않습니다."}</p>
     ${head}${isAll ? "" : chips}<div class="w-grid">${nums.join("")}</div>${rest}${tail}
     <label class="f"><span>메모 <small>연락처는 적지 마세요. 브랜드에게 보입니다</small></span><textarea name="note" maxlength="300" rows="2">${esc(r.note || "")}</textarea></label>

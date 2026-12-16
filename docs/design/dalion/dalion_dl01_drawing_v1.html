@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Dalion DL-01 제작 도면 v1</title>
+<style>
+@page { size: 420mm 297mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d9dcdf; }
+body { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; color: #111; font-size: 2.75mm; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet { position: relative; width: 420mm; height: 297mm; background: #fff; overflow: hidden; isolation: isolate; margin: 6mm auto; break-after: page; }
+.sheet:last-of-type { break-after: auto; }
+@media print { html, body { background: #fff; } .sheet { margin: 0; } }
+.sheet > svg { position: absolute; inset: 0; width: 420mm; height: 297mm; }
+.box { position: absolute; }
+h2 { font-size: 3.5mm; margin: 0 0 1.2mm; font-weight: 700; line-height: 1.2; }
+h2 small { font-size: 2.6mm; font-weight: 400; color: #444; margin-left: 1.5mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: .18mm solid #555; padding: .62mm 1.2mm; text-align: left; vertical-align: middle; }
+th { background: #eceef0; font-weight: 600; }
+td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.c, th.c { text-align: center; }
+tr.key td { font-weight: 700; }
+ol, ul { margin: 0; padding-left: 4.4mm; }
+li { margin: .35mm 0; }
+.title { position: absolute; right: 10mm; bottom: 10mm; width: 160mm; height: 35mm; border: .5mm solid #111; border-right: 0; border-bottom: 0; background: #fff; display: grid; grid-template-columns: 40mm 1fr 1fr 1fr; grid-template-rows: repeat(4, 1fr); }
+.title div { border-right: .18mm solid #111; border-bottom: .18mm solid #111; padding: .5mm 1.4mm; font-size: 2.9mm; font-weight: 600; line-height: 1.2; overflow: hidden; white-space: nowrap; }
+.title div small { display: block; font-size: 2.1mm; font-weight: 400; color: #444; }
+.title .logo { grid-row: span 2; font-size: 7.4mm; font-weight: 800; letter-spacing: .4mm; display: flex; align-items: center; }
+.title .demo { grid-column: 1 / -1; font-size: 2.6mm; display: flex; align-items: center; background: #f3f3f3; }
+#s3 .box, #s4 .box { font-size: 3.15mm; }
+#s3 td, #s3 th, #s4 td, #s4 th { padding: 1mm 1.3mm; }
+#s3 h2, #s4 h2 { font-size: 4mm; }
+.sw { display: inline-block; width: 9mm; height: 4mm; border: .18mm solid #333; vertical-align: middle; }
+figure { margin: 0; border: .18mm solid #555; padding: 2mm; }
+figure + figure { border-top: 0; }
+figure img { width: 100%; display: block; }
+figcaption { font-size: 2.5mm; color: #444; }
+svg text { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; fill: #111; }
+</style>
+</head>
+<body>
+
+<section class="sheet" id="s1">
+  <div class="box" style="left:303mm;top:12mm;width:105mm">
+    <h2>제품 요약 <small>Dalion DL-01</small></h2>
+    <table>
+      <tr><th style="width:24mm">제품명</th><td>DL-01 · 안경테(도수용)</td></tr>
+      <tr><th>모양 / 림</th><td>오벌(타원형) / 풀림</td></tr>
+      <tr><th>크기 표기</th><td><b>48□21-145</b> (48-21-145 mm)</td></tr>
+      <tr><th>무게</th><td>14 g (렌즈 제외)</td></tr>
+      <tr><th>소재</th><td>앞테 순티타늄, 다리 베타티타늄, 실리콘 코받침</td></tr>
+      <tr><th>색상</th><td>C1 블랙(무광), C2 실버, C3 브라운</td></tr>
+      <tr><th>거래 조건</th><td>최소 주문 30장(색상 혼합 가능) · 납기 28영업일 · 샘플 유료 10,000원 · 도매가 문의</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:303mm;top:61mm;width:105mm">
+    <h2>주요 치수 <small>단위 mm, KS G ISO 8624 항목 기준 · ★ 중요 치수</small></h2>
+    <table id="dims"></table>
+  </div>
+  <div class="box" style="left:152mm;top:218mm;width:96mm;font-size:2.65mm">
+    <h2>일반 주기</h2>
+    <ol>
+      <li>치수 단위는 mm, 각도는 도(°). 따로 적지 않은 공차는 길이 ±0.3, 각도 ±1°.</li>
+      <li>렌즈 치수는 박싱법, 렌즈 홈 바닥 기준. 정면도는 앞테 면에 수직으로 본 모습.</li>
+      <li>★ 치수와 소재, 색, 각인 위치, 힌지·코받침 구조를 바꾸려면 서면 승인을 먼저 받음.</li>
+      <li>날카로운 모서리는 R0.2 이상으로 다듬음. 용접 자국은 겉에서 보이지 않게 정리.</li>
+      <li>니켈 도금과 니켈 함유 땜재는 쓰지 않음.</li>
+      <li>마지막 연마는 손으로 함. 좌우 대칭 차이는 0.3 이하.</li>
+      <li>다리 길이 145는 힌지 축에서 팁 끝까지 중심선을 따라 잰 길이.</li>
+      <li>그림의 부품 번호 1~9는 3쪽 부품표(BOM)와 같음.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sheet" id="s2">
+  <div class="box" style="left:143mm;top:13mm;width:72mm;font-size:2.55mm">
+    <h2>렌즈 형상 좌표 <small>오른쪽 렌즈, 중심 기준 반지름 mm</small></h2>
+    <table id="trace"></table>
+    <p style="margin:1mm 0 0" id="lensinfo"></p>
+  </div>
+</section>
+
+<section class="sheet" id="s3">
+  <div class="box" style="left:12mm;top:12mm;width:256mm">
+    <h2>부품표 (BOM) <small>무게는 한 장 기준 설계 계산값</small></h2>
+    <table id="bom"></table>
+  </div>
+  <div class="box" style="left:276mm;top:12mm;width:132mm">
+    <h2>제품 사진 <small>C1 블랙 · 치수 기준 아님</small></h2>
+    <figure><img src="images/dl01_front.png" alt="DL-01 정면"><figcaption>정면</figcaption></figure>
+    <figure><img src="images/dl01_side.png" alt="DL-01 측면"><figcaption>측면</figcaption></figure>
+  </div>
+  <div class="box" style="left:12mm;top:95mm;width:256mm">
+    <h2>색상과 표면처리 <small>색은 승인 견본을 우선하고 팬톤은 참고용</small></h2>
+    <table>
+      <tr><th class="c">코드</th><th class="c">견본</th><th>색상</th><th>팬톤 (참고)</th><th>금속부 표면처리</th><th>팁 커버 ⑥</th><th>코받침 ⑦</th><th>첫 생산 배분 예시</th></tr>
+      <tr><td class="c"><b>DL01-C1</b></td><td class="c"><span class="sw" style="background:#222426"></span></td><td>블랙 (무광)</td><td>Black 6 C</td><td>이온 도금(IP) 블랙 + 무광 투명 도장</td><td>무광 블랙</td><td>투명</td><td>12장</td></tr>
+      <tr><td class="c"><b>DL01-C2</b></td><td class="c"><span class="sw" style="background:#b4b7ba"></span></td><td>실버</td><td>877 C</td><td>티타늄 바탕 브러시 + 무광 투명 도장</td><td>반투명 그레이</td><td>투명</td><td>10장</td></tr>
+      <tr><td class="c"><b>DL01-C3</b></td><td class="c"><span class="sw" style="background:#55382b"></span></td><td>브라운</td><td>4625 C</td><td>이온 도금(IP) 브라운 + 무광 투명 도장</td><td>무광 브라운</td><td>투명</td><td>8장</td></tr>
+      <tr><td colspan="7">합계 (최소 주문 수량과 같음, 색상 배분은 주문자가 바꿀 수 있음)</td><td><b>30장</b></td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:12mm;top:142mm;width:234mm">
+    <h2>제작 순서</h2>
+    <table>
+      <tr><th class="c" style="width:10mm">순서</th><th style="width:34mm">공정</th><th>작업 내용</th><th style="width:72mm">확인할 것</th></tr>
+      <tr><td class="c">1</td><td>소재 입고</td><td>순티타늄 이형 선재, 베타티타늄 선재의 로트 번호와 두께 확인</td><td>소재 성적서, 림 선재 1.6 × 3.0 ±0.05</td></tr>
+      <tr><td class="c">2</td><td>림 성형</td><td>렌즈 형상 좌표대로 선재를 감고 림 로크 위치에서 자름</td><td>★ 렌즈 폭 48, 렌즈 높이 31</td></tr>
+      <tr><td class="c">3</td><td>용접</td><td>아르곤 분위기에서 브리지 → 엔드피스 → 코받침 다리 순으로 붙임</td><td>★ 브리지 21, 좌우 높이 차 0.3 이하</td></tr>
+      <tr><td class="c">4</td><td>다리 가공</td><td>베타티타늄 선재를 프레스로 찍고 끝을 Ø1.4 심으로 가늘게 만듦</td><td>단면 2.2 × 2.0 ±0.05</td></tr>
+      <tr><td class="c">5</td><td>연마</td><td>기계 연마 뒤 마지막 연마를 손으로 함</td><td>용접 자국, 긁힘, 모서리 R0.2</td></tr>
+      <tr><td class="c">6</td><td>표면처리 (외주)</td><td>이온 도금 → 무광 투명 도장. C2는 이온 도금 생략</td><td>승인 견본과 색 비교, 밀착 시험</td></tr>
+      <tr><td class="c">7</td><td>각인</td><td>다리 안쪽에 레이저 각인 (2쪽 상세 E)</td><td>글자 높이 1.2, 위치 ±0.5</td></tr>
+      <tr><td class="c">8</td><td>조립</td><td>힌지 나사에 풀림 방지제를 바르고 조인 뒤 팁과 코받침, 데모 렌즈를 끼움</td><td>나사 조임 8 ±1 N·cm, 다리 움직임</td></tr>
+      <tr><td class="c">9</td><td>조정·검수·포장</td><td>앞테 각, 다리 벌림, 수평을 맞추고 전수 검수 후 포장</td><td>4쪽 검사 기준</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:276mm;top:124mm;width:132mm">
+    <h2>나사와 조립 규격</h2>
+    <table>
+      <tr><th>위치</th><th>규격 (mm)</th><th class="c">수량</th><th>비고</th></tr>
+      <tr><td>힌지 나사 ④</td><td>M1.4 × 4.0, 머리 Ø2.5, 일자 홈</td><td class="c">2</td><td>풀림 방지제 도포</td></tr>
+      <tr><td>림 로크 나사 ③</td><td>M1.4 × 3.0, 머리 Ø2.0, 일자 홈</td><td class="c">2</td><td>렌즈 교체 때 푸는 나사</td></tr>
+      <tr><td>코받침 나사 ⑦</td><td>M1.0 × 3.0, 머리 Ø1.8, 일자 홈</td><td class="c">2</td><td>패드 교체 가능</td></tr>
+    </table>
+    <h2 style="margin-top:5mm">교체용 부품 <small>30장마다 함께 보냄</small></h2>
+    <table>
+      <tr><th>부품</th><th class="c">수량</th><th>부품</th><th class="c">수량</th></tr>
+      <tr><td>힌지 나사 M1.4 × 4.0</td><td class="c">10개</td><td>실리콘 코받침 (좌우)</td><td class="c">5쌍</td></tr>
+      <tr><td>림 로크 나사 M1.4 × 3.0</td><td class="c">10개</td><td>다리 팁 커버 (색상별)</td><td class="c">3쌍</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="sheet" id="s4">
+  <div class="box" style="left:12mm;top:12mm;width:196mm">
+    <h2>검사와 시험 기준</h2>
+    <table>
+      <tr><th style="width:38mm">항목</th><th>합격 기준</th><th style="width:28mm">검사 수량</th><th style="width:34mm">방법</th></tr>
+      <tr><td>★ 렌즈 폭·높이, 브리지</td><td>48 / 31 / 21 각각 ±0.2 mm</td><td>로트당 5장</td><td>디지털 캘리퍼스</td></tr>
+      <tr><td>★ 다리 길이</td><td>145 ±1.0 mm, 좌우 차이 1.0 mm 이하</td><td>로트당 5장</td><td>길이 지그</td></tr>
+      <tr><td>전체 폭</td><td>124 ±0.5 mm</td><td>로트당 5장</td><td>디지털 캘리퍼스</td></tr>
+      <tr><td>무게</td><td>14 ±1 g (렌즈 제외)</td><td>로트당 5장</td><td>0.1 g 저울</td></tr>
+      <tr><td>겉모습</td><td>30 cm 거리, 밝은 조명에서 긁힘·얼룩·색 차이가 보이지 않음</td><td>전수</td><td>눈으로 확인</td></tr>
+      <tr><td>수평과 대칭</td><td>평판에 놓았을 때 다리 끝 뜸 1.0 mm 이하</td><td>전수</td><td>평판</td></tr>
+      <tr><td>힌지 움직임</td><td>손으로 30회 여닫아 걸림과 헐거움이 없음</td><td>전수</td><td>손으로 확인</td></tr>
+      <tr><td>힌지 여닫기 내구</td><td>5,000회 뒤 유격 0.3 mm 이하</td><td>로트당 3장</td><td>개폐 시험기</td></tr>
+      <tr><td>도금·도장 밀착</td><td>1 mm 격자 테이프 시험에서 떨어짐 5% 이하</td><td>로트당 3장</td><td>격자 테이프 시험</td></tr>
+      <tr><td>땀 내식</td><td>인공 땀 24시간 뒤 변색과 부식 없음</td><td>색상별 2장</td><td>인공 땀 시험</td></tr>
+      <tr><td>니켈 용출</td><td>0.5 μg/cm²/주 이하</td><td>색상별 1회</td><td>외부 시험 기관</td></tr>
+      <tr><td>코받침 고정</td><td>10 N으로 10초 당겨 빠지지 않음</td><td>로트당 3장</td><td>푸시풀 게이지</td></tr>
+    </table>
+    <p style="margin:1mm 0 0">시험 성적서와 인증은 아직 없음. 첫 생산품으로 시험한 뒤 번호를 적음.</p>
+  </div>
+  <div class="box" style="left:216mm;top:12mm;width:192mm">
+    <h2>포장과 라벨</h2>
+    <table>
+      <tr><th style="width:26mm">항목</th><th>사양</th><th style="width:34mm">크기 (mm)</th><th style="width:24mm">수량</th></tr>
+      <tr><td>데모 렌즈</td><td>투명 아크릴(PMMA), 보호 필름 부착</td><td>두께 1.5</td><td>2장 / 제품</td></tr>
+      <tr><td>안경닦이</td><td>극세사, 회색, DALION 1도 인쇄</td><td>150 × 150</td><td>1장 / 제품</td></tr>
+      <tr><td>안경 케이스</td><td>하드 케이스, 무광 블랙, DALION 음각</td><td>160 × 62 × 40</td><td>1개 / 제품</td></tr>
+      <tr><td>개별 포장</td><td>PE 봉투 + 흰색 종이 상자</td><td>170 × 70 × 48</td><td>1개 / 제품</td></tr>
+      <tr><td>안쪽 상자</td><td>골판지, 색상별로 나눠 담음 (2열 × 5단)</td><td>180 × 150 × 250</td><td>10장</td></tr>
+      <tr><td>바깥 상자</td><td>이중 골판지, 안쪽 상자 3개, 옆면 2곳에 라벨</td><td>470 × 195 × 265</td><td>30장</td></tr>
+      <tr><td>라벨 내용</td><td colspan="3">DALION / DL-01 / 색상 코드 / 48□21-145 / 로트 번호 (예: 2612-001). 바코드(EAN) 번호는 발급 전</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:216mm;top:75mm;width:192mm">
+    <h2>거래 조건</h2>
+    <table>
+      <tr><th style="width:26mm">최소 주문 수량</th><td>주문당 30장, 색상 혼합 가능</td><th style="width:18mm">납기</th><td>주문 확정 뒤 28영업일</td></tr>
+      <tr><th>샘플</th><td>유료, 10,000원</td><th>도매가</th><td>문의한 거래처에만 안내</td></tr>
+      <tr><th>품질 책임</th><td>출고 뒤 12개월 안의 제조 결함은 새 제품으로 교체</td><th>원산지</th><td>확인 전이라 표기 보류</td></tr>
+      <tr><th>HS 코드</th><td>9003.19 (금속 안경테, 신고 전 확인 필요)</td><th>문의</th><td>naerae.demo@example.com</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:216mm;top:119mm;width:192mm">
+    <h2>안경원 피팅 안내</h2>
+    <ul>
+      <li>렌즈 중심 간격(A + DBL)은 69 mm. 손님 눈동자 사이 거리와의 차이로 렌즈 편심량을 계산함.</li>
+      <li>코받침 다리는 좌우로 1.5 mm, 앞뒤로 1.0 mm까지 손 조정 가능.</li>
+      <li>다리 끝은 60~70 ℃로 데운 뒤 팁 커버가 있는 45 mm 구간에서만 굽힘.</li>
+      <li>렌즈는 V산 각 110~120°, 산 높이 0.5 mm로 가공. 림 둘레 126.0 mm에 맞춤.</li>
+    </ul>
+  </div>
+  <div class="box" style="left:12mm;top:118mm;width:196mm">
+    <h2>값의 근거</h2>
+    <table>
+      <tr><th style="width:34mm">구분</th><th>해당 값</th><th style="width:62mm">출처</th></tr>
+      <tr><td><b>기존 시연 값</b></td><td>48□21-145, 14 g, 소재, 색상 3종, 손 연마, 최소 주문 30장, 납기 28영업일, 샘플 10,000원, 원산지 보류</td><td>docs/plan/flow/20261214_brand_scenario_v1.md, dalion_techpack_draft_v3.pdf 3쪽</td></tr>
+      <tr><td><b>기존 품질 값</b></td><td>림·브리지 ±0.2, 힌지 30회와 5,000회, 유격 0.3, 12개월 교체, 니켈 도금 안 씀</td><td>apps/server/sql/mock/data/brands_v1/dalion.json</td></tr>
+      <tr><td><b>사진 비율로 계산</b></td><td>렌즈 높이 31, 전체 폭 124, 힌지 간격 120, 림 폭 1.6, 림 깊이 3.0, 브리지 높이와 굵기, 다리 높이 2.2, 다리 꺾임 65°, 렌즈 형상</td><td>제품 사진에서 렌즈 중심 간격을 69 mm로 놓고 잼. 실물 측정 아님</td></tr>
+      <tr><td><b>이번에 새로 가정</b></td><td>나머지 전부: 그 밖의 공차, 앞테 각도, 나사, 코받침 크기, 팬톤, 각인, 포장, 조임 힘, 그 밖의 시험 조건, 부품별 무게</td><td>시연용 가정. 생산 전에 공장 확인 필요</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:12mm;top:186mm;width:196mm">
+    <h2>개정 이력</h2>
+    <table>
+      <tr><th class="c" style="width:14mm">버전</th><th style="width:26mm">날짜</th><th>내용</th></tr>
+      <tr><td class="c">v0.3</td><td>2026-12-14</td><td>테크팩 시안. DL-01 렌즈 높이, 전체 폭, 두께, 공차, 부품 사양은 빈칸</td></tr>
+      <tr><td class="c">v1</td><td>2026-12-16</td><td>제작 도면 작성. 빈칸을 채우고 3면도, 상세도, 렌즈 좌표, 검사 기준을 추가</td></tr>
+    </table>
+  </div>
+  <div class="box" style="left:216mm;top:153mm;width:192mm">
+    <h2>승인</h2>
+    <table>
+      <tr><th>역할</th><th>이름</th><th>서명</th><th>날짜</th></tr>
+      <tr style="height:9mm"><td>브랜드 대표</td><td>김나래 (가상 인물)</td><td style="width:56mm"></td><td style="width:34mm"></td></tr>
+      <tr style="height:9mm"><td>공장 책임자</td><td></td><td></td><td></td></tr>
+      <tr style="height:9mm"><td>품질 담당</td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+</section>
+
+<script>
+/* 치수를 바꾸려면 여기 값을 고칩니다. 그림은 이 값으로 그립니다 (단위 mm). 치수 글자와 표는 따로 고칩니다. */
+const M = { A: 48, B: 31, DBL: 21, total: 124, hinge: 120, temple: 145, bend: 105, drop: 65, bendR: 12,
+  rimT: 1.6, rimD: 3.0, brT: 1.7, brTop: 10.3, brEnd: 7.7, brHalf: 12.35, hingeY: 4.7, hingeH: 3.5, hingeBack: 8.5,
+  tH: 2.2, tW: 2.0, tipL: 45, tipH: 5.2, tipW: 4.0, core: 1.4, panto: 5, wrap: 5, open: 87, tipIn: 15,
+  padGap: 18, padY: -1, padTilt: 20, baseR: 130.8, nUp: 2.18, nLow: 1.92 };
+const PD = M.A + M.DBL, D = (n) => n * Math.PI / 180, f = (n, d = 2) => +n.toFixed(d);
+// 렌즈 윤곽: 위쪽이 조금 더 통통한 타원. g는 홈 바닥에서 바깥으로 띄운 거리
+const lensR = (t, g = 0) => { const n = Math.sin(t) >= 0 ? M.nUp : M.nLow; return (Math.abs(Math.cos(t) / (M.A / 2 + g)) ** n + Math.abs(Math.sin(t) / (M.B / 2 + g)) ** n) ** (-1 / n); };
+const ring = (g, k = 240) => Array.from({ length: k }, (_, i) => { const t = i / k * 2 * Math.PI, r = lensR(t, g); return [r * Math.cos(t), r * Math.sin(t)]; });
+const pathOf = (p, close = true) => "M" + p.map((q) => f(q[0], 3) + " " + f(q[1], 3)).join("L") + (close ? "Z" : "");
+const CENTER = 'stroke-dasharray="5 1 1 1"', HIDE = 'stroke-dasharray="1.6 .8"';
+
+class Draw {
+  constructor(id) { this.o = []; this.id = id; }
+  path(d, w = .35, x = "", fill = "none") { this.o.push(`<path d="${d}" fill="${fill}" stroke="#111" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`); return this; }
+  poly(p, w = .35, close = true, x = "", fill = "none") { return this.path(pathOf(p, close), w, x, fill); }
+  line(a, b, c, d, w = .18, x = "") { return this.path(`M${f(a, 3)} ${f(b, 3)}L${f(c, 3)} ${f(d, 3)}`, w, x); }
+  cl(a, b, c, d) { return this.line(a, b, c, d, .13, CENTER); }
+  circ(x, y, r, w = .25, x2 = "", fill = "none") { this.o.push(`<circle cx="${f(x, 3)}" cy="${f(y, 3)}" r="${f(r, 3)}" fill="${fill}" stroke="#111" stroke-width="${w}" ${x2}/>`); return this; }
+  text(x, y, s, size = 2.9, anchor = "middle", x2 = "") { this.o.push(`<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" ${x2}>${s}</text>`); return this; }
+  arrow(x, y, ang) { const c = Math.cos(ang), s = Math.sin(ang), L = 2, h = .36; this.o.push(`<path d="M${f(x, 3)} ${f(y, 3)}L${f(x - L * c + h * s, 3)} ${f(y - L * s - h * c, 3)}L${f(x - L * c - h * s, 3)} ${f(y - L * s + h * c, 3)}Z" fill="#111"/>`); return this; }
+  // 두 점 사이 치수. off: 치수선까지 거리, 좁으면 화살표를 바깥에 두고 글자는 at으로 옮깁니다.
+  dim(a, b, off, s, o = {}) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = -uy, ny = ux, sg = Math.sign(off) || 1, e = 1.2;
+    const p = [a[0] + nx * off, a[1] + ny * off], q = [b[0] + nx * off, b[1] + ny * off], t = Math.atan2(uy, ux);
+    this.line(a[0] + nx * sg * .8, a[1] + ny * sg * .8, p[0] + nx * sg * e, p[1] + ny * sg * e, .13).line(b[0] + nx * sg * .8, b[1] + ny * sg * .8, q[0] + nx * sg * e, q[1] + ny * sg * e, .13);
+    if (L < 6.5) this.line(p[0] - ux * 4, p[1] - uy * 4, q[0] + ux * 4, q[1] + uy * 4, .15).arrow(...p, t).arrow(...q, t + Math.PI);
+    else this.line(...p, ...q, .15).arrow(...p, t + Math.PI).arrow(...q, t);
+    let deg = t * 180 / Math.PI; if (deg > 90.01) deg -= 180; if (deg < -89.99) deg += 180;
+    const k = o.at ?? 0, r = D(deg), tx = (p[0] + q[0]) / 2 + ux * k + Math.sin(r) * 1.1, ty = (p[1] + q[1]) / 2 + uy * k - Math.cos(r) * 1.1;
+    return this.text(tx, ty, s, o.size || 2.9, o.anchor || "middle", `transform="rotate(${f(deg)} ${f(tx)} ${f(ty)})"`);
+  }
+  note(x, y, tx, ty, s, size = 2.75) { const r = tx >= x ? 1 : -1, e = tx + 3 * r; this.line(x, y, tx, ty, .15).line(tx, ty, e, ty, .15).arrow(x, y, Math.atan2(y - ty, x - tx)); [].concat(s).forEach((l, i) => this.text(e + .8 * r, ty + 1 + i * size * 1.3, l, size, r > 0 ? "start" : "end")); return this; }
+  ball(x, y, tx, ty, n) { const a = Math.atan2(y - ty, x - tx), r = 2.6; this.line(x, y, tx + r * Math.cos(a), ty + r * Math.sin(a), .15).circ(x, y, .4, .1, "", "#111"); return this.circ(tx, ty, r, .3, "", "#fff").text(tx, ty + 1.1, n, 3.1, "middle", 'font-weight="700"'); }
+  ang(x, y, r, a0, a1, s, tx, ty) { const p = (a) => [x + r * Math.cos(D(a)), y + r * Math.sin(D(a))], A = p(a0), B = p(a1), w = a1 > a0 ? 90 : -90; this.path(`M${f(A[0])} ${f(A[1])}A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${f(B[0])} ${f(B[1])}`, .15).arrow(...A, D(a0 - w)).arrow(...B, D(a1 + w)); return this.text(tx, ty, s); }
+  head(x, y, s, sc) { this.o.push(`<text x="${x}" y="${y}" font-size="3.7" font-weight="700">${s}<tspan font-size="2.8" font-weight="400" dx="2">${sc}</tspan></text>`); return this; }
+  frame() {
+    this.o.unshift(`<defs><pattern id="h${this.id}" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#111" stroke-width=".22"/></pattern></defs><rect x="10" y="10" width="400" height="277" fill="none" stroke="#111" stroke-width=".5"/><rect x="5" y="5" width="410" height="287" fill="none" stroke="#111" stroke-width=".18"/>`);
+    for (let i = 0; i < 8; i++) { const x = 10 + 50 * i; if (i) this.line(x, 5, x, 10).line(x, 287, x, 292); this.text(x + 25, 8.6, i + 1, 2.6).text(x + 25, 290.6, i + 1, 2.6); }
+    for (let i = 0; i < 6; i++) { const y = 10 + 277 / 6 * i; if (i) this.line(5, y, 10, y).line(410, y, 415, y); this.text(7.5, y + 24, "ABCDEF"[i], 2.6).text(412.5, y + 24, "ABCDEF"[i], 2.6); }
+    return this;
+  }
+  done() { document.getElementById("s" + this.id).insertAdjacentHTML("beforeend", `<svg viewBox="0 0 420 297" xmlns="http://www.w3.org/2000/svg" style="z-index:-1">${this.o.join("")}</svg>`); }
+}
+
+/* 다리 중심선: 힌지 축 [0,0]에서 뒤로 x, 아래로 y, 기운 각, 누적 길이. 1 mm보다 촘촘하게 나눕니다. */
+const TURN = D(M.drop), TAN = M.bendR * Math.tan(TURN / 2), STR = M.bend - TAN, ARC = M.bendR * TURN, REST = M.temple - STR - ARC;
+const at = (L) => {
+  if (L <= STR) return [L, 0, 0, L];
+  const a = Math.min(TURN, (L - STR) / M.bendR), x = STR + M.bendR * Math.sin(a), y = M.bendR * (1 - Math.cos(a)), r = Math.max(0, L - STR - ARC);
+  return [x + r * Math.cos(a), y + r * Math.sin(a), a, L];
+};
+const span = (a, b) => Array.from({ length: Math.ceil((b - a) * 2) + 1 }, (_, i, all) => at(a + (b - a) * i / (Math.ceil((b - a) * 2))));
+const END = at(M.temple), TIP0 = M.temple - M.tipL, tipLen = REST + TAN;
+// 팁 커버 반높이: 앞은 좁고 뒤로 갈수록 넓어짐
+const tipHalf = (L, bar, tip) => { const k = Math.max(0, (L - TIP0) / M.tipL), a = bar * 1.3; return (a + (tip - a) * Math.min(1, k / .85) ** 1.2) / 2; };
+function outline(pts, half) {
+  const up = [], lo = [], e = pts[pts.length - 1], h = half(e[3]), stop = e[3] - h;
+  for (const [x, y, a, L] of pts) { if (L > stop) break; const q = half(L); up.push([x + q * Math.sin(a), y - q * Math.cos(a)]); lo.push([x - q * Math.sin(a), y + q * Math.cos(a)]); }
+  const cx = e[0] - h * Math.cos(e[2]), cy = e[1] - h * Math.sin(e[2]), cap = Array.from({ length: 17 }, (_, i) => { const g = e[2] - Math.PI / 2 + Math.PI * i / 16; return [cx + h * Math.cos(g), cy + h * Math.sin(g)]; });
+  return [...up, ...cap, ...lo.reverse()];
+}
+const tipShape = outline(span(TIP0, M.temple), (L) => tipHalf(L, M.tH, M.tipH));
+const barShape = (from) => { const h = M.tH / 2; return [[from, -h], [STR, -h], ...span(STR, TIP0 + 1).map(([x, y, a]) => [x + h * Math.sin(a), y - h * Math.cos(a)]), ...span(STR, TIP0 + 1).reverse().map(([x, y, a]) => [x - h * Math.sin(a), y + h * Math.cos(a)]), [STR, h], [from, h]]; };
+const brR = (M.brHalf ** 2 + (M.brTop - M.brEnd) ** 2) / 2 / (M.brTop - M.brEnd), brA = Math.asin(M.brHalf / brR);
+const brArc = (d) => Array.from({ length: 41 }, (_, i) => { const q = -brA + 2 * brA * i / 40; return [(brR + d) * Math.sin(q), M.brTop - brR + (brR + d) * Math.cos(q)]; });
+
+/* ---------- 1쪽 ---------- */
+let tipGap = 0;
+{
+  const g = new Draw(1), cx = PD / 2, half = M.rimT / 2;
+  { // 정면도 2:1
+    const s = 2, P = (x, y) => [150 + x * s, 64 - y * s], W = M.total / 2, y = M.hingeY, h = M.hingeH / 2;
+    g.head(14, 17, "정면도", "축척 2:1");
+    for (const k of [-1, 1]) {
+      const put = (o) => ring(o).map(([x, v]) => P(k * (cx + x), v));
+      const ex = cx + lensR(Math.asin(.2), half) * .97;
+      g.poly([P(k * ex, y + h * .8), P(k * (W - 3.4), y + h), P(k * W, y + h), P(k * W, y - h), P(k * (W - 3.4), y - h), P(k * ex, y - h * .8)], .4);
+      g.line(...P(k * (W - 3.4), y + h), ...P(k * (W - 3.4), y - h), .2).poly([P(k * (M.hinge / 2 - 1.2), y + h), P(k * (M.hinge / 2 - 1.2), y + h + .5), P(k * (M.hinge / 2 + 1.2), y + h + .5), P(k * (M.hinge / 2 + 1.2), y + h)], .3);
+      // 코받침은 앞테 뒤에 있음. 위가 좁고 아래가 넓게 벌어짐
+      const [px, py] = P(k * M.padGap / 2, M.padY);
+      g.o.push(`<g transform="rotate(${k * -M.padTilt} ${px} ${py})"><rect x="${px - 5.4}" y="${py - 12}" width="10.8" height="24" rx="5.4" ry="7.5" fill="#fff" stroke="#111" stroke-width=".3"/></g>`);
+      const arm = `M${P(k * 10.8, 4.4).join(" ")}Q${P(k * 7.4, 5.4).join(" ")} ${P(k * 8.9, M.padY).join(" ")}`;
+      g.path(arm, 1.9).o.push(`<path d="${arm}" fill="none" stroke="#fff" stroke-width="1.4"/>`);
+      g.circ(px, py, 1.9, .3, "", "#fff").line(px - 1.3, py, px + 1.3, py, .3);
+      // 림: 바깥선과 안쪽선 사이를 흰색으로 채워 뒤의 부품을 가림
+      g.o.push(`<path d="${pathOf(put(half))}${pathOf(put(-half))}" fill="#fff" fill-rule="evenodd" stroke="#111" stroke-width=".42"/>`);
+      g.poly(put(0), .13, true, HIDE).cl(...P(k * cx, M.B / 2 + 3.4), ...P(k * cx, -M.B / 2 - 2.5)).cl(...P(k * (cx - 21), 0), ...P(k * (cx + 21), 0)).cl(...P(k * M.hinge / 2, y + 4.2), ...P(k * M.hinge / 2, y - 3.5));
+    }
+    g.poly([...brArc(M.brT / 2), ...brArc(-M.brT / 2).reverse()].map((p) => P(...p)), .42, true, "", "#fff").cl(...P(0, 14), ...P(0, -17.5));
+    const low = 64 + M.B, d = (a, b, y0, yd, t, o) => g.dim([P(a, 0)[0], y0], [P(b, 0)[0], y0], yd - y0, t, o);
+    d(-cx - 24, -cx + 24, 65, 104, "A 48 ★", { at: -10 }); d(-M.DBL / 2, M.DBL / 2, 65, 104, "DBL 21 ★", { at: 10.5 }); d(cx - 24, cx + 24, 65, 104, "A 48 ★", { at: 10 });
+    d(-cx, cx, low + 5, 112, "PD 69 (렌즈 중심 간격)", { at: -34 }); d(-M.hinge / 2, M.hinge / 2, 61, 120, "H 120 (힌지 축 간격)", { at: -34 }); d(-W, W, 58, 128, "W 124 (전체 폭)", { at: -34 });
+    g.dim([P(cx, 0)[0], 33], [P(cx, 0)[0], 95], -65, "B 31 ★").dim(P(0, M.brTop + M.brT / 2), P(0, 0), 10, f(M.brTop + M.brT / 2, 1), { at: 2 });
+    g.ball(...P(-cx - 9, 14.7), 112, 26, 1).ball(...P(4.5, 10), 172, 27, 2).ball(...P(60, 6.6), 288, 37, 4).ball(...P(61, 3.8), 288, 75, 3).ball(...P(-9, -5), 150, 84, 7).ball(...P(8.3, 3.6), 158, 60, 8).ball(...P(cx + 6, -6), 244, 84, 9);
+    const c = P(-cx - 17, 0)[0]; for (const [a, b, ay] of [[21, 33, 22], [94, 101, 100]]) g.line(c, a, c, b, .5).arrow(c + 4.5, ay, 0).line(c, ay, c + 3, ay, .3).text(c - 3, ay + 1.4, "A", 3.6, "middle", 'font-weight="700"');
+  }
+  { // 평면도 1:1
+    const Q = (x, z) => [80 + x, 150 + z], w = D(M.wrap), z0 = 1.2, z = (u) => z0 + u * Math.sin(w) + u * u / 2 / M.baseR, hx = M.hinge / 2, hz = M.hingeBack;
+    g.head(14, 139, "평면도", "축척 1:1 · 다리를 편 상태");
+    for (const k of [-1, 1]) {
+      const pad = Q(k * M.padGap / 2, 10); g.path(`M${Q(k * 11.6, 3).join(" ")}Q${Q(k * 13, 10).join(" ")} ${Q(k * 9.6, 10).join(" ")}`, .6); g.o.push(`<ellipse cx="${pad[0]}" cy="${pad[1]}" rx="1.3" ry="3.5" transform="rotate(${k * -25} ${pad.join(" ")})" fill="#fff" stroke="#111" stroke-width=".25"/>`);
+      const us = Array.from({ length: 49 }, (_, i) => -24.8 + 49.6 * i / 48), e0 = cx + 24.2 * Math.cos(w);
+      g.poly([...us.map((u) => Q(k * (cx + u * Math.cos(w)), z(u))), ...us.map((u) => Q(k * (cx + u * Math.cos(w) - M.rimD * Math.sin(w)), z(u) + M.rimD * Math.cos(w))).reverse()], .35, true, "", "#fff");
+      g.poly([Q(k * e0, z(24.2) + .4), Q(k * (hx + .6), z(24.2) + .8), Q(k * (hx + 2), z(24.2) + 2.2), Q(k * (hx + 2), hz), Q(k * (hx - .2), hz), Q(k * (hx - .2), z(24.2) + 2.6), Q(k * e0, z(24.2) + 2.2)], .3, true, "", "#fff");
+      // 다리: 앞테와 87도로 벌어지고, 꺾인 뒤에는 안쪽으로 더 휨
+      const pts = []; let px = hx, pz = hz, prev = at(0);
+      for (const q of span(0, M.temple)) { const l = q[0] - prev[0], a = D(90 - M.open) + Math.min(1, Math.max(0, (q[3] - STR) / ARC)) * D(M.tipIn); px -= l * Math.sin(a); pz += l * Math.cos(a); pts.push([px, pz, a, q[3]]); prev = q; }
+      const side = (from, to, hh) => { const p = pts.filter((q) => q[3] >= from - .01 && q[3] <= to + .01); return [...p.map(([x, v, a, L]) => Q(k * (x + hh(L) * Math.cos(a)), v + hh(L) * Math.sin(a))), ...p.reverse().map(([x, v, a, L]) => Q(k * (x - hh(L) * Math.cos(a)), v - hh(L) * Math.sin(a)))]; };
+      g.poly(side(0, TIP0 + 1, () => M.tW / 2), .35).poly(side(TIP0, M.temple, (L) => tipHalf(L, M.tW, M.tipW)), .35, true, "", "#fff");
+      g.circ(...Q(k * hx, hz), 1.5, .3, "", "#fff").circ(...Q(k * hx, hz), .7, .2);
+      const last = pts.reduce((a, q) => q[3] > a[3] ? q : a); tipGap = 2 * (last[0] - tipHalf(M.temple, M.tW, M.tipW)); M.tip = [tipGap / 2, last[1]];
+    }
+    const zb = z(-23.5); g.poly([Q(-11.6, zb + .3), Q(-6, .1), Q(6, .1), Q(11.6, zb + .3), Q(11.6, zb + 2), Q(6, 1.8), Q(-6, 1.8), Q(-11.6, zb + 2)], .35, true, "", "#fff").cl(...Q(0, -3), ...Q(0, 122));
+    g.dim(Q(-M.tip[0], M.tip[1]), Q(M.tip[0], M.tip[1]), 5, `T ${Math.round(tipGap)} (다리 끝 안쪽 간격)`, { at: -19 });
+    g.cl(...Q(hx, hz), ...Q(hx, 52)).cl(...Q(20, hz), ...Q(hx, hz)).ang(...Q(hx, hz), 24, 180, 93, "87°", ...Q(hx - 21, 29.5));
+    g.note(...Q(cx + 10, z(10)), ...Q(cx + 14, -7), "휨각 5°, 4커브").dim(Q(-hx - 2, 0), Q(-hx - 2, hz), 5, "8.5", { size: 2.7 });
+    g.ball(...Q(-57.3, 60), 38, 205, 5).ball(...Q(-54.6, 111), 46, 252, 6);
+  }
+  { // 측면도 1:1
+    const Q = (x, y) => [167 + x, 162 + y], w = D(M.wrap), p5 = -D(M.panto);
+    g.head(152, 139, "측면도 (왼쪽)", "축척 1:1");
+    const edge = (back) => ring(half).map(([u, v]) => { const z = 1.2 + u * Math.sin(w) + (u * u + v * v) / 2 / M.baseR + back - M.hingeBack, y = M.hingeY - v; return Q(z * Math.cos(p5) - y * Math.sin(p5), y * Math.cos(p5) + z * Math.sin(p5)); });
+    // 코받침 → 앞테 바깥 윤곽(앞면과 뒷면을 감싼 선) → 바깥쪽 림의 앞 모서리 순서로 그림
+    const hull = (pts) => { const q = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), run = (l) => l.reduce((o, c) => { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (c[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (c[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(c); return o; }, []); return [...run(q).slice(0, -1), ...run(q.reverse()).slice(0, -1)]; };
+    const fr = edge(0), n = fr.length;
+    g.path(`M${Q(-2, 1.6).join(" ")}Q${Q(2.4, 1).join(" ")} ${Q(2, 5.5).join(" ")}`, .6).o.push(`<ellipse cx="${Q(2.3, 0)[0]}" cy="${Q(0, 7)[1]}" rx="2.4" ry="5.7" fill="#fff" stroke="#111" stroke-width=".3"/>`); g.circ(...Q(2, 6), .9, .25);
+    g.poly(hull([...fr, ...edge(M.rimD)]), .35, true, "", "#fff").poly([...fr.slice(n * 3 / 4), ...fr.slice(0, n / 4 + 1)], .25, false);
+    g.poly([Q(-4.9, -1.4), Q(-1.5, -1.75), Q(1.5, -1.75), Q(1.5, 1.75), Q(-1.5, 1.75), Q(-4.9, 1.4)], .35, true, "", "#fff").line(...Q(-1.5, -.6), ...Q(1.5, -.6), .2).line(...Q(-1.5, .6), ...Q(1.5, .6), .2).poly([Q(-1.2, -1.75), Q(-1.2, -2.3), Q(1.2, -2.3), Q(1.2, -1.75)], .25);
+    g.poly(barShape(1.5).map((q) => Q(...q)), .35, true, "", "#fff").poly(tipShape.map((q) => Q(...q)), .35, true, "", "#fff").poly(span(0, M.temple).map((q) => Q(q[0], q[1])), .13, false, CENTER).cl(...Q(0, -5), ...Q(0, 4));
+    const v = Q(M.bend, 0), e = Q(END[0], END[1]);
+    g.cl(...v, v[0] + 16, v[1]).cl(...at(STR).slice(0, 2).map((n, i) => Q(0, 0)[i] + n), ...v).cl(...v, v[0] + 10 * Math.cos(TURN), v[1] + 10 * Math.sin(TURN));
+    g.dim(Q(0, -1.5), [v[0], v[1] - 1.5], -8, "LB 105 (힌지 축 ~ 꺾이는 점)").dim(v, e, -11, f(tipLen, 1)).ang(...v, 6, 0, 65, "65°", v[0] + 9.6, v[1] + 5);
+    g.note(...Q(62, 1.1), ...Q(56, 12), ["L 145 ★ 중심선을 따라", "힌지 축 ~ 팁 끝"]); const r = at(STR + ARC / 2); g.note(...Q(r[0] - 1.4, r[1] + 1.6), ...Q(90, 27), "R12"); const t = at(TIP0); g.note(...Q(t[0] + .6, t[1] + 1.5), ...Q(90, 16), "팁 45");
+    const a = Q(-8.6, -14), low = Q(0, 26)[1]; g.cl(a[0], a[1], a[0], low).cl(a[0], a[1], a[0] + Math.tan(-p5) * (low - a[1]), low).text(a[0] + 5.5, low, "앞테 기울기 5°", 2.8, "start");
+    g.ball(...Q(32, 0), ...Q(21, 9), 5).ball(...Q(END[0] - 3.5, END[1] - 6), ...Q(104, 38), 6).ball(...Q(3, 9.5), ...Q(11, 17), 7);
+    { const ys = fr.map((q) => q[1]), x = Q(-9.6, 0)[0]; g.dim([x, Math.min(...ys)], [x, Math.max(...ys)], 4, "32.5", { size: 2.7 }); }
+  }
+  g.frame().done();
+}
+
+/* 표 */
+const rows = (id, head, body, keys = []) => { document.getElementById(id).innerHTML = `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>` + body.map((r, i) => `<tr${keys.includes(i) ? ' class="key"' : ""}>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join(""); };
+rows("dims", ["기호", "항목", "값", "공차"], [
+  ["A", "★ 렌즈 가로폭", "48", "±0.2"], ["B", "★ 렌즈 세로높이", "31", "±0.2"], ["DBL", "★ 브리지 폭 (렌즈 사이)", "21", "±0.2"], ["L", "★ 다리 길이", "145", "±1.0"],
+  ["W", "전체 폭 (엔드피스 바깥)", "124", "±0.5"], ["H", "힌지 축 간격", "120", "±0.5"], ["PD", "렌즈 중심 간격 (A + DBL)", "69", "±0.3"], ["ED", "렌즈 최대 지름", "48", "±0.2"],
+  ["LB", "힌지 축 ~ 꺾이는 점", "105", "±1.0"], ["-", "꺾이는 점 ~ 팁 끝", f(tipLen, 1), "±1.0"], ["R", "다리 꺾임 반지름", "R12", "±1.0"], ["-", "다리 꺾임 각", "65°", "±2°"],
+  ["-", "다리 벌림 각 (앞테 기준)", "87°", "±2°"], ["T", "다리 끝 안쪽 간격", Math.round(tipGap), "±3.0"], ["-", "앞테 기울기 (경사각)", "5°", "±1°"], ["-", "앞테 휨각 (한쪽)", "5°", "±1°"], ["-", "렌즈 커브", "4커브 (R130.8)", "-"],
+  ["-", "림 폭 × 깊이", "1.6 × 3.0", "±0.05"], ["-", "브리지 굵기", "Ø1.7", "±0.05"], ["-", "다리 높이 × 두께", "2.2 × 2.0", "±0.05"], ["-", "다리 팁 높이 × 두께 × 길이", "5.2 × 4.0 × 45", "±0.2"],
+  ["-", "코받침 높이 × 폭", "12 × 7", "±0.2"], ["-", "코받침 중심 간격", "18", "±0.5"], ["-", "무게 (렌즈 제외)", "14 g", "±1 g"]], [0, 1, 2, 3]);
+rows("bom", ["번호", "부품", "수량", "소재", "규격 (mm)", "표면처리·색", "무게", "조달"], [
+  ["①", "림", "2", "순티타늄 (Grade 2)", "이형 선재 1.6 × 3.0, V홈 깊이 0.5 / 각 120°", "색상표 기준", "5.2 g", "자체 성형"],
+  ["②", "브리지", "1", "순티타늄 (Grade 2)", `선재 Ø1.7, 중심선 R${f(brR, 1)}`, "색상표 기준", "0.3 g", "자체 성형"],
+  ["③", "엔드피스 + 림 로크", "2", "순티타늄 (Grade 2)", "높이 3.5, 두께 1.8, 나사 M1.4 × 3.0", "색상표 기준", "0.7 g", "외부 구매"],
+  ["④", "힌지 (3마디) + 나사", "2", "베타티타늄 / 나사 스테인리스", "바깥지름 Ø3.0, 높이 3.5, 나사 M1.4 × 4.0", "색상표 기준", "0.5 g", "외부 구매"],
+  ["⑤", "다리 (좌·우)", "2", "베타티타늄 (Ti-15V-3Cr-3Sn-3Al)", "2.2 × 2.0, 길이 145, 끝 심 Ø1.4", "색상표 기준", "5.1 g", "자체 가공"],
+  ["⑥", "다리 팁 커버", "2", "아세테이트", "5.2 × 4.0 × 45, 안지름 Ø1.4", "색상표 기준", "1.7 g", "외부 구매"],
+  ["⑦", "코받침 패드 + 나사", "2", "실리콘 (심 폴리카보네이트)", "12 × 7, 나사식 M1.0 × 3.0", "투명", "0.4 g", "외부 구매"],
+  ["⑧", "코받침 다리", "2", "순티타늄 (Grade 2)", "선재 Ø0.9, 펼친 길이 11", "색상표 기준", "0.1 g", "자체 성형"],
+  ["⑨", "데모 렌즈", "2", "아크릴 (PMMA)", "두께 1.5, 4커브, 둘레 126.0", "투명", "합계 제외", "외부 구매"],
+  ["", "합계 (데모 렌즈 제외)", "", "", "", "", "14.0 g", ""]], [9]);
+
+function title(no, name, scale) {
+  document.getElementById("s" + no).insertAdjacentHTML("beforeend", `<div class="title">
+    <div class="logo">DALION</div><div><small>도면 이름</small>DL-01 ${name}</div><div><small>도면 번호</small>DWG-DL-001</div><div><small>버전 / 날짜</small>v1 / 2026-12-16</div>
+    <div><small>크기 표기</small>48□21-145</div><div><small>축척 / 용지</small>${scale} / A3</div><div><small>쪽</small>${no} / 4</div>
+    <div><small>작성 / 공장</small>Dalion 개발 / 대구</div><div><small>품목</small>안경테 오벌 풀림</div><div><small>소재</small>순티타늄, 베타티타늄</div><div><small>무게</small>14 g (렌즈 제외)</div>
+    <div class="demo">시연용 가상 제품 도면입니다. 실물을 잰 값이 아니므로 생산에 쓰지 마세요.</div></div>`);
+}
+
+/* ---------- 2쪽 ---------- */
+{
+  const g = new Draw(2);
+  { // F 렌즈 형상
+    const X = 72, Y = 62, pt = (x, y) => [X + x * 2, Y - y * 2]; g.head(14, 17, "F. 렌즈 형상", "축척 2:1 · 홈 바닥 기준");
+    for (let a = 0; a < 360; a += 30) if (a % 90) { const r = lensR(D(a)); g.o.push(`<path d="M${X} ${Y}L${pt(r * Math.cos(D(a)), r * Math.sin(D(a))).join(" ")}" stroke="#999" stroke-width=".1"/>`); }
+    g.poly(ring(0).map((p) => pt(...p)), .5).poly([pt(-24, 15.5), pt(24, 15.5), pt(24, -15.5), pt(-24, -15.5)], .18, true, 'stroke-dasharray="2.4 1"').cl(X - 53, Y, X + 53, Y).cl(X, Y - 35, X, Y + 35);
+    g.dim(pt(-24, -15.5), pt(24, -15.5), 9, "A 48 ★", { at: 12 }).dim(pt(24, 15.5), pt(24, -15.5), -10, "B 31 ★", { at: 10 }).note(...pt(-15, 15.5), X - 24, Y - 37, "박싱 사각형").text(X + 54, Y - 1.2, "0°", 2.6, "start").text(X + 1.5, Y - 33, "90°", 2.6, "start").text(X - 54, Y - 1.2, "180°", 2.6, "end").text(X + 1.5, Y + 35, "270°", 2.6, "start");
+    const ps = ring(0, 7200), per = ps.reduce((q, p, i) => q + Math.hypot(p[0] - ps[(i + 1) % 7200][0], p[1] - ps[(i + 1) % 7200][1]), 0), ed = 2 * Math.max(...ps.map((p) => Math.hypot(...p)));
+    document.getElementById("trace").innerHTML = `<tr>${"<th class=n>각도</th><th class=n>반지름</th>".repeat(3)}</tr>` + Array.from({ length: 12 }, (_, i) => `<tr>${[0, 1, 2].map((c) => { const a = (i + c * 12) * 10; return `<td class=n>${a}°</td><td class=n>${lensR(D(a)).toFixed(2)}</td>`; }).join("")}</tr>`).join("");
+    document.getElementById("lensinfo").textContent = `둘레 ${per.toFixed(1)} · 최대 지름(ED) ${ed.toFixed(1)} · 4커브. 왼쪽 렌즈는 좌우를 뒤집은 모양`;
+  }
+  { // A-A 림 단면 10:1
+    const X = 250, Y = 38, W = 16, H = 30, h2 = 8.66, m = Y + H / 2; g.head(226, 17, "A-A. 림 단면", "축척 10:1");
+    g.path(`M${X} ${Y + 3}Q${X} ${Y} ${X + 3} ${Y}H${X + W - 1}Q${X + W} ${Y} ${X + W} ${Y + 1}V${m - h2}L${X + W - 5} ${m}L${X + W} ${m + h2}V${Y + H - 1}Q${X + W} ${Y + H} ${X + W - 1} ${Y + H}H${X + 3}Q${X} ${Y + H} ${X} ${Y + H - 3}Z`, .45, "", "url(#h2)");
+    g.path(`M${X + W + 18} ${m - 7.5}H${X + W + .4}L${X + W - 4.2} ${m}L${X + W + .4} ${m + 7.5}H${X + W + 18}`, .3, "", "#fff").path(`M${X + W + 18} ${m - 7.5}q1.6 3.7 0 7.5t0 7.5`, .15).text(X + W + 10, m + 1, "렌즈", 2.7);
+    g.dim([X, Y], [X + W, Y], -6, "1.6").dim([X, Y], [X, Y + H], 8, "3.0").dim([X + W - 5, m], [X + W, m + h2], 0.01, "").o.splice(-6, 6);
+    g.note(X + W - 2.4, m + 4.4, X + W + 4, Y + H + 5, "V홈 깊이 0.5, 각 120°").note(X + .9, Y + .9, X - 6, Y - 8, "R0.3").text(X - 12, m + 22.5, "바깥쪽", 2.6).text(X + W + 22, m - 10, "렌즈 쪽", 2.6);
+  }
+  { // B 힌지 5:1
+    const X = 360, Y = 46, r = 7.5, y2 = 88; g.head(316, 17, "B. 힌지와 엔드피스", "축척 5:1");
+    g.poly([[X - 32, Y - 7], [X - r, Y - 8.75], [X - r, Y + 8.75], [X - 32, Y + 7]], .4); for (const [a, b] of [[-8.75, -2.95], [-2.95, 2.95], [2.95, 8.75]]) g.poly([[X - r, Y + a], [X + r, Y + a], [X + r, Y + b], [X - r, Y + b]], .4);
+    g.path(`M${X + 36} ${Y - 5.5}H${X + r}V${Y + 5.5}H${X + 36}`, .4).path(`M${X + 36} ${Y - 5.5}q2 2.7 0 5.5t0 5.5`, .15).poly([[X - 6.2, Y - 8.75], [X - 6.2, Y - 11.5], [X + 6.2, Y - 11.5], [X + 6.2, Y - 8.75]], .35).path(`M${X - 1} ${Y - 11.5}v1.5h2v-1.5`, .2);
+    for (const k of [-3.5, 3.5]) g.line(X + k, Y - 8.75, X + k, Y + 8.5, .15, HIDE); g.cl(X, Y - 15, X, Y + 14);
+    g.dim([X - r, Y + 8.75], [X - r, Y - 8.75], -29, "3.5").dim([X + 36, Y - 5.5], [X + 36, Y + 5.5], -7, "2.2").note(X + 4, Y - 10.5, X + 11, Y - 17, "나사 M1.4 × 4.0").text(X - 42, Y - 14, "옆에서 본 모습", 2.7, "start").text(X - 42, y2 - 13, "위에서 본 모습", 2.7, "start");
+    g.path(`M${X - 1} ${y2 - 7.4}H${X - 24}Q${X - 33} ${y2 - 7.4} ${X - 33} ${y2 + 2}V${y2 + 10}H${X - 24}V${y2 + 4}Q${X - 24} ${y2 + 1.6} ${X - 21} ${y2 + 1.6}H${X - 7}`, .4).path(`M${X + 7} ${y2 - 2.5}H${X + 36}V${y2 + 7.5}H${X}`, .4).circ(X, y2, r, .4, "", "#fff").circ(X, y2, 6.2, .25).line(X - 5.4, y2, X + 5.4, y2, .5).cl(X, y2 - 11, X, y2 + 11);
+    g.dim([X - r, y2 + 3], [X + r, y2 + 3], 12, "Ø3.0").dim([X + 36, y2 - 2.5], [X + 36, y2 + 7.5], -7, "2.0").dim([X - 12, y2 - 7.4], [X - 12, y2 + 1.6], 0, "1.8", { size: 2.7 }).note(X - 28.5, y2 + 6, X - 25, y2 + 21, "림 로크 나사 M1.4 × 3.0");
+  }
+  { // G 브리지 4:1
+    const X = 72, Y = 184, s = 4, P = (x, y) => [X + x * s, Y - y * s]; g.head(14, 119, "G. 브리지", "축척 4:1");
+    for (const k of [-1, 1]) for (const o of [half0(), -half0()]) { const p = ring(o, 720).map(([x, y]) => [k * (PD / 2 + x), y]).filter((q) => Math.abs(q[0]) < 14.2 && q[1] < 12.2 && q[1] > -2).sort((a, b) => a[1] - b[1]); g.poly(p.map((q) => P(...q)), .4, false); }
+    g.poly([...brArc(M.brT / 2), ...brArc(-M.brT / 2).reverse()].map((p) => P(...p)), .45, true, "", "#fff").poly(brArc(0).map((p) => P(...p)), .13, false, CENTER).cl(X, Y - 52, X, Y + 10).cl(X - 58, Y, X + 58, Y);
+    g.dim(P(-10.5, 0), P(10.5, 0), 9, "DBL 21 ★", { at: 14 }).dim(P(0, M.brTop + M.brT / 2), P(0, 0), 10, f(M.brTop + M.brT / 2, 1)).note(...P(6, brArc(0)[30][1] + .75), X + 34, Y - 50, `중심선 R${f(brR, 1)}`).note(...P(-6, brArc(0)[10][1] + .8), X - 30, Y - 50, "Ø1.7").note(...P(12.4, 7), X + 24, Y - 14, "용접").text(X + 20, Y - 1.4, "렌즈 중심 높이", 2.6);
+  }
+  { // C 코받침 4:1
+    const X = 162, Y = 158, x = 212; g.head(142, 119, "C. 코받침", "축척 4:1");
+    g.o.push(`<rect x="${X - 14}" y="${Y - 24}" width="28" height="48" rx="14" ry="17" fill="none" stroke="#111" stroke-width=".45"/><rect x="${X - 10}" y="${Y - 19.5}" width="20" height="39" rx="10" ry="13" fill="none" stroke="#111" stroke-width=".15"/><rect x="${X - 5}" y="${Y - 6}" width="10" height="12" rx="2" fill="none" stroke="#111" stroke-width=".3"/>`);
+    g.circ(X, Y, 3.6, .3).line(X - 2.6, Y, X + 2.6, Y, .4).cl(X, Y - 28, X, Y + 28).cl(X - 17, Y, X + 17, Y).dim([X - 14, Y + 6], [X + 14, Y + 6], 25, "7").dim([X + 2, Y - 24], [X + 2, Y + 24], -18, "12", { at: 8 }).text(X, Y + 40, "피부 반대쪽에서 본 모습", 2.7);
+    g.path(`M${x - 8} ${Y - 24}Q${x + 2} ${Y - 14} ${x + 1} ${Y}Q${x + 2} ${Y + 14} ${x - 8} ${Y + 24}Q${x - 5} ${Y + 12} ${x - 5.4} ${Y}Q${x - 5} ${Y - 12} ${x - 8} ${Y - 24}Z`, .45).poly([[x + 1, Y - 5], [x + 8, Y - 5], [x + 8, Y + 5], [x + 1, Y + 5]], .35).cl(x - 11, Y, x + 14, Y);
+    g.path(`M${x + 6.4} ${Y - 5}V${Y - 13}Q${x + 6.4} ${Y - 22} ${x + 15} ${Y - 22}H${x + 20}`, .4).path(`M${x + 2.8} ${Y - 5}V${Y - 13}Q${x + 2.8} ${Y - 25.6} ${x + 15} ${Y - 25.6}H${x + 20}`, .4).line(x + 20, Y - 25.6, x + 20, Y - 22, .4);
+    g.note(x + 6.4, Y - 11, x + 12, Y - 14, "다리 Ø0.9").note(x + 7, Y + 3, x + 12, Y + 9, ["나사", "M1.0 × 3.0"]).note(x - 3, Y + 16, x + 4, Y + 24, "실리콘").text(x + 6, Y + 40, "옆모습", 2.7).text(X + 24, Y + 46, "달린 각도: 정면 기울기 20°, 벌림 25°", 2.8);
+  }
+  { // D 다리 끝 2:1
+    const T = (q) => [276 + (q[0] - 78) * 2, 140 + q[1] * 2]; g.head(262, 119, "D. 다리 끝과 팁 커버", "축척 2:1 · 단면 4:1");
+    g.poly(barShape(78).map(T), .4).poly(tipShape.map(T), .45, true, "", "#fff").poly(outline(span(TIP0, 138), () => M.core / 2).map(T), .15, true, HIDE).path(`M${T([78, -1.1]).join(" ")}q-1.6 1.1 0 2.2t0 2.2`, .15);
+    const v = T([M.bend, 0]), e = T(END), t = T(at(TIP0)), m = T(at(128)), r = T(at(STR + ARC / 2));
+    g.cl(v[0] - 20, v[1], v[0] + 26, v[1]).cl(...v, v[0] + 14 * Math.cos(TURN), v[1] + 14 * Math.sin(TURN)).ang(...v, 11, 0, 65, "65°", v[0] + 15.5, v[1] + 9.5).dim(v, e, -20, f(tipLen, 1));
+    g.note(t[0] + 1, t[1] + 2.8, t[0] - 8, t[1] + 15, "커버 시작 (길이 45)").note(r[0] - 1.8, r[1] + 2.6, t[0] - 2, t[1] + 27, "R12").note(m[0], m[1], m[0] - 18, m[1] + 14, "심 Ø1.4");
+    const x = 392, y = 154; g.o.push(`<ellipse cx="${x}" cy="${y}" rx="8" ry="10.4" fill="url(#h2)" stroke="#111" stroke-width=".4"/>`); g.circ(x, y, 2.8, .3, "", "#fff").dim([x - 8, y + 2], [x + 8, y + 2], 13, "4.0").dim([x, y - 10.4], [x, y + 10.4], -11.5, "5.2").text(x, y - 14, "팁 단면", 2.7);
+    g.path(`M${x - 4} ${y + 30}h8v8.8h-8Z`, .4, "", "url(#h2)").dim([x - 4, y + 38.8], [x + 4, y + 38.8], 5, "2.0").dim([x + 4, y + 30], [x + 4, y + 38.8], -6, "2.2").text(x, y + 27.5, "다리 단면", 2.7);
+  }
+  { // E 각인 2:1
+    const L = 98 * 2, x = 22; g.head(14, 222, "E. 다리 안쪽 각인", "축척 2:1 · 레이저 각인, 글자 높이 1.2");
+    [["왼쪽 다리 안쪽", "DALION    DL-01    C1    48□21-145", "색상 코드는 C1, C2, C3로 바꿈. 원산지 문구는 확인 전이라 넣지 않음"], ["오른쪽 다리 안쪽", "β-TITANIUM    LOT 2612-001", "로트 번호는 생산 때마다 바꿈"]].forEach(([n, s, t], i) => {
+      const y = 234 + i * 25; g.text(x, y - 3, n, 2.8, "start").path(`M${x + L} ${y}H${x + 6}V${y + 4.4}H${x + L}`, .4).circ(x + 3, y + 2.2, 3, .35, "", "#fff").path(`M${x + L} ${y}q1.5 1.1 0 2.2t0 2.2`, .15).text(x + 43, y + 3.35, s, 3.3, "start", 'font-weight="600" xml:space="preserve"');
+      g.dim([x + 3, y + 5], [x + 43, y + 5], 6, "20 ±0.5").text(x + 50, y + 11, t, 2.7, "start");
+    });
+  }
+  g.frame().done();
+}
+function half0() { return M.rimT / 2; }
+new Draw(3).frame().done();
+new Draw(4).frame().done();
+title(1, "조립도 (3면도)", "2:1, 1:1"); title(2, "부품 상세도", "그림마다 표시"); title(3, "부품표·색상·공정", "-"); title(4, "검사·포장·거래", "-");
+</script>
+</body>
+</html>

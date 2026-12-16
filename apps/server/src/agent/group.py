@@ -544,8 +544,8 @@ def run_check(token: str, *, now=None) -> dict:
             why = "첫 묶기" if not inputs.get("set") else "묶을 때가 됐습니다" if s["regroup_due"] else "다시 묶기를 추천합니다"
             cards.append({"kind": "group_regroup", "subject": {"reason": why, "unassigned": s["unassigned"], "weak": len(s["weak"]), "text": f"{why}. 제안을 보고 [적용]해야 바뀝니다."}})
         out = supabase.rpc_json(token, "save_group_check", {"p_cards": cards[:5]})
-        return {**s, "checked": True, "cards": out.get("cards", [])}
-    return {**s, "checked": False, "cards": []}
+        return {**s, "checked": True, "cards": out.get("cards", []), "suggested": inputs.get("suggested")}
+    return {**s, "checked": False, "cards": [], "suggested": inputs.get("suggested")}
 
 
 def set_cadence(token: str, cadence: str) -> dict:

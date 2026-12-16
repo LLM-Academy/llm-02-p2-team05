@@ -50,7 +50,7 @@ def _to_mail(page: Page, base: str, shop: str = "R2", goods: int = 2, photo: boo
     page.get_by_role("button", name="판매처 고르기").last.click()
     page.locator(f'[data-sf-shop="{shop}"]').check(timeout=WAIT)
     step(page, "판매처 고름")
-    page.get_by_role("button", name="보낼 글 보기").click()
+    page.get_by_role("button", name="다음", exact=True).click()  # 판매처 고르기의 다음 단추
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     expect(page.locator("#sf-mail")).not_to_be_empty()
 
@@ -65,9 +65,10 @@ def send_flow(page: Page, base: str):
     page.locator("[data-sf-good]:enabled").nth(1).check()
     step(page, "제품 고름")
     page.get_by_role("button", name="판매처 고르기").last.click()
+    page.locator('[data-sf2="none"]').click(timeout=WAIT)  # 추천 5곳을 미리 골라 두므로 비우고 시험할 곳만 고름
     page.locator("[data-sf-shop]:enabled").first.check()
     step(page, "판매처 고름")
-    page.get_by_role("button", name="보낼 글 보기").click()
+    page.get_by_role("button", name="다음", exact=True).click()  # 판매처 고르기의 다음 단추
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     expect(page.locator("#sf-mail")).not_to_be_empty()  # 판매처마다 준비한 메일 본문
     step(page, "메일 확인")
@@ -169,10 +170,11 @@ def _pick_first_product_and_shop(page: Page, shop: str, extra: str | None = None
     boxes = page.locator("[data-sf-good]:enabled")
     boxes.first.check(timeout=WAIT)
     page.get_by_role("button", name="판매처 고르기").last.click()
+    page.locator('[data-sf2="none"]').click(timeout=WAIT)  # 추천 5곳을 미리 골라 두므로 비우고 시험할 곳만 고름
     for s in (shop, extra):
         if s and page.locator(f'[data-sf-shop="{s}"]:enabled').count():
             page.locator(f'[data-sf-shop="{s}"]').check()
-    page.get_by_role("button", name=re.compile(r"곳에 보낼 글 보기")).click()
+    page.get_by_role("button", name="다음", exact=True).click()
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     page.get_by_role("button", name="보내기 전 확인").click()
 
@@ -201,10 +203,9 @@ def mall_proposal_once(page: Page, base: str):
     _tick = page.locator("[data-sf-good]:enabled")
     _tick.first.check(timeout=WAIT)
     page.get_by_role("button", name="판매처 고르기").last.click()
-    shop = page.locator('[data-sf-shop="d15"]')
-    expect(shop).to_be_disabled(timeout=WAIT)
-    expect(page.locator('[data-sf-fit="d15"]').first).to_be_disabled()
-    expect(page.locator(".sf-shop", has=page.locator('[data-sf-shop="d15"]')).first).to_contain_text("이미 보냄")
+    expect(page.locator(".sf2-sent")).to_be_visible(timeout=WAIT)  # 이미 보낸 곳은 고르는 목록에서 빠지고 아래 "이미 보낸 곳" 줄에 나옴
+    expect(page.locator('[data-sf-shop="d15"]')).to_have_count(0)
+    page.locator('[data-sf2="none"]').click()  # 미리 고른 다른 곳은 비움 (아래에서 억지로 보내도 새 줄이 없는지만 봄)
     step(page, "이미 보낸 제품은 막힘")
     page.evaluate("sfSend()")  # 막힌 것을 억지로 보내도 새 줄이 생기지 않음
     page.wait_for_timeout(300)
@@ -212,9 +213,10 @@ def mall_proposal_once(page: Page, base: str):
     # 이 기기가 모르는 이전 발송(다른 기기): 서버가 중복(23505)으로 막고, 화면은 오류 없이 목록을 다시 받음
     page.evaluate("() => { MK.sent = []; DB.sent = []; DB.send = sfNew(DB.items.filter((p) => kvOk(p, 'optician')).slice(0, 1), 2); look('send'); }")
     page.get_by_role("button", name="판매처 고르기").last.click()
+    page.locator('[data-sf2="none"]').click(timeout=WAIT)  # 추천 5곳을 미리 골라 두므로 비우고 시험할 곳만 고름
     page.locator('[data-sf-shop="d15"]').check(timeout=WAIT)
     loads = page.evaluate("window.__loads")
-    page.get_by_role("button", name=re.compile(r"곳에 보낼 글 보기")).click()
+    page.get_by_role("button", name="다음", exact=True).click()
     page.get_by_role("button", name="보내기 전 확인").click()
     page.locator('[data-sf="send"]').click()
     expect(page.get_by_role("button", name="보낸 기록 보기")).to_be_visible(timeout=WAIT)

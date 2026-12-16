@@ -6,6 +6,8 @@ const itemsOf = (id) => ITEMS.filter((x) => x.brand === id);
 const known = (v, unit = "") => (v === undefined || v === "" ? "문의" : `${v}${unit}`);
 const dayOf = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("ko-KR", { month: "long", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
 const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0] || "");
+// 긴 글은 문장마다 한 줄씩 보이게 나눕니다 (줄 바꿈을 브라우저에 맡기면 글자가 어색하게 끊깁니다)
+const sentsHTML = (t) => String(t || "").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean).map((s) => `<span class="sent">${esc(s)}</span>`).join("");
 
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
@@ -26,7 +28,7 @@ const story = (pf, full) => {
   const insp = li(q.inspection_steps).map((e) => `<li><b>${esc(e.stage || "")}</b><span>${esc(e.check || "")}</span></li>`).join("");
   const std = li(q.internal_standards).map((e) => `<li>${esc(e)}</li>`).join("");
   const faq = li(pf.faq).map((e) => `<details><summary>${esc(e.q || "")}</summary><p>${esc(e.a || "")}</p></details>`).join("");
-  const para = (t) => (t ? `<p>${esc(t)}</p>` : "");
+  const para = (t) => (t ? `<p>${sentsHTML(t)}</p>` : "");
   const head = `${pf.quote ? `<blockquote class="bq">${esc(pf.quote)}</blockquote>` : ""}${para(pf.story_long)}`;
   if (!full) return `<div class="bstory">${head}</div>`;
   return `<div class="bstory">${head}
@@ -174,14 +176,18 @@ const LIST = {
       { id: "ages", label: "고객층", groups: [{ h: null, k: "ages", vals: CAT_BRAND[1].vals }] },
       { id: "borigin", label: "생산지", groups: [{ h: null, k: "borigin", vals: CAT_BRAND[2].vals }] },
     ],
-    sorts: [["default", "추천순"], ["price_asc", "가격 낮은순"], ["price_desc", "가격 높은순"], ["count", "제품 많은순"]],
+    sorts: [["default", "추천순"], ["grade", "가격등급순"], ["inquiry", "문의 많은 순"], ["newest", "최근 등록 순"], ["count", "제품 많은순"]],
     ofs: CAT_BRAND,
   },
 };
 const ofOf = (view, k) => LIST[view].ofs.find((c) => c.k === k).of;
 const allOf = (view) => (view === "brands" ? BRANDS.filter((b) => itemsOf(b.id).length) : ITEMS);
 const countOf = (view, k, v) => allOf(view).filter((o) => ofOf(view, k)(o).includes(v)).length;
-const priceNo = (b) => { const i = CAT_BRAND[0].vals.indexOf(b.price); return i < 0 ? 99 : i; };
+// 브랜드 정렬 값: 브랜드에는 가격·등록일·문의 수가 따로 없으므로 제품 값으로 정함 (제품 목록과 같은 네 가지 기준)
+// 가격등급: 제품 가격등급 중 가장 많은 등급 (동률이면 고가 쪽). 제품이 없으면 맨 뒤
+const brandGrade = (b) => { const c = {}; itemsOf(b.id).forEach((x) => { if (x.price) c[x.price] = (c[x.price] || 0) + 1; }); const best = Object.entries(c).sort((p, q) => q[1] - p[1] || (GRADE_RANK[p[0]] ?? 9) - (GRADE_RANK[q[0]] ?? 9))[0]; return best ? best[0] : ""; };
+const brandInq = (b) => itemsOf(b.id).reduce((s, x) => s + (x.inq || 0), 0);
+const brandNewest = (b) => String(b.joined || ""); // 최근 등록 순 = 브랜드 웹 가입 날짜
 const NUM = (v) => (v === undefined || v === null ? 1e9 : v);
 const GRADE_RANK = { "고가": 0, "중가": 1, "저가": 2 };
 const GRADE_LOW = { "저가": 0, "중가": 1, "고가": 2 };
@@ -195,7 +201,13 @@ function sortBy(view, key, list) {
       inquiry: (a, b) => (b.inq || 0) - (a.inq || 0), // 문의 많은 순
       newest: (a, b) => String(b.created || "").localeCompare(String(a.created || "")), // 최근 등록 순
     },
-    brands: { price_asc: (a, b) => priceNo(a) - priceNo(b), price_desc: (a, b) => priceNo(b) - priceNo(a), count: (a, b) => itemsOf(b.id).length - itemsOf(a.id).length },
+    brands: {
+      grade: (a, b) => (GRADE_RANK[brandGrade(a)] ?? 9) - (GRADE_RANK[brandGrade(b)] ?? 9), // 고가순
+      grade_low: (a, b) => (GRADE_LOW[brandGrade(a)] ?? 9) - (GRADE_LOW[brandGrade(b)] ?? 9), // 저가순
+      inquiry: (a, b) => brandInq(b) - brandInq(a), // 문의 많은 순
+      newest: (a, b) => brandNewest(b).localeCompare(brandNewest(a)), // 최근 등록 순 (가장 최근 제품 등록일)
+      count: (a, b) => itemsOf(b.id).length - itemsOf(a.id).length, // 제품 많은 순
+    },
   }[view][key];
   return cmp ? [...list].sort(cmp) : list;
 }
@@ -282,14 +294,13 @@ function listPage(view, q) {
     return chips ? `<div class="fgroup">${g.h ? `<span class="fh">${g.h}</span>` : ""}${chips}</div>` : "";
   }).join("") : "";
   const panel = fchips ? `<div class="fpanel">${hasSel ? `<div class="fhead"><a class="chip-clear" href="${esc(listHref(view, { ...st, sel: {}, page: 1 }))}">초기화</a></div>` : ""}${fchips}</div>` : "";
-  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${view === "items" ? sortControl(view, st) : ""}</div>${iniBar}`;
+  // 정렬: 대분류(소분류 칩이 있는) 화면은 칩 아래 왼쪽에 두고, 그 밖의 제품 화면은 제목 줄 오른쪽에 둠
+  const underChips = cat && !word;
+  const head = `${crumb}<div class="thead"><div class="tl"><h2>${title}</h2>${count ? `<p class="count">${count}</p>` : ""}</div>${view === "items" && !underChips ? sortControl(view, st) : ""}</div>${iniBar}`;
+  const sortUnder = underChips ? `<div class="sort-under">${sortControl(view, st)}</div>` : "";
   let body;
-  if (cat && !word && !hasSel && !st.ini) { // 소분류를 골랐고 칩을 고르지 않았으면 값별 묶음으로 보여 줌
-    body = cat.groups.map((g) => g.vals.map((v) => {
-      const xs = sortBy(view, sortKeyOf(st), allOf(view).filter((o) => ofOf(view, g.k)(o).includes(v)));
-      return xs.length ? `<div class="sec"><h3 class="sec-h">${v}<span>${xs.length}개</span></h3>${view === "items" ? cards(xs) : `<ul class="btiles">${xs.map(brandTile).join("")}</ul>`}</div>` : "";
-    }).join("")).join("");
-  } else {
+  // 대분류(가격대·고객층·생산지·소재·디자인·용도 등)도 브랜드·제품 목록과 같이 12개씩 나눠 보여 줌 (이전·다음으로 넘김)
+  {
     const per = 12, pages = Math.max(1, Math.ceil(list.length / per)), page = Math.min(st.page, pages), mobile = small();
     const shown = mobile ? list.slice(0, page * per) : list.slice((page - 1) * per, page * per);
     const rows = !list.length ? (brandHits.length ? "" : empty("찾는 안경이 없습니다", "", link(listHref(view, { ...st, sel: {}, cat: "", page: 1 }), "조건 지우기", "main")))
@@ -298,7 +309,7 @@ function listPage(view, q) {
       + (pages > 1 && !mobile ? `<nav class="pager">${page > 1 ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page - 1 }))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${page < pages ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page + 1 }))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "")
       + (page < pages && mobile ? `<a class="more-btn" href="${esc(listHref(view, { ...st, page: page + 1 }))}">더 보기 (${list.length - shown.length}개)</a>` : "");
   }
-  return side(view, st.cat, `${head}${panel}${body}`, list.length);
+  return side(view, st.cat, `${head}${panel}${sortUnder}${body}`, list.length);
 }
 
 /* 홈 배너 (프로토타입 v2): 3장이 5초마다 넘어가고, 화살표·점으로 넘기거나 끌어서 넘김. 가리키고 있거나 끌 때는 멈춤 */
@@ -347,7 +358,7 @@ function step(bn, act) {
 const tile = (b, smallText) => `<li><a href="#brand/${b.id}">${badge(b.name)}<span><b>${esc(b.name)}</b><small>${smallText}</small></span></a></li>`;
 function proposalRow(p, on, t) {
   const asked = askOf(p.itemId), st = asked ? "문의함" : p.seen_at ? "본 제안" : "새 제안";
-  return `<li><a class="row${p.id === on ? " sel" : ""}${st === "새 제안" ? " new" : ""}" href="#proposals?${new URLSearchParams({ ...(t ? { t } : {}), p: p.id })}"${p.id === on ? ' aria-current="true"' : ""}>${badge(p.brand)}<span><b>${esc(p.brand)}</b> ${pill(st, st === "새 제안" ? "new" : st === "문의함" ? "ok" : "")}<span class="peek one">${esc(p.item)}, ${esc(p.message.split("\n")[0])}</span></span><small>${dayOf(p.sent_at)}</small></a></li>`;
+  return `<li><a class="row${p.id === on ? " sel" : ""}${st === "새 제안" ? " new" : ""}" href="#proposals?${new URLSearchParams({ ...(t ? { t } : {}), p: p.id })}"${p.id === on ? ' aria-current="true"' : ""}>${badge(p.brand)}<span><b>${esc(p.brand)}</b> ${pill(st, st === "새 제안" ? "fresh" : st === "문의함" ? "ok" : st === "본 제안" ? "seen" : "")}<span class="peek one">${esc(p.item)}, ${esc(p.message.split("\n")[0])}</span></span><small>${dayOf(p.sent_at)}</small></a></li>`;
 }
 // 아직 보여 줄 수 없을 때의 안내. 다 불러왔으면 빈 글
 function waiting() {
@@ -474,6 +485,11 @@ const PAGE = {
     const all = itemsOf(id), why = picks().find((x) => x.b.id === id);
     if (!all.length) return side("brand", "", ban(esc(b.name), "") + empty("지금 볼 수 있는 안경이 없습니다", "", link("brands", "브랜드 목록", "main")));
     const m = matsOf(id).includes(q.get("mat")) ? q.get("mat") : "", list = all.filter((x) => !m || x.material === m);
+    // 제품은 한 쪽에 3개씩 3줄(9개)로 나눠 보여 줍니다. 쪽 번호는 주소의 page 값
+    const pages = Math.max(1, Math.ceil(list.length / 9)), pg = Math.min(Math.max(1, parseInt(q.get("page"), 10) || 1), pages), shown = list.slice((pg - 1) * 9, pg * 9);
+    const pageHref = (n) => { const qs = new URLSearchParams([...(m ? [["mat", m]] : []), ...(n > 1 ? [["page", String(n)]] : [])]).toString(); return `#brand/${id}${qs ? `?${qs}` : ""}`; };
+    const pager = pages > 1 ? `<nav class="pager bpager" aria-label="제품 쪽 나눔">${pg > 1 ? `<a class="pg pg-step" href="${esc(pageHref(pg - 1))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${Array.from({ length: pages }, (_, i) => `<a class="pg${i + 1 === pg ? " on" : ""}" href="${esc(pageHref(i + 1))}"${i + 1 === pg ? ' aria-current="page"' : ""} aria-label="${i + 1}쪽">${i + 1}</a>`).join("")}${pg < pages ? `<a class="pg pg-step" href="${esc(pageHref(pg + 1))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "";
+    const sel = m ? `#brand/${id}?${new URLSearchParams({ mat: m })}` : `#brand/${id}`; // 지금 고른 분류 링크 (왼쪽 메뉴를 되돌릴 때 씀)
     const span = (k, unit) => { // 안경마다 다르면 범위로
       const v = [...new Set(all.map((x) => x[k]))];
       if (v.length === 1) return known(v[0], unit);
@@ -481,13 +497,13 @@ const PAGE = {
     };
     const samples = [...new Set(all.map((x) => x.sample))];
     const about = [["한 줄 소개", b.motto], ["생산지", b.origin], ["주력 소재", kindsOf(id)], ["가격대", b.price], ["시작한 해", b.year && `${b.year}년`], ["시작한 이야기", b.story]].filter(([, v]) => v);
-    const nav = `<nav class="bnav" aria-label="브랜드 안"><a href="#brand/${id}"${m ? "" : ' aria-current="true"'}>전체 제품<span>${all.length}</span></a>${matsOf(id).map((t) => `<a class="in" href="#brand/${id}?${new URLSearchParams({ mat: t })}"${m === t ? ' aria-current="true"' : ""}>${esc(t)}<span>${all.filter((x) => x.material === t).length}</span></a>`).join("")}<hr>${b.profile ? `<button type="button" data-jump="b-story">브랜드 이야기</button>` : ""}<button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-terms">거래 조건</button></nav>`;
+    const nav = `<nav class="bnav" data-sel="${esc(sel)}" aria-label="브랜드 안"><a href="#brand/${id}"${m ? "" : ' aria-current="true"'}>전체 제품<span>${all.length}</span></a>${matsOf(id).map((t) => `<a class="in" href="#brand/${id}?${new URLSearchParams({ mat: t })}"${m === t ? ' aria-current="true"' : ""}>${esc(t)}<span>${all.filter((x) => x.material === t).length}</span></a>`).join("")}<hr>${b.profile ? `<button type="button" data-jump="b-story">브랜드 이야기</button>` : ""}<button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-terms">거래 조건</button></nav>`;
     return side("brand", "", `<p class="crumb">${link("brands", "브랜드", "")} / ${esc(b.name)}</p>
       <section class="bhero">${badge(b.name, "lg")}<div><h1>${esc(b.name)}</h1><p>${esc(b.motto || `${kindsOf(id)} 안경테를 만듭니다.`)}</p><p class="tags">${[b.origin, kindsOf(id), b.price, ...usesOf(id)].filter(Boolean).map((t) => pill(t)).join("")}</p></div></section>
       ${why ? `<div class="why"><b>추천 이유</b>${reasonHTML(why)}</div>` : ""}
-      <div class="binner">${nav}<div>${cards(list, {}, "c3")}
+      <div class="binner">${nav}<div>${cards(shown, {}, "c3")}${pager}
         ${b.profile ? sec("브랜드 이야기", "", story(b.profile, true), "b-story") : ""}
-        ${sec("브랜드 소개", "", `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`, "b-about")}
+        ${sec("브랜드 소개", "", `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${sentsHTML(v)}</dd>`).join("")}</dl>`, "b-about")}
         ${sec("거래 조건", "", `<div class="terms"><div><small>최소 주문</small><b>${span("moq", "장")}</b></div><div><small>납기</small><b>${span("lead", all[0].colorNames ? "일" : "영업일")}</b></div><div><small>샘플</small><b>${samples.length === 1 ? esc(known(samples[0])) : "상품마다 다름"}</b></div><div><small>도매가</small><b>문의</b></div></div>`, "b-terms")}</div></div>`);
   },
   item(id, q) {
@@ -553,20 +569,24 @@ const MAIL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const MATCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.1 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function paintSent() { // 내 매장: 받은 제안, 보낸 샘플 문의 칸을 채움 (매장 정보 위쪽)
   const pr = $("#my-proposals"), as = $("#my-asks");
-  if (pr) pr.innerHTML = propList(PREVIEW, "new");
-  if (as) as.innerHTML = sentList(PREVIEW, "sent");
+  if (pr) pr.innerHTML = propList(PREVIEW);
+  if (as) as.innerHTML = sentList(PREVIEW);
+  // 더 보기는 각 박스 제목 줄의 오른쪽 위에 둠
+  const prMore = $("#my-proposals-more"), asMore = $("#my-asks-more");
+  if (prMore) prMore.innerHTML = moreBtn("new", MD.proposals.length);
+  if (asMore) asMore.innerHTML = moreBtn("sent", MD.asks.length);
 }
 // 검색창은 홈에서만 카드 아래로 옮기고, 다른 화면에서는 위쪽 줄(헤더)에 둠
 function restoreSearch() { const f = $("#search"), tools = $(".tools"); if (f && tools && f.parentElement !== tools.parentElement) tools.before(f); }
 function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (!f) return; f.hidden = base !== "home"; if (base === "home" && slot) slot.appendChild(f); } // 검색창은 메인화면에만
-const sentList = (limit = Infinity, key = "") => {
-  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "ok") : pill("안읽음")}</span></li>`;
-  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>${key ? moreBtn(key, MD.asks.length) : ""}` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
+const sentList = (limit = Infinity) => {
+  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "seen") : pill("안읽음")}</span></li>`;
+  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
 };
 // 내 매장 미리보기: 처음에는 2개만 보이고 "더 보기"로 전체를 봄. 제안·문의 페이지는 전부 보임
 const PREVIEW = 2;
-const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기 (${n - PREVIEW}개)</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
-const propList = (limit = Infinity, key = "") => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>${key ? moreBtn(key, MD.proposals.length) : ""}` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
+const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
+const propList = (limit = Infinity) => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안", "seen") : pill("새 제안", "fresh")}</span></li>`).join("")}</ul>` :`<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 두 구역
@@ -668,12 +688,35 @@ function show() {
   $("#search input").value = base === "items" ? q.get("q") || "" : "";
   scrollTo(0, 0);
 }
+// 브랜드관 왼쪽 메뉴: 고른 절(브랜드 이야기·소개·거래 조건)을 표시합니다. cur가 비면 고른 분류 링크를 표시합니다.
+function markBrandNav(cur) {
+  const nav = document.querySelector(".bnav");
+  if (!nav) return;
+  nav.dataset.cur = cur;
+  nav.querySelectorAll("[data-jump]").forEach((b) => b.classList.toggle("on", b.dataset.jump === cur));
+  const links = [...nav.querySelectorAll("a")];
+  links.forEach((a) => a.removeAttribute("aria-current"));
+  if (!cur) links.find((a) => a.getAttribute("href") === nav.dataset.sel)?.setAttribute("aria-current", "true");
+}
+// 스크롤하면 지금 보고 있는 절을 왼쪽 메뉴에 표시 (맨 아래에서는 맨 마지막 절)
+function brandNavSpy() {
+  const nav = document.querySelector(".bnav");
+  if (!nav || !nav.querySelector("[data-jump]")) return;
+  const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+  let cur = "";
+  for (const b of nav.querySelectorAll("[data-jump]")) {
+    const s = document.getElementById(b.dataset.jump);
+    if (s && (atEnd || s.getBoundingClientRect().top < 160)) cur = b.dataset.jump;
+  }
+  if (cur !== (nav.dataset.cur || "")) markBrandNav(cur);
+}
 function startMall() {
   // 위쪽 줄은 검색과 계정만 둡니다. 맞춤 추천·브랜드·제품 목록은 왼쪽 카테고리에 있습니다. 모바일 두 번째 줄에는 맞춤 추천만 둡니다.
   $(".cats").innerHTML = `<a href="#picks">맞춤 추천</a>`;
   $("#foot").innerHTML = demo ? `예시 안경원으로 둘러보는 중입니다. 아무것도 저장하거나 보내지 않습니다. <a href="${esc(location.pathname)}">그만 보기</a>` : `지금 보이는 브랜드와 안경은 모두 지어낸 예시입니다. <a href="?demo">예시 안경원으로 둘러보기</a>`;
   if (demo) USER = DEMO_USER();
   window.addEventListener("hashchange", show);
+  window.addEventListener("scroll", () => requestAnimationFrame(brandNavSpy), { passive: true });
   // 이미 보고 있는 주소를 다시 누르면 hashchange가 없으므로, 맨 위로 올려 처음 화면과 같게 맞춤
   document.addEventListener("click", (e) => {
     const a = e.target.closest?.('a[href^="#"]');
@@ -755,7 +798,7 @@ function startMall() {
       setSide(w, !w.classList.contains("closed"));
     }
     if (b.dataset.mall) { loadMall(true); paintMall(); }
-    if (b.dataset.jump) { const s = $(`#${b.dataset.jump}`); s.scrollIntoView(); s.focus({ preventScroll: true }); }
+    if (b.dataset.jump) { const s = $(`#${b.dataset.jump}`); markBrandNav(b.dataset.jump); s.scrollIntoView(); s.focus({ preventScroll: true }); }
     if (b.dataset.color) { $(".big-art").innerHTML = art(findItem(readHash().id), Number(b.dataset.color)); b.parentNode.querySelectorAll("button").forEach((c) => c.setAttribute("aria-pressed", c === b)); }
   });
   startAuth();
@@ -785,6 +828,47 @@ document.addEventListener("click", (e) => {
   const box = b.closest(".pdp");
   box?.querySelectorAll("details.fold").forEach((d) => { d.open = b.dataset.fold === "open"; });
 });
+/* 사진 바탕을 흰색으로 맞춤. 사진 네 귀퉁이의 색(바탕)에 가까운 픽셀을 흰색으로 바꾸고, 가장자리는 조금씩 섞습니다.
+   바탕이 어두운 사진(검정 배경)과 주소가 다른 곳에서 읽을 수 없는 사진은 그대로 둡니다. 원본 파일은 바꾸지 않습니다. */
+async function whitenPhoto(img) {
+  if (img.dataset.white || !img.src || /^(data|blob):/.test(img.src)) return;
+  img.dataset.white = "1";
+  try {
+    // 사진을 CORS로 다시 받아 캔버스에 올려야 픽셀을 읽을 수 있습니다 (받을 수 없는 주소면 원래대로 둠)
+    const blob = await (await fetch(img.src, { mode: "cors" })).blob();
+    const url = URL.createObjectURL(blob);
+    const pic = new Image();
+    pic.src = url;
+    await pic.decode();
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, 1000 / Math.max(pic.naturalWidth, pic.naturalHeight)), w = Math.round(pic.naturalWidth * k), h = Math.round(pic.naturalHeight * k);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(pic, 0, 0, w, h);
+    const id = ctx.getImageData(0, 0, w, h), p = id.data;
+    const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+    let r = 0, g = 0, b = 0;
+    for (const i of corners) { r += p[i]; g += p[i + 1]; b += p[i + 2]; }
+    r /= 4; g /= 4; b /= 4;
+    if (Math.min(r, g, b) < 200) return; // 어두운 바탕은 그대로 둠
+    for (let i = 0; i < p.length; i += 4) {
+      const dist = Math.hypot(p[i] - r, p[i + 1] - g, p[i + 2] - b);
+      if (dist <= 10) { p[i] = p[i + 1] = p[i + 2] = 255; }
+      else if (dist <= 26) {
+        const t = (dist - 10) / 16;
+        p[i] += (255 - p[i]) * (1 - t); p[i + 1] += (255 - p[i + 1]) * (1 - t); p[i + 2] += (255 - p[i + 2]) * (1 - t);
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    img.src = c.toDataURL("image/png");
+  } catch { /* 읽을 수 없는 사진은 원래대로 둠 */ }
+}
+// 제품 사진(목록 그림, 상세 사진)이 불러와질 때마다 흰 바탕으로 맞춤. 로고와 아이콘은 건드리지 않음
+document.addEventListener("load", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.matches(".art, .dph img")) whitenPhoto(t);
+}, true);
 function detailBody(d, photos, x) {
   const bp = d.brand_page || {};
   const tpl = (bp.template || "").split("/").pop() || "default";
@@ -795,7 +879,10 @@ function detailBody(d, photos, x) {
   const cks = (bp.checkpoints || []).map(ck).join("");
   // 브랜드 이야기(긴 글): 상세페이지 첫머리에 바로 보여 주고, 전체는 브랜드관 링크로
   const brandStory = ""; // 브랜드 이야기는 상세페이지가 아니라 브랜드관에만 둔다
-  const hero = `<div class="pdp-hero">${bp.logo ? `<img class="brand-logo" src="${esc(bp.logo)}" alt="${esc(x?.brand || "")} 로고" loading="lazy">` : ""}<p class="motto">${esc(bp.motto || "")}</p>${bp.quote ? `<p class="quote">${esc(bp.quote)}</p>` : ""}${bp.story ? `<p>${esc(bp.story)}</p>` : ""}</div>${brandStory}`;
+  // 브랜드 이야기: 문장마다 한 줄씩 보이고, 첫 문장만 먼저 보입니다. 나머지는 접기 안에 둡니다.
+  const sents = String(bp.story || "").split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+  const storyBody = sents.length ? `<div class="story-1"><p>${esc(sents[0])}</p>${sents.length > 1 ? `<details class="fold story-more"><summary>브랜드 이야기 더 읽기</summary><div class="fold-b">${sents.slice(1).map((s) => `<p>${esc(s)}</p>`).join("")}</div></details>` : ""}</div>` : "";
+  const hero = `<div class="pdp-hero">${bp.logo ? `<img class="brand-logo" src="${esc(bp.logo)}" alt="${esc(x?.brand || "")} 로고" loading="lazy">` : ""}<p class="motto">${esc(bp.motto || "")}</p>${bp.quote ? `<p class="quote">${esc(bp.quote)}</p>` : ""}${storyBody}</div>${brandStory}`;
   const strip = `<div class="strip">
     <div><small>크기</small><b>${esc(sp["렌즈 폭"] || "")} / ${esc(sp["브릿지"] || "")} / ${esc(sp["다리 길이"] || "")}</b><span>렌즈 폭 / 브릿지 / 다리 길이</span></div>
     <div><small>소재</small><b>${esc(sp["소재(앞)"] || "")}</b><span>다리 ${esc(sp["소재(다리)"] || "")}</span></div>
@@ -808,26 +895,33 @@ function detailBody(d, photos, x) {
   // 긴 상세 글(pages.copy.sections, faq): 있으면 소개 뒤에 이어서 보여 줍니다. 없으면 아무것도 안 나옵니다.
   // 긴 글은 접을 수 있게: 사진을 보고 쓴 "디테일"·"스타일링"만 펼쳐 두고 나머지는 접어 둡니다.
   const OPEN_SEC = new Set(["디테일", "스타일링"]);
-  const more = `${(d.sections || []).length || (d.faq || []).length ? `<p class="fold-all"><button type="button" data-fold="open">모두 펼치기</button><button type="button" data-fold="close">모두 접기</button></p>` : ""}${(d.sections || []).map((x) => fold(x.title, `<p>${esc(x.body)}</p>`, OPEN_SEC.has(x.title))).join("")}${(d.faq || []).length ? fold("자주 묻는 질문", d.faq.map((f) => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("")) : ""}`;
+  const more = `${(d.sections || []).map((x) => fold(x.title, `<p>${esc(x.body)}</p>`, OPEN_SEC.has(x.title))).join("")}${(d.faq || []).length ? fold("자주 묻는 질문", d.faq.map((f) => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("")) : ""}`;
   const pts = (d.product_points || []).length ? `<ul class="pdp-points">${d.product_points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
   const lead = `${d.intro ? `<p class="lead">${esc(d.intro)}</p>` : ""}${pts}${d.material_note ? `<p>${esc(d.material_note)}</p>` : ""}${d.fit_tip ? `<p class="tip">${esc(d.fit_tip)}</p>` : ""}${more}`;
+  // 상세 순서는 모든 제품 공통: 브랜드 로고 → 브랜드 소개 → 제품 이미지 → 제품 사양. 제품 설명과 접기 글은 그 뒤에 둡니다.
+  // 제품마다 사진 배치 형태(템플릿)는 그대로 두고, 순서만 맞춥니다.
+  const SPEC = `${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}`;
+  // 체크포인트 1개 → 사진 1개씩 세로로 (모든 형태 공통). 체크포인트보다 남은 사진은 각 형태의 배치로 이어서 보여 줌
+  const cps = bp.checkpoints || [];
+  const stack = cps.length ? `<div class="pair-stack">${cps.map((c, i) => `<div class="zig">${ck(c, i)}</div>${img(i, "wide")}`).join("")}</div>` : "";
+  const rest = (cls, imgCls = "") => (cps.length < photos.length ? `<div class="${cls}">${imgs(cps.length, imgCls)}</div>` : "");
   const body = {
-    // 가온아이: 큰 치수 그림, 띠, 체크포인트 2열, 사진 2열
-    c_night_spec: () => `${hero}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div><div class="grid-2">${imgs()}</div>${lead}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 루미나: 사진과 체크포인트를 번갈아 한 줄씩
-    d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 다솜광학: 왼쪽에 글, 오른쪽 3열 사진 (시스템 느낌)
-    a_swiss_mono: () => `${hero}<div class="split"><div class="side">${lead}${specFigure(sp)}${strip}</div><div class="grid-3">${imgs()}</div></div>${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${cks ? `<div class="ck-row">${cks}</div>` : ""}${care}`,
-    // 모아프레임: 가로로 넘겨 보는 사진 띠, 체크포인트는 알약형
-    b_cobalt_pop: () => `${hero}<div class="rail">${imgs()}</div><div class="ck-row">${cks}</div>${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 빛결아이: 위쪽이 둥근 사진 2열
-    c_atelier: () => `${hero}<div class="grid-2 arch">${imgs()}</div>${lead}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div>${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 소나무안경: 설계도 타일 (첫 사진은 가로 2칸, 나머지 3열)
-    b_blueprint: () => `${hero}<div class="bento-p">${photos.map((_, i) => img(i, i === 0 ? "span2" : "")).join("")}</div>${specFigure(sp)}${strip}<div class="ck-row">${cks}</div>${lead}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 하늘결: 번호 목록 타일 3열
-    e_terra_index: () => `${hero}<div class="grid-3 idx">${photos.map((_, i) => `<div class="cell"><b>${String(i + 1).padStart(2, "0")}</b>${img(i)}</div>`).join("")}</div>${(bp.checkpoints || []).map(ck).join("")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 유채아이웨어: 사진 한 장씩 전체 폭, 그다음 두 장씩
-    a_gallery: () => `${hero}${photos.map((_, i) => img(i, i % 3 === 0 ? "wide" : "")).join("")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-  }[tpl] || (() => `${hero}${imgs()}${lead}${strip}${dl(sp)}${dl(o)}${care}`);
+    // 가온아이: 브랜드 소개 → 체크포인트·사진 세로 → 남은 사진 2열 → 사양
+    c_night_spec: () => `${hero}${stack}${rest("grid-2")}${SPEC}${lead}${care}`,
+    // 루미나: 체크포인트·사진 세로 → 사양
+    d_wear_story: () => `${hero}${stack}${rest("", "wide")}${SPEC}${lead}${care}`,
+    // 다솜광학: 체크포인트·사진 세로 → 남은 사진 3열 → 사양
+    a_swiss_mono: () => `${hero}${stack}${rest("grid-3")}${SPEC}${lead}${care}`,
+    // 모아프레임: 체크포인트·사진 세로 → 남은 사진 띠 → 사양
+    b_cobalt_pop: () => `${hero}${stack}${rest("rail")}${SPEC}${lead}${care}`,
+    // 빛결아이: 체크포인트·사진 세로 → 남은 사진 2열 (위가 둥근) → 사양
+    c_atelier: () => `${hero}${stack}${rest("grid-2 arch")}${SPEC}${lead}${care}`,
+    // 소나무안경: 체크포인트·사진 세로 → 남은 사진 설계도 타일 (첫 사진은 가로 2칸) → 사양
+    b_blueprint: () => `${hero}${stack}${cps.length < photos.length ? `<div class="bento-p">${photos.slice(cps.length).map((_, k) => img(cps.length + k, k === 0 ? "span2" : "")).join("")}</div>` : ""}${SPEC}${lead}${care}`,
+    // 하늘결: 체크포인트·사진 세로 → 남은 사진 번호 타일 3열 → 사양
+    e_terra_index: () => `${hero}${stack}${cps.length < photos.length ? `<div class="grid-3 idx">${photos.slice(cps.length).map((_, k) => `<div class="cell"><b>${String(cps.length + k + 1).padStart(2, "0")}</b>${img(cps.length + k)}</div>`).join("")}</div>` : ""}${SPEC}${lead}${care}`,
+    // 유채아이웨어: 체크포인트·사진 세로 → 남은 사진은 한 장씩 전체 폭, 그다음 두 장씩 → 사양
+    a_gallery: () => `${hero}${stack}${photos.slice(cps.length).map((_, k) => img(cps.length + k, k % 3 === 0 ? "wide" : "")).join("")}${SPEC}${lead}${care}`,
+  }[tpl] || (() => `${hero}${stack}${rest("grid-2")}${SPEC}${lead}${care}`);
   return `<div class="pdp lay-${esc(tpl)}">${body()}</div>`;
 }

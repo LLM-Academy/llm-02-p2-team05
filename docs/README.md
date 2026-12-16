@@ -29,6 +29,8 @@
 | `*/backup/` | 고치기 전 옛 판을 두는 곳. 이름과 날짜는 그대로 둡니다. 예: `plan/backup/`, `plan/flow/backup/`, `plan/images/backup/`, `agent/backup/`, `research/data/backup/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
+| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님) |
+| `research/samples/` | 안경 샘플 사양서·주문서·계좌 서류 공개 PDF 15개(a1~c1)와 자료 정리 문서(`20261214_sample_docs_summary_v1.md`) |
 
 ## 주요 문서
 

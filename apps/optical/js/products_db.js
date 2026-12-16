@@ -55,6 +55,14 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
     } catch {
       // 문의 수를 못 읽어도 제품 목록은 보여 줌
     }
+    // 브랜드 웹 가입 날짜 (DB 함수 brand_joined_dates: 브랜드 id와 날짜만 줌). 못 읽으면 빈칸
+    const joinedOf = new Map();
+    try {
+      const rj = await fetch(`${CONFIG.url.replace(/\/$/, "")}/rest/v1/rpc/brand_joined_dates`, { method: "POST", headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}`, "Content-Type": "application/json" }, body: "{}" });
+      if (rj.ok) for (const x of await rj.json()) joinedOf.set(x.brand_id, x.joined_at || "");
+    } catch {
+      // 가입 날짜를 못 읽어도 브랜드 목록은 보여 줌
+    }
     if (!Array.isArray(rows) || !rows.length) return;
 
     const brandIds = new Map(), brands = [], items = [];
@@ -73,6 +81,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
           story: b.story || "",
           profile: profOf.get(key) || null, // 브랜드 이야기(긴 글). 없으면 null
           year: b.founded_year ?? undefined,
+          joined: joinedOf.get(key) || "", // 브랜드 웹 가입 날짜 (최근 등록 순)
           // 고객층: 브랜드 웹의 주 손님 나이대 (young 20~30대, middle 40~50대, senior 60대 이상, kids 어린이·학생)
           ages: (Array.isArray(b.target_ages) ? b.target_ages : []).map((k) => ({ young: "20~30대", middle: "40~50대", senior: "60대 이상", kids: "어린이·학생" })[k]).filter(Boolean),
         });
