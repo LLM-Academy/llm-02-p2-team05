@@ -498,6 +498,9 @@ li.set > .sub { align-self: flex-start; }
 .thead h2 { margin: 0; font-size: 20px; }
 .thead .count { margin: 0; font-size: 13px; color: var(--sub); }
 .sortwrap { position: relative; }
+/* 대분류 화면: 정렬 버튼을 칩 칸 아래 왼쪽에 둠. 메뉴도 왼쪽으로 펼침 */
+.sort-under { display: flex; justify-content: flex-start; margin: 0 0 18px; }
+.sort-under .sortmenu { right: auto; left: 0; }
 .sortbtn { border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: var(--r-pill); font-size: 13px; cursor: pointer; font-family: inherit; color: var(--ink); white-space: nowrap; }
 .sortbtn:hover { background: var(--warm); }
 .sortmenu { position: absolute; right: 0; top: calc(100% + 6px); width: 180px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); padding: 6px; z-index: 20; }
