@@ -21,9 +21,9 @@ const PHOTO_KINDS = [["a45", "45도", "45-degree view"], ["side", "측면", "Sid
 const PRIDES = [["light", "가벼워요", ""], ["flex", "탄성이 좋아요", "Flexible temples"], ["skin", "피부에도 좋아요", ""], ["unbreak", "절대 안 부러져요", ""]];
 const ORIGINS = [["ok", "Made in Korea, 기준도 확인했어요"], ["unsure", "Made in Korea인데 기준은 몰라요"], ["no", "안 찍혀 있거나 다른 나라예요"]];
 const STORIES = [
-  ["oem", "쓰고 싶은 안경이 없어서 직접 만들었어요", "We couldn't find the frames we wanted, so we made our own."],
-  ["family", "부모님의 안경 일을 이어 우리 이름을 걸었어요", "We carry on our family's eyewear craft under our own name."],
-  ["wear", "한국인 얼굴에 잘 맞는 안경을 만들고 싶었어요", "We set out to make frames that truly fit Korean faces."],
+  ["oem", "쓰고 싶은 안경이 없어서 직접 만들었습니다", "We couldn't find the frames we wanted, so we made our own."],
+  ["family", "부모님의 안경 일을 이어 우리 이름을 걸었습니다", "We carry on our family's eyewear craft under our own name."],
+  ["wear", "한국인 얼굴에 잘 맞는 안경을 만들고자 시작했습니다", "We set out to make frames that truly fit Korean faces."],
 ];
 const BRAND = ["story", "year", "email"]; // 한 번 답하면 모든 제품에 들어가는 브랜드 정보
 const ASK = ["ask", "문의 오면 알려 줄래요"];

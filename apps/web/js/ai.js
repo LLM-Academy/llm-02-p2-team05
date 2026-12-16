@@ -66,6 +66,14 @@ function aiFacts(p = S) {
 }
 // 글과 디자인은 판매처를 고르기 전에 만들므로, 고른 유형에 맞춥니다.
 const shopFacts = () => { const x = KINDS.find(([k]) => k === S.kind); return x ? { 유형: x[1], 설명: x[2], 중요하게보는것: x[3], 글투: x[4] } : {}; };
+// 보낼 그룹을 골랐으면 그 그룹이 찾는 점도 함께 (kinds.js pageUse). 상세페이지의 글과 디자인에만 씁니다. 이름은 prompts/copy.md, design.md와 같아야 합니다
+const pageShop = (p = S) => ({ ...shopFacts(), ...(p.groupInfo ? { "보낼 그룹": p.groupInfo.label, "보낼 그룹 특징": p.groupInfo.trait } : {}) });
+// 그룹 이름은 우리끼리 쓰는 말이라, AI가 글에 적었으면 그 문장을 뺍니다
+function noGroupName(c, label) {
+  if (!c || !label) return c;
+  const ok = (x) => !x || !`${x.ko || ""} ${x.en || ""}`.includes(label);
+  return { ...c, ...(ok(c.sub) ? {} : { sub: null }), ...Object.fromEntries(["points", "brand", "ads"].filter((k) => Array.isArray(c[k])).map((k) => [k, c[k].filter(ok)])) };
+}
 const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.shop || S.kind])); // S.shop: 순서를 바꾸기 전에 저장한 제품의 글을 그대로 씀
 // 정보가 바뀌면 예전 글은 쓰지 않습니다 (틀린 숫자가 남지 않게).
 const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : null);
@@ -381,9 +389,9 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
   const of = S, kind = S.kind, key = copyKey(), was = confirmed();
   return withAI("copy", () => liveRun("copy", of, async (j) => {
     const brief = await aiPlan(of), frame = DB.frame || null; // 홍보 기획안(A5)과 공통 틀(A4)이 있으면 글이 그 방향을 따릅니다. 없으면 예전처럼
-    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts(), ...(brief ? { brief } : {}), ...(frame ? { frame } : {}) }, (x) => liveNote(j, x));
+    const r = await callAI("copy", { facts: aiFacts(of), shop: pageShop(of), ...(brief ? { brief } : {}), ...(frame ? { frame } : {}) }, (x) => liveNote(j, x));
     j.dropped = r.dropped;
-    inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
+    inVer(of, kind, () => { of.copy = noGroupName(r.copy, of.groupInfo?.label); of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
     of.log.push({ who: "agent", text: `상세페이지 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
@@ -396,7 +404,7 @@ async function aiPlan(of = S) {
   try {
     const { key: _k, ...analysis } = of.analysis || {};
     const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
-    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names });
+    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
     of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
     save();
   } catch { of.brief = null; }
@@ -407,7 +415,7 @@ const briefOf = (of = S) => { if (!of.brief) return null; const { key: _a, sourc
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
   if (!AI.text || demo || shared || AI.busy.design) return;
-  const of = S, kind = S.kind, shop = shopFacts(), first = !of.look, hand = edited("page");
+  const of = S, kind = S.kind, shop = pageShop(), first = !of.look, hand = edited("page");
   if (hand && !confirm("새로 디자인하면 상세페이지에서 직접 고친 것이 사라집니다. 계속할까요?")) return;
   return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
@@ -429,7 +437,7 @@ function aiDesign(note = "") {
 }
 function aiRevise(text) {
   const of = S, kind = S.kind, was = confirmed(), before = { a: structuredClone(S.a), page: { ...S.page }, history: [...S.history], copy: S.copy, copyKey: S.copyKey, look: S.look };
-  const body = { text, facts: aiFacts(), shop: shopFacts(), page: { look: cleanLook(S.look), big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
+  const body = { text, facts: aiFacts(), shop: pageShop(), page: { look: cleanLook(S.look), big: S.page.big, minimal: S.page.minimal, short: S.page.short }, now: copyNow() };
   me(text);
   return withAI("chat", async () => {
     let r, j = null;

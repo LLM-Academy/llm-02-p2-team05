@@ -130,6 +130,7 @@ class CatalogIn(BaseModel):
     avoid: str = Field(default="", max_length=1)  # 다시 만들 때 피할 지금 틀
     photo: str = Field(default="", max_length=1_000_000)  # 표지 사진 (base64)
     part: str = Field(default="", pattern="^(|text|design)$")
+    group: dict[str, str] = Field(default={}, max_length=4)  # 보낼 안경원 그룹 {label, trait, lead_product}. 안경원 이름·연락처는 넣지 않습니다
 
 
 class ChatIn(CopyIn):
@@ -282,7 +283,7 @@ def catalog(req: Request, q: CatalogIn):
         photo = base64.b64decode(q.photo, validate=True)
     except ValueError:
         raise HTTPException(400, "사진을 열지 못했습니다.") from None
-    return run(req, tasks.catalog, q.brand, q.products, q.note, q.avoid, photo, q.part)
+    return run(req, tasks.catalog, q.brand, q.products, q.note, q.avoid, photo, q.part, *([None, q.group] if q.group else []))
 
 
 @router.post("/message")

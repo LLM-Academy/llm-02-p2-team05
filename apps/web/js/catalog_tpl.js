@@ -3,7 +3,7 @@
 // 기획: docs/plan/20261215_catalog_bulk_upload_v1.md
 let catAiBusy = false, catAiErr = "";
 
-// AI가 고르는 다섯 가지 모양(prompts/catalog.md의 a~e)과 AI가 색을 안 줬을 때 쓰는 색
+// 예시로 쓰는 다섯 가지 모양(prompts/catalog.md의 a~e). 실제 구성은 브랜드·그룹·제품에 따라 catalog_fit.js가 정합니다. 그리고 AI가 색을 안 줬을 때 쓰는 색
 const CAT_STYLES = {
   a_swiss_mono: { cover: "split", serif: false, main: "#1c2326", accent: "#8a6a2f", paper: "#f4f5f3" },
   b_cobalt_pop: { cover: "band", serif: false, main: "#1f3fd1", accent: "#ff5fa2", paper: "#f7f8ff" },
@@ -15,7 +15,7 @@ const CAT_FONTS = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orio
 const COLOR_HEX = { black: "#111111", silver: "#c0c4c8", brown: "#7a5236", gold: "#c9a54a", navy: "#1f2f5a" };
 // AI가 고른 색이 옅어 글이 안 읽히면 읽힐 만큼만 고쳐 씁니다
 function catLook() {
-  const c = catNow(), base = CAT_STYLES[c.tpl] || CAT_STYLES.a_swiss_mono, got = c.design?.colors || {};
+  const c = catNow(), P = catLayout(), base = { ...(CAT_STYLES[P.tpl] || CAT_STYLES.a_swiss_mono), cover: P.cover, serif: P.title === "serif" }, got = c.design?.colors || {};
   const until = (color, on, ink, gap) => { let out = color; for (let k = 1; k <= 10 && lookGap(out, on) < gap; k++) out = lookMix(color, ink, k / 10); return out; };
   const paper = until(got.paper || base.paper, "#111111", "#ffffff", 13), main = until(got.main || base.main, "#ffffff", "#111111", 8), accent = got.accent || base.accent;
   return { ...base, paper, main, accent, text: until(accent, paper, "#111111", 4), onAccent: lookGap(accent, "#ffffff") >= lookGap(accent, "#111111") ? "#ffffff" : "#111111", line: lookMix(main, paper, 0.82), soft: lookMix(main, paper, 0.3), title: base.serif ? "'Nanum Myeongjo',serif" : '"Pretendard","Malgun Gothic",sans-serif' };
@@ -26,25 +26,25 @@ const catBoxSize = (size) => { const m = String(size || "").match(/^\s*(\d+)\D+(
 const catWithStyle = (html, fit) => String(html || "").replace(/^\s*<(\w+)/, `<$1 style="display:block;width:100%;height:100%;object-fit:${fit}"`);
 
 function catBook() {
-  const c = catNow(), L = catLook(), ai = c.ai || {}, list = catItems(), e = esc;
-  const brand = catSay("title"), motto = (c.text.motto || "").trim() || catShown("motto") || ai.intro || "", story = catShown("story") || ai.brand_line || "";
-  const year = (catShown("year").match(/\d{4}/) || [""])[0], email = catShown("email"), points = catPoints().slice(0, 4), wear = catWearPics();
+  const c = catNow(), L = catLook(), P = catLayout(), ai = c.ai || {}, list = catItems(), e = esc;
+  const brand = catSay("title"), motto = catMotto(), story = catStory();
+  const year = (catShown("year").match(/\d{4}/) || [""])[0], email = catShown("email"), points = (c.points ? catPoints() : ai.features || []).slice(0, 4), wear = catWearPics();
   const cover = list.find((p) => p.id === c.cover) || list[0];
   const pic = (p) => catWithStyle(withProduct(p, () => productImage("")), "contain");
-  const photo = (src) => catWithStyle(`<img src="${e(src)}" alt="착용 사진">`, "cover");
-  const line = (p) => (c.lines[p.id] || "").trim() || ai.lines?.[p.a.name] || "";
+  const photo = (x) => catWithStyle(`<img src="${e(x.src)}" alt="착용 사진">`, "cover").replace("object-fit:cover", "object-fit:cover;object-position:50% 25%"), aiNote = (xs) => (xs.some((x) => x.ai) ? `<div class="aimark">${CF_AI_NOTE}</div>` : "");
+  const line = catLine, face = L.cover === "photo" ? wear[0] : null, left = face ? wear.slice(1) : wear, beside = left[0], more = left.slice(1); // 표지 → 브랜드 쪽 → 착용 쪽 차례로 나눠 씁니다
   const dots = (p) => (p.a.colors || []).map((k) => `<span class="dot" style="background:${COLOR_HEX[k] || "#999999"}"></span>`).join("");
   const facts = (p) => [["소재", catFact(p, "material")], ["모양", catFact(p, "shape")], ["무게", catFact(p, "weight")], ["색상", catFact(p, "colors")]].filter(([, v]) => v);
   const rows = (p) => `<div class="facts">${facts(p).map(([k, v]) => `<div class="row"><span class="k">${k}</span><span class="v">${e(v)}</span>${k === "색상" ? `<span class="dots">${dots(p)}</span>` : ""}</div>`).join("")}</div>`;
-  const sheets = [];
+  const sheets = [], secs = { brand: [], wear: [], goods: [], terms: [] };
 
   // 1. 표지
-  sheets.push(`<section class="sheet cover ${L.cover}"><div class="shot">${cover ? pic(cover) : ""}</div><div class="face"><div class="rule"></div><div class="name" style="font-size:${Math.min(96, Math.floor(720 / Math.max(5, brand.length)))}px">${e(brand)}</div>${motto ? `<div class="motto">${e(motto)}</div>` : ""}<div class="foot">${[ai.collection, year ? `${year}년부터` : ""].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join("")}</div></div></section>`);
+  sheets.push(`<section class="sheet cover ${L.cover}"><div class="shot">${face ? photo(face) : cover ? pic(cover) : ""}</div><div class="face"><div class="rule"></div><div class="name" style="font-size:${Math.min(96, Math.floor(720 / Math.max(5, brand.length)))}px">${e(brand)}</div>${motto ? `<div class="motto">${e(motto)}</div>` : ""}<div class="foot">${[ai.collection, year ? `${year}년부터` : ""].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join("")}</div></div>${face ? aiNote([face]) : ""}</section>`);
 
   // 2. 브랜드와 내세우는 점. 착샷이 있으면 오른쪽 절반을 채웁니다
-  if (motto || story || points.length || wear.length) {
+  if (motto || story || points.length || beside) {
     const words = `<div class="words"><div class="head">${e(motto || brand)}</div>${story ? `<div class="story">${e(story)}</div>` : ""}${points.length ? `<div class="points">${points.map((x) => `<div class="point">${e(x)}</div>`).join("")}</div>` : ""}</div>`;
-    sheets.push(`<section class="sheet about">${words}${wear.length ? `<div class="wear">${photo(wear[0])}</div>` : `<div class="wear frame">${cover ? pic(list[1] || cover) : ""}</div>`}</section>`);
+    secs.brand.push(`<section class="sheet about">${words}${beside ? `<div class="wear">${photo(beside)}</div>${aiNote([beside])}` : `<div class="wear frame">${cover ? pic(list[1] || cover) : ""}</div>`}</section>`);
   }
 
   // 2-2. 브랜드 상세 소개: 연혁, 만드는 생각, 공장, 만드는 순서, 품질. 대표가 적은 글을 그대로 싣습니다 (brand_profile.js)
@@ -53,25 +53,33 @@ function catBook() {
     const block = ([k, name]) => { const ls = bprofCut(k); const body = k === "history" ? ls.map((l) => { const y = bprofYear(l); return `<div class="tl"><b>${y ? e(y[0]) : ""}</b><span>${e(y ? y[1] : l)}</span></div>`; }).join("")
       : k === "process" ? ls.map((l, i) => `<div class="tl"><b>${String(i + 1).padStart(2, "0")}</b><span>${e(bprofStep(l))}</span></div>`).join("") : ls.map((l) => `<p>${e(l)}</p>`).join(""); return `<div class="bp"><div class="t">${e(name)}</div>${body}</div>`; };
     const side = (keys) => { const xs = bp.filter(([k]) => keys.includes(k)); return xs.length ? `<div class="col">${xs.map(block).join("")}</div>` : ""; };
-    sheets.push(`<section class="sheet bprof">${side(["history", "philosophy"])}${side(["factory", "process", "quality"])}</section>`);
+    secs.brand.push(`<section class="sheet bprof">${side(["history", "philosophy"])}${side(["factory", "process", "quality"])}</section>`);
   }
 
-  // 3. 제품. 6개까지는 한 장에 2개씩 크게, 많으면 4개씩
-  const per = list.length > 6 ? 4 : 2;
+  // 2-3. 나머지 착용 사진. full: 한 장에 두 장까지 크게, mosaic: 다섯 장까지 크기를 섞어, strip: 네 장까지 나란히
+  const each = { full: 2, mosaic: 5, strip: 4 }[P.shots];
+  for (let i = 0; i < more.length; i += each) {
+    const xs = more.slice(i, i + each), say = i ? "" : ai.wear || "";
+    secs.wear.push(`<section class="sheet worn ${P.shots} n${xs.length}"><div class="pics">${xs.map((x, k) => `<div class="p p${k + 1}">${photo(x)}</div>`).join("")}</div>${say ? `<div class="cap">${e(say)}</div>` : ""}${aiNote(xs)}</section>`);
+  }
+
+  // 3. 제품. 그룹이나 AI가 정하지 않았으면 6개까지는 한 장에 2개씩 크게, 많으면 4개씩
+  const per = Number(P.goods);
   for (let i = 0; i < list.length; i += per) {
     const cards = list.slice(i, i + per).map((p) => `<div class="card"><div class="shot">${pic(p)}</div><div class="info"><div class="model">${e(p.a.name || "")}</div>${line(p) ? `<div class="say">${e(line(p))}</div>` : ""}${p.a.size ? `<div class="size">${e(catBoxSize(p.a.size))}</div>` : ""}${rows(p)}</div></div>`);
-    sheets.push(`<section class="sheet goods per${per}">${cards.join("")}</section>`);
+    secs.goods.push(`<section class="sheet goods per${per}">${cards.join("")}</section>`);
   }
 
   // 4. 한눈에 비교, 거래 조건, 연락처
-  const same = (k) => { const v = list.map((p) => catFact(p, k)); if (v.every((x) => !x)) return ""; return new Set(v).size === 1 ? v[0] : "모델마다 다릅니다. 문의해 주세요"; };
-  const terms = [["최소 주문", same("moq")], ["납기", same("lead")], ["샘플", same("sample")], ["도매가", "문의해 주세요"]].filter(([, v]) => v);
+  const same = (k) => { const v = list.map((p) => catFact(p, k)); if (v.every((x) => !x)) return ""; return new Set(v).size === 1 ? v[0] : "모델마다 다르므로 문의 바랍니다"; };
+  const terms = [["최소 주문", same("moq")], ["납기", same("lead")], ["샘플", same("sample")], ["도매가", "문의 바랍니다"]].filter(([, v]) => v);
   for (let i = 0; i < list.length; i += 12) {
     const part = list.slice(i, i + 12);
     const table = `<div class="lineup"><div class="h">전체 모델</div><div class="tr th"><span>모델</span><span>소재</span><span>크기</span><span>무게</span></div>${part.map((p) => `<div class="tr"><span>${e(p.a.name || "")}</span><span>${e(catFact(p, "material"))}</span><span>${e(catBoxSize(p.a.size))}</span><span>${p.a.weight ? e(`${p.a.weight}g`) : ""}</span></div>`).join("")}</div>`;
     const deal = i ? "" : `<div class="deal"><div class="h">거래 조건</div>${terms.map(([k, v]) => `<div class="term"><span class="k">${k}</span><span>${e(v)}</span></div>`).join("")}<div class="end">${e(catSay("end"))}</div><div class="who">${e(brand)}</div>${email ? `<div class="mail">${e(email)}</div>` : ""}</div>`;
-    sheets.push(`<section class="sheet last">${table}${deal}</section>`);
+    secs.terms.push(`<section class="sheet last">${table}${deal}</section>`);
   }
+  sheets.push(...P.order.flatMap((k) => secs[k]));
 
   const T = L.title;
   const css = `body{margin:0;background:#8a8a8a;width:1200px;font-family:"Pretendard","Malgun Gothic",sans-serif;color:${L.main};line-height:1.5;word-break:keep-all}
@@ -92,6 +100,19 @@ function catBook() {
 .cover.dark .shot{width:1056px;height:500px;margin:56px auto 0;border-top:8px solid ${L.accent}}
 .cover.dark .face{width:1200px;height:293px;padding:30px 72px}
 .cover.dark .rule{display:none}
+.cover.photo .shot{position:absolute;left:0;top:0;width:1200px;height:849px;padding:0}
+.cover.photo .face{position:absolute;left:0;bottom:0;width:560px;min-height:300px;padding:44px 48px}
+.aimark{position:absolute;right:16px;bottom:12px;padding:3px 9px;background:rgba(0,0,0,.55);color:#ffffff;font-size:12px}
+.worn .pics{width:1200px;height:849px;display:grid;gap:12px;padding:48px}
+.worn .p{min-width:0;min-height:0;overflow:hidden}
+.worn.full .pics{padding:0;gap:0;grid-auto-flow:column;grid-auto-columns:1fr}
+.worn.strip .pics{padding:150px 48px 110px;grid-auto-flow:column;grid-auto-columns:1fr}
+.worn.mosaic .pics{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+.worn.mosaic .p{grid-row:span 2;grid-column:span 2}
+.worn.mosaic.n1 .p{grid-column:span 4}
+.worn.mosaic.n3 .p2,.worn.mosaic.n3 .p3,.worn.mosaic.n4 .p2{grid-row:span 1}
+.worn.mosaic.n4 .p3,.worn.mosaic.n4 .p4,.worn.mosaic.n5 .p2,.worn.mosaic.n5 .p3,.worn.mosaic.n5 .p4,.worn.mosaic.n5 .p5{grid-row:span 1;grid-column:span 1}
+.worn .cap{position:absolute;left:48px;top:48px;padding:12px 18px;background:${L.main};color:#ffffff;font-family:${T};font-size:24px;font-weight:700}
 .about .words{width:600px;padding:80px 64px;display:flex;flex-direction:column;justify-content:center}
 .about .head{font-family:${T};font-size:40px;font-weight:800;line-height:1.3}
 .about .story{font-size:18px;line-height:1.8;margin-top:24px;color:${L.soft}}
@@ -114,6 +135,13 @@ function catBook() {
 .goods .facts .k{width:48px;color:${L.soft}}
 .goods .facts .v{flex:1}
 .goods .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-left:6px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.per1 .card{width:1200px;height:849px}
+.per1 .shot{width:720px;height:849px;padding:72px}
+.per1 .info{width:480px;padding:64px 56px;display:flex;flex-direction:column;justify-content:center}
+.per1 .model{font-size:44px}
+.per1 .say{font-size:20px;margin-top:12px}
+.per1 .size{font-size:40px;margin:36px 0 20px}
+.per1 .facts .row{padding:14px 0;font-size:18px}
 .per2 .card{width:600px;height:849px;flex-direction:column;border-right:1px solid ${L.line}}
 .per2 .shot{width:599px;height:430px;padding:40px}
 .per2 .info{padding:32px 48px}
@@ -234,20 +262,10 @@ async function catPhoto(src) {
     return cv.toDataURL("image/jpeg", 0.85).split(",")[1];
   } catch { return ""; }
 }
-// 착샷: 카탈로그용으로 만든 것 → 제품에 넣어 둔 착용·분위기 사진
-const catWearPics = () => [...(catNow().wear || []), ...catItems().flatMap((p) => (p.extra || []).filter((x) => x.kind === "wear" || x.kind === "mood").map((x) => x.src))];
-
-// 착샷 한 장. 제품 상세페이지에는 넣지 않아 승인한 것이 풀리지 않습니다. 원본과 같다고 확인된 것만 씁니다
-async function catShoot(p) {
-  const x = await shoot(photoOf(p), cutJob(p, "mood"));
-  if (x.check.status !== "same") throw new Error("원본 안경과 다르게 나와 넣지 않았습니다.");
-  catNow().wear = [await smaller(x.image), ...(catNow().wear || [])].slice(0, 3);
-}
-
-const CAT_STEPS = [["text", "글"], ["image", "이미지(착샷)"], ["design", "디자인"]];
+const CAT_STEPS = [["text", "글"], ["image", "착용 사진"], ["design", "디자인"]];
 let catSteps = null; // { 단계: [상태, 설명] }. 세 단계를 나란히 돌립니다
 const CAT_STATE = { run: "만드는 중", ok: "완료", skip: "못 만듦", fail: "실패" };
-const catStepsHTML = () => (catSteps ? `<ul class="cat-steps" role="status">${CAT_STEPS.map(([k, t]) => { const [s, why] = catSteps[k]; return `<li class="${s}"><i aria-hidden="true"></i><b>${t}</b><span>${CAT_STATE[s]}${why ? `: ${esc(why)}` : ""}</span></li>`; }).join("")}</ul>` : "");
+const catStepsHTML = () => (catSteps ? `<ul class="cat-steps" role="status">${CAT_STEPS.filter(([k]) => catSteps[k]).map(([k, t]) => { const [s, why] = catSteps[k]; return `<li class="${s}"><i aria-hidden="true"></i><b>${t}</b><span>${CAT_STATE[s]}${why ? `: ${esc(why)}` : ""}</span></li>`; }).join("")}</ul>` : "");
 
 // AI에 보낼 확인한 브랜드·제품 사실
 function catAskBody() {
@@ -266,13 +284,13 @@ async function catGenerate() {
   // 담는 제품들에 가장 많이 맞는 유형. 글의 강조점을 정하는 데 씁니다
   const kinds = list.map(bestKind), aim = [...kinds].sort((a, b) => kinds.filter((k) => k === b).length - kinds.filter((k) => k === a).length)[0];
   brand["주로 보낼 곳"] = kvName(aim);
-  const cover = list.find((p) => p.id === c.cover) || list[0], body = { brand, products, note: (c.note || "").trim(), avoid: c.design?.tpl || "" };
-  const shot = AI.image && photoOf(cover); // 착샷은 생성할 때마다 새로 한 장 만듭니다
+  const cover = list.find((p) => p.id === c.cover) || list[0], body = { brand, products, note: (c.note || "").trim(), avoid: c.design?.tpl || "", ...(c.groupInfo ? { group: { label: c.groupInfo.label, trait: c.groupInfo.trait, lead_product: cover.a.name || "" } } : {}) };
+  const shot = AI.image && photoOf(cover); // 착용 사진은 생성할 때마다 고른 장수만큼 더 만듭니다 (catalog_fit.js)
   catAiBusy = true; catAiErr = "";
   catSteps = { text: ["run"], image: shot ? ["run"] : ["skip", !AI.image ? "이미지 AI가 꺼져 있습니다" : "제품 사진이 없습니다"], design: ["run"] };
   catPaint();
   const step = async (k, run) => {
-    try { await run(); catSteps[k] = ["ok"]; } catch (e) { catSteps[k] = ["fail", e.message]; }
+    try { const said = await run(); catSteps[k] = ["ok", typeof said === "string" ? said : ""]; } catch (e) { catSteps[k] = ["fail", e.message]; }
     const li = $(".cat-steps"); if (li) li.outerHTML = catStepsHTML();
   };
   delete c.edit;
@@ -282,7 +300,7 @@ async function catGenerate() {
       const chosen = catPoints().join(", ");
       c.ai = await callAI("catalog", { ...body, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, part: "text" });
     }),
-    shot ? step("image", () => catShoot(cover)) : null,
+    shot ? step("image", () => catShootMany(c.shots)) : null,
     step("design", async () => {
       const out = await callAI("catalog", { ...body, part: "design", photo: await catPhoto(cover.photo || photoOf(cover)) });
       const tpl = Object.keys(CAT_STYLES).find((k) => k.startsWith(out.design.tpl + "_")) || "a_swiss_mono";

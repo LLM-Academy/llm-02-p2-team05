@@ -4,13 +4,13 @@ const CAT_PARTS = [["motto", "한 줄 소개"], ["story", "시작한 이야기"]
 const CAT_LOOKS = [["dark", "검정"], ["beige", "베이지"], ["white", "흰색"]];
 const CAT_PER = [["1", "1개", "사진을 크게 보여 줍니다."], ["2", "2개", "사진과 정보를 고르게 보여 줍니다."], ["4", "4개", "여러 제품을 작게 모아 비교하기 좋습니다."]];
 const CAT_FACTS = [["shape", "테 모양"], ["material", "소재"], ["size", "크기"], ["weight", "무게"], ["colors", "색상"], ["moq", "최소 주문"], ["lead", "납기"], ["sample", "샘플"], ["price", "소비자가"]];
-const CAT_END = "샘플과 도매가는 문의해 주세요.";
+const CAT_END = "샘플과 도매가는 문의 바랍니다.";
 // 인쇄용 디자인은 catalog_tpl.js, 이메일용은 catalog_mail.js. 색과 모양은 AI가 고릅니다.
 let catOnly = null; // 보내기 화면에서 PDF를 받을 때: 고른 제품만 담음
 let catOpen = new Set(["look"]), catBig = -1; // 펼친 칸, 크게 보는 쪽(-1이면 한눈에)
 
 // 예전에 저장한 카탈로그에 없는 칸은 처음 값으로 채웁니다.
-const catNow = () => (DB.cat = Object.assign(DB.cat || {}, { off: [], items: null, tpl: "a_swiss_mono", sides: "4", ai: null, points: null, wear: [], view: "mail", design: null, note: "", look: "dark", per: "2", facts: ["shape", "material", "size", "weight", "colors", "moq"], text: {}, lines: {}, cover: "", ...DB.cat }, DB.cat?.tpl === "" ? { tpl: "a_swiss_mono" } : {}));
+const catNow = () => (DB.cat = Object.assign(DB.cat || {}, { off: [], items: null, tpl: "a_swiss_mono", sides: "4", ai: null, points: null, wear: [], wearOff: [], wearShare: {}, shots: 1, group: "", groupInfo: null, vers: {}, view: "mail", design: null, note: "", look: "dark", per: "2", facts: ["shape", "material", "size", "weight", "colors", "moq"], text: {}, lines: {}, cover: "", ...DB.cat }, DB.cat?.tpl === "" ? { tpl: "a_swiss_mono" } : {}));
 const catPart = (k) => { const v = DB.brand[k]; if (k === "strengths") return [labels(STRENGTHS, v && v !== "skip" ? v : []), ...(DB.brand.own || [])].filter(Boolean).join(", "); return !v || v === "skip" || !v.length ? "" : k === "motto" ? mlSaid(MOTTOS, v) : k === "story" ? mlSaid(STORIES, v) : k === "year" ? `${v}년` : v; };
 const catSay = (k) => (catNow().text[k] || "").trim() || (k === "title" ? DB.site.name || "브랜드 이름" : k === "end" ? CAT_END : catPart(k));
 const catShown = (k) => (catNow().off.includes(k) ? "" : catSay(k));
@@ -28,18 +28,26 @@ const catFact = (p, k) => withProduct(p, () => {
 
 /* 보내기 화면의 작은 표지와 웹 카탈로그 링크(#c=)가 쓰는 책자 쪽. [이름, 칸, 내용] */
 function catPages() {
-  const c = catNow(), list = catItems(), pic = (p) => withProduct(p, () => productImage("")), per = Number(c.per);
+  const c = catNow(), list = catItems(), pic = (p) => withProduct(p, () => productImage("")), web = c.web, L = web || catLayout(), own = web ? web.own : L.own, per = Number(own ? L.goods : c.per);
   const cover = list.find((p) => p.id === c.cover) || list[0];
-  const [motto, story, year, strengths, email] = CAT_PARTS.map(([k]) => esc(catShown(k))), name = esc(catSay("title")), line = (p) => esc((c.lines[p.id] || "").trim());
+  const [motto, story, year, strengths, email] = CAT_PARTS.map(([k]) => esc(k === "motto" ? catMotto() : k === "story" ? catStory() : catShown(k))), name = esc(catSay("title")), line = (p) => esc(catLine(p));
   const item = (p) => {
     const rows = CAT_FACTS.filter(([k]) => c.facts.includes(k)).slice(0, per === 4 ? 4 : 8).map(([k, t]) => [t, catFact(p, k)]).filter(([, v]) => v);
     return `<article><div class="cat-pic">${pic(p)}</div><div><h4>${esc(p.a.name || "이름 없는 제품")}</h4>${line(p) ? `<p class="cat-line">${line(p)}</p>` : ""}<dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div></article>`;
   };
   const groups = [];
   list.forEach((p, i) => (i % per ? groups[groups.length - 1].push(p) : groups.push([p])));
-  return [["표지", "cover", `<div class="cat-cover">${cover ? `<div class="cat-top">${pic(cover)}</div>` : ""}<div class="cat-name"><h3>${name}</h3>${motto ? `<p>${motto}</p>` : ""}</div></div>`],
-    ...(story || year || strengths ? [["브랜드 소개", "brand", `<div class="cat-brand"><h3>${name}</h3>${story ? `<p class="cat-story">${story}</p>` : ""}<dl>${year ? `<dt>시작한 해</dt><dd>${year}</dd>` : ""}${strengths ? `<dt>강점</dt><dd>${strengths}</dd>` : ""}</dl></div>`]] : []),
-    ...groups.map((g, i) => [`제품 ${i * per + 1}${g[1] ? `~${i * per + g.length}` : ""}`, "goods", `<div class="cat-goods per${per}">${g.map(item).join("")}</div>`]),
+  // 착용 사진: 표지가 착용 사진이면 첫 장은 표지에, 나머지는 네 장씩 한 쪽에
+  const worn = catWearPics(), shot = (x) => `<img src="${esc(x.src)}" alt="착용 사진" loading="lazy">`, face = own && L.cover === "photo" ? worn[0] : null, rest = face ? worn.slice(1) : worn, wears = [];
+  for (let i = 0; i < rest.length; i += 4) wears.push(rest.slice(i, i + 4));
+  const part = {
+    brand: story || year || strengths ? [["브랜드 소개", "brand", `<div class="cat-brand"><h3>${name}</h3>${story ? `<p class="cat-story">${story}</p>` : ""}<dl>${year ? `<dt>시작한 해</dt><dd>${year}</dd>` : ""}${strengths ? `<dt>강점</dt><dd>${strengths}</dd>` : ""}</dl></div>`]] : [],
+    wear: wears.map((g) => ["착용 사진", "wear", `<div class="cat-worn n${g.length}">${g.map(shot).join("")}${g.some((x) => x.ai) ? `<p>${CF_AI_NOTE}</p>` : ""}</div>`]),
+    goods: groups.map((g, i) => [`제품 ${i * per + 1}${g[1] ? `~${i * per + g.length}` : ""}`, "goods", `<div class="cat-goods per${per}">${g.map(item).join("")}</div>`]),
+    terms: [],
+  };
+  return [["표지", "cover", `<div class="cat-cover${face ? " worn" : ""}">${face ? `<div class="cat-top">${shot(face)}</div>` : cover ? `<div class="cat-top">${pic(cover)}</div>` : ""}<div class="cat-name"><h3>${name}</h3>${motto ? `<p>${motto}</p>` : ""}</div></div>`],
+    ...L.order.flatMap((k) => part[k]),
     ["마지막 쪽", "end", `<div class="cat-end"><h3>${name}</h3><p>${esc(catSay("end"))}</p>${email ? `<p><b>${email}</b></p>` : ""}</div>`]];
 }
 
@@ -69,7 +77,7 @@ function cataHTML() {
       <label class="cat-f"><span class="sr">원하는 느낌 (선택)</span><input data-catnote maxlength="200" value="${esc(c.note || "")}" placeholder="원하는 느낌 (선택). 예: 고급스럽게, 밝고 발랄하게"></label>
       ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}
     </section>
-    ${pointsHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
+    ${catGroupHTML()}${catWearHTML()}${pointsHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
       <section class="cat-sec"><h2>불러온 제품 <small>${on.length}개 넣음</small></h2>
         ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 내 제품에서 정보를 확인하면 넣을 수 있습니다.</p>` : ""}
         <ul>${ordered.map(good).join("")}</ul>
@@ -96,20 +104,20 @@ const CAT_KEYS = ["title", ...CAT_PARTS.map(([k]) => k), "end"];
 function catLink(ids) {
   const c = catNow(), list = ids.map((id) => DB.items.find((p) => p.id === id)).filter(Boolean);
   for (const p of list) if (p.photo) sharePhotoKick(p); // 직접 올린 사진은 저장소에 올려 경로를 링크에 담습니다 (send_flow.js). 올리는 동안은 사진 없이, 끝나면 화면을 다시 그리며 담김 (T4-04)
-  const text = Object.fromEntries(CAT_KEYS.map((k) => [k, k === "title" || k === "end" ? catSay(k) : catShown(k)]).filter(([, v]) => v));
-  return location.origin + location.pathname + "#c=" + encode([1, c.look, c.per, c.facts, text, list.map((p) => [pack(p), (c.lines[p.id] || "").trim()])]);
+  const text = Object.fromEntries(CAT_KEYS.map((k) => [k, k === "title" || k === "end" ? catSay(k) : k === "motto" ? catMotto() : k === "story" ? catStory() : catShown(k)]).filter(([, v]) => v));
+  return location.origin + location.pathname + "#c=" + encode([1, c.look, c.per, c.facts, text, list.map((p) => [pack(p), catLine(p)]), catWebTail()]);
 }
 // 링크 내용은 누구나 바꿀 수 있으므로 아는 값만 받습니다 (unpack과 같음).
 function catFromLink(t) {
-  const [, look, per, facts, text, items] = decode(t), known = (v, l) => l.some(([k]) => k === v);
+  const [, look, per, facts, text, items, tail] = decode(t), known = (v, l) => l.some(([k]) => k === v);
   const said = Object.fromEntries(CAT_KEYS.map((k) => [k, typeof text?.[k] === "string" ? text[k].slice(0, 300) : ""]).filter(([, v]) => v));
   const list = (Array.isArray(items) ? items : []).slice(0, 40).map(([d, line], i) => { const p = unpack(d); p.id = `c${i}`; p.okInfo = infoKey(p); return [p, typeof line === "string" ? line.slice(0, 40) : ""]; });
   if (!list.length) throw new Error("no items");
   DB = { items: list.map(([p]) => p), at: 0, brand: {}, site: { name: said.title || "" },
-    cat: { off: [], items: null, cover: "", look: known(look, CAT_LOOKS) ? look : "dark", per: known(per, CAT_PER) ? per : "2", facts: Array.isArray(facts) ? facts.filter((k) => known(k, CAT_FACTS)) : ["material", "size", "weight", "colors"], text: said, lines: Object.fromEntries(list.map(([p, l]) => [p.id, l])) } };
+    cat: { web: catWebRead(tail), off: [], items: null, cover: "", look: known(look, CAT_LOOKS) ? look : "dark", per: known(per, CAT_PER) ? per : "2", facts: Array.isArray(facts) ? facts.filter((k) => known(k, CAT_FACTS)) : ["material", "size", "weight", "colors"], text: said, lines: Object.fromEntries(list.map(([p, l]) => [p.id, l])) } };
   S = DB.items[0];
 }
-const bookwebHTML = () => `<div class="cat-web"><p class="cat-web-bar"><button type="button" class="main" data-do="bookweb-print">PDF로 저장·인쇄</button></p>${catPages().map(([t, , html]) => `<section class="cat-page look-${catNow().look}" aria-label="${esc(t)}">${html}</section>`).join("")}</div>`;
+const bookwebHTML = () => `<div class="cat-web"><p class="cat-web-bar"><button type="button" class="main" data-do="bookweb-print">PDF로 저장·인쇄</button></p>${catPages().map(([t, , html]) => `<section class="cat-page look-${catNow().look}${catNow().web.colors ? " tint" : ""}"${catWebStyle()} aria-label="${esc(t)}">${html}</section>`).join("")}</div>`;
 
 function catPaint(focus) { // 적던 자리와 스크롤을 지키며 다시 그림
   const full = $("#full"), top = full.scrollTop, side = $(".cat-view")?.scrollTop || 0;
@@ -119,9 +127,9 @@ function catPaint(focus) { // 적던 자리와 스크롤을 지키며 다시 그
 }
 
 // 넣는 제품이 바뀌면 직접 고친 것은 자리가 어긋나므로 물어보고 지웁니다.
-function catDropEdit() {
+function catDropEdit(what = "제품이") {
   if (!edited("cata")) return true;
-  if (!confirm("제품이 바뀌면 직접 고친 것이 지워집니다. 계속할까요?")) return false;
+  if (!confirm(`${what} 바뀌면 직접 고친 것이 지워집니다. 계속할까요?`)) return false;
   delete catNow().edit;
   return true;
 }
@@ -141,7 +149,7 @@ function startCatalog() {
   const full = $("#full");
   full.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-cat]");
-    if (!b || ED.cat || /^[bi]-/.test(b.dataset.cat)) return; // 편집 화면은 editor.js, b- 는 catalog_bulk.js, i- 는 brand_ideas.js
+    if (!b || ED.cat || /^([bi]|wear)-/.test(b.dataset.cat)) return; // 편집 화면은 editor.js, b- 는 catalog_bulk.js, i- 는 brand_ideas.js, wear- 는 catalog_fit.js
     const { cat, v } = b.dataset, c = catNow(), self = `button[data-cat="${cat}"][data-v="${v}"]`;
     if (cat === "save") { // 계정에 저장하기: 로그인한 계정에 지금 카탈로그를 저장합니다
       if (demo || shared || !saveKey()) { catNote = "로그인하면 계정에 저장할 수 있습니다."; sMode = "login"; return look("signup"); }
@@ -177,5 +185,6 @@ function startCatalog() {
   });
   startBulk();
   startIdeas();
+  startFit();
   if (typeof startPromoGroup === "function") startPromoGroup();
 }

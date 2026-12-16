@@ -20,6 +20,37 @@ function kvUse(p, k) { // 보는 유형 바꾸기. 처음이면 새로 만듭니
   Object.assign(p, p.vers[k] || kvBlank(k)); delete p.vers[k];
   p.kind = k; if (ED.of === p) ED.of = null;
 }
+// 보낼 안경원 그룹마다 상세페이지를 따로 둡니다. 제품 정보와 사진은 함께 쓰고, 글·디자인·승인만 그룹마다 따로입니다 (p.gv[그룹], ""은 그룹 없이 만든 것)
+const GV_LOOK = { premium: "highend", design: "fashion", terms: "general", comfort: "select" }; // AI가 꺼져 있을 때 그룹마다 달라 보이게 하는 기본 디자인
+function pageUse(p, gid) {
+  const was = p.group || "", g = catGroups().find((x) => x.id === gid);
+  if (gid === was) return true;
+  if (dtBusy() || (gid && !g && !p.gv?.[gid])) return false;
+  p.gv ||= {};
+  p.gv[was] = { ...kvSnap(p), undo: [], brief: p.brief || null, info: p.groupInfo || null };
+  const next = p.gv[gid], info = g ? groupBrief(g) : next?.info || null;
+  delete p.gv[gid];
+  const { info: _i, ...made } = next || { ...kvBlank(p.kind), brief: null, look: AI.text ? null : { ...KV_LOOK[GV_LOOK[groupTone(info)]] } };
+  Object.assign(p, made, { group: gid, groupInfo: gid ? info : null });
+  if (ED.of === p) ED.of = null;
+  save();
+  return true;
+}
+function dtGroupHTML(busy) {
+  groupReady();
+  const g = S.groupInfo;
+  if (!catGroups().length && !g) return "";
+  return `<section class="cat-sec" aria-label="보낼 안경원 그룹"><h2>보낼 안경원 그룹 <small>그룹마다 상세페이지가 따로 저장됩니다</small></h2>${groupSelect(g, "data-dt-group", busy)}
+    ${g ? `<p class="cat-note">${g.trait ? `${esc(g.trait)}<br>` : ""}그룹 이름은 상세페이지에 나오지 않습니다. 보내기에는 지금 고른 그룹의 상세페이지가 쓰입니다.</p>` : ""}</section>`;
+}
+// 착용 사진: 여러 장 올리거나 AI로 한 장씩 더합니다. 모든 그룹이 함께 씁니다
+function dtWearHTML(busy) {
+  const xs = S.extra.map((x, i) => [x, i]).filter(([x]) => x.kind === "wear" || x.kind === "mood"), full = S.extra.length >= MAX_EXTRA;
+  return `<section class="cat-sec" aria-label="착용 사진"><h2>착용 사진 <small>${xs.length ? `${xs.length}장 넣음` : "여러 장 넣을 수 있습니다"}</small></h2>
+    ${xs.length ? `<ul class="cat-wearlist">${xs.map(([x, i], k) => `<li><img src="${esc(x.src)}" alt="착용 사진 ${k + 1}"><p><small>${x.ai ? "AI" : "올린 사진"}</small><button type="button" class="link" data-dt-drop="${i}" aria-label="착용 사진 ${k + 1} 지우기"${busy ? " disabled" : ""}>지우기</button></p></li>`).join("")}</ul>` : ""}
+    <p class="acts"><button type="button" class="sub" data-dt="wear-add"${full || busy ? " disabled" : ""}>사진 여러 장 올리기</button><button type="button" class="sub" data-dt="wear-make"${AI.image && !demo && !full && !busy ? "" : " disabled"}>AI로 한 장 만들기</button></p>
+    <p class="cat-note">추가 사진은 모두 더해 ${S.extra.length}/${MAX_EXTRA}장입니다. 사진이 바뀌면 승인을 다시 받습니다.</p></section>`;
+}
 function inVer(p, k, job, keep = true) { // 잠깐 그 유형으로 바꿔서 하기. keep: 그동안 바꾼 것을 그 유형에 저장
   if (p.kind === k || !p.vers?.[k]) return job();
   const now = kvSnap(p), was = p.kind;
@@ -77,7 +108,7 @@ function detailHTML() {
         <section class="cat-sec"><button type="button" class="main" data-dt="ai"${AI.text && !demo && !busy ? "" : " disabled"}>${busy ? "만드는 중" : S.look ? "AI로 다시 생성하기" : "AI 생성하기"}</button>
           <label class="cat-f"><span>원하는 느낌 (선택)</span><input data-pgnote value="${esc(pgNote)}" placeholder="예: 고급스럽게"></label>
           ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}</section>
-        ${dtCopyHTML()}
+        ${dtGroupHTML(busy)}${dtWearHTML(busy)}${dtCopyHTML()}
         <section class="cat-sec"><h2>담긴 제품 정보</h2><dl class="cat-info">${specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
           <button type="button" class="link" data-open="name">제품 정보 고치기</button></section>
       </div></div></div>`;
@@ -107,8 +138,16 @@ document.addEventListener("click", (e) => {
   if (what === "edit") { DT.edit = true; go("page"); }
   if (what === "done") { DT.edit = false; go("page"); }
   if (what === "approve") approvePage();
+  if (what === "wear-add") addPhotos("wear");
+  if (what === "wear-make") openCut("wear");
+  const drop = e.target.closest?.("[data-dt-drop]");
+  if (drop && confirm("이 사진을 지울까요? 다른 그룹의 상세페이지에서도 빠집니다.")) {
+    const was = confirmed(S); S.extra = S.extra.filter((_, i) => i !== Number(drop.dataset.dtDrop));
+    if (was) S.okInfo = infoKey(S); // 사진만 뺀 것이라 정보 확인은 이어집니다
+    save(); render();
+  }
 });
-document.addEventListener("change", (e) => { if (e.target.matches?.("[data-dt-item]")) { DB.at = Number(e.target.value); S = DB.items[DB.at]; go("page"); } });
+document.addEventListener("change", (e) => { if (e.target.matches?.("[data-dt-group]")) { pageUse(S, e.target.value); return render(); } if (e.target.matches?.("[data-dt-item]")) { DB.at = Number(e.target.value); S = DB.items[DB.at]; go("page"); } });
 document.addEventListener("input", (e) => { if (e.target.dataset?.pgnote !== undefined) pgNote = e.target.value; });
 
 // 유형을 고르지 않으므로 늘 같은 값. 카탈로그 강조점 계산(catalog_tpl.js)이 씁니다
