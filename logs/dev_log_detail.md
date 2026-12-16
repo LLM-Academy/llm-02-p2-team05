@@ -5356,3 +5356,57 @@
     - 서버에 새 에이전트 길(`/ai/match`, A5·A7)이 병합됐는데 웹이 옛 길을 불러, F7 창이 서버의 옛 코드를 지울 수 없었습니다.
 - 미확인
     - | 실제 AI 서버·Supabase | 호출하지 않음 | 미확인 |
+
+### [#363](https://github.com/LLM-Academy/llm-02-p2-team05/pull/363) feat/웹: 안경원 그룹 화면 추가 (그룹·그룹 변경·보낸 기록, 예시 값)
+
+- `pmj1124` · `feat/web-shop-groups` → `dev` · 11:57 병합 · 파일 9개 · +208 −8
+- 대화 기록: [20261216_web_shop_groups.md](conversations/20261216_web_shop_groups.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 웹 왼쪽 메뉴 보내기에 "안경원 그룹" 화면(`?screen=groups`)을 더했습니다. AI가 묶은 안경원 그룹을 제품 사진 카드로 고르고(그룹 이름 옆 ⓘ에 주 고객·특징·추천 제품), 업데이트 주기·이번 주 새 안경원·그룹 변경 확인과 적용·보낸 기록을 위쪽 탭(그룹 / 그룹 변경 / 보낸 기록)으로 봅니다. 밑줄 탭이 사이트 단추의 둥근 모서리 때문에 휘어 보이던 것을 직선으로 고쳤습니다.
+
+    **왜 바꿨나**
+    흐름을 "매칭 → 그룹 묶기 → 그룹 승인 → 카탈로그 → 메일"로 정했고, 브랜드가 AI 그룹을 보고 고르는 화면이 없었습니다. 서버 그룹 표(`shop_groups`)가 아직 없어 지금은 예시 값이고, 로그인한 실제 계정에는 "예시 그룹입니다" 안내가 나옵니다. "선택한 그룹으로 진행"은 지금의 보내기 화면으로 이어집니다.
+- 미확인
+    - | 8 | 서버 그룹 데이터를 읽는다 | 서버 표 없음 | 미확인 |
+    - | 9 | 자동 E2E 시험 | 실행하지 않음 | 미확인 |
+
+### [#364](https://github.com/LLM-Academy/llm-02-p2-team05/pull/364) refactor/서버: 웹이 안 부르는 /ai/kind 삭제
+
+- `so-jung0729` · `refactor/서버-legacy-cleanup` → `dev` · 11:57 병합 · 파일 6개 · +31 −52
+- 대화 기록: [20261216_server_kind_removal.md](conversations/20261216_server_kind_removal.md)
+- 변경 내용
+
+    서버 `/ai/kind` 삭제 (위).
+
+### [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) fix/테스트: T3-04 case_names에 새 시험 이름 추가
+
+- `so-jung0729` · `fix/테스트-t3-case-names` → `dev` · 11:59 병합 · 파일 2개 · +22 −1
+- 대화 기록: [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/admin/sql/check_items_v1.json`의 T3-04 `case_names`에 `agent_path_match_page_catalog`를 더했습니다.
+
+    **왜 바꿨나**
+    #362에서 생긴 웹 시험 이름이 기준 목록에 없어 `test_check_frame.py::test_items_and_track_match_check_items`가 dev CI에서 실패했습니다.
+
+### [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) docs/관리자: 운영 웹과 검토 기록 링크 추가
+
+- `so-jung0729` · `codex/docs-admin-web` → `dev` · 11:59 병합 · 파일 1개 · +3 −3
+- 대화 기록: 없음
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+
+### [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건
+
+- `so-jung0729` · `test/웹-editor-blocks-reopen` → `dev` · 12:00 병합 · 파일 3개 · +78 −1
+- 대화 기록: [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md)
+- 변경 내용
+
+    - `apps/web/tests/e2e/local_blocks.py`에 **저장→새로고침→다시 열기** 시험 추가. 예시 화면은 저장하지 않으므로 보통 화면에서 빈 브라우저의 localStorage에 앱의 `save()`로 저장되게 함. 가운데 구역(features)의 글과 사진만 고쳐 저장한 뒤 새로고침하면 그 구역만 고친 모습이고 hero·spec은 처음과 같음을 확인.
+    - 코드(앱·서버)는 안 바꿈. README 한 줄, 대화 기록 추가.
+- 미확인
+    - | 4 | 로그인 계정 저장(Supabase 저장소)에서의 다시 열기 | 시험 계정 필요 | 미확인 |

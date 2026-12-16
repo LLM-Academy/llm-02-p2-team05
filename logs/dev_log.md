@@ -347,3 +347,8 @@
 | 2026-12-16 | `so-jung0729` | refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기 | [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) | [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기) | [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) | [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md) |
 | 2026-12-16 | `so-jung0729` | refactor/웹: 브랜드 웹을 새 에이전트 길로 (/ai/match, 유형 제거, A7 디자인) | [#362](https://github.com/LLM-Academy/llm-02-p2-team05/pull/362) | [20261216_web_agent_switch.md](conversations/20261216_web_agent_switch.md) |
+| 2026-12-16 | `pmj1124` | feat/웹: 안경원 그룹 화면 추가 (그룹·그룹 변경·보낸 기록, 예시 값) | [#363](https://github.com/LLM-Academy/llm-02-p2-team05/pull/363) | [20261216_web_shop_groups.md](conversations/20261216_web_shop_groups.md) |
+| 2026-12-16 | `so-jung0729` | refactor/서버: 웹이 안 부르는 /ai/kind 삭제 | [#364](https://github.com/LLM-Academy/llm-02-p2-team05/pull/364) | [20261216_server_kind_removal.md](conversations/20261216_server_kind_removal.md) |
+| 2026-12-16 | `so-jung0729` | fix/테스트: T3-04 case_names에 새 시험 이름 추가 | [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) | [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md) |
+| 2026-12-16 | `so-jung0729` | docs/관리자: 운영 웹과 검토 기록 링크 추가 | [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) | 없음 |
+| 2026-12-16 | `so-jung0729` | test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건 | [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) | [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md) |

@@ -158,25 +158,6 @@ def summary(facts: dict[str, str]) -> dict:
             "dropped": dropped, "checked": checked}
 
 
-KINDS = {"optician": "안경 전문", "fashion": "패션몰", "general": "종합몰"}  # 화면(screens.js의 KINDS)과 같은 키
-
-
-def kind(facts: dict[str, str], strengths: list[dict], nature: str = "") -> dict:
-    """유형(카테고리) 추천 AI: 안경 전문 / 패션몰 / 종합몰 가운데 하나를 추천합니다. 고르는 것은 대표님입니다.
-
-    기획: docs/agent/20261210_agent_plan_v3.md 4절 "입점 유형과 제품, 두 가지를 봅니다"."""
-    out = llm.ask("kind", {"facts": facts, "strengths": strengths, "nature": nature}, {
-        "pick": tuple(KINDS), "why": "이 유형을 추천하는 이유 한 줄 (50자 안쪽)", "evidence": ["facts의 이름"],
-        "others": [{"kind": tuple(KINDS), "fit": "이 유형에도 맞는 점이나 안 맞는 점 한 줄 (40자 안쪽)"}],
-    })
-    why = str(out["why"]).strip()[:100]
-    if rules.bad_line(why, facts):
-        why = ""
-    others = [{"kind": o["kind"], "fit": str(o.get("fit") or "")[:80]} for o in out["others"]
-              if o.get("kind") in KINDS and o["kind"] != out["pick"] and not rules.bad_line(str(o.get("fit") or ""), facts)]
-    return {"pick": out["pick"], "why": why, "evidence": _evidence(out, facts), "others": others[:2]}
-
-
 def _points(x) -> int:
     """AI가 준 0~100 점수. 없거나 이상하면 모름(50)."""
     try:
