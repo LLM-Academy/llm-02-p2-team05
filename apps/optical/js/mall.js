@@ -462,7 +462,7 @@ const PAGE = {
     const brands = picks(), items = itemPicks(), sets = setPicks(), shop = esc(meta().biz?.shopName);
     const by = `<p class="ai-by" role="status">${byLine()}</p>`;
     if (!brands.length && !items.length) return ban(`${shop}에 맞춘 추천`, by) + empty("지금은 매장 정보에 맞는 브랜드와 안경이 없습니다", "새 브랜드가 들어오면 다시 찾아 드립니다.", link("my", "매장 정보 고치기", "sub") + link("brands", "브랜드 둘러보기", "main"));
-    const head = `<section class="reco-hero"><div class="rh-top"><h1>${shop}에 맞춘 추천</h1><a class="back-btn" href="#my">내 매장에서 정보 수정</a></div><dl class="rh-grid">${[["맞는 안경", `${items.length}개`], ["맞는 브랜드", `${brands.length}개`], ...factRows()].map(([k, v]) => `<div class="rh-cell"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>`;
+    const head = `<section class="reco-hero"><div class="rh-top"><h1>${shop}에 맞춘 추천</h1><button type="button" class="back-btn" data-do="shop-edit">내 매장에서 정보 수정</button></div><dl class="rh-grid">${[["맞는 안경", `${items.length}개`], ["맞는 브랜드", `${brands.length}개`], ...factRows()].map(([k, v]) => `<div class="rh-cell"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>`;
     // 한눈에 비교 표는 찾는 안경 카드별 추천이 끝나면 채웁니다 (compareHTML, 아래 cardFour)
     const table = `<div id="compare-slot">${compareHTML(cardFour())}</div>`;
     const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${matchTag(p)}</div></div>${cards(p.list.filter(Boolean).slice(0, 2))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;

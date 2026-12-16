@@ -187,6 +187,30 @@ function drawFinish() {
   $('[data-screen="login"]').innerHTML = card("join-card", "안경원 가입 마무리", "약관에 동의하면 이 계정으로 안경원 도매몰에 가입합니다. 브랜드 웹에 가입한 계정도 같이 쓸 수 있습니다.",
     `<form id="finish" novalidate>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
 }
+// 세부 정보 창의 본문: 내 매장 화면의 창과 추천 화면의 팝업이 같이 씁니다. withAi는 내 매장 화면에서만 (AI 초안은 매장 화면의 form을 읽음)
+function shopDetailHTML(shop = {}, withAi = false) {
+  return `<p class="w-note">나이대, 가격대, 스타일, 재고, 매장 소개를 적습니다.<br>저장하기를 누르면 매장 정보와 함께 저장됩니다.</p>
+    <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
+    <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
+    <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
+    ${stockHTML(shop.stock)}
+    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다.</small>${withAi ? `<span class="ai-row"><button type="button" class="sub sm" data-ai="intro">AI 초안 만들기</button></span>` : ""}</label>
+      <div class="dlg-msg" aria-live="polite"></div>`;
+}
+// 추천 화면의 "내 매장에서 정보 수정": 기본 정보와 세부 정보를 팝업에서 바로 고칩니다. 저장은 내 매장 저장과 같은 함수(SUBMIT["my-form"])를 씁니다
+function openShopEditor() {
+  document.querySelector("#shop-pop")?.remove();
+  const { biz = {}, shop = {}, news } = meta();
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="shop-pop" class="want-dlg shop-dlg shop-pop" aria-labelledby="shop-pop-h">
+    <form id="shop-pop-form" novalidate>
+      <div class="pop-top"><h2 id="shop-pop-h">세부 정보 수정</h2><button type="button" class="pop-x" data-do="shop-close" aria-label="닫기">✕</button></div>
+      <fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
+      ${shopDetailHTML(shop)}
+      <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
+      <div class="w-acts"><button type="submit" class="main-btn">저장하기</button></div>
+    </form></dialog>`);
+  $("#shop-pop").showModal();
+}
 function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
@@ -202,13 +226,7 @@ function drawMy() {
       <ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul></section>
       <p class="acts"><button type="button" class="sub sm" data-do="shop-open">세부 정보 수정</button></p>
       <dialog id="shop-dlg" class="want-dlg shop-dlg" aria-labelledby="shop-dlg-h"><h2 id="shop-dlg-h">세부 정보 수정</h2>
-      <p class="w-note">나이대, 가격대, 스타일, 재고, 매장 소개를 적습니다. 저장하기를 누르면 매장 정보와 함께 저장됩니다.</p>
-    <fieldset class="sec"><legend>주 손님 나이대 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("ages", "checkbox", AGES, shop.ages || [])}</fieldset>
-    <fieldset class="sec"><legend>파는 가격대</legend>${chipsHTML("price", "radio", PRICES, [shop.price])}</fieldset>
-    <fieldset class="sec"><legend>찾는 스타일 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("style", "checkbox", STYLES, shop.style || [])}</fieldset>
-    ${stockHTML(shop.stock)}
-    <label class="f">매장 소개<textarea name="intro" maxlength="200" placeholder="예: 중장년 손님이 많아 가벼운 테를 찾습니다 (200자까지)">${esc(shop.intro)}</textarea><small>브랜드와 맞춰 보는 데 씁니다.</small><span class="ai-row"><button type="button" class="sub sm" data-ai="intro">AI 초안 만들기</button></span></label>
-      <div class="dlg-msg" aria-live="polite"></div>
+      ${shopDetailHTML(shop, true)}
       <div class="w-acts"><button type="button" class="sub" data-do="shop-close">닫기</button><button type="submit" class="main-btn">저장하기</button></div></dialog>
     <label class="one"><input type="checkbox" name="news"${news ? " checked" : ""}>${AGREE[2][1]}</label>
     ${msgHTML()}<button type="submit" class="main">저장하기</button></form></details>
@@ -306,14 +324,19 @@ const SUBMIT = {
     const d = demo ? { user: { ...USER, user_metadata: { ...meta(), biz, shop, news } } } : m && await ask(() => sb.auth.updateUser({ data: { shop } }));
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
     if (!demo && m) MEM = m;
-    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); $("#shop-dlg")?.close(); }
+    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); closeShopDlgs(); }
     note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
   },
+  async "shop-pop-form"(f, form) { // 추천 화면의 팝업 저장: 내 매장 저장과 같고, 끝나면 추천을 다시 그림
+    await SUBMIT["my-form"](f, form);
+    if (location.hash === "#picks") show();
+  },
 };
+const closeShopDlgs = () => document.querySelectorAll("dialog.shop-dlg[open]").forEach((d) => d.close());
 function note(form, text, bad) {
   error = info = "";
   const p = `<p class="${bad ? "error" : "info"}" role="${bad ? "alert" : "status"}">${esc(text)}</p>`;
-  const box = $("#shop-dlg")?.open ? $("#shop-dlg").querySelector(".dlg-msg") : null; // 세부 정보 창이 열려 있으면 그 안에 적음
+  const box = document.querySelector("dialog.shop-dlg[open] .dlg-msg"); // 세부 정보 창(매장 화면·추천 팝업)이 열려 있으면 그 안에 적음
   if (box) return (box.innerHTML = p);
   form.querySelectorAll(":scope > .error, :scope > .info, :scope > .next-go").forEach((x) => x.remove());
   (form.querySelector(":scope > [type=submit]") || form.querySelector("[type=submit]")).insertAdjacentHTML("beforebegin", p);
@@ -354,7 +377,8 @@ const ACT = {
   },
   "mail-edit"() { check = null; show(); },
   "shop-open"() { openShopDlg(); },
-  "shop-close"() { $("#shop-dlg")?.close(); },
+  "shop-close"() { closeShopDlgs(); },
+  "shop-edit"() { openShopEditor(); }, // 추천 화면의 "내 매장에서 정보 수정"
   async logout() { if (demo) { location.href = location.pathname; return; } if (sb) await ask(() => sb.auth.signOut({ scope: "local" })); onUser(null); }, // 이 기기에서만
 };
 // Supabase 기본값은 카카오에 이메일까지 요청해 막히므로(KOE205) 동의 항목을 비워 요청합니다. 설명: docs/spec/20261211_login_v1.md
