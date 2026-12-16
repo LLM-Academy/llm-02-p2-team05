@@ -50,7 +50,7 @@ def _to_mail(page: Page, base: str, shop: str = "R2", goods: int = 2, photo: boo
     page.get_by_role("button", name="판매처 고르기").last.click()
     page.locator(f'[data-sf-shop="{shop}"]').check(timeout=WAIT)
     step(page, "판매처 고름")
-    page.get_by_role("button", name="보낼 글 보기").click()
+    page.get_by_role("button", name="다음", exact=True).click()  # 판매처 고르기의 다음 단추
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     expect(page.locator("#sf-mail")).not_to_be_empty()
 
@@ -68,7 +68,7 @@ def send_flow(page: Page, base: str):
     page.locator('[data-sf2="none"]').click(timeout=WAIT)  # 추천 5곳을 미리 골라 두므로 비우고 시험할 곳만 고름
     page.locator("[data-sf-shop]:enabled").first.check()
     step(page, "판매처 고름")
-    page.get_by_role("button", name="보낼 글 보기").click()
+    page.get_by_role("button", name="다음", exact=True).click()  # 판매처 고르기의 다음 단추
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     expect(page.locator("#sf-mail")).not_to_be_empty()  # 판매처마다 준비한 메일 본문
     step(page, "메일 확인")
@@ -174,7 +174,7 @@ def _pick_first_product_and_shop(page: Page, shop: str, extra: str | None = None
     for s in (shop, extra):
         if s and page.locator(f'[data-sf-shop="{s}"]:enabled').count():
             page.locator(f'[data-sf-shop="{s}"]').check()
-    page.get_by_role("button", name=re.compile(r"곳에 보낼 글 보기")).click()
+    page.get_by_role("button", name="다음", exact=True).click()
     expect(page.get_by_role("heading", name="보낼 메일 확인")).to_be_visible(timeout=WAIT)
     page.get_by_role("button", name="보내기 전 확인").click()
 
@@ -216,7 +216,7 @@ def mall_proposal_once(page: Page, base: str):
     page.locator('[data-sf2="none"]').click(timeout=WAIT)  # 추천 5곳을 미리 골라 두므로 비우고 시험할 곳만 고름
     page.locator('[data-sf-shop="d15"]').check(timeout=WAIT)
     loads = page.evaluate("window.__loads")
-    page.get_by_role("button", name=re.compile(r"곳에 보낼 글 보기")).click()
+    page.get_by_role("button", name="다음", exact=True).click()
     page.get_by_role("button", name="보내기 전 확인").click()
     page.locator('[data-sf="send"]').click()
     expect(page.get_by_role("button", name="보낸 기록 보기")).to_be_visible(timeout=WAIT)
