@@ -402,3 +402,4 @@
 | 2026-12-16 | `so-jung0729` | chore/CI: dev PR 미리보기 배포 끄기 | [#420](https://github.com/LLM-Academy/llm-02-p2-team05/pull/420) | [20261216_ci_no_preview.md](conversations/20261216_ci_no_preview.md) |
 | 2026-12-16 | `so-jung0729` | docs/자료: Dalion·망원 옵티컬 시연 자료 묶음 추가 | [#421](https://github.com/LLM-Academy/llm-02-p2-team05/pull/421) | [20261216_dalion_demo_pack.md](conversations/20261216_dalion_demo_pack.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 문의 카드·대화방·홍보 결과·판매 현황 추가 | [#422](https://github.com/LLM-Academy/llm-02-p2-team05/pull/422) | [20261216_inquiry_chat_db.md](conversations/20261216_inquiry_chat_db.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 문구를 제품 중심으로, 길이 제한 없이 | [#423](https://github.com/LLM-Academy/llm-02-p2-team05/pull/423) | [20261216_dalion_copy_prompt.md](conversations/20261216_dalion_copy_prompt.md) |
