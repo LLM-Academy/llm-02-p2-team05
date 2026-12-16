@@ -349,6 +349,24 @@ def test_home_without_and_with_campaign(team, client, db):
     assert {t["track"] for t in h["tracks"] if t["main"]} == {"T1", "T2", "T3", "T5"}
 
 
+def test_home_still_loads_when_reads_fail(team, client, db, monkeypatch):
+    """점검 표나 기록을 못 읽어도 홈은 200으로 뜨고, 못 읽은 부분만 warnings에 적힙니다."""
+    from src import supabase
+
+    real = supabase.select
+
+    def broken(table, *a, **k):
+        if table in ("test_campaigns", "admin_actions"):  # 로그인 확인용 읽기는 그대로 둠
+            raise RuntimeError(f"{table} 읽기 실패")
+        return real(table, *a, **k)
+    monkeypatch.setattr(supabase, "select", broken)
+    r = as_user(app, "owner").get("/api/home")
+    assert r.status_code == 200
+    h = r.json()
+    assert h["campaign"] is None and h["recent"] == [] and set(h["warnings"]) == {"점검 목록", "최근 일"}
+    assert len(h["tracks"]) == 10  # 기준 칸은 기준 파일에서 와서 그대로 보임
+
+
 def test_keys_status_shows_only_set_flags(team, client, robots):
     out = as_user(app, "owner").get("/api/team/keys/status")
     text = out.text

@@ -1,5 +1,6 @@
 """점검 메뉴와 홈: 10회 점검 만들기·읽기·중지, 한 라운드 실행, 기준 × 라운드 표, 수동 결과, 홈(완료 현황)."""
 
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query
@@ -161,13 +162,39 @@ def round_bundle(cid: str, n: int, who: dict = auth.member_or("n8n", "review-bot
 
 @router.get("/home")
 def home(who: dict = auth.member):
-    rows = supabase.select("test_campaigns", {"select": "*", "order": "started_at.desc", "limit": "5"})
-    cur = next((r for r in rows if r["status"] == "running"), rows[0] if rows else None)
-    out = {"campaign": None, "tracks": [], "todo": [], "recent": [], "role": who.get("role")}
-    if cur:
+    """홈 첫 화면. 한 부분을 못 읽어도 나머지는 그대로 돌려줍니다 (못 읽은 부분은 warnings에 적음).
+
+    점검 표나 기준 파일을 못 읽어도 홈은 항상 뜹니다."""
+    log = logging.getLogger("uvicorn.error")
+    out = {"campaign": None, "tracks": [], "todo": [], "recent": [], "role": who.get("role"), "warnings": []}
+
+    def part(name: str, fn):
+        try:
+            fn()
+        except Exception:  # 읽기 실패는 로그에 남기고 그 부분만 비웁니다
+            log.exception("관리자 홈: %s을(를) 읽지 못했습니다", name)
+            out["warnings"].append(name)
+
+    def tracks_empty():
+        try:
+            names = checkdata.tracks()
+            main = checkdata.main_tracks()
+        except Exception:
+            return  # 기준 파일도 못 읽으면 칸 없이 둠
+        out["tracks"] = [{"track": t, "name": n, "main": t in main, "must_total": 0, "must_met": 0, "unimpl": 0, "cells": [], "unmet": []} for t, n in names.items()]
+
+    cur = None
+
+    def campaign_part():
+        nonlocal cur
+        rows = supabase.select("test_campaigns", {"select": "*", "order": "started_at.desc", "limit": "5"})
+        cur = next((r for r in rows if r["status"] == "running"), rows[0] if rows else None)
+        if cur:
+            out["campaign"] = {k: cur.get(k) for k in ("id", "name", "status", "verdict", "commit_sha", "started_by", "started_at", "rounds_planned", "approved_at")}
+
+    def matrix_part():
         m = checkdata.campaign_matrix(cur)
-        out["campaign"] = {k: cur[k] for k in ("id", "name", "status", "verdict", "commit_sha", "started_by", "started_at", "rounds_planned",
-                                                "approved_at")} | {"rounds_done": m["rounds_done"]}
+        out["campaign"]["rounds_done"] = m["rounds_done"]
         out["tracks"] = [{k: t[k] for k in ("track", "name", "main", "must_total", "must_met", "unimpl")}
                          | {"cells": [i["state"] for i in t["items"]],
                             "unmet": [{"id": i["id"], "title": i["title"]} for i in t["items"] if i["state"] == "fail"][:3]} for t in m["tracks"]]
@@ -179,12 +206,18 @@ def home(who: dict = auth.member):
             have = supabase.select("calibrations", {"select": "id", "campaign_id": f"eq.{cur['id']}", "human_id": f"eq.{who.get('id')}", "limit": "30"})
             if m["rounds_done"] >= 1 and len(have) < CALIB_N:
                 out["todo"].append({"text": f"보정 판정 {CALIB_N - len(have)}개 남음", "go": f"#review/calibration/{cur['id']}"})
+
+    part("점검 목록", campaign_part)
+    if cur:
+        out["campaign"]["rounds_done"] = 0
+        part("점검 표", matrix_part)
+        if not out["tracks"]:
+            tracks_empty()
         if who.get("role") == "owner" and cur["status"] == "done" and not cur.get("approved_at"):
             out["todo"].append({"text": "승인 대기", "go": f"#review/approval/{cur['id']}"})
     else:
-        out["tracks"] = [{"track": t, "name": n, "main": t in checkdata.main_tracks(), "must_total": 0, "must_met": 0, "unimpl": 0, "cells": [], "unmet": []}
-                         for t, n in checkdata.tracks().items()]
-    out["recent"] = supabase.select("admin_actions", {"select": "at,admin_email,actor_kind,action,target", "order": "at.desc", "limit": "5"})
+        tracks_empty()
+    part("최근 일", lambda: out.__setitem__("recent", supabase.select("admin_actions", {"select": "at,admin_email,actor_kind,action,target", "order": "at.desc", "limit": "5"})))
     return out
 
 

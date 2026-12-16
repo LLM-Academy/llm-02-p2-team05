@@ -505,8 +505,11 @@ const BQ = () => [
   ["email", Q.email],
   // 연락처: 가입 때 받던 담당자·연락처·지역. 상세페이지·제품에는 들어가지 않고 DB members 표에만 저장합니다 (DB.brand가 아니라 DB.contact)
   ["area", { ask: "브랜드는 어느 지역에 있나요?", hint: "판매처를 추천할 때 씁니다.", chips: [], parse: (t) => t.trim().slice(0, 60) || null, retry: "지역을 적어 주세요. 예: 대구 북구", place: "예: 대구 북구", show: (v) => v }],
+  // 브랜드 상세 소개 (brand_profile.js). 판매처에 보내는 상세페이지·카탈로그의 브랜드 소개에 그대로 들어갑니다
+  ...BPROF.map(([k, name, , hint, place]) => [k, { cap: name.startsWith("브랜드") ? name : "브랜드 " + name, ask: name + "를 적어 주세요.", hint, chips: [], parse: (t) => t.trim().slice(0, BPROF_MAX) || null, retry: "글을 적어 주세요.", place: "예: " + place.split("\n")[0], show: (v) => v }]),
 ];
 const CONTACT = ["person", "phone", "area"];
+const BPROF_KEYS = BPROF.map(([k]) => k); // 여러 줄로 적는 브랜드 상세 칸
 // 한 화면 카드형: 질문을 모두 보여 주고, 순서 없이 채우면 바로 저장합니다.
 let bErr = {}, bSaved = false, bMore = false;
 const BMAIN = ["site", "person", "phone", "motto", "target", "story", "strengths"]; // 브랜드명, 담당자, 연락처, 가치, 고객층, 소개 글, 강점. 나머지는 '더 적기'에 접어 둡니다.
@@ -531,13 +534,13 @@ function brandFormHTML() {
   const card = ([k, q]) => {
     const val = bGet(k), picked = Array.isArray(val) ? val : [];
     const known = q.chips.some(([c]) => c === val), own = val && !known && !Array.isArray(val) ? val : "";
-    const chips = ["site", "year", "email", "quote", "story", ...CONTACT].includes(k) ? ""
+    const chips = ["site", "year", "email", "quote", "story", ...BPROF_KEYS, ...CONTACT].includes(k) ? ""
       : k === "strengths" ? recChipsHTML(k, q.chips, strengthRec(), picked, "data-btog")
       : `<div class="bf-chips" role="group" aria-label="${esc(q.cap || q.ask)}">${q.chips.map(([v, t]) => q.multi
         ? `<button type="button" data-btog="${k}" data-v="${esc(v)}" aria-pressed="${picked.includes(v)}">${esc(t)}</button>`
         : `<button type="button" data-bset="${k}" data-v="${esc(v)}" aria-pressed="${val === v}">${esc(t)}</button>`).join("")}</div>`;
     const input = q.multi ? ""
-      : k === "quote" || k === "story" ? `<textarea name="${k}" rows="${k === "story" ? 4 : 2}" maxlength="${k === "story" ? 300 : 120}" placeholder="${esc(q.place)}">${val && val !== "skip" ? esc(k === "story" && known ? label(STORIES, val) : val) : ""}</textarea>`
+      : k === "quote" || k === "story" || BPROF_KEYS.includes(k) ? `<textarea name="${k}" rows="${k === "story" ? 4 : BPROF_KEYS.includes(k) ? BPROF.find((x) => x[0] === k)[5] : 2}" maxlength="${k === "story" ? 300 : BPROF_KEYS.includes(k) ? BPROF_MAX : 120}" placeholder="${esc(q.place)}">${val && val !== "skip" ? esc(k === "story" && known ? label(STORIES, val) : val) : ""}</textarea>`
       : `<input name="${k}" type="${k === "email" ? "email" : k === "phone" ? "tel" : "text"}"${k === "year" ? ' inputmode="numeric"' : k === "phone" ? ' inputmode="tel"' : ""}${k === "email" || k === "site" ? ' spellcheck="false"' : ""} autocomplete="${{ email: "email", person: "name", phone: "tel", area: "address-level2" }[k] || "off"}" value="${esc(k === "motto" ? own : k === "story" && known ? label(STORIES, val) : val)}" placeholder="${esc(chips ? "직접 쓰기" : q.place)}">`;
     const done = val && val !== "skip";
     return `<div class="bf${done ? " done" : ""}" id="bf-${k}"><div class="bf-top"><label for="bfi-${k}">${esc(q.ask)}${mustTag("b-" + k)}</label>${optional.includes(k) ? `<span class="bf-opt">선택</span>` : done ? `<span class="bf-ok" aria-label="채움">✓</span>` : ""}</div>
@@ -545,7 +548,7 @@ function brandFormHTML() {
       ${bErr[k] ? `<p class="bf-err" role="alert">${esc(bErr[k])}</p>` : ""}</div>`;
   };
   return `<form id="bcards" class="bcards" novalidate aria-label="브랜드 정보">${BQ().filter(([k]) => BMAIN.includes(k)).map(card).join("")}
-        <details class="bmore" id="bmore"${bMore ? " open" : ""}><summary>더 적기 (선택)</summary><p class="bf-hint">대표님 한마디, 시작한 해, 연락받을 이메일, 지역. 비워 두어도 됩니다.</p>${BQ().filter(([k]) => !BMAIN.includes(k)).map(card).join("")}</details></form>`;
+        <details class="bmore" id="bmore"${bMore ? " open" : ""}><summary>더 적기 (선택)</summary><p class="bf-hint">대표님 한마디, 시작한 해, 연락받을 이메일, 지역, 그리고 연혁·공장·품질 같은 브랜드 상세 소개. 상세 소개는 파일을 올리면 AI가 찾아 줍니다. 비워 두어도 됩니다.</p>${BQ().filter(([k]) => !BMAIN.includes(k)).map(card).join("")}</details></form>`;
 }
 
 /* 5. 제품 정보: 사진은 "파일 올리기"에서, 나머지 질문은 "세부 정보"에서 받습니다 (화면은 inputs.js) */

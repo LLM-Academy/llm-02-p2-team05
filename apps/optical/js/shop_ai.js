@@ -4,15 +4,34 @@
 // 사진은 이 화면에서 줄이고 다시 그려(위치 정보 제거) 보내며 저장하지 않습니다. 목소리 입력은 없습니다.
 const AI = { mode: "", busy: false, msg: "", talk: "", asked: [], q: "", draft: null, done: {}, photo: null, look: null, read: null, intro: "", saved: false, talkSaved: false, profile: null };
 const AI_NOTE = "AI가 지금 답하지 못했습니다. 잠시 뒤 다시 해 보시거나 직접 적어 주세요.";
+/* 왜 못 답했는지 사람이 알아볼 말로 (서버가 준 설명이 있으면 그대로). 어느 경우든 직접 적는 길을 함께 알립니다 */
+function aiWhy(e) {
+  const s = e?.status, tail = " 급하면 아래 칸에 직접 적어 주세요.";
+  if (s === 401 || s === 403) return "로그인이 끝났습니다. 다시 로그인한 뒤 해 주세요.";
+  if (s === 413) return "올린 파일이 너무 큽니다. 파일마다 10MB, 모두 더해 14MB 안으로 줄여 주세요.";
+  if (s === 503 || s === 429) return `${e.detail || "AI가 붐비거나 오늘 쓸 수 있는 횟수를 다 썼습니다. 잠시 뒤 다시 해 주세요."}${tail}`;
+  if (e?.message === "timeout") return `AI가 90초 안에 답하지 못했습니다. 자료를 줄이거나 잠시 뒤 다시 해 주세요.${tail}`;
+  if (e?.message === "network") return `AI 서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.${tail}`;
+  return `AI 서버가 오류를 냈습니다${s ? ` (${s})` : ""}. 잠시 뒤 다시 해 주세요.${tail}`;
+}
 const AI_PHOTO_NOTE = "사진은 AI에 보내기 전에 크기를 줄이고 위치 정보를 지웁니다. 보낸 사진은 저장하지 않습니다. 사람 얼굴이 나오지 않게 찍어 주세요.";
 
 /* 서버 부르기. 로그인한 사람의 표를 Authorization에 실어 보냅니다 */
 async function aiCall(path, body, form) {
   let token = "";
   try { token = (await sb?.auth.getSession())?.data?.session?.access_token || ""; } catch { /* 예시 화면 */ }
-  const r = await fetch(`${AI_URL}/ai/${path}`, { method: "POST", body: form ? body : JSON.stringify(body), signal: AbortSignal.timeout(90000),
-    headers: { ...(form ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
-  if (!r.ok) throw new Error(String(r.status));
+  let r;
+  try {
+    r = await fetch(`${AI_URL}/ai/${path}`, { method: "POST", body: form ? body : JSON.stringify(body), signal: AbortSignal.timeout(90000),
+      headers: { ...(form ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  } catch (e) { // 서버까지 가지 못함: 시간 초과(90초)와 연결 실패를 나눕니다
+    throw Object.assign(new Error(e?.name === "TimeoutError" ? "timeout" : "network"), { status: 0 });
+  }
+  if (!r.ok) {
+    let detail = "";
+    try { const j = await r.json(); detail = typeof j.detail === "string" ? j.detail : ""; } catch { /* 본문이 없으면 상태 번호만 */ }
+    throw Object.assign(new Error(String(r.status)), { status: r.status, detail });
+  }
   return r.json();
 }
 /* 사진 줄이기: 긴 쪽 1024px, JPEG로 다시 그려 EXIF(위치 정보)를 없앱니다 */
@@ -105,7 +124,7 @@ async function talkRead(form) {
   try {
     const r = await aiCall("wishes_chat", { talk, now, asked: AI.asked.slice(0, 2) });
     Object.assign(AI, { draft: r.out || { overall: {}, cards: [] }, src: r.source, q: r.out?.question || "", done: {} });
-  } catch { AI.msg = AI_NOTE; }
+  } catch (e) { AI.msg = aiWhy(e); }
   AI.busy = false; aiDraw();
 }
 
@@ -131,7 +150,7 @@ async function photoRead(form) {
     if (!photos.length) throw new Error("none");
     const r = await aiCall("want_photo", { photos, hint: String(new FormData(form).get("hint") || "").slice(0, 100) });
     AI.photo = r.out || { card: null, visual: {}, unclear: [] }; AI.src = r.source;
-  } catch { AI.msg = "사진을 읽지 못했습니다. 사진 파일(JPG, PNG)인지 확인해 주세요."; }
+  } catch (e) { AI.msg = e.status === 400 ? "사진을 읽지 못했습니다. 사진 파일(JPG, PNG)인지 확인해 주세요." : aiWhy(e); }
   AI.busy = false; aiDraw();
 }
 async function photoSave(status) {
@@ -172,7 +191,7 @@ async function lookRead(form) {
     if (!photos.length) throw new Error("none");
     const r = await aiCall("shop_look", { photos });
     AI.look = { vibe: [], display: {}, gaps: [], summary: "", unclear: [], ...(r.out || {}) }; AI.src = r.source;
-  } catch { AI.msg = "사진을 읽지 못했습니다. 사진 파일(JPG, PNG)인지 확인해 주세요."; }
+  } catch (e) { AI.msg = e.status === 400 ? "사진을 읽지 못했습니다. 사진 파일(JPG, PNG)인지 확인해 주세요." : aiWhy(e); }
   AI.busy = false; aiDraw();
 }
 async function lookSave() {
@@ -195,7 +214,7 @@ function drawRead() {
   if (AI.busy) return h + aiBusy("자료를 읽는 중입니다…") + aiFoot();
   if (o) {
     const rows = ["area", "ages", "price", "style"].filter((k) => filled(o[k]));
-    if (!rows.length) h += `<p class="w-note">${AI.src && AI.src !== "ai" ? AI_NOTE : "자료에서 찾은 값이 없습니다. 지역, 손님 나이대, 가격대가 적힌 글이 있으면 다시 올려 주세요."}</p>`;
+    if (!rows.length && !AI.msg) h += `<p class="w-note">${AI.src && AI.src !== "ai" ? AI_NOTE : "자료에서 찾은 값이 없습니다. 지역, 손님 나이대, 가격대가 적힌 글이 있으면 다시 올려 주세요."}</p>`;
     else h += `<form id="ai-read" novalidate><ul class="ai-found">${rows.map((k) => { const q = (o.found || []).find((f) => f.key === k); return `<li><label><input type="checkbox" name="k" value="${k}" checked> <b>${KEY_TEXT[k]}</b> ${esc(valText(k, o[k]))}</label>${q?.quote ? `<small>원문: ${esc(q.quote)}</small>` : `<small>원문 근거 없음: 직접 확인해 주세요</small>`}</li>`; }).join("")}</ul>
       <div class="w-acts"><button type="submit" class="main-btn">맞아요, 폼에 채우기</button></div></form>`;
   }
@@ -209,7 +228,7 @@ async function readStart(files, note) {
     if (note) fd.append("note", note.slice(0, 20000));
     const r = await aiCall("shop_read", fd, true);
     AI.read = r.out || {}; AI.src = r.source;
-  } catch (e) { AI.msg = e.message === "400" ? "올린 파일을 읽을 수 없습니다. 파일 종류(HWP 제외)와 크기(10MB)를 확인해 주세요." : AI_NOTE; AI.read = {}; }
+  } catch (e) { AI.msg = e.message === "400" ? "올린 파일을 읽을 수 없습니다. 파일 종류(HWP 제외)와 크기(10MB)를 확인해 주세요." : aiWhy(e); AI.read = {}; }
   AI.busy = false; aiDraw();
 }
 function readFill(keys) {

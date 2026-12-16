@@ -60,7 +60,7 @@ function aiFacts(p = S) {
     put("대표가 직접 적은 강점", (S.own || []).join(", "));
     put("대표가 직접 적은 브랜드 강점", (DB.brand.own || []).join(", "));
     put("브랜드 이름", DB.site.name);
-    for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k], q.show(v)); }
+    for (const [k, q] of BQ()) { const v = DB.brand[k]; if (v && v !== "skip" && !["site", "email"].includes(k)) put({ motto: "브랜드 한 문장", target: "주 고객", story: "브랜드 이야기", strengths: "브랜드 강점", quote: "대표 한마디", year: "시작한 해" }[k] || q.cap, q.show(v)); }
     return out;
   });
 }
@@ -72,7 +72,7 @@ const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : 
 
 /* 파일에서 정보 채우기 */
 const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv,.jpg,.jpeg,.png,.webp";
-const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해" };
+const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해", ...Object.fromEntries(BPROF.map(([k, n]) => [k, n])) };
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
 const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
