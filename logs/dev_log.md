@@ -316,3 +316,4 @@
 | 2026-12-16 | `so-jung0729` | feat/관리자: AI 실행 단계와 시험 안경원 데이터 보강 | [#327](https://github.com/LLM-Academy/llm-02-p2-team05/pull/327) | [20261216_admin_ai_steps_data.md](conversations/20261216_admin_ai_steps_data.md) |
 | 2026-12-16 | `so-jung0729` | fix/안경원웹: DB 제품의 용도(use)를 제품 종류에서 채움 | [#328](https://github.com/LLM-Academy/llm-02-p2-team05/pull/328) | [20261216_optical_brand_info_use_fill.md](conversations/20261216_optical_brand_info_use_fill.md) |
 | 2026-12-16 | `lovechoi527` | feat/웹: 브랜드 파일 올리기·카탈로그 업로드 화면 정리, 메뉴·스크롤바 다듬기 | [#329](https://github.com/LLM-Academy/llm-02-p2-team05/pull/329) | [20261216_web_brand_polish_followup.md](conversations/20261216_web_brand_polish_followup.md) |
+| 2026-12-16 | `so-jung0729` | docs/시연데이터: 브랜드 소개·상세페이지 문구·로고 연결 시드 추가 | [#330](https://github.com/LLM-Academy/llm-02-p2-team05/pull/330) | [20261216_demo_brand_info_seed.md](conversations/20261216_demo_brand_info_seed.md) |
