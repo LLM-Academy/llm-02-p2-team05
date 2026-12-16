@@ -1508,7 +1508,7 @@ html.pc .home .hv-stage { min-height: 0; }
 .bc .bcards .bf-chips:has(+ input) button[aria-pressed="true"] { background: #e8f1f7; box-shadow: inset 0 0 0 1.5px #51626f; color: #14181b; }
 .bc .bcards .bf-chips button { white-space: nowrap; }
 /* 브랜드 소개 글 칸: 왼쪽 제목 열을 건너 가로 전체를 씁니다 */
-:is(#bcards, #pform) .bf > textarea { width: 100% !important; max-width: none !important; }
+:is(#bcards, #pform) .bf > textarea { width: calc(100% - 32px) !important; max-width: none !important; } /* 왼쪽 들여쓰기 32px만큼 줄여 칸 밖으로 넘치지 않게 */
 .bc .bcards .bf input, .bc .bcards .bf textarea { box-sizing: border-box; } /* 테두리가 칸 밖으로 튀어나오지 않게 */
 .bc .bcards .bf > .in-own:not(.bf-top):not(.bf-hint) { grid-column: 1 / -1; width: 100%; }
 @media (max-width: 720px) { .bc .bcards .bf { grid-template-columns: minmax(0, 1fr); } .bc .bcards .bf-chips { flex-wrap: wrap !important; max-width: 100%; } }

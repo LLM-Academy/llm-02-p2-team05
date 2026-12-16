@@ -127,12 +127,8 @@ function hvGo(p) {
   hvShow(p ? 0 : hvBack);
 }
 // 다른 화면으로 가면 ?p= 를 지워, 다시 왔을 때 첫 화면부터 보이게 합니다. 뒤로 가면 보던 페이지가 나옵니다
-function homeLeave() { homeOff?.(); hvBack = 0; if (hvPage()) history.pushState(null, "", hvURL("")); }
-addEventListener("popstate", () => {
-  if (shared || location.hash) return;
-  if (!document.querySelector(".home")) look("home");
-  hvShow(hvPage() ? 0 : hvBack);
-});
+// 주소는 studio.js routeSync가 ?w= 로 바꾸고, 뒤로 가기는 studio.js routeOpen이 받습니다
+function homeLeave() { homeOff?.(); hvBack = 0; }
 
 function homeWhyHTML() {
   return `<section class="hv-sec" id="h-why" aria-labelledby="hv-why-t"><div class="hv-why"><div><p class="hv-small">만든 이유</p><h2 id="hv-why-t">현장에서 들은 이야기</h2></div>
@@ -753,8 +749,17 @@ function newItem() {
   openItem(i < 0 ? DB.items.push(newProduct()) - 1 : i, "form");
 }
 function act(what, button) {
-  if (what === "new") { if (hasBrand()) return newItem(); brandThenNew = true; return look("brand"); }
-  if (what === "brand-next") { if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto; if (brandThenNew) { brandThenNew = false; return newItem(); } return look("list"); }
+  if (what === "new") { // 제품 추가는 바로 제품 등록으로. 브랜드 정보는 모든 제품에 나중에 들어가므로 먼저 막지 않습니다 (피드백: 제품 보내기를 누르면 브랜드 등록부터 나옴)
+    newItem();
+    if (!hasBrand()) inNote("브랜드 정보는 나중에 내 작업실 › 브랜드 정보에서 적어도 됩니다.");
+    return;
+  }
+  if (what === "brand-next") { // "저장하고 상세페이지 만들기"는 제품 등록(파일 올리기)부터, "저장만 하기"는 내 작업실로
+    if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto;
+    const make = brandThenNew || button?.dataset.v !== "only"; brandThenNew = false; save();
+    if (make) { newItem(); IN.fromBrand = true; return render(); } // 제품 파일 올리기 위에 안내 띠를 둡니다 (inputs.js formHTML)
+    look("list"); return inNote("브랜드 정보를 저장했습니다.");
+  }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
   if (what === "pw-open") { pwOpen = true; pwMsg = null; return look("biz"); }
