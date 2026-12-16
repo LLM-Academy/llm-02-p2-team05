@@ -3,7 +3,7 @@
 - 날짜: 2026-12-16
 - 담당: 이소정
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/서버-group-ui-fields` / [번호는 PR 생성 뒤 확인]
+- 브랜치 / PR: `feat/서버-group-ui-fields` / #396
 
 ## 요청
 - 브랜드 화면 담당자가 `groups.js`를 `/ai/group` 주소에 연결하며 물은 7가지에 답하고, 서버에서 해야 할 일을 구현.
