@@ -112,7 +112,7 @@ function reviewHTML(r) {
   const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
   const none = !prod && !brand && !others.length && !r.photos.length;
   return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}${checkNote(r)}
-    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}
+    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
     ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
     ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
     ${brand ? `<h3>브랜드 정보</h3><ul class="ai-take">${brand}</ul>` : ""}
@@ -133,17 +133,24 @@ async function readStored(list, body) {
     return await callAI("read", body);
   } finally { if (paths.length) await box.remove(paths).catch(() => {}); }
 }
-function readFiles(files) {
-  const of = S, list = [...files].slice(0, 6), body = new FormData(), all = list.reduce((sum, f) => sum + f.size, 0), stored = all > DIRECT && sb && USER;
+// 파일을 읽으러 보냅니다. 합계 4MB가 넘으면 저장소에 올렸다가 읽은 뒤 지웁니다. 일괄 올리기(catalog_bulk.js)도 같은 길을 씁니다 (T2-04).
+async function readUpload(list, note = "") {
+  const big = list.find((f) => f.size > 10_000_000);
+  if (big) throw new Error(`${big.name}: 10MB보다 큽니다.`);
+  if (list.reduce((sum, f) => sum + f.size, 0) > 14_000_000) throw new Error("파일을 모두 더해 14MB까지 올릴 수 있습니다.");
+  const body = new FormData(), stored = list.reduce((sum, f) => sum + f.size, 0) > DIRECT && sb && USER;
   if (!stored) list.forEach((f) => body.append("files", f));
-  if (AI.note.trim()) body.append("note", AI.note);
+  if (note.trim()) body.append("note", note);
+  return stored ? readStored(list, body) : callAI("read", body);
+}
+// 한 번에 6개까지. 넘는 파일은 말없이 버리지 않고 알립니다 (done_criteria_v3 9절 16).
+const READ_MAX = 6;
+function readFiles(files) {
+  const of = S, all = [...files], list = all.slice(0, READ_MAX), over = all.length - list.length;
   return withAI("read", async () => {
-    const big = list.find((f) => f.size > 10_000_000);
-    if (big) throw new Error(`${big.name}: 10MB보다 큽니다.`);
-    if (all > 14_000_000) throw new Error("파일을 모두 더해 14MB까지 올릴 수 있습니다.");
-    const out = await (stored ? readStored(list, body) : callAI("read", body));
+    const out = await readUpload(list, AI.note);
     const order = [...out.glasses].sort((a, b) => (b.view === "front") - (a.view === "front"));
-    AI.read = { ...out, of, at: 0, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
+    AI.read = { ...out, of, at: 0, over, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
   });
 }
 async function takeRead() {
@@ -274,7 +281,7 @@ function recChipsHTML(k, chips, rec, picked, attr) {
 
 /* 요약 */
 function aiSummary() {
-  const of = S, key = kindKey();
+  const of = S, key = factsKey();
   return withAI("summary", async () => {
     of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) };
     aiFrame(of); // 요약의 강점으로 브랜드 공통 틀(순서·말투·방향)을 만듭니다 (실패해도 요약은 그대로)
@@ -354,40 +361,8 @@ function liveTyping(e) {
   }, 1500);
 }
 
-/* 유형(카테고리) 추천: 요약 카드를 보고 안경 전문·패션몰·종합몰 가운데 하나를 추천합니다. 고르는 것은 대표님입니다.
-   제품 정보가 바뀔 때만 다시 묻고, 실패하면 추천 없이 세 유형을 그대로 보여 줍니다. */
-const kindKey = (p = S) => withProduct(p, () => JSON.stringify(aiFacts()));
-function aiKind() {
-  const of = S, key = kindKey(of), x = of.kindAI;
-  if (x?.key === key) return x.pick ? x : null;
-  if (!AI.text || demo || AI.busy.kind || AI.busy.summary) return null; // 요약이 끝난 뒤 그 강점으로 묻습니다
-  withAI("kind", async () => {
-    try {
-      const sum = of.sum?.key === key ? of.sum : null;
-      const out = await callAI("kind", { facts: aiFacts(of), strengths: (sum?.strengths || []).map(({ name, evidence }) => ({ name, evidence })), nature: sum?.nature || "" });
-      of.kindAI = { key, ...out };
-    } catch (e) { of.kindAI = { key }; throw e; } // 실패해도 같은 정보로 다시 부르지 않음
-    save();
-  });
-  return null;
-}
-
-/* 판매처 추천: 제품 하나를 보낼 때, 판매처 고르기 화면을 열면 그 유형의 후보를 AI가 고릅니다. 답이 오기 전과 실패했을 때는 정해진 규칙으로 보여 줍니다. */
-const shopAsked = new Set();
-function aiShops() {
-  if (!AI.text || demo) return null;
-  const w = wants(), list = shopPool();
-  const key = JSON.stringify([aiFacts(), S.kind, w, list.map((x) => x.id)]), got = AI.shops[key];
-  if (got || !list.length) return got || null;
-  if (!shopAsked.has(key)) {
-    shopAsked.add(key);
-    callAI("shops", {
-      facts: aiFacts(), wants: { 유형: kindName(), 가격대: label(PRICES, w.price), 나이대: labels(TARGETS, w.ages), 스타일: labels(STYLES, myStyle()) },
-      shops: list.slice(0, 50).map(shopRow), // 서버는 50곳까지 받습니다. 매장 이름은 보내지 않습니다 (shopRow: match.js)
-    }).catch(() => ({ picks: [], failed: true })).then((r) => { AI.shops[key] = r; if (view === "send" && DB.send?.at === 2) render(); });
-  }
-  return { wait: true, picks: [] };
-}
+/* 요약·강점이 어느 제품 정보로 만든 것인지 가르는 키 (정보가 바뀌면 다시 만듭니다) */
+const factsKey = (p = S) => withProduct(p, () => JSON.stringify(aiFacts()));
 
 /* 홍보물 글과 말로 고치기 */
 // 검수 AI(서버 review.py)의 결과. 모든 AI 답에 dropped(뺀 글과 이유)와 checked(검수했는지)가 옵니다.
@@ -429,7 +404,7 @@ function aiDesign(note = "") {
   return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
     const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
-    const brief = briefOf(of) || await aiPlan(of), frame = DB.frame || null, { key: _k, ...analysis } = of.analysis || {}; // 기획안·공통 틀·사진 분석이 있으면 구역 순서와 분위기를 따릅니다
+    const brief = briefOf(of) || await aiPlan(of), frame = DB.frame || null, { key: _k, ...analysis } = of.analysis || {}; // 기획안(A5)이 있어야 서버가 구역(data-block)을 붙인 HTML(A7)을 돌려줍니다. 기획안·공통 틀·사진 분석은 구역 순서와 분위기를 따릅니다
     const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask, ...(brief ? { brief } : {}), ...(frame ? { frame } : {}), ...(of.analysis ? { analysis } : {}) }, (x) => liveNote(j, x));
     const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
     if (!first && of === S && of.kind === kind) keepUndo();
@@ -439,8 +414,9 @@ function aiDesign(note = "") {
       of.look = next; of.lookWhy = r.why; of.lookMissed = r.missed;
     });
     ED.loose = null;
+    const noBlocks = r.html && !r.blocks?.length ? "구역 표기가 없는 디자인이라 구역 단위로 옮기지 못합니다. 홍보 기획안을 만든 뒤 다시 생성해 주세요." : "";
     const flagged = r.dropped?.length ? `검수 AI가 근거를 확인하지 못한 글이 있습니다. 고쳐 주세요: ${r.dropped.map((x) => `"${x.text}"(${x.why})`).join(", ")}` : "";
-    of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`, flagged, r.checked === false && "다만 AI 검수를 하지 못했으니 페이지 글을 한 번 더 봐 주세요."].filter(Boolean).join(" ") });
+    of.log.push({ who: "agent", text: [r.why, r.missed && `못 한 것: ${r.missed}`, noBlocks, flagged, r.checked === false && "다만 AI 검수를 하지 못했으니 페이지 글을 한 번 더 봐 주세요."].filter(Boolean).join(" ") });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
 function aiRevise(text) {

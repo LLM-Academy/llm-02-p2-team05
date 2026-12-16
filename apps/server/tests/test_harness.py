@@ -112,8 +112,12 @@ def _fake_main(tmp_path, *extra):
     def answer(q):
         return httpx.Response(200, json=GOOD["/" + q.url.path.lstrip("/")])
     out, ai = tmp_path / "harness.json", tmp_path / "harness-out.json"
-    extra = extra or ("--only", "T2,T3,T4,T5,T8,T9")  # T1은 입력마다 다른 답이 있어야 해 GOOD 하나로는 채점하지 않음 (test_t1_match.py)
-    status = h.main(["--target", "https://x.vercel.app", "--out", str(out), "--ai-out", str(ai), *extra], httpx.MockTransport(answer))
+    default, extra = not extra, extra or ("--only", "T2,T3,T4,T5,T8,T9")  # T1은 입력마다 다른 답이 있어야 해 GOOD 하나로는 채점하지 않음 (test_t1_match.py)
+    with pytest.MonkeyPatch.context() as mp:
+        if default:  # T2 파일 읽기·사진 시험은 시험마다 다른 답이 있어야 해 GOOD 하나로는 채점하지 않음 (test_t2_read.py)
+            real = h.load
+            mp.setattr(h, "load", lambda *a, **k: (lambda d: d | {"cases": [c for c in d["cases"] if c.get("route") not in ("/ai/read", "/ai/look")]})(real(*a, **k)))
+        status = h.main(["--target", "https://x.vercel.app", "--out", str(out), "--ai-out", str(ai), *extra], httpx.MockTransport(answer))
     return status, json.loads(out.read_text(encoding="utf-8")), json.loads(ai.read_text(encoding="utf-8"))
 
 

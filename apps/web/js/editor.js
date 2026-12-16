@@ -502,12 +502,18 @@ function moveBlock(i, d) {
   const doc = blockDoc(), tops = blockTops(doc), a = tops[i], b = tops[i + d];
   if (!a || !b) return;
   if (d > 0) b.after(a); else b.before(a);
-  change(() => { S.look = { ...S.look, html: doc.body.innerHTML }; });
+  commitBlockDoc(doc);
+}
+// 고친 구역 HTML을 디자인에 넣습니다. 공유 링크가 쓰는 z도 새로 만듭니다 (그대로 두면 링크가 옛 모습을 보여 줌)
+function commitBlockDoc(doc) {
+  const html = doc.body.innerHTML, of = S;
+  change(() => { S.look = { ...S.look, html }; });
+  packFree(S.look.css, html).then((z) => { if (S === of && S.look?.html === html) { S.look.z = z; save(); } });
 }
 function blockHTML() {
   const keys = blockKeys();
   if (keys.length < 2 || keys.some((k) => !/^[a-z][a-z0-9_]{0,20}$/.test(k))) return "";
-  return `<ol class="ed-blocks" aria-label="구역 순서">${keys.map((k, i) => `<li><span>${esc(BLOCK_NAMES[k.replace(/\d+$/, "")] || k)}</span><button type="button" data-ed="blk:${i}:-1" aria-label="${esc(BLOCK_NAMES[k] || k)} 위로"${i ? "" : " disabled"}>▲</button><button type="button" data-ed="blk:${i}:1" aria-label="${esc(BLOCK_NAMES[k] || k)} 아래로"${i < keys.length - 1 ? "" : " disabled"}>▼</button></li>`).join("")}</ol>`;
+  return `<ol class="ed-blocks" aria-label="구역 순서">${keys.map((k, i) => `<li><span>${esc(BLOCK_NAMES[k.replace(/\d+$/, "")] || k)}</span><button type="button" data-ed="btxt:${i}" aria-label="${esc(BLOCK_NAMES[k.replace(/\d+$/, "")] || k)} 글 고치기">글</button><button type="button" data-ed="bpic:${i}" aria-label="${esc(BLOCK_NAMES[k.replace(/\d+$/, "")] || k)} 사진 바꾸기">사진</button><button type="button" data-ed="blk:${i}:-1" aria-label="${esc(BLOCK_NAMES[k] || k)} 위로"${i ? "" : " disabled"}>▲</button><button type="button" data-ed="blk:${i}:1" aria-label="${esc(BLOCK_NAMES[k] || k)} 아래로"${i < keys.length - 1 ? "" : " disabled"}>▼</button></li>`).join("")}</ol>`;
 }
 
 // 고른 요소를 고치는 도구 줄
@@ -593,6 +599,7 @@ function edAct(what) {
   if (what === "approve") return approvePage();
   if (what === "cat-done") return catEditDone();
   if (what === "loose") return loosen();
+  if (what.startsWith("btxt:") || what.startsWith("bpic:")) return openBlockEdit(Number(what.slice(5)), what.slice(1, 4) === "txt" ? "text" : "photo");
   if (what.startsWith("blk:")) { const [, i, d] = what.split(":"); return moveBlock(Number(i), Number(d)); }
   if (what === "reset") { if (confirm("직접 고친 것을 모두 지우고 AI가 만든 처음 상태로 돌릴까요?")) change(() => { myEdit(); editHost().edit[tabNow()] = blankEdit(); }); return; }
   if (["in", "out", "fit"].includes(what)) {

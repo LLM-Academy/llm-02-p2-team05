@@ -372,7 +372,8 @@
    ],
    "case_names": [
     "page_list",
-    "page_reopen_same"
+    "page_reopen_same",
+    "agent_path_match_page_catalog"
    ],
    "rule": "10/10",
    "importance": "must",
@@ -545,7 +546,8 @@
     "EO"
    ],
    "case_names": [
-    "mall_publish_then_listed"
+    "mall_publish_then_listed",
+    "mall_listed_after_publish"
    ],
    "rule": "10/10",
    "importance": "must",
@@ -725,7 +727,7 @@
    ],
    "rule": "10/10",
    "importance": "must",
-   "ready": false,
+   "ready": true,
    "track": "T8"
   },
   {
@@ -740,7 +742,7 @@
    ],
    "rule": ">=8/10+no_critical",
    "importance": "must",
-   "ready": false,
+   "ready": true,
    "track": "T8"
   },
   {

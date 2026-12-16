@@ -79,6 +79,7 @@
 .wt button:focus-visible { outline: 3px solid #51626f; outline-offset: -3px; }
 .wt em { font-style: normal; font-size: 15px; color: #525557; }
 .wt-row { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; } .wt-row::-webkit-scrollbar { display: none; }
+.wt-row button { border-radius: 0; } /* 밑줄은 직선으로 */
 .wt-row button:hover { color: #14181b; box-shadow: inset 0 -3px 0 #c4cbcf; }
 .wt-row [aria-current] { color: #14181b; font-weight: 700; box-shadow: inset 0 -3px 0 #51626f; } .wt [aria-current] em { color: #14181b; }
 .wt-dot { width: 8px; height: 8px; border-radius: 50%; background: #b4531f; }

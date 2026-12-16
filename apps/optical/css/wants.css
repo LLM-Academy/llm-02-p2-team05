@@ -70,3 +70,4 @@ dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
 .cp .reason { margin: 4px 0; }
 .cp .plain { background: none; border: 0; color: var(--sub); text-decoration: underline; cursor: pointer; }
 .cp .w-note { color: var(--sub); font-size: 15px; }
+.cp .cp-bp { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line, #d8d8d8); border-radius: 999px; color: var(--sub); font-size: 12px; }

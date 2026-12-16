@@ -1,8 +1,8 @@
 // 안경원과 주고받기: 판매처에 보낼 글과 받은 문의. 보내는 화면은 send_flow.js. 표와 권한은 apps/server/sql/proposals_v1.sql에 있습니다.
 // 남이 적은 글(안경원 이름, 문의)을 보여 주므로 화면에 넣을 때 모두 esc()를 거칩니다.
-const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], at: 0 }; // state: idle, wait, ok, none(표 없음), fail
+const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], notes: {}, at: 0 }; // state: idle, wait, ok, none(표 없음), fail
 let MK = { ...NO_MARKET };
-let askTab = "all", askOpen = "", askErr = "";
+let askTab = "all", askOpen = "", askErr = "", digestBusy = false, digestMsg = ""; // digest*: 받은 문의 AI 정리 (서버 /ai/inquiry_digest)
 let askKind = "shop"; // 문의 페이지의 탭: shop(안경원), mall(도매몰)
 let askShopId = ""; // 안경원 소통 목록에서 고른 안경원 (빈 값이면 전체)
 const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind && (!askShopId || x.shop_id === askShopId));
@@ -66,19 +66,21 @@ async function loadMarket(force) {
   if (!sb || !USER || role() !== "maker" || MK.state === "wait" || (!force && Date.now() - MK.at < 3e4)) return;
   const id = USER.id, now = { ...MK, state: "wait" };
   MK = now;
-  const [shops, sent, asks] = await Promise.all([
+  const [shops, sent, asks, notes] = await Promise.all([
     loadShops(),
     sb.from("proposals").select("id,shop_id,item_key,item,message,sent_at,seen_at").eq("maker_id", id),
     sb.from("inquiries").select("id,shop_id,item_key,item,color,message,contact,created_at,seen_at,replied_at,shops(name,area)").eq("maker_id", id).order("created_at", { ascending: false }).limit(200),
-  ]).catch((error) => [{ error }, {}, {}]);
+    sb.from("inquiry_notes").select("inquiry_id,summary,priority,urgency,intent").eq("brand_id", id).limit(500), // 이미 정리해 둔 것: AI를 부르지 않고 읽음. 표가 없으면 비워 둠
+  ]).catch((error) => [{ error }, {}, {}, {}]);
   if (USER?.id !== id || MK !== now) return; // 묻는 사이에 로그아웃함
   const e = shops.error || sent.error || asks.error;
   // PGRST205·42P01: 표가 아직 없음
   MK = e ? { ...MK, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", at: Date.now() }
-    : { state: "ok", at: Date.now(), shops: shops.data.filter((x) => x.id !== id), sent: sent.data, asks: asks.data };
+    : { state: "ok", at: Date.now(), shops: shops.data.filter((x) => x.id !== id), sent: sent.data, asks: asks.data, notes: noteMap(notes.data) };
   if (view === "sent" || view === "match" || (view === "send" && document.activeElement?.id !== "sf-text")) return render(); // 판매처 고르기는 안경원 목록을 받아야 그릴 수 있음. 글을 적는 중이면 그대로 둡니다
   paintMarket();
 }
+const noteMap = (rows) => Object.fromEntries((Array.isArray(rows) ? rows : []).map((n) => [n.inquiry_id || n.id, { summary: n.summary || "", priority: n.priority ?? null, urgency: n.urgency || "unknown", intent: n.intent || {} }]));
 function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; }
 // 전체를 다시 그리면 적던 글이 사라지므로, 이 파일이 맡은 칸만 다시 그립니다.
 function paintMarket() {
@@ -103,13 +105,28 @@ function contactHTML(text) {
   return /^[0-9+()\s-]+$/.test(t) && tel.length >= 8 ? `<a href="tel:${esc(tel)}">${esc(t)}</a>` : esc(t);
 }
 const dayText = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("ko-KR", { month: "long", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
+// AI 정리(서버 inquiry_digest): 요약·우선순위·기한·물은 것. 안경원이 쓴 글에서 읽은 값이라 모두 esc()를 거칩니다
+const noteChip = (n) => `<span class="ask-pri" data-pri="${Number(n.priority) || 0}">${n.priority ? `우선 ${Number(n.priority)}` : ""}${n.urgency === "high" ? " · 기한 있음" : ""}</span>`;
+const noteHTML = (n) => `<div class="ask-note"><p><b>AI 정리</b> ${esc(n.summary)}</p>${(n.intent?.questions || []).length ? `<p>물은 것: ${n.intent.questions.map(esc).join(" / ")}</p>` : ""}${n.intent?.reason ? `<p class="note">${esc(n.intent.reason)}</p>` : ""}</div>`;
+async function digestAsks() {
+  if (digestBusy || demo || !sb || !AI.text) return;
+  digestBusy = true; digestMsg = askErr = ""; paintMarket();
+  try {
+    const out = await callAI("inquiry_digest", { limit: 60 });
+    MK.notes = { ...MK.notes, ...noteMap(out.notes.filter((n) => n.priority != null)) };
+    digestMsg = out.source === "fallback" ? "AI가 답하지 못해 간단히 정리했습니다. 저장하지 않았습니다." : out.asked ? `${out.asked}건을 새로 정리했습니다.` : "새로 정리할 문의가 없습니다.";
+  } catch (e) { askErr = e.message; }
+  digestBusy = false; paintMarket();
+}
 function asksHTML(page = false) {
   const n = newAsks(), count = (k) => askRows().filter((x) => askState(x) === k).length;
-  const list = page && askTab !== "all" ? askRows().filter((x) => askState(x) === askTab || x.id === askOpen) : page ? askRows() : askRows().slice(0, 3);
+  const byPri = (a, b) => (MK.notes?.[a.id]?.priority ?? 9) - (MK.notes?.[b.id]?.priority ?? 9); // 정리한 문의는 우선순위 순, 나머지는 받은 순서 그대로
+  const rows = Object.keys(MK.notes || {}).length ? [...askRows()].sort(byPri) : askRows();
+  const list = page && askTab !== "all" ? rows.filter((x) => askState(x) === askTab || x.id === askOpen) : page ? rows : rows.slice(0, 3);
   const row = (x) => {
-    const st = askState(x), name = x.shops?.name || "안경원", want = x.message || "샘플을 보고 싶습니다.";
-    return `<li class="${st === "new" ? "new" : ""}"><details data-ask="${esc(x.id)}"${askOpen === x.id ? " open" : ""}><summary><span class="ask-av" aria-hidden="true">${esc([...name][0])}</span><span class="ask-who"><b>${esc(name)}</b><small>${x.shops?.area ? `<span class="ask-where">${esc(x.shops.area)} · </span>` : ""}${esc(x.item)}</small><span class="ask-peek">${esc(want)}</span></span><span class="ask-when">${dayText(x.created_at)}</span><span class="state${st === "done" ? "" : " info"}">${ASK_STATE[st]}</span></summary>
-      <div class="ask-body"><p>${esc(want)}</p>${x.color ? `<p>보고 싶은 색: ${esc(x.color)}</p>` : ""}<p class="ask-mail">답장할 곳: ${contactHTML(x.contact)}</p><p class="acts"><button type="button" class="${st === "done" ? "sub" : "main"}" data-mk="reply" data-id="${esc(x.id)}">${st === "done" ? "답장 전으로 되돌리기" : "답장했어요"}</button></p></div></details></li>`;
+    const st = askState(x), name = x.shops?.name || "안경원", want = x.message || "샘플을 보고 싶습니다.", nt = MK.notes?.[x.id];
+    return `<li class="${st === "new" ? "new" : ""}"><details data-ask="${esc(x.id)}"${askOpen === x.id ? " open" : ""}><summary><span class="ask-av" aria-hidden="true">${esc([...name][0])}</span><span class="ask-who"><b>${esc(name)}</b><small>${x.shops?.area ? `<span class="ask-where">${esc(x.shops.area)} · </span>` : ""}${esc(x.item)}</small><span class="ask-peek">${esc(nt?.summary || want)}</span>${nt ? noteChip(nt) : ""}</span><span class="ask-when">${dayText(x.created_at)}</span><span class="state${st === "done" ? "" : " info"}">${ASK_STATE[st]}</span></summary>
+      <div class="ask-body">${nt ? noteHTML(nt) : ""}<p>${esc(want)}</p>${x.color ? `<p>보고 싶은 색: ${esc(x.color)}</p>` : ""}<p class="ask-mail">답장할 곳: ${contactHTML(x.contact)}</p><p class="acts"><button type="button" class="${st === "done" ? "sub" : "main"}" data-mk="reply" data-id="${esc(x.id)}">${st === "done" ? "답장 전으로 되돌리기" : "답장했어요"}</button></p></div></details></li>`;
   };
   const none = (title, text) => `<div class="ask-none"><span class="ask-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b>${title}</b>${text ? `<p>${text}</p>` : ""}</div>`;
   const tabs = page && askRows().length ? `<div class="ask-tabs bf-chips" role="group" aria-label="나눠 보기">${[["all", "전체", askRows().length], ...["new", "seen", "done"].map((k) => [k, ASK_STATE[k], count(k)])].map(([k, t, c]) => `<button type="button" data-mk="tab" data-id="${k}" aria-pressed="${askTab === k}">${t} ${c}</button>`).join("")}</div>` : "";
@@ -117,8 +134,9 @@ function asksHTML(page = false) {
     : askRows().length ? none(ASK_EMPTY[askTab] || "문의가 없습니다")
     : MK.state === "ok" ? none("아직 받은 문의가 없습니다", "'새로 보내기'에서 안경원에 제안을 보내면, 샘플 문의가 여기에 쌓입니다.")
     : none("아직 받은 문의가 없습니다", marketNote());
+  const dg = page && !demo && AI.text && askRows().length ? `<p class="acts"><button type="button" class="sub" data-mk="digest"${digestBusy ? " disabled" : ""}>${digestBusy ? "정리하는 중..." : "✦ AI로 문의 정리하기"}</button>${digestMsg ? ` <span class="note" role="status">${esc(digestMsg)}</span>` : ""}</p>` : "";
   return `<section class="asks" id="asks" data-page="${page ? 1 : 0}"${page ? "" : ' aria-labelledby="asks-t"'}>${page ? "" : `<div class="asks-head"><h2 id="asks-t">받은 문의${n ? ` <em>${n}</em>` : ""}</h2>${askRows().length ? `<button type="button" class="link" data-look="asks">전체 보기</button>` : ""}</div>`}
-    ${tabs}${askErr ? `<p class="error" role="alert">${esc(askErr)}</p>` : ""}${body}${retryHTML()}</section>`;
+    ${dg}${tabs}${askErr ? `<p class="error" role="alert">${esc(askErr)}</p>` : ""}${body}${retryHTML()}</section>`;
 }
 const asksPageHTML = () => `<div class="wide"><div class="head"><h1>받은 문의</h1></div><p class="tip">답장은 안경원이 남긴 연락처로 직접 해 주세요. 답장한 뒤 "답장했어요"를 눌러 두면 구분하기 쉽습니다.</p>${asksHTML(true)}</div>`;
 async function saveAsk(id, patch) {
@@ -178,6 +196,7 @@ function startMarket() {
     if (!b) return;
     const { mk, id } = b.dataset;
     if (mk === "retry") { MK.state = "idle"; paintMarket(); loadMarket(true); }
+    if (mk === "digest") digestAsks();
     if (mk === "tab") { askTab = id; askOpen = ""; paintMarket(); document.querySelector(`[data-mk="tab"][data-id="${id}"]`)?.focus(); }
     if (mk === "reply") { const x = MK.asks.find((y) => y.id === id), now = new Date().toISOString(); if (x) saveAsk(id, { seen_at: x.seen_at || now, replied_at: x.replied_at ? null : now }); }
   });

@@ -212,6 +212,7 @@ async function catPhoto(src) {
   if (!src) return "";
   try {
     const img = new Image();
+    if (!src.startsWith("data:")) img.crossOrigin = "anonymous"; // 견본 사진은 다른 주소라 이것이 없으면 캔버스가 막혀 사진이 안 감 (T4-03)
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
     const k = Math.min(1, 768 / Math.max(img.width, img.height)), cv = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) }), cx = cv.getContext("2d");
     cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);

@@ -3,7 +3,7 @@
 // [키, 이름, 묶음 안 메뉴]
 const MENU_MAIN = [
   ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
-  ["ship", "보내기", [["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
+  ["ship", "보내기", [["groups", "안경원 그룹"], ["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
 ];
 const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
@@ -12,13 +12,13 @@ const MENU_IC = {
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
   match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
   biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
-  propose: "M4 12l16-8-5 16-4-6zM11 14l9-10", upload: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M12 17v-6M9.500 13.500L12 11l2.500 2.500",
+  propose: "M4 12l16-8-5 16-4-6zM11 14l9-10", groups: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c.6-.3 1.300-.5 2-.5 3 0 6 2 6 5", upload: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M12 17v-6M9.500 13.500L12 11l2.500 2.500",
   set: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.400-2.300.9a7 7 0 0 0-2.100-1.200L14 3h-4l-.5 2.600a7 7 0 0 0-2.100 1.200l-2.300-.9-2 3.400 2 1.500a7 7 0 0 0 0 2.400l-2 1.500 2 3.400 2.300-.9a7 7 0 0 0 2.100 1.200L10 21h4l.5-2.600a7 7 0 0 0 2.100-1.200l2.300.9 2-3.400-2-1.500q.1-.6.1-1.200z",
 };
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
-const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall", "groups"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
 // 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)
 let menuOpen = {};

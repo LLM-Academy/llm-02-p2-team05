@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -53,7 +53,7 @@ const Q = {
   colors: { cap: "색상", ask: "어떤 색이 있나요?", hint: "여러 개를 고를 수 있습니다.", chips: COLORS, multi: true, parse: (t) => { const v = COLORS.filter((c) => t.includes(c[1])).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 검정, 은색, 브라운, 금색, 네이비만 됩니다.", place: "예: 검정, 은색" },
   pride: { cap: "자랑할 점", ask: "이 안경의 자랑할 점은 무엇인가요?", hint: "편하게 고르세요. 바이어가 안 믿을 말은 같이 다듬겠습니다.", chips: PRIDES, multi: true, parse: (t) => { const v = [["light", /가벼|가볍/], ["flex", /탄성|유연/], ["skin", /피부|알레르기/], ["unbreak", /부러|튼튼/]].filter((c) => c[1].test(t)).map((c) => c[0]); return v.length ? v : null; }, retry: "시안에서는 가벼움, 탄성, 피부, 튼튼함만 알아듣습니다.", place: "예: 가볍고 탄성이 좋아요", show: (v) => (v.length ? labels(PRIDES, v) : "쓸 말 없음") },
   origin: { cap: "원산지", ask: "안경다리에 원산지가 어떻게 찍혀 있나요?", hint: "한국산 기준을 확인한 경우에만 Made in Korea라고 씁니다.", chips: ORIGINS, parse: () => null, retry: "잘못 쓰면 문제가 될 수 있어 위 세 가지 중에서 골라 주세요.", place: "위에서 골라 주세요", show: (v) => ({ ok: "Made in Korea", unsure: "기준 확인 필요", no: "문구 쓰지 않음" })[v] },
-  year: { cap: "시작한 해", ask: "브랜드는 몇 년에 시작했나요?", chips: [["2005", "2005년"]], parse: (t) => { const n = num(t, 1940, 2026); return n && String(n); }, retry: "'20년 넘게' 대신 연도로 알려 주세요. 예: 2005", place: "예: 2005", show: (v) => v + "년" },
+  year: { cap: "시작한 해", ask: "브랜드는 몇 년에 시작했나요?", chips: [["2005", "2005년"]], parse: (t) => { const n = num(t, 1940, new Date().getFullYear() + 1); return n && String(n); }, retry: "'20년 넘게' 대신 연도로 알려 주세요. 예: 2005", place: "예: 2005", show: (v) => v + "년" },
   story: { cap: "브랜드 이야기", ask: "왜 우리 브랜드를 시작하셨나요?", hint: "한 번 답하면 모든 제품에 들어갑니다.", chips: STORIES, parse: (t) => t.slice(0, 200), place: "다른 이유면 편하게 적어 주세요" },
   price: { cap: "가격대", ask: "손님이 사는 가격은 어느 정도인가요?", hint: "판매처를 추천할 때 씁니다.", chips: PRICES, parse: (t) => { const n = num(t.replace(/,/g, ""), 1, 10000000); if (!n) return null; const man = n >= 1000 ? n / 10000 : n; return man < 10 ? "low" : man <= 20 ? "mid" : "high"; }, retry: "숫자로 적어 주세요. 예: 15만 원", place: "예: 15만 원" },
   moq: { cap: "최소 주문", ask: "첫 주문은 몇 장부터 받나요?", chips: [["30", "30장"], ["50", "50장"], ["100", "100장"], ASK], parse: (t) => { const n = num(t, 1, 10000); return n && String(n); }, retry: "숫자로 적어 주세요. 예: 30", place: "예: 30", show: (v) => (v === "ask" ? "문의 때 안내" : v + "장") },
@@ -88,8 +88,9 @@ let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않�
 const OLD_KIND = { mall: "general", optician: "optician", kids: "optician", select: "fashion", us: "optician", jp: "optician" };
 function oldShop(x) {
   // "set"(팔 곳이 이미 정해져 있음)은 없어진 유형입니다. 만든 글과 승인이 남도록 안경 전문으로 옮깁니다.
-  const kind = (x.kind === "set" ? "optician" : x.kind) || OLD_KIND[x.shop] || "";
-  return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "type" } : {}) };
+  const old = (x.kind === "set" ? "optician" : x.kind) || OLD_KIND[x.shop] || "", kind = old && ONLY_KIND; // 유형은 안경 전문 하나만 남았습니다
+  if (old && old !== ONLY_KIND && x.vers?.[ONLY_KIND]) { const { [ONLY_KIND]: mine, ...rest } = x.vers; return { ...mine, vers: { ...rest, [old]: kvSnap(x) }, kind, step: x.step === "type" ? "page" : x.step }; } // 안경 전문 장이 따로 있으면 그것을 보는 장으로
+  return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "info" } : {}) };
 }
 function loadDB() {
   DB = { items: [fresh()], at: 0, brand: {}, site: {}, sent: [], send: null };
@@ -121,7 +122,7 @@ const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, 
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
 // 홍보물은 유형을 고른 뒤에 엽니다. 보내기는 승인한 뒤에 (send_flow.js)
-const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (step === "type" || !!S.kind));
+const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && true);
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
 const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
@@ -245,8 +246,9 @@ function go(step) {
   if (!canOpen(step)) step = "info";
 
   if (step !== "page") DT.edit = false;
-  // 첫 상세페이지는 유형을 묻지 않고 가장 잘 맞는 곳으로 바로 만듭니다. 다른 유형은 만든 뒤에 더합니다
-  if (step === "type" && !demo && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [bestKind(S)]);
+  // 유형을 고르지 않습니다: 상세페이지가 아직 없으면 안경 전문 한 장을 바로 만들어 엽니다
+  if (["type", "page"].includes(step) && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [ONLY_KIND]);
+  if (step === "type") step = "page";
   view = null; S.step = step; error = ""; picked = [];
   if (step === "info") next();
   render();
@@ -430,7 +432,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
@@ -646,7 +648,7 @@ if (location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.okPage = pageKey();
   kvDemo(demoScreen); sfDemo(demoScreen);
-  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 }

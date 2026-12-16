@@ -110,7 +110,17 @@ const matchMissing = (p) => [!PRICES.some((x) => x[0] === p.a.price) && "안경 
 // 키에는 안경원 목록(번호와 적은 값)도 들어갑니다: 안경원이 늘거나 줄거나 매장 정보를 고치면 "다시 매칭" 안내가 뜹니다 (T1-07)
 const matchKey = (p) => sfHash(JSON.stringify([matchInput(p), matchPool().map(shopRow)]));
 const matchOf = (p) => (p.id && DB.match?.[p.id]) || null;
-const matchKeep = (p, said, ai) => { (DB.match ||= {})[mlId(p)] = { key: matchKey(p), ai, said }; };
+const matchKeep = (p, said, ai, srv = {}) => { (DB.match ||= {})[mlId(p)] = { key: matchKey(p), ai, said, srv }; };
+// 서버 /ai/match(C1) 결과: 카드별 맞음을 합친 final 점수. 등록한 안경원(번호가 uuid)만, 한 번에 10곳. 안경원 웹도 같은 값(match_results.final)을 읽습니다
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function matchServer(p, pool) {
+  const out = {}, ids = pool.map((x) => x.id).filter((i) => UUID.test(i));
+  if (!ids.length || demo || !sb) return out;
+  for (let i = 0; i < ids.length; i += 10) {
+    for (const r of (await callAI("match", { product_id: mlId(p), shop_ids: ids.slice(i, i + 10) })).shops) if (r.judged) out[r.id] = { final: r.final, base: r.fit_base, interest: r.interest, best: r.best_want_id, why: r.reason };
+  }
+  return out;
+}
 // 맞는 조건이나 문의가 있는 곳이 앞. 그 안에서는 안경→안경원, 안경원→안경 두 값의 조화평균 순
 function matchRows(p) {
   const got = matchOf(p);
@@ -120,23 +130,20 @@ function matchRows(p) {
     const crits = matchCrits(p, x), asked = MK.asks.some((q) => q.shop_id === x.id), said = got.said?.[x.id];
     const to = rank.get(`s:${x.id}`) || 0, back = to ? (to * matchDegree(g, me)) / matchDegree(g, `s:${x.id}`) : 0; // 방향 없는 그래프에서는 반대쪽 값을 이렇게 구함
     const same = matchStock(p, x).filter((c) => c.hits.length), matched = asked || same.length > 0 || crits.some((c) => c.ok);
-    return { id: x.id, x, crits, same, asked, matched, score: to ? (2 * to * back) / (to + back) : 0, fit: matched ? "맞음" : "조건 다름", reason: said?.reason || "", unknown: said?.unknown || "" };
-  }).sort((a, b) => b.matched - a.matched || b.score - a.score);
+    const srv = got.srv?.[x.id];
+    return { id: x.id, x, crits, same, asked, matched, srv, score: to ? (2 * to * back) / (to + back) : 0, fit: matched ? "맞음" : "조건 다름", reason: srv?.why || said?.reason || "", unknown: said?.unknown || "" };
+  }).sort((a, b) => b.matched - a.matched || (b.srv?.final ?? -1) - (a.srv?.final ?? -1) || b.score - a.score);
 }
 
 async function matchRun(p) {
   if (matchBusy || matchMissing(p).length) return;
   matchBusy = true; matchErr = matchOpen = matchNeed = "";
   render();
-  const base = matchInput(p), pool = matchPool(), said = {};
-  let ai = false;
-  if (AI.text && !demo) {
-    try {
-      for (let i = 0; i < pool.length; i += 50) for (const r of (await callAI("shops", { ...base, shops: pool.slice(i, i + 50).map(shopRow) })).picks) if (r.judged !== false) said[r.id] = { needs: r.needs, see: r.see, reason: r.reason, unknown: r.unknown }; // 서버는 한 번에 50곳. AI가 판단하지 못한 곳(judged:false)은 점수도 선도 만들지 않음
-      ai = true;
-    } catch (e) { matchErr = e.message; }
-  }
-  matchKeep(p, said, ai);
+  const pool = matchPool(), said = {}; // 점수는 서버 /ai/match(안경원 웹과 같은 match_results.final)만 씁니다. 옛 /ai/shops는 더 부르지 않습니다
+  let srv = {};
+  if (AI.text && !demo) { try { srv = await matchServer(p, pool); } catch (e) { matchErr = e.message; } } // 실패해도 기존 매칭 결과는 그대로 보여 줌
+  const ai = Object.keys(srv).length > 0;
+  matchKeep(p, said, ai, srv);
   matchBusy = false;
   save();
   if (view === "match") render();
@@ -167,7 +174,7 @@ function matchRowHTML(p, r, at) {
   const act = !r.matched ? `<span class="mt-no">맞는 조건 없음</span>`
     : sent ? `<span class="mt-no">보냄</span>`
     : `<button type="button" class="main" data-mt="send" data-v="${id}">제안하기</button>`;
-  return `<li class="mt-row${r.matched ? "" : " off"}"><div class="mt-top"><span class="mt-rank">${r.matched ? at + 1 : ""}</span><span class="mt-name"><strong>${esc(x.name)}</strong><small>${esc(x.what)}</small></span>
+  return `<li class="mt-row${r.matched ? "" : " off"}"><div class="mt-top"><span class="mt-rank">${r.matched ? at + 1 : ""}</span><span class="mt-name"><strong>${esc(x.name)}</strong><small>${esc(x.what)}</small>${r.srv ? `<small class="mt-final" title="카드별 맞음과 문의 이력을 합친 점수">점수 ${Number(r.srv.final)}${r.srv.interest ? ` (문의 +${Number(r.srv.interest)})` : ""}</small>` : ""}</span>
       <button type="button" class="mt-i" data-mt="why" data-v="${id}" aria-expanded="${open}" aria-label="${esc(x.name)} 매칭 이유">i</button>${act}</div>
     ${open ? matchWhyHTML(r) : ""}
     ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 안경 전문용 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "보고 승인하기" : "만들기"}</button></div>` : ""}</li>`;

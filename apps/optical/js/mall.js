@@ -96,18 +96,27 @@ async function loadMall(force) {
   if (!sb || !USER || !joined() || MD.state === "wait" || (MD.state !== "idle" && !force)) return;
   const id = USER.id, now = { ...MD, state: "wait" };
   MD = now;
-  const [p, q] = await Promise.all([
+  const [p, q, more] = await Promise.all([
     sb.from("proposals").select("id,maker_id,brand,item_key,item,message,link,sent_at,seen_at").eq("shop_id", id).order("sent_at", { ascending: false }).limit(200),
     sb.from("inquiries").select("proposal_id,item_key,item,color,message,created_at,seen_at,replied_at,proposals(brand)").eq("shop_id", id).order("created_at", { ascending: false }).limit(200),
-  ]).catch((e) => [{ error: e }, {}]);
+    // 맞춤 메일·카탈로그 링크 칸(apps/server/sql/promo_v1.sql). 아직 만들지 않았으면 실패하므로 따로 읽고, 실패하면 없는 것으로 봅니다
+    (async () => { try { return await sb.from("proposals").select("id,mail_html,catalog_link,pdf_link").eq("shop_id", id).not("mail_html", "is", null).limit(200); } catch { return { data: [] }; } })(),
+  ]).catch((e) => [{ error: e }, {}, { data: [] }]);
   if (MD !== now) return; // 불러오는 사이에 로그아웃함
   const e = p.error || q.error;
   MD = e ? { ...NO_DB, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", asks: localAsks() }
-    : { state: "ok", proposals: p.data.map((x) => ({ ...x, itemId: x.id })), asks: [...q.data.map((x) => { const itemId = x.proposal_id || x.item_key; return { ...x, itemId, fresh: FRESH.has(itemId), brand: x.proposals?.brand || brandOf(ITEMS.find((i) => i.id === x.item_key)?.brand)?.name || "브랜드" }; }), ...localAsks()] };
+    : { state: "ok", proposals: p.data.map((x) => ({ ...x, ...((more?.data || []).find((m) => m.id === x.id) || {}), itemId: x.id })), asks: [...q.data.map((x) => { const itemId = x.proposal_id || x.item_key; return { ...x, itemId, fresh: FRESH.has(itemId), brand: x.proposals?.brand || brandOf(ITEMS.find((i) => i.id === x.item_key)?.brand)?.name || "브랜드" }; }), ...localAsks()] };
   paintMall();
 }
 const clearMall = () => { MD = { ...NO_DB }; };
 const askOf = (itemId) => MD.asks.find((x) => x.itemId === itemId);
+// 브랜드가 그룹에 맞춰 보낸 제안: 카탈로그 한 권 + 맞춤 메일 + PDF 링크. 메일 글은 스크립트·주소 이동이 막힌 칸막이(sandbox) 안에서만 보여 줍니다
+const httpsOnly = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+function customMail(p) {
+  if (!p.mail_html) return "";
+  const a = (u, t) => (httpsOnly(u) ? `<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : "");
+  return `<section class="pm" aria-label="브랜드가 보낸 맞춤 메일"><iframe sandbox="" referrerpolicy="no-referrer" title="브랜드가 보낸 맞춤 메일" srcdoc="${esc(p.mail_html)}"></iframe><p class="acts">${a(p.catalog_link, "카탈로그 한 권 보기")}${a(p.pdf_link, "PDF로 저장")}</p></section>`;
+}
 const newCount = () => MD.proposals.filter((x) => !x.seen_at).length;
 // 예시 안경이거나, 브랜드가 실제로 보낸 제안의 안경(주소의 번호가 제안 번호)
 function findItem(id) {
@@ -145,7 +154,7 @@ const pill = (t, cls = "") => `<span class="tag ${cls}">${esc(t)}</span>`;
 const ban = (title, line, right = "") => `<section class="ban"><div><h1>${title}</h1>${line ? `<p>${line}</p>` : ""}</div>${right}</section>`;
 // 왼쪽 카테고리. 대분류만 보이고 ▾로 펼침. 브랜드관과 상세에서는 접혀 있음
 // 데스크톱에서 왼쪽 카테고리를 항상 보여 주는 목록 화면 (프로토타입의 brand·item·reco). 나머지 화면은 ☰ 버튼으로 서랍을 엽니다.
-const TREE_COL = []; // 데스크톱은 모든 화면에서 서랍으로 연다. 카테고리를 고르면 페이지가 바뀌며 닫힌다.
+const TREE_COL = ["home", "picks", "brands", "items", "brand", "item"]; // 데스크톱에서 왼쪽에 카테고리를 고정해 두는 화면 (홈 카드로 들어가는 화면). 나머지 화면은 ☰ 서랍으로 연다.
 const small = () => matchMedia("(max-width: 820px)").matches;
 // 왼쪽 카테고리와 목록 (재구성안, 프로토타입 v2 2026-12-14). 주소 예: #items?cat=mat&mat=금속&sort=weight&page=2
 // 같은 키를 여러 번 쓰면 여러 값을 함께 고릅니다 (같은 키 안은 "또는", 다른 키는 "그리고").
@@ -230,6 +239,7 @@ function listHref(view, st) {
 }
 const toggled = (st, k, v) => { const sel = { ...st.sel }, cur = sel[k] || [], nx = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]; if (nx.length) sel[k] = nx; else delete sel[k]; return { ...st, sel, page: 1 }; };
 let DRAWER_OPEN = false; // 카테고리 창이 열려 있는지. 같은 화면이 다시 그려져도 유지됨
+let COL_SHUT = false; // 왼쪽에 고정된 카테고리를 ☰로 접었는지. 화면을 옮기면 다시 펼침
 let SORT_OPEN = false; // 정렬 메뉴가 열렸는지 (바깥을 누르면 닫음)
 function sortControl(view, st) {
   const L = LIST[view], base = L.sorts.find(([k]) => k === st.sort)[1];
@@ -248,8 +258,8 @@ function tree(base, cat, count) {
     + (count === undefined ? "" : `<div class="sheet-f"><button type="button" class="hbtn primary" data-side>결과 ${count}개 보기</button></div>`) + `</nav>`;
 }
 const shownSide = (q = ".with-side") => [...document.querySelectorAll(q)].find((x) => x.offsetParent !== null); // 지금 보이는 화면의 카테고리 창 (숨은 화면의 것은 건너뜀)
-function setSide(w, shut) { DRAWER_OPEN = !shut; w.classList.toggle("closed", shut); $("#category-toggle")?.setAttribute("aria-expanded", String(!shut)); w.querySelectorAll("[data-side]").forEach((x) => x.setAttribute("aria-expanded", String(!shut))); }
-const side = (base, cat, body, count) => { const mob = small(), col = !mob && TREE_COL.includes(base); const rail = mob ? `<div class="side-rail"><button type="button" class="side-btn" data-side aria-expanded="false">카테고리 열기</button></div>` : ""; return `<div class="with-side${col ? " col" : DRAWER_OPEN ? " drawer-page" : " closed drawer-page"}">${rail}${tree(base, cat, count)}<div class="side-main">${body}</div></div>`; };
+function setSide(w, shut) { if (w.classList.contains("col")) COL_SHUT = shut; else DRAWER_OPEN = !shut; w.classList.toggle("closed", shut); $("#category-toggle")?.setAttribute("aria-expanded", String(!shut)); w.querySelectorAll("[data-side]").forEach((x) => x.setAttribute("aria-expanded", String(!shut))); }
+const side = (base, cat, body, count) => { const mob = small(), col = !mob && TREE_COL.includes(base); const rail = mob ? `<div class="side-rail"><button type="button" class="side-btn" data-side aria-expanded="false">카테고리 열기</button></div>` : ""; return `<div class="with-side${col ? (COL_SHUT ? " col closed" : " col") : DRAWER_OPEN ? " drawer-page" : " closed drawer-page"}">${rail}${tree(base, cat, count)}<div class="side-main">${body}</div></div>`; };
 function listPage(view, q) {
   const L = LIST[view], st = listState(view, q), word = view === "items" ? (q.get("q") || "").trim().slice(0, 40) : "", low = word.toLowerCase();
   const hit = (...t) => t.some((x) => String(x || "").toLowerCase().includes(low));
@@ -295,8 +305,8 @@ function listPage(view, q) {
 // 홈 카드: 원래 배너의 색(#5a3d3d·#3a4a44·#2b2a27 계열)을 그라데이션 없이 연하게 한 단색. shape는 안경 선그림(art)의 모양
 const SLIDES = [
   { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "#14181b", fg: "#ffffff", img: "assets/illustrations/picks.png" },
-  { t: "새로 들어온 안경", d: "티타늄·아세테이트 신제품을 먼저 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff", img: "assets/illustrations/items.png" },
-  { t: "매장에 들일 안경을 찾는다면", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b", img: "assets/illustrations/brands.png" },
+  { t: "새로 들어온 안경", d: "다양한 브랜드의 신제품을 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff", img: "assets/illustrations/items.png" },
+  { t: "매장에 들일 안경", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b", img: "assets/illustrations/brands.png" },
 ];
 const NS = SLIDES.length;
 const SL = { pos: 1, hover: false, drag: null, moved: false }; // pos: 트랙 위치 (1~3이 실제 배너, 0과 4는 복제)
@@ -492,7 +502,7 @@ const PAGE = {
       const x = findItem(p.itemId), asked = askOf(p.itemId), ex = ITEMS.find((i) => i.id === p.itemId);
       const to = p.maker_id ? `item/${p.id}` : `item/${p.itemId}?from=${p.id}`;
       const acts = !x ? `<span class="peek">볼 수 없는 안경입니다</span>` : `${asked ? link("my", "문의 보기", "sub") : link(`ask/${p.itemId}`, "샘플 문의", "main")}${link(to, "제품 정보", "sub")}${ex ? link(`brand/${ex.brand}`, "브랜드관", "soft") : ""}`;
-      read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p><div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
+      read = `<article class="read"><header>${badge(p.brand, "lg")}<div><h2>${esc(p.brand)}</h2><p class="peek">${dayOf(p.sent_at)}에 보냄</p></div></header><p class="msg">${esc(p.message)}</p>${customMail(p)}<div class="item-box">${ex ? art(ex) : ""}<div><b>${esc(p.item)}</b>${ex ? `<p class="peek">${esc([specLine(ex), `최소 ${known(ex.moq, "장")}`, known(ex.lead, "영업일")].filter(Boolean).join(", "))}</p>` : ""}<p class="acts">${acts}</p></div></div></article>`;
     }
     // 받은 제안 한 건을 열었을 때: 왼쪽 목록 없이 그 제안의 내용만 보임 (목록으로 돌아가는 링크만 둠)
     if (q.get("p") && p) return `<p class="back-row"><a class="back-btn" href="#inbox?tab=new">제안·문의 목록으로</a></p><div class="mail one">${read}</div>`;
@@ -606,7 +616,6 @@ function paintMall(force) {
   placeSearch(base);
   const w = page.querySelector(".with-side");
   $("#category-toggle")?.setAttribute("aria-expanded", String(!!w && !w.classList.contains("closed")));
-  $("#category-toggle")?.classList.toggle("off", !!w?.classList.contains("col")); // 왼쪽에 카테고리가 이미 있으면 ☰ 숨김
 }
 function paintTop() {
   const mine = USER && joined(), n = mine ? newCount() : 0, name = mine ? meta().biz?.shopName : "";
@@ -623,7 +632,7 @@ function paintTop() {
 let last = null;
 function show() {
   SORT_OPEN = false;
-  if (last !== location.hash) DRAWER_OPEN = false; // 화면을 옮기면 닫음
+  if (last !== location.hash) { DRAWER_OPEN = false; COL_SHUT = false; } // 화면을 옮기면 닫음
   const n = gate(here());
   document.querySelectorAll(".screen").forEach((s) => { s.hidden = s.dataset.screen !== n; });
   loadMall();
