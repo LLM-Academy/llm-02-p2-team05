@@ -5399,3 +5399,14 @@
 - 변경 내용
 
     (PR 본문에 변경 내용 없음)
+
+### [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건
+
+- `so-jung0729` · `test/웹-editor-blocks-reopen` → `dev` · 12:00 병합 · 파일 3개 · +78 −1
+- 대화 기록: [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md)
+- 변경 내용
+
+    - `apps/web/tests/e2e/local_blocks.py`에 **저장→새로고침→다시 열기** 시험 추가. 예시 화면은 저장하지 않으므로 보통 화면에서 빈 브라우저의 localStorage에 앱의 `save()`로 저장되게 함. 가운데 구역(features)의 글과 사진만 고쳐 저장한 뒤 새로고침하면 그 구역만 고친 모습이고 hero·spec은 처음과 같음을 확인.
+    - 코드(앱·서버)는 안 바꿈. README 한 줄, 대화 기록 추가.
+- 미확인
+    - | 4 | 로그인 계정 저장(Supabase 저장소)에서의 다시 열기 | 시험 계정 필요 | 미확인 |
