@@ -383,3 +383,4 @@
 | 2026-12-16 | `so-jung0729` | docs/디자인: Dalion DL-01 시연용 제작 도면 추가 | [#400](https://github.com/LLM-Academy/llm-02-p2-team05/pull/400) | [20261216_dl01_demo_drawing.md](conversations/20261216_dl01_demo_drawing.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 대분류 화면 12개씩 나눔과 정렬 칸 위치 정리 | [#401](https://github.com/LLM-Academy/llm-02-p2-team05/pull/401) | [20261216_optical_detail_order.md](conversations/20261216_optical_detail_order.md) |
 | 2026-12-16 | `so-jung0729` | fix/웹: 카탈로그·상세페이지에서 병합 때 빠진 CSS 되살리기 | [#402](https://github.com/LLM-Academy/llm-02-p2-team05/pull/402) | [20261216_web_catalog_css_restore.md](conversations/20261216_web_catalog_css_restore.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 정렬을 제품과 같은 기준으로 바꾸고 최근 등록 순은 브랜드 가입 날짜로 | [#403](https://github.com/LLM-Academy/llm-02-p2-team05/pull/403) | [20261216_optical_brand_sort.md](conversations/20261216_optical_brand_sort.md) |
