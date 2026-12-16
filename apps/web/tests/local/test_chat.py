@@ -189,3 +189,11 @@ def test_sales_dashboard_totals_and_per_product(page, base):
     assert "NaN" not in page.locator("#sd-root").inner_text()
     expect(page.locator(".sd-tiles li").nth(1)).to_contain_text("성사율 -")
     assert not page.errors, page.errors
+
+
+def test_card_with_malformed_traits_does_not_break_the_thread(page, base):
+    open_asks(page, base)
+    page.evaluate("() => { const m = CH.msgs[CH.open || 'c1'] || CH.msgs.c1; m[0].payload.traits = { ages: 5, styles: { a: 1 }, price: ['x'] }; }")
+    page.locator(".ch-row").first.click()
+    expect(page.locator(".ch-card").first).to_be_visible()
+    assert not page.errors, page.errors

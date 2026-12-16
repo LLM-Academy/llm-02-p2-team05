@@ -41,6 +41,9 @@ begin
   if public.chat_files_ok('[{"name":"a.pdf","path":"p/x.html","mime":"text/html","size_bytes":10}]'::jsonb, 'p/') then raise exception 'FAIL: 경로 확장자 불일치 통과'; end if;
   if public.chat_files_ok('[{"name":"a.pdf","path":"p/x\\y.pdf","mime":"","size_bytes":10}]'::jsonb, 'p/') then raise exception 'FAIL: 역슬래시 경로 통과'; end if;
   if public.chat_card_ok(good || jsonb_build_object('item', repeat('가', 81))) then raise exception 'FAIL: 81자 제품 이름 통과'; end if;
+  if public.chat_card_ok(good || '{"traits":{"ages":5}}') or public.chat_card_ok(good || '{"traits":{"styles":{"a":1}}}') or public.chat_card_ok(good || '{"traits":{"price":["x"]}}') then raise exception 'FAIL: 모양 틀린 업체 특성 통과'; end if;
+  if public.chat_card_ok(good || '{"traits":{"ages":["a","b","c","d","e","f","g","h","i","j","k"]}}') or public.chat_card_ok(good || '{"traits":{"ages":[1]}}') or public.chat_card_ok(good || '{"traits":{"x":"y"}}') then raise exception 'FAIL: 너무 많거나 모르는 업체 특성 통과'; end if;
+  if not public.chat_card_ok(good || '{"traits":{"ages":["middle"],"price":"mid","styles":["classic"]}}') then raise exception 'FAIL: 정상 업체 특성 거부'; end if;
   if public.chat_card_ok(good || '{"qty":11}') then raise exception 'FAIL: 샘플 11개 통과'; end if;
   if public.chat_card_ok(good - 'ship_to') or public.chat_card_ok(good || '{"ship_to":"  "}') then raise exception 'FAIL: 받을 주소 없는 샘플 통과'; end if;
   if public.chat_card_ok(good - 'purpose') or public.chat_card_ok(good || '{"purpose":"gift"}') then raise exception 'FAIL: 용도 없거나 모르는 샘플 통과'; end if;
@@ -106,6 +109,10 @@ begin
 end $$;
 reset role;
 
+-- 시험용 제안: M1이 S1에게 G01을 보낸 적이 있음 (제안이 있으면 도매몰에 없어도 문의 가능)
+insert into public.proposals (maker_id, shop_id, brand, item_key, item, message) values
+  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000011', '예시 브랜드 M1', 'G01', '서버 기록 G01', '안내');
+
 -- D. 카드 보내기·읽음 -----------------------------------------------------------------
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000011"}', true);   -- S1
@@ -119,6 +126,8 @@ begin
   m2 := public.chat_send(cid, 'inquiry_card', '같은 제품 한 번 더', good || '{"qty":5}');   -- 같은 제품 재문의: 같은 방에 새 카드
   insert into public.chat_t values ('card1', m1::text), ('card2', m2::text);
   if (select count(*) from public.conversations) <> 1 then raise exception 'FAIL: 방이 하나가 아님'; end if;
+  if (select x -> 'payload' ->> 'item' from jsonb_array_elements(public.chat_messages(cid)) x where (x ->> 'id')::uuid = m1) is distinct from '서버 기록 G01' then raise exception 'FAIL: 제품 이름을 서버 기록으로 채우지 않음'; end if;
+  begin perform public.chat_send(cid, 'inquiry_card', 'x', good || '{"product_id":"ZZZ"}'); raise exception 'FAIL: 제안·도매몰에 없는 제품으로 문의됨'; exception when sqlstate '42501' then null; end;
   begin perform public.chat_send(cid, 'inquiry_card', 'x', good || '{"qty":0}'); raise exception 'FAIL: qty 0 카드 전송됨'; exception when sqlstate '22023' then null; end;
   begin perform public.chat_send(cid, 'inquiry_card', repeat('가', 241), good); raise exception 'FAIL: 241자 문구 전송됨'; exception when sqlstate '22023' then null; end;
   begin perform public.chat_send(cid, 'text', '   '); raise exception 'FAIL: 빈 글 전송됨'; exception when sqlstate '22023' then null; end;

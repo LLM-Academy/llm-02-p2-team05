@@ -13,7 +13,7 @@ const traitsOf = () => { // 업체 특성: 매장 정보의 나이대·가격대
   const t = { ages: (s.ages || []).filter((v) => AGES.some(([k]) => k === v)), price: PRICES.some(([k]) => k === s.price) ? s.price : "", styles: (s.style || []).filter((v) => STYLES.some(([k]) => k === v)) };
   return t.ages.length || t.price || t.styles.length ? t : null;
 };
-const traitsLine = (t) => (t ? [...AGES.filter(([k]) => (t.ages || []).includes(k)), ...PRICES.filter(([k]) => k === t.price), ...STYLES.filter(([k]) => (t.styles || []).includes(k))].map(([, v]) => v).join(" · ") : "");
+const traitsLine = (t) => (t ? [...AGES.filter(([k]) => (Array.isArray(t.ages) ? t.ages : []).includes(k)), ...PRICES.filter(([k]) => k === t.price), ...STYLES.filter(([k]) => (Array.isArray(t.styles) ? t.styles : []).includes(k))].map(([, v]) => v).join(" · ") : "");
 
 const PURPOSES = [["display", "진열용"], ["customer", "손님 착용용"], ["review", "검토용"]];
 const SAMPLE_MAX = 10;

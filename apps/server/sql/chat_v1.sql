@@ -116,6 +116,14 @@ begin
   if char_length(coalesce(p ->> 'area', '')) > 60 then return false; end if;
   if p ->> 'delivery' is not null and (p ->> 'delivery') not in ('courier', 'visit', 'any') then return false; end if;
   if p -> 'traits' is not null and jsonb_typeof(p -> 'traits') not in ('object', 'null') then return false; end if;
+  if jsonb_typeof(p -> 'traits') = 'object' then   -- 업체 특성: ages·styles는 짧은 글 배열, price는 짧은 글. 다른 칸은 받지 않음 (화면이 그대로 펼치므로)
+    if exists (select 1 from jsonb_object_keys(p -> 'traits') k where k not in ('ages', 'price', 'styles')) then return false; end if;
+    if exists (select 1 from unnest(array['ages', 'styles']) k where p -> 'traits' -> k is not null and jsonb_typeof(p -> 'traits' -> k) <> 'null'
+                 and (jsonb_typeof(p -> 'traits' -> k) <> 'array' or jsonb_array_length(p -> 'traits' -> k) > 10
+                      or exists (select 1 from jsonb_array_elements(p -> 'traits' -> k) e where jsonb_typeof(e) <> 'string' or char_length(e #>> '{}') not between 1 and 30))) then return false; end if;
+    if p -> 'traits' -> 'price' is not null and jsonb_typeof(p -> 'traits' -> 'price') not in ('string', 'null') then return false; end if;
+    if char_length(coalesce(p -> 'traits' ->> 'price', '')) > 30 then return false; end if;
+  end if;
   if coalesce(p ->> 'contact_method', '') not in ('phone', 'sms', 'email') then return false; end if;
   if char_length(coalesce(p ->> 'contact', '')) not between 1 and 80 then return false; end if;
   return true;
@@ -198,6 +206,7 @@ declare
   body text := coalesce(p_body, '');
   files jsonb := coalesce(p_files, '[]'::jsonb);
   pay jsonb := coalesce(p_payload, '{}'::jsonb);
+  pname text;
 begin
   if me is null then
     raise exception 'forbidden' using errcode = '42501';
@@ -216,6 +225,17 @@ begin
     if char_length(body) > 240 or not public.chat_card_ok(pay) then
       raise exception 'bad card' using errcode = '22023';
     end if;
+    -- 문의할 수 있는 제품: 이 브랜드가 도매몰에 올린 제품, 또는 이 브랜드가 이 안경원에 보낸 제안 (옛 문의 정책 "inquiries: send"와 같은 기준).
+    -- 제품 이름은 클라이언트가 보낸 값 대신 서버 기록으로 채웁니다.
+    select coalesce(
+             (select x.model_name from public.products x join public.conversations c on c.id = p_conv
+               where x.id::text = pay ->> 'product_id' and x.brand_id = c.maker_id and public.in_mall(x.id)),
+             (select pr.item from public.proposals pr join public.conversations c on c.id = p_conv
+               where pr.item_key = pay ->> 'product_id' and pr.maker_id = c.maker_id and pr.shop_id = c.shop_id)) into pname;
+    if pname is null then
+      raise exception 'forbidden' using errcode = '42501';
+    end if;
+    pay := jsonb_set(pay, '{item}', to_jsonb(left(pname, 80)));
   else
     pay := '{}'::jsonb;
     if p_kind = 'text' and btrim(body) = '' then

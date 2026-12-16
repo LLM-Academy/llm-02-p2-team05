@@ -109,7 +109,7 @@ async function chatFileUrl(path) { // 비공개 파일: 60초짜리 링크로만
 }
 
 /* 화면 */
-const traitsText = (t) => (t && typeof t === "object" ? [...(t.ages || []).map((v) => labelOf(typeof TARGETS !== "undefined" ? TARGETS : [], v)), t.price && labelOf(typeof PRICES !== "undefined" ? PRICES : [], t.price), ...(t.styles || []).map((v) => labelOf(typeof STYLES !== "undefined" ? STYLES : [], v))].filter(Boolean).join(" · ") : "");
+const traitsText = (t) => (t && typeof t === "object" ? [...(Array.isArray(t.ages) ? t.ages : []).map((v) => labelOf(typeof TARGETS !== "undefined" ? TARGETS : [], v)), typeof t.price === "string" && labelOf(typeof PRICES !== "undefined" ? PRICES : [], t.price), ...(Array.isArray(t.styles) ? t.styles : []).map((v) => labelOf(typeof STYLES !== "undefined" ? STYLES : [], v))].filter(Boolean).join(" · ") : "");
 function cardHTML(m) {
   const p = m.payload || {}, row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
   const when = p.asap ? "빠를수록 좋음" : mdText(p.want_date), tr = traitsText(p.traits);
