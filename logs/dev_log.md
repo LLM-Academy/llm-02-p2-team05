@@ -353,3 +353,4 @@
 | 2026-12-16 | `so-jung0729` | docs/관리자: 운영 웹과 검토 기록 링크 추가 | [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) | 없음 |
 | 2026-12-16 | `so-jung0729` | test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건 | [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) | [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md) |
 | 2026-12-16 | `so-jung0729` | feat/n8n: 10라운드 점검 워크플로 (가짜 관리자 API로 시험) | [#368](https://github.com/LLM-Academy/llm-02-p2-team05/pull/368) | [20261216_n8n_rounds.md](conversations/20261216_n8n_rounds.md) |
+| 2026-12-16 | `seongjihan-19` | feat/안경원: 맞춤 추천 화면 정리 (한눈에 비교, 매장이 찾는 안경 추천, 맞춤 브랜드) | [#370](https://github.com/LLM-Academy/llm-02-p2-team05/pull/370) | [20261216_optical_picks_layout.md](conversations/20261216_optical_picks_layout.md) |

@@ -72,23 +72,25 @@ function cardPicksHTML() {
   if (CP.state === "nowant") return `<p class="w-note">내 매장의 "찾는 안경"을 적으면 카드마다 맞는 안경을 골라 드립니다. <a href="#my">찾는 안경 적으러 가기</a></p>`;
   if (CP.state === "fail") return `<p class="w-note bad">카드별 추천을 불러오지 못했습니다. <button type="button" class="plain" data-cp="again">다시 해 보기</button></p>`;
   const wants = cpWants(), by = (id) => CP.rows.filter((r) => r.want_id === id);
-  const who = CP.src === "ai" ? `AI가 찾는 안경 카드마다 골랐습니다. ${CP.checked ? "검수 AI가 이유를 한 번 더 확인했습니다." : "검수 AI가 확인하지 못했습니다."}` : "AI가 지금 답하지 못해 카드 조건으로 거른 목록입니다.";
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
-    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id), bp = bpOf(r.product_id);
-      return `<li><a href="#item/${esc(x.id)}"><b>${esc(x.name)}</b></a> <span class="peek">${esc(brandOf(x.brand)?.name || "")}</span>${bp ? ` <span class="cp-bp">브랜드도 추천</span>` : ""}${bp?.reason_shop ? `<p class="peek">${esc(bp.reason_shop)}</p>` : ""}<p class="reason">${esc(r.reason)}</p>${proof({ ev: r.evidence })}${r.unknown ? `<p class="peek">아직 모르는 것: ${esc(r.unknown)}</p>` : ""}</li>`; }).join("")}</ul>`
+    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
+      return `<li><a href="#item/${esc(x.id)}"><b>${esc(x.name)}</b></a>${proof({ ev: r.evidence })}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
-  return `<p class="ai-by" role="status">${who}</p>${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>
-    <p><button type="button" class="sub sm" data-cp="again">다시 추천</button> <small class="peek">찾는 안경이나 매장 정보를 고치면 자동으로 다시 추천합니다.</small></p>`;
+  return `${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>
+    <p><button type="button" class="sub sm" data-cp="again">다시 추천</button></p>`;
 }
-function paintCardPicks() { const el = $("#card-picks"); if (el) el.innerHTML = cardPicksHTML(); }
+function paintCardPicks() {
+  const el = $("#card-picks"); if (el) el.innerHTML = cardPicksHTML();
+  const cs = $("#compare-slot"); if (cs) cs.innerHTML = compareHTML(cardFour()); // 한눈에 비교도 같은 결과에서 채움
+}
 // mall.js의 맞춤 추천 화면이 부르는 자리. 문자열을 돌려주고 칸은 바로 뒤에 채웁니다.
 function cardPicksSlot() {
   if (!USER || !joined()) return "";
   loadBrandPicks();
   setTimeout(() => (CP.state === "idle" || CP.state === "nowant" || CP.state === "fail" || CP.hash !== cpKeySafe() ? loadCardPicks() : paintCardPicks()));
-  return `<section class="sec-m cp" id="card-picks-sec"><div class="sec-h"><h2>찾는 안경 카드별 추천</h2></div><div id="card-picks">${cardPicksHTML()}</div></section>`;
+  return `<section class="sec-m cp" id="card-picks-sec"><div class="sec-h"><h2>매장이 찾는 안경 추천</h2></div><div id="card-picks">${cardPicksHTML()}</div></section>`;
 }
 const cpKeySafe = () => { try { return WS.state === "ok" && ITEMS.length ? cpKey(cpWants()) : ""; } catch { return ""; } };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-cp]"); if (b && !b.disabled) loadCardPicks(true); });
