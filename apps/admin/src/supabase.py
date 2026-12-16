@@ -55,6 +55,12 @@ def insert(table: str, rows: list[dict] | dict) -> list[dict]:
     return _ok(call("POST", f"/rest/v1/{table}", json=rows, headers={"Prefer": "return=representation"}), table).json()
 
 
+def upsert(table: str, rows: list[dict] | dict, on_conflict: str) -> list[dict]:
+    """같은 키가 있으면 값을 바꿔 넣습니다 (on_conflict: 쉼표로 이은 칸 이름)."""
+    return _ok(call("POST", f"/rest/v1/{table}", params={"on_conflict": on_conflict}, json=rows,
+                    headers={"Prefer": "resolution=merge-duplicates,return=representation"}), table).json()
+
+
 def update(table: str, params: dict, values: dict) -> None:
     _ok(call("PATCH", f"/rest/v1/{table}", params=params, json=values, headers={"Prefer": "return=minimal"}), table)
 

@@ -1,4 +1,4 @@
-"""팀 메뉴: 내 정보, 팀원 더하기(초대 링크)·역할·빼기.
+"""팀 메뉴: 내 정보, 팀원 더하기(초대 링크)·역할·빼기, 열쇠 상태.
 
 초대 링크는 만들어 돌려주기만 하고 어디에도 저장하지 않습니다. 메일은 보내지 않습니다.
 """
@@ -133,3 +133,15 @@ def change(user_id: str, q: Change, who: dict = auth.owner):
     actions.record(who, "team.change", target["email"], values)
     supabase.update("admin_members", {"user_id": f"eq.{target['user_id']}"}, values)
     return {"ok": True}
+
+
+@router.get("/team/keys/status")
+def keys(who: dict = auth.owner):
+    """열쇠가 채워졌는지(○/×)와 마지막으로 쓴 때. 값은 보내지 않습니다."""
+    rows = supabase.select("admin_actions", {"select": "at,actor_kind", "actor_kind": "in.(n8n,review-bot,actions)",
+                                             "order": "at.desc", "limit": "300"})
+    last = {}
+    for r in rows:
+        last.setdefault(r["actor_kind"], r["at"])
+    return {"keys": [{"name": k, "robot": r, "set": bool(config.env(k)), "last_used": last.get(r)} for r, k in config.ROBOT_KEYS.items()],
+            "emergency": len(config.admin_ids())}

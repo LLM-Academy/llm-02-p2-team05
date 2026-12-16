@@ -96,7 +96,7 @@ const MENUS = {
   checks: { label: "점검", tabs: [["run", "한 번 실행", WRITE], ["runs", "실행 결과"], ["compare", "비교"]] },
   ai: { label: "AI", tabs: [["dashboard", "대시보드"], ["status", "상태"], ["calls", "호출"], ["usage", "사용량"], ["quality", "품질"]] },
   data: { label: "데이터", tabs: [["tables", "표"], ["cleanup", "정리", WRITE], ["seed", "시험 계정"], ["actions", "작업 기록"]] },
-  team: { label: "팀", tabs: [["members", "팀원"]] },
+  team: { label: "팀", tabs: [["members", "팀원"], ["keys", "열쇠", OWNER]] },
 };
 // 메뉴 목록에는 없지만 주소로 열리는 화면 → 어느 탭이 켜져 보이나
 const HIDDEN_TABS = {};
@@ -499,34 +499,61 @@ const SCREENS = {
   },
 
   async run() {
-    const kind = el("select", {}, el("option", { value: "e2e" }, "e2e (브라우저로 화면 흐름)"), el("option", { value: "harness" }, "AI 하네스 (정해 둔 입력으로 AI 답 채점)"));
+    const KINDS = [["e2e", "e2e (브랜드 웹, 브라우저로 화면 흐름)"], ["e2e_optical", "e2e (안경원 웹)"], ["harness", "AI 하네스 (정해 둔 입력으로 AI 답 채점)"], ["review", "검토 작업 (Claude가 결과를 검토)"]];
+    const kind = el("select", {}, KINDS.map(([v, t]) => el("option", { value: v }, t)));
     const target = el("input", { size: 50, value: "https://4sight-eyewear.vercel.app", placeholder: "https://...vercel.app" });
+    const only = el("input", { size: 12, placeholder: "T1,T5 (비우면 전부)" });
     const note = el("input", { size: 30, placeholder: "메모 (예: 지시문 copy 고친 뒤)" });
-    return card("실행",
-      el("p", { class: "hint" }, "GitHub Actions에서 돌립니다. 끝나면 실행 목록에 결과가 들어옵니다 (몇 분 걸림). 미리보기 주소는 PR 댓글에 있습니다."),
-      el("div", { class: "row" }, kind, target, note, el("button", { onclick: async () => {
-        try { const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value }); say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("checks", "runs"); }
-        catch (e) { say(e.message); }
-      } }, "실행")));
+    const { rows } = await api("/api/tests/runs?limit=20");
+    const done = rows.filter((r) => ["e2e", "e2e_optical", "harness"].includes(r.kind) && ["passed", "failed"].includes(r.status));
+    const of = el("select", {}, done.map((r) => el("option", { value: r.id }, `${time(r.started_at)} ${r.kind} ${r.passed}/${r.passed + r.failed}`)));
+    const reviewRow = el("div", { class: "row" }, "검토할 실행", of);
+    const sync = () => { reviewRow.hidden = kind.value !== "review"; target.hidden = kind.value === "review"; };
+    kind.addEventListener("change", sync); sync();
+    return el("div", {},
+      card("실행",
+        el("p", { class: "hint" }, "GitHub Actions에서 돌립니다. 끝나면 실행 결과에 들어옵니다 (몇 분 걸림). 미리보기 주소는 PR 댓글에 있습니다. 점검(10회)에 딸린 실행은 점검 메뉴에서 시작합니다."),
+        el("div", { class: "row" }, kind, target, only, note, el("button", { onclick: async () => {
+          try {
+            const r = await api("/api/tests/run", { kind: kind.value, target: target.value, note: note.value, only: only.value, review_of: kind.value === "review" ? of.value : null });
+            say(`실행을 요청했습니다 (${r.id.slice(0, 8)}).`, true); go("checks", "runs");
+          } catch (e) { say(e.message); }
+        } }, "실행")), reviewRow),
+      card("최근 실행 5개", table([
+        { label: "시작", get: (r) => time(r.started_at) }, { label: "종류", key: "kind" }, { label: "결과", get: (r) => pill(r.status) },
+        { label: "통과", key: "passed", num: true }, { label: "실패", key: "failed", num: true }, { label: "트랙", key: "only_tracks" },
+      ], rows.slice(0, 5), (r) => go("checks", "runs", r.id))));
   },
 
   async runs(id) {
     if (id) {
       const d = await api(`/api/tests/runs/${id}`);
+      const unimpl = d.cases.filter((c) => c.status === "unimpl").length;
+      const tcols = [
+        { label: "이름", key: "name" }, { label: "트랙", get: (r) => r.detail?.track || "-" }, { label: "기준", get: (r) => (r.detail?.items || []).join(", ") || "-", mono: true },
+        { label: "결과", get: (r) => pill(r.status === "unimpl" ? "미구현" : r.status) }, { label: "ms", get: (r) => num(r.ms), num: true },
+        { label: "점수", get: (r) => (r.score == null ? "-" : Number(r.score).toFixed(2)), num: true }, { label: "이유", key: "message" },
+      ];
       return el("div", {},
         el("div", { class: "row" }, el("button", { class: "ghost", onclick: () => go("checks", "runs") }, "목록으로"),
           d.run.actions_url ? el("a", { href: d.run.actions_url, target: "_blank", rel: "noopener noreferrer" }, "GitHub Actions 실행 (스크린샷·로그)") : null),
-        card(`${d.run.kind} · ${d.run.target}`, el("div", {}, pill(d.run.status), ` 통과 ${d.run.passed} · 실패 ${d.run.failed} · ${time(d.run.started_at)} ~ ${time(d.run.finished_at)}`),
+        card(`${d.run.kind} · ${d.run.target}`, el("div", {}, pill(d.run.status), ` 통과 ${d.run.passed} · 실패 ${d.run.failed}${unimpl ? ` · 미구현 ${unimpl}` : ""} · ${time(d.run.started_at)} ~ ${time(d.run.finished_at)}`),
+          d.run.campaign_id ? el("p", { class: "hint" }, `점검 라운드 ${d.run.round_no}`) : null, d.run.only_tracks ? el("p", { class: "hint" }, `트랙 ${d.run.only_tracks}`) : null,
           d.run.note ? el("p", { class: "hint" }, d.run.note) : null),
-        card("항목", table([
-          { label: "이름", key: "name" }, { label: "결과", get: (r) => pill(r.status) }, { label: "ms", get: (r) => num(r.ms), num: true },
-          { label: "점수", get: (r) => (r.score == null ? "-" : Number(r.score).toFixed(2)), num: true }, { label: "이유", key: "message" },
-        ], d.cases)));
+        card("항목", el("p", { class: "hint" }, "줄을 누르면 이유 전체, 단계 화면 이름, 깨진 이미지·화면 오류를 봅니다."), table(tcols, d.cases, (c) => {
+          const det = c.detail || {};
+          openPanel(c.name, pill(c.status === "unimpl" ? "미구현" : c.status), el("p", {}, c.message || "(이유 없음)"),
+            el("h3", {}, "단계 화면"), (det.shots || []).length ? el("ul", {}, det.shots.map((x) => el("li", { class: "mono" }, x))) : el("p", { class: "hint" }, "없음. 그림은 GitHub Actions artifact에 있습니다."),
+            el("h3", {}, "깨진 이미지"), (det.broken_images || []).length ? el("ul", {}, det.broken_images.map((x) => el("li", { class: "mono" }, x))) : el("p", { class: "hint" }, "없음"),
+            el("h3", {}, "화면 오류"), (det.page_errors || []).length ? el("ul", {}, det.page_errors.map((x) => el("li", { class: "mono" }, x))) : el("p", { class: "hint" }, "없음"));
+        })));
     }
+    const f = typeof id === "object" ? id : {};
     const { rows } = await api("/api/tests/runs");
     return card("결과", el("p", { class: "hint" }, "줄을 누르면 항목별 결과를 봅니다."), table([
       { label: "시작", get: (r) => time(r.started_at) }, { label: "종류", key: "kind" }, { label: "주소", key: "target" },
       { label: "결과", get: (r) => pill(r.status) }, { label: "통과", key: "passed", num: true }, { label: "실패", key: "failed", num: true },
+      { label: "점검·라운드", get: (r) => (r.campaign_id ? `${r.campaign_id.slice(0, 8)} · ${r.round_no}` : "-"), mono: true },
       { label: "Actions", get: (r) => (r.actions ? r.actions.status : "-") }, { label: "누가", key: "requested_email" }, { label: "메모", key: "note" },
     ], rows, (r) => go("checks", "runs", r.id)));
   },

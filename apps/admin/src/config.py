@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 # 이 키들은 화면에 이름과 ○/× 만 보여 줍니다. 값은 절대 돌려주지 않습니다.
-KEYS = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "ADMIN_USER_IDS", "GITHUB_TOKEN", "TEST_REPORT_TOKEN")
+KEYS = ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "ADMIN_USER_IDS", "GITHUB_TOKEN", "TEST_REPORT_TOKEN",
+        "CHECK_ROBOT_TOKEN", "REVIEW_BOT_TOKEN")
+ROBOT_KEYS = {"actions": "TEST_REPORT_TOKEN", "n8n": "CHECK_ROBOT_TOKEN", "review-bot": "REVIEW_BOT_TOKEN"}  # 로봇 이름 → 열쇠 이름
 ROLES = ("owner", "reviewer", "viewer")  # 관리자 · 검토자 · 보기
 ROLE_LABEL = {"owner": "관리자", "reviewer": "검토자", "viewer": "보기"}
 
@@ -35,11 +37,13 @@ TABLES = {  # 둘러볼 표: 사용자 id가 들어 있는 칸, 정렬할 칸
     "ai_runs": (("user_id",), "started_at"),
     "admin_actions": (("admin_id",), "at"),
     "test_runs": (("requested_by",), "started_at"),
+    "test_cases": ((), "id"),
     "admin_members": (("user_id",), "added_at"),
 }
 HIDDEN = {"inquiries": ("contact",), "admin_members": ("email",)}  # 둘러보기에서 가리는 칸 (연락처)
 
-WORKFLOWS = {"e2e": "e2e.yml", "harness": "ai-harness.yml"}
+WORKFLOWS = {"e2e": "e2e.yml", "e2e_optical": "e2e_optical.yml", "harness": "ai-harness.yml", "review": "test-review.yml"}
+CHECK_ITEMS_FILE = ROOT / "sql" / "check_items_v1.json"  # 점검 기준 원본
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
