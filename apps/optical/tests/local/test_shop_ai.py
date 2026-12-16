@@ -152,7 +152,7 @@ def test_intro_draft_fills_only_after_yes(page, base):
     answer(page, "intro_draft", {"intro": "중장년 손님이 편하게 쓰는 가벼운 안경을 찾습니다."})
     open_my(page, base)
     page.locator("summary", has_text="매장 정보").click()
-    page.locator("summary", has_text="세부 정보 수정").click()
+    page.locator("button", has_text="세부 정보 수정").click()  # 세부 정보 창이 열림
     before = page.locator("#my-form [name=intro]").input_value()
     page.get_by_role("button", name="AI 초안 만들기").click()
     dlg = page.locator("#ai-dlg")

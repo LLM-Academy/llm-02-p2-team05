@@ -348,7 +348,7 @@ function step(bn, act) {
 const tile = (b, smallText) => `<li><a href="#brand/${b.id}">${badge(b.name)}<span><b>${esc(b.name)}</b><small>${smallText}</small></span></a></li>`;
 function proposalRow(p, on, t) {
   const asked = askOf(p.itemId), st = asked ? "문의함" : p.seen_at ? "본 제안" : "새 제안";
-  return `<li><a class="row${p.id === on ? " sel" : ""}${st === "새 제안" ? " new" : ""}" href="#proposals?${new URLSearchParams({ ...(t ? { t } : {}), p: p.id })}"${p.id === on ? ' aria-current="true"' : ""}>${badge(p.brand)}<span><b>${esc(p.brand)}</b> ${pill(st, st === "새 제안" ? "new" : st === "문의함" ? "ok" : "")}<span class="peek one">${esc(p.item)}, ${esc(p.message.split("\n")[0])}</span></span><small>${dayOf(p.sent_at)}</small></a></li>`;
+  return `<li><a class="row${p.id === on ? " sel" : ""}${st === "새 제안" ? " new" : ""}" href="#proposals?${new URLSearchParams({ ...(t ? { t } : {}), p: p.id })}"${p.id === on ? ' aria-current="true"' : ""}>${badge(p.brand)}<span><b>${esc(p.brand)}</b> ${pill(st, st === "새 제안" ? "fresh" : st === "문의함" ? "ok" : st === "본 제안" ? "seen" : "")}<span class="peek one">${esc(p.item)}, ${esc(p.message.split("\n")[0])}</span></span><small>${dayOf(p.sent_at)}</small></a></li>`;
 }
 // 아직 보여 줄 수 없을 때의 안내. 다 불러왔으면 빈 글
 function waiting() {
@@ -559,20 +559,24 @@ const MAIL_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const MATCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3.1-5.4 3.1 1.2-6-4.5-4.1 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 function paintSent() { // 내 매장: 받은 제안, 보낸 샘플 문의 칸을 채움 (매장 정보 위쪽)
   const pr = $("#my-proposals"), as = $("#my-asks");
-  if (pr) pr.innerHTML = propList(PREVIEW, "new");
-  if (as) as.innerHTML = sentList(PREVIEW, "sent");
+  if (pr) pr.innerHTML = propList(PREVIEW);
+  if (as) as.innerHTML = sentList(PREVIEW);
+  // 더 보기는 각 박스 제목 줄의 오른쪽 위에 둠
+  const prMore = $("#my-proposals-more"), asMore = $("#my-asks-more");
+  if (prMore) prMore.innerHTML = moreBtn("new", MD.proposals.length);
+  if (asMore) asMore.innerHTML = moreBtn("sent", MD.asks.length);
 }
 // 검색창은 홈에서만 카드 아래로 옮기고, 다른 화면에서는 위쪽 줄(헤더)에 둠
 function restoreSearch() { const f = $("#search"), tools = $(".tools"); if (f && tools && f.parentElement !== tools.parentElement) tools.before(f); }
 function placeSearch(base) { const f = $("#search"), slot = $("#home-search"); if (!f) return; f.hidden = base !== "home"; if (base === "home" && slot) slot.appendChild(f); } // 검색창은 메인화면에만
-const sentList = (limit = Infinity, key = "") => {
-  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "ok") : pill("안읽음")}</span></li>`;
-  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>${key ? moreBtn(key, MD.asks.length) : ""}` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
+const sentList = (limit = Infinity) => {
+  const row = (a) => `<li>${ITEMS.find((i) => i.id === a.itemId) ? art(ITEMS.find((i) => i.id === a.itemId)) : ""}<div><b>${esc(a.brand)}</b><div class="sent-t"><b>${findItem(a.itemId) ? link(`item/${a.itemId}`, esc(a.item), "") : esc(a.item)}</b></div></div><span class="tag-br">${a.seen_at || a.replied_at ? pill("읽음", "seen") : pill("안읽음")}</span></li>`;
+  return MD.asks.length ? `<ul class="sent">${MD.asks.slice(0, limit).map(row).join("")}</ul>` : `<p class="peek">${waitText() || "아직 보낸 문의가 없습니다."}</p>`;
 };
 // 내 매장 미리보기: 처음에는 2개만 보이고 "더 보기"로 전체를 봄. 제안·문의 페이지는 전부 보임
 const PREVIEW = 2;
-const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기 (${n - PREVIEW}개)</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
-const propList = (limit = Infinity, key = "") => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안") : pill("새 제안", "new")}</span></li>`).join("")}</ul>${key ? moreBtn(key, MD.proposals.length) : ""}` : `<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
+const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=${key}">더 보기</a>` : ""); // 제안·문의 페이지의 그 탭(받은 제안 또는 보낸 문의)으로 감
+const propList = (limit = Infinity) => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안", "seen") : pill("새 제안", "fresh")}</span></li>`).join("")}</ul>` :`<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 두 구역
