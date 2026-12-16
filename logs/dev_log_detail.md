@@ -5821,3 +5821,18 @@
 - 미확인
     - | 6 | 상세 내용이 가운데 정렬이다 | 제품 8cd96106(c_night_spec), b6929bad(a_swiss_mono) | 통과 (다른 템플릿은 미확인) |
     - | 11 | 배포된 사이트에서 같은 모습이다 | 배포 후 실제 주소 확인 | 미확인 |
+
+### [#396](https://github.com/LLM-Academy/llm-02-p2-team05/pull/396) feat/서버: 그룹 화면 연결용 응답 보강 (안경원 번호·새 수·제안 판·보낸 기록 그룹)
+
+- `so-jung0729` · `feat/서버-group-ui-fields` → `dev` · 15:55 병합 · 파일 6개 · +134 −16
+- 대화 기록: [20261216_server_group_ui_fields.md](conversations/20261216_server_group_ui_fields.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `/ai/group/list`에 `set_id`, `suggested`, 그룹마다 `shop_ids`(번호만)·`new_count`를 더하고, `/ai/group/check`에 `suggested`를 더했습니다. 제안을 보낸 직후 `record_proposal_group`을 불러 보낼 당시의 그룹 이름을 남깁니다.
+
+    **왜 바꿨나**
+    브랜드 화면(`groups.js`)을 서버 그룹 주소에 연결하려면 제안 판 번호, 그룹별 안경원 번호·새로 들어온 수, 보낸 기록의 그룹 이름이 필요한데 화면이 받을 길이 없었습니다. 안경원 나이대("주 고객")는 서버에 없는 값이라 넣지 않고 특징(trait)만 씁니다 (제품이 없어서가 아님).
+- 미확인
+    - | 3 | 브라우저에서 보낸 뒤 `proposal_group_marks`에 기록 | - | 미확인 |
+    - | 4 | 시험 데이터로 `/list` 새 필드 확인 | - | 미확인 |

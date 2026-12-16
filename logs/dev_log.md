@@ -376,3 +376,4 @@
 | 2026-12-16 | `lovechoi527` | fix/웹: 브랜드 정보 확인 칸 가운데 고정 유지, 항목 제목 한 줄 | [#393](https://github.com/LLM-Academy/llm-02-p2-team05/pull/393) | 없음 |
 | 2026-12-16 | `pmj1124` | feat/웹: 보내기 판매처 고르기를 순위 목록으로 (추천 5곳 미리 고름, 이유 한 줄과 ⓘ) | [#394](https://github.com/LLM-Academy/llm-02-p2-team05/pull/394) | [20261216_web_send_shops_list.md](conversations/20261216_web_send_shops_list.md) |
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드관 제품 쪽 나눔, 상세페이지 배경 칸 제거와 가운데 정렬 | [#395](https://github.com/LLM-Academy/llm-02-p2-team05/pull/395) | [20261216_optical_brand_page_layout.md](conversations/20261216_optical_brand_page_layout.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 그룹 화면 연결용 응답 보강 (안경원 번호·새 수·제안 판·보낸 기록 그룹) | [#396](https://github.com/LLM-Academy/llm-02-p2-team05/pull/396) | [20261216_server_group_ui_fields.md](conversations/20261216_server_group_ui_fields.md) |
