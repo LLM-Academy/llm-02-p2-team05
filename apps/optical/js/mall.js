@@ -451,7 +451,8 @@ const PAGE = {
   },
   inbox(_, q) { // 제안·문의 페이지: 받은 제안, 보낸 샘플 문의
     const cur = INBOX_TABS.find(([k]) => k === q.get("tab")) || INBOX_TABS[0];
-    const count = { new: MD.state === "ok" ? newCount() : 0, sent: MD.asks.length };
+    if (typeof loadChat === "function") { loadChat(); if (cur[0] === "promo" && CT.state === "ok") loadPromos(); }
+    const count = { new: MD.state === "ok" ? newCount() : 0, talk: typeof talkUnread === "function" ? talkUnread() : 0, promo: typeof unreadPromos === "function" ? unreadPromos() : 0, sent: MD.asks.length };
     return `<div class="ib-head"><h1>제안·문의</h1><a class="back-btn" href="#my">내 매장으로</a></div>`
       + `<div class="dash"><nav class="ib-tabs" aria-label="제안·문의 구분">${INBOX_TABS.map(([k, tt, body]) => `<a class="ib-tab${k === cur[0] ? " on" : ""}" href="#inbox?tab=${k}"${k === cur[0] ? ' aria-current="page"' : ""}><span>${tt}</span><b>${count[k]}</b></a>`).join("")}</nav>`
       + `<section class="ib-body"><div class="inbox-cards">${cur[2]()}</div></section></div>`;
@@ -554,13 +555,12 @@ const PAGE = {
   ask(id) {
     const x = findItem(id), asked = askOf(id);
     if (!x) return gone();
-    const head = ban("샘플 문의", "답을 받을 연락처를 남기면 브랜드가 직접 연락합니다.");
-    if (asked) return head + empty(asked.fresh ? "문의를 보냈습니다" : "이미 문의한 안경입니다", x.live ? `${esc(x.brandName)}에서 남기신 연락처로 답을 드립니다.` : "예시 안경이라 실제로 전달되지는 않았습니다.", link("my", "보낸 문의 보기", "main") + link("items", "다른 안경 보기", "sub"));
-    const colors = x.real || (x.live && !x.colorNames?.length) ? `<label class="f">보고 싶은 색 (선택)<input name="color" maxlength="40" placeholder="예: 검정"></label>` : x.colors > 1 ? `<fieldset class="sec"><legend>보고 싶은 색 <small>선택</small></legend>${chipsHTML("color", "radio", x.colorNames?.length ? x.colorNames.map((c) => [esc(c), esc(c)]) : Array.from({ length: x.colors }, (_, i) => [`C${i + 1}`, `C${i + 1}`]), [])}</fieldset>` : "";
+    const head = ban("문의 카드", "수량과 받고 싶은 날짜를 적어 보내면 브랜드가 대화방으로 답합니다.");
+    if (SENT_CARD.has(id) || (asked && asked.fresh)) return head + empty("문의를 보냈습니다", x.live ? `문의 카드를 ${esc(x.brandName)}에 보냈습니다. 답은 대화에서 확인할 수 있어요.${SENT_CARD.get(id) ? ` ${esc(SENT_CARD.get(id))}` : ""}` : "예시 안경이라 실제로 전달되지는 않았습니다.", link("inbox?tab=talk", "대화 보기", "main") + link("items", "다른 안경 보기", "sub"));
+    const colors = x.real || (x.live && !x.colorNames?.length) ? `<label class="f">받고 싶은 색 (선택, 여러 개는 쉼표로)<input name="color" maxlength="120" placeholder="예: 검정, 갈색"></label>` : x.colors > 1 ? `<fieldset class="sec"><legend>받고 싶은 색 <small>여러 개 골라도 됩니다</small></legend>${chipsHTML("color", "checkbox", x.colorNames?.length ? x.colorNames.map((c) => [esc(c), esc(c)]) : Array.from({ length: x.colors }, (_, i) => [`C${i + 1}`, `C${i + 1}`]), [])}</fieldset>` : "";
     const sum = x.real ? `<aside class="card warm">${badge(x.brandName, "lg")}<b class="nm">${esc(x.name)}</b><p class="peek">${esc(x.brandName)}</p><dl class="spec"><dt>샘플</dt><dd>문의</dd></dl></aside>`
       : `<aside class="card warm">${art(x)}<b class="nm">${esc(x.name)}</b><p class="peek">${esc(x.brandName)}</p><dl class="spec"><dt>샘플</dt><dd>${esc(known(x.sample))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, "영업일")}</dd></dl></aside>`;
-    return head + `<div class="ask-grid"><div class="auth flat"><div class="auth-card"><form id="ask-form" data-id="${esc(id)}" novalidate>${colors}<label class="f"><span>답을 받을 연락처 ${req}</span><input name="contact" maxlength="80" autocomplete="tel" value="${esc(meta().biz?.phone)}"></label><label class="f">하고 싶은 말 (선택)<textarea name="message" maxlength="300" placeholder="예: 샘플 1장을 먼저 보고 싶습니다"></textarea></label>${typeof inquiryDraftBtn === "function" ? inquiryDraftBtn() : ""}
-      <p class="error" id="ask-err" role="alert" hidden></p><p class="tell">${x.live ? `안경원 이름과 지역, 적은 연락처가 <b>${esc(x.brandName)}</b>에 전달됩니다.` : "예시 안경입니다. 보내기를 눌러도 실제로 전달되지 않습니다."}</p><button type="submit" class="main">문의 보내기</button></form></div></div>${sum}</div>`;
+    return head + `<div class="ask-grid"><div class="auth flat"><div class="auth-card">${cardFormHTML(id, x, colors, `<p class="tell">${x.live ? `안경원 이름과 지역, 적은 연락처가 <b>${esc(x.brandName)}</b>에 전달됩니다.` : "예시 안경입니다. 보내기를 눌러도 실제로 전달되지 않습니다."}</p>`)}</div></div>${sum}</div>`;
   },
 };
 
@@ -591,7 +591,7 @@ const moreBtn = (key, n) => (n > PREVIEW ? `<a class="my-more" href="#inbox?tab=
 const propList = (limit = Infinity) => MD.proposals.length ? `<ul class="plist">${MD.proposals.slice(0, limit).map((p) => `<li><a href="#proposals?p=${esc(p.id)}">${badge(p.brand)}<span><b>${esc(p.brand)}</b><b class="pl-item">${esc(p.item)}</b></span></a><span class="tag-tr">${askOf(p.itemId) ? pill("샘플 문의", "ok") : p.seen_at ? pill("본 제안", "seen") : pill("새 제안", "fresh")}</span></li>`).join("")}</ul>` :`<p class="peek">${waitText() || "아직 받은 제안이 없습니다."}</p>`;
 const itemsPopList = () => { const xs = itemPicks().map((p) => p.x); return xs.length ? `<ul class="pop-list">${xs.map((x) => `<li><a href="#item/${x.id}">${art(x)}<span><b>${esc(x.name)}</b><small>${esc(brandOf(x.brand)?.name || "")} · ${esc(known(x.material))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 안경이 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
 const brandsPopList = () => { const ps = picks(); return ps.length ? `<ul class="pop-list">${ps.map((p) => `<li><a href="#brand/${p.b.id}">${badge(p.b.name)}<span><b>${esc(p.b.name)}</b><small>${esc(kindsOf(p.b.id))}</small></span></a></li>`).join("")}</ul>` : `<p class="peek">맞는 브랜드가 아직 없습니다. 매장 정보를 더 적어 주세요.</p>`; };
-const INBOX_TABS = [["new", "받은 제안", propList], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 두 구역
+const INBOX_TABS = [["new", "받은 제안", propList], ["talk", "대화", () => talkList()], ["promo", "홍보", () => promoList()], ["sent", "보낸 문의", sentList]]; // 제안·문의 페이지의 구역 (대화·홍보는 chat.js)
 // 제안을 본 것으로 표시. 저장에 실패하면 새 제안으로 되돌립니다.
 async function see(p) {
   if (p.seen_at) return;
@@ -605,37 +605,38 @@ async function see(p) {
 
 // 샘플 문의 보내기 (설계: docs/agent/20261215_data_and_features_v2.md 6-5-1)
 const askErr = (f, t) => { const el = f.querySelector("#ask-err"); if (el) { el.textContent = t; el.hidden = !t; } };
+const SENT_CARD = new Map(); // 방금 카드를 보낸 안경 → 덧붙일 안내 (문의사항만 못 보낸 경우) (같은 안경을 또 문의하려면 다른 화면에 다녀오면 됨)
+window.addEventListener("hashchange", () => SENT_CARD.clear());
+// 대화방 함수가 아직 없을 때만 쓰는 옛 문의 보내기 (apps/server/sql/proposals_v1.sql의 inquiries)
+async function legacyAsk(x, id, { card, question }) {
+  const note = `[샘플] ${x.name}${card.color ? ` · ${card.color}` : ""}`, extra = `수량 ${card.qty}장 / ${card.asap ? "빠를수록 좋음" : card.want_date}`;
+  const message = [note, extra, question].filter(Boolean).join("\n").slice(0, 300), contact = card.contact;
+  const row = x.real
+    ? { maker_id: x.real.maker_id, proposal_id: x.real.id, item_key: String(x.real.item_key).slice(0, 60), item: String(x.real.item).slice(0, 80), color: card.color, message, contact }
+    : { maker_id: x.makerId, proposal_id: null, item_key: String(id).slice(0, 60), item: String(x.name).slice(0, 80), color: card.color, message, contact };
+  let e;
+  try { e = (await sb.from("inquiries").insert(row)).error; } catch (err) { e = err; }
+  if (e && e.code !== "23505") return { error: ["PGRST205", "42P01"].includes(e.code) ? "문의를 준비하고 있습니다. 조금 뒤에 다시 시도해 주세요." : e.code === "42501" ? "이 안경에는 문의를 보낼 수 없습니다." : "문의를 보내지 못했습니다. 적은 글은 그대로 두었으니 잠시 뒤 다시 눌러 주세요." };
+  if (e) return { error: "이미 문의한 안경입니다. 보낸 문의에서 확인해 주세요." };
+  return { ok: true, legacy: true };
+}
+// 문의 카드 보내기 (카드 칸 검사와 전송은 ask_card.js, 설계: docs/plan/20261216_inquiry_card_design_v1.md)
 async function sendAsk(form) {
   const id = form.dataset.id, x = findItem(id);
   if (!x) return askErr(form, "안경을 찾지 못했습니다. 목록에서 다시 골라 주세요.");
-  const f = new FormData(form), contact = String(f.get("contact") || "").trim(), color = String(f.get("color") || "").trim().slice(0, 40), say = String(f.get("message") || "").trim();
-  if (!contact) return askErr(form, "답을 받을 연락처를 적어 주세요.");
-  if (contact.length > 80) return askErr(form, "연락처는 80자 안으로 적어 주세요.");
+  const v = cardFromForm(form, x), r = await sendCard(x, v, (c) => legacyAsk(x, id, c));
+  if (r.error) return askErr(form, r.error);
   askErr(form, "");
-  const done = () => { FRESH.add(id); asking = ""; paintMall(true); };
-  if (!x.live) { // 예시 안경: 이 브라우저에만 남기고 실제로는 전달하지 않습니다
-    const rec = { itemId: id, item: x.name, brand: x.brandName, color, message: say.slice(0, 300), created_at: new Date().toISOString() };
-    if (!demo) { try { localStorage.setItem(STORE(), JSON.stringify([...localAsks().map(({ fresh, ...r }) => r), rec])); } catch {} }
+  const done = () => { FRESH.add(id); SENT_CARD.set(id, r.warn || ""); asking = ""; paintMall(true); };
+  if (r.local) { // 예시 안경: 이 브라우저에만 남기고 실제로는 전달하지 않습니다
+    const rec = { itemId: id, item: x.name, brand: x.brandName, color: r.card.color, message: String(v.message || "").trim().slice(0, 300), created_at: new Date().toISOString() };
+    if (!demo) { try { localStorage.setItem(STORE(), JSON.stringify([...localAsks().map(({ fresh, ...q }) => q), rec])); } catch {} }
     MD.asks = [...MD.asks.filter((a) => a.itemId !== id), { ...rec, fresh: true }];
     return done();
   }
-  if (demo) { MD.asks = [...MD.asks, { itemId: id, item: x.name, brand: x.brandName, color, message: say, created_at: new Date().toISOString() }]; return done(); }
-  if (!sb || !USER) return askErr(form, "로그인한 뒤에 보낼 수 있습니다.");
-  // 받고 싶은 샘플(제품·색)을 문의 글 앞에 자동으로 적습니다. 글은 모두 300자 안입니다.
-  const note = `[샘플] ${x.name}${color ? ` · ${color}` : ""}`, message = (say ? `${note}\n${say}` : note).slice(0, 300);
-  const row = x.real
-    ? { maker_id: x.real.maker_id, proposal_id: x.real.id, item_key: String(x.real.item_key).slice(0, 60), item: String(x.real.item).slice(0, 80), color, message, contact }
-    : { maker_id: x.makerId, proposal_id: null, item_key: String(id).slice(0, 60), item: String(x.name).slice(0, 80), color, message, contact };
-  let e;
-  try { e = (await sb.from("inquiries").insert(row)).error; } catch (err) { e = err; }
-  if (e && e.code !== "23505") {
-    return askErr(form, ["PGRST205", "42P01"].includes(e.code) ? "문의를 준비하고 있습니다. 조금 뒤에 다시 시도해 주세요." : e.code === "42501" ? "이 안경에는 문의를 보낼 수 없습니다." : "문의를 보내지 못했습니다. 적은 글은 그대로 두었으니 잠시 뒤 다시 눌러 주세요.");
-  }
-  if (!e) FRESH.add(id); // 중복(23505)이면 fresh 없이 "이미 문의한 안경입니다"
-  await loadMall(true); // 보낸 문의와 새 문의 숫자를 다시 읽음
-  asking = "";
-  if (!askOf(id)) return askErr(form, e ? "이미 문의한 안경입니다. 보낸 문의에서 확인해 주세요." : "문의는 보냈지만 목록을 읽지 못했습니다. 보낸 문의를 열어 확인해 주세요.");
-  paintMall(true);
+  if (r.legacy) await loadMall(true); // 옛 문의는 보낸 문의 목록을 다시 읽음
+  else if (typeof loadChat === "function") await loadChat(true); // 카드는 대화방에 들어감
+  done();
 }
 
 /* 그리기 */

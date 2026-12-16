@@ -459,7 +459,7 @@ function onUser(user) {
   USER = user || null; MEM = null;
   if (before) { draft = {}; check = vsb = null; error = info = ""; mode = "login"; email = ""; after = ""; $("#my").innerHTML = ""; } // 앞사람의 내용이 남지 않게
   dirty = false;
-  clearMall();
+  clearMall(); if (typeof clearChat === "function") clearChat();
   if (!USER) { ready = true; paintUser(); return before ? go("home") : show(); }
   // members 표에서 안경원 가입 정보를 읽는 동안은 로그인 화면을 비워 둡니다. onAuthStateChange 안에서 기다리지 않게 미룹니다.
   ready = false; paintUser(); show();
