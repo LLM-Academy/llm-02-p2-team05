@@ -17,6 +17,9 @@
 - `brands.csv`, `products.csv`, `product_colors.csv`, `product_images.csv`: 같은 내용 CSV (UTF-8 BOM, 엑셀에서 열림).
 - `demo_brand_seed_v1.sql`: `apps/server/sql/products_v1.sql` 표 모양에 맞춘 INSERT. 먼저 products_v1.sql을 실행하고 이 파일을 실행합니다.
 - `dalion_brand_seed_v1.sql`: Dalion 브랜드와 제품 6개를 옛 표에서 옮기는 INSERT. 위 시드와 별개로, 한 번만 실행합니다. 사진은 없습니다.
+- `demo_brand_info_v1.sql` (2026-12-16): 브랜드 소개·좌우명·인용구·설립연도 59개, 실제 브랜드 5곳의 긴 소개(`public_profile`), 실제 브랜드 5곳과 Dalion 상세페이지 문구(`pages.copy`, 514개), 상세페이지 브랜드 소개 맞추기와 로고 경로 연결, 블루라이트 문구가 있는 안경 183개의 종류를 `블루라이트`로 분류. 위 시드를 모두 실행한 뒤 한 번 실행합니다. 값은 실행 중인 DB(2026-12-16)에서 내보낸 것이고, 브랜드 이름과 모델 이름으로 행을 찾습니다. 파일을 다시 실행해 본 것은 `[미확인]`.
+  - 가상 브랜드 54곳의 소개 글(1,009~1,196자)은 지어낸 이야기입니다. 실제 브랜드 5곳은 공식몰과 기사에서 확인한 내용만 쓰고, 모르는 것은 `[확인 필요]`로 표시했습니다 (소개 595~903자). 블루엘리펀트 전 대표 관련 보도는 넣지 않았습니다.
+  - 로고 PNG 6개(블루엘리펀트·프로젝트 프로덕트·네오테리아·오와미는 공식몰에서 받은 것, 프랭크커스텀과 1988 안경공방은 글자로 만든 것)는 git에 없고 Storage `product-photos`의 `virtual/brands/<브랜드 id>.png`에만 있습니다. 다른 DB에 옮길 때는 이 파일들을 따로 올려야 합니다.
 - `images/<브랜드>/<모델>-<id>/NN.jpg`: 사진. SQL의 image_url은 `demo/images/...` 경로입니다. Storage 'product-photos' 상자에 올릴 때 이 폴더를 그대로 올립니다.
 - `upload_demo_photos.py`: 사진을 상자 `demo/images/` 아래로 올리는 스크립트. `--src`에 로컬 `images/` 폴더를 지정하고, 비밀 키(`SUPABASE_SECRET_KEY`)는 실행할 때만 입력합니다. 사용법은 파일 맨 위 주석을 보세요.
 - 업로드 결과 (2026-12-15): 2,857장 중 2,799장 올라감, 5단계 확인 `storage.objects`에서 2799. 58장은 올리지 못했습니다. 한글 폴더명 57장 (`owm/akari-아카리-등불-f84eb4` 등 11개 폴더, `Invalid key` 오류 — 원인은 [확인 필요]), GIF 1장 (`projektprodukt/rm8-c25338/02.gif`, 상자가 gif를 허용하지 않음). 도매몰은 `demo/`로 시작하는 사진을 읽지 않으므로 화면에는 영향이 없습니다.
