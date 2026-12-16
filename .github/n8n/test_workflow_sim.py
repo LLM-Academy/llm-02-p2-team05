@@ -75,10 +75,14 @@ def test_workflow_structure_and_no_secret():
 @pytest.mark.skipif(not NODE, reason="node 없음")
 def test_ten_rounds_run_without_a_person(fake):
     s = _simulate(fake)
-    assert s["status"] == "done" and len(s["lines"]) == 10 and all("통과" in x for x in s["lines"])
+    assert s["status"] == "done" and len(s["lines"]) == 11 and all("통과" in x for x in s["lines"][:10])
     st = _state(fake)
-    assert len(st["reviews"]) == 10                       # 라운드마다 검토 작업 1번
-    assert len(st["runs"]) == 40                          # 라운드마다 3 + 검토 1
+    assert [r["scope"] for r in st["reviews"]].count("round") == 10      # 라운드마다 검토 작업 1번
+    assert [r["scope"] for r in st["reviews"]].count("final") == 1       # 10라운드 뒤 종합 검토 1번 (scope=final, campaign_id)
+    assert st["reviews"][-1]["scope"] == "final" and st["reviews"][-1]["of"] is None
+    assert len(st["runs"]) == 41                          # 라운드마다 3 + 검토 1, 종합 1
+    assert st["expire"] == []                             # 제때 끝났으면 expire를 부르지 않음
+    assert s["lines"][-1] == "종합 검토: passed"
     assert [c["status"] for c in st["campaigns"].values()] == ["done"]
 
 
@@ -86,7 +90,7 @@ def test_ten_rounds_run_without_a_person(fake):
 @pytest.mark.parametrize("fake", ["2,3"], indirect=True)
 def test_two_blocked_rounds_do_not_stop(fake):
     s = _simulate(fake)
-    assert s["status"] == "done" and len(s["lines"]) == 10
+    assert s["status"] == "done" and len(s["lines"]) == 11     # 라운드 10 + 종합 검토
     assert [("막힘" in x) for x in s["lines"]][:4] == [False, True, True, False]
 
 
@@ -106,4 +110,31 @@ def test_webhook_body_cannot_redirect_the_token(fake):
            "--set=admin_url=http://127.0.0.1:1", "--set=rounds=99"]
     out = subprocess.run(cmd, env=os.environ | {"USE_WEBHOOK": "1"}, capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert out.returncode == 0, out.stderr
-    assert len(json.loads(out.stdout)["summary"]["lines"]) == 10      # rounds=99는 10으로 제한
+    assert len(json.loads(out.stdout)["summary"]["lines"]) == 11      # rounds=99는 10으로 제한 (+종합 검토 줄)
+
+
+@pytest.mark.skipif(not NODE, reason="node 없음")
+@pytest.mark.parametrize("fake", [""], indirect=True)
+def test_review_never_ends_calls_expire(fake, monkeypatch):
+    """검토가 끝나지 않으면 대기 시간이 지난 뒤 POST /api/tests/expire(older_than_min, campaign_id)로 정리하고 다음으로 감."""
+    port_env = os.environ | {"USE_WEBHOOK": "1"}
+    stuck = subprocess.Popen([sys.executable, str(HERE / "fake_admin_api.py"), str(fake + 1)], env=port_env | {"FAKE_REVIEW_STUCK": "1"})
+    try:
+        for _ in range(50):
+            try:
+                socket.create_connection(("127.0.0.1", fake + 1), 0.2).close()
+                break
+            except OSError:
+                time.sleep(0.1)
+        cmd = [NODE, str(HERE / "simulate_workflow.mjs"), str(WF), "--wait-seconds=0.02", f"--default=admin_url=http://127.0.0.1:{fake + 1}",
+               "--default=web=https://w.vercel.app", "--default=optical=https://o.vercel.app", "--default=ai=https://a.vercel.app",
+               "--default=review_wait_min=0.0003", "--set=rounds=2"]
+        out = subprocess.run(cmd, env=port_env, capture_output=True, text=True, encoding="utf-8", timeout=120)
+        assert out.returncode == 0, out.stderr
+        s = json.loads(out.stdout)["summary"]
+        assert s["status"] == "done" and len(s["lines"]) == 3          # 라운드 2 + 종합
+        assert "error로 정리함" in s["lines"][0] and "error로 정리함" in s["lines"][2]
+        ex = _state(fake + 1)["expire"]
+        assert len(ex) == 3 and all(e["older_than_min"] >= 5 and e["campaign_id"] for e in ex)   # 라운드 검토 2 + 종합 1
+    finally:
+        stuck.terminate()
