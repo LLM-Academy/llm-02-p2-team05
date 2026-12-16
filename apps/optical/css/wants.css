@@ -61,3 +61,12 @@ dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
 .ai-intro { margin: 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); }
 .ai-dlg .info { margin: 0; color: var(--ok); }
 .ai-row { display: block; margin-top: 6px; }
+
+/* 맞춤 추천 > 카드별 추천 (js/picks_ai.js) */
+.cp .cp-list, .cp .cp-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.cp .cp-want h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 16px; }
+.cp .cp-want h3 small { color: var(--sub); font-size: 13px; font-weight: 400; }
+.cp .cp-items > li { padding: 12px 14px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cp .reason { margin: 4px 0; }
+.cp .plain { background: none; border: 0; color: var(--sub); text-decoration: underline; cursor: pointer; }
+.cp .w-note { color: var(--sub); font-size: 15px; }

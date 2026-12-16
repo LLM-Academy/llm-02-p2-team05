@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 
 from src import supabase
 from src.agent import files as docs_files
-from src.agent import llm, shop_agents
+from src.agent import llm, shop_agents, shop_picks
 from src.api import ai
 
 router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 로그인해야 씀
@@ -67,3 +67,9 @@ def shop_read(req: Request, files: list[UploadFile] = File(default=[]), note: st
 
 
 
+
+
+@router.post("/shop_picks")
+def shop_picks_route(req: Request, q: shop_picks.PicksIn):
+    """B6: 찾는 안경 카드마다 도매몰 안경 추천. 입력이 바뀌었을 때와 [다시 추천]에서만 부름 (저장은 화면)."""
+    return ai.agent(req, "shop_picks", q)

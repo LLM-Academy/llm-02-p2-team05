@@ -427,7 +427,7 @@ const PAGE = {
     const table = top.length ? sec("나란히 비교", `<span class="peek">맞는 순서로 ${top.length}개</span>`, `<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x, i) => `<th scope="col"${i ? "" : ' class="best"'}><span class="rank">${i + 1}위</span><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${top.map((p, i) => `<td${i ? "" : ' class="best"'}>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x, i) => `<td${i ? "" : ' class="best"'}>${askOf(x.id) ? link("my", "문의함", "sub sm") : link(`ask/${x.id}`, "샘플 문의", "main sm")}</td>`).join("")}</tr></tbody></table></div>`) : "";
     const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${reasonHTML(p)}</div></div>${cards(p.list.filter(Boolean))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
     const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${reasonHTML(p)}<p class="peek">${esc(p.unknown || "가격대는 아직 모름")}, ${esc(kindsOf(p.b.id))} 안경 ${itemsOf(p.b.id).length}개</p></li>`;
-    return head
+    return head + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "")
       + (sets.length ? sec(`브랜드와 함께 들일 안경 <small class="sec-cnt">${sets.length}묶음</small>`, "", `<ul class="rail sets">${sets.map(set).join("")}</ul>`) : "")
       + (items.length ? sec("맞춤 안경", link("items", "전체 제품"), `<div class="rail">${cards(items.map((p) => p.x), whyOf(items))}</div>`) : "")
       + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), `<ul class="rail bc">${brands.map(brandCard).join("")}</ul>`) : "")
