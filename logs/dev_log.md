@@ -399,3 +399,4 @@
 | 2026-12-16 | `so-jung0729` | fix/서버: 나이대 목록 순서를 안경원 웹과 맞춤 | [#417](https://github.com/LLM-Academy/llm-02-p2-team05/pull/417) | [20261216_server_ages_order.md](conversations/20261216_server_ages_order.md) |
 | 2026-12-16 | `pmj1124` | fix/웹: 뒤로 가기 주소·메뉴 닫기·브랜드 정보 순서·카탈로그 생성 중 화면 (피드백) | [#418](https://github.com/LLM-Academy/llm-02-p2-team05/pull/418) | [20261216_web_feedback_nav_brand_catalog.md](conversations/20261216_web_feedback_nav_brand_catalog.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 작업 DB 자동 저장, 끌어다 놓기, 파일 종류 확대, 도매몰 조회 개선 | [#419](https://github.com/LLM-Academy/llm-02-p2-team05/pull/419) | [20261216_work_autosave.md](conversations/20261216_work_autosave.md) |
+| 2026-12-16 | `so-jung0729` | chore/CI: dev PR 미리보기 배포 끄기 | [#420](https://github.com/LLM-Academy/llm-02-p2-team05/pull/420) | [20261216_ci_no_preview.md](conversations/20261216_ci_no_preview.md) |

@@ -6252,3 +6252,17 @@
     - Supabase 4sight에 `apps/server/sql/brand_works_v1.sql`, `mall_read_index_v1.sql`을 이미 적용함 (추가만 했고 기존 표·정책은 그대로).
     - 색인이 시간 초과를 얼마나 줄이는지는 측정하지 못함 [미검증]. 정책 변경·제한 시간 변경은 하지 않음.
     - 안경원 웹의 자동 저장은 이미 DB 표에 직접 저장하는 구조라 붙이지 않음 [확인 필요].
+
+### [#420](https://github.com/LLM-Academy/llm-02-p2-team05/pull/420) chore/CI: dev PR 미리보기 배포 끄기
+
+- `so-jung0729` · `chore/ci-no-preview` → `dev` · 21:26 병합 · 파일 4개 · +44 −15
+- 대화 기록: [20261216_ci_no_preview.md](conversations/20261216_ci_no_preview.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `dev`로 가는 PR에서 Vercel 미리보기 배포를 하지 않음. 브랜드 웹은 AI 서버 테스트만 돌리고 Vercel 단계와 PR 주소 댓글을 건너뜀. 안경원 웹은 PR에서 job 전체를 건너뜀.
+    - `main` 병합과 직접 실행(workflow_dispatch)은 그대로 운영 배포.
+
+    **왜 바꿨나**
+    - PR #419의 `deploy` 검사가 Vercel 무료 플랜 하루 배포 한도(100회, `api-deployments-free-per-day`)로 실패함. 코드 문제가 아님.
+    - PR 트리거를 지우지 않은 이유: AI 서버 테스트가 PR에서 계속 돌아야 하기 때문.
