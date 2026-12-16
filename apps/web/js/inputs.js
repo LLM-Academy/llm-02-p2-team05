@@ -31,8 +31,8 @@ function formHTML() {
 
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
 const inRow = (k, cap, v, w) => {
-  const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, none = MUST.includes(k) ? "필수, 아직 없음" : "아직 없음"; IN.was[k] = v;
-  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
+  const isNew = IN.was[k] !== undefined && IN.was[k] !== v && v, need = MUST.includes(k), none = "-"; IN.was[k] = v;
+  return `<div data-row="${k}" class="${v ? "" : "no"}${isNew ? " new" : ""}"><dt>${esc(cap)}${need ? "*" : ""}</dt><dd><button type="button" data-in="to" data-v="${k}" aria-label="${esc(cap)}: ${v ? esc(v) : none}, 고치기">${v ? esc(v) : none}</button>${v && inFrom(w).has(k.replace("b-", "")) ? "<small>파일에서</small>" : v && w === "p" && fromEye(k) ? "<small>사진에서</small>" : ""}</dd></div>`;
 };
 // 강점: 적은 값에서 바로 뽑습니다. 근거가 없는 말은 근거를 적어 달라고 알립니다. [강점, 근거, 직접 적은 것의 번호]
 function inStrong() {
@@ -78,8 +78,10 @@ function brandHTML() {
   if (!IN.brand) IN.brand = BMAIN.some((k) => k !== "site" && bGet(k)) ? "detail" : "file";
   const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
   // 제목과 탭은 왼쪽 위에, 정보 확인은 그 옆 맨 위에서 시작해 처음부터 모든 줄이 보이게 합니다
-  if (IN.brand === "detail") return `<div class="wide in brandchat">${inTwo(inHead("브랜드 정보") + tabs + ideaBarHTML() + brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
-  return `<div class="wide in"><div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}<div class="in-two">${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
+  // 두 단계 모두 제목 → 탭 순서로 같은 자리에 둡니다. 탭이 단계마다 위치를 바꾸지 않게 합니다
+  const head = `<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>`; // 두 단계의 문구 길이가 같아야 탭 높이가 같습니다
+  if (IN.brand === "detail") return `<div class="wide in brandchat">${head}${tabs}${inTwo(ideaBarHTML() + brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
+  return `<div class="wide in">${head}${tabs}<div class="in-two">${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
 }
 
 /* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */

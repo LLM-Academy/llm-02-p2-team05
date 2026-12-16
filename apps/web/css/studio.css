@@ -1183,7 +1183,9 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .wear-set textarea { width: 100%; margin-top: 12px; padding: 12px 14px; font: inherit; line-height: 1.5; border: 1.5px solid var(--line); background: #fff; resize: vertical; }
 .wear-models img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; margin-bottom: 8px; }
 .wear-models b, .wear-models small { display: block; padding: 0 10px; font-size: 15px; } .wear-models small { font-size: 13px; color: var(--steel); }
-.wear-out { position: sticky; top: 24px; display: grid; gap: 16px; } .wear-out .acts { margin: 0; }
+/* 결과 칸은 준비 중·만드는 중·결과가 나와도 높이가 같게 최소 높이를 둡니다. 사진을 올리거나 결과가 나와도 위치가 밀리지 않습니다 */
+.wear-out { position: sticky; top: 24px; display: grid; gap: 16px; align-content: start; min-height: 640px; } .wear-out .acts { margin: 0; }
+.wear-set .bf-chips { min-height: 44px; }
 .wear-empty { display: grid; gap: 14px; justify-items: center; padding: 28px; background: var(--mist); color: var(--steel); text-align: center; } .wear-empty img { width: min(100%, 260px); }
 .wear-ref { margin: 0; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--steel); } .wear-ref img { width: 120px; height: 76px; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 .wear-shots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
