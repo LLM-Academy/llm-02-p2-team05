@@ -1,4 +1,4 @@
-"""점검 메뉴: 10회 점검 만들기·읽기·중지, 한 라운드 실행, 기준 × 라운드 표, 수동 결과."""
+"""점검 메뉴와 홈: 10회 점검 만들기·읽기·중지, 한 라운드 실행, 기준 × 라운드 표, 수동 결과, 홈(완료 현황)."""
 
 from datetime import datetime, timezone
 
@@ -157,3 +157,35 @@ def round_bundle(cid: str, n: int, who: dict = auth.member_or("n8n", "review-bot
         cases = supabase.select("test_cases", {"select": "*", "run_id": f"in.({ids})", "order": "id.asc", "limit": "5000"})
     results = supabase.select("check_results", {"select": "*", "campaign_id": f"eq.{cid}", "round_no": f"eq.{n}", "limit": "1000"})
     return {"campaign": c, "round_no": n, "runs": runs, "cases": cases, "results": results}
+
+
+@router.get("/home")
+def home(who: dict = auth.member):
+    rows = supabase.select("test_campaigns", {"select": "*", "order": "started_at.desc", "limit": "5"})
+    cur = next((r for r in rows if r["status"] == "running"), rows[0] if rows else None)
+    out = {"campaign": None, "tracks": [], "todo": [], "recent": [], "role": who.get("role")}
+    if cur:
+        m = checkdata.campaign_matrix(cur)
+        out["campaign"] = {k: cur[k] for k in ("id", "name", "status", "verdict", "commit_sha", "started_by", "started_at", "rounds_planned",
+                                                "approved_at")} | {"rounds_done": m["rounds_done"]}
+        out["tracks"] = [{k: t[k] for k in ("track", "name", "main", "must_total", "must_met", "unimpl")}
+                         | {"cells": [i["state"] for i in t["items"]],
+                            "unmet": [{"id": i["id"], "title": i["title"]} for i in t["items"] if i["state"] == "fail"][:3]} for t in m["tracks"]]
+        if who.get("role") in ("owner", "reviewer"):
+            manual_left = sum(1 for t in m["tracks"] for i in t["items"] if "M" in i["methods"] and i["ready"]
+                              and not any(v for v in i["cells"].values()))
+            if manual_left:
+                out["todo"].append({"text": f"수동 확인 {manual_left}개", "go": f"#checks/matrix/{cur['id']}"})
+            have = supabase.select("calibrations", {"select": "id", "campaign_id": f"eq.{cur['id']}", "human_id": f"eq.{who.get('id')}", "limit": "30"})
+            if m["rounds_done"] >= 1 and len(have) < CALIB_N:
+                out["todo"].append({"text": f"보정 판정 {CALIB_N - len(have)}개 남음", "go": f"#review/calibration/{cur['id']}"})
+        if who.get("role") == "owner" and cur["status"] == "done" and not cur.get("approved_at"):
+            out["todo"].append({"text": "승인 대기", "go": f"#review/approval/{cur['id']}"})
+    else:
+        out["tracks"] = [{"track": t, "name": n, "main": t in checkdata.main_tracks(), "must_total": 0, "must_met": 0, "unimpl": 0, "cells": [], "unmet": []}
+                         for t, n in checkdata.tracks().items()]
+    out["recent"] = supabase.select("admin_actions", {"select": "at,admin_email,actor_kind,action,target", "order": "at.desc", "limit": "5"})
+    return out
+
+
+CALIB_N = 20
