@@ -376,7 +376,7 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
     j.dropped = r.dropped;
     inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
-    of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
+    of.log.push({ who: "agent", text: `상세페이지 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
 /* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
