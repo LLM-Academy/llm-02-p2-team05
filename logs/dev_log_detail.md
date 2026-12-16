@@ -5198,3 +5198,18 @@
     - 안경원 웹 `picks_ai.js`(이번 단계만 최소): `my_picks()`로 순위와 `reason_shop`만 읽어 카드별 추천 줄에 "브랜드도 추천"을 표시하고 순서에 반영. 점수는 보이지 않음(v7 9절). 함수가 없으면 조용히 건너뜀.
     - `my_picks_v1.sql`: 안경원 본인 줄의 제품·순위·`best_want_id`·`reason_shop`만 돌려주는 보안 정의 함수. 브랜드용 이유·점수·브랜드 id는 안 줌.
     - README 현재 상태, 대화 기록.
+
+### [#354](https://github.com/LLM-Academy/llm-02-p2-team05/pull/354) feat/서버: 안경원 그룹 표(shop_groups_v1.sql)와 새 안경원 더하기 (그룹 ①)
+
+- `so-jung0729` · `feat/서버-shop-groups` → `dev` · 11:01 병합 · 파일 8개 · +581 −1
+- 대화 기록: [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 표: `brand_settings`, `shop_group_sets`(판, 브랜드마다 approved 하나), `shop_groups`(stable_key, kind), `shop_group_members`(source, left_at, pinned), `suggestion_cards`, 모두 브랜드 본인만 읽기(RLS), 쓰기는 함수로만.
+    - 스냅샷 칸: 보낸 기록의 "보낼 때의 그룹 이름"은 안경원도 읽는 `proposals`가 아니라 브랜드만 읽는 `proposal_group_marks`(insert만, 함수 `record_proposal_group`)에, `promo_docs`·`proposal_drafts`는 표가 있을 때 다섯 칸을 더함.
+    - 함수 `brand_group_inputs()`, `save_group_additions()`; 서버 `src/agent/group.py`, `POST /ai/group/add`.
+    - 새 안경원 더하기: 그 안경원 × 그룹 앞세울 제품만 매칭(C1) → `fit_base` 최고 그룹(동점이면 큰 그룹, 60점 미만이면 "새로 들어온 곳"). 승인 없이, 구성원 줄만 더해 다른 그룹·승인한 카탈로그·메일 초안은 안 바뀜. AI가 안 되면 규칙 점수는 쓰지 않고 "새로 들어온 곳".
+
+    **왜 바꿨나**
+    - 그룹이 자주 흔들리면 이미 만든 카탈로그·메일 초안이 어긋나므로, 스냅샷 칸을 F6보다 먼저 두고 새 안경원은 그룹을 건드리지 않고 더함 (`docs/agent/20261216_shop_grouping_ops_v1.md`).
