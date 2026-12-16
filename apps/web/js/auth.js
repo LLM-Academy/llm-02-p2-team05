@@ -4,7 +4,9 @@ const authOn = !!(AUTH_CONFIG.url && AUTH_CONFIG.key);
 const PUBLIC = ["home", "about", "signup"]; // 로그인 없이 보는 화면
 const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
 const returned = back.has("code") || back.has("error"); // 카카오·Google이나 확인 메일에서 돌아왔는지
-let sb = null, USER = null, afterDemo = false, guestExample = false, mockIn = false, mockEmail = ""; // mockIn: Supabase 없이 시안에서 로그인한 것처럼 연 상태
+let sb = null, USER = null, afterDemo = false, guestExample = false, mockEmail = "";
+// 시안 로그인 상태는 새로고침 뒤에도 이어집니다 (인사말이 저장된 이메일을 쓰므로 헤더도 같은 기준)
+let mockIn = !authOn && (() => { try { return !!localStorage.getItem("eyeon-mock-email"); } catch { return false; } })(); // mockIn: Supabase 없이 시안에서 로그인한 것처럼 연 상태
 const inAccount = () => !!USER || mockIn; // 로그인한 상태: 내 작업실·계정 관리를 보임 // guestExample: 로그인 없이 예시로 연 흐름 (저장하지 않음)
 const SOCIAL = ["google", "kakao"];
 let social = authOn ? [] : SOCIAL; // 보여 줄 간편 로그인 버튼. 시안에서는 모두
@@ -277,9 +279,11 @@ async function saveBiz() {
 }
 
 async function logout() {
-  mockIn = false;
+  mockIn = false; mockEmail = "";
+  try { localStorage.removeItem("eyeon-mock-email"); } catch {}
   if (sb) await sb.auth.signOut({ scope: "local" }); // 이 기기에서만 로그아웃
   onUser(null);
+  if (!sb) { sMode = "login"; look("home"); } // 시안 로그인은 onUser가 바뀐 것이 없어 다시 그리지 않으므로 직접 홈으로
 }
 
 // 로그인한 사람이 바뀔 때마다 부릅니다. 탭을 다시 열 때도 같은 사람으로 여러 번 불립니다.
