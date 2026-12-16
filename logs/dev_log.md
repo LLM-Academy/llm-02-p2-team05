@@ -347,3 +347,4 @@
 | 2026-12-16 | `so-jung0729` | refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기 | [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) | [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기) | [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) | [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md) |
 | 2026-12-16 | `so-jung0729` | refactor/웹: 브랜드 웹을 새 에이전트 길로 (/ai/match, 유형 제거, A7 디자인) | [#362](https://github.com/LLM-Academy/llm-02-p2-team05/pull/362) | [20261216_web_agent_switch.md](conversations/20261216_web_agent_switch.md) |
+| 2026-12-16 | `pmj1124` | feat/웹: 안경원 그룹 화면 추가 (그룹·그룹 변경·보낸 기록, 예시 값) | [#363](https://github.com/LLM-Academy/llm-02-p2-team05/pull/363) | [20261216_web_shop_groups.md](conversations/20261216_web_shop_groups.md) |
