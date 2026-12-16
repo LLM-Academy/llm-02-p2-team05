@@ -22,6 +22,8 @@
 | `research/category/` | 안경 카테고리 기준 조사: 쇼핑몰별 분류 방식과 우리 기준 제안(`20261210_eyewear_category_v1.md`) |
 | `research/matching/` | 안경 생산 위탁업체(발주처) 매칭 기준과 후보 조사(`20261210_partner_matching_criteria_v1.md`) |
 | `research/data/` | 자료원 목록·데이터 출처(`.md`·`.csv`), 메타데이터(`.csv`), 숫자 교차검증표, 업체 인벤토리(자료용), 안경원 DB 보강 자료(12/15: 보강 CSV 11,005행·이미지 URL CSV·보강 결과 md, `20261215_optical_shops_*_v1`. 값은 텍스트 기반 추정) |
+| `research/dalion_brand/` | Dalion(김나래 대표, 가상) 시연 자료: 브랜드·제품 10종 정리(`20261216_demo_dalion_brand_v1.md`, `..._products_v1.csv`)와 사장님이 실제로 들고 있을 법한 자료(단가표 xlsx, 회사소개서·견적서·거래조건 pdf, 카톡 대화·폰 메모). 제작 도면은 `design/dalion/` |
+| `research/mangwon_optical/` | 망원 옵티컬(박도윤 사장, 가상) 시연 자료: 매입 장부 xlsx, 매장 소개서·거래처 등록 신청서 pdf, 상담 메모, 시험용 안경원 10곳 표(`20261216_demo_dalion_optical_shops_v1.csv`) |
 | `research/reference/` | 실제 안경 상세페이지 레퍼런스 91곳(`20261210_eyewear_detail_page_reference_v1.html`, 캡처는 `research/reference/images/eyewear_*`, 추가 조사와 실제 화면 레퍼런스 섹션 포함), 착용 사진 만드는 방법 비교(`20261209_wearing_photo_methods_v1.html`), 상세페이지를 만드는 곳 경쟁사 통합본(`20261210_competitor_detail_page_merged_v1.html`). 영업 첫 연락에 사진을 넣는 방법(`20261214_sales_message_images_v1.md`). 나머지 레퍼런스 조사 자료는 `backup/`(`docs/research/reference/backup/`)로 옮겼습니다 |
 | `pitch/` | 중간 발표 자료 초안: 구성안(`outline.md`), 원고(`script.md`), 예상 질문(`qa.md`). 팀 확인 전 |
 | `images/` | 루트 `README.md`와 이 README에 쓰는 그림: 서비스 화면 캡처, 작업물 미리보기 (`readme_*`) |
@@ -29,7 +31,7 @@
 | `*/backup/` | 고치기 전 옛 판을 두는 곳. 이름과 날짜는 그대로 둡니다. 예: `plan/backup/`, `plan/flow/backup/`, `plan/images/backup/`, `agent/backup/`, `research/data/backup/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
-| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님) |
+| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님), 10종 제작 도면 요약 `dalion_drawings_all_v1.html`(A3 11쪽, 모델당 1쪽) |
 | `research/samples/` | 안경 샘플 사양서·주문서·계좌 서류 공개 PDF 15개(a1~c1)와 자료 정리 문서(`20261214_sample_docs_summary_v1.md`) |
 
 ## 주요 문서
