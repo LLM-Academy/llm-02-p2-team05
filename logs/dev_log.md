@@ -312,3 +312,4 @@
 | 2026-12-16 | `so-jung0729` | feat/관리자: 계정·역할·팀 관리와 로그인 화면 추가 | [#323](https://github.com/LLM-Academy/llm-02-p2-team05/pull/323) | [20261216_admin_accounts_team.md](conversations/20261216_admin_accounts_team.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: 로봇 열쇠와 점검 표 서버 쪽 추가 | [#324](https://github.com/LLM-Academy/llm-02-p2-team05/pull/324) | [20261216_admin_check_tables_api.md](conversations/20261216_admin_check_tables_api.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: 홈(완료 현황)과 점검 화면 추가 | [#325](https://github.com/LLM-Academy/llm-02-p2-team05/pull/325) | [20261216_admin_home_check_screens.md](conversations/20261216_admin_home_check_screens.md) |
+| 2026-12-16 | `so-jung0729` | feat/관리자: 검토 기록·보정·승인·UI 평가 추가 | [#326](https://github.com/LLM-Academy/llm-02-p2-team05/pull/326) | [20261216_admin_review_approval.md](conversations/20261216_admin_review_approval.md) |
