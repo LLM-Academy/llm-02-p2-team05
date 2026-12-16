@@ -31,3 +31,5 @@
   .mt-top .main, .mt-no { grid-column: 1 / -1; justify-self: stretch; text-align: center; }
   .mt-no:empty { display: none; }
 }
+
+.mt-name .mt-final { margin-top: 2px; font-weight: 700; color: #51626f; }
