@@ -301,3 +301,4 @@
 | 2026-12-16 | `so-jung0729` | test/e2e: 시험용 가상 브랜드·안경원·치수 도면 데이터 추가 | [#310](https://github.com/LLM-Academy/llm-02-p2-team05/pull/310) | [20261216_e2e_fixtures.md](conversations/20261216_e2e_fixtures.md) |
 | 2026-12-16 | `lovechoi527` | feat/안경원: 로그인·가입 화면을 브랜드 구조로, 내 매장 버튼과 푸른 색 정리 | [#311](https://github.com/LLM-Academy/llm-02-p2-team05/pull/311) | [20261216_optical_login_nav_theme.md](conversations/20261216_optical_login_nav_theme.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 에이전트 기반 F0 (기록·한도 표, 등록 틀, shops 읽기 제한) | [#313](https://github.com/LLM-Academy/llm-02-p2-team05/pull/313) | [20261216_agent_base_f0.md](conversations/20261216_agent_base_f0.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 에이전트 1단계 (A3 사진 분석, A4 공통 틀) | [#315](https://github.com/LLM-Academy/llm-02-p2-team05/pull/315) | [20261216_page_agents_step1.md](conversations/20261216_page_agents_step1.md) |
