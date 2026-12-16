@@ -8,7 +8,9 @@
 -- - 두 표 모두 브랜드 본인만 읽는다 (RLS: brand_id = 로그인한 사람 + has_role('maker')). 안경원은 읽지 못한다. 쓰기는 아래 함수로만 한다 (웹이 표에 직접 쓰지 못함).
 -- - 문의 원문(inquiries.message)은 다시 저장하지 않는다. inquiry_notes에는 요약(≤40자)·의도·우선순위만 둔다 (파생물).
 -- - 의도(intent)는 브랜드 로그인으로 부른 서버 요청에서만 쓴다: save_inquiry_notes는 해당 문의의 maker_id가 부른 사람일 때만 받는다 (안경원이 의도를 꾸며 낼 수 없게, v7 5-4).
--- - brand_match_inputs는 서버가 AI에 넣을 안경원 입력을 읽는 길이다. 안경원 이름·연락처는 돌려주지 않고, 요구 글(talk)은 이메일·전화번호를 가려서 돌려준다 [결정 필요: talk를 브랜드 로그인으로 읽게 두는지].
+-- - brand_match_inputs는 서버가 AI에 넣을 안경원 입력을 읽는 길이다. 브랜드 로그인이면 누구나 부를 수 있으므로 브랜드가 이미 볼 수 있는 것만 돌려준다:
+--   shops 표(소개글·stock), brand_wants()와 같은 켜진 카드, 안경원이 확정한 매장 프로필 중 vibe·summary만(display 등 나머지는 안 줌), 이 브랜드와 주고받은 문의·제안 이력.
+--   안경원 이름·연락처와 이야기 원문(shop_want_talks.talk)은 돌려주지 않는다 (talk는 안경원 본인만 읽는 표라서. 매칭은 카드·전체 글을 읽음 [결정 필요: 원문까지 읽게 할지]).
 
 -- 1. 매칭 결과: 제품 하나 × 안경원 한 곳 = 한 줄. 같은 입력(input_hash)이면 다시 AI를 부르지 않고 이 줄을 쓴다.
 create table if not exists public.match_results (
@@ -90,14 +92,11 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object(
       'id', s.id,
       'profile', jsonb_build_object('area', s.area, 'ages', to_jsonb(s.ages), 'price', s.price, 'styles', to_jsonb(s.styles),
-                                    'intro', s.intro, 'stock', s.stock, 'store', coalesce((select sp.data from public.shop_profiles sp where sp.shop_id = s.id), '{}'::jsonb)),
+                                    'intro', s.intro, 'stock', s.stock, 'store', coalesce((select jsonb_strip_nulls(jsonb_build_object('vibe', sp.data -> 'vibe', 'summary', sp.data -> 'summary')) from public.shop_profiles sp where sp.shop_id = s.id), '{}'::jsonb)),
       'all', (select jsonb_build_object('spec', w.spec, 'story', w.story) from public.shop_wants w where w.shop_id = s.id and w.level = 'all' and w.status = 'active'),
       'wants', coalesce((select jsonb_agg(jsonb_build_object('id', w.id, 'label', w.label, 'spec', w.spec, 'priority', w.priority, 'note', w.note, 'visual', w.visual)
                                           order by w.priority nulls last, w.created_at)
                            from public.shop_wants w where w.shop_id = s.id and w.level = 'item' and w.status = 'active'), '[]'::jsonb),
-      'talk', regexp_replace(regexp_replace(coalesce((select t.talk from public.shop_want_talks t where t.shop_id = s.id order by t.created_at desc limit 1), ''),
-                 '[[:alnum:]_.+-]+@[[:alnum:]-]+\.[[:alnum:].-]*[[:alnum:]]', '[이메일]', 'g'),
-                 '(\+82[-[:space:]]?|0)[0-9]{1,2}[-.[:space:]]?[0-9]{3,4}[-.[:space:]]?[0-9]{4}', '[전화번호]', 'g'),
       'history', jsonb_build_object(
         'inquiries', (select count(*) from public.inquiries i where i.maker_id = me and i.shop_id = s.id),
         'same_product', exists (select 1 from public.inquiries i where i.maker_id = me and i.shop_id = s.id and i.item_key = p_product),
