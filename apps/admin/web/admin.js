@@ -41,23 +41,43 @@ function table(cols, rows, onRow) {
 }
 const card = (title, ...kids) => el("div", { class: "card" }, title ? el("h2", {}, title) : null, ...kids);
 
-async function token() {
-  if (!sb) return "";
-  const { data } = await sb.auth.getSession();
-  return data.session?.access_token || "";
+// 로그인 정보 읽기. supabase-js의 getSession()이 응답하지 않는 경우가 있어(잠금이 안 풀림) 8초만 기다리고,
+// 여러 요청이 동시에 부르지 않도록 하나로 묶습니다.
+const TOKEN_WAIT_SEC = 8, API_WAIT_SEC = 30;
+let tokenJob = null;
+function token() {
+  if (!sb) return Promise.resolve("");
+  tokenJob ||= Promise.race([
+    sb.auth.getSession().then(({ data }) => data.session?.access_token || ""),
+    new Promise((_, no) => setTimeout(() => no(new Error(`로그인 정보를 읽지 못했습니다 (${TOKEN_WAIT_SEC}초 동안 응답 없음). 새로고침하거나 로그아웃 후 다시 로그인해 주세요.`)), TOKEN_WAIT_SEC * 1000)),
+  ]).finally(() => { tokenJob = null; });
+  return tokenJob;
 }
+// 서버 요청. 오류 문구 앞에 어느 요청인지 붙이고, 응답이 없으면 API_WAIT_SEC초 뒤에 끊어 이유를 보여 줍니다.
 async function api(path, body) {
   const t = await token();
-  const r = await fetch(path, {
-    method: body ? "POST" : "GET",
-    headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), API_WAIT_SEC * 1000);
+  let r;
+  try {
+    r = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: { ...(t ? { Authorization: `Bearer ${t}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctl.signal,
+    });
+  } catch (e) {
+    const err = new Error(`${path}: ${e.name === "AbortError" ? `${API_WAIT_SEC}초 동안 응답이 없습니다` : "서버에 연결하지 못했습니다"}`);
+    err.status = 0;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     if (r.status === 401) showLogin();
     const d = data.detail;
-    const err = new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(", ") : `오류 ${r.status}`);
+    const err = new Error(`${path}: ${typeof d === "string" ? d : Array.isArray(d) ? d.map((x) => x.msg).join(", ") : `오류 ${r.status}`}`);
     err.status = r.status;
     throw err;
   }
@@ -108,12 +128,18 @@ async function go(menu, tab, arg) {
   document.querySelectorAll(".sub").forEach((s) => { s.hidden = s.dataset.for !== menu; });
   document.querySelectorAll(".sub button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   say("");
-  view.replaceChildren(el("p", { class: "hint" }, "불러오는 중..."));
+  // 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
+  const wait = el("p", { class: "hint" }, "불러오는 중...");
+  view.replaceChildren(wait);
+  const t0 = Date.now();
+  const count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
   try {
-    view.replaceChildren(await SCREENS[tab](arg));
+    const out = await SCREENS[tab](arg);
+    if (TAB === tab) view.replaceChildren(out); // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
   } catch (e) {
-    view.replaceChildren();
-    say(e.message);
+    if (TAB === tab) { view.replaceChildren(); say(e.message); }
+  } finally {
+    clearInterval(count);
   }
 }
 
