@@ -87,7 +87,7 @@ def login_fake(page: Page, tables: dict) -> None:
 
 
 @case("T6", items=["T6-01"])
-def mall_publish_then_listed(page: Page, base: str):
+def mall_listed_after_publish(page: Page, base: str):
     """브랜드 웹이 올린 제품이 도매몰 목록에 사진과 함께 보임. 새로 올린 사진(저장소 주소)과, 고치기 전에 올라간 견본 사진(sample:s2) 둘 다."""
     fake_db(page, [UPLOADED, LEGACY, NOPHOTO])
     page.goto(base + "/#items")

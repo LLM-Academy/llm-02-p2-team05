@@ -47,7 +47,7 @@ def login_fake(page: Page, tables: dict | None = None) -> None:
 @case("T6", items=["T6-01"])
 def mall_publish_then_listed(page: Page, base: str):
     """브랜드 웹이 도매몰에 올릴 때 견본 사진(sample:s2)을 `sample:` 이름 대신 사진 상자(product-photos)에 올린 주소로 저장함.
-    도매몰 목록에 사진이 보이는지는 안경원 쪽 mall_publish_then_listed가 봅니다 (이 값이 그 시험의 입력)."""
+    도매몰 목록에 사진이 보이는지는 안경원 쪽 mall_listed_after_publish가 봅니다 (이 값이 그 시험의 입력)."""
     fake_config(page)
     page.goto(base + "/")
     login_fake(page)
