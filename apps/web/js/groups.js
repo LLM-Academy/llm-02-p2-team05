@@ -55,7 +55,7 @@ function gpSent() {
   const row = ([pic, shop, day, g, now]) => `<li><img src="${GP_PIC(pic)}" alt="" loading="lazy"><b>${esc(shop)}</b><span class="gp-day">${day}</span><span>${esc(g)}${now ? `<small>현재 ${esc(now)}</small>` : ""}</span></li>`;
   return `<div class="head"><h1>안경원 그룹</h1></div>${gpNote()}
     <div class="gp-stats">${gpStat("보낸 제안", `${d.sentN}건`)}${gpStat("이번 달", `${d.monthN}건`)}${gpStat("받은 안경원", `${d.shopsN}곳`)}</div>
-    <div class="gp-hd"><h2>보낸 기록</h2><p>보낼 당시의 그룹으로 표시됩니다.</p></div>
+    <div class="gp-hd"><h2>보낸 기록</h2></div>
     <ul class="gp-tbl"><li class="hd"><span>제품</span><span>안경원</span><span>보낸 날</span><span>그룹</span></li>${d.sent.map(row).join("")}</ul>`;
 }
 function groupsHTML() {
