@@ -80,7 +80,7 @@ def match_stale_refind(page: Page, base: str):
     expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)  # 되돌리면 되돌린 목록으로 다시 찾음
 
 
-@case("T1", items=["T1-01"])
+@case("T1")
 def match_view_parts(page: Page, base: str):
     """새 매칭 화면: 위쪽 띠(제목·다시 찾기·찾은 때), 순위 줄, ⓘ 작은 창이 Esc로 닫히고 포커스가 돌아옴. AI 점수가 없으면 막대가 없음."""
     d, shops = _data()
