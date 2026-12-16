@@ -5475,3 +5475,19 @@
     제품명 아래 내용이 반복되어 화면이 길었고, 묶음 카드에 제품이 너무 많이 보였습니다. 버튼 크기가 카드마다 달라 보여서 맞췄습니다.
 - 미확인
     - | 4 | 실제 AI 추천 결과와 사진이 있는 제품 | 로그인 키가 없어 확인 못 함 | 미확인 |
+
+### [#372](https://github.com/LLM-Academy/llm-02-p2-team05/pull/372) feat/관리자: n8n 요청 3가지 (검토 줄 상태, scope=final, expire API)
+
+- `so-jung0729` · `feat/admin-n8n-api` → `dev` · 13:09 병합 · 파일 5개 · +165 −3
+- 대화 기록: [20261216_admin_n8n_api.md](conversations/20261216_admin_n8n_api.md)
+- 변경 내용
+
+    **무엇을 바꿨나** (PR #368 "창1에 부탁할 것" 3가지)
+    1. `POST /api/reviews` 등록 시 그 검토 실행 줄(`test_runs`, kind=review)을 `passed`(pass)·`failed`(fail·hold)로 갱신. 줄은 선택 `run_id`로, 없으면 같은 점검·라운드의 가장 오래된 queued 줄로 찾음(검토 봇 본문에 run_id가 없어서).
+    2. `POST /api/tests/run`이 `kind=review`에서 `scope`(round|final|ui)를 받아 워크플로로 넘김. `final`은 `campaign_id`만 필요. 기존 동작은 그대로.
+    3. `POST /api/tests/expire`: 오래된(기본 90분) queued·running 줄을 error로. `CHECK_ROBOT_TOKEN`(n8n) 전용.
+
+    **왜 바꿨나**
+    n8n이 검토마다 60분을 기다리지 않게, 10라운드 뒤 종합 검토를 요청하게, 멈춘 실행을 정리하게 하려고.
+- 미확인
+    - | 5 | 진짜 Supabase·n8n·Actions 연결 | - | 미확인 |
