@@ -89,10 +89,10 @@ function sfContact() {
 // 거래 조건: 제품마다 같으면 한 번, 다르면 제품별로 적습니다. "문의"는 회신 때 안내로 씁니다
 function sfTerms(ps) {
   return [["moq", "최소 주문"], ["lead", "납기"], ["sample", "샘플"]].map(([k, t]) => {
-    const vals = ps.map((p) => catFact(p, k)), say = (v) => (v === "문의" || !v ? "회신 주시면 안내드리겠습니다" : k === "lead" ? `주문 후 ${v}` : v);
+    const vals = ps.map((p) => catFact(p, k)), say = (v) => (v === "문의" || !v ? "회신 주시면 안내해 드리겠습니다" : k === "lead" ? `주문 후 ${v}` : v);
     if (vals.every((v) => !v)) return null;
     return [t, new Set(vals).size === 1 ? say(vals[0]) : ps.map((p, i) => `${nameOf(p)} ${say(vals[i])}`).join(", ")];
-  }).filter(Boolean).concat([["도매가", "회신 주시면 안내드리겠습니다"]]);
+  }).filter(Boolean).concat([["도매가", "회신 주시면 안내해 드리겠습니다"]]);
 }
 // 받는 분이 볼 본문(HTML). 홍보 뉴스레터처럼 카탈로그가 메일 안에서 바로 보입니다:
 // 짧은 인사 → [표지 사진·브랜드 이름·한 줄 소개] → [브랜드 소개] → [제품마다 사진·설명·사양·상세페이지 단추, 좌우 번갈아] → [카탈로그 전체 보기·QR] → [거래 조건] → [연락처 띠] → 부탁·인사.

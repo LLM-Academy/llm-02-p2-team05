@@ -160,3 +160,72 @@ def catalog_web_link_photos(page: Page, base: str):
     other.wait_for_function("[...document.querySelectorAll('.cat-pic img')].slice(0, 2).every((i) => i.complete && i.naturalWidth > 0)", timeout=WAIT)
     step(other, "웹 카탈로그 링크")
     other.close()
+
+
+# 착용 사진 n장을 넣음 (화면에 있는 모델 사진을 줄여 씀. 홀수 번째는 AI가 만든 것으로 둠)
+FILL = """(n) => Promise.all([1, 3, 2, 5, 4, 7, 6].slice(0, n).map(async (m, i) => ({ src: await shrinkPhoto(await (await fetch(`assets/models/model_${m}.jpg`)).blob()), ai: i % 2 === 0 })))
+  .then((w) => { catNow().wear = w; catPaint(); })"""
+SHEETS = """() => [...document.querySelector('#cat-frame').contentDocument.querySelectorAll('.sheet')].map((x) => [x.className.replace('sheet ', ''), x.querySelectorAll('img[alt="착용 사진"]').length])"""
+
+
+@case("T4", items=[])
+def catalog_many_wear_shots(page: Page, base: str):
+    """착용 사진을 여러 장 넣으면 인쇄용·이메일용·웹 링크에 모두 들어가고, 체크를 빼면 그 카탈로그에서만 빠짐."""
+    _open(page, base, "print")
+    page.evaluate(FILL, 7)
+    _frame_ready(page)
+    assert sum(n for _, n in page.evaluate(SHEETS)) == 7, page.evaluate(SHEETS)
+    assert page.evaluate("catMailHTML().split('alt=\"착용 사진\"').length - 1") == 7
+    page.locator("[data-cat-wear='0']").uncheck()
+    _frame_ready(page)
+    assert sum(n for _, n in page.evaluate(SHEETS)) == 6 and page.evaluate("catNow().wear.length") == 7
+    link = page.evaluate("""() => { catWearPics().forEach((x, i) => { catNow().wearShare[x.id] = `00000000-0000-4000-8000-000000000004/share/${String(i).padStart(24, '0')}.webp`; }); return catLink(catItems().map((p) => p.id)); }""")
+    other = page.context.new_page()
+    _fake_photos(other)
+    other.goto(link)
+    expect(other.locator(".cat-worn img, .cat-cover.worn img")).to_have_count(6, timeout=WAIT)
+    step(other, "착용 사진이 든 웹 카탈로그")
+    other.close()
+
+
+@case("T4", items=[])
+def catalog_changes_by_group(page: Page, base: str):
+    """보낼 그룹을 바꾸면 표지·제품 배치·쪽 순서가 달라지고, 그룹마다 따로 저장되며, 그룹 이름은 밖으로 나가지 않음."""
+    _open(page, base, "print")
+    page.evaluate(FILL, 4)
+    _frame_ready(page)
+    plain, seen = page.evaluate(SHEETS), {}
+    for g in ("g1", "g2", "g3"):
+        page.select_option("[data-cat-group]", g)
+        _frame_ready(page)
+        seen[g] = page.evaluate(SHEETS)
+        label = page.evaluate("catNow().groupInfo.label")
+        assert label not in page.evaluate("catBook() + catMailHTML() + JSON.stringify(decode(catLink(catItems().map((p) => p.id)).split('#c=')[1]))"), f"그룹 이름이 나감: {label}"
+        step(page, f"그룹 {g}")
+    assert len({str(x) for x in [plain, *seen.values()]}) == 4, f"그룹이 달라도 같은 구성: {seen}"
+    page.evaluate("catNow().text.motto = '세 번째 그룹에만 쓴 말'")
+    page.select_option("[data-cat-group]", "")
+    _frame_ready(page)
+    assert page.evaluate(SHEETS) == plain and page.evaluate("catMotto()") != "세 번째 그룹에만 쓴 말"
+    page.select_option("[data-cat-group]", "g3")
+    assert page.evaluate("catMotto()") == "세 번째 그룹에만 쓴 말"
+
+
+@case("T4", items=[])
+def detail_page_changes_by_group(page: Page, base: str):
+    """상세페이지도 그룹마다 따로 저장되고, 디자인한 뒤에 더한 착용 사진은 착용 구역 바로 뒤에 모임."""
+    jpg = page.request.get(base + "/assets/models/model_1.jpg").body()  # 1×1 그림은 확대 컷을 자를 수 없어 진짜 크기의 사진을 씀
+    page.route(SAMPLE_PHOTO, lambda r: r.fulfill(status=200, body=jpg, content_type="image/jpeg", headers=CORS))
+    page.goto(base + "/?screen=page")
+    expect(page.locator("[data-dt-group]")).to_be_visible(timeout=WAIT)
+    looks = []
+    for g in ("g1", "g2", "g3"):
+        page.select_option("[data-dt-group]", g)
+        looks.append(page.evaluate("JSON.stringify(S.look)"))
+    assert len(set(looks)) == 3, looks
+    page.select_option("[data-dt-group]", "g1")
+    assert page.evaluate("JSON.stringify(S.look)") == looks[0]
+    blocks = page.evaluate("""() => { const px = "data:image/png;base64,%s"; S.extra = [1, 2, 3].map((i) => ({ src: px + "#" + i, kind: "wear" }));
+      const html = '<section><h1 data-slot="name"></h1><img data-photo="front"></section><section><img data-photo="wear1"></section><section><div data-slot="specs"></div></section>';
+      const d = document.createElement("div"); d.innerHTML = freeSections(html, freeParts()); return [...d.children].map((x) => [x.className, x.querySelectorAll("img").length]); }""" % base64.b64encode(PNG).decode())
+    assert blocks[2][0].startswith("f19") and blocks[2][1] == 2, blocks
