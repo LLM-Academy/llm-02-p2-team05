@@ -114,6 +114,7 @@ begin
   end if;
   return new;
 end $$;
+revoke all on function public.messages_card_who() from public, anon, authenticated;   -- 트리거로만 쓰는 함수라 호출 권한을 모두 뺍니다
 drop trigger if exists messages_card_who on public.messages;
 create trigger messages_card_who before insert on public.messages for each row execute function public.messages_card_who();
 
