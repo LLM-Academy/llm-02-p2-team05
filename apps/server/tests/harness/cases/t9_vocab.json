@@ -1,4 +1,19 @@
 {
- "track": "T9",
- "cases": []
+  "_note": "T9 제품군·분류 값 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T9",
+  "cases": [
+    {
+      "_note": "T9-02: 사진 읽기 결과가 분류표 값(apps/web/js/vocab.js)인지. ready:false인 까닭 - run_harness.py에 kind look 채점과 \"$photo:파일\" 본문 채우기가 아직 없음(공통 틀, 창2 몫). 제안 코드는 총괄 창 노트 t9_run_harness_patch_proposal.py. 들어오면 ready를 지움. 금속 소재가 분류표 값 '금속'으로 오려면 tasks.py LOOK_MATERIAL도 바뀌어야 함(T2 파일).",
+      "name": "look_values_in_vocab",
+      "items": [
+        "T9-02"
+      ],
+      "route": "/ai/look",
+      "kind": "look",
+      "body": {
+        "photo": "$photo:frame_metal.png"
+      },
+      "ready": false
+    }
+  ]
 }

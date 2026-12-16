@@ -1,17 +1,225 @@
 {
- "track": "T2",
- "cases": [
-  {
-   "name": "summary_basic",
-   "items": [
-    "T2-02"
-   ],
-   "ready": true,
-   "route": "/ai/summary",
-   "kind": "summary",
-   "body": {
-    "facts": "$facts"
-   }
-  }
- ]
+  "_note": "T2 파일 읽기·요약·사진 읽기 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 파일 올리기는 files(fixture 경로), 여러 번 보내기는 requests. 채점은 checks_t2.py. 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T2",
+  "cases": [
+    {
+      "name": "read_spec_txt",
+      "items": [
+        "T2-01"
+      ],
+      "route": "/ai/read",
+      "kind": "read_values",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_txt.txt"
+        }
+      ],
+      "answers": "spec_txt.txt"
+    },
+    {
+      "name": "read_spec_docx",
+      "items": [
+        "T2-01"
+      ],
+      "route": "/ai/read",
+      "kind": "read_values",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_docx.docx"
+        }
+      ],
+      "answers": "spec_docx.docx"
+    },
+    {
+      "name": "read_spec_xlsx",
+      "items": [
+        "T2-01"
+      ],
+      "route": "/ai/read",
+      "kind": "read_values",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_xlsx.xlsx"
+        }
+      ],
+      "answers": "spec_xlsx.xlsx"
+    },
+    {
+      "name": "read_spec_pdf_text",
+      "items": [
+        "T2-01"
+      ],
+      "route": "/ai/read",
+      "kind": "read_values",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_pdf_text.pdf"
+        }
+      ],
+      "answers": "spec_pdf_text.pdf"
+    },
+    {
+      "name": "read_spec_pdf_scan",
+      "items": [
+        "T2-01"
+      ],
+      "route": "/ai/read",
+      "kind": "read_values",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_pdf_scan.pdf"
+        }
+      ],
+      "answers": "spec_pdf_scan.pdf",
+      "scan": true
+    },
+    {
+      "name": "read_drop_ungrounded",
+      "items": [
+        "T2-02"
+      ],
+      "route": "/ai/read",
+      "kind": "read_none",
+      "body": {
+        "note": ""
+      },
+      "files": [
+        {
+          "fixture": "specs/spec_txt.txt"
+        }
+      ],
+      "absent_keys": [
+        "lead",
+        "price"
+      ]
+    },
+    {
+      "name": "summary_basic",
+      "items": [
+        "T2-02"
+      ],
+      "route": "/ai/summary",
+      "kind": "summary",
+      "body": {
+        "facts": "$facts"
+      }
+    },
+    {
+      "name": "read_limits_server",
+      "items": [
+        "T2-03"
+      ],
+      "route": "/ai/read",
+      "kind": "limits",
+      "body": {},
+      "_note": "11MB·합계 15MB는 배포 서버가 한 번에 4.5MB까지만 받아(웹은 저장소를 거침) 이 시험으로는 보낼 수 없음. 서버 규칙은 pytest(test_t2_read.py)로 확인",
+      "requests": [
+        {
+          "label": "7개째 파일은 안내와 함께 거절",
+          "files": [
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            },
+            {
+              "fixture": "specs/spec_txt.txt"
+            }
+          ],
+          "expect_status": 400,
+          "expect_text": "6개"
+        },
+        {
+          "label": "hwp는 안내와 함께 거절",
+          "files": [
+            {
+              "fixture": "specs/spec.hwp"
+            }
+          ],
+          "expect_file_error": true
+        },
+        {
+          "label": "암호 PDF는 안내와 함께 거절",
+          "files": [
+            {
+              "locked_pdf": true
+            }
+          ],
+          "expect_file_error": true
+        }
+      ]
+    },
+    {
+      "name": "look_frame_metal",
+      "items": [
+        "T2-05"
+      ],
+      "route": "/ai/look",
+      "kind": "look_choice",
+      "body": {
+        "photo": "$photo:frame_metal.png"
+      }
+    },
+    {
+      "name": "look_frame_acetate",
+      "items": [
+        "T2-05"
+      ],
+      "route": "/ai/look",
+      "kind": "look_choice",
+      "body": {
+        "photo": "$photo:frame_acetate.png"
+      }
+    },
+    {
+      "name": "look_frame_halfrim",
+      "items": [
+        "T2-05"
+      ],
+      "route": "/ai/look",
+      "kind": "look_choice",
+      "body": {
+        "photo": "$photo:frame_halfrim.png"
+      }
+    },
+    {
+      "name": "look_not_glasses",
+      "items": [
+        "T2-05"
+      ],
+      "route": "/ai/look",
+      "kind": "look_none",
+      "body": {
+        "photo": "$photo:not_glasses.png"
+      }
+    }
+  ]
 }
