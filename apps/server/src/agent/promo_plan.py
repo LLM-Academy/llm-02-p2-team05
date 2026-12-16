@@ -1,0 +1,82 @@
+"""A5 promo_plan: 브랜드 공통 틀(A4)과 제품 사실·사진 분석(A3)으로 상세페이지 홍보 기획안을 만든다.
+설계: docs/agent/20261215_agent_master_v7.md 1절 A5, 3-1. 기획안은 카피(A6)·디자인(A7)·이미지(A8)가 함께 읽는다.
+
+v7은 "도구" 에이전트로 적었지만, 입력(사실·틀·분석)은 화면이 이미 갖고 있어 코드가 모아 넘기는 판단 방식으로 만들었다
+(F0 틀의 max_tool_calls=0). 저장은 승인(올리기) 때 promo_briefs로. 지금은 상세페이지(detail)만, 카탈로그는 10단계.
+AI가 안 되면 정해진 구역 순서만 담은 기본 기획안으로 대신한다.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from src.agent import llm, rules
+from src.agent.registry import Ctx, register
+
+SECTIONS = ("hero", "features", "detail", "wear", "spec", "story", "supply")
+VIEWS = ("front", "a45", "side", "zoom", "wear")
+MAX_CHARS = {"message": 80, "angle": 40}
+DEFAULT_SECTIONS = ["hero", "features", "detail", "spec", "story"]
+
+
+class In(BaseModel):
+    facts: dict[str, str] = Field(max_length=40)
+    frame: dict = Field(default={}, max_length=6)  # A4 결과
+    analysis: dict = Field(default={}, max_length=12)  # A3 결과
+    strengths: list[str] = Field(default=[], max_length=10)
+    kind: Literal["detail"] = "detail"
+
+
+def _line(x, limit: int, facts: dict[str, str]) -> str:
+    text = str(x or "").strip()[:limit]
+    return "" if not text or rules.mask(text) != text or rules.bad_line(text, facts) else text
+
+
+def clean(out: dict, inp: In) -> dict:
+    """AI 답을 정해진 칸·값으로만 정리. 근거 없는 proof, 보기 밖의 구역·사진 종류, 숫자·과장·연락처는 버립니다."""
+    proof = []
+    for p in out.get("proof") or []:
+        ev = [e for e in dict.fromkeys(p.get("evidence") or []) if e in inp.facts]
+        point = _line(p.get("point"), 30, inp.facts)
+        if point and ev:
+            proof.append({"point": point, "evidence": ev})
+    sections = [s for s in dict.fromkeys(out.get("sections") or []) if s in SECTIONS][:7]
+    if len(sections) < 3:
+        sections = list(DEFAULT_SECTIONS)
+    needs = []
+    for n in out.get("image_needs") or []:
+        view, why = n.get("view"), _line(n.get("why"), 30, inp.facts)
+        if view in VIEWS and view not in [x["view"] for x in needs]:
+            needs.append({"view": view, "why": why})
+    return {
+        "kind": inp.kind, "message": _line(out.get("message"), MAX_CHARS["message"], inp.facts),
+        "angle": _line(out.get("angle"), MAX_CHARS["angle"], inp.facts), "proof": proof[:4], "sections": sections,
+        "avoid": [t for t in (_line(x, 30, {}) for x in out.get("avoid") or []) if t][:3], "image_needs": needs[:4],
+    }
+
+
+def by_rule(inp: In) -> dict:
+    return {"brief": {"kind": inp.kind, "message": "", "angle": "", "proof": [], "sections": list(DEFAULT_SECTIONS), "avoid": [], "image_needs": []}}
+
+
+def check(out: dict, inp: In):
+    b = out.get("brief") or {}
+    problems = rules.check_rules(b, max_chars=MAX_CHARS, facts=inp.facts, allowed={"sections": SECTIONS})
+    if not 3 <= len(b.get("sections") or []) <= 7:
+        problems.append(rules.Problem("bad_count", "sections", "구역은 3~7개"))
+    for i, p in enumerate(b.get("proof") or []):
+        if not p.get("evidence"):
+            problems.append(rules.Problem("no_evidence", f"proof[{i}]", "근거가 없음"))
+    return problems
+
+
+@register("promo_plan", In, graph="g1", role="maker", max_tool_calls=0, fallback=by_rule, check=check, prompt="promo_plan")
+def run(ctx: Ctx, inp: In) -> dict:
+    data = rules.mask_all({"facts": inp.facts, "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind})
+    out = llm.ask("promo_plan", data, {
+        "message": "핵심 메시지 한 줄 (80자 안쪽)", "angle": "첫 화면에서 보여 줄 한 가지 (40자 안쪽)",
+        "proof": [{"point": "근거 한 줄 (30자 안쪽)", "evidence": ["facts의 이름"]}],
+        "sections": [SECTIONS], "avoid": ["넣지 말 것"], "image_needs": [{"view": VIEWS, "why": "이유 (30자 안쪽)"}],
+    })
+    ctx.step("llm", tool="promo_plan", input=data, output=out)
+    return {"brief": clean(out, inp)}

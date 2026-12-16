@@ -45,7 +45,7 @@ def test_failed_request_ends_as_error(runs, monkeypatch):
 
 @pytest.mark.parametrize("out, ok", [({"done": True}, True), (None, False)])
 def test_streamed_request_ends_before_the_last_line(runs, monkeypatch, out, ok):
-    def copy(facts, shop):
+    def copy(facts, shop, *rest):
         if out is None:
             raise llm.AIError("실패")
         return out

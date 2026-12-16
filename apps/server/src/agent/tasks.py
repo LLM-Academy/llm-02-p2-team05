@@ -331,9 +331,14 @@ def _check_recs(shop: dict, goods: dict, recs: dict[str, list[dict]]) -> dict:
     return {**out, "dropped": [{"id": lines[n][1]["id"], "text": lines[n][1]["reason"], "why": why} for n, why in bad.items()], "checked": checked}
 
 
-def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str = "") -> dict:
-    """문구 AI → 코드 검사 → 검수 AI (review.py). 걸린 문장은 빼고 이유를 알려 줍니다."""
-    out = llm.ask("copy", {"facts": facts, "shop": shop, "now": now, "request": note}, {
+def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str = "", brief: dict | None = None, frame: dict | None = None) -> dict:
+    """문구 AI → 코드 검사 → 검수 AI (review.py). 걸린 문장은 빼고 이유를 알려 줍니다.
+
+    brief(A5 홍보 기획안)·frame(A4 공통 틀)이 있으면 그 메시지·순서·글투를 따라 씁니다 (없으면 예전처럼)."""
+    data = {"facts": facts, "shop": shop, "now": now, "request": note}
+    if brief or frame:
+        data |= rules.mask_all({"brief": brief or {}, "frame": frame or {}})
+    out = llm.ask("copy", data, {
         "lead": LINE, "sub": LINE, "points": [LINE], "brand": [LINE], "ads": [LINE],
     }, smart=True)
     dropped = []
@@ -443,8 +448,37 @@ def mark_template(html: str, key: str) -> str:
     return html[:m.start()] + new + html[m.end():]
 
 
+def mark_blocks(html: str, order: list[str] | None = None) -> str:
+    """가장 바깥 section마다 data-block을 붙입니다. AI가 이미 바르게 적은 이름은 두고, 없거나 겹치거나 모양이 틀린 곳만
+    기획안(brief.sections)의 순서대로 채웁니다. 모자라면 extra, extra2 ... 편집기가 구역 단위로 다루는 표식입니다."""
+    spots = rules.top_sections(html)
+    keys, used = [], set()
+    for m in spots:
+        a = rules.BLOCK_ATTR.search(m.group(0))
+        k = (a.group(1) or a.group(2) or "") if a else ""
+        keys.append(k if rules.BLOCK_KEY.fullmatch(k) and k not in used else "")
+        used.add(keys[-1]) if keys[-1] else None
+    spare = [x for x in (order or []) if rules.BLOCK_KEY.fullmatch(x) and x not in used]
+    extra = 0
+    for i, k in enumerate(keys):
+        if k:
+            continue
+        if spare:
+            keys[i] = spare.pop(0)
+        else:
+            extra += 1
+            keys[i] = "extra" if extra == 1 else f"extra{extra}"
+    out, last = [], 0
+    for m, k in zip(spots, keys):
+        tag = rules.BLOCK_ATTR.sub("", m.group(0))
+        out += [html[last:m.start()], tag[:-1].rstrip() + f' data-block="{k}">']
+        last = m.end()
+    return "".join(out) + html[last:]
+
+
 def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None,
-           slots: dict[str, str] | None = None, photos: dict[str, str] | None = None, photo: bytes | None = None) -> dict:
+           slots: dict[str, str] | None = None, photos: dict[str, str] | None = None, photo: bytes | None = None,
+           brief: dict | None = None, frame: dict | None = None, analysis: dict | None = None) -> dict:
     """디자인 AI: 상세페이지의 HTML과 CSS, 그리고 카탈로그와 링크에 쓸 색과 글꼴.
 
     틀을 하나 골라 그 틀 파일(ref)을 함께 보내고, AI는 그 틀을 이 제품에 맞게 고쳐 씁니다.
@@ -454,9 +488,10 @@ def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None =
     llm.tell("template", tpl=key)
     shape = {"plan": "디자인 계획. 세 문장 안쪽", "css": "CSS", "html": "section으로 이루어진 HTML", **LOOK,
              "why": "이유 한 문장", "missed": "못 들어준 요청과 이유. 없으면 빈칸"}
-    out = llm.ask("design", {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {},
-                             "now": now or None, "ref": template(key)},
-                  shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
+    data = {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {}, "now": now or None, "ref": template(key)}
+    if brief or frame or analysis:  # 기획안(A5)·공통 틀(A4)·사진 분석(A3)이 있으면 그 구역 순서와 분위기를 따름. 없으면 예전과 같음
+        data |= rules.mask_all({"brief": brief or {}, "frame": frame or {}, "analysis": analysis or {}})
+    out = llm.ask("design", data, shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
     for k, v in LOOK.items():
         if out[k] not in v if isinstance(v, tuple) else not re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k])):
             raise llm.AIError("디자인을 만들지 못했습니다. 다시 해 주세요.")
@@ -466,9 +501,13 @@ def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None =
     # 검수: 페이지에 보이는 글. HTML은 고치지 않고, 걸린 글을 알려 대표님이 고치게 합니다.
     texts = page_texts(html)
     bad, checked = review("design", {**facts, "shop": str(shop), "slots": str(slots or {})}, [{"text": x} for x in texts])
-    return {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html else "",
-            "why": str(out["why"])[:120], "missed": missed, "tpl": key,
-            "dropped": [{"text": texts[n], "why": why} for n, why in bad.items()], "checked": checked}
+    result = {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html else "",
+              "why": str(out["why"])[:120], "missed": missed, "tpl": key,
+              "dropped": [{"text": texts[n], "why": why} for n, why in bad.items()], "checked": checked}
+    if brief and result["html"]:  # 구역 표기: 기획안이 있을 때만 (편집기 구역 모드, v7 6-3 (a))
+        result["html"] = mark_blocks(result["html"], list(brief.get("sections") or []))
+        result["blocks"] = [rules.BLOCK_ATTR.search(m.group(0)).group(1) for m in rules.top_sections(result["html"])]
+    return result
 
 
 def page_texts(html: str) -> list[str]:

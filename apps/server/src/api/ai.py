@@ -21,7 +21,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src import config, supabase
-from src.agent import calls, frame, llm, photo_analyze, registry, tasks, wearing
+from src.agent import calls, frame, llm, photo_analyze, promo_plan, registry, tasks, wearing
 from src.agent.files import FileError
 
 router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 모두 로그인해야 씀
@@ -115,6 +115,8 @@ class BrandsIn(BaseModel):
 
 class CopyIn(FactsIn):
     shop: dict = {}
+    brief: dict = Field(default={}, max_length=10)  # A5 홍보 기획안 (있으면 글이 그 메시지를 따름)
+    frame: dict = Field(default={}, max_length=6)  # A4 공통 틀
 
 
 class DesignIn(CopyIn):
@@ -123,6 +125,7 @@ class DesignIn(CopyIn):
     slots: dict[str, str] = Field(default={}, max_length=40)
     photos: dict[str, str] = Field(default={}, max_length=30)
     photo: str = Field(default="", max_length=1_000_000)  # 대표 사진 (base64)
+    analysis: dict = Field(default={}, max_length=12)  # A3 사진 분석
 
 
 class CatalogIn(BaseModel):
@@ -211,6 +214,11 @@ def frame_route(req: Request, q: frame.In):
     return agent(req, "frame", q)
 
 
+@router.post("/promo_plan")
+def promo_plan_route(req: Request, q: promo_plan.In):
+    return agent(req, "promo_plan", q)
+
+
 @router.post("/strengths")
 def strengths(req: Request, q: FactsIn):
     """브랜드 강점 보기 가운데 근거가 있는 것을 추천합니다."""
@@ -241,7 +249,7 @@ def brands(req: Request, q: BrandsIn):
 
 @router.post("/copy")
 def copy(req: Request, q: CopyIn, accept: str = Header("")):
-    return answer(req, accept, tasks.copy, q.facts, q.shop)
+    return answer(req, accept, tasks.copy, q.facts, q.shop, None, "", q.brief, q.frame)
 
 
 @router.post("/design")
@@ -250,7 +258,7 @@ def design(req: Request, q: DesignIn, accept: str = Header("")):
         photo = base64.b64decode(q.photo, validate=True)
     except ValueError:
         raise HTTPException(400, "사진을 열지 못했습니다.") from None
-    return answer(req, accept, tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo)
+    return answer(req, accept, tasks.design, q.facts, q.shop, q.note, q.now, q.slots, q.photos, photo, q.brief, q.frame, q.analysis)
 
 
 class IdeasIn(BaseModel):

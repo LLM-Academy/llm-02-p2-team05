@@ -14,3 +14,5 @@
 5. 소재의 성질(녹슬지 않음 등)을 상식으로 덧붙이지 않습니다.
 6. shop(보낼 판매처)이 중요하게 보는 것을 앞에 둡니다. 판매처 이름은 글에 쓰지 않습니다.
 7. now와 request가 있으면 now를 request대로 고칩니다. 요청하지 않은 문장은 그대로 둡니다.
+8. brief(홍보 기획안)가 있으면 그 message를 글 전체의 중심으로 삼고, lead는 brief.angle이 말하는 장면에서 시작합니다. points는 brief.proof의 순서를 따릅니다. brief.avoid에 있는 것은 쓰지 않습니다.
+9. frame(브랜드 공통 틀)이 있으면 frame.tone의 글투로 쓰고, brand 문장은 frame.story를 바탕으로 합니다. frame.order의 앞쪽 강점을 먼저 보여 줍니다. brief와 frame은 방향일 뿐이라, 근거(evidence)와 숫자 규칙(1~5)은 그대로 지킵니다.
