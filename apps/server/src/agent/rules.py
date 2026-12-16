@@ -85,3 +85,72 @@ def mask(text: str) -> str:
     """AI에 보내기 전에 이메일과 전화번호를 가립니다."""
     text = EMAIL.sub("[이메일]", text)
     return re.sub(r"(?<!\d)(?:\+82[-\s]?|0)\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)", "[전화번호]", text)
+
+
+def mask_all(obj):
+    """글자뿐 아니라 사전·목록 안의 글자까지 모두 가립니다 (AI 입력을 조립한 뒤 마지막에 한 번). 사전의 키는 그대로."""
+    if isinstance(obj, str):
+        return mask(obj)
+    if isinstance(obj, dict):
+        return {k: mask_all(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [mask_all(v) for v in obj]
+    return obj
+
+
+class Problem:
+    """check_rules가 찾은 어긋남. code는 기계가 읽는 이름, where는 칸 이름, detail은 사람이 읽는 설명."""
+
+    __slots__ = ("code", "where", "detail")
+
+    def __init__(self, code: str, where: str, detail: str = ""):
+        self.code, self.where, self.detail = code, where, detail
+
+    def __repr__(self) -> str:
+        return f"Problem({self.code}, {self.where}, {self.detail!r})"
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, Problem) and (self.code, self.where, self.detail) == (other.code, other.where, other.detail)
+
+    def text(self) -> str:
+        return f"{self.where}: {self.detail or self.code}"
+
+
+def check_rules(out: dict, *, max_chars: dict[str, int] | None = None, facts: dict[str, str] | None = None,
+                allowed: dict[str, set | list | tuple] | None = None, html: tuple[str, ...] = (),
+                no_contact: tuple[str, ...] | None = None, text_keys: tuple[str, ...] | None = None) -> list[Problem]:
+    """에이전트 출력(사전)을 코드로 검사합니다 (X1). 어긋난 것이 없으면 빈 목록.
+
+    max_chars   칸 이름 -> 글자 수 상한 (글 칸만)
+    facts       있으면 text_keys 칸의 문장을 bad_line으로 검사: 금칙어, 정보에 없는 숫자
+    allowed     칸 이름 -> 허용하는 값 (목록에 실제로 있는 제품·색·id인지). 칸이 목록이면 원소마다 봄
+    html        HTML을 담은 칸 이름 (스크립트·바깥 주소 등을 막음)
+    no_contact  이메일·전화가 있으면 안 되는 칸. None이면 글 칸 전체
+    text_keys   facts·no_contact 검사 대상 칸. None이면 max_chars의 칸 + 출력의 모든 글 칸
+    뼈대입니다: 에이전트마다 필요한 검사를 인자로 고르고, 새 검사는 이 함수 안에 더합니다.
+    """
+    problems: list[Problem] = []
+    texts = {k: v for k, v in out.items() if isinstance(v, str)}
+    for key, limit in (max_chars or {}).items():
+        if isinstance(out.get(key), str) and len(out[key]) > limit:
+            problems.append(Problem("too_long", key, f"{len(out[key])}자 (최대 {limit}자)"))
+    targets = {k: v for k, v in texts.items() if text_keys is None or k in text_keys}
+    if facts is not None:
+        for key, value in targets.items():
+            if key in html:
+                continue
+            if why := bad_line(value, facts):
+                problems.append(Problem("bad_line", key, why))
+    for key in (no_contact if no_contact is not None else tuple(targets)):
+        value = out.get(key)
+        if isinstance(value, str) and mask(value) != value:
+            problems.append(Problem("contact", key, "이메일이나 전화번호가 들어 있음"))
+    for key, ok in (allowed or {}).items():
+        value = out.get(key)
+        for item in value if isinstance(value, (list, tuple)) else ([] if value is None else [value]):
+            if item not in list(ok):  # 목록으로 바꿔 비교 (사전 같은 해시 못 하는 값도 안전)
+                problems.append(Problem("not_in_list", key, f"목록에 없는 값: {item}"))
+    for key in html:
+        if isinstance(out.get(key), str) and BAD_HTML.search(out[key]):
+            problems.append(Problem("bad_html", key, "쓸 수 없는 코드"))
+    return problems

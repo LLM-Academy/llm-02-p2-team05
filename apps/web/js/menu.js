@@ -2,12 +2,12 @@
 // 메뉴에는 기능 이름만 둡니다. 묶음(안경원에 제안하기 등)은 누르면 펼쳐지고, 지금 화면이 든 묶음은 늘 펼쳐 둡니다.
 // [키, 이름, 묶음 안 메뉴]
 const MENU_MAIN = [
-  ["goods", "내 제품"],
-  ["propose", "안경원에 제안하기", [["match", "AI 안경원 매칭"], ["cata", "카탈로그 만들기"], ["send", "안경원에 보내기"]]],
-  ["upload", "도매몰에 올리기", [["pages", "상세페이지 만들기"], ["mall", "도매몰 등록"]]],
+  ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
+  ["ship", "보내기", [["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
 ];
-const MENU_EXTRA = [["wear", "착용샷 만들기"]]; // 추가 서비스
+const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
+  make: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", ship: "M4 12l16-8-5 16-4-6zM11 14l9-10",
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
   match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
@@ -20,34 +20,31 @@ let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
 const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
-// 묶음을 펼쳤는지 이 브라우저에 기억합니다. 페이지를 옮겨도 그대로입니다
+// 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)
 let menuOpen = {};
-try { menuOpen = JSON.parse(localStorage.getItem("eyeon-menu-open") || "{}") || {}; } catch {}
-function menuSetOpen(g, on) { menuOpen[g] = on; try { localStorage.setItem("eyeon-menu-open", JSON.stringify(menuOpen)); } catch {} }
+let menuShown = null;
+function menuSetOpen(g, on) { menuOpen[g] = on; }
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
-  const g = menuGroupOf(at);
-  if (g && !menuOpen[g]) menuSetOpen(g, true); // 지금 화면이 든 묶음은 펼쳐 둠
+  if (screen !== menuShown) { menuOpen = {}; menuShown = screen; } // 페이지를 옮기면 묶음을 모두 접음
   const leaf = ([k, name], sub) => `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}</span></button>`;
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
     if (!kids) return leaf([k, name]);
-    const open = !!menuOpen[k], has = kids.some(([c]) => c === at);
-    return `<div class="mg-group"><button type="button" class="mg-top${has ? " has-here" : ""}" data-mgo="${k}" data-tip="${name}" aria-expanded="${open}" aria-controls="mg-${k}">${menuIcon(k)}<span>${name}</span><i class="mg-caret" aria-hidden="true"></i></button>
-      <div class="mg-kids" id="mg-${k}"${open ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
+    return `<div class="mg-group"><button type="button" class="mg-glabel" data-mgo="${k}" aria-expanded="${!!menuOpen[k]}" aria-controls="mg-${k}">${name}<span class="mg-caret" aria-hidden="true"></span></button><div class="mg-kids" id="mg-${k}"${menuOpen[k] ? "" : " hidden"}>${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };
   return `<div class="mg-main">${MENU_MAIN.map(node).join("")}</div>
-    <div class="mg-extra"><p class="mg-label">추가 서비스</p>${MENU_EXTRA.map(node).join("")}</div>`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
+    ${MENU_EXTRA.length ? `<div class="mg-extra">${MENU_EXTRA.map(node).join("")}</div>` : ""}`; // 내 작업실과 계정은 위쪽 줄 단추로 엶
 }
 // 묶음 열고 닫기
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-mgo]");
   if (!b) return;
-  const g = b.dataset.mgo;
-  menuSetOpen(g, !menuOpen[g]);
-  b.setAttribute("aria-expanded", String(menuOpen[g]));
-  document.querySelectorAll(`#mg-${g}`).forEach((box) => { box.hidden = !menuOpen[g]; });
-  document.querySelectorAll(`[data-mgo="${g}"]`).forEach((x) => x.setAttribute("aria-expanded", String(menuOpen[g])));
+  const g = b.dataset.mgo, on = !menuOpen[g];
+  for (const k of Object.keys(menuOpen)) if (k !== g && menuOpen[k]) menuSetOpen(k, false); // 한 번에 한 묶음만 펼침
+  menuSetOpen(g, on);
+  document.querySelectorAll("[data-mgo]").forEach((x) => x.setAttribute("aria-expanded", String(!!menuOpen[x.dataset.mgo])));
+  document.querySelectorAll(".mg-kids").forEach((box) => { box.hidden = !menuOpen[box.id.replace("mg-", "")]; });
 });
 function menuGo(k) {
   menuLogin = k === "login";
@@ -85,7 +82,7 @@ function goodsHTML() {
   });
   const rows = mnPick("goods", list, test);
   return `<div class="wide mn"><div class="head"><h1>내 제품 <small>${list.length}개</small></h1><button type="button" class="main" data-do="new">제품 추가</button></div>
-    <p class="tip">여기에 등록한 제품으로 상세페이지, 카탈로그, 착샷을 만듭니다.</p>
+    <p class="tip">여기에 등록한 제품으로 상세페이지, 카탈로그, 착용샷을 만듭니다.</p>
     ${mnTabs("goods", [["all", "전체", list.length], ["left", "정보 확인 전", list.length - ok], ["ok", "정보 확인함", ok]])}
     ${rows.length ? `<ul class="mn-rows">${rows.map(row).join("")}</ul>` : mnNone}</div>`;
 }
@@ -110,7 +107,7 @@ function goodHTML(p, i) {
           <section><h2>이 제품으로 만든 것</h2><ul class="gd-made">
             ${made("상세페이지", vers.length ? vers.map((k) => `${kvName(k)}용 ${kvOk(p, k) ? "승인함" : "승인 전"}`).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
             ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : !confirmed() ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
-            ${made("착샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착샷 만들기</button>`)}
+            ${made("착용샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착용샷 만들기</button>`)}
             ${made("안경원 도매몰", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">도매몰에서 보기</button>`)}
           </ul></section></div></div></div>`;
   });

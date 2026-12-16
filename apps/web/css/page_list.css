@@ -79,3 +79,6 @@
   .pg-pick .mn-pic { width: 100%; height: auto; aspect-ratio: 7 / 5; }
   .pg-new > .main { justify-self: stretch; }
 }
+
+/* 제품 고르기 화면의 제작 버튼: 다른 버튼과 같은 둥근 모서리 */
+.pg .main { border-radius: 4px; }

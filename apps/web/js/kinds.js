@@ -139,7 +139,7 @@ function bestKind(p) {
 // 상세페이지 위쪽: 만든 유형을 눌러 바꿔 보고, 새 유형을 더합니다
 function kvSwitchHTML() {
   const made = kvMade(S), waiting = (k) => KV_Q.of === S && KV_Q.rest.includes(k);
-  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>${kvName(k)}</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}<button type="button" data-kv-cata><b>카탈로그</b><small>${kvCataState()}</small></button></div>`;
+  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>${kvName(k)}</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}<button type="button" data-kv-cata><b>카탈로그</b><small>${kvCataState()}</small></button>${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}</div>`;
 }
 
 document.addEventListener("click", (e) => {

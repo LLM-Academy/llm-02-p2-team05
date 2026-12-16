@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작업실 홈 시안 v6</title>
+<style>
+  :root { --ink: #14181b; --steel: #525557; --line: #d8dbdd; --mist: #f6f9fa; --main: #51626f; --ok: #4d6b2f; --okbg: #e8f1e4; --warn: #8a4b00; --warnbg: #fbefdc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.55 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: #eef1f3; }
+  .note { max-width: 1040px; margin: 24px auto 8px; padding: 0 16px; color: var(--steel); font-size: 14px; }
+  .note b { color: var(--ink); }
+  .frame { position: relative; max-width: 1040px; margin: 12px auto 40px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 680px; }
+
+  /* 상단 줄 (안경원 화면과 같은 자리 배치) */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  .left { display: flex; align-items: center; gap: 18px; }
+  .burger { width: 36px; height: 36px; border: 0; background: none; cursor: pointer; display: grid; place-content: center; gap: 5px; }
+  .burger i { display: block; width: 22px; height: 2px; background: var(--ink); }
+  .logo { font-weight: 800; letter-spacing: .04em; font-size: 20px; }
+  .right { display: flex; align-items: center; gap: 12px; }
+  .pill { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+  .pill.on { background: #e9ecee; border-color: #e9ecee; font-weight: 700; }
+  .hi { color: var(--steel); font-size: 14px; }
+
+  /* 서랍 메뉴: 평소에는 닫혀 있음 */
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 240px; background: #fff; border-right: 1px solid var(--line); padding: 18px 12px; box-shadow: 2px 0 12px rgb(20 24 27 / .08); transform: translateX(-100%); transition: transform .2s; z-index: 5; }
+  .drawer.open { transform: none; }
+  .drawer .dt { padding: 0 10px 10px; font-weight: 700; font-size: 16px; }
+  .drawer a { display: block; padding: 9px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-weight: 600; }
+  .drawer a.sub { padding-left: 24px; font-weight: 500; color: #3a4248; }
+  .drawer .lab { margin: 12px 10px 2px; font-size: 12px; color: var(--steel); }
+
+  main { padding: 26px 32px 30px; }
+  h1 { margin: 0 0 18px; font-size: 26px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; min-height: 170px; }
+  .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { font-size: 13px; color: var(--steel); font-weight: 400; }
+  .empty { color: var(--steel); font-size: 14px; margin: 0; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .item:first-of-type { border-top: 0; }
+  .item small { color: var(--steel); display: block; }
+  .tag { padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--warnbg); color: var(--warn); white-space: nowrap; }
+  .tag.ok { background: var(--okbg); color: var(--ok); }
+  .tag.read { background: #eef1f3; color: var(--steel); }
+  .link { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--main); font-weight: 600; cursor: pointer; margin-top: 8px; }
+
+  .wide { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  .th { aspect-ratio: 4/3; border-radius: 6px; background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; text-align: center; font-size: 13px; color: var(--steel); }
+
+  details { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; }
+  details summary { padding: 16px 20px; font-weight: 700; font-size: 16px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "▾"; color: var(--steel); font-size: 12px; }
+  details[open] summary::after { content: "▴"; }
+  details summary small { font-weight: 400; color: var(--steel); font-size: 14px; margin-left: auto; margin-right: 12px; }
+  details .in { padding: 0 20px 18px; color: var(--steel); font-size: 14px; }
+  details .in dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; margin: 0; }
+  details .in dt { color: var(--steel); }
+  details .in dd { margin: 0; color: var(--ink); }
+
+  .foot { margin-top: 18px; display: flex; justify-content: flex-end; }
+  .logout { padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>시안 v6 · 안경원 '내 매장' 화면을 참고한 내 작업실 홈</b><br>
+  메뉴는 햄버거 서랍으로 남기고 평소에는 접어 둡니다. 홈은 받은 문의·보낸 기록 카드, 최근 작업물, 접는 블록(브랜드 정보·내 제품)으로 구성했습니다. 시안 동작은 흉내입니다.
+</div>
+
+<div class="frame">
+  <div class="drawer" id="drawer">
+    <div class="dt">메뉴</div>
+    <a href="#">내 작업실</a>
+    <a href="#">내 제품</a>
+    <p class="lab">만들기</p>
+    <a class="sub" href="#">카탈로그 만들기</a>
+    <a class="sub" href="#">상세페이지 만들기</a>
+    <a class="sub" href="#">착용샷 만들기</a>
+    <p class="lab">보내기</p>
+    <a class="sub" href="#">안경원에 보내기</a>
+    <a class="sub" href="#">도매몰 등록</a>
+    <p class="lab">확인</p>
+    <a class="sub" href="#">문의 확인</a>
+  </div>
+
+  <header>
+    <div class="left">
+      <button class="burger" id="burger" type="button" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+      <span class="logo">EYEON</span>
+    </div>
+    <div class="right">
+      <span class="hi">cj님</span>
+      <button class="pill on" type="button">내 작업실</button>
+      <button class="pill" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>cj님, 안녕하세요</h1>
+
+    <div class="cards">
+      <section class="card">
+        <h2>받은 문의 <small>2건 새로 옴</small></h2>
+        <div class="item"><div>무영 M-07 카탈로그 문의<small>안경원 · 12.14</small></div><span class="tag">확인 전</span></div>
+        <div class="item"><div>아리 T-03 상세페이지 문의<small>도매몰 · 12.13</small></div><span class="tag">확인 전</span></div>
+        <button class="link" type="button">문의 확인 →</button>
+      </section>
+
+      <section class="card">
+        <h2>보낸 기록 <small>최근 2건</small></h2>
+        <div class="item"><div>무영 M-07 외 1개 카탈로그<small>12.12 보냄</small></div><span class="tag ok">답장 도착</span></div>
+        <div class="item"><div>아리 T-03 카탈로그<small>12.09 보냄</small></div><span class="tag read">확인 전</span></div>
+        <button class="link" type="button">보낸 기록 전체 →</button>
+      </section>
+    </div>
+
+    <section class="wide">
+      <h2 style="margin:0;font-size:17px;display:flex;justify-content:space-between">최근 작업물 <small style="font-weight:400;color:var(--steel);font-size:13px">카탈로그·상세페이지·착용샷</small></h2>
+      <div class="thumbs">
+        <div class="th">카탈로그<br>무영 M-07</div>
+        <div class="th">상세페이지<br>아리 T-03</div>
+        <div class="th">착용샷<br>무영 M-07</div>
+        <div class="th">빈 칸</div>
+      </div>
+      <button class="link" type="button">만든 작업물 전체 →</button>
+    </section>
+
+    <details>
+      <summary>브랜드 정보 <small>입력 필요 · 4칸 중 0칸</small></summary>
+      <div class="in">
+        <dl>
+          <dt>회사명</dt><dd>아직 없음</dd>
+          <dt>담당자</dt><dd>아직 없음</dd>
+          <dt>연락처</dt><dd>아직 없음</dd>
+          <dt>주 고객층</dt><dd>아직 없음</dd>
+        </dl>
+        <button class="link" type="button">브랜드 정보 적기 →</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>내 제품 <small>3개 등록</small></summary>
+      <div class="in">
+        <p style="margin:0">무영 M-07 · 준비 완료 / 무영 B-12 · 설명 보완 필요 / 아리 T-03 · 착용샷 없음</p>
+        <button class="link" type="button">내 제품 보기 →</button>
+      </div>
+    </details>
+
+    <div class="foot"><button class="logout" type="button">로그아웃</button></div>
+  </main>
+</div>
+
+<script>
+  // 시안용: 햄버거 버튼으로 서랍 메뉴 열고 닫기
+  const drawer = document.getElementById('drawer');
+  document.getElementById('burger').addEventListener('click', () => drawer.classList.toggle('open'));
+</script>
+</body>
+</html>

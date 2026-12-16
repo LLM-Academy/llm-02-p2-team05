@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 2100" font-family="sans-serif" font-size="11"><rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="28" font-size="18" font-weight="700">단청아이웨어 치수 도면 (8개)</text>
+<text x="20" y="48" fill="#555">도면 번호 DWG-DC-001 · 개정 A · 단위 mm · 치수 공차 ±0.5mm (가정) · 지어낸 시험 도면</text>
+<rect x="10" y="66" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="86" font-size="14" font-weight="700">1. 단청아이웨어 DC-08 <tspan fill="#c0392b">47-21-135</tspan></text>
+<path d="M-47.0 0C-47.0 -44.7 -46.7 -45.0 0 -45.0C46.7 -45.0 47.0 -44.7 47.0 0C47.0 44.7 46.7 45.0 0 45.0C-46.7 45.0 -47.0 44.7 -47.0 0Z" transform="translate(117.0 192)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="70.0" y1="169.5" x2="57.0" y2="169.5" stroke="#222" stroke-width="3.2"/><rect x="54.0" y="164.5" width="6" height="10" fill="#555"/>
+<path d="M-47.0 0C-47.0 -44.7 -46.7 -45.0 0 -45.0C46.7 -45.0 47.0 -44.7 47.0 0C47.0 44.7 46.7 45.0 0 45.0C-46.7 45.0 -47.0 44.7 -47.0 0Z" transform="translate(253.0 192)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="300.0" y1="169.5" x2="313.0" y2="169.5" stroke="#222" stroke-width="3.2"/><rect x="310.0" y="164.5" width="6" height="10" fill="#555"/>
+<path d="M162.0 166.8Q185.0 154.8 208.0 166.8" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="70.0" y1="255.0" x2="164.0" y2="255.0"/><path d="M70.0 255.0l4 -2.0v4zM164.0 255.0l-4 -2.0v4z" stroke="none"/><text x="117.0" y="268.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 47</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="164.0" y1="133.0" x2="206.0" y2="133.0"/><path d="M164.0 133.0l4 -2.0v4zM206.0 133.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="129.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 21</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="312.0" y1="147.0" x2="312.0" y2="237.0"/><path d="M312.0 147.0l-2.0 4h4zM312.0 237.0l-2.0 -4h4z" stroke="none"/><text x="318.0" y="195.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 45</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="57.0" y1="277.0" x2="313.0" y2="277.0"/><path d="M57.0 277.0l4 -2.0v4zM313.0 277.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="290.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 128</text></g>
+<text x="185" y="110" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 185H617.4Q657.4 185 672.4 197L660.6 223" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="178" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="165" x2="660.6" y2="165"/><path d="M450 165l4 -2.0v4zM660.6 165l-4 -2.0v4z" stroke="none"/><text x="555.3" y="160" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 135</text></g>
+<text x="530" y="110" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="108">모양·림  라운드 · 풀림</text>
+<text x="730" y="124">소재  아세테이트(셀룰로오스 아세테이트)</text>
+<text x="730" y="140">무게  36g · 힌지 5배럴 힌지(리벳 고정)</text>
+<text x="730" y="156">사이즈 등급  보통 얼굴</text>
+<text x="730" y="172">엔드피스  한쪽 6.5mm</text>
+<text x="730" y="188">가격  174,000원 (mid)</text>
+<text x="730" y="204">최소 주문 50개 · 납기 10일 · 샘플 paid</text>
+<text x="730" y="234" fill="#555" font-size="10">· 코받침: 일체형 아세테이트 코받침</text>
+<text x="730" y="248" fill="#555" font-size="10">· 열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음</text>
+<text x="730" y="262" fill="#555" font-size="10">· 브릿지 21mm / 다리 135mm</text>
+<rect x="10" y="316" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="336" font-size="14" font-weight="700">2. 단청아이웨어 DC-07 <tspan fill="#c0392b">53-20-150</tspan></text>
+<path d="M-38.28 -46.0H38.28Q53.0 -46.0 53.0 -31.28V31.28Q53.0 46.0 38.28 46.0H-38.28Q-53.0 46.0 -53.0 31.28V-31.28Q-53.0 -46.0 -38.28 -46.0Z" transform="translate(112.0 442)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="59.0" y1="419.0" x2="50.0" y2="419.0" stroke="#222" stroke-width="3.2"/><rect x="47.0" y="414.0" width="6" height="10" fill="#555"/>
+<path d="M-38.28 -46.0H38.28Q53.0 -46.0 53.0 -31.28V31.28Q53.0 46.0 38.28 46.0H-38.28Q-53.0 46.0 -53.0 31.28V-31.28Q-53.0 -46.0 -38.28 -46.0Z" transform="translate(258.0 442)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="311.0" y1="419.0" x2="320.0" y2="419.0" stroke="#222" stroke-width="3.2"/><rect x="317.0" y="414.0" width="6" height="10" fill="#555"/>
+<path d="M163.0 416.2Q185.0 404.2 207.0 416.2" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="59.0" y1="506.0" x2="165.0" y2="506.0"/><path d="M59.0 506.0l4 -2.0v4zM165.0 506.0l-4 -2.0v4z" stroke="none"/><text x="112.0" y="519.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 53</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="165.0" y1="382.0" x2="205.0" y2="382.0"/><path d="M165.0 382.0l4 -2.0v4zM205.0 382.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="378.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 20</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="323.0" y1="396.0" x2="323.0" y2="488.0"/><path d="M323.0 396.0l-2.0 4h4zM323.0 488.0l-2.0 -4h4z" stroke="none"/><text x="329.0" y="445.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 46</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="50.0" y1="528.0" x2="320.0" y2="528.0"/><path d="M50.0 528.0l4 -2.0v4zM320.0 528.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="541.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 135</text></g>
+<text x="185" y="360" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 435H636.0Q676.0 435 691.0 447L684.0 473" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="428" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="415" x2="684.0" y2="415"/><path d="M450 415l4 -2.0v4zM684.0 415l-4 -2.0v4z" stroke="none"/><text x="567.0" y="410" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 150</text></g>
+<text x="530" y="360" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="358">모양·림  스퀘어 · 풀림</text>
+<text x="730" y="374">소재  아세테이트(셀룰로오스 아세테이트)</text>
+<text x="730" y="390">무게  40g · 힌지 3배럴 힌지</text>
+<text x="730" y="406">사이즈 등급  보통 얼굴</text>
+<text x="730" y="422">엔드피스  한쪽 4.5mm</text>
+<text x="730" y="438">가격  317,000원 (high)</text>
+<text x="730" y="454">최소 주문 10개 · 납기 7일 · 샘플 free</text>
+<text x="730" y="484" fill="#555" font-size="10">· 코받침: 일체형 아세테이트 코받침</text>
+<text x="730" y="498" fill="#555" font-size="10">· 열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음</text>
+<text x="730" y="512" fill="#555" font-size="10">· 브릿지 20mm / 다리 150mm</text>
+<rect x="10" y="566" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="586" font-size="14" font-weight="700">3. 단청아이웨어 DC-06 <tspan fill="#c0392b">53-20-135</tspan></text>
+<path d="M-53.0 -34.5Q-53.0 -46.0 -42.400000000000006 -46.0H42.400000000000006Q53.0 -46.0 53.0 -34.5Q53.0 32.199999999999996 18.549999999999997 46.0Q-10.600000000000001 48.300000000000004 -42.400000000000006 27.599999999999998Q-53.0 9.200000000000001 -53.0 -34.5Z" transform="translate(112.0 692)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="59.0" y1="669.0" x2="51.0" y2="669.0" stroke="#222" stroke-width="3.2"/><rect x="48.0" y="664.0" width="6" height="10" fill="#555"/>
+<path d="M-53.0 -34.5Q-53.0 -46.0 -42.400000000000006 -46.0H42.400000000000006Q53.0 -46.0 53.0 -34.5Q53.0 32.199999999999996 18.549999999999997 46.0Q-10.600000000000001 48.300000000000004 -42.400000000000006 27.599999999999998Q-53.0 9.200000000000001 -53.0 -34.5Z" transform="translate(258.0 692)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="311.0" y1="669.0" x2="319.0" y2="669.0" stroke="#222" stroke-width="3.2"/><rect x="316.0" y="664.0" width="6" height="10" fill="#555"/>
+<path d="M163.0 666.2Q185.0 654.2 207.0 666.2" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="59.0" y1="756.0" x2="165.0" y2="756.0"/><path d="M59.0 756.0l4 -2.0v4zM165.0 756.0l-4 -2.0v4z" stroke="none"/><text x="112.0" y="769.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 53</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="165.0" y1="632.0" x2="205.0" y2="632.0"/><path d="M165.0 632.0l4 -2.0v4zM205.0 632.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="628.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 20</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="323.0" y1="646.0" x2="323.0" y2="738.0"/><path d="M323.0 646.0l-2.0 4h4zM323.0 738.0l-2.0 -4h4z" stroke="none"/><text x="329.0" y="695.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 46</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="51.0" y1="778.0" x2="319.0" y2="778.0"/><path d="M51.0 778.0l4 -2.0v4zM319.0 778.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="791.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 134</text></g>
+<text x="185" y="610" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 685H617.4Q657.4 685 672.4 697L660.6 723" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="678" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="665" x2="660.6" y2="665"/><path d="M450 665l4 -2.0v4zM660.6 665l-4 -2.0v4z" stroke="none"/><text x="555.3" y="660" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 135</text></g>
+<text x="530" y="610" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="608">모양·림  보잉 · 풀림</text>
+<text x="730" y="624">소재  순티타늄</text>
+<text x="730" y="640">무게  13g · 힌지 스프링 힌지(티타늄)</text>
+<text x="730" y="656">사이즈 등급  보통 얼굴</text>
+<text x="730" y="672">엔드피스  한쪽 4.0mm</text>
+<text x="730" y="688">가격  209,000원 (high)</text>
+<text x="730" y="704">최소 주문 50개 · 납기 10일 · 샘플 free</text>
+<text x="730" y="734" fill="#555" font-size="10">· 코받침: 티타늄 코받침 암 + 의료용 실리콘 패드</text>
+<text x="730" y="748" fill="#555" font-size="10">· 코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)</text>
+<text x="730" y="762" fill="#555" font-size="10">· 브릿지 20mm / 다리 135mm</text>
+<rect x="10" y="816" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="836" font-size="14" font-weight="700">4. 단청아이웨어 DC-09 <tspan fill="#c0392b">49-20-135</tspan></text>
+<path d="M-26.950000000000003 -45.0H26.950000000000003L49.0 -15.749999999999998V15.749999999999998L26.950000000000003 45.0H-26.950000000000003L-49.0 15.749999999999998V-15.749999999999998Z" transform="translate(116.0 942)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="67.0" y1="919.5" x2="53.0" y2="919.5" stroke="#222" stroke-width="3.2"/><rect x="50.0" y="914.5" width="6" height="10" fill="#555"/>
+<path d="M-26.950000000000003 -45.0H26.950000000000003L49.0 -15.749999999999998V15.749999999999998L26.950000000000003 45.0H-26.950000000000003L-49.0 15.749999999999998V-15.749999999999998Z" transform="translate(254.0 942)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="303.0" y1="919.5" x2="317.0" y2="919.5" stroke="#222" stroke-width="3.2"/><rect x="314.0" y="914.5" width="6" height="10" fill="#555"/>
+<path d="M163.0 916.8Q185.0 904.8 207.0 916.8" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="67.0" y1="1005.0" x2="165.0" y2="1005.0"/><path d="M67.0 1005.0l4 -2.0v4zM165.0 1005.0l-4 -2.0v4z" stroke="none"/><text x="116.0" y="1018.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 49</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="165.0" y1="883.0" x2="205.0" y2="883.0"/><path d="M165.0 883.0l4 -2.0v4zM205.0 883.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="879.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 20</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="315.0" y1="897.0" x2="315.0" y2="987.0"/><path d="M315.0 897.0l-2.0 4h4zM315.0 987.0l-2.0 -4h4z" stroke="none"/><text x="321.0" y="945.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 45</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="53.0" y1="1027.0" x2="317.0" y2="1027.0"/><path d="M53.0 1027.0l4 -2.0v4zM317.0 1027.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1040.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 132</text></g>
+<text x="185" y="860" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 935H617.4Q657.4 935 672.4 947L660.6 973" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="928" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="915" x2="660.6" y2="915"/><path d="M450 915l4 -2.0v4zM660.6 915l-4 -2.0v4z" stroke="none"/><text x="555.3" y="910" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 135</text></g>
+<text x="530" y="860" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="858">모양·림  다각 · 풀림</text>
+<text x="730" y="874">소재  TR90(나일론계 열가소성 수지)</text>
+<text x="730" y="890">무게  11g · 힌지 나사 힌지</text>
+<text x="730" y="906">사이즈 등급  보통 얼굴</text>
+<text x="730" y="922">엔드피스  한쪽 7.0mm</text>
+<text x="730" y="938">가격  341,000원 (high)</text>
+<text x="730" y="954">최소 주문 20개 · 납기 7일 · 샘플 paid</text>
+<text x="730" y="984" fill="#555" font-size="10">· 코받침: 일체형 TR90 + 실리콘 패드</text>
+<text x="730" y="998" fill="#555" font-size="10">· 낮은 온도 열 조절로 귀 뒤 높이 미세 조정</text>
+<text x="730" y="1012" fill="#555" font-size="10">· 브릿지 20mm / 다리 135mm</text>
+<rect x="10" y="1066" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="1086" font-size="14" font-weight="700">5. 단청아이웨어 DC-10 <tspan fill="#c0392b">54-22-150</tspan></text>
+<path d="M-54.0 -34.5Q-54.0 -46.0 -43.2 -46.0H43.2Q54.0 -46.0 54.0 -34.5Q54.0 32.199999999999996 18.9 46.0Q-10.8 48.300000000000004 -43.2 27.599999999999998Q-54.0 9.200000000000001 -54.0 -34.5Z" transform="translate(109.0 1192)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="55.0" y1="1169.0" x2="46.0" y2="1169.0" stroke="#222" stroke-width="3.2"/><rect x="43.0" y="1164.0" width="6" height="10" fill="#555"/>
+<path d="M-54.0 -34.5Q-54.0 -46.0 -43.2 -46.0H43.2Q54.0 -46.0 54.0 -34.5Q54.0 32.199999999999996 18.9 46.0Q-10.8 48.300000000000004 -43.2 27.599999999999998Q-54.0 9.200000000000001 -54.0 -34.5Z" transform="translate(261.0 1192)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="315.0" y1="1169.0" x2="324.0" y2="1169.0" stroke="#222" stroke-width="3.2"/><rect x="321.0" y="1164.0" width="6" height="10" fill="#555"/>
+<path d="M161.0 1166.2Q185.0 1154.2 209.0 1166.2" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="55.0" y1="1256.0" x2="163.0" y2="1256.0"/><path d="M55.0 1256.0l4 -2.0v4zM163.0 1256.0l-4 -2.0v4z" stroke="none"/><text x="109.0" y="1269.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 54</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="163.0" y1="1132.0" x2="207.0" y2="1132.0"/><path d="M163.0 1132.0l4 -2.0v4zM207.0 1132.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1128.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 22</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="327.0" y1="1146.0" x2="327.0" y2="1238.0"/><path d="M327.0 1146.0l-2.0 4h4zM327.0 1238.0l-2.0 -4h4z" stroke="none"/><text x="333.0" y="1195.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 46</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="46.0" y1="1278.0" x2="324.0" y2="1278.0"/><path d="M46.0 1278.0l4 -2.0v4zM324.0 1278.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1291.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 139</text></g>
+<text x="185" y="1110" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 1185H636.0Q676.0 1185 691.0 1197L684.0 1223" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="1178" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="1165" x2="684.0" y2="1165"/><path d="M450 1165l4 -2.0v4zM684.0 1165l-4 -2.0v4z" stroke="none"/><text x="567.0" y="1160" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 150</text></g>
+<text x="530" y="1110" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="1108">모양·림  보잉 · 풀림</text>
+<text x="730" y="1124">소재  아세테이트(셀룰로오스 아세테이트)</text>
+<text x="730" y="1140">무게  32g · 힌지 5배럴 힌지(리벳 고정)</text>
+<text x="730" y="1156">사이즈 등급  큰 얼굴</text>
+<text x="730" y="1172">엔드피스  한쪽 4.5mm</text>
+<text x="730" y="1188">가격  333,000원 (high)</text>
+<text x="730" y="1204">최소 주문 30개 · 납기 7일 · 샘플 free</text>
+<text x="730" y="1234" fill="#555" font-size="10">· 코받침: 일체형 아세테이트 코받침</text>
+<text x="730" y="1248" fill="#555" font-size="10">· 열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음</text>
+<text x="730" y="1262" fill="#555" font-size="10">· 브릿지 22mm / 다리 150mm</text>
+<rect x="10" y="1316" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="1336" font-size="14" font-weight="700">6. 단청아이웨어 DC-02 <tspan fill="#c0392b">48-22-145</tspan></text>
+<path d="M-41.8 -31.0H41.8Q48.0 -31.0 48.0 -24.8V24.8Q48.0 31.0 41.8 31.0H-41.8Q-48.0 31.0 -48.0 24.8V-24.8Q-48.0 -31.0 -41.8 -31.0Z" transform="translate(115.0 1442)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="67.0" y1="1426.5" x2="58.0" y2="1426.5" stroke="#222" stroke-width="3.2"/><rect x="55.0" y="1421.5" width="6" height="10" fill="#555"/>
+<path d="M-41.8 -31.0H41.8Q48.0 -31.0 48.0 -24.8V24.8Q48.0 31.0 41.8 31.0H-41.8Q-48.0 31.0 -48.0 24.8V-24.8Q-48.0 -31.0 -41.8 -31.0Z" transform="translate(255.0 1442)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="303.0" y1="1426.5" x2="312.0" y2="1426.5" stroke="#222" stroke-width="3.2"/><rect x="309.0" y="1421.5" width="6" height="10" fill="#555"/>
+<path d="M161.0 1424.6Q185.0 1412.6 209.0 1424.6" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="67.0" y1="1491.0" x2="163.0" y2="1491.0"/><path d="M67.0 1491.0l4 -2.0v4zM163.0 1491.0l-4 -2.0v4z" stroke="none"/><text x="115.0" y="1504.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 48</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="163.0" y1="1397.0" x2="207.0" y2="1397.0"/><path d="M163.0 1397.0l4 -2.0v4zM207.0 1397.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1393.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 22</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="315.0" y1="1411.0" x2="315.0" y2="1473.0"/><path d="M315.0 1411.0l-2.0 4h4zM315.0 1473.0l-2.0 -4h4z" stroke="none"/><text x="321.0" y="1445.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 31</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="58.0" y1="1513.0" x2="312.0" y2="1513.0"/><path d="M58.0 1513.0l4 -2.0v4zM312.0 1513.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1526.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 127</text></g>
+<text x="185" y="1360" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 1435H629.8Q669.8 1435 684.8 1447L676.2 1473" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="1428" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="1415" x2="676.2" y2="1415"/><path d="M450 1415l4 -2.0v4zM676.2 1415l-4 -2.0v4z" stroke="none"/><text x="563.1" y="1410" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 145</text></g>
+<text x="530" y="1360" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="1358">모양·림  직사각 · 풀림</text>
+<text x="730" y="1374">소재  울템(PEI, 폴리에테르이미드)</text>
+<text x="730" y="1390">무게  11g · 힌지 플렉스 힌지(일체형 탄성)</text>
+<text x="730" y="1406">사이즈 등급  작은 얼굴</text>
+<text x="730" y="1422">엔드피스  한쪽 4.5mm</text>
+<text x="730" y="1438">가격  170,000원 (mid)</text>
+<text x="730" y="1454">최소 주문 10개 · 납기 14일 · 샘플 free</text>
+<text x="730" y="1484" fill="#555" font-size="10">· 코받침: 일체형 울템 + 실리콘 패드</text>
+<text x="730" y="1498" fill="#555" font-size="10">· 낮은 온도 열 조절로 귀 뒤 높이 미세 조정</text>
+<text x="730" y="1512" fill="#555" font-size="10">· 브릿지 22mm / 다리 145mm</text>
+<rect x="10" y="1566" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="1586" font-size="14" font-weight="700">7. 단청아이웨어 DC-04 <tspan fill="#c0392b">49-19-135</tspan></text>
+<path d="M-49.0 0C-49.0 -36.5 -45.9 -39.0 0 -39.0C45.9 -39.0 49.0 -36.5 49.0 0C49.0 36.5 45.9 39.0 0 39.0C-45.9 39.0 -49.0 36.5 -49.0 0Z" transform="translate(117.0 1692)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="68.0" y1="1672.5" x2="54.0" y2="1672.5" stroke="#222" stroke-width="3.2"/><rect x="51.0" y="1667.5" width="6" height="10" fill="#555"/>
+<path d="M-49.0 0C-49.0 -36.5 -45.9 -39.0 0 -39.0C45.9 -39.0 49.0 -36.5 49.0 0C49.0 36.5 45.9 39.0 0 39.0C-45.9 39.0 -49.0 36.5 -49.0 0Z" transform="translate(253.0 1692)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="302.0" y1="1672.5" x2="316.0" y2="1672.5" stroke="#222" stroke-width="3.2"/><rect x="313.0" y="1667.5" width="6" height="10" fill="#555"/>
+<path d="M164.0 1670.2Q185.0 1658.2 206.0 1670.2" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="68.0" y1="1749.0" x2="166.0" y2="1749.0"/><path d="M68.0 1749.0l4 -2.0v4zM166.0 1749.0l-4 -2.0v4z" stroke="none"/><text x="117.0" y="1762.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 49</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="166.0" y1="1639.0" x2="204.0" y2="1639.0"/><path d="M166.0 1639.0l4 -2.0v4zM204.0 1639.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1635.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 19</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="314.0" y1="1653.0" x2="314.0" y2="1731.0"/><path d="M314.0 1653.0l-2.0 4h4zM314.0 1731.0l-2.0 -4h4z" stroke="none"/><text x="320.0" y="1695.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 39</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="54.0" y1="1771.0" x2="316.0" y2="1771.0"/><path d="M54.0 1771.0l4 -2.0v4zM316.0 1771.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1784.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 131</text></g>
+<text x="185" y="1610" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 1685H617.4Q657.4 1685 672.4 1697L660.6 1723" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="1678" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="1665" x2="660.6" y2="1665"/><path d="M450 1665l4 -2.0v4zM660.6 1665l-4 -2.0v4z" stroke="none"/><text x="555.3" y="1660" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 135</text></g>
+<text x="530" y="1610" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="1608">모양·림  오벌 · 풀림</text>
+<text x="730" y="1624">소재  울템(PEI, 폴리에테르이미드)</text>
+<text x="730" y="1640">무게  13g · 힌지 플렉스 힌지(일체형 탄성)</text>
+<text x="730" y="1656">사이즈 등급  보통 얼굴</text>
+<text x="730" y="1672">엔드피스  한쪽 7.0mm</text>
+<text x="730" y="1688">가격  175,000원 (mid)</text>
+<text x="730" y="1704">최소 주문 30개 · 납기 10일 · 샘플 paid</text>
+<text x="730" y="1734" fill="#555" font-size="10">· 코받침: 일체형 울템 + 실리콘 패드</text>
+<text x="730" y="1748" fill="#555" font-size="10">· 낮은 온도 열 조절로 귀 뒤 높이 미세 조정</text>
+<text x="730" y="1762" fill="#555" font-size="10">· 브릿지 19mm / 다리 135mm</text>
+<rect x="10" y="1816" width="1040" height="240" fill="none" stroke="#bbb"/>
+<text x="22" y="1836" font-size="14" font-weight="700">8. 단청아이웨어 DC-03 <tspan fill="#c0392b">47-20-150</tspan></text>
+<path d="M-47.0 0C-47.0 -45.7 -46.7 -46.0 0 -46.0C46.7 -46.0 47.0 -45.7 47.0 0C47.0 45.7 46.7 46.0 0 46.0C-46.7 46.0 -47.0 45.7 -47.0 0Z" transform="translate(118.0 1942)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="71.0" y1="1919.0" x2="60.0" y2="1919.0" stroke="#222" stroke-width="3.2"/><rect x="57.0" y="1914.0" width="6" height="10" fill="#555"/>
+<path d="M-47.0 0C-47.0 -45.7 -46.7 -46.0 0 -46.0C46.7 -46.0 47.0 -45.7 47.0 0C47.0 45.7 46.7 46.0 0 46.0C-46.7 46.0 -47.0 45.7 -47.0 0Z" transform="translate(252.0 1942)" fill="#e6f1f6" fill-opacity=".6" stroke="#222" stroke-width="2.2"/>
+<line x1="299.0" y1="1919.0" x2="310.0" y2="1919.0" stroke="#222" stroke-width="3.2"/><rect x="307.0" y="1914.0" width="6" height="10" fill="#555"/>
+<path d="M163.0 1916.2Q185.0 1904.2 207.0 1916.2" fill="none" stroke="#222" stroke-width="2.2"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="71.0" y1="2006.0" x2="165.0" y2="2006.0"/><path d="M71.0 2006.0l4 -2.0v4zM165.0 2006.0l-4 -2.0v4z" stroke="none"/><text x="118.0" y="2019.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">렌즈 폭 47</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="165.0" y1="1882.0" x2="205.0" y2="1882.0"/><path d="M165.0 1882.0l4 -2.0v4zM205.0 1882.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="1878.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">브릿지 20</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="311.0" y1="1896.0" x2="311.0" y2="1988.0"/><path d="M311.0 1896.0l-2.0 4h4zM311.0 1988.0l-2.0 -4h4z" stroke="none"/><text x="317.0" y="1945.0" stroke="none" font-size="10" font-weight="700">렌즈 높이 46</text></g>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="60.0" y1="2028.0" x2="310.0" y2="2028.0"/><path d="M60.0 2028.0l4 -2.0v4zM310.0 2028.0l-4 -2.0v4z" stroke="none"/><text x="185.0" y="2041.0" text-anchor="middle" stroke="none" font-size="10" font-weight="700">전체 폭 125</text></g>
+<text x="185" y="1860" text-anchor="middle" font-size="10" fill="#555">정면 (mm, 1mm = 2px)</text>
+<path d="M450 1935H636.0Q676.0 1935 691.0 1947L684.0 1973" fill="none" stroke="#222" stroke-width="3.4000000000000004" stroke-linecap="round"/>
+<rect x="445" y="1928" width="10" height="14" fill="#555"/>
+<g stroke="#c0392b" fill="#c0392b" stroke-width="0.8"><line x1="450" y1="1915" x2="684.0" y2="1915"/><path d="M450 1915l4 -2.0v4zM684.0 1915l-4 -2.0v4z" stroke="none"/><text x="567.0" y="1910" text-anchor="middle" stroke="none" font-size="10" font-weight="700">다리 길이 150</text></g>
+<text x="530" y="1860" text-anchor="middle" font-size="10" fill="#555">측면</text>
+<text x="730" y="1858">모양·림  라운드 · 풀림</text>
+<text x="730" y="1874">소재  아세테이트(셀룰로오스 아세테이트)</text>
+<text x="730" y="1890">무게  35g · 힌지 3배럴 힌지</text>
+<text x="730" y="1906">사이즈 등급  작은 얼굴</text>
+<text x="730" y="1922">엔드피스  한쪽 5.5mm</text>
+<text x="730" y="1938">가격  84,000원 (low)</text>
+<text x="730" y="1954">최소 주문 10개 · 납기 10일 · 샘플 free</text>
+<text x="730" y="1984" fill="#555" font-size="10">· 코받침: 일체형 아세테이트 코받침</text>
+<text x="730" y="1998" fill="#555" font-size="10">· 열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음</text>
+<text x="730" y="2012" fill="#555" font-size="10">· 브릿지 20mm / 다리 150mm</text>
+</svg>

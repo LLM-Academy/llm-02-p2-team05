@@ -1,5 +1,5 @@
 /* 안경원 도매몰 (js/mall_link.js). 색은 studio.css 값을 그대로 씁니다. */
-.ml { max-width: 1440px; }
+.ml { max-width: 1280px; }  /* 작업실 화면과 같은 폭 (제목 위치 통일) */
 .ml .head { margin-bottom: 20px; }
 .ml a.sub, .ml-strip .sub { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 8px 18px; color: var(--ink); text-decoration: none; }
 .ml a.sub:hover { color: var(--anodised); }

@@ -1,12 +1,12 @@
 /* 안경원 화면. apps/web/css/studio.css에서 이 화면이 쓰는 것만 가져왔습니다. */
 :root {
-  /* 2026-12-14 디자인: 갤러리 화이트 + 웜 그레이, Noto Sans KR, 둥근 테두리 (docs/plan/flow/20261214_optical_mall_pages_v2.html) */
-  --white: #ffffff; --ink: #161514; --ink-2: #3a3835; --sub: #6e6c66; --line: #e6e4df; --line-2: #d6d3cc;
-  --warm: #f3f2ee; --warm-2: #ebe9e3; --warm-3: #dedbd3; --warm-dark: #5f5a52;
-  --on-ink: #ffffff; --new: #8f6430; --new-soft: #f5ecdf; --ok: #3f6b52; --ok-soft: #e7efe9; --bad: var(--bad);
+  /* 색은 브랜드 웹(apps/web/css/studio.css)의 :root와 같은 푸른 회색 계열. 둥근 정도(--r-*)는 안경원 웹 그대로 */
+  --white: #ffffff; --ink: #14181b; --ink-2: #2b3338; --sub: #525557; --line: #d8dbdd; --line-2: #bfc5ca;
+  --warm: #f5f6f7; --warm-2: #ebeeef; --warm-3: #dfe3e6; --warm-dark: #4e5d69;
+  --on-ink: #ffffff; --new: #4e5d69; --new-soft: #eef2f5; --ok: #4d6b2f; --ok-soft: #eef3e8; --bad: #a2321c;
   --r-lg: 24px; --r: 16px; --r-sm: 12px; --r-pill: 999px;
-  --shadow: 0 1px 2px rgb(22 21 20 / .05), 0 12px 32px -12px rgb(22 21 20 / .18);
-  --kakao: var(--kakao); --kakao-ink: var(--kakao-ink); --google-line: var(--google-line);
+  --shadow: 0 1px 2px rgb(20 24 27 / .05), 0 12px 32px -12px rgb(20 24 27 / .18);
+  --kakao: #fee500; --kakao-ink: #191919; --google-line: #dadce0;
   /* 예전 이름 (로그인 화면이 씀) */
   --paper: var(--white); --mist: var(--warm); --steel: var(--sub); --deep: var(--ink); --sky: var(--warm);
   --anodised: var(--warm-dark); --gold: var(--ink);
@@ -143,6 +143,39 @@ p { margin: 0; }
 .auth .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .auth .chips label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; cursor: pointer; }
 .auth .chips input { position: absolute; opacity: 0; }
+/* 이메일: 아이디 @ 주소 고르기, 인증번호 칸 (브랜드 웹 studio.css와 같은 자리. 둥근 정도만 안경원 웹) */
+.auth .mail-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.auth .mail-row .at { font-weight: 400; color: var(--steel); }
+.auth .mail-row select { min-width: 0; min-height: 48px; padding: 10px 40px 10px 14px; border: 0; border-radius: var(--r-sm); background: var(--warm) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23525557' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 12px 8px no-repeat; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); appearance: none; cursor: pointer; }
+.auth .mail-row select:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--warm-dark); }
+.auth .mail-row select:disabled { opacity: 1; color: var(--steel); background-color: var(--warm-2); cursor: not-allowed; }
+.auth .mail-f { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; align-items: start; }
+.auth .mail-f > span { grid-column: 1 / -1; }
+.auth .mail-f > .mail-row { grid-column: 1; }
+.auth .mail-f > input[name="emailOwn"] { grid-column: 1; grid-row: 3; margin-top: 2px; }
+.auth .mail-f.mail-plain { grid-template-columns: minmax(0, 1fr); }
+.auth .mail-f.mail-plain > .mail-row, .auth .mail-f.mail-plain > input[name="emailOwn"] { grid-column: 1 / -1; grid-row: auto; }
+.auth .mail-f > .check-wrap { display: contents; }
+.auth .mail-f > .check-wrap > .check { grid-column: 2; grid-row: 2; margin-top: 0; }
+.auth .mail-f > .check-wrap > .check-note { position: absolute; top: 0; right: 0; }
+.auth .check-note { display: flex; align-items: baseline; justify-content: flex-end; max-width: calc(100% - 90px); white-space: nowrap; }
+.auth .check-note .info, .auth .check-note .error { margin: 0; font-size: 14px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auth .check-acts { display: flex; gap: 0 16px; min-height: 24px; margin: 0; }
+.auth .check-acts.is-empty { visibility: hidden; }
+.auth .check .check-acts .plain { width: auto; min-height: 24px; padding: 0; background: none; box-shadow: none; font-size: 14px; font-weight: 400; color: var(--steel); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.auth .check-row { grid-template-columns: minmax(0, 1fr) 112px; }
+.auth .check button { width: 112px; padding: 0; white-space: nowrap; }
+.auth .check input.code:disabled { background: var(--warm-2); }
+.auth .check button.done:disabled { opacity: 1; color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); cursor: default; }
+.auth .grid.acct { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* 비밀번호: 안내는 제목 줄 오른쪽, 규칙 경고와 일치 문구는 칸 아래 한 줄 자리 (글만 나타남) */
+.auth .pw-f > span { display: flex; align-items: baseline; min-width: 0; overflow: hidden; white-space: nowrap; }
+.auth .pw-tip { margin-left: auto; padding-left: 8px; flex: 0 1 auto; min-width: 0; font-size: 12.5px; font-weight: 400; color: var(--steel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auth .pw-msg, .auth .pw-warn { margin: 0; height: 24px; font-size: 13px; font-weight: 400; line-height: 24px; color: var(--bad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auth .pw-warn.ok { color: var(--ok); }
+.auth .pw-msg.is-empty, .auth .pw-warn.is-empty { visibility: hidden; }
+.auth .switch.to-mall { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.auth .to-mall a { display: inline-block; padding: 6px 4px; font-weight: 700; color: var(--new); text-underline-offset: 3px; }
 .auth .chips label:has(input:checked) { background: var(--warm-2); box-shadow: inset 0 0 0 2px var(--warm-dark); font-weight: 600; }
 .auth .chips label:has(input:focus-visible) { outline: 2px solid var(--warm-dark); outline-offset: 2px; }
 @media (max-width: 820px) {

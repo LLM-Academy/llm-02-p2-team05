@@ -1,0 +1,120 @@
+name: e2e 안경원 (안경원 웹 화면 흐름)
+
+# 관리자 앱(apps/admin) "테스트 실행"이 workflow_dispatch로 부릅니다. Actions 화면에서 직접 실행해도 됩니다 (그때는 run_id 비움).
+# 배포된 안경원 웹(도매몰, 미리보기·운영)을 Chromium으로 열어 확인하고, 결과를 관리자 앱에 보냅니다.
+# 시험은 apps/optical/tests/e2e/cases/t<번호>_*.py (트랙별). 단계 화면은 통과·실패 모두 artifact로 남깁니다 (검토 작업이 봄).
+# 필요한 Secrets: ADMIN_URL, ADMIN_REPORT_TOKEN (결과 보내기), TEST_SHOP_EMAIL, TEST_SHOP_PASSWORD (안경원 시험 계정. 없으면 로그인 시험만 건너뜀)
+# 저장소 변수(선택): E2E_OPTICAL_LOGIN_HOSTS — 시험 계정으로 로그인해도 되는 주소 (쉼표로 여럿, 기본 4sight-optical.vercel.app)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '시험할 주소 (https://...vercel.app)'
+        required: true
+        default: 'https://4sight-optical.vercel.app'
+      only:
+        description: '이 트랙만 (예: T1,T5). 비우면 전부'
+        required: false
+        default: ''
+      run_id:
+        description: '관리자 앱 실행 id (직접 실행이면 비움)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-optical
+  cancel-in-progress: false
+
+jobs:
+  e2e_optical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # 입력값은 run: 안에 직접 넣지 않고 환경 변수로만 넘깁니다.
+      TARGET: ${{ inputs.target }}
+      RUN_ID: ${{ inputs.run_id }}
+      ONLY: ${{ inputs.only }}
+      ADMIN_URL: ${{ secrets.ADMIN_URL }}
+      ADMIN_REPORT_TOKEN: ${{ secrets.ADMIN_REPORT_TOKEN }}
+      GH_RUN_ID: ${{ github.run_id }}
+      COMMIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 주소를 해석해 확인합니다. *.vercel.app은 누구나 만들 수 있으므로, 시험 계정 비밀번호는
+      # LOGIN_HOSTS(저장소 변수 E2E_OPTICAL_LOGIN_HOSTS, 기본은 운영 주소)에 있는 주소일 때만 넘깁니다.
+      - name: 입력 확인
+        id: check
+        env:
+          LOGIN_HOSTS: ${{ vars.E2E_OPTICAL_LOGIN_HOSTS || '4sight-optical.vercel.app' }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          from urllib.parse import urlsplit
+          u = urlsplit(os.environ["TARGET"])
+          host = (u.hostname or "").lower()
+          ok_target = (u.scheme == "https" and not (u.username or u.password or u.port or u.query or u.fragment)
+                       and re.fullmatch(r"[a-z0-9-]+\.vercel\.app", host) and re.fullmatch(r"(/[A-Za-z0-9/_.\-]{0,100})?", u.path))
+          ok_only = re.fullmatch(r"(T\d{1,2}(,T\d{1,2})*)?", os.environ["ONLY"].upper().replace(" ", ""))
+          ok_run = os.environ["RUN_ID"] == "" or re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", os.environ["RUN_ID"])
+          if not (ok_target and ok_run and ok_only):
+              sys.exit("시험할 주소는 https://<이름>.vercel.app(/경로), only는 T1,T5 형식, run_id는 uuid여야 합니다.")
+          login = host in {h.strip().lower() for h in os.environ["LOGIN_HOSTS"].split(",")}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"login={'yes' if login else 'no'}\n")
+          if not login:
+              print("::notice::정해 둔 주소가 아니어서 시험 계정 로그인 시험은 건너뜁니다.")
+          EOF
+
+      - name: 시작 알림
+        run: python3 .github/scripts/report_tests.py running
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright 설치
+        run: |
+          pip install -r apps/web/tests/e2e/requirements.txt  # 브랜드 웹 e2e와 같은 Playwright 버전
+          python -m playwright install --with-deps chromium
+
+      - name: e2e 실행
+        env:
+          TEST_SHOP_EMAIL: ${{ steps.check.outputs.login == 'yes' && secrets.TEST_SHOP_EMAIL || '' }}
+          TEST_SHOP_PASSWORD: ${{ steps.check.outputs.login == 'yes' && secrets.TEST_SHOP_PASSWORD || '' }}
+        run: python apps/optical/tests/e2e/run_e2e.py --target "$TARGET" --only "$ONLY" --out e2e.json --shots e2e-shots
+
+      - name: 결과 요약
+        if: always()
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("e2e.json")
+          if not p.exists():
+              print("결과 파일이 없습니다."); raise SystemExit
+          r = json.loads(p.read_text(encoding="utf-8"))
+          print(f"## e2e 안경원: {r['status']}\n\n| 트랙 | 시험 | 결과 | ms | 이유 |\n| --- | --- | --- | --- | --- |")
+          for c in r["cases"]:
+              print(f"| {c.get('detail', {}).get('track', '')} | {c['name']} | {c['status']} | {c.get('ms', '')} | {c.get('message', '').replace('|', '/')[:200]} |")
+          EOF
+
+      - name: 관리자 앱에 결과 보내기
+        if: always()
+        run: python3 .github/scripts/report_tests.py e2e.json
+
+      - name: 단계 화면과 결과 파일 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-optical-shots
+          path: |
+            e2e-shots/
+            e2e.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: 실패하면 워크플로도 실패
+        run: python3 -c "import json,sys; sys.exit(json.load(open('e2e.json'))['status'] != 'passed')"

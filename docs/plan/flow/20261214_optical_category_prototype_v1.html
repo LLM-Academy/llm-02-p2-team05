@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안경원 도매몰 카테고리 프로토타입 · 현재안 / 재구성안</title>
+<style>
+  :root { --ink:#111; --ink-2:#2b2b2b; --sub:#6b6862; --line:#e3dfd7; --warm:#f4f1ec; --warm-2:#ebe6dc; --white:#fff; --gold:#8a6d2b; --gold-2:#f5ecd2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Pretendard","Malgun Gothic",sans-serif; color:var(--ink); background:#f3f1ec; font-size:14px; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px 24px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; font-size: 13px; }
+  .modebar { display:flex; gap:6px; margin-bottom: 14px; }
+  .modebar button { border:1px solid var(--line); background:#fff; padding:7px 14px; border-radius:99px; font: inherit; cursor:pointer; color:var(--ink-2); }
+  .modebar button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .frame { background:#fff; border:1px solid #d6d1c6; border-radius:12px; overflow:hidden; min-height: 640px; }
+
+  /* 헤더 */
+  .top { display:flex; align-items:center; gap:14px; padding:10px 18px; border-bottom:1px solid var(--line); }
+  .logo { display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:18px; letter-spacing:.5px; }
+  .logo i { display:inline-block; width:24px; height:18px; background:
+    linear-gradient(var(--ink),var(--ink)) 0 0/24px 4px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 0 7px/16px 4px no-repeat,
+    linear-gradient(var(--ink),var(--ink)) 0 14px/24px 4px no-repeat; }
+  .search { flex:1; max-width: 360px; height:34px; border-radius:99px; background:var(--warm); color:#8a8680; font-size:13px; display:flex; align-items:center; padding:0 14px; }
+  .cats { display:flex; gap:4px; }
+  .cats button { border:0; background:none; padding:6px 12px; border-radius:99px; font: 500 14px inherit; color:var(--ink); cursor:pointer; font-family:inherit; }
+  .cats button.on { background:var(--ink); color:#fff; }
+  .tools { display:flex; gap:12px; margin-left:auto; font-size:13px; color:var(--ink-2); }
+
+  /* 본문 */
+  .body { display:grid; grid-template-columns: 240px 1fr; min-height: 580px; }
+  .tree { padding: 16px 12px; border-right:1px solid var(--line); }
+  .tree-h { margin: 0 8px 8px; color:var(--sub); font-size:13px; }
+  .tree .grp { margin: 10px 8px 4px; font-size:15px; font-weight:800; }
+  .tree hr { border:0; border-top:1px solid var(--line); margin:10px 4px; }
+  .tree button { font-family:inherit; color:var(--ink); }
+  .grp-link, .tlink { display:flex; justify-content:space-between; align-items:center; width:100%; border:0; background:none; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:15px; font-weight:800; margin-top:6px; }
+  .tlink { font-weight:600; font-size:14px; margin-top:2px; }
+  .grp-link:hover, .tlink:hover, .acc-btn:hover { background: var(--warm); }
+  .grp-link.on, .tlink.on { background: var(--warm-2); }
+  .acc-wrap { margin: 0; }
+  .acc-btn { display:flex; justify-content:space-between; align-items:center; width:100%; border:0; background:none; padding:8px 10px; border-radius:8px; font-size:14px; color:var(--ink); cursor:pointer; text-align:left; }
+  .acc-btn::after { content:"▾"; color:var(--sub); }
+  .acc-btn.open::after { content:"▴"; }
+  .cnt { display:inline-block; margin-left:6px; min-width:18px; padding:0 6px; border-radius:99px; background:var(--gold); color:#fff; font-size:12px; text-align:center; font-weight:700; }
+  .panel-list { padding: 2px 0 8px 10px; margin: 0 0 4px 14px; border-left:1px solid var(--line); }
+  .sub-h { font-size:13px; font-weight:700; color:var(--ink); padding:8px 10px 2px 10px; }
+  .val { display:block; width:100%; text-align:left; border:0; background:none; padding:5px 10px; font-size:14px; color:var(--ink); border-radius:6px; cursor:pointer; font-family:inherit; }
+  .val:hover { background: var(--warm); }
+  .val.on { background: var(--ink); color:#fff; font-weight:600; }
+
+    /* 본문 영역 */
+  .main { padding: 18px 24px 40px; min-width:0; }
+  .main h2 { margin: 2px 0 4px; font-size: 20px; }
+  .count { margin: 0 0 10px; font-size: 13px; color: var(--sub); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin: 4px 0 12px; min-height: 0; }
+  .chip { border:1px solid var(--ink); background:#fff; padding:4px 10px; border-radius:99px; font-size:13px; cursor:pointer; font-family:inherit; }
+  .chip:hover { background: var(--warm); }
+  .chip-clear { border:0; background:none; color:var(--sub); font-size:13px; text-decoration:underline; cursor:pointer; font-family:inherit; padding:4px 6px; }
+  .sortbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin: 6px 0 16px; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .sortbar .lbl { font-size:13px; color:var(--sub); margin-right:4px; }
+  .sort { border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:99px; font-size:13px; color:var(--ink-2); cursor:pointer; font-family:inherit; }
+  .sort:hover { background: var(--warm); }
+  .sort.on { background: var(--gold); border-color: var(--gold); color:#fff; font-weight:600; }
+  .cards { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .card { border:1px solid var(--line); border-radius: 10px; padding: 10px; background:#fff; }
+  .card .img { height: 84px; background: var(--warm); border-radius: 6px; margin-bottom: 8px; }
+  .card b { font-size: 14px; display:block; }
+  .card small { display:block; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+  .card small.sub { color: var(--sub); }
+  .empty { padding: 30px; border:1px dashed var(--line); border-radius:10px; text-align:center; color: var(--sub); }
+  .reco { padding: 40px 30px; border:1px dashed #d8c99c; background:#fffaf0; border-radius:12px; text-align:center; }
+  .reco h2 { margin:0 0 8px; }
+  .reco p { color: var(--ink-2); margin: 0 0 16px; }
+  .btn { border:0; background:var(--ink); color:#fff; padding:9px 16px; border-radius:99px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .note { margin-top: 14px; font-size: 13px; color: var(--sub); }
+  @media (max-width: 900px) { .body { grid-template-columns: 1fr; } .cards { grid-template-columns: 1fr 1fr; } .tree { border-right:0; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>안경원 도매몰 카테고리 프로토타입</h1>
+  <p class="lead">버튼을 실제로 눌러 보세요. 분류 이름을 누르면 목록이 바뀌고, 펼침 항목의 값을 누르면 조건 칩이 붙어 목록이 걸러집니다. 정렬 칩으로 순서도 바꿀 수 있습니다. 데이터는 예시이며, 화면 흐름만 확인하는 용도입니다.</p>
+  <div class="modebar" id="modebar"></div>
+  <div class="frame" id="app"></div>
+  <p class="note">모바일 화면은 <a href="20261214_optical_category_mockup_v2.html">v2 목업</a>에 그대로 있습니다. 이 프로토타입은 데스크톱 기준입니다.</p>
+</div>
+
+<script>
+/* ----- 예시 데이터 ----- */
+const PRICES = ["5만 원 미만", "5만~15만 원", "15만~30만 원", "30만 원 이상"];
+const ORIG = ["대구 생산", "국내 생산", "해외 OEM"];
+const USES = ["시력교정 안경", "선글라스", "기능성 안경", "스포츠"];
+const BMATS = ["티타늄", "베타 티타늄", "스테인리스", "아세테이트", "TR90", "울템"];
+const FRAMES = ["라운드", "오벌", "스퀘어", "직사각", "캣아이"];
+const RIMS = ["풀림", "반무테", "무테"];
+const LENS = ["44mm 이하", "45~48mm", "49~52mm", "53mm 이상"];
+const COLORS = ["블랙", "브라운", "그레이", "골드", "실버", "네이비"];
+const GROUP = { "티타늄": "금속", "베타 티타늄": "금속", "스테인리스": "금속", "아세테이트": "플라스틱", "TR90": "플라스틱", "울템": "플라스틱" };
+
+const BRANDS = [
+  { id: "A", name: "예시 브랜드 A", price: PRICES[1], origin: "국내 생산", mats: ["티타늄", "아세테이트"], uses: ["시력교정 안경", "선글라스"], n: 3 },
+  { id: "B", name: "예시 브랜드 B", price: PRICES[2], origin: "대구 생산", mats: ["TR90", "스테인리스"], uses: ["기능성 안경", "스포츠"], n: 2 },
+  { id: "C", name: "예시 브랜드 C", price: PRICES[0], origin: "해외 OEM", mats: ["울템", "티타늄"], uses: ["시력교정 안경"], n: 2 },
+  { id: "D", name: "예시 브랜드 D", price: PRICES[3], origin: "국내 생산", mats: ["베타 티타늄"], uses: ["선글라스", "기능성 안경"], n: 1 },
+];
+const BR = Object.fromEntries(BRANDS.map(b => [b.id, b]));
+
+const ITEMS = [
+  { b: "A", name: "DL-A01", use: "시력교정 안경", mat: "티타늄", frame: "라운드", rim: "풀림", lens: 48, w: 14, color: "블랙", lead: 3, moq: 10 },
+  { b: "A", name: "DL-A02", use: "선글라스", mat: "아세테이트", frame: "오벌", rim: "풀림", lens: 52, w: 31, color: "브라운", lead: 5, moq: 20 },
+  { b: "A", name: "DL-A03", use: "시력교정 안경", mat: "티타늄", frame: "스퀘어", rim: "무테", lens: 46, w: 12, color: "실버", lead: 3, moq: 10 },
+  { b: "B", name: "DL-B01", use: "기능성 안경", mat: "TR90", frame: "스퀘어", rim: "풀림", lens: 50, w: 18, color: "블랙", lead: 7, moq: 20 },
+  { b: "B", name: "DL-B02", use: "스포츠", mat: "스테인리스", frame: "라운드", rim: "반무테", lens: 47, w: 15, color: "그레이", lead: 7, moq: 30 },
+  { b: "C", name: "DL-C01", use: "시력교정 안경", mat: "울템", frame: "오벌", rim: "풀림", lens: 53, w: 24, color: "네이비", lead: 10, moq: 30 },
+  { b: "C", name: "DL-C02", use: "시력교정 안경", mat: "티타늄", frame: "오벌", rim: "무테", lens: 44, w: 9, color: "골드", lead: 10, moq: 30 },
+  { b: "D", name: "DL-D01", use: "선글라스", mat: "베타 티타늄", frame: "캣아이", rim: "반무테", lens: 51, w: 16, color: "블랙", lead: 14, moq: 5 },
+];
+
+function lensBand(w) { return w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52 ? "49~52mm" : "53mm 이상"; }
+
+/* 값 추출 함수: 필터 키 → 이 항목이 가진 값들 */
+const OF = {
+  price: b => [b.price],
+  origin: o => (o.b ? [BR[o.b].origin] : [o.origin]),
+  bmat: b => b.mats,
+  buse: b => b.uses,
+  use: x => [x.use],
+  mat: x => [GROUP[x.mat], x.mat],
+  frame: x => [x.frame],
+  rim: x => [x.rim],
+  lens: x => [lensBand(x.lens)],
+  fit: x => (x.w <= 20 ? ["20g 이하"] : []),
+  color: x => [x.color],
+};
+
+/* 분류 구성. groups: 값 묶음(h는 묶음 이름, 없으면 null) */
+const ACC = {
+  brandCurrent: [
+    { id: "bmat", label: "주력 소재", groups: [{ h: null, k: "bmat", vals: BMATS }] },
+    { id: "price", label: "가격대", groups: [{ h: null, k: "price", vals: PRICES }] },
+    { id: "origin", label: "생산지", groups: [{ h: null, k: "origin", vals: ORIG }] },
+    { id: "buse", label: "제품 용도", groups: [{ h: null, k: "buse", vals: USES }] },
+  ],
+  brandProposed: [
+    { id: "price", label: "가격대", groups: [{ h: null, k: "price", vals: PRICES }] },
+    { id: "origin", label: "생산지", groups: [{ h: null, k: "origin", vals: ORIG }] },
+  ],
+  itemCurrent: [
+    { id: "use", label: "용도", groups: [{ h: null, k: "use", vals: USES }] },
+    { id: "mat", label: "소재", groups: [{ h: null, k: "mat", vals: ["금속", "플라스틱", ...BMATS] }] },
+    { id: "frame", label: "테 모양", groups: [{ h: null, k: "frame", vals: FRAMES }] },
+    { id: "rim", label: "림 형태", groups: [{ h: null, k: "rim", vals: RIMS }] },
+    { id: "lens", label: "렌즈 폭", groups: [{ h: null, k: "lens", vals: LENS }] },
+    { id: "fit", label: "착용감", groups: [{ h: null, k: "fit", vals: ["20g 이하"] }] },
+    { id: "color", label: "색상", groups: [{ h: null, k: "color", vals: COLORS }] },
+    { id: "origin", label: "생산지", groups: [{ h: null, k: "origin", vals: ORIG }] },
+  ],
+  itemProposed: [
+    { id: "use", label: "용도", groups: [{ h: null, k: "use", vals: USES }] },
+    { id: "mat", label: "소재", groups: [
+      { h: "금속", k: "mat", vals: ["티타늄", "베타 티타늄", "스테인리스"] },
+      { h: "플라스틱", k: "mat", vals: ["아세테이트", "TR90", "울템"] },
+    ] },
+    { id: "shape", label: "모양·크기", groups: [
+      { h: "테 모양", k: "frame", vals: FRAMES },
+      { h: "림 형태", k: "rim", vals: RIMS },
+      { h: "렌즈 폭", k: "lens", vals: LENS },
+    ] },
+    { id: "fit", label: "착용감", groups: [{ h: null, k: "fit", vals: ["20g 이하"] }] },
+    { id: "color", label: "색상", groups: [{ h: null, k: "color", vals: COLORS }] },
+  ],
+};
+
+const SORTS = {
+  brand: [["default", "추천순"], ["price_asc", "가격 낮은순"], ["price_desc", "가격 높은순"], ["count", "제품 많은순"]],
+  item: [["default", "추천순"], ["weight", "가벼운순"], ["lead", "납기 빠른순"], ["moq", "최소 주문 적은순"]],
+};
+
+/* ----- 상태 ----- */
+const state = { mode: "proposed", view: "brand", sel: { brand: {}, item: {} }, open: {}, sort: "default" };
+
+function selHas(view, k, v) { const s = state.sel[view][k]; return !!s && s.has(v); }
+function selToggle(view, k, v) {
+  const obj = state.sel[view];
+  if (!obj[k]) obj[k] = new Set();
+  obj[k].has(v) ? obj[k].delete(v) : obj[k].add(v);
+  if (!obj[k].size) delete obj[k];
+}
+function passes(obj, view) {
+  const s = state.sel[view];
+  for (const k in s) {
+    const vals = OF[k](obj);
+    if (!vals.some(v => s[k].has(v))) return false;
+  }
+  return true;
+}
+function sortBrands(list) {
+  const arr = [...list];
+  if (state.sort === "price_asc") arr.sort((a, b) => PRICES.indexOf(a.price) - PRICES.indexOf(b.price));
+  if (state.sort === "price_desc") arr.sort((a, b) => PRICES.indexOf(b.price) - PRICES.indexOf(a.price));
+  if (state.sort === "count") arr.sort((a, b) => b.n - a.n);
+  return arr;
+}
+function sortItems(list) {
+  const arr = [...list];
+  if (state.sort === "weight") arr.sort((a, b) => a.w - b.w);
+  if (state.sort === "lead") arr.sort((a, b) => a.lead - b.lead);
+  if (state.sort === "moq") arr.sort((a, b) => a.moq - b.moq);
+  return arr;
+}
+
+/* ----- 렌더 ----- */
+function accHTML(view, acc) {
+  const key = view + "|" + acc.id;
+  const open = !!state.open[key];
+  const n = acc.groups.reduce((t, g) => t + g.vals.filter(v => selHas(view, g.k, v)).length, 0);
+  let html = `<button class="acc-btn${open ? " open" : ""}" data-acc="${key}"><span>${acc.label}${n ? `<span class="cnt">${n}</span>` : ""}</span></button>`;
+  if (open) {
+    html += `<div class="panel-list">` + acc.groups.map(g =>
+      (g.h ? `<div class="sub-h">${g.h}</div>` : "") +
+      g.vals.map(v => `<button class="val${selHas(view, g.k, v) ? " on" : ""}" data-val="${view}|${g.k}|${v}">${v}</button>`).join("")
+    ).join("") + `</div>`;
+  }
+  return `<div class="acc-wrap">${html}</div>`;
+}
+
+function treeHTML() {
+  const p = state.mode === "proposed";
+  const v = state.view;
+  let html = `<aside class="tree"><div class="tree-h">카테고리</div>`;
+  if (p) {
+    html += `<button class="tlink${v === "reco" ? " on" : ""}" data-go="reco">맞춤 추천</button><hr>`;
+    html += `<button class="grp-link${v === "brand" ? " on" : ""}" data-go="brand"><span>브랜드</span></button>`;
+    html += ACC.brandProposed.map(a => accHTML("brand", a)).join("");
+    html += `<hr><button class="grp-link${v === "item" ? " on" : ""}" data-go="item"><span>제품</span></button>`;
+    html += ACC.itemProposed.map(a => accHTML("item", a)).join("");
+  } else {
+    html += `<p class="grp">브랜드</p><button class="tlink${v === "brand" ? " on" : ""}" data-go="brand">전체 브랜드</button>`;
+    html += ACC.brandCurrent.map(a => accHTML("brand", a)).join("");
+    html += `<hr><p class="grp">제품</p><button class="tlink${v === "item" ? " on" : ""}" data-go="item">전체 제품</button>`;
+    html += ACC.itemCurrent.map(a => accHTML("item", a)).join("");
+  }
+  return html + `</aside>`;
+}
+
+function headerHTML() {
+  const p = state.mode === "proposed";
+  const nav = p ? "" : `<nav class="cats">
+    <button class="${state.view === "brand" ? "on" : ""}" data-go="brand">브랜드</button>
+    <button class="${state.view === "item" ? "on" : ""}" data-go="item">제품</button>
+    <button class="${state.view === "reco" ? "on" : ""}" data-go="reco">맞춤 추천</button></nav>`;
+  return `<header class="top"><span class="logo"><i></i>EYEON</span><div class="search">브랜드, 안경 검색</div>${nav}<div class="tools"><span>내 매장</span><span>로그인</span></div></header>`;
+}
+
+function chipsHTML() {
+  const v = state.view;
+  let chips = "";
+  for (const k in state.sel[v]) for (const val of state.sel[v][k]) {
+    chips += `<button class="chip" data-val="${v}|${k}|${val}">${val} ×</button>`;
+  }
+  if (chips) chips += `<button class="chip-clear" data-clear="1">모두 지우기</button>`;
+  return `<div class="chips">${chips}</div>`;
+}
+
+function mainHTML() {
+  const p = state.mode === "proposed";
+  const v = state.view;
+  if (v === "reco") {
+    return `<section class="main"><div class="reco"><h2>맞춤 추천</h2><p>매장 정보를 적으면 손님에게 맞는 브랜드와 안경을 골라 드립니다.</p><button class="btn">내 매장 정보 적기</button></div></section>`;
+  }
+  const isB = v === "brand";
+  const title = p ? (isB ? "브랜드" : "제품") : (isB ? "전체 브랜드" : "전체 제품");
+  let cards, count;
+  if (isB) {
+    const list = sortBrands(BRANDS.filter(b => passes(b, "brand")));
+    count = list.length;
+    cards = list.map(b => `<article class="card"><div class="img"></div><b>${b.name}</b><small>${b.price} · ${b.origin}</small><small class="sub">${b.mats.join(", ")}</small><small class="sub">제품 ${b.n}개</small></article>`).join("");
+  } else {
+    const list = sortItems(ITEMS.filter(x => passes(x, "item")));
+    count = list.length;
+    cards = list.map(x => `<article class="card"><div class="img"></div><b>${x.name}</b><small>${BR[x.b].name}</small><small class="sub">${x.mat} · ${x.w}g · 납기 ${x.lead}일</small></article>`).join("");
+  }
+  const sortHTML = p ? `<div class="sortbar"><span class="lbl">정렬</span>${SORTS[isB ? "brand" : "item"].map(([k, label]) => `<button class="sort${state.sort === k ? " on" : ""}" data-sort="${k}">${label}</button>`).join("")}</div>` : "";
+  return `<section class="main">
+    <h2>${title}</h2>
+    <p class="count">${count}개${p ? "" : " · 추천순"}</p>
+    ${chipsHTML()}
+    ${sortHTML}
+    ${count ? `<div class="cards">${cards}</div>` : `<div class="empty">조건에 맞는 항목이 없습니다. 칩을 지워 보세요.</div>`}
+  </section>`;
+}
+
+function modebarHTML() {
+  return `<button data-mode="current" class="${state.mode === "current" ? "on" : ""}">현재안</button><button data-mode="proposed" class="${state.mode === "proposed" ? "on" : ""}">재구성안</button>`;
+}
+
+function render() {
+  document.getElementById("modebar").innerHTML = modebarHTML();
+  document.getElementById("app").innerHTML = `${headerHTML()}<div class="body">${treeHTML()}${mainHTML()}</div>`;
+}
+
+/* ----- 이벤트 ----- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-mode],[data-go],[data-acc],[data-val],[data-clear],[data-sort]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.mode) {
+    state.mode = d.mode; state.view = "brand"; state.sel = { brand: {}, item: {} }; state.sort = "default";
+  } else if (d.go) {
+    if (state.view !== d.go) state.sort = "default";
+    state.view = d.go;
+    if (d.go !== "reco") state.sel[d.go] = {};
+  } else if (d.acc) {
+    state.open[d.acc] = !state.open[d.acc];
+  } else if (d.val) {
+    const [v, k, val] = d.val.split("|");
+    selToggle(v, k, val);
+  } else if (d.clear) {
+    state.sel[state.view] = {};
+  } else if (d.sort) {
+    state.sort = d.sort;
+  }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

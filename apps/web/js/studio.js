@@ -263,7 +263,8 @@ function approvePage() {
 
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
-  DT.edit = false; view = name; error = ""; render(); $("#full").scrollTop = top;
+  if (name !== view && !onPage()) foldSide(true); // 다른 페이지로 넘어가면 왼쪽 메뉴를 접습니다 (저장된 설정은 그대로)
+  view = name; error = ""; render(); $("#full").scrollTop = top;
 }
 
 function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
@@ -418,6 +419,7 @@ function render() {
   const screen = view || (S.step === "page" && !DT.edit && !shared ? "detail" : S.step), rt = screen.startsWith("retail"), full = rt || FULL.includes(screen);
   if (ED.cat && screen !== "cata") Object.assign(ED, { cat: false, of: null }); // 카탈로그를 고치다 다른 화면으로 가면 편집을 끝냄
   document.body.dataset.screen = screen; syncSide();
+  ["list", "brand"].includes(screen) ? $("#mine").setAttribute("aria-current", "page") : $("#mine").removeAttribute("aria-current"); // 내 작업실 안에 있으면 위쪽 단추에 표시
   if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
   $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
@@ -430,6 +432,7 @@ function render() {
   if (full) {
     $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
     if (screen === "mall") mlPaint();
+    if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
     inAfter();
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
@@ -659,3 +662,22 @@ startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인
 startAI(); // AI 서버가 켜져 있는지 확인
+
+// 옆에 따라다니는 칸(착용샷 제작 샘플, 브랜드 정보 확인)은 처음 놓인 자리에서 스크롤해도 그대로 머뭅니다.
+// 처음 자리를 재서 sticky 위치로 씁니다. 좁은 화면에서는 아래에 붙으므로 건드리지 않습니다.
+function pinPanels() {
+  const full = document.getElementById("full");
+  if (!full) return;
+  document.querySelectorAll(".wear-out, #in-live").forEach((el) => {
+    el.style.position = "static"; el.style.top = "";
+    const natural = el.getBoundingClientRect().top - full.getBoundingClientRect().top + full.scrollTop;
+    el.style.position = "";
+    if (getComputedStyle(el).position !== "sticky") return;
+    // 브랜드 정보 확인은 처음 자리가 아래쪽이면 단추가 화면 밖으로 나가므로 위에 고정합니다
+    el.style.top = `${el.id === "in-live" ? 16 : Math.max(0, Math.round(natural))}px`;
+  });
+}
+let pinQueued = false;
+const queuePin = () => { if (!pinQueued) { pinQueued = true; requestAnimationFrame(() => { pinQueued = false; pinPanels(); }); } };
+addEventListener("resize", queuePin);
+new MutationObserver(queuePin).observe(document.getElementById("full"), { childList: true, subtree: true });

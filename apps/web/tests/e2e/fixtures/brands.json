@@ -1,0 +1,254 @@
+[
+ {
+  "id": "245e0c04-73ea-5699-8fcb-1748116773b0",
+  "name": "모란옵틱",
+  "region": "대구",
+  "email": "e2e_brand_01@example.test",
+  "target_ages": [
+   "middle",
+   "senior"
+  ],
+  "sales_channels": [
+   "도매몰",
+   "온라인"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 500,
+  "story": "대구 달서구의 작은 공방에서 시작한 티타늄 전문 브랜드 [가상]",
+  "founded_year": 2014,
+  "motto": "가볍게, 오래",
+  "strengths": [
+   "소재",
+   "착용감"
+  ],
+  "quote": "모란옵틱는 가볍게, 오래라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "509bb6e3-a8b8-519d-ab5d-93df2c87468c",
+  "name": "해뜨락",
+  "region": "대구",
+  "email": "e2e_brand_02@example.test",
+  "target_ages": [
+   "young"
+  ],
+  "sales_channels": [
+   "온라인",
+   "편집숍"
+  ],
+  "makes_own": false,
+  "monthly_capacity": 500,
+  "story": "아침 햇살 같은 연한 색의 아세테이트 안경을 만든다 [가상]",
+  "founded_year": 2022,
+  "motto": "하루의 첫 안경",
+  "strengths": [
+   "디자인"
+  ],
+  "quote": "해뜨락는 하루의 첫 안경라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "b82ba595-b2a6-5540-aad7-a0b7c1d20d2a",
+  "name": "오리온프레임",
+  "region": "대구",
+  "email": "e2e_brand_03@example.test",
+  "target_ages": [
+   "middle"
+  ],
+  "sales_channels": [
+   "안경원",
+   "온라인"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 300,
+  "story": "금속 가공 30년 협력 공장에서 직접 만든다 [가상]",
+  "founded_year": 2018,
+  "motto": "가는 선, 단단한 마음",
+  "strengths": [
+   "소재",
+   "가격"
+  ],
+  "quote": "오리온프레임는 가는 선, 단단한 마음라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "86ebe157-81a6-5e11-aee6-15abe2a2c5e2",
+  "name": "루나벨",
+  "region": "서울",
+  "email": "e2e_brand_04@example.test",
+  "target_ages": [
+   "young"
+  ],
+  "sales_channels": [
+   "도매몰",
+   "편집숍"
+  ],
+  "makes_own": false,
+  "monthly_capacity": 1200,
+  "story": "둥근 테와 부드러운 색을 중심으로 한 소량 생산 브랜드 [가상]",
+  "founded_year": 2021,
+  "motto": "달처럼 둥글게",
+  "strengths": [
+   "디자인",
+   "한정 생산"
+  ],
+  "quote": "루나벨는 달처럼 둥글게라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "27dccd73-7b1f-5b02-9a9f-63d2717e8ec6",
+  "name": "단청아이웨어",
+  "region": "대구",
+  "email": "e2e_brand_05@example.test",
+  "target_ages": [
+   "young",
+   "middle"
+  ],
+  "sales_channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "makes_own": false,
+  "monthly_capacity": 800,
+  "story": "전통 색을 안경 색으로 옮기는 브랜드 [가상]",
+  "founded_year": 2009,
+  "motto": "색으로 읽는 얼굴",
+  "strengths": [
+   "디자인"
+  ],
+  "quote": "단청아이웨어는 색으로 읽는 얼굴라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "b71b5fb3-ec79-5165-a204-6fad0adfec94",
+  "name": "바람결안경",
+  "region": "부산",
+  "email": "e2e_brand_06@example.test",
+  "target_ages": [
+   "young",
+   "middle"
+  ],
+  "sales_channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "makes_own": false,
+  "monthly_capacity": 800,
+  "story": "TR90 소재로 가볍고 잘 휘는 안경을 만든다 [가상]",
+  "founded_year": 2012,
+  "motto": "바람처럼 가볍게",
+  "strengths": [
+   "착용감",
+   "가격"
+  ],
+  "quote": "바람결안경는 바람처럼 가볍게라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "490f41ef-4534-50a8-b6ba-aef744156939",
+  "name": "청솔옵티컬",
+  "region": "대구",
+  "email": "e2e_brand_07@example.test",
+  "target_ages": [
+   "senior"
+  ],
+  "sales_channels": [
+   "온라인",
+   "도매몰"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 800,
+  "story": "어른 얼굴에 맞춘 큰 사이즈와 조절 쉬운 코받침 [가상]",
+  "founded_year": 2019,
+  "motto": "편안한 어른의 안경",
+  "strengths": [
+   "착용감"
+  ],
+  "quote": "청솔옵티컬는 편안한 어른의 안경라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "8e67553b-6e7d-5c67-99f2-6bd548f5a569",
+  "name": "아라공방",
+  "region": "서울",
+  "email": "e2e_brand_08@example.test",
+  "target_ages": [
+   "middle"
+  ],
+  "sales_channels": [
+   "온라인",
+   "안경원"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 1200,
+  "story": "수작업 아세테이트 가공 한정판 [가상]",
+  "founded_year": 2012,
+  "motto": "하나씩, 천천히",
+  "strengths": [
+   "한정 생산",
+   "소재"
+  ],
+  "quote": "아라공방는 하나씩, 천천히라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "41634542-8dab-5f4b-a85f-016d56880d78",
+  "name": "새벽빛프레임",
+  "region": "대구",
+  "email": "e2e_brand_09@example.test",
+  "target_ages": [
+   "middle",
+   "senior"
+  ],
+  "sales_channels": [
+   "편집숍",
+   "도매몰"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 2000,
+  "story": "무테·반무테 위주의 얇고 단정한 안경 [가상]",
+  "founded_year": 2011,
+  "motto": "보이지 않는 프레임",
+  "strengths": [
+   "디자인",
+   "착용감"
+  ],
+  "quote": "새벽빛프레임는 보이지 않는 프레임라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ },
+ {
+  "id": "80a6e3d9-2836-5de8-a558-0bff9a11148e",
+  "name": "월광아이",
+  "region": "대구",
+  "email": "e2e_brand_10@example.test",
+  "target_ages": [
+   "young",
+   "middle"
+  ],
+  "sales_channels": [
+   "편집숍",
+   "도매몰"
+  ],
+  "makes_own": true,
+  "monthly_capacity": 2000,
+  "story": "보잉·하금테 클래식을 현대 비율로 다시 그린다 [가상]",
+  "founded_year": 2010,
+  "motto": "오래된 새것",
+  "strengths": [
+   "디자인",
+   "소재"
+  ],
+  "quote": "월광아이는 오래된 새것라는 말로 시작했습니다.",
+  "data_source": "e2e_fixture",
+  "fictional": true
+ }
+]

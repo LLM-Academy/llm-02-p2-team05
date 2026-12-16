@@ -1,7 +1,7 @@
 /* 파일 올리기와 세부 정보 (js/inputs.js) */
 .wide.in h2 { margin: 0 0 4px; font-size: 22px; }
 .in .head { display: block; margin-bottom: 20px; }
-.in-sub { margin: 4px 0 0; color: #525557; }
+.in-sub { margin: 4px 0 0; min-height: 54px; color: #525557; } /* 두 줄 자리를 늘 잡아 두어 탭과 아래 내용이 페이지를 넘겨도 같은 자리에 있음 */
 .in .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .in .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
 .in-must { margin-left: 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 14px; font-style: normal; vertical-align: middle; }
@@ -9,11 +9,11 @@
 .in-photo { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: center; margin-bottom: 24px; }
 .in-photo .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: #f1f3f4; color: #525557; }
 
-.in-tabs { display: flex; gap: 28px; margin-bottom: 24px; border-bottom: 1px solid #c4cbcf; }
+.in-tabs { display: flex; justify-content: center; gap: 28px; margin-bottom: 24px; border-bottom: 1px solid #c4cbcf; }
 .in-tabs button { min-height: 48px; padding: 0 2px; font-size: 17px; color: #525557; }
 .in-tabs [aria-current] { color: #14181b; font-weight: 700; box-shadow: inset 0 -3px #51626f; }
 
-.in-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.in-two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
 #in-live { position: sticky; top: 16px; max-height: calc(100dvh - 160px); overflow-y: auto; padding: 22px 24px; border-radius: 4px; background: #eef1f2; }
 .in-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
 .in-top .pic { flex: none; width: 112px; height: 80px; overflow: hidden; border-radius: 4px; background: #fff; }
@@ -72,3 +72,13 @@
 .rec-list [aria-pressed="true"] .rec-tag { background: #fff; color: #14181b; }
 .rec-more { margin-top: 10px; }
 .rec-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #33383b; font-size: 16px; }
+
+/* 파일 올리기 안내: 오른쪽 칸의 요약 불렛 */
+.in-note { padding: 20px 24px; border-radius: 12px; background: #f4f5f6; font-size: 15px; line-height: 1.6; color: #3a4248; }
+.in-note .ai-limits { margin: 0; padding-left: 18px; }
+.in-note .ai-limits li + li { margin-top: 8px; }
+.ai-limits { margin: 12px 0 0; padding-left: 18px; font-size: 14px; color: #5f6870; line-height: 1.6; }
+.ai-limits li + li { margin-top: 4px; }
+
+/* 단계가 바뀌어도 글자 자리가 흔들리지 않게 (세로 스크롤바 유무와 무관하게 폭 고정) */
+html { scrollbar-gutter: stable; }

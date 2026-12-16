@@ -77,6 +77,7 @@ python -m venv .venv
 - 디자인은 `gemini-3.8-flash`, `3.6-flash`, `3.5-flash`, `3.5-flash-lite` 차례로 묻고(한 번에 45초까지), 쓸 수 있는 첫 답을 씁니다. 스크립트나 바깥 주소가 든 답은 버립니다.
 - `/ai/status`를 뺀 모든 `/ai`는 로그인해야 쓸 수 있고, 하루 한 사람 100번, 모두 합쳐 500번까지입니다 `[결정 필요]`. 횟수는 `sql/ai_server_v1.sql`에서 바꿉니다.
 - AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
+- **에이전트 기반(F0, 새 에이전트용)**: 새 에이전트는 `src/agent/registry.py`의 `@register(이름, 입력 모양, ...)`로 파일 하나에 등록하고 `run_agent`로 돌립니다. 입력 모양 검사, 도구 호출 한도(`max_tool_calls`, 같은 도구를 같은 인자로 두 번 금지), 검사(X1 `rules.check_rules`)에 걸리면 한 번만 다시 돌리고 안 되면 규칙(`fallback`)으로 대신하는 틀입니다. 단계는 입력·출력의 크기와 모양만 `agent_steps`에 남기고 원문은 담지 않습니다. 이메일·전화는 AI에 넘기기 전에 `rules.mask`·`rules.mask_all`(X3)로 가립니다. 지금 있는 `/ai/*` 경로는 이 틀을 쓰지 않고 그대로입니다. 표는 `sql/agent_base_v1.sql`(`agent_runs`, `agent_steps`, `prompt_versions`, `ai_limits`·`ai_limit_mode`), 안경원 읽기 제한은 `sql/shops_guard_v1.sql`. 둘 다 파일만 있고 운영 DB에는 아직 적용하지 않았습니다. 설계는 [에이전트 설계 v7](../../docs/agent/20261215_agent_master_v7.md) 6·8-1·9·10절.
 - 화면 요청 하나마다 시작할 때 `ai_runs`에 running 한 줄을 넣고, 끝나면 ok·error로 바꿉니다 (`src/api/ai.py`의 `run`·`answer`, `sql/ai_runs_v1.sql`). 관리자 앱 대시보드가 이것으로 지금 도는 AI를 봅니다. Vercel에서는 요청마다 서버가 따로 떠서 메모리로는 알 수 없기 때문입니다. 요청마다 Supabase를 두 번 더 부르며(각 3초까지 기다림), 남기지 못해도 AI 답은 막지 않습니다. 큰 파일 가져오기는 따로 세지 않습니다.
 - 착샷(Cloudflare) 계정도 여러 개 씁니다. `CLOUDFLARE_ACCOUNT_ID`와 `CLOUDFLARE_API_TOKEN`에 쉼표로 같은 순서에 맞춰 적으면 짝이 맞고, 한 계정이 429를 받으면 60초 쉬고 다음 계정으로 다시 부릅니다. 두 값의 쉼표 개수가 다르면 착샷을 만들지 않고 그 이유를 보여 줍니다 (`src/config.py`의 `cloudflare_pairs`, `src/agent/llm.py`의 `draw`).
 - Gemini 키는 `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `_3`… 순서로 씁니다 (`src/agent/llm.py`). 한 키가 429를 받으면 그 키를 60초 쉬게 하고 같은 질문을 다음 키로 다시 부릅니다 (다시 묻기 횟수에 넣지 않음). 모든 키가 429면 전처럼 "횟수를 다 썼습니다"를 보여 줍니다. 쉬는 키는 서버가 켜져 있는 동안만 기억합니다. 무료 한도는 키가 아니라 Google 프로젝트마다 세므로, 키를 서로 다른 프로젝트에서 만들어야 한도가 늘어납니다 (https://aistudio.google.com/docs/rate-limits, 2026-12-14 확인). 호출 기록에는 키 값이 아니라 번호(`key_slot`)만 남습니다. `/ai/status`는 키 개수(`text_keys`)만 알려 줍니다.
@@ -99,6 +100,6 @@ python -m venv .venv
 | `src/api/` | 웹이 부르는 주소 |
 | `src/agent/` | AI 기능. `prompts/`는 지시문, `designs/`는 디자인 AI가 불러 보는 틀 8종(`apps/web/templates/`의 상세페이지 시안 3종·카탈로그 틀 5종을 AI 규칙대로 옮긴 것), `rules.py`는 코드로 막는 규칙(없는 숫자, 과장 표현, 연락처) |
 | `src/supabase.py` | 로그인·사용 횟수 확인, 큰 파일 가져오기 |
-| `sql/` | Supabase에서 한 번 실행할 SQL |
+| `sql/` | Supabase에서 한 번 실행할 SQL. `sql/mock/`은 시연용 가상 브랜드·안경 DB를 만들고 넣는 스크립트 (설계 `docs/spec/20261215_db_mock_data_v2.md`) |
 | `main.py`, `vercel.json` | Vercel 배포용 |
 | `tests/` | 테스트. `tests/harness/`는 배포된 서버에 돌리는 AI 하네스 (pytest가 모으지 않음) |

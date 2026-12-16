@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 작업실 허브 시안 v4</title>
+<style>
+  :root { --ink: #14181b; --steel: #525557; --line: #d8dbdd; --mist: #f6f9fa; --main: #51626f; --ok: #4d6b2f; --okbg: #e8f1e4; --warn: #8a4b00; --warnbg: #fbefdc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 15px/1.55 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: #eef1f3; }
+  .note { max-width: 1040px; margin: 24px auto 8px; padding: 0 16px; color: var(--steel); font-size: 14px; }
+  .note b { color: var(--ink); }
+  .frame { max-width: 1040px; margin: 12px auto 40px; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 620px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: #14181b; color: #fff; }
+  header .logo { font-weight: 800; letter-spacing: .04em; font-size: 18px; }
+  header .right { display: flex; align-items: center; gap: 14px; }
+  header .mine { padding: 7px 14px; border: 0; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  header .acct { width: 36px; height: 36px; border-radius: 50%; background: #3a4248; display: grid; place-items: center; font-size: 13px; }
+
+  main { padding: 26px 32px 40px; }
+  .crumb { margin: 0 0 12px; font-size: 14px; color: var(--steel); }
+  .crumb button { border: 0; background: none; padding: 0; font: inherit; color: var(--steel); text-decoration: underline; cursor: pointer; }
+  h1 { margin: 0; font-size: 26px; }
+  .lead { margin: 4px 0 0; color: var(--steel); font-size: 14px; }
+  .page { display: none; }
+  .page.on { display: block; }
+
+  /* 허브: 여섯 칸 */
+  .tiles { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .tile { display: grid; gap: 6px; text-align: left; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; color: var(--ink); cursor: pointer; }
+  .tile:hover { background: #f6f9fa; }
+  .tile b { font-size: 17px; }
+  .tile small { color: var(--steel); font-size: 14px; }
+  .tile .st { justify-self: start; padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--warnbg); color: var(--warn); }
+  .tile .st.ok { background: var(--okbg); color: var(--ok); }
+  .tile .st.none { background: var(--mist); color: var(--steel); }
+
+  .btn { min-height: 40px; padding: 7px 16px; border: 0; border-radius: 4px; background: var(--main); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn:disabled { background: #b9c3ca; cursor: default; }
+  .btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .btn.sm { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+  .box { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fields label { display: grid; gap: 4px; font-size: 13px; color: var(--steel); }
+  .fields input { height: 40px; padding: 0 10px; border: 1px solid #c9d0d5; border-radius: 4px; font: inherit; font-size: 15px; color: var(--ink); }
+  .row { margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px; align-items: center; }
+  .ok-msg { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 6px; background: var(--okbg); color: var(--ok); font-size: 14px; }
+  .ok-msg.show { display: block; }
+
+  .grid3 { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .pcard { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 4px; cursor: pointer; }
+  .pcard input { position: absolute; top: 10px; left: 10px; width: 18px; height: 18px; accent-color: var(--main); }
+  .pcard .img { aspect-ratio: 4/3; border-radius: 4px; background: var(--mist); display: grid; place-items: center; color: var(--steel); font-size: 13px; margin-bottom: 4px; }
+  .pcard.sel { border: 1.5px solid var(--main); background: #f4f7f9; }
+  .pcard small { color: var(--steel); font-size: 13px; }
+  .actbar { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .actbar p { margin: 0; color: var(--steel); font-size: 14px; }
+
+  .list { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .item:last-child { border-bottom: 0; }
+  .item small { color: var(--steel); }
+  .tag { padding: 1px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: var(--warnbg); color: var(--warn); }
+  .tag.ok { background: var(--okbg); color: var(--ok); }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>시안 v4 · 왼쪽 카테고리창 없음, 내 작업실 허브 + 각 기능은 따로 페이지</b><br>
+  내 작업실이 입구입니다. 칸을 누르면 그 기능 페이지가 열리고, '← 내 작업실'로 돌아옵니다. 왼쪽 메뉴가 없으니 같은 기능이 두 곳에 있지 않습니다. 시안 동작은 흉내입니다.
+</div>
+
+<div class="frame">
+  <header>
+    <span class="logo">EYEON</span>
+    <div class="right">
+      <button class="mine" type="button" data-go="home">내 작업실</button>
+      <span class="acct">계정</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 허브 -->
+    <section class="page on" id="home">
+      <h1>내 작업실</h1>
+      <p class="lead">필요한 기능을 골라 들어가세요.</p>
+      <div class="tiles">
+        <button class="tile" data-go="brand"><b>브랜드 정보</b><span class="st" id="st-brand">입력 필요</span><small>모든 화면에 들어가는 기본 정보</small></button>
+        <button class="tile" data-go="goods"><b>내 제품</b><span class="st ok">3개 등록</span><small>제품 사진과 설명</small></button>
+        <button class="tile" data-go="make"><b>만들기</b><span class="st none">카탈로그·상세페이지·착용샷</span><small>제품을 골라 홍보물 만들기</small></button>
+        <button class="tile" data-go="works"><b>만든 작업물</b><span class="st none">0개</span><small>만든 카탈로그와 상세페이지 보기</small></button>
+        <button class="tile" data-go="send"><b>보내기</b><span class="st none">안경원·도매몰</span><small>만든 작업물을 보내기</small></button>
+        <button class="tile" data-go="inbox"><b>문의 확인</b><span class="st">새 문의 0건</span><small>보낸 기록과 답장</small></button>
+      </div>
+    </section>
+
+    <!-- 브랜드 정보 -->
+    <section class="page" id="brand">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>브랜드 정보</h1>
+      <p class="lead">모든 제품 화면에 들어가는 정보입니다.</p>
+      <div class="box">
+        <div class="fields">
+          <label>회사명<input data-f placeholder="예: 아이온 안경"></label>
+          <label>담당자<input data-f placeholder="예: 홍길동"></label>
+          <label>연락처<input data-f placeholder="예: 010-0000-0000"></label>
+          <label>주 고객층<input data-f placeholder="예: 30~50대 직장인"></label>
+        </div>
+        <div class="row"><button class="btn" type="button" id="save" disabled>저장</button></div>
+        <div class="ok-msg" id="bok">브랜드 정보를 저장했습니다.</div>
+      </div>
+    </section>
+
+    <!-- 내 제품 -->
+    <section class="page" id="goods">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>내 제품</h1>
+      <p class="lead">제품 사진을 올리고 설명을 적어 두면 만들기에서 골라 씁니다.</p>
+      <div class="grid3">
+        <div class="pcard"><div class="img">정면 사진</div><b>무영 M-07</b><small>사진 3장 · 준비 완료</small></div>
+        <div class="pcard"><div class="img">정면 사진</div><b>무영 B-12</b><small>사진 2장 · 설명 보완 필요</small></div>
+        <div class="pcard"><div class="img">정면 사진</div><b>아리 T-03</b><small>사진 1장 · 착용샷 없음</small></div>
+      </div>
+      <div class="actbar"><p>제품은 계속 늘릴 수 있습니다.</p><button class="btn" type="button">제품 추가</button></div>
+    </section>
+
+    <!-- 만들기 -->
+    <section class="page" id="make">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>만들기</h1>
+      <p class="lead">제품을 고르고 만들 작업물을 선택하세요.</p>
+      <div class="grid3">
+        <div class="pcard sel"><input type="checkbox" checked><div class="img">정면 사진</div><b>무영 M-07</b><small>준비 완료</small></div>
+        <div class="pcard"><input type="checkbox"><div class="img">정면 사진</div><b>무영 B-12</b><small>설명 보완 필요</small></div>
+        <div class="pcard"><input type="checkbox"><div class="img">정면 사진</div><b>아리 T-03</b><small>착용샷 없음</small></div>
+      </div>
+      <div class="actbar">
+        <p id="need">브랜드 정보를 먼저 저장해야 만들 수 있습니다.</p>
+        <div style="display:flex;gap:8px">
+          <button class="btn line" type="button" id="m1" disabled>카탈로그</button>
+          <button class="btn line" type="button" id="m2" disabled>상세페이지</button>
+          <button class="btn line" type="button" id="m3" disabled>착용샷</button>
+        </div>
+      </div>
+      <div class="ok-msg" id="mok">작업물을 만들었습니다. '만든 작업물'에서 확인하세요. (시안)</div>
+    </section>
+
+    <!-- 만든 작업물 -->
+    <section class="page" id="works">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>만든 작업물</h1>
+      <p class="lead">카탈로그, 상세페이지, 착용샷을 한곳에서 봅니다.</p>
+      <div class="list">
+        <div class="item"><div>카탈로그 · 무영 M-07 외 1개<br><small>2026.12.12 만듦</small></div><span class="tag ok">보내기 가능</span><button class="btn line sm" type="button" data-go="send">보내기</button></div>
+        <div class="item"><div>상세페이지 · 아리 T-03<br><small>2026.12.09 만듦</small></div><span class="tag">설명 보완 필요</span><button class="btn line sm" type="button">열기</button></div>
+      </div>
+    </section>
+
+    <!-- 보내기 -->
+    <section class="page" id="send">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>보내기</h1>
+      <p class="lead">안경원이나 도매몰로 작업물을 보냅니다.</p>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;margin-top:0"><b>받는 곳 고르기</b><span class="tag">안경원 1곳 · 도매몰 1곳</span></div>
+        <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn line" type="button">안경원에 보내기</button><button class="btn line" type="button">도매몰 등록</button></div>
+      </div>
+    </section>
+
+    <!-- 문의 확인 -->
+    <section class="page" id="inbox">
+      <p class="crumb"><button data-go="home">← 내 작업실</button></p>
+      <h1>문의 확인</h1>
+      <p class="lead">받은 문의와 보낸 기록을 봅니다.</p>
+      <div class="list">
+        <div class="item"><div>무영 M-07 외 1개 카탈로그<br><small>2026.12.12 보냄</small></div><span class="tag ok">답장 도착</span><button class="btn line sm" type="button">답장 보기</button></div>
+        <div class="item"><div>아리 T-03 카탈로그<br><small>2026.12.09 보냄</small></div><span class="tag">확인 전</span><button class="btn line sm" type="button">기록 보기</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 시안용 페이지 전환과 동작
+  const pages = document.querySelectorAll('.page');
+  function go(id) {
+    pages.forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  const inputs = [...document.querySelectorAll('[data-f]')], save = document.getElementById('save'), bok = document.getElementById('bok'), stBrand = document.getElementById('st-brand');
+  function brandRefresh() {
+    const n = inputs.filter(i => i.value.trim()).length;
+    save.disabled = n < 4;
+    stBrand.textContent = n === 4 ? '입력 완료' : '입력 필요';
+    stBrand.className = 'st' + (n === 4 ? ' ok' : '');
+  }
+  inputs.forEach(i => i.addEventListener('input', () => { bok.classList.remove('show'); brandRefresh(); }));
+  save.addEventListener('click', () => { bok.classList.add('show'); brandRefresh(); });
+
+  // 만들기: 브랜드 정보 저장 후에만 버튼 활성화
+  const need = document.getElementById('need'), mok = document.getElementById('mok');
+  const mBtns = ['m1', 'm2', 'm3'].map(id => document.getElementById(id));
+  function makeRefresh() {
+    const ready = stBrand.textContent === '입력 완료';
+    mBtns.forEach(b => { b.disabled = !ready; });
+    need.textContent = ready ? '제품을 골라 만들 작업물을 누르세요.' : '브랜드 정보를 먼저 저장해야 만들 수 있습니다.';
+  }
+  setInterval(makeRefresh, 200);
+  mBtns.forEach(b => b.addEventListener('click', () => mok.classList.add('show')));
+</script>
+</body>
+</html>

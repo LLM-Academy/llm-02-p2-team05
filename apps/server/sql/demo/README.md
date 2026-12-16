@@ -20,6 +20,7 @@
 - `images/<브랜드>/<모델>-<id>/NN.jpg`: 사진. SQL의 image_url은 `demo/images/...` 경로입니다. Storage 'product-photos' 상자에 올릴 때 이 폴더를 그대로 올립니다.
 - `upload_demo_photos.py`: 사진을 상자 `demo/images/` 아래로 올리는 스크립트. `--src`에 로컬 `images/` 폴더를 지정하고, 비밀 키(`SUPABASE_SECRET_KEY`)는 실행할 때만 입력합니다. 사용법은 파일 맨 위 주석을 보세요.
 - 업로드 결과 (2026-12-15): 2,857장 중 2,799장 올라감, 5단계 확인 `storage.objects`에서 2799. 58장은 올리지 못했습니다. 한글 폴더명 57장 (`owm/akari-아카리-등불-f84eb4` 등 11개 폴더, `Invalid key` 오류 — 원인은 [확인 필요]), GIF 1장 (`projektprodukt/rm8-c25338/02.gif`, 상자가 gif를 허용하지 않음). 도매몰은 `demo/`로 시작하는 사진을 읽지 않으므로 화면에는 영향이 없습니다.
+  - 한글 폴더 57장 처리 (2026-12-15): `upload_demo_photos.py`가 한글 폴더를 `owm/p_<끝 6자리 id>/`로 바꿔 올리도록 고쳤고, 올린 뒤 `owami_photos_ascii_v1.sql`을 실행하면 DB의 `image_url`이 새 경로로 바뀝니다 (파일이 있는 행만 바꿈). 업로드 실행은 `[미확인]`.
 
 ## 규칙
 - 제품 1개 = 모델 1개, 색상은 product_colors에 한 줄씩. 사이트가 색상마다 상품을 따로 파는 곳(네오테리아, 블루엘리펀트, 프로젝트 프로덕트, 프랭크커스텀)은 이름 앞부분으로 모델을 묶었습니다 (`source_product_nos`에 원래 상품 번호).

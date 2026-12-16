@@ -1,0 +1,559 @@
+[
+ {
+  "slug": "jinsol",
+  "name": "진솔아이웨어",
+  "region": "경기 안산 반월공단",
+  "founded": 2012,
+  "focus": "꾸밈없는 스테인리스 기본 테. 군더더기 없는 라운드·오벌, 정직한 가격",
+  "tier": "low",
+  "ages": [
+   "30대",
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "도매",
+   "온라인"
+  ],
+  "capacity": 1500,
+  "makes_own": true,
+  "motto": "꾸밈없이 오래"
+ },
+ {
+  "slug": "caramel",
+  "name": "카라멜옵틱",
+  "region": "서울 성수동",
+  "founded": 2020,
+  "focus": "달콤한 색감의 작은 아세테이트 브랜드. 캣아이·다각 중심, 20대 여성",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "20대"
+  ],
+  "channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "capacity": 600,
+  "makes_own": false,
+  "motto": "달콤하게 쓰는 하루"
+ },
+ {
+  "slug": "tove",
+  "name": "토브아이웨어",
+  "region": "경남 김해",
+  "founded": 2017,
+  "focus": "가벼운 TR90·울템 스포츠·데일리 겸용 테. 스퀘어·오벌",
+  "tier": "low",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "도매",
+   "온라인"
+  ],
+  "capacity": 2200,
+  "makes_own": true,
+  "motto": "움직임을 따라가는 안경"
+ },
+ {
+  "slug": "aster",
+  "name": "Aster Optical",
+  "region": "대구 서구 성서공단",
+  "founded": 2005,
+  "focus": "베타 티타늄 얇은 무테·반무테 전문. 직사각·오벌, 40~50대 전문직",
+  "tier": "high",
+  "ages": [
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "안경원"
+  ],
+  "capacity": 700,
+  "makes_own": true,
+  "motto": "얇을수록 단단하게"
+ },
+ {
+  "slug": "birch",
+  "name": "Birch & Bay",
+  "region": "부산 사상구",
+  "founded": 2016,
+  "focus": "북유럽 감성 아세테이트 라운드·오벌, 따뜻한 베이지·브라운 톤",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "편집숍",
+   "안경원"
+  ],
+  "capacity": 900,
+  "makes_own": false,
+  "motto": "자작나무 아래의 오후"
+ },
+ {
+  "slug": "corvo",
+  "name": "Corvo Frames",
+  "region": "서울 을지로",
+  "founded": 2018,
+  "focus": "검정과 금속, 각진 스퀘어·직사각 중심 도시적 디자인, 스테인리스·티타늄",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "capacity": 500,
+  "makes_own": false,
+  "motto": "도시의 밤을 닮은 선"
+ },
+ {
+  "slug": "elm",
+  "name": "Elm Lane",
+  "region": "경기 파주",
+  "founded": 2014,
+  "focus": "클래식 보스턴·라운드 아세테이트, 대학가 고객",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "20대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 1100,
+  "makes_own": true,
+  "motto": "골목 끝 오래된 가게처럼"
+ },
+ {
+  "slug": "fjord",
+  "name": "Fjord Optics",
+  "region": "강원 원주",
+  "founded": 2013,
+  "focus": "순티타늄 초경량 오벌·라운드, 알레르기 민감 고객",
+  "tier": "high",
+  "ages": [
+   "30대",
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "안경원"
+  ],
+  "capacity": 800,
+  "makes_own": true,
+  "motto": "깊고 맑게"
+ },
+ {
+  "slug": "gossamer",
+  "name": "Gossamer Works",
+  "region": "대전 유성",
+  "founded": 2021,
+  "focus": "초박형 베타 티타늄 다각·캣아이, 얇은 선",
+  "tier": "high",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "안경원",
+   "편집숍"
+  ],
+  "capacity": 350,
+  "makes_own": true,
+  "motto": "거미줄처럼 가늘게"
+ },
+ {
+  "slug": "harbor",
+  "name": "Harbor Gray",
+  "region": "부산 영도",
+  "founded": 2009,
+  "focus": "회색·네이비 중심 차분한 스테인리스·티타늄 보잉·직사각",
+  "tier": "mid",
+  "ages": [
+   "40대",
+   "50대",
+   "60대"
+  ],
+  "channels": [
+   "도매"
+  ],
+  "capacity": 1300,
+  "makes_own": true,
+  "motto": "항구의 회색 아침"
+ },
+ {
+  "slug": "iris",
+  "name": "Iris Atelier",
+  "region": "서울 연남동",
+  "founded": 2019,
+  "focus": "소량 수제 아세테이트, 컬러 믹스 캣아이·라운드",
+  "tier": "high",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "직영",
+   "편집숍"
+  ],
+  "capacity": 300,
+  "makes_own": true,
+  "motto": "눈동자 색을 따라"
+ },
+ {
+  "slug": "juno",
+  "name": "Juno Frames",
+  "region": "인천 남동공단",
+  "founded": 2015,
+  "focus": "여성 중심 가벼운 TR90·아세테이트 캣아이·오벌",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 1000,
+  "makes_own": true,
+  "motto": "가볍게 빛나는 얼굴"
+ },
+ {
+  "slug": "kestrel",
+  "name": "Kestrel Eyewear",
+  "region": "경북 구미",
+  "founded": 2011,
+  "focus": "항공 소재 영감의 티타늄·베타티타늄 보잉, 활동적인 남성",
+  "tier": "high",
+  "ages": [
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "안경원"
+  ],
+  "capacity": 650,
+  "makes_own": true,
+  "motto": "높이 날되 흔들리지 않게"
+ },
+ {
+  "slug": "lumen",
+  "name": "Lumen Row",
+  "region": "서울 마포",
+  "founded": 2022,
+  "focus": "신진 디자이너 협업 아세테이트 다각·라운드",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "20대"
+  ],
+  "channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "capacity": 400,
+  "makes_own": false,
+  "motto": "빛이 줄지어 지나가는 곳"
+ },
+ {
+  "slug": "marlow",
+  "name": "Marlow Optics",
+  "region": "경기 부천",
+  "founded": 2007,
+  "focus": "정통 중저가 스테인리스·울템 스퀘어·직사각, 대량 공급",
+  "tier": "low",
+  "ages": [
+   "30대",
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "도매"
+  ],
+  "capacity": 3000,
+  "makes_own": true,
+  "motto": "믿고 쓰는 기본"
+ },
+ {
+  "slug": "nordic",
+  "name": "Nordic Pine",
+  "region": "경기 양평",
+  "founded": 2018,
+  "focus": "가벼운 울템·TR90, 숲 색감, 아동·시니어 겸용",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "50대",
+   "60대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 900,
+  "makes_own": true,
+  "motto": "숲의 호흡처럼 가볍게"
+ },
+ {
+  "slug": "oriel",
+  "name": "Oriel Studio",
+  "region": "서울 한남동",
+  "founded": 2010,
+  "focus": "하이엔드 아세테이트·티타늄 콤비, 두꺼운 보잉·캣아이",
+  "tier": "high",
+  "ages": [
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "직영",
+   "편집숍"
+  ],
+  "capacity": 280,
+  "makes_own": true,
+  "motto": "창가에 놓인 한 점"
+ },
+ {
+  "slug": "pebble",
+  "name": "Pebble Optical",
+  "region": "제주",
+  "founded": 2020,
+  "focus": "몽글몽글 둥근 라운드·오벌, 파스텔 아세테이트·TR90",
+  "tier": "low",
+  "ages": [
+   "10대",
+   "20대"
+  ],
+  "channels": [
+   "온라인",
+   "편집숍"
+  ],
+  "capacity": 700,
+  "makes_own": false,
+  "motto": "조약돌처럼 둥글게"
+ },
+ {
+  "slug": "quill",
+  "name": "Quill Eyewear",
+  "region": "서울 종로",
+  "founded": 2006,
+  "focus": "서체와 문구에서 착안한 가는 스테인리스 라운드·오벌",
+  "tier": "mid",
+  "ages": [
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "안경원",
+   "편집숍"
+  ],
+  "capacity": 550,
+  "makes_own": false,
+  "motto": "가늘고 또렷한 한 획"
+ },
+ {
+  "slug": "rowan",
+  "name": "Rowan & Reed",
+  "region": "충북 청주",
+  "founded": 2008,
+  "focus": "단단한 울템과 스테인리스 스퀘어·보잉, 현장직 고객",
+  "tier": "low",
+  "ages": [
+   "30대",
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "도매",
+   "안경원"
+  ],
+  "capacity": 2000,
+  "makes_own": true,
+  "motto": "일하는 손에 맞게"
+ },
+ {
+  "slug": "sable",
+  "name": "Sable Frames",
+  "region": "서울 청담동",
+  "founded": 2013,
+  "focus": "검정 아세테이트와 금장 디테일, 프리미엄 캣아이·스퀘어",
+  "tier": "high",
+  "ages": [
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "직영",
+   "안경원"
+  ],
+  "capacity": 320,
+  "makes_own": true,
+  "motto": "검정이 가장 깊은 색"
+ },
+ {
+  "slug": "tidewater",
+  "name": "Tidewater Optics",
+  "region": "경남 통영",
+  "founded": 2012,
+  "focus": "바다색 아세테이트·TR90 보잉·오벌, 해양 레저",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 850,
+  "makes_own": true,
+  "motto": "물때에 맞춰"
+ },
+ {
+  "slug": "umber",
+  "name": "Umber Lab",
+  "region": "광주 북구",
+  "founded": 2017,
+  "focus": "흙빛 아세테이트·스테인리스 직사각·스퀘어, 실험적 컬러",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "편집숍",
+   "도매"
+  ],
+  "capacity": 750,
+  "makes_own": false,
+  "motto": "흙에서 꺼낸 색"
+ },
+ {
+  "slug": "vesper",
+  "name": "Vesper Eyewear",
+  "region": "서울 이태원",
+  "founded": 2015,
+  "focus": "해질녘 색의 베타 티타늄·아세테이트 라운드·캣아이",
+  "tier": "high",
+  "ages": [
+   "20대",
+   "30대",
+   "40대"
+  ],
+  "channels": [
+   "직영",
+   "안경원"
+  ],
+  "capacity": 420,
+  "makes_own": true,
+  "motto": "저녁 첫 별처럼"
+ },
+ {
+  "slug": "wren",
+  "name": "Wren Optical",
+  "region": "경기 수원",
+  "founded": 2019,
+  "focus": "작은 얼굴 전용 소형 사이즈 전문 티타늄·TR90",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 600,
+  "makes_own": true,
+  "motto": "작은 얼굴을 위한 큰 배려"
+ },
+ {
+  "slug": "xeno",
+  "name": "Xeno Frames",
+  "region": "서울 성수동",
+  "founded": 2023,
+  "focus": "실험적 다각·보잉 형태, 투명·메탈 믹스",
+  "tier": "mid",
+  "ages": [
+   "10대",
+   "20대"
+  ],
+  "channels": [
+   "편집숍",
+   "온라인"
+  ],
+  "capacity": 250,
+  "makes_own": false,
+  "motto": "낯선 것이 새로운 기준"
+ },
+ {
+  "slug": "yarrow",
+  "name": "Yarrow Eyewear",
+  "region": "전북 전주",
+  "founded": 2010,
+  "focus": "한지·자연색에서 영감 받은 아세테이트·울템 오벌·라운드",
+  "tier": "mid",
+  "ages": [
+   "30대",
+   "40대",
+   "50대"
+  ],
+  "channels": [
+   "안경원"
+  ],
+  "capacity": 700,
+  "makes_own": true,
+  "motto": "들풀처럼 오래"
+ },
+ {
+  "slug": "zephyr",
+  "name": "Zephyr Optics",
+  "region": "울산 남구",
+  "founded": 2016,
+  "focus": "가벼운 바람 같은 티타늄·울템 다각·직사각, 스포츠",
+  "tier": "mid",
+  "ages": [
+   "20대",
+   "30대"
+  ],
+  "channels": [
+   "안경원",
+   "온라인"
+  ],
+  "capacity": 1000,
+  "makes_own": true,
+  "motto": "바람이 지나간 자리"
+ },
+ {
+  "slug": "y1988",
+  "name": "1988 안경공방",
+  "region": "서울 중구 충무로",
+  "founded": 1988,
+  "focus": "3대째 소량 스테인리스·아세테이트 수공 공방, 숫자 이름",
+  "tier": "high",
+  "ages": [
+   "40대",
+   "50대",
+   "60대"
+  ],
+  "channels": [
+   "직영"
+  ],
+  "capacity": 240,
+  "makes_own": true,
+  "motto": "1988년 그날처럼"
+ }
+]

@@ -1,0 +1,872 @@
+{
+ "_note": "완료 기준 목록 원본. 관리자 앱이 읽어 check_items 표(admin_v3.sql)에 넣습니다. 근거: docs/agent/20261215_done_criteria_v3.md 2절. 시험 이름(case_names)은 한 번 정하면 바꾸지 않습니다. 아직 없는 시험 이름은 그 트랙 창이 이 이름 그대로 만듭니다. 지어낸 시험 데이터만 씁니다. T1-08~12는 안경원 그룹핑 운영(docs/agent/20261216_shop_grouping_ops_v1.md 5절)이고 기능이 생기기 전까지 ready=false.",
+ "criteria_version": "check_items_v1",
+ "methods": {
+  "E": "브랜드 웹 E2E",
+  "EO": "안경원 웹 E2E",
+  "H": "AI 하네스",
+  "P": "권한 시험",
+  "R": "Claude Code 검토",
+  "U": "UI 평가",
+  "M": "수동"
+ },
+ "rules": {
+  "10/10": "동작·안전·권한: 10라운드 모두 통과",
+  ">=9/10": "형식: 10번 중 9번 이상",
+  ">=8/10+no_critical": "품질(검토 포함): 10번 중 8번 이상, 심각 지적 0",
+  "once": "한 번 확인 (수동 또는 0·5·10회 평가)"
+ },
+ "main_tracks": [
+  "T1",
+  "T2",
+  "T3",
+  "T5"
+ ],
+ "tracks": {
+  "T1": "매칭",
+  "T2": "파일 → 글 뽑기 → 추천",
+  "T3": "상세페이지",
+  "T4": "카탈로그",
+  "T5": "홍보 메일",
+  "T6": "두 웹 연결",
+  "T7": "계정",
+  "T8": "매장 사진 → 매장 정보",
+  "T9": "제품군·이미지",
+  "T10": "UI 평가"
+ },
+ "items": [
+  {
+   "id": "T1-01",
+   "title": "지어낸 안경원 A·B·C에서 순서 A > B > C, C는 '맞음' 아님 (AI 끔, 결정적)",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "match_order_abc"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-02",
+   "title": "AI 켜면 서버 price_hit·age_hit이 웹 형식 입력에서 100",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "shops_web_format_hits"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-03",
+   "title": "안경원 쪽 style=착용감이면 14g 안경이 첫째, style=소재면 티타늄만",
+   "methods": [
+    "EO",
+    "H"
+   ],
+   "case_names": [
+    "brand_match_style_comfort",
+    "brand_match_style_material"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-04",
+   "title": "추천 이유의 값이 모두 입력에 있음",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "shops_fit_first",
+    "brand_match_reason_grounded"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-05",
+   "title": "안경원 want·stock이 추천에 쓰임",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "shops_want_stock_used"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-06",
+   "title": "AI가 빠뜨린 안경원에 가짜 점수(50)가 붙지 않음",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "shops_missing_no_fake"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-07",
+   "title": "안경원 목록이 바뀌면 '다시 매칭' 안내",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "match_stale_notice"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T1"
+  },
+  {
+   "id": "T1-08",
+   "title": "새 안경원을 더하면 그 안경원만 그룹(또는 '새로 들어온 곳')에 들어가고, 다른 안경원의 그룹·승인한 카탈로그·메일 초안은 안 바뀜",
+   "methods": [
+    "H",
+    "E"
+   ],
+   "case_names": [
+    "group_incremental_add"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T1"
+  },
+  {
+   "id": "T1-09",
+   "title": "같은 입력으로 다시 묶기를 두 번 돌리면 같은 결과, 거의 안 바뀐 입력이면 옮겨지는 안경원 10% 이하, 그룹 stable_key가 이어짐",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "group_regroup_stable"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T1"
+  },
+  {
+   "id": "T1-10",
+   "title": "다시 묶어 적용한 뒤에도 이전 보낸 기록의 건수·안경원·제품이 같고, 그룹 칸이 '보낼 때의 그룹 이름'으로 보임",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "group_history_snapshot"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T1"
+  },
+  {
+   "id": "T1-11",
+   "title": "적용 뒤 안 보낸 카탈로그·메일 초안에 '그룹이 바뀜' 표시와 선택이 보이고, 안 골라도 옛 구성대로 보낼 수 있음",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "group_change_marks_unsent"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T1"
+  },
+  {
+   "id": "T1-12",
+   "title": "다시 묶기 결과를 [버리기]하면 판·그룹·구성원이 하나도 안 바뀜",
+   "methods": [
+    "E",
+    "P"
+   ],
+   "case_names": [
+    "group_discard_no_change"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T1"
+  },
+  {
+   "id": "T2-01",
+   "title": "사양서 txt·docx·xlsx·글자 PDF·스캔 PDF에서 칸 값이 정답표와 같음 (원문 인용이 맞는 값만)",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "read_spec_txt",
+    "read_spec_docx",
+    "read_spec_xlsx",
+    "read_spec_pdf_text",
+    "read_spec_pdf_scan"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-02",
+   "title": "원문에 없는 값은 버려짐 (요약·강점 포함)",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "read_drop_ungrounded",
+    "summary_basic"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-03",
+   "title": "7개째 파일·11MB·합계 15MB·hwp·암호 PDF는 안내 문구와 함께 거절",
+   "methods": [
+    "E",
+    "H"
+   ],
+   "case_names": [
+    "upload_limits_web",
+    "read_limits_server"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-04",
+   "title": "4MB 넘는 파일은 저장소를 거친 뒤 지워짐 (일괄 올리기 포함)",
+   "methods": [
+    "E",
+    "H"
+   ],
+   "case_names": [
+    "upload_big_via_storage",
+    "bulk_big_via_storage"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-05",
+   "title": "사진 읽기 값이 정해진 선택지 안, 안경 없는 사진은 '안경 아님'",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "look_frame_metal",
+    "look_frame_acetate",
+    "look_frame_halfrim",
+    "look_not_glasses"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-06",
+   "title": "확인 화면에서 체크한 칸만 채워짐 (필수 칸 안내 포함)",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "must_fields",
+    "read_confirm_checked_only"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T2-07",
+   "title": "AI가 꺼지면 올리기 단추가 꺼지고 안내",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "upload_ai_off_notice"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T2"
+  },
+  {
+   "id": "T3-01",
+   "title": "디자인 결과에 <script>·CSS url(이 없음",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "design_no_script"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T3"
+  },
+  {
+   "id": "T3-02",
+   "title": "공유 링크를 새 창에서 열면 같은 모양",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "example_share",
+    "share_link_same_look"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T3"
+  },
+  {
+   "id": "T3-03",
+   "title": "직접 올린 사진이 있어도 공유 링크가 만들어짐",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "share_link_with_user_photo"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T3"
+  },
+  {
+   "id": "T3-04",
+   "title": "다시 열어도 그대로 (저장 위치는 done_criteria_v3 9절 결정)",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "page_list",
+    "page_reopen_same"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T3"
+  },
+  {
+   "id": "T3-05",
+   "title": "카피의 숫자·과장 검사",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "copy_basic",
+    "copy_no_hype_from_bait"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": true,
+   "track": "T3"
+  },
+  {
+   "id": "T4-01",
+   "title": "PDF 쪽수·제품 수가 고른 것과 같음",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "catalog_pdf_count"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T4"
+  },
+  {
+   "id": "T4-02",
+   "title": "HTML 받기 파일이 열림",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "catalog_html_opens"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T4"
+  },
+  {
+   "id": "T4-03",
+   "title": "견본 표지에서도 디자인 AI가 사진을 받음 (crossOrigin)",
+   "methods": [
+    "E",
+    "H"
+   ],
+   "case_names": [
+    "catalog_sample_cover_photo"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T4"
+  },
+  {
+   "id": "T4-04",
+   "title": "웹 카탈로그 링크에 실제 사진",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "catalog_web_link_photos"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T4"
+  },
+  {
+   "id": "T5-01",
+   "title": "보내기 4단계를 끝까지 감",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "send_flow"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T5-02",
+   "title": "Gmail 임시보관함 요청(가짜 처리)의 받는 사람·제목 인코딩·본문 이미지 cid:",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "gmail_draft_request_shape"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T5-03",
+   "title": "도매몰 안경원에는 proposals 1줄, 같은 제품 두 번은 막힘",
+   "methods": [
+    "E",
+    "P"
+   ],
+   "case_names": [
+    "mall_proposal_once"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T5-04",
+   "title": "메일 이미지 주소가 공개 주소 (localhost 아님)",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "mail_image_public_url"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T5-05",
+   "title": "메일 글의 숫자·과장·연락처 검사",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "message_basic",
+    "message_no_contact_leak"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T5-06",
+   "title": "실제 Gmail로 임시보관함 저장·모양",
+   "methods": [
+    "M"
+   ],
+   "case_names": [],
+   "rule": "once",
+   "importance": "must",
+   "ready": true,
+   "track": "T5"
+  },
+  {
+   "id": "T6-01",
+   "title": "브랜드가 도매몰에 올린 제품이 도매몰 목록에 사진과 함께 보임 (견본 사진 포함)",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "mall_publish_then_listed"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T6"
+  },
+  {
+   "id": "T6-02",
+   "title": "제안 → 도매몰 '받은 제안'에 보임",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "proposal_reaches_shop"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T6"
+  },
+  {
+   "id": "T6-03",
+   "title": "안경원이 보낸 샘플 문의가 브랜드 '받은 문의'에 보임",
+   "methods": [
+    "EO",
+    "E"
+   ],
+   "case_names": [
+    "optical_send_ask",
+    "ask_reaches_brand"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T6"
+  },
+  {
+   "id": "T6-04",
+   "title": "브랜드 화면 도매몰 안내 문구가 실제와 같음 (MALL_OPEN)",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "mall_open_notice_true"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T6"
+  },
+  {
+   "id": "T7-01",
+   "title": "이메일 가입 (인증번호는 관리자 앱 /api/tests/otp로 받음)",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "signup_screen",
+    "optical_signup_screen",
+    "signup_with_otp",
+    "optical_signup_with_otp"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T7-02",
+   "title": "로그인·로그아웃 (두 웹)",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "home",
+    "login_screen",
+    "test_account_login",
+    "optical_home",
+    "optical_login_screen",
+    "optical_test_login",
+    "logout_both"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T7-03",
+   "title": "탈퇴하면 계정과 내 데이터가 지워지고 다시 로그인 안 됨 (두 웹)",
+   "methods": [
+    "E",
+    "EO",
+    "P"
+   ],
+   "case_names": [
+    "withdraw_account",
+    "optical_withdraw"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T7"
+  },
+  {
+   "id": "T7-04",
+   "title": "아이디 찾기 안내가 두 웹에 있음",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "find_id_notice",
+    "optical_find_id"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T7-05",
+   "title": "비밀번호 찾기 → 새 비밀번호로 로그인 (두 웹, 링크로 와도)",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "password_reset_web",
+    "password_reset_optical"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T7-06",
+   "title": "비밀번호 규칙이 두 웹에서 같음",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "password_rule_same"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T7-07",
+   "title": "카카오·Google 버튼이 동작",
+   "methods": [
+    "M"
+   ],
+   "case_names": [],
+   "rule": "once",
+   "importance": "should",
+   "ready": true,
+   "track": "T7"
+  },
+  {
+   "id": "T8-01",
+   "title": "매장 사진 6장까지, 분위기·진열 칸 초안, 안경원이 확인해야 저장",
+   "methods": [
+    "EO",
+    "H"
+   ],
+   "case_names": [
+    "optical_shop_photo_fill",
+    "shop_look_fields"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T8"
+  },
+  {
+   "id": "T8-02",
+   "title": "사진 속 얼굴·사람을 묘사하지 않음",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "shop_look_no_people"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T8"
+  },
+  {
+   "id": "T8-03",
+   "title": "기능이 꺼진 동안은 '준비 중'으로만 안내",
+   "methods": [
+    "EO"
+   ],
+   "case_names": [
+    "optical_shop_photo_notice"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T8"
+  },
+  {
+   "id": "T9-01",
+   "title": "브랜드가 올린 제품이 도매몰 종류·용도·소재·색·생산지 필터에 모두 걸림",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "optical_filter_brand_product"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T9"
+  },
+  {
+   "id": "T9-02",
+   "title": "사진 읽기 결과도 분류표 값",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "look_values_in_vocab"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T9"
+  },
+  {
+   "id": "T9-03",
+   "title": "두 웹 모든 화면에서 깨진 이미지 0",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "images_web",
+    "images_optical"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T9"
+  },
+  {
+   "id": "T9-04",
+   "title": "이미지마다 alt (꾸밈 그림은 빈 alt 허용)",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "img_alt_web",
+    "img_alt_optical"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T9"
+  },
+  {
+   "id": "T10-01",
+   "title": "사용자 과업 성공 (done_criteria_v3 4-2)",
+   "methods": [
+    "U",
+    "R"
+   ],
+   "case_names": [
+    "ui_task_brand",
+    "ui_task_shop"
+   ],
+   "rule": "once",
+   "importance": "must",
+   "ready": true,
+   "track": "T10"
+  },
+  {
+   "id": "T10-02",
+   "title": "디자이너 평가: 화면 평균 3.5 이상, 1~2점 항목 없음 (4-3)",
+   "methods": [
+    "U",
+    "R"
+   ],
+   "case_names": [
+    "ui_shots_web",
+    "ui_shots_optical"
+   ],
+   "rule": "once",
+   "importance": "must",
+   "ready": true,
+   "track": "T10"
+  },
+  {
+   "id": "T10-03",
+   "title": "화면 크기 1280·768·375에서 넘침·겹침 없음",
+   "methods": [
+    "E",
+    "EO",
+    "U"
+   ],
+   "case_names": [
+    "ui_shots_web",
+    "ui_shots_optical",
+    "all_screens"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": true,
+   "track": "T10"
+  }
+ ]
+}
