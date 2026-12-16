@@ -6,7 +6,7 @@ Actions가 끝나면 /api/tests/report로 결과를 보냄(TEST_REPORT_TOKEN) �
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -53,6 +53,7 @@ class Run(BaseModel):
     campaign_id: str | None = None                            # 점검에 딸린 실행이면
     round_no: int | None = Field(default=None, ge=1, le=20)
     review_of: str | None = None                              # 검토 작업: 검토할 실행 id
+    scope: str | None = Field(default=None, pattern="^(round|final|ui)$")  # 검토 작업만: round(기본)|final(10라운드 뒤 종합)|ui
 
 
 def start_run(who: dict, q: Run) -> dict:
@@ -62,7 +63,15 @@ def start_run(who: dict, q: Run) -> dict:
     for v in (q.campaign_id, q.review_of):
         if v and not config.UUID.fullmatch(v.lower()):
             raise HTTPException(400, "id 형식이 아닙니다.")
-    if q.kind == "review":
+    if q.scope and q.kind != "review":
+        raise HTTPException(400, "scope는 검토 작업(kind=review)에서만 쓸 수 있습니다.")
+    if q.kind == "review" and q.scope == "final":
+        # 종합 검토: 점검 전체를 보므로 검토할 실행·라운드가 없고 점검 id만 필요합니다
+        if not q.campaign_id:
+            raise HTTPException(400, "종합 검토에는 campaign_id가 필요합니다.")
+        target = "campaign:" + q.campaign_id
+        q = q.model_copy(update={"round_no": None})
+    elif q.kind == "review":
         if not q.review_of:
             raise HTTPException(400, "검토할 실행을 골라야 합니다.")
         base = supabase.select("test_runs", {"select": "target", "id": f"eq.{q.review_of}"})
@@ -75,7 +84,8 @@ def start_run(who: dict, q: Run) -> dict:
     row = {"kind": q.kind, "target": target, "requested_by": who.get("id"), "requested_email": (who.get("email") or "")[:200],
            "note": q.note, "only_tracks": q.only or None, "campaign_id": q.campaign_id, "round_no": q.round_no}
     [row] = supabase.insert("test_runs", row)
-    inputs = {"run_id": row["id"], "target": target} | ({"only": q.only} if q.only else {}) | ({"review_of": q.review_of} if q.review_of else {})
+    inputs = {"run_id": row["id"], "target": target} | ({"only": q.only} if q.only else {}) | ({"review_of": q.review_of} if q.review_of else {}) \
+        | ({"scope": q.scope} if q.scope else {}) | ({"campaign_id": q.campaign_id} if q.scope == "final" else {})
     try:
         github.dispatch(config.WORKFLOWS[q.kind], inputs)
     except HTTPException as e:
@@ -185,3 +195,25 @@ def otp(email: str, who: dict = auth.robot_only("n8n")):
     actions.record(who, "test.otp", email, {})
     g = supabase.generate_link("magiclink", email)
     return {"email": email, "otp": g.get("email_otp")}
+
+
+class Expire(BaseModel):
+    older_than_min: int = Field(default=90, ge=5, le=1440)    # 이 시간(분)보다 오래 queued·running인 줄
+    campaign_id: str | None = None                            # 주면 그 점검의 줄만
+
+
+@router.post("/expire")
+def expire(q: Expire, who: dict = auth.robot_only("n8n")):
+    """시간이 지나도 끝나지 않은 실행(queued·running)을 error로 바꿉니다 (n8n 전용). 이미 끝난 줄은 건드리지 않습니다."""
+    if q.campaign_id and not config.UUID.fullmatch(q.campaign_id.lower()):
+        raise HTTPException(400, "id 형식이 아닙니다.")
+    cutoff = (datetime.now(timezone.utc) - timedelta(minutes=q.older_than_min)).isoformat()
+    params = {"select": "id", "status": "in.(queued,running)", "started_at": f"lt.{cutoff}", "limit": "500"}
+    if q.campaign_id:
+        params["campaign_id"] = f"eq.{q.campaign_id}"
+    ids = [r["id"] for r in supabase.select("test_runs", params)]
+    actions.record(who, "test.expire", q.campaign_id or "all", {"older_than_min": q.older_than_min, "count": len(ids)})
+    for i in ids:
+        supabase.update("test_runs", {"id": f"eq.{i}", "status": "in.(queued,running)"},
+                        {"status": "error", "note": f"시간 초과 ({q.older_than_min}분)", "finished_at": datetime.now(timezone.utc).isoformat()})
+    return {"expired": len(ids), "ids": ids}
