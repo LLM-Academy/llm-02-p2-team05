@@ -156,7 +156,7 @@ const to = (m, text) => `<button type="button" data-mode="${m}">${text}</button>
 function drawLogin() {
   const box = $('[data-screen="login"]');
   if (mode === "join") return drawJoin(box);
-  if (mode === "find") box.innerHTML = card("login-card", "아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다. 가입한 이메일로 인증번호를 보냅니다.",
+  if (mode === "find") box.innerHTML = card("login-card", "아이디·비밀번호 찾기", "아이디는 가입할 때 쓴 이메일입니다. 가입한 이메일로 인증번호를 보냅니다. 카카오·Google을 연결했다면 로그인 화면의 그 버튼으로도 로그인할 수 있습니다.",
     `<form id="find" novalidate>${mailHTML(false)}${msgHTML()}<button type="submit" class="main">인증번호 받기</button></form><p class="switch">${to("login", "로그인으로 돌아가기")}</p>`);
   else if (mode === "code") box.innerHTML = card("login-card", "인증번호 적기", `<b>${esc(email)}</b>로 가입한 계정이 있으면 인증번호가 도착합니다.`,
     `<form id="code" novalidate><label class="f">인증번호<input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"></label>${msgHTML()}<button type="submit" class="main">확인</button></form><p class="switch">${to("find", "인증번호 다시 받기")} ${to("login", "로그인으로 돌아가기")}</p>`);
@@ -473,6 +473,7 @@ function startAuth() {
       return go("login");
     }
     onUser(session?.user);
+    if (event === "PASSWORD_RECOVERY") { mode = "newpw"; error = info = ""; show(); } // 비밀번호 찾기 메일의 링크로 옴: 새 비밀번호 화면 (브랜드 웹과 같음)
     const link = first ? takeLink() : "";
     if (link && returned && USER) setTimeout(() => afterLink(link)); // 이 함수가 끝난 뒤에 확인
   });
