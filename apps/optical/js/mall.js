@@ -254,7 +254,7 @@ function tree(base, cat, count) {
   const grp = (view, name) => `<a class="grp-link" href="#${view}"${base === view && !cat ? ' aria-current="page"' : ""}>${name}</a>`;
   return `<nav class="tree" aria-label="카테고리"><div class="tree-h"><span>카테고리</span><button type="button" class="x-btn" data-side aria-label="카테고리 닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`
     + ""
-    + `${grp("brands", "브랜드")}${TREE_SUB(base, cat, "brands", LIST.brands)}<hr>${grp("items", "제품")}${TREE_SUB(base, cat, "items", LIST.items)}`
+    + `${grp("picks", "AI 추천")}<hr>${grp("brands", "브랜드")}${TREE_SUB(base, cat, "brands", LIST.brands)}<hr>${grp("items", "제품")}${TREE_SUB(base, cat, "items", LIST.items)}`
     + (count === undefined ? "" : `<div class="sheet-f"><button type="button" class="hbtn primary" data-side>결과 ${count}개 보기</button></div>`) + `</nav>`;
 }
 const shownSide = (q = ".with-side") => [...document.querySelectorAll(q)].find((x) => x.offsetParent !== null); // 지금 보이는 화면의 카테고리 창 (숨은 화면의 것은 건너뜀)
