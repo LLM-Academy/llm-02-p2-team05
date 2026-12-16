@@ -3,12 +3,23 @@
 이 파일의 규칙은 모두 코드입니다 (AI 없음, 같은 입력이면 같은 결과). 숫자는 [가설]이며 시험 자료로 보정합니다.
 - 새 안경원 더하기: 그 안경원의 fit_base가 가장 높은 그룹(앞세울 제품과의 점수), 동점이면 구성원이 많은 그룹. ADD_MIN 미만이면 "새로 들어온 곳".
   지금 판에는 구성원 줄만 더합니다. 그룹의 이름·앞세울 제품·다른 구성원은 안 바뀝니다 (T1-08).
+- 다시 묶기: AI(C2, prompts/group.md)는 지금 그룹을 입력으로 받아 묶음을 제안하고, 그 뒤 코드(stitch)가 흔들림을 줄입니다 (T1-09).
+  이어 붙이기 50% 겹침 → stable_key·(앞세울 제품이 같으면) 이름을 이어받음 / 옮기는 문턱 15점 / 한 번에 30% 넘게 옮기면 "큰 변화" /
+  고정(pinned)한 안경원은 안 옮김 / 구성원 2곳 미만 그룹은 가까운 그룹에 합치거나 "새로 들어온 곳".
+  제안은 sql/shop_groups_v1.sql의 save_group_set으로 "제안" 판에 저장할 뿐 아무것도 안 바뀝니다. [적용]해야 새 판이 되고 이전 판은 보관됩니다. [버리기]는 제안 판만 dismissed.
 """
 
 import hashlib
+import uuid
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field
 
 from src import supabase
-from src.agent import match
+from src.agent import llm, match, registry, rules
+from src.agent import shop_vocab as v
+from src.agent.registry import Ctx, register
+from src.agent.review import review
 
 ADD_MIN = 60  # 새 안경원이 그룹에 들어가는 최소 점수 [가설]
 MAX_ADD = 20  # 한 번에 더하는 안경원 수 (매칭은 10곳씩이므로 제품마다 최대 2번)
@@ -80,3 +91,301 @@ def add_new_shops(token: str, *, request_id: str | None = None) -> dict:
 
 def digest(*parts) -> str:
     return hashlib.sha256(repr(parts).encode()).hexdigest()[:32]
+
+
+# ==== 다시 묶기 ====================================================================
+
+OVERLAP = 0.5  # 새 그룹과 지금 그룹의 구성원이 이만큼 겹치면 같은 그룹 [가설]
+MOVE_GAIN = 15  # 옮기려면 새 그룹의 점수가 지금 그룹보다 이만큼 높아야 함 [가설]
+BIG_MOVE = 0.30  # 옮겨지는 안경원이 전체의 이 비율을 넘으면 "큰 변화" [가설]
+MIN_GROUP = 2  # 구성원이 이보다 적은 그룹은 만들지 않음
+MAX_PRODUCTS = 8  # 다시 묶기에서 매칭하는 제품 수 (호출은 제품 × ⌈안경원/10⌉ ≤ 48번, 이미 저장된 것은 AI를 안 부름)
+MAX_REGROUP_SHOPS = 60
+MAX_GROUPS = 20
+RUBRIC = "group-v1"  # 규칙을 바꾸면 올려서 같은 입력의 저장된 제안을 무효로 만듭니다
+NS = uuid.UUID("5f0c1d2e-7a41-4f55-9a3b-0c4e8d9b6a11")  # 새 그룹의 stable_key를 같은 입력이면 같게 만드는 이름공간
+
+
+def _members(g: dict) -> set[str]:
+    return {str(m["shop_id"]) if isinstance(m, dict) else str(m) for m in g.get("members") or g.get("shop_ids") or []}
+
+
+def stitch(old_groups: list[dict], proposal: list[dict], fits: dict[tuple[str, str], int], *, shops: list[str], pinned: set[str] = frozenset(),
+           seed: str = "") -> dict:
+    """AI(또는 규칙)가 낸 묶음 proposal = [{label, trait, lead_product_id, shop_ids}]을 지금 그룹과 이어 붙여 흔들림을 줄입니다. AI 없음, 같은 입력 → 같은 결과.
+
+    돌려줌: {groups: [{key, kind, label, trait, lead_product_id, members: [{shop_id, source, fit, pinned}], from_key}], stats}
+    groups 맨 끝은 "새로 들어온 곳"(kind=unassigned)이며 구성원이 없으면 빠집니다."""
+    old_n = [g for g in old_groups if g.get("kind") == "normal"]
+    old_by_key = {str(g["stable_key"]): g for g in old_n}
+    old_of = {s: str(g["stable_key"]) for g in old_n for s in _members(g)}
+    prop = [{"label": str(p.get("label") or ""), "trait": str(p.get("trait") or ""), "lead": str(p.get("lead_product_id") or ""), "shops": sorted(set(map(str, p.get("shop_ids") or [])))} for p in proposal]
+    # 1. 이어 붙이기: 겹침이 큰 짝부터, 새 그룹 하나는 지금 그룹 하나만 이어받음
+    pairs = []
+    for ni, n in enumerate(prop):
+        for key, o in old_by_key.items():
+            inter = len(set(n["shops"]) & _members(o))
+            if inter and (inter / len(n["shops"]) >= OVERLAP or inter / len(_members(o)) >= OVERLAP):
+                pairs.append((-inter, ni, key))
+    inherit: dict[int, str] = {}
+    taken: set[str] = set()
+    for _, ni, key in sorted(pairs):
+        if ni not in inherit and key not in taken:
+            inherit[ni] = key
+            taken.add(key)
+    key_ni = {inherit[i]: i for i in inherit}
+    # 2. 안경원마다 자리 정하기
+    want = {s: ni for ni, n in enumerate(prop) for s in n["shops"]}
+    place: dict[str, int | None] = {}
+    how: dict[str, str] = {}
+    for s in shops:
+        target, cur = want.get(s), key_ni.get(old_of.get(s, ""))
+        if s in pinned and cur is not None:
+            place[s], how[s] = cur, "pinned"
+        elif cur is not None and target != cur:
+            a = fits.get((s, prop[target]["lead"])) if target is not None else None
+            b = fits.get((s, prop[cur]["lead"]))
+            if target is not None and a is not None and b is not None and a - b >= MOVE_GAIN:
+                place[s], how[s] = target, "moved"
+            else:
+                place[s], how[s] = cur, "full"  # 문턱을 못 넘으면 그 자리
+        else:
+            same = target is not None and old_of.get(s) is not None and old_of[s] == inherit.get(target)
+            place[s], how[s] = target, "moved" if old_of.get(s) and not same else "full"
+    # 3. 너무 작은 그룹은 가까운 그룹에 합치거나 "새로 들어온 곳"
+    for _ in range(3):
+        count = {i: sum(1 for p in place.values() if p == i) for i in range(len(prop))}
+        small = [i for i, c in count.items() if c < MIN_GROUP]
+        if not small:
+            break
+        for s, p in list(place.items()):
+            if p in small:
+                best = max(((fits.get((s, prop[j]["lead"])), -j, j) for j in range(len(prop)) if j not in small and fits.get((s, prop[j]["lead"])) is not None), default=None)
+                place[s] = best[2] if best and best[0] >= ADD_MIN else None
+                how[s] = "moved" if old_of.get(s) else "full"
+        for i in small:
+            inherit.pop(i, None)
+        key_ni = {inherit[i]: i for i in inherit}
+    # 4. 묶음 만들기
+    out, idx = [], {}
+    for ni, n in enumerate(prop):
+        mem = [s for s in shops if place.get(s) == ni]
+        if len(mem) < MIN_GROUP:
+            continue
+        key = inherit.get(ni)
+        old = old_by_key.get(key) if key else None
+        same_lead = bool(old) and str(old.get("lead_product_id") or "") == n["lead"]
+        label, trait = (old["label"], old.get("trait", "")) if old and same_lead else (n["label"], n["trait"])
+        gkey = key or str(uuid.uuid5(NS, f"{seed}:{n['lead']}:{','.join(mem)}"))
+        idx[ni] = len(out)
+        out.append({"key": gkey, "kind": "normal", "label": label, "trait": trait, "lead_product_id": n["lead"] or None, "from_key": key,
+                    "members": [{"shop_id": s, "source": how[s], "fit": fits.get((s, n["lead"])), "pinned": s in pinned} for s in mem]})
+    left = [s for s in shops if place.get(s) is None or place.get(s) not in idx]
+    if left:
+        old_un = next((g for g in old_groups if g.get("kind") == "unassigned"), None)
+        out.append({"key": str(old_un["stable_key"]) if old_un else str(uuid.uuid5(NS, f"{seed}:unassigned")), "kind": "unassigned", "label": "새로 들어온 곳", "trait": "",
+                    "lead_product_id": None, "from_key": str(old_un["stable_key"]) if old_un else None,
+                    "members": [{"shop_id": s, "source": "full", "fit": None, "pinned": False} for s in left]})
+    return {"groups": out, "stats": stats_of(old_groups, out, shops)}
+
+
+def stats_of(old_groups: list[dict], new_groups: list[dict], shops: list[str]) -> dict:
+    """비교 화면의 요약: 그대로·이름만 바뀜·합쳐짐·나눠짐·새 그룹, 옮겨지는 안경원 수와 비율, 큰 변화."""
+    old_n = {str(g["stable_key"]): g for g in old_groups if g.get("kind") == "normal"}
+    new_n = [g for g in new_groups if g["kind"] == "normal"]
+    inherited = {g["from_key"] for g in new_n if g.get("from_key")}
+    same = renamed = split = fresh = 0
+    for g in new_n:
+        o = old_n.get(g.get("from_key") or "")
+        if o:
+            if o["label"] == g["label"]:
+                same += 1
+            else:
+                renamed += 1
+            continue
+        parts = {k: len(_members(g) & _members(old_n[k])) for k in old_n if k in inherited}
+        if parts and max(parts.values()) / len(_members(g)) >= OVERLAP:
+            split += 1
+        else:
+            fresh += 1
+    merged = 0
+    for k, o in old_n.items():
+        if k in inherited:
+            continue
+        for g in new_n:
+            if len(_members(o) & _members(g)) / max(1, len(_members(o))) >= OVERLAP:
+                merged += 1
+                break
+    old_key = {s: str(g["stable_key"]) for g in old_groups if g.get("kind") == "normal" for s in _members(g)}
+    new_key = {m["shop_id"]: g["key"] for g in new_n for m in g["members"]}
+    moved = sum(1 for s, k in old_key.items() if s in shops and new_key.get(s) != k)
+    total = len({s for g in old_groups for s in _members(g)})
+    pct = round(100 * moved / total) if total else 0
+    return {"same": same, "renamed": renamed, "merged": merged, "split": split, "new": fresh, "moved": moved, "total": total, "moved_pct": pct,
+            "big": bool(total) and moved / total > BIG_MOVE, "groups": len(new_n)}
+
+
+def diff_view(old: dict | None, new: dict) -> dict:
+    """변경 비교 화면: 새 판 그룹마다 들어옴·나감. old/new = {version, groups: [{stable_key, label, kind, members: [...]}]}. 안경원은 번호만."""
+    old_groups = (old or {}).get("groups") or []
+    old_of = {s: g for g in old_groups for s in _members(g)}
+    new_of = {s: g for g in new.get("groups") or [] for s in _members(g)}
+    old_by_key = {str(g["stable_key"]): g for g in old_groups}
+    rows = []
+    for g in new.get("groups") or []:
+        o = old_by_key.get(str(g["stable_key"]))
+        mine, theirs = _members(g), _members(o) if o else set()
+        rows.append({"label": g["label"], "kind": g["kind"], "stable_key": str(g["stable_key"]), "old_label": o["label"] if o else None, "old_count": len(theirs), "new_count": len(mine),
+                     "joined": [{"shop_id": s, "from": old_of[s]["label"] if s in old_of else None} for s in sorted(mine - theirs)],
+                     "left": [{"shop_id": s, "to": new_of[s]["label"] if s in new_of else None} for s in sorted(theirs - mine)]})
+    gone = [{"label": g["label"], "count": len(_members(g))} for g in old_groups if str(g["stable_key"]) not in {str(x["stable_key"]) for x in new.get("groups") or []}]
+    return {"old_version": (old or {}).get("version"), "new_version": new.get("version"), "groups": rows, "dissolved": gone}
+
+
+# ---- C2 AI 에이전트 -----------------------------------------------------------------
+
+class GroupIn(BaseModel):
+    products: list[dict] = Field(min_length=1, max_length=MAX_PRODUCTS)  # [{id, name}]
+    shops: list[dict] = Field(min_length=1, max_length=MAX_REGROUP_SHOPS)  # [{id, fits: {product_id: fit}}]
+    current: list[dict] = Field(default_factory=list, max_length=30)  # [{key, label, trait, lead_product_id, shop_ids}]
+
+
+def best_product(fits: dict[tuple[str, str], int], shop: str, products: list[str]) -> tuple[str | None, int]:
+    got = [(fits[(shop, p)], -i, p) for i, p in enumerate(products) if (shop, p) in fits]
+    return (max(got)[2], max(got)[0]) if got else (None, 0)
+
+
+def group_rule(inp: GroupIn) -> dict:
+    """AI 없이: 안경원마다 점수가 가장 높은 제품(ADD_MIN 이상)을 앞세워 같은 제품끼리 묶음. 이름은 제품 이름으로."""
+    ids = [str(p["id"]) for p in inp.products]
+    fits = {(str(s["id"]), p): int(f) for s in inp.shops for p, f in (s.get("fits") or {}).items()}
+    names = {str(p["id"]): str(p.get("name") or p["id"]) for p in inp.products}
+    left = [str(s["id"]) for s in inp.shops if best_product(fits, str(s["id"]), ids)[1] < ADD_MIN]
+    by = {}
+    for s in inp.shops:
+        p, f = best_product(fits, str(s["id"]), ids)
+        if p and f >= ADD_MIN:
+            by.setdefault(p, []).append(str(s["id"]))
+    return {"groups": [{"label": f"{names[p]} 중심"[:40], "trait": "", "lead_product_id": p, "shop_ids": sh} for p, sh in sorted(by.items())], "unassigned": left, "checked": False}
+
+
+SHAPE = {"groups": [{"label": "20자 안쪽 그룹 이름", "trait": "60자 안쪽 특징 한 문장", "lead_product_id": "products의 id", "shop_ids": ["shops의 id"]}], "unassigned": ["shops의 id"]}
+HOW = "그룹 이름·특징이 입력의 제품 이름·점수 경향으로 뒷받침되는지 봅니다. 입력에 없는 성질, 장담, 안경원 정보를 말하면 문제입니다."
+
+
+def clean_groups(out: dict, inp: GroupIn) -> list[dict]:
+    """AI 답을 정해진 값으로: 모르는 안경원·제품 번호 버림, 안경원은 한 번만, 이름·특징은 글 정리, 구성원 2곳 미만은 이 단계에서 거르지 않음 (stitch가 합침)."""
+    shops = {str(s["id"]) for s in inp.shops}
+    products = {str(p["id"]): str(p.get("name") or "") for p in inp.products}
+    fits = {(str(s["id"]), p): int(f) for s in inp.shops for p, f in (s.get("fits") or {}).items()}
+    seen: set[str] = set()
+    res = []
+    for g in (out.get("groups") if isinstance(out.get("groups"), list) else [])[:MAX_GROUPS]:
+        if not isinstance(g, dict):
+            continue
+        mem = []
+        for s in g.get("shop_ids") if isinstance(g.get("shop_ids"), list) else []:
+            if str(s) in shops and str(s) not in seen:
+                seen.add(str(s))
+                mem.append(str(s))
+        if not mem:
+            continue
+        lead = str(g.get("lead_product_id") or "")
+        if lead not in products:  # 모르는 제품이면 구성원이 가장 많이 꼽은 제품
+            tally: dict[str, int] = {}
+            for s in mem:
+                p, _ = best_product(fits, s, list(products))
+                if p:
+                    tally[p] = tally.get(p, 0) + 1
+            lead = max(tally, key=lambda k: (tally[k], k)) if tally else ""
+        res.append({"label": v.text(g.get("label"), 20) or f"{products.get(lead) or '제품'} 중심"[:40], "trait": v.text(g.get("trait"), 60), "lead_product_id": lead, "shop_ids": mem})
+    return res
+
+
+@register("group", GroupIn, graph="g3", role="maker", max_tool_calls=0, fallback=group_rule, prompt="group")
+def group_agent(ctx: Ctx, inp: GroupIn) -> dict:
+    data = rules.mask_all({"products": inp.products, "shops": inp.shops, "current": inp.current})
+    out = llm.ask("group", data, SHAPE)
+    ctx.step("llm", tool="group", input={"shops": len(inp.shops)}, output=out)
+    groups = clean_groups(out, inp)
+    lines = [{"label": g["label"], "trait": g["trait"]} for g in groups]
+    bad, checked = review("group", {"products": data["products"]}, lines, how=HOW)
+    for n in bad:  # 검수에 걸린 이름·특징은 제품 이름 기반 이름으로 대신
+        name = next((p.get("name") for p in inp.products if str(p["id"]) == groups[n]["lead_product_id"]), "")
+        groups[n]["label"], groups[n]["trait"] = f"{name or '제품'} 중심"[:40], ""
+    return {"groups": groups, "unassigned": [], "checked": checked}
+
+
+# ---- 부르는 쪽 ------------------------------------------------------------------------
+
+def gather_fits(token: str, inputs: dict, product_ids: list[str], shop_ids: list[str], request_id: str | None) -> dict[tuple[str, str], int]:
+    """제품 × 안경원의 fit_base. 입력이 같은 쌍은 저장본(AI를 안 부름), 바뀐 쌍만 매칭 (C1). 규칙으로 대신한 점수는 쓰지 않음."""
+    fits = {k: x for k, x in fit_map(inputs.get("matches") or []).items() if k[0] in set(shop_ids) and k[1] in set(product_ids)}
+    for pid in product_ids:
+        for i in range(0, len(shop_ids), match.MAX_SHOPS):
+            out = match.compute(token, pid, shop_ids[i:i + match.MAX_SHOPS], request_id=request_id)
+            for r in out["shops"]:
+                if r.get("judged") and r.get("fit_base") is not None and r.get("from") != "fallback":
+                    fits[(str(r["id"]), pid)] = int(r["fit_base"])
+    return fits
+
+
+def db_groups(groups: list[dict]) -> list[dict]:
+    """stitch 결과 → save_group_set 입력"""
+    return [{"key": g["key"], "kind": g["kind"], "label": g["label"], "trait": g["trait"], "lead_product_id": g["lead_product_id"],
+             "members": [{"shop_id": m["shop_id"], "source": m["source"], "fit": m["fit"], "pinned": m["pinned"]} for m in g["members"]]} for g in groups]
+
+
+def regroup(token: str, *, request_id: str | None = None) -> dict:
+    """다시 묶기: 제안을 만들어 "제안" 판으로 저장하고 변경 비교를 돌려줍니다. 적용 전에는 아무것도 안 바뀝니다."""
+    inputs = supabase.rpc_json(token, "brand_group_inputs", {})
+    products = [p for p in inputs.get("products") or [] if isinstance(p, dict) and p.get("id")][:MAX_PRODUCTS]
+    shops = sorted({str(s) for s in inputs.get("candidates") or []} | members_of(inputs.get("groups") or []))[:MAX_REGROUP_SHOPS]
+    if not products or not shops:
+        raise HTTPException(400, "묶을 안경원이나 제품이 없습니다.")
+    pids = [str(p["id"]) for p in products]
+    current = [{"key": str(g["stable_key"]), "label": g["label"], "trait": g.get("trait", ""), "lead_product_id": g.get("lead_product_id"), "shop_ids": sorted(_members(g))}
+               for g in inputs.get("groups") or [] if g.get("kind") == "normal"]
+    cur = inputs.get("set") or {}
+    # 같은 입력이면 저장된 제안을 다시 쓴다: 지금 판 id·안경원·제품·지금 그룹 구성이 같고 점수가 같을 때
+    fits = gather_fits(token, inputs, pids, shops, request_id)
+    if not fits:
+        raise llm.AIError("매칭을 하지 못해 묶을 수 없습니다. 잠시 뒤 다시 해 주세요.")
+    try:
+        prompt = hashlib.sha256(llm.prompt("group").encode()).hexdigest()[:8]
+    except OSError:
+        prompt = ""
+    pinned = {str(m["shop_id"]) for g in inputs.get("groups") or [] for m in g.get("members") or [] if m.get("pinned")}
+    h = digest(RUBRIC, cur.get("id"), shops, pids, sorted(fits.items()), current, sorted(pinned), prompt)
+    last = inputs.get("suggested") or {}
+    if last.get("input_hash") == h and last.get("id"):
+        return {**compare(token, last["id"]), "source": "saved", "reused": True}
+    body = GroupIn(products=[{"id": str(p["id"]), "name": str(p.get("name") or "")[:80]} for p in products],
+                   shops=[{"id": s, "fits": {p: fits[(s, p)] for p in pids if (s, p) in fits}} for s in shops], current=current)
+    res = registry.run_agent("group", body, token=token, subject={"kind": "group", "id": str(cur.get("id") or "first")}, request_id=request_id)
+    out = res.out if res.out.get("groups") is not None else group_rule(body)
+    done = stitch(inputs.get("groups") or [], out["groups"], fits, shops=shops, pinned=pinned, seed=h)
+    saved = supabase.rpc_json(token, "save_group_set", {"p_based_on": cur.get("id"), "p_made_by": "ai" if res.source == "ai" else "fallback", "p_input_hash": h,
+                                                          "p_stats": done["stats"], "p_groups": db_groups(done["groups"])})
+    return {**compare(token, saved["id"]), "source": res.source, "reused": False}
+
+
+def compare(token: str, set_id: str) -> dict:
+    """제안 판과 지금 판의 변경 비교 (읽기만)."""
+    raw = supabase.rpc_json(token, "brand_group_compare", {"p_set_id": set_id})
+    new, old = raw.get("new") or {}, raw.get("old")
+    return {"set_id": new.get("id"), "version": new.get("version"), "status": new.get("status"), "made_by": new.get("made_by"), "stats": new.get("stats") or {},
+            "big": bool((new.get("stats") or {}).get("big")), "view": diff_view(old, new)}
+
+
+def apply(token: str, set_id: str, *, confirm_big: bool = False) -> dict:
+    """[적용]: 큰 변화(30% 초과)면 확인 칸(confirm_big)이 있어야 합니다. 이전 판은 보관(archived)."""
+    raw = supabase.rpc_json(token, "brand_group_compare", {"p_set_id": set_id})
+    if (raw.get("new") or {}).get("stats", {}).get("big") and not confirm_big:
+        raise HTTPException(409, "옮겨지는 안경원이 많은 큰 변화입니다. 확인한 뒤 다시 적용해 주세요.")
+    return supabase.rpc_json(token, "apply_group_set", {"p_set_id": set_id})
+
+
+def discard(token: str, set_id: str) -> dict:
+    """[버리기]: 제안 판만 dismissed로. 지금 판·그룹·구성원은 하나도 안 바뀜."""
+    return supabase.rpc_json(token, "discard_group_set", {"p_set_id": set_id})
