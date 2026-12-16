@@ -4,7 +4,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src import supabase
 from src.agent import calls, group
@@ -49,3 +49,55 @@ def apply_route(req: Request, q: ApplyReq):
 def discard_route(req: Request, q: SetReq):
     """[버리기]: 제안만 dismissed. 지금 판은 안 바뀜. AI 없음."""
     return group.discard(supabase.token_of(req), str(q.set_id))
+
+
+class ResolveReq(BaseModel):
+    table: str = Field(pattern="^(promo_docs|proposal_drafts)$")
+    id: str = Field(min_length=1, max_length=60)
+    resolution: str = Field(pattern="^(kept|remade|discarded)$")  # 그대로 쓰기·다시 만들기·버리기
+
+
+class CadenceReq(BaseModel):
+    cadence: str = Field(pattern="^(monthly|weekly|manual)$")
+
+
+class CardReq(BaseModel):
+    id: UUID
+    status: str = Field(pattern="^(approved|dismissed)$")
+
+
+@router.post("/check")
+def check_route(req: Request):
+    """주 1회 점검 (코드만, AI 없음): 브랜드가 그룹 화면을 열 때 부름. 때가 되면 카드를 만들고, 아니면 숫자만 돌려줌."""
+    return group.run_check(supabase.token_of(req))
+
+
+@router.post("/cleanup")
+def cleanup_route(req: Request):
+    """"정리할 것" 목록: 적용 뒤 아직 안 보낸 카탈로그·메일 초안 중 그룹이 바뀐 것 (AI 없음)."""
+    return group.cleanup_list(supabase.token_of(req))
+
+
+@router.post("/cleanup/resolve")
+def resolve_route(req: Request, q: ResolveReq):
+    """정리할 것 하나를 고름: kept(그대로 쓰기) · remade(다시 만들기) · discarded(버리기). 보낸 것은 못 바꿈."""
+    return group.resolve(supabase.token_of(req), q.table, q.id, q.resolution)
+
+
+@router.post("/settings")
+def settings_route(req: Request, q: CadenceReq):
+    """묶는 주기: monthly(기본) · weekly · manual. 브랜드마다."""
+    return group.set_cadence(supabase.token_of(req), q.cadence)
+
+
+@router.post("/cards")
+def cards_route(req: Request):
+    """열린 추천 카드 (그룹 점검·다시 묶기 추천)."""
+    return {"cards": supabase.rpc_json(supabase.token_of(req), "brand_suggestion_cards", {})}
+
+
+@router.post("/cards/act")
+def card_act_route(req: Request, q: CardReq):
+    """카드의 [승인하기]·[나중에]. 승인만으로는 아무것도 돌지 않고, 화면이 해당 주소(예: /ai/group/regroup)를 부름."""
+    supabase.rpc_json(supabase.token_of(req), "act_suggestion_card", {"p_id": str(q.id), "p_status": q.status})
+    return {"id": str(q.id), "status": q.status}

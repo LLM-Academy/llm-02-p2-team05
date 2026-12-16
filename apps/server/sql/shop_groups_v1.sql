@@ -316,7 +316,7 @@ $$;
 revoke all on function public.group_set_groups(uuid) from public, anon, authenticated;
 
 -- 11. [적용]: 제안 판을 새 지금 판으로. 이전 판은 archived로 보관 (지우지 않음). 제안을 만든 뒤 지금 판에 더해진 안경원은 "새로 들어온 곳"으로 옮겨 담는다.
---     열려 있던 그룹 카드는 dismissed. 승인 뒤 정리할 것 표시는 group_mark_unsent(그룹 ③)가 같은 함수 안에서 한다.
+--     열려 있던 그룹 카드는 dismissed. 안 보낸 카탈로그·메일 초안의 "그룹이 바뀜" 표시는 서버(group.mark_unsent)가 적용 뒤 13·14절 함수로 한다.
 create or replace function public.apply_group_set(p_set_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -381,3 +381,180 @@ begin
 end $$;
 revoke all on function public.discard_group_set(uuid) from public, anon;
 grant execute on function public.discard_group_set(uuid) to authenticated;
+
+-- ==== 정리할 것·점검 카드·주기 설정 (그룹 ③) ================================================================
+
+-- 13. 아직 안 보낸 카탈로그·메일 초안 중 그룹을 가리키는 것. F6 표(promo_docs, proposal_drafts)는 id·brand_id·sent_at(보내면 시각, 안 보냈으면 null)와
+--     스냅샷 다섯 칸을 가져야 한다 (없는 표·칸이면 건너뜀: F6 표가 생기기 전에는 빈 목록). proposal_drafts는 안경원 단위라 shop_id가 있으면 같이 돌려준다.
+create or replace function public.brand_group_refs() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  t text;
+  part jsonb;
+  res jsonb := '[]'::jsonb;
+  has_shop boolean;
+  cur uuid;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  foreach t in array array['promo_docs', 'proposal_drafts'] loop
+    if to_regclass('public.' || t) is not null
+       and not exists (select 1 from (values ('id'), ('brand_id'), ('sent_at'), ('group_set_id'), ('group_key'), ('group_snapshot'), ('group_change'), ('resolution')) v (c)
+                        where not exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = t and k.column_name = v.c)) then
+      has_shop := exists (select 1 from information_schema.columns k where k.table_schema = 'public' and k.table_name = t and k.column_name = 'shop_id');
+      execute format('select coalesce(jsonb_agg(jsonb_build_object(''table'', %L, ''id'', x.id, ''group_key'', x.group_key, ''group_set_id'', x.group_set_id, ''snapshot'', x.group_snapshot, '
+                     || '''change'', x.group_change, ''resolution'', x.resolution, ''shop_id'', %s)), ''[]''::jsonb) from public.%I x '
+                     || 'where x.brand_id = $1 and x.sent_at is null and x.group_key is not null and x.group_snapshot is not null', t,
+                     case when has_shop then 'x.shop_id' else 'null' end, t) into part using me;
+      res := res || part;
+    end if;
+  end loop;
+  select s.id into cur from public.shop_group_sets s where s.brand_id = me and s.status = 'approved';
+  return jsonb_build_object('items', res, 'set', cur, 'groups', case when cur is null then '[]'::jsonb else public.group_set_groups(cur) end);
+end $$;
+revoke all on function public.brand_group_refs() from public, anon;
+grant execute on function public.brand_group_refs() to authenticated;
+
+-- 14. "그룹이 바뀜" 표시 저장과 브랜드의 선택. 보낸 것(sent_at 있음)은 어떤 경우에도 안 바뀐다. 이미 브랜드가 고른 것(remade·discarded)은 덮지 않는다.
+--     p_rows = [{table, id, change(jsonb|null), pending(bool)}]
+create or replace function public.save_group_changes(p_rows jsonb) returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  r jsonb;
+  n int := 0;
+  k int;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) > 500 then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    if r ->> 'table' not in ('promo_docs', 'proposal_drafts') or to_regclass('public.' || (r ->> 'table')) is null then
+      continue;
+    end if;
+    execute format('update public.%I set group_change = $1, resolution = $2 where brand_id = $3 and id::text = $4 and sent_at is null and resolution in (''kept'', ''pending'')', r ->> 'table')
+      using case when jsonb_typeof(r -> 'change') = 'object' then r -> 'change' else null end, case when coalesce((r ->> 'pending')::boolean, false) then 'pending' else 'kept' end, me, r ->> 'id';
+    get diagnostics k = row_count;
+    n := n + k;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.save_group_changes(jsonb) from public, anon;
+grant execute on function public.save_group_changes(jsonb) to authenticated;
+
+create or replace function public.resolve_group_item(p_table text, p_id text, p_resolution text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  k int;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if p_table not in ('promo_docs', 'proposal_drafts') or p_resolution not in ('kept', 'remade', 'discarded') or to_regclass('public.' || p_table) is null then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  execute format('update public.%I set resolution = $1 where brand_id = $2 and id::text = $3 and sent_at is null', p_table) using p_resolution, me, p_id;
+  get diagnostics k = row_count;
+  if k = 0 then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+end $$;
+revoke all on function public.resolve_group_item(text, text, text) from public, anon;
+grant execute on function public.resolve_group_item(text, text, text) to authenticated;
+
+-- 15. 주 1회 점검 결과 저장 (코드만, AI 없음): 카드 만들기(같은 종류의 열린 카드가 이 판에 있으면 내용만 고침) + last_check_at.
+--     p_cards = [{kind, subject}], kind는 group_check·group_regroup·group_shop_moved만.
+create or replace function public.save_group_check(p_cards jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  cur uuid;
+  c jsonb;
+  ids jsonb := '[]'::jsonb;
+  cid uuid;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_cards) <> 'array' or jsonb_array_length(p_cards) > 5 then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  select s.id into cur from public.shop_group_sets s where s.brand_id = me and s.status = 'approved';
+  for c in select * from jsonb_array_elements(p_cards) loop
+    if c ->> 'kind' not in ('group_check', 'group_regroup', 'group_shop_moved') then
+      raise exception 'rows' using errcode = 'check_violation';
+    end if;
+    cid := null;
+    select x.id into cid from public.suggestion_cards x
+     where x.brand_id = me and x.status = 'open' and x.kind = c ->> 'kind' and x.group_set_id is not distinct from cur limit 1;
+    if cid is null then
+      insert into public.suggestion_cards (brand_id, kind, subject, group_set_id) values (me, c ->> 'kind', coalesce(c -> 'subject', '{}'::jsonb), cur) returning id into cid;
+    else
+      update public.suggestion_cards set subject = coalesce(c -> 'subject', '{}'::jsonb), created_at = now() where id = cid;
+    end if;
+    ids := ids || to_jsonb(cid);
+  end loop;
+  insert into public.brand_settings (brand_id, last_check_at) values (me, now())
+  on conflict (brand_id) do update set last_check_at = now(), updated_at = now();
+  return jsonb_build_object('cards', ids);
+end $$;
+revoke all on function public.save_group_check(jsonb) from public, anon;
+grant execute on function public.save_group_check(jsonb) to authenticated;
+
+-- 16. 열린 추천 카드 읽기와 [승인하기]·[나중에]
+create or replace function public.brand_suggestion_cards() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'kind', c.kind, 'subject', c.subject, 'group_set_id', c.group_set_id, 'created_at', c.created_at) order by c.created_at desc)
+                     from (select * from public.suggestion_cards x where x.brand_id = me and x.status = 'open' order by x.created_at desc limit 20) c), '[]'::jsonb);
+end $$;
+revoke all on function public.brand_suggestion_cards() from public, anon;
+grant execute on function public.brand_suggestion_cards() to authenticated;
+
+create or replace function public.act_suggestion_card(p_id uuid, p_status text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  k int;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if p_status not in ('approved', 'dismissed') then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  update public.suggestion_cards set status = p_status, acted_at = now() where id = p_id and brand_id = me and status = 'open';
+  get diagnostics k = row_count;
+  if k = 0 then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
+end $$;
+revoke all on function public.act_suggestion_card(uuid, text) from public, anon;
+grant execute on function public.act_suggestion_card(uuid, text) to authenticated;
+
+-- 17. 묶는 주기 (브랜드마다)
+create or replace function public.set_group_cadence(p_cadence text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid();
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if p_cadence not in ('monthly', 'weekly', 'manual') then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  insert into public.brand_settings (brand_id, group_cadence) values (me, p_cadence)
+  on conflict (brand_id) do update set group_cadence = excluded.group_cadence, updated_at = now();
+end $$;
+revoke all on function public.set_group_cadence(text) from public, anon;
+grant execute on function public.set_group_cadence(text) to authenticated;
