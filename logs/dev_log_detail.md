@@ -4868,3 +4868,19 @@
     - | T1-03 comfort / material | comfort 통과(로컬 E2E), material 채점 통과(가짜 AI). 실제 AI 미확인 |
     - | T1-04 shops_fit_first, brand_match_reason_grounded | 채점 통과(가짜 AI). 실제 AI 미확인 |
     - | T1-05 shops_want_stock_used | 통과(가짜 AI). 실제 AI 미확인 |
+
+### [#336](https://github.com/LLM-Academy/llm-02-p2-team05/pull/336) test/T9: 분류 값 사전과 제품군·이미지 시험
+
+- `so-jung0729` · `test/t9-제품군-이미지` → `dev` · 10:18 병합 · 파일 14개 · +266 −23
+- 대화 기록: [20261216_t9_vocab_images.md](conversations/20261216_t9_vocab_images.md)
+- 변경 내용
+
+    - `apps/web/js/vocab.js` 신설: 분류 값 사전(도매몰이 거르는 값 기준) 한 곳. 안경원 웹에는 `add_shared_to_optical.py`가 복사(git 제외, `deploy-optical.yml` 경로 추가).
+    - 브랜드 웹 `mall_link.js`: 올릴 때 사전 값으로 저장 (안경→시력교정 안경, 검정→블랙, 순티타늄→티타늄).
+    - 안경원 `products_db.js`: DB 값을 읽을 때 한 번 더 사전 값으로. 옛 값으로 올라간 제품도 필터에 걸림. 색 필터는 가진 색 전부.
+    - 안경원 `mall.js`: 필터 값 목록을 사전에서 가져옴.
+    - 시험: `optical_filter_brand_product`(T9-01), `img_alt_optical`·`img_alt_web`(T9-04), 보조 `web_mall_body_in_vocab`, 하네스 `look_values_in_vocab`(T9-02, 미구현).
+    - 운영 안경원 웹 깨진 사진 6장: dev·main에 고침(`5c7dae5`) 있음 확인. 운영 화면 재확인은 미확인.
+- 미확인
+    - | T9-01 | 통과 (내 컴퓨터, 가짜 DB 응답) | 새 값·옛 값 제품이 용도·색·소재 필터와 브랜드 생산지 필터에 걸림. 옛 `products_db.js`로는 실패 확인. 배포 주소는 미확인 |
+    - | T9-03 | 통과 (내 컴퓨터) | `images_web`·`images_optical` passed. 운영 배포본은 미확인 |
