@@ -11,9 +11,9 @@
 
 [브랜드 웹](https://4sight-eyewear.vercel.app/) · [안경원 웹](https://4sight-optical.vercel.app/) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [유저 플로우 v2](docs/plan/flow/20261210_userflow_v2.md) · [서비스 명세](docs/plan/spec.md) · [문서 목록](docs/README.md) · [개발 로그](logs/dev_log.md)
 
-<img src="docs/images/readme_hero.png" alt="EyeOn 첫 화면: 검은 배경에 안경 사진과 '안경은 대표님이, 판매처는 EyeOn이'" width="820">
+<img src="docs/images/readme_hero.png" alt="EyeOn 첫 화면: 검은 배경에 빛줄기가 비치는 안경 사진과 '판매처를 찾는 일은 EyeOn이 합니다.'" width="820">
 
-<sub>EyeOn 첫 화면 (2026-12-14 캡처)</sub>
+<sub>EyeOn 첫 화면 (2026-12-16 캡처)</sub>
 
 </div>
 
