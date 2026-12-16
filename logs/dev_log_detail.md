@@ -6364,3 +6364,19 @@
     조사 자료나 기획 문서가 아니라 시연 페르소나(김나래 대표, 박도윤 사장)별 자료라서 페르소나 폴더로 모읍니다. 폴더 이름은 영문 소문자 규칙에 맞춰 `persona/brand`, `persona/optical`로 했습니다.
 - 미확인
     - | 3 | 브랜드 md의 상대 링크가 열린다 | 링크 대상 파일 존재 확인은 하지 않음 | 미확인 |
+
+### [#432](https://github.com/LLM-Academy/llm-02-p2-team05/pull/432) rename/문서: 브랜드 자료를 about과 product 폴더로 나눔
+
+- `so-jung0729` · `rename/persona-brand-split` → `dev` · 02:02 병합 · 파일 12개 · +32 −6
+- 대화 기록: [20261216_persona_brand_split.md](conversations/20261216_persona_brand_split.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `docs/persona/brand/` 안의 자료를 브랜드 설명(`about/`)과 제품(`product/`) 폴더로 나눴습니다. 내용은 고치지 않았고 상대 링크와 README 경로만 맞췄습니다.
+
+    **왜 바꿨나**
+    브랜드 소개·거래 자료와 제품 자료가 한 폴더에 섞여 있어 찾기 어려웠습니다.
+
+    **참고:** #429 → #430 → 이 PR 순서로 쌓여 있어 base는 `docs/persona-product-needs`입니다. 앞 PR이 병합되면 base를 차례로 `dev`로 바꿉니다.
+- 미확인
+    - | 2 | 브랜드 정리 md 링크가 열린다 | 링크 대상 존재 확인은 하지 않음 | 미확인 |
