@@ -176,7 +176,7 @@ const LIST = {
       { id: "ages", label: "고객층", groups: [{ h: null, k: "ages", vals: CAT_BRAND[1].vals }] },
       { id: "borigin", label: "생산지", groups: [{ h: null, k: "borigin", vals: CAT_BRAND[2].vals }] },
     ],
-    sorts: [["default", "추천순"], ["grade", "가격등급순"], ["inquiry", "문의 많은 순"], ["newest", "최근 등록 순"], ["count", "제품 많은순"]],
+    sorts: [["default", "추천순"], ["inquiry", "문의 많은 순"], ["count", "제품 많은 순"], ["newest", "최근 등록 순"]],
     ofs: CAT_BRAND,
   },
 };
