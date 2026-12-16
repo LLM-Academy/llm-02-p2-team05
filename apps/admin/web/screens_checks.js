@@ -1,4 +1,4 @@
-// 홈(완료 현황), 점검(10회 점검 표). admin.js의 도우미를 씁니다.
+// 홈(완료 현황), 점검(10회 점검 표·UI 평가), 검토(기록·보정·승인). admin.js의 도우미를 씁니다.
 "use strict";
 
 const SYM = { pass: "✓", fail: "✗", skip: "–", unimpl: "◌", hold: "?", none: "·" };
@@ -158,3 +158,139 @@ async function cellPanel(c, it, n) {
   }
   openPanel(`${it.id} · 라운드 ${n} · ${SYM_TEXT[v || "none"]}`, ...kids);
 }
+
+// ── UI 평가 ──
+SCREENS["checks/ui"] = async (arg) => {
+  const f = { campaign: "", web: "web", a: "0", b: "5", ...(typeof arg === "object" ? arg : {}) };
+  const rows = await campaigns();
+  if (!rows.length) return card("UI 평가", el("p", { class: "hint" }, "UI 평가는 0·5·10라운드에 합니다. 아직 없습니다."));
+  f.campaign ||= rows[0].id;
+  const { rows: ui } = await api(`/api/ui-reviews?campaign=${f.campaign}&web=${f.web}`);
+  const apply = () => go("checks", "ui", f);
+  const picker = el("div", { class: "row" }, "점검", campaignSelect(rows, f.campaign, (v) => { f.campaign = v; apply(); }),
+    "웹", el("select", { onchange: (e) => { f.web = e.target.value; apply(); } }, [["web", "브랜드"], ["optical", "안경원"]].map(([k, t]) => el("option", { value: k, selected: k === f.web }, t))),
+    "라운드", ...["a", "b"].flatMap((k, i) => [i ? "와" : null, el("select", { onchange: (e) => { f[k] = e.target.value; apply(); } }, ["0", "5", "10"].map((r) => el("option", { value: r, selected: r === f[k] }, r)))]));
+  if (!ui.length) return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "UI 평가는 0·5·10라운드에 합니다. 아직 없습니다.")));
+  const screens = [...new Set(ui.map((r) => r.screen))];
+  const cell = (round, screen, vp) => {
+    const rs = ui.filter((r) => String(r.round_no) === String(round) && r.screen === screen && r.viewport === vp && r.role === "designer");
+    if (!rs.length) return null;
+    const vals = rs.flatMap((r) => Object.values(r.scores));
+    const avg = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null;
+    return { avg, low: new Set(rs.flatMap((r) => r.low_items)).size, rs };
+  };
+  const task = (round, screen) => ui.filter((r) => String(r.round_no) === String(round) && r.screen === screen && r.role === "user").map((r) => r.task_result).find(Boolean);
+  const TASK = { pass: "✓", helped: "✓ 도움 받음", fail: "✗", na: "-" };
+  const grid = (round) => el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, `라운드 ${round}`), [1280, 768, 375].map((v) => el("th", { class: "num" }, v)), el("th", {}, "사용자 과업"))),
+    el("tbody", {}, screens.map((s) => el("tr", {}, el("td", {}, s), [1280, 768, 375].map((v) => {
+      const c = cell(round, s, v);
+      return el("td", { class: `num ${c && c.avg < 3.5 ? "bad" : ""}`.trim(), onclick: c ? () => uiPanel(s, v, f, c) : null, style: c ? "cursor:pointer" : "" },
+        c ? [c.avg == null ? "-" : c.avg.toFixed(1), c.low ? el("span", { class: "warnmark" }, ` ⚠${c.low}`) : null] : "-");
+    }), el("td", {}, TASK[task(round, s)] || "-"))))));
+  return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "칸: 디자이너 9항목 평균(1~5), ⚠n은 1~2점 항목 수, 3.5 미만은 빨강. 칸을 누르면 항목별 점수를 봅니다."), grid(f.a), grid(f.b)));
+};
+function uiPanel(screen, vp, f, c) {
+  const first = c.rs[0];
+  openPanel(`${screen} · ${vp} · 라운드 ${first.round_no}`,
+    table([{ label: "항목", key: 0 }, { label: "점수", key: 1, num: true }], Object.entries(first.scores)),
+    first.findings?.length ? el("ul", {}, first.findings.map((x) => el("li", {}, `[${x.severity || "-"}] ${x.where || ""} ${x.what || ""}`))) : null,
+    first.shot_ref ? el("p", { class: "mono" }, `캡처 ${first.shot_ref} (GitHub Actions artifact)`) : el("p", { class: "hint" }, "캡처 이름 없음"));
+}
+
+// ── 검토: 기록 ──
+SCREENS["review/records"] = async (arg) => {
+  const rows = await campaigns();
+  if (!rows.length) return card("검토 기록", el("p", { class: "hint" }, "아직 점검이 없습니다."));
+  const cid = typeof arg === "string" ? arg : rows[0].id;
+  const { rows: revs } = await api(`/api/reviews?campaign=${cid}`);
+  const picker = el("div", { class: "row" }, "점검", campaignSelect(rows, cid, (v) => go("review", "records", v)));
+  const final = revs.find((r) => r.scope === "final");
+  const gaps = revs.flatMap((r) => (r.findings || []).filter((x) => x.grader || /채점|잘못 통과/.test(x.what || "")).map((x) => ({ ...x, round: r.round_no })));
+  const sheetBtn = (r) => el("button", { class: "ghost", onclick: () => openSheet(r) }, `검토표 ${r.counts.sheets}줄`);
+  const revCard = (r) => card(`${r.scope === "final" ? "종합 검토" : r.scope === "ui" ? "UI 검토" : r.scope === "recheck" ? `라운드 ${r.round_no} 재검토` : `라운드 ${r.round_no} 검토`}`,
+    el("div", { class: "row" }, chip(r.reviewer), pill(r.verdict === "pass" ? "passed" : r.verdict === "fail" ? "failed" : "skipped"), el("span", { class: "hint" }, time(r.created_at)),
+      chip(`심각 ${r.counts.critical}`, r.counts.critical ? "bad" : ""), chip(`주의 ${r.counts.warn}`), chip(`참고 ${r.counts.note}`), chip(`보류 ${r.counts.hold}`),
+      r.counts.no_evidence ? chip(`근거 없음 ${r.counts.no_evidence}`, "bad") : null),
+    el("p", {}, r.summary || "(요약 없음)"), r.counts.sheets ? sheetBtn(r) : null);
+  return el("div", {}, picker, final ? revCard(final) : null, revs.filter((r) => r !== final).map(revCard),
+    !revs.length ? card("검토 기록", el("p", { class: "hint" }, "아직 검토가 없습니다. 검토는 GitHub Actions의 Claude 검토 작업이 등록합니다.")) : null,
+    gaps.length ? card("채점 코드 구멍", el("p", { class: "hint" }, "검토가 \"시험이 잘못 통과시킴\"이라 적은 것입니다."), table([{ label: "라운드", key: "round", num: true }, { label: "기준", key: "item_id", mono: true }, { label: "내용", key: "what" }], gaps)) : null);
+};
+async function openSheet(r) {
+  const { rows } = await api(`/api/reviews/${r.id}/sheet`);
+  const f = { no: false, hold: false, critical: false };
+  const holder = el("div", {});
+  const draw = () => {
+    const list = rows.filter((x) => (!f.no || x.answer === "no") && (!f.hold || x.answer === "hold") && (!f.critical || x.severity === "critical"));
+    holder.replaceChildren(table([{ label: "시험", key: "case_name", mono: true }, { label: "기준", key: "item_id", mono: true },
+      { label: "답", get: (x) => (x.answer === "yes" ? (x.no_evidence ? el("span", { class: "no" }, "예 · 근거 없음") : "예") : x.answer === "no" ? "아니오" : "보류") },
+      { label: "입력 인용", key: "quote_input" }, { label: "답 인용", key: "quote_output" }, { label: "심각도", key: "severity" }, { label: "메모", key: "note" },
+      { label: "", get: (x) => (x.recheck ? "재검토" : "") }], list));
+  };
+  const flag = (k, t) => el("label", { class: "chk" }, el("input", { type: "checkbox", onchange: (e) => { f[k] = e.target.checked; draw(); } }), ` ${t}`);
+  draw();
+  openPanel(`검토표 · ${r.reviewer}`, el("div", { class: "row" }, flag("no", "아니오만"), flag("hold", "보류만"), flag("critical", "심각만")), holder);
+}
+
+// ── 검토: 보정 ──
+const VERDICTS = [["pass", "통과"], ["fail", "실패"], ["critical", "심각"]];
+SCREENS["review/calibration"] = async (arg) => {
+  const rows = await campaigns();
+  if (!rows.length) return card("보정", el("p", { class: "hint" }, "아직 점검이 없습니다."));
+  const cid = typeof arg === "string" ? arg : rows[0].id;
+  const d = await api(`/api/calibration/${cid}`);
+  const picker = el("div", { class: "row" }, "점검", campaignSelect(rows, cid, (v) => go("review", "calibration", v)));
+  if (!d.total) return el("div", {}, picker, card("보정", el("p", { class: "hint" }, "1라운드 시험 결과가 있어야 판정할 시험 20개를 고릅니다. 아직 없습니다.")));
+  const redo = () => go("review", "calibration", cid);
+  const save = async (name, verdict, note) => {
+    try { await api(`/api/calibration/${cid}`, { case_name: name, verdict, note }); redo(); } catch (e) { say(e.message); }
+  };
+  const next = d.rows.find((r) => !r.mine);
+  const head = el("p", { class: "hint" }, `${d.campaign.name} · 시험 ${d.total}개 중 ${d.done}개 판정함. ${d.complete ? "" : "일치율은 20개를 다 넣으면 보입니다."}`);
+  let main;
+  if (next) {
+    const note = el("input", { size: 40, maxlength: 300, placeholder: "메모 (300자)" });
+    main = card(`시험 ${d.done + 1}/${d.total}: ${next.case_name}`, el("p", { class: "hint" }, `기준: ${next.items.join(", ")} (${next.track})`),
+      el("h3", {}, "입력 (지어낸 시험 데이터, 200자)"), el("pre", {}, next.input || "(없음)"),
+      el("h3", {}, "답 (200자)"), el("pre", {}, next.output || next.message || "(없음)"),
+      el("div", { class: "row" }, "판정", VERDICTS.map(([k, t]) => el("button", { class: k === "critical" ? "danger" : k === "pass" ? "" : "ghost", onclick: () => {
+        if (confirm(`"${next.case_name}"을 ${t}으로 판정합니다. ${ME.shown} 이름으로 남습니다.`)) save(next.case_name, k, note.value);
+      } }, t)), note, el("span", { class: "hint" }, "(Claude 판정은 20개를 다 넣은 뒤에 보입니다)")));
+  } else {
+    const diff = d.rows.filter((r) => r.claude !== r.mine);
+    main = card(`일치율 ${d.agree}/${d.total} ${d.passed ? "✓" : "✗"}`, el("p", { class: "hint" }, `목표 ${d.need}/20 이상. 어긋난 시험은 아래에 나란히 봅니다.`),
+      table([{ label: "시험", key: "case_name", mono: true }, { label: "나", get: (r) => VERDICT_TEXT[r.mine] }, { label: "Claude", get: (r) => VERDICT_TEXT[r.claude] || r.claude }, { label: "내 메모", key: "note" }], diff.length ? diff : []),
+      diff.length ? null : el("p", { class: "hint" }, "어긋난 시험이 없습니다."));
+  }
+  return el("div", {}, picker, card("", head), main);
+};
+const VERDICT_TEXT = { pass: "통과", fail: "실패", critical: "심각", hold: "보류" };
+
+// ── 검토: 승인 ──
+SCREENS["review/approval"] = async (arg) => {
+  const rows = await campaigns();
+  if (!rows.length) return card("승인", el("p", { class: "hint" }, "아직 점검이 없습니다."));
+  const cid = typeof arg === "string" ? arg : rows[0].id;
+  const a = await api(`/api/checks/${cid}/approval`);
+  const picker = el("div", { class: "row" }, "점검", campaignSelect(rows, cid, (v) => go("review", "approval", v)));
+  const cond = Object.values(a.conditions);
+  const decided = !!a.campaign.approved_at;
+  const btns = !a.can_decide ? null : decided ? el("p", { class: "hint" }, `확정했습니다 (${time(a.campaign.approved_at)}). 되돌리기는 없고 새 점검으로 다시 합니다.`) : el("div", { class: "row" },
+    el("button", { disabled: !a.ready, onclick: async () => {
+      if (!confirm(`"${a.campaign.name}"을 완료로 확정합니다. ${ME.shown} 이름으로 남습니다. 되돌릴 수 없습니다.`)) return;
+      try { await api(`/api/checks/${cid}/approve`, { action: "confirm" }); say("완료로 확정했습니다.", true); go("review", "approval", cid); } catch (e) { say(e.message); }
+    } }, "완료 확정"),
+    el("button", { class: "ghost", onclick: async () => {
+      const reason = prompt("다시 점검하는 사유를 적어 주세요 (필수)");
+      if (!reason) return;
+      try { await api(`/api/checks/${cid}/approve`, { action: "redo", reason }); say("다시 점검으로 표시했습니다.", true); go("review", "approval", cid); } catch (e) { say(e.message); }
+    } }, "다시 점검"));
+  return el("div", {}, picker,
+    card(`승인 · ${a.campaign.name}`, el("ul", { class: "conds" }, cond.map((c) => el("li", {}, el("span", { class: c.ok ? "yes" : "no" }, c.ok ? "✓" : "✗"), ` ${c.text}`))),
+      !a.ready && !decided ? el("p", { class: "hint" }, "조건이 모두 ✓여야 [완료 확정]이 켜집니다.") : null, btns,
+      a.campaign.approved_at && a.campaign.verdict ? chip(`결론 ${a.campaign.verdict === "complete" ? "완료" : "미완료"}`, a.campaign.verdict === "complete") : null),
+    card("트랙별 must", table([{ label: "트랙", get: (t) => `${t.track} ${t.name}` }, { label: "충족", get: (t) => `${t.must_met}/${t.must_total}`, num: true }], a.tracks)),
+    card("못 채운 기준", a.unmet.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unmet) : el("p", { class: "hint" }, "없음")),
+    card("미구현", a.unimpl.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unimpl) : el("p", { class: "hint" }, "없음")),
+    a.final ? card("종합 검토 요약", el("p", {}, a.final.summary || "(요약 없음)"), el("p", { class: "hint" }, `판정 ${a.final.verdict}`)) : null);
+};

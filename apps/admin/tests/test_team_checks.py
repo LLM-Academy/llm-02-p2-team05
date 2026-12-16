@@ -77,6 +77,7 @@ def test_roles_limit_what_can_be_done(team, client, monkeypatch):
     assert reviewer.post("/api/data/cleanup/run", json={"job": "uploads", "expected": 0}).status_code == 403
     assert reviewer.post("/api/data/seed/clear", json={"expected": 0}).status_code == 403
     assert reviewer.post("/api/team/invite", json={"email": "a@b.co"}).status_code == 403
+    assert reviewer.post("/api/checks/00000000-0000-0000-0000-000000000000/approve", json={"action": "confirm"}).status_code == 403
     assert reviewer.post("/api/tests/run", json={"kind": "e2e", "target": TARGETS["web"]}).status_code == 200
     assert owner.get("/api/team").json()["can_manage"] is True
     assert len(viewer.get("/api/team").json()["rows"]) == 1   # 자기 줄만
@@ -130,6 +131,7 @@ def test_activate_after_setting_password(team, client):
 # ── AW-04 ──
 def test_robot_keys_cannot_cross(team, client, robots):
     plain = TestClient(app)
+    assert plain.post("/api/reviews", headers=N8N, json={}).status_code == 401            # n8n으로 검토 등록
     assert plain.post("/api/checks", headers=REVIEW, json={"name": "x", "web": TARGETS["web"]}).status_code == 401  # review-bot으로 점검 시작
     assert plain.post("/api/checks", headers=N8N, json={"name": "자동 점검", "web": TARGETS["web"]}).status_code == 200
     for path in ("/api/data/tables", "/api/data/actions", "/api/data/seed", "/api/team", "/api/calls", "/api/status"):
@@ -217,6 +219,125 @@ def test_round_run_dispatches_each_target(team, client, db):
 def test_check_items_are_mirrored_into_table(team, client, db):
     new_campaign(client)
     assert len(db.tables["check_items"]) == len(checkdata.file_items()) == 50 or len(db.tables["check_items"]) == len(checkdata.file_items())
+
+
+# ── 검토 기록 ──
+def review_body(cid, **kw):
+    return {"campaign_id": cid, "round_no": 1, "scope": "round", "model": "claude-opus-5-5", "verdict": "fail", "summary": "요약",
+            "findings": [{"item_id": "T3-05", "severity": "critical", "what": "x", "evidence": "y"}], "sheets": [], **kw}
+
+
+def test_review_bot_registers_review_and_sheet_updates_matrix(team, client, db, robots):
+    cid = new_campaign(client)
+    item = next(i for i in checkdata.file_items() if i["ready"] and i["case_names"] and i["rule"] == ">=8/10+no_critical")
+    sheets = [{"case_name": item["case_names"][0], "item_id": item["id"], "answer": "no", "severity": "critical", "quote_input": "가볍고", "quote_output": "업계 최초 9g"},
+              {"case_name": "other_case", "item_id": item["id"], "answer": "yes"}]
+    r = TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, sheets=sheets))
+    assert r.status_code == 200 and r.json()["no_evidence"] == 1
+    assert db.tables["admin_actions"][-1]["actor_kind"] == "review-bot"
+    m = client.get(f"/api/checks/{cid}/matrix").json()
+    cell = next(i for t in m["tracks"] for i in t["items"] if i["id"] == item["id"])
+    assert cell["cells"]["1"] == "fail" and cell["critical"] == 1 and cell["state"] == "fail"
+    rv = client.get(f"/api/reviews?campaign={cid}").json()["rows"][0]
+    assert rv["counts"]["critical"] == 1 and rv["counts"]["no_evidence"] == 1 and rv["reviewer"] == "review-bot:claude-opus-5-5"
+    assert len(client.get(f"/api/reviews/{rv['id']}/sheet").json()["rows"]) == 2
+
+
+def test_recheck_overrides_earlier_sheet():
+    from src.api.reviews import _from_sheets
+    rows = [{"case_name": "c", "item_id": "T1-01", "answer": "no"}, {"case_name": "c", "item_id": "T1-01", "answer": "yes", "recheck": True},
+            {"case_name": "d", "item_id": "T1-02", "answer": "hold"}]
+    assert _from_sheets(rows) == {"T1-01": "pass", "T1-02": "hold"}
+
+
+# ── AW-06 ──
+@pytest.mark.parametrize("method", ["put", "patch", "delete"])
+@pytest.mark.parametrize("path", ["/api/reviews/1", "/api/reviews/1/sheet", "/api/reviews", "/api/ui-reviews", "/api/data/actions"])
+def test_reviews_and_actions_cannot_be_edited_or_deleted_via_api(team, client, method, path):
+    assert getattr(client, method)(path).status_code in (404, 405)
+
+
+def test_sql_has_append_only_triggers():
+    sql = Path(__file__).resolve().parents[1].joinpath("sql", "admin_v3.sql").read_text(encoding="utf-8")
+    for t in ("test_reviews", "review_sheets", "ui_reviews"):
+        assert f"create trigger {t}_append_only before update or delete on public.{t}" in sql
+    assert "admin_actions_append_only" in Path(__file__).resolve().parents[1].joinpath("sql", "admin_v1.sql").read_text(encoding="utf-8")
+
+
+# ── AW-05: 보정 ──
+def seed_round_one(client, db):
+    cid = new_campaign(client)
+    names = [n for i in checkdata.file_items() if i["ready"] for n in i["case_names"]]
+    names = list(dict.fromkeys(names))
+    report_round(db, cid, 1, names)
+    return cid
+
+
+def test_calibration_hides_claude_verdict_until_all_judged(team, client, db, robots):
+    cid = seed_round_one(client, db)
+    rev = as_user(app, "reviewer")
+    body = rev.get(f"/api/calibration/{cid}").json()
+    assert body["total"] == 20 and body["done"] == 0 and body["complete"] is False
+    assert "claude" not in str(body) and "claude_verdict" not in str(body) and "agree" not in body
+    names = [r["case_name"] for r in body["rows"]]
+    for n in names[:-1]:
+        out = rev.post(f"/api/calibration/{cid}", json={"case_name": n, "verdict": "pass"}).json()
+        assert "claude" not in str(out) and not out["complete"]
+    assert all(c.get("claude_verdict") is None for c in db.tables["calibrations"])  # 표에도 아직 없음
+    assert rev.post(f"/api/calibration/{cid}", json={"case_name": "not_a_sample", "verdict": "pass"}).status_code == 400
+    done = rev.post(f"/api/calibration/{cid}", json={"case_name": names[-1], "verdict": "pass"}).json()
+    assert done["complete"] and done["done"] == 20 and "agree" in done
+    assert all(r["claude"] in ("pass", "fail", "critical", "hold") for r in done["rows"])
+    assert as_user(app, "viewer").get(f"/api/calibration/{cid}").status_code == 403
+
+
+def test_calibration_agreement_counts_review_sheet_verdict(team, client, db, robots):
+    cid = seed_round_one(client, db)
+    rev = as_user(app, "reviewer")
+    rows = rev.get(f"/api/calibration/{cid}").json()["rows"]
+    sheets = [{"case_name": r["case_name"], "item_id": r["items"][0], "answer": "yes", "quote_input": "입력", "quote_output": "답"} for r in rows]
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, verdict="pass", sheets=sheets))
+    for r in rows:
+        out = rev.post(f"/api/calibration/{cid}", json={"case_name": r["case_name"], "verdict": "pass"}).json()
+    assert out["agree"] == 20 and out["passed"] is True
+
+
+# ── 승인 ──
+def test_approval_needs_conditions_and_owner(team, client, db, robots):
+    cid = seed_round_one(client, db)
+    owner = as_user(app, "owner")
+    assert owner.get(f"/api/checks/{cid}/approval").json()["ready"] is False
+    assert owner.post(f"/api/checks/{cid}/approve", json={"action": "confirm"}).status_code == 409
+    assert owner.post(f"/api/checks/{cid}/approve", json={"action": "redo"}).status_code == 400   # 사유 필수
+    camp = db.tables["test_campaigns"][0]
+    camp["rounds_planned"] = 1                                                                      # 1라운드만 하는 점검으로
+    rev = as_user(app, "reviewer")
+    for r in rev.get(f"/api/calibration/{cid}").json()["rows"]:
+        rev.post(f"/api/calibration/{cid}", json={"case_name": r["case_name"], "verdict": "pass"})
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, round_no=None, scope="final", verdict="pass"))
+    a = owner.get(f"/api/checks/{cid}/approval").json()
+    assert a["conditions"]["rounds"]["ok"] and a["conditions"]["final_review"]["ok"]
+    assert not a["conditions"]["calibration"]["ok"]                                                   # 일치가 18 미만 (Claude 판정은 보류)
+    for c in db.tables["calibrations"]:
+        c["claude_verdict"] = c["human_verdict"]
+    assert owner.get(f"/api/checks/{cid}/approval").json()["ready"] is True
+    assert as_user(app, "reviewer").post(f"/api/checks/{cid}/approve", json={"action": "confirm"}).status_code == 403
+    r = owner.post(f"/api/checks/{cid}/approve", json={"action": "confirm"})
+    assert r.status_code == 200 and camp["verdict"] == "complete" and camp["approved_by"] == OWNER
+    assert owner.post(f"/api/checks/{cid}/approve", json={"action": "confirm"}).status_code == 409   # 되돌리기 없음
+    assert db.tables["admin_actions"][-1]["action"] == "check.approve"
+
+
+# ── UI 평가 · 홈 · 열쇠 ──
+def test_ui_reviews_add_and_read(team, client, db, robots):
+    cid = new_campaign(client)
+    row = {"campaign_id": cid, "round_no": 0, "web": "web", "screen": "홈", "viewport": 1280, "role": "designer", "scores": {"hierarchy": 4, "contrast": 2}}
+    assert TestClient(app).post("/api/ui-reviews", headers=REVIEW, json=[row]).json()["added"] == 1
+    assert TestClient(app).post("/api/ui-reviews", headers=N8N, json=[row]).status_code == 401
+    assert client.post("/api/ui-reviews", json=[row | {"viewport": 999}]).status_code == 400
+    assert client.post("/api/ui-reviews", json=[row | {"scores": {"a": 9}}]).status_code == 400
+    got = client.get(f"/api/ui-reviews?campaign={cid}").json()["rows"]
+    assert got[0]["low_items"] == ["contrast"]
 
 
 def test_home_without_and_with_campaign(team, client, db):
