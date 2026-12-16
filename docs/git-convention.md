@@ -54,10 +54,10 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - 정시(`0분`)는 GitHub 스케줄이 몰려 늦거나 건너뛸 수 있어서 7분으로 옮겼습니다. 시각은 워크플로 파일의 `cron`만 바꾸면 됩니다 (KST = UTC + 9시간).
 - 손으로 실행하려면 Actions 탭에서 이 워크플로를 `Run workflow` 합니다.
-- 순서: `dev`가 `main`보다 앞섰는지 확인 → **`main`을 `dev` 위치로 바로 올리기(fast-forward)** → HTML 배포(Pages)와 웹 배포(Vercel) 다시 실행.
-- **PR을 만들지 않습니다.** 조직 정책으로 GitHub Actions가 PR을 만들 수 없어서(2026-12-08 확인, 저장소 설정이 잠겨 있음) 봇이 `main`에 바로 push합니다. 병합 커밋이 생기지 않으므로 `main`을 `dev`에 다시 합칠 필요도 없습니다.
+- 순서: `dev`가 `main`보다 앞섰는지 확인 → **`main`에 `dev`를 병합해 push** → HTML 배포(Pages)와 웹 배포(Vercel) 다시 실행.
+- **PR을 만들지 않습니다.** 조직 정책으로 GitHub Actions가 PR을 만들 수 없어서(2026-12-08 확인, 저장소 설정이 잠겨 있음) 봇이 `main`에 바로 push합니다. `main`이 `dev`의 조상이면 fast-forward, 아니면 `main` 위에서 `dev`를 병합(병합 커밋)합니다. 어느 경우든 `main`을 `dev`에 다시 합칠 필요가 없습니다.
   - 올라간 커밋 목록은 Actions 실행 화면의 요약(Summary)에 남습니다. Slack 알림은 가지 않습니다.
-  - `main`에 `dev`에 없는 커밋(예: `hotfix`)이 있으면 push가 거절되고 승격이 멈춥니다. 이때는 `main`을 `dev`에 먼저 합칩니다. 강제 push는 하지 않습니다.
+  - `main`에만 있는 커밋(예: `hotfix`, 사람이 올린 `dev → main` 병합 커밋)이 있어도 멈추지 않습니다. 병합 충돌이 날 때만 멈춥니다. 강제 push는 하지 않습니다. (2026-12-16: 예전 fast-forward 방식은 사람이 병합 커밋으로 올린 뒤 계속 거절되어 이 방식으로 바꿈)
   - 올라갈 커밋에 `.github/workflows/` 변경이 있으면 봇 권한으로 push가 거절될 수 있습니다 `[확인 필요]`. 이때는 사람이 `dev → main` PR을 만들어 `Create a merge commit`으로 병합합니다.
 - **사람의 승인이 없습니다.** 실행 확인·개인정보·키 확인은 `dev`에 병합하는 작업 PR 단계에서 합니다. 테스트가 생기면 워크플로의 "점검" 단계에 추가합니다.
 - 멈추기: Settings > Secrets and variables > Actions > Variables에서 `AUTO_PROMOTE`를 `false`로 둡니다. 시연 직전처럼 `main`을 고정할 때 씁니다.
@@ -128,7 +128,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 - 대화 기록: 이번 작업의 `logs/conversations/` 파일 경로를 PR 본문에 적습니다.
 - 이슈 연결: 이슈를 따로 만든 작업에만 씁니다. 다 끝나면 `Closes #번호`, 일부만 끝나면 `관련 이슈 #번호`. 이슈가 없으면 "해당 없음". (`Closes`는 기본 브랜치 `main`으로 병합될 때만 자동으로 닫히므로, `dev` 병합 때는 직접 닫습니다.)
 - 리뷰어는 팀원 1명 이상 지정합니다. 승인 후 사람이 병합합니다.
-- 병합 방식: 작업 브랜치 → `dev`는 `Squash and merge`입니다. `dev → main`은 자동 승격이 fast-forward로 올리고, 사람이 PR로 올릴 때만 `Create a merge commit`입니다.
+- 병합 방식: 작업 브랜치 → `dev`는 `Squash and merge`입니다. `dev → main`은 자동 승격이 올리고(fast-forward 또는 병합 커밋), 사람이 PR로 올릴 때만 `Create a merge commit`입니다.
 - 예외: `main`을 `dev`에 합치는 PR은 반드시 `Create a merge commit`으로 병합합니다. squash로 병합하면 `main` 쪽 이력이 빠져 다음 승격이 충돌합니다 (TREAGENT 2026-12-03 사례).
 
 ## README 갱신 규칙
