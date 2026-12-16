@@ -202,6 +202,15 @@ async function mlPhotos(p, me) {
   }
   return out;
 }
+// 올린 뒤 AI가 만든 시각 분석(제품)과 공통 틀(브랜드)을 저장합니다. 함수가 아직 없거나 실패해도 올리기는 그대로 성공입니다 (apps/server/sql/page_base_v1.sql).
+async function mlSaveAI(p) {
+  if (mlMock()) return;
+  try {
+    const { key, ...analysis } = p.analysis || {};
+    if (p.analysis) await sb.rpc("save_product_analysis", { p_id: mlId(p), p_analysis: analysis });
+    if (DB.frame) await sb.rpc("save_brand_frame", { p_frame: DB.frame });
+  } catch { /* 보조 저장 */ }
+}
 async function mlPublish() {
   const p = S, me = USER?.id;
   if (mlBusy || !mlReady(p) || (p.photo && !mlRights)) return;
@@ -218,7 +227,7 @@ async function mlPublish() {
   } catch (e) { error = e; }
   mlBusy = null;
   if (USER?.id !== me) return; // 올리는 사이에 로그아웃함
-  if (!error) { inVer(p, "optician", () => { p.okPage = ok; }); delete p.mallOk; p.mall = { now, item, was }; save(); }
+  if (!error) { inVer(p, "optician", () => { p.okPage = ok; }); delete p.mallOk; p.mall = { now, item, was }; save(); mlSaveAI(p); }
   if (S === p) {
     if (error) mlBad = mlWhy(error);
     else mlDone = (first ? "도매몰에 올렸습니다." : again ? "다시 올렸습니다." : "고친 내용을 올렸습니다.") + (mlMock() ? " 예시 화면이라 실제로 올라가지는 않습니다." : "");

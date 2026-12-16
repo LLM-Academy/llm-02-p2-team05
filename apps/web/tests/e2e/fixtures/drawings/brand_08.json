@@ -1,0 +1,922 @@
+{
+ "id": "d0ebb4a5-2c4b-526f-b352-9fa2d0edc2f4",
+ "brand_id": "8e67553b-6e7d-5c67-99f2-6bd548f5a569",
+ "brand_name": "아라공방",
+ "sheet_no": "DWG-AR-001",
+ "revision": "A",
+ "title": "아라공방 치수 도면 (10개)",
+ "unit": "mm",
+ "tolerance_note": "치수 공차 ±0.5mm (가정)",
+ "item_count": 10,
+ "items": [
+  {
+   "no": 1,
+   "product_id": "2baea619-1533-524f-8ca7-518156887691",
+   "model_name": "AR-02",
+   "size_code": "54-16-145",
+   "dimensions_mm": {
+    "lens_width": 54,
+    "bridge": 16,
+    "temple_length": 145,
+    "lens_height": 46,
+    "frame_width": 135,
+    "endpiece_each_side": 5.5
+   },
+   "size_grade": "medium",
+   "size_grade_ko": "보통 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "보잉",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 145,
+     "hinge": "스프링 힌지(저마찰형)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "베타 티타늄(β-Ti 합금)",
+    "material_group": "titanium",
+    "weight_g": 15,
+    "target_gender": "공용",
+    "hinge_type": "스프링 힌지(저마찰형)",
+    "price_krw": 196000,
+    "price_band": "mid",
+    "moq": 30,
+    "lead_time_days": 10,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 베타 티타늄 암 + 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 16mm / 다리 145mm",
+    "넉넉한 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "윗바가 가로지르는 가는 선의 더블 브릿지 구조",
+    "구리빛이 도는 무광 금속 테가 만드는 차분한 색감",
+    "끝부분만 짙은 토터스 팁으로 마감한 가는 다리",
+    "둥근 사각형 렌즈로 보잉보다 한결 부드러운 윤곽",
+    "분리형 금속 암에 투명 패드를 단 코받침이 확인됨",
+    "티타늄 합금으로 탄성·복원력이 높음",
+    "순티타늄보다 표면 경도가 높음",
+    "10~30대 손님층이 가장 많이 찾는 남성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v2/raon/rn-03/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/raon/rn-03/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v2/raon/rn-03/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/raon/rn-03/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v2/raon/rn-03/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/raon/rn-03/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v2/raon/rn-03/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/raon/rn-03/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v2/raon/rn-03/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/raon/rn-03/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-02.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 2,
+   "product_id": "137115b8-106b-56b4-990d-f97e63a6c335",
+   "model_name": "AR-08",
+   "size_code": "49-19-145",
+   "dimensions_mm": {
+    "lens_width": 49,
+    "bridge": 19,
+    "temple_length": 145,
+    "lens_height": 44,
+    "frame_width": 126,
+    "endpiece_each_side": 4.5
+   },
+   "size_grade": "small",
+   "size_grade_ko": "작은 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "다각",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 145,
+     "hinge": "나사 없는 클립 힌지"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "순티타늄",
+    "material_group": "titanium",
+    "weight_g": 11,
+    "target_gender": "공용",
+    "hinge_type": "나사 없는 클립 힌지",
+    "price_krw": 178000,
+    "price_band": "mid",
+    "moq": 30,
+    "lead_time_days": 14,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 티타늄 코받침 암 + 의료용 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 19mm / 다리 145mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "각 면이 직선으로 꺾여 이어진 팔각 와이어 림",
+    "가는 금색 다리 앞쪽에 결 무늬가 들어간 구간이 있음",
+    "토터스 무늬 팁이 금속 톤과 따뜻하게 어울리는 마감",
+    "윗면이 평평하고 낮게 걸린 단일 바 브릿지 형태",
+    "테가 얇아 큰 팔각형인데도 무겁게 보이지 않는 윤곽",
+    "비중 약 4.5 (스테인리스의 절반 수준)",
+    "니켈 프리라 금속 알레르기 위험이 낮음",
+    "20~40대 손님층이 가장 많이 찾는 공용 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v2/forestry/fr-01/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/forestry/fr-01/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v2/forestry/fr-01/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/forestry/fr-01/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v2/forestry/fr-01/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/forestry/fr-01/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v2/forestry/fr-01/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/forestry/fr-01/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v2/forestry/fr-01/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v2/forestry/fr-01/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-08.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 3,
+   "product_id": "24e54a0a-8372-5d13-b7b1-713e914276d9",
+   "model_name": "AR-06",
+   "size_code": "54-20-145",
+   "dimensions_mm": {
+    "lens_width": 54,
+    "bridge": 20,
+    "temple_length": 145,
+    "lens_height": 49,
+    "frame_width": 141,
+    "endpiece_each_side": 6.5
+   },
+   "size_grade": "large",
+   "size_grade_ko": "큰 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "다각",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 145,
+     "hinge": "플렉스 힌지(일체형 탄성)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "울템(PEI, 폴리에테르이미드)",
+    "material_group": "soft",
+    "weight_g": 13,
+    "target_gender": "여성",
+    "hinge_type": "플렉스 힌지(일체형 탄성)",
+    "price_krw": 172000,
+    "price_band": "mid",
+    "moq": 50,
+    "lead_time_days": 14,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 일체형 울템 + 실리콘 패드",
+    "낮은 온도 열 조절로 귀 뒤 높이 미세 조정",
+    "브릿지 20mm / 다리 145mm",
+    "넉넉한 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "와인에서 분홍으로 서서히 흐르는 위아래 그러데이션",
+    "윗선이 곧고 아래 모서리가 뾰족한 대형 다각 윤곽",
+    "바깥 모서리에 세로로 박힌 작은 금속 점 두 개",
+    "다리 끝이 분홍 투명으로 풀리듯 바뀌는 색 전환",
+    "렌즈 바깥을 넓은 면으로 감싸는 두꺼운 측면 테",
+    "플라스틱 중 가장 가벼운 축에 속함",
+    "고온·화학물질에 안정적",
+    "10~20대 손님층이 가장 많이 찾는 여성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v3/lumen/lm-03/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v3/lumen/lm-03/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v3/lumen/lm-03/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v3/lumen/lm-03/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v3/lumen/lm-03/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v3/lumen/lm-03/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v3/lumen/lm-03/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v3/lumen/lm-03/4_zoom.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-06.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 4,
+   "product_id": "79e7232b-a960-52ad-b6c0-6a14d580ba8b",
+   "model_name": "AR-07",
+   "size_code": "51-16-148",
+   "dimensions_mm": {
+    "lens_width": 51,
+    "bridge": 16,
+    "temple_length": 148,
+    "lens_height": 50,
+    "frame_width": 132,
+    "endpiece_each_side": 7.0
+   },
+   "size_grade": "medium",
+   "size_grade_ko": "보통 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "라운드",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 148,
+     "hinge": "플렉스 힌지(5배럴)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "순티타늄",
+    "material_group": "titanium",
+    "weight_g": 17,
+    "target_gender": "남성",
+    "hinge_type": "플렉스 힌지(5배럴)",
+    "price_krw": 172000,
+    "price_band": "mid",
+    "moq": 50,
+    "lead_time_days": 7,
+    "sample_policy": "paid"
+   },
+   "fit_features": [
+    "코받침: 티타늄 코받침 암 + 의료용 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 16mm / 다리 148mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "양 끝에 붙어 포인트가 되는 금색 금속 연결 부품",
+    "광택 없이 차분하게 가라앉은 자주빛 갈색 표면",
+    "세로로 약간 긴 가는 타원 렌즈가 주는 단정함",
+    "뒤로 갈수록 가늘어지는 앞테와 같은 색의 다리",
+    "낮게 올라가는 싱글 브릿지와 앞테에 이어진 코받침",
+    "비중 약 4.5 (스테인리스의 절반 수준)",
+    "니켈 프리라 금속 알레르기 위험이 낮음",
+    "10~30대 손님층이 가장 많이 찾는 남성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/wren/wr-04/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-04/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/wren/wr-04/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-04/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/wren/wr-04/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-04/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/wren/wr-04/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-04/4_zoom.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-07.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 5,
+   "product_id": "8aea88cc-73bf-5a00-9c7f-a4a255bc54c7",
+   "model_name": "AR-10",
+   "size_code": "49-21-148",
+   "dimensions_mm": {
+    "lens_width": 49,
+    "bridge": 21,
+    "temple_length": 148,
+    "lens_height": 33,
+    "frame_width": 128,
+    "endpiece_each_side": 4.5
+   },
+   "size_grade": "medium",
+   "size_grade_ko": "보통 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "직사각",
+     "rim_type": "무테"
+    },
+    "side": {
+     "temple_length": 148,
+     "hinge": "플렉스 힌지(5배럴)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "순티타늄",
+    "material_group": "titanium",
+    "weight_g": 7,
+    "target_gender": "여성",
+    "hinge_type": "플렉스 힌지(5배럴)",
+    "price_krw": 204000,
+    "price_band": "high",
+    "moq": 10,
+    "lead_time_days": 10,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 티타늄 코받침 암 + 의료용 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 21mm / 다리 148mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "테 없이 렌즈를 바로 고정하는 직사각 무테 구조",
+    "검은 와이어 브리지와 렌즈 끝의 작은 나사 포인트",
+    "큼직한 투명 실리콘 코받침 패드로 코 부담을 분산",
+    "가는 검은 다리가 귀 뒤에서 아래로 휘어 고정",
+    "렌즈 모서리를 둥글려 날카로운 느낌을 줄인 사각",
+    "비중 약 4.5 (스테인리스의 절반 수준)",
+    "니켈 프리라 금속 알레르기 위험이 낮음",
+    "10~30대 손님층이 가장 많이 찾는 여성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/wren/wr-10/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-10/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/wren/wr-10/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-10/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/wren/wr-10/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-10/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/wren/wr-10/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-10/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v4/wren/wr-10/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-10/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-10.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 6,
+   "product_id": "89d467c1-8909-5724-bea0-2ed43180222f",
+   "model_name": "AR-04",
+   "size_code": "47-19-145",
+   "dimensions_mm": {
+    "lens_width": 47,
+    "bridge": 19,
+    "temple_length": 145,
+    "lens_height": 45,
+    "frame_width": 127,
+    "endpiece_each_side": 7.0
+   },
+   "size_grade": "small",
+   "size_grade_ko": "작은 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "라운드",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 145,
+     "hinge": "5배럴 일반 힌지"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "스테인리스 스틸(316L)",
+    "material_group": "metal",
+    "weight_g": 24,
+    "target_gender": "공용",
+    "hinge_type": "5배럴 일반 힌지",
+    "price_krw": 155000,
+    "price_band": "mid",
+    "moq": 50,
+    "lead_time_days": 21,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 스테인리스 암 + 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 19mm / 다리 145mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "빈틈없이 동그랗게 렌즈를 감싼 작은 원형 프레임 윤곽",
+    "굵기가 일정한 핑크 골드 색의 얇은 선 림 마감",
+    "앰버 토터스 무늬로 포인트를 준 다리 끝 커버",
+    "렌즈 사이 코 위를 낮고 짧게 잇는 금속 브릿지",
+    "장식 없이 처음부터 끝까지 매끈하게 이어지는 림 라인",
+    "단단하고 변형에 강함",
+    "납땜 수리가 쉬워 사후 관리 용이",
+    "30~40대 손님층이 가장 많이 찾는 공용 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/quill/ql-06/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/quill/ql-06/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/quill/ql-06/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/quill/ql-06/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/quill/ql-06/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/quill/ql-06/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/quill/ql-06/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/quill/ql-06/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v4/quill/ql-06/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/quill/ql-06/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-04.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 7,
+   "product_id": "f2e035b1-6b35-5ea4-9b3b-340af78509a7",
+   "model_name": "AR-01",
+   "size_code": "48-16-145",
+   "dimensions_mm": {
+    "lens_width": 48,
+    "bridge": 16,
+    "temple_length": 145,
+    "lens_height": 38,
+    "frame_width": 124,
+    "endpiece_each_side": 6.0
+   },
+   "size_grade": "small",
+   "size_grade_ko": "작은 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "오벌",
+     "rim_type": "반무테"
+    },
+    "side": {
+     "temple_length": 145,
+     "hinge": "나사 없는 클립 힌지"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "순티타늄",
+    "material_group": "titanium",
+    "weight_g": 15,
+    "target_gender": "남성",
+    "hinge_type": "나사 없는 클립 힌지",
+    "price_krw": 205000,
+    "price_band": "high",
+    "moq": 50,
+    "lead_time_days": 14,
+    "sample_policy": "paid"
+   },
+   "fit_features": [
+    "코받침: 티타늄 코받침 암 + 의료용 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 16mm / 다리 145mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "두꺼운 블랙 눈썹 바와 가는 하단 와이어의 뚜렷한 대비",
+    "양쪽 끝이 뾰족하게 올라간 윗선으로 얼굴 위쪽을 잡음",
+    "블랙 다리에 토터스 팁만 포인트로 넣은 색 구성",
+    "두툼한 블랙 금속 브리지가 정면 중앙을 단단히 받침",
+    "암 달린 투명 코받침으로 코 높이에 맞춰 조정 가능",
+    "비중 약 4.5 (스테인리스의 절반 수준)",
+    "니켈 프리라 금속 알레르기 위험이 낮음",
+    "10~30대 손님층이 가장 많이 찾는 남성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/wren/wr-08/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-08/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/wren/wr-08/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-08/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/wren/wr-08/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-08/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/wren/wr-08/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-08/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v4/wren/wr-08/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/wren/wr-08/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-01.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 8,
+   "product_id": "ea49c834-89a2-5a25-b76d-e69d807a788d",
+   "model_name": "AR-05",
+   "size_code": "49-19-150",
+   "dimensions_mm": {
+    "lens_width": 49,
+    "bridge": 19,
+    "temple_length": 150,
+    "lens_height": 31,
+    "frame_width": 128,
+    "endpiece_each_side": 5.5
+   },
+   "size_grade": "medium",
+   "size_grade_ko": "보통 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "직사각",
+     "rim_type": "반무테"
+    },
+    "side": {
+     "temple_length": 150,
+     "hinge": "3배럴 힌지"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "스테인리스 스틸(316L)",
+    "material_group": "metal",
+    "weight_g": 19,
+    "target_gender": "공용",
+    "hinge_type": "3배럴 힌지",
+    "price_krw": 268000,
+    "price_band": "high",
+    "moq": 30,
+    "lead_time_days": 21,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 스테인리스 암 + 실리콘 패드",
+    "코받침 암 각도·간격 조절 가능 (낮은 콧대 대응)",
+    "브릿지 19mm / 다리 150mm",
+    "한국 성인 평균 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "렌즈 아래를 투명 나일론 줄로 잡은 반무테 구성",
+    "윗테 양끝이 아래로 굽은 두툼한 엔드피스 모양",
+    "올블랙 가는 다리와 굵은 팁이 만드는 선의 대비 구성",
+    "가로로 긴 직사각에 가까운 렌즈 윤곽과 높은 윗선",
+    "윗테가 눈썹선을 따라 살짝 올라간 시원한 라인",
+    "단단하고 변형에 강함",
+    "납땜 수리가 쉬워 사후 관리 용이",
+    "40~60대 손님층이 가장 많이 찾는 남성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/y1988/nn-09/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-09/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/y1988/nn-09/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-09/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/y1988/nn-09/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-09/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/y1988/nn-09/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-09/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v4/y1988/nn-09/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-09/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-05.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 9,
+   "product_id": "8e2e7717-e86d-525d-97aa-f33b36649883",
+   "model_name": "AR-03",
+   "size_code": "52-17-148",
+   "dimensions_mm": {
+    "lens_width": 52,
+    "bridge": 17,
+    "temple_length": 148,
+    "lens_height": 45,
+    "frame_width": 130,
+    "endpiece_each_side": 4.5
+   },
+   "size_grade": "medium",
+   "size_grade_ko": "보통 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "스퀘어",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 148,
+     "hinge": "5배럴 힌지(리벳 고정)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "아세테이트(셀룰로오스 아세테이트)",
+    "material_group": "acetate",
+    "weight_g": 38,
+    "target_gender": "남성",
+    "hinge_type": "5배럴 힌지(리벳 고정)",
+    "price_krw": 312000,
+    "price_band": "high",
+    "moq": 30,
+    "lead_time_days": 10,
+    "sample_policy": "free"
+   },
+   "fit_features": [
+    "코받침: 일체형 아세테이트 코받침",
+    "열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음",
+    "브릿지 17mm / 다리 148mm",
+    "넉넉한 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "진한 버건디 림과 금빛 브릿지·다리를 맞춘 투톤 조합",
+    "모서리를 둥글게 굴린 대형 스퀘어 렌즈 윤곽 처리",
+    "림 양끝에 납작하게 붙은 금색 엔드피스 디테일",
+    "다리 중간이 살짝 잘록하게 들어간 금속 디자인",
+    "다리 끝만 버건디로 이어지는 팁 마감 처리 처리",
+    "색이 안쪽까지 스며 있어 깊이감 있는 광택",
+    "열 조절로 얼굴에 정밀하게 맞출 수 있음",
+    "40~60대 손님층이 가장 많이 찾는 여성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/y1988/nn-07/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-07/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/y1988/nn-07/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-07/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/y1988/nn-07/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-07/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/y1988/nn-07/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/y1988/nn-07/4_zoom.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-03.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  },
+  {
+   "no": 10,
+   "product_id": "20c5611b-71a5-57bb-9243-9488a6ce5e98",
+   "model_name": "AR-09",
+   "size_code": "45-21-140",
+   "dimensions_mm": {
+    "lens_width": 45,
+    "bridge": 21,
+    "temple_length": 140,
+    "lens_height": 40,
+    "frame_width": 125,
+    "endpiece_each_side": 7.0
+   },
+   "size_grade": "small",
+   "size_grade_ko": "작은 얼굴",
+   "size_grade_rule": "전체 폭 127 이하 작음 · 128~138 보통 · 139 이상 큼 (가정)",
+   "views": {
+    "front": {
+     "lens_shape": "다각",
+     "rim_type": "풀림"
+    },
+    "side": {
+     "temple_length": 140,
+     "hinge": "5배럴 힌지(리벳 고정)"
+    }
+   },
+   "spec": {
+    "product_type": "안경",
+    "front_material": "아세테이트(셀룰로오스 아세테이트)",
+    "material_group": "acetate",
+    "weight_g": 30,
+    "target_gender": "여성",
+    "hinge_type": "5배럴 힌지(리벳 고정)",
+    "price_krw": 103000,
+    "price_band": "mid",
+    "moq": 10,
+    "lead_time_days": 7,
+    "sample_policy": "paid"
+   },
+   "fit_features": [
+    "코받침: 일체형 아세테이트 코받침",
+    "열 조절로 귀 뒤·코 높이를 정밀하게 맞출 수 있음",
+    "브릿지 21mm / 다리 140mm",
+    "작은 얼굴 기준 크기",
+    "다리 끝 휨 각도를 안경원에서 조절 가능"
+   ],
+   "selling_points": [
+    "투명 앞테를 팔각으로 깎아 각진 렌즈 라인을 만든 디자인",
+    "앞테 위로 둥글게 솟은 고동빛 금속 아치 브릿지",
+    "호박색 토터스 다리가 투명 앞테와 뚜렷하게 대비됨",
+    "45mm 작은 렌즈에 19g으로 가볍고 컴팩트한 크기",
+    "앞 끝조각의 작은 금속 점과 3배럴 힌지를 쓴 구성",
+    "색이 안쪽까지 스며 있어 깊이감 있는 광택",
+    "열 조절로 얼굴에 정밀하게 맞출 수 있음",
+    "30~50대 손님층이 가장 많이 찾는 남성 사이즈"
+   ],
+   "images": [
+    {
+     "type": "front",
+     "path": "mock_v4/jinsol/js-04/1_front.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/jinsol/js-04/1_front.jpg"
+    },
+    {
+     "type": "a45",
+     "path": "mock_v4/jinsol/js-04/2_a45.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/jinsol/js-04/2_a45.jpg"
+    },
+    {
+     "type": "side",
+     "path": "mock_v4/jinsol/js-04/3_side.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/jinsol/js-04/3_side.jpg"
+    },
+    {
+     "type": "zoom",
+     "path": "mock_v4/jinsol/js-04/4_zoom.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/jinsol/js-04/4_zoom.jpg"
+    },
+    {
+     "type": "wear",
+     "path": "mock_v4/jinsol/js-04/5_wear.jpg",
+     "url": "https://yrxcpyiyzucprbswqwnz.supabase.co/storage/v1/object/public/product-photos/mock_v4/jinsol/js-04/5_wear.jpg"
+    }
+   ],
+   "cad": {
+    "dxf": {
+     "path": "dxf/AR-09.dxf",
+     "present": false
+    }
+   },
+   "tolerance_mm": 0.5
+  }
+ ],
+ "source_products": [
+  "2baea619-1533-524f-8ca7-518156887691",
+  "137115b8-106b-56b4-990d-f97e63a6c335",
+  "24e54a0a-8372-5d13-b7b1-713e914276d9",
+  "79e7232b-a960-52ad-b6c0-6a14d580ba8b",
+  "8aea88cc-73bf-5a00-9c7f-a4a255bc54c7",
+  "89d467c1-8909-5724-bea0-2ed43180222f",
+  "f2e035b1-6b35-5ea4-9b3b-340af78509a7",
+  "ea49c834-89a2-5a25-b76d-e69d807a788d",
+  "8e2e7717-e86d-525d-97aa-f33b36649883",
+  "20c5611b-71a5-57bb-9243-9488a6ce5e98"
+ ],
+ "data_source": "e2e_fixture",
+ "fictional": true
+}
