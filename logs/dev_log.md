@@ -327,3 +327,4 @@
 | 2026-12-16 | `so-jung0729` | feat/안경원: AI 맞춤 추천 B6 shop_picks (3단계) | [#339](https://github.com/LLM-Academy/llm-02-p2-team05/pull/339) | [20261216_shop_wants_step3.md](conversations/20261216_shop_wants_step3.md) |
 | 2026-12-16 | `so-jung0729` | test/검토: Claude Code 검토 작업 test-review.yml과 검토 지시문 추가 | [#340](https://github.com/LLM-Academy/llm-02-p2-team05/pull/340) | [20261216_test_review_bot.md](conversations/20261216_test_review_bot.md) |
 | 2026-12-16 | `so-jung0729` | feat/안경원: AI 문의 초안 B5 inquiry_draft (4단계) | [#341](https://github.com/LLM-Academy/llm-02-p2-team05/pull/341) | [20261216_shop_wants_step4.md](conversations/20261216_shop_wants_step4.md) |
+| 2026-12-16 | `so-jung0729` | test/T8: 매장 사진 읽기 E2E·하네스 시험 (T8-01~03) | [#342](https://github.com/LLM-Academy/llm-02-p2-team05/pull/342) | [20261216_t8_shop_photo_tests.md](conversations/20261216_t8_shop_photo_tests.md) |
