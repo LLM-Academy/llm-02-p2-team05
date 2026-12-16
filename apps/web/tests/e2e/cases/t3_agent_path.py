@@ -70,9 +70,9 @@ def agent_path_match_page_catalog(page: Page, base: str):
     }""", [shops, d["product"], d["brand_target"]])
     page.evaluate("() => { AI.text = true; AI.image = true; demo = false; sb = { auth: { getSession: async () => ({ data: { session: null } }) } }; render(); }")
     # 1. 매칭: 서버 /ai/match 점수만 씀
-    page.get_by_role("button", name="AI 매칭하기").click()
+    # 위에서 AI를 켜고 다시 그렸으므로 알아서 /ai/match로 다시 찾음 (AI 없이 찾은 결과였기 때문)
     expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)
-    expect(page.locator(".mt-final").first).to_contain_text("점수 90", timeout=WAIT)
+    expect(page.locator(".mt-meter").first).to_have_attribute("aria-label", "맞는 정도 90점", timeout=WAIT)
     step(page, "매칭 결과 (/ai/match 점수)")
     assert "match" in fake.paths(), f"/ai/match를 부르지 않음: {fake.paths()}"
     assert "shops" not in fake.paths(), "옛 /ai/shops를 불렀음"
