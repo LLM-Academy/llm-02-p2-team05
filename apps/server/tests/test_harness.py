@@ -23,6 +23,7 @@ GOOD = {
     "/ai/copy": {"copy": {"lead": {"en": "Light at 14g", "ko": "14g으로 가볍습니다", "evidence": ["무게"]}, "sub": None, "points": [], "brand": []},
                  "dropped": [], "checked": True},
     "/ai/design": {"look": {}, "css": "", "html": "", "why": "", "missed": "", "tpl": "a", "dropped": [], "checked": True},
+    "/ai/shop_look": {"out": {"vibe": ["밝은"], "display": {"type": ["optical"], "material": ["metal"]}, "gaps": [{"label": "무테 티타늄", "spec": {"rim": ["rimless"]}}], "summary": "금속 테가 많은 진열", "unclear": []}, "source": "ai"},
     "/ai/message": {"subject": "무영 M-07 소개", "body": "안녕하세요.\n14g으로 가벼운 안경을 소개합니다."},
 }
 
@@ -122,7 +123,7 @@ def test_main_writes_result_in_agreed_shape(tmp_path, monkeypatch):
     assert status == result["status"] == "passed" and result["web"] == "harness"
     by = {c["name"]: c for c in result["cases"]}
     assert by["summary_basic"]["status"] == "passed" and by["summary_basic"]["detail"]["track"] == "T2"
-    assert by["shop_look_fields"]["status"] == "unimpl" and by["shop_look_fields"]["detail"]["items"] == ["T8-01"]
+    assert by["shop_look_fields"]["status"] == "passed" and by["shop_look_fields"]["detail"]["items"] == ["T8-01"]  # F3 병합 뒤 ready 켬
     for c in result["cases"]:
         assert {"name", "status", "ms", "message", "score", "detail"} <= set(c)
         assert {"track", "items", "shots", "broken_images", "page_errors", "output_ref"} <= set(c["detail"])
@@ -134,6 +135,8 @@ def test_main_only_track_and_no_login_when_nothing_ready(tmp_path, monkeypatch):
     def no_login():
         raise AssertionError("돌릴 시험이 없으면 로그인하지 않습니다")
     monkeypatch.setattr(h, "login", no_login)
+    later = {"name": "later", "track": "T8", "items": ["T8-01"], "ready": False, "route": "/ai/x", "kind": "look_fields", "body": {}}  # T8이 켜져 임시 시험으로 확인
+    monkeypatch.setattr(h, "load", lambda *a, **k: DATA | {"cases": [later]})
     status, result, ai = _fake_main(tmp_path, "--only", "T8")
     assert status == "passed" and ai["cases"] == {}
     assert {c["status"] for c in result["cases"]} == {"unimpl"}
