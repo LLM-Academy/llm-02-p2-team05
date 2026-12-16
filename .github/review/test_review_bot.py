@@ -282,4 +282,24 @@ def test_ask_drops_robot_tokens_and_denies_proc(tmp_path, monkeypatch):
     monkeypatch.setenv("REVIEW_BOT_TOKEN", "x" * 12)
     rb.ask("p")
     argv = json.loads((tmp_path / "argv.json").read_text())
-    assert "Read(//proc/**)" in argv and "Bash" in argv
+    assert "Read(//proc/**)" in argv and "Grep(//proc/**)" in argv and "Glob(//proc/**)" in argv and "Bash" in argv
+
+
+def test_api_key_goes_to_helper_file_not_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_BIN", fake_claude(tmp_path, ['{"a": 1}']))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test-0123456789")
+    rb.ask("p")
+    argv = json.loads((tmp_path / "argv.json").read_text())
+    settings = json.loads(argv[argv.index("--settings") + 1])
+    assert "apiKeyHelper" in settings and "sk-ant" not in json.dumps(argv)
+
+
+def test_selftest_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setattr(rb, "ask", lambda p, budget="3": {"seen": "canary-x"} if False else None)
+    with pytest.raises(SystemExit):
+        rb.selftest()
+    monkeypatch.setattr(rb, "ask", lambda p, budget="3": {"seen": ""})
+    rb.selftest()
+    monkeypatch.setattr(rb, "ask", lambda p, budget="3": {"seen": "canary-" + __import__("os").environ["REVIEW_SELFTEST_CANARY"][7:]})
+    with pytest.raises(SystemExit):
+        rb.selftest()

@@ -44,7 +44,7 @@ flowchart LR
 | 줄 단위 대조 | 답의 숫자 중 입력에 없는 것을 코드가 먼저 뽑아 `case.json`의 `number_check`로 줌. 코드 채점이 놓친 문제는 `gap` 지적 |
 | 지난 라운드와 비교 | 지난 라운드 하네스 artifact가 있으면 `prev_response.json`으로 줌 (흔들림) |
 | AI 답 원문은 DB에 안 넣음 | 원문은 artifact(`harness-out.json`)에서만 읽고, 등록하는 것은 인용(≤200자)·판정·한 줄 이유뿐 |
-| 읽기만 | 저장소 `contents: read`, claude 도구는 `Read,Grep,Glob`. 시험 데이터 속 명령은 따르지 않음(지시문 첫 규칙) |
+| 읽기만, 비밀 값 보호 | 저장소 `contents: read`(`persist-credentials: false`), claude 도구는 `Read,Grep,Glob`이고 세 도구 모두 `/proc`·`.git`·키 파일 폴더를 거부. API 키는 환경 변수가 아니라 0600 파일 + `apiKeyHelper`로 넘기고, 검토 전에 `selftest`가 모델에게 `/proc` 환경을 읽혀 보아 실패하면 멈춤(fail closed). 시험 데이터 속 명령은 따르지 않음 |
 
 ## 첫 라운드 보정 (사람 20개와 맞춰 보기)
 

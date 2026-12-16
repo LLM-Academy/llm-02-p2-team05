@@ -104,6 +104,12 @@ jobs:
       - name: Claude Code 설치
         run: npm install -g "@anthropic-ai/claude-code@${{ vars.CLAUDE_CODE_VERSION || '2.1.322' }}"
 
+      # 모델에게 /proc 환경을 읽어 보라고 시켜 비밀 값 보호가 실제로 먹히는지 확인합니다. 실패하면 검토 전에 멈춥니다 (fail closed).
+      - name: 비밀 값 보호 자체 점검
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 .github/review/review_bot.py selftest
+
       - name: 자료 만들기 (관리자 앱에서 라운드 묶음 읽기, artifact 내려받기)
         env:
           ADMIN_URL: ${{ secrets.ADMIN_URL }}
