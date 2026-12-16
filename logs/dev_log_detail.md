@@ -5391,3 +5391,11 @@
 
     **왜 바꿨나**
     #362에서 생긴 웹 시험 이름이 기준 목록에 없어 `test_check_frame.py::test_items_and_track_match_check_items`가 dev CI에서 실패했습니다.
+
+### [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) docs/관리자: 운영 웹과 검토 기록 링크 추가
+
+- `so-jung0729` · `codex/docs-admin-web` → `dev` · 11:59 병합 · 파일 1개 · +3 −3
+- 대화 기록: 없음
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)

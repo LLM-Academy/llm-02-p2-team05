@@ -350,3 +350,4 @@
 | 2026-12-16 | `pmj1124` | feat/웹: 안경원 그룹 화면 추가 (그룹·그룹 변경·보낸 기록, 예시 값) | [#363](https://github.com/LLM-Academy/llm-02-p2-team05/pull/363) | [20261216_web_shop_groups.md](conversations/20261216_web_shop_groups.md) |
 | 2026-12-16 | `so-jung0729` | refactor/서버: 웹이 안 부르는 /ai/kind 삭제 | [#364](https://github.com/LLM-Academy/llm-02-p2-team05/pull/364) | [20261216_server_kind_removal.md](conversations/20261216_server_kind_removal.md) |
 | 2026-12-16 | `so-jung0729` | fix/테스트: T3-04 case_names에 새 시험 이름 추가 | [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) | [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md) |
+| 2026-12-16 | `so-jung0729` | docs/관리자: 운영 웹과 검토 기록 링크 추가 | [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) | 없음 |
