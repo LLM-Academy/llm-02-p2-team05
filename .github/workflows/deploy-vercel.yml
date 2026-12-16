@@ -39,8 +39,8 @@ env:
 
 jobs:
   deploy:
-    # fork에서 온 PR은 Secrets를 받지 못하므로 건너뜁니다.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # PR에서는 배포하지 않습니다 (push·수동 실행에서만).
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
