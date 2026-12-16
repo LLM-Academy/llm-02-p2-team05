@@ -3,7 +3,7 @@
 - 날짜: 2026-12-16
 - 담당: 박민지
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `feat/web-send-shops-paging` / [PR 번호는 열고 채움]
+- 브랜치 / PR: `feat/web-send-shops-paging` / #398
 - 앞 작업: #394 (판매처 고르기를 순위 목록으로, 병합됨)
 
 ## 요청
