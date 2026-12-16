@@ -126,3 +126,40 @@ def run_end(token: str, request_id: str | None, ok: bool) -> None:
             log.warning("AI 실행 끝을 남기지 못했습니다 (%s).", r.status_code)
     except Exception:  # noqa: BLE001
         log.warning("AI 실행 끝을 남기지 못했습니다 (연결 실패).")
+
+
+def _rpc(token: str, name: str, body: dict, what: str, sql: str) -> httpx.Response | None:
+    """에이전트 기록용 함수 호출. 남기지 못해도 일은 막지 않으므로 실패하면 경고만 하고 None."""
+    if not token or not _url():
+        return None
+    try:
+        r = httpx.post(f"{_url()}/rest/v1/rpc/{name}", headers=_headers(token), json=body, timeout=RUN_WAIT)
+    except Exception:  # noqa: BLE001 기록 때문에 일을 막지 않음
+        log.warning("%s을(를) 남기지 못했습니다 (연결 실패).", what)
+        return None
+    if r.status_code not in (200, 204):
+        log.warning("%s을(를) 남기지 못했습니다 (%s). sql/%s를 실행했는지 확인하세요.", what, r.status_code, sql)
+        return None
+    return r
+
+
+def agent_run_start(token: str, run_id: str, agent: str, *, graph: str | None = None, subject: dict | None = None,
+                    suggested_by: str | None = None, actor_role: str = "system", request_id: str | None = None) -> bool:
+    """에이전트 실행 한 줄을 시작합니다 (sql/agent_base_v1.sql). 남겼으면 True."""
+    body = {"p_id": run_id, "p_agent": agent, "p_graph": graph, "p_subject": subject or {}, "p_suggested_by": suggested_by,
+            "p_actor_role": actor_role, "p_request_id": request_id}
+    return _rpc(token, "agent_run_start", body, "에이전트 실행 시작", "agent_base_v1.sql") is not None
+
+
+def agent_steps(token: str, run_id: str, rows: list[dict]) -> None:
+    """단계를 한 번에 남깁니다. 요약만 담긴 줄이어야 합니다 (agent/registry.py가 보장)."""
+    if rows:
+        _rpc(token, "agent_step_add", {"p_run": run_id, "p_rows": rows}, "에이전트 단계", "agent_base_v1.sql")
+
+
+def agent_run_end(token: str, run_id: str, status: str, waiting_for: str | None = None) -> None:
+    _rpc(token, "agent_run_end", {"p_id": run_id, "p_status": status, "p_waiting_for": waiting_for}, "에이전트 실행 끝", "agent_base_v1.sql")
+
+
+def prompt_version(token: str, digest: str, name: str, body: str, refs: list | None = None) -> None:
+    _rpc(token, "prompt_version_add", {"p_hash": digest, "p_name": name, "p_body": body, "p_refs": refs or []}, "지시문 버전", "agent_base_v1.sql")
