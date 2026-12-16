@@ -214,7 +214,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 | 언제 | 무엇을 | 결과 |
 | --- | --- | --- |
-| `dev`로 가는 PR에서 `apps/web/`이 바뀔 때 | 미리보기 배포 | PR에 미리보기 주소 댓글 (push할 때마다 같은 댓글을 고쳐 씀) |
+| `dev`로 가는 PR에서 `apps/web/`이 바뀔 때 | AI 서버 테스트만 | 미리보기 배포는 하지 않음 (Vercel 무료 플랜 하루 배포 100회 한도, 2026-12-16). 안경원 웹(`deploy-optical.yml`)도 PR에서는 건너뜀 |
 | `main`에 `apps/web/`이 들어올 때 | 운영 배포 | 고정 주소 갱신 |
 | 자동 승격 직후 | 운영 배포를 직접 실행 | 봇의 push는 다른 워크플로를 깨우지 않기 때문 |
 | Actions 탭에서 `Run workflow` | `main`이면 운영, 그 밖은 미리보기 | |
