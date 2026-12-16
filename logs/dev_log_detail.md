@@ -6548,3 +6548,37 @@
 
     - deploy-admin / deploy-vercel / deploy-optical의 deploy 작업을 `github.ref == 'refs/heads/main' && github.event_name != 'pull_request'`로 통일 (PR 배포 없음, 미리보기도 main에서만)
     - 각 앱(admin, server, web, optical) `vercel.json`에 `ignoreCommand` 추가: `VERCEL_ENV`가 production이 아니면 Vercel Git 연동 빌드를 건너뜀
+
+### [#444](https://github.com/LLM-Academy/llm-02-p2-team05/pull/444) fix/CI: 웹 배포 스크립트가 git의 vercel.json과 합치도록
+
+- `so-jung0729` · `fix/ci-merge-web-vercel-json` → `dev` · 05:05 병합 · 파일 2개 · +39 −3
+- 대화 기록: [20261217_deploy_script_merge_vercel_json.md](conversations/20261217_deploy_script_merge_vercel_json.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `.github/scripts/add_server_to_web.py`가 `apps/web/vercel.json`이 이미 있으면 멈추던 것을, 그 설정(`ignoreCommand` 등)은 두고 `functions`·`rewrites`만 덮어쓰도록 바꿨습니다. `api/`가 이미 있으면 멈추는 것은 그대로입니다.
+
+    **왜 바꿨나**
+    커밋 1040a99가 `apps/web/vercel.json`을 git에 올린 뒤로 "웹 배포 (Vercel)"의 `AI 서버를 웹에 합치기` 단계가 "이미 있습니다. 덮어쓰지 않고 멈춥니다."로 실패합니다 (2026-12-17 수동 실행 2번 실패, 로그 확인). 그 결과 `main`에서 운영 배포를 다시 할 수 없고, 환경 변수를 고쳐도 반영할 수 없습니다.
+- 미확인
+    - | 3 | 실제 Actions 배포가 성공한다 | `main` 반영 후 수동 실행 | 미확인 |
+
+### [#445](https://github.com/LLM-Academy/llm-02-p2-team05/pull/445) chore/CI: 웹·AI 서버 배포를 Vercel Git 연동으로 (main만, 대시보드 Redeploy 가능)
+
+- `so-jung0729` · `chore/web-git-deploy-main-only` → `dev` · 05:10 병합 · 파일 14개 · +118 −141
+- 대화 기록: [20261217_web_git_deploy_main_only.md](conversations/20261217_web_git_deploy_main_only.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 웹과 AI 서버(Vercel 프로젝트 `4sight`)의 배포를 GitHub Actions의 `--prebuilt` 배포에서 **Vercel Git 연동**으로 바꿨습니다.
+    - 루트 `vercel.json`: 빌드 명령(`set_login_key.py -`), 출력 폴더 `apps/web`, 서버 함수 `api/index.py`, 재작성 규칙, `ignoreCommand`(운영 배포일 때만 빌드)
+    - `api/index.py`: `apps/server/src/main.py`의 앱을 불러 오는 서버 함수 진입점. 루트 `requirements.txt`, `.python-version`
+    - `set_login_key.py`: 인자가 `-`면 빌드 환경 변수에서 공개 키를 읽음
+    - `deploy-vercel.yml`: 배포하지 않고 AI 서버 테스트만
+    - 삭제: `apps/web/vercel.json`(루트로 이동), `add_server_to_web.py`(복사 단계 불필요)
+
+    **왜 바꿨나**
+    `--prebuilt` 배포는 Vercel 대시보드에서 Redeploy할 수 없어, 환경 변수(Gemini 키)를 고쳐도 반영하려면 Actions를 돌려야 했습니다. 그마저 `apps/web/vercel.json`(커밋 1040a99) 때문에 `main` 수동 배포가 실패 중이었습니다. 이제 배포는 두 가지뿐입니다: `main`이 바뀔 때 자동, 그리고 대시보드 Redeploy.
+- 미확인
+    - | 4 | Vercel이 `api/`를 함수로 잡고 빌드가 성공 | 병합 후 첫 배포 | 미확인 |
+    - | 5 | `/ai/status`가 켜짐, 대시보드 Redeploy 동작 | 병합 후 확인 | 미확인 |

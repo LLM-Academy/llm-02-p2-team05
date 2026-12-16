@@ -210,26 +210,20 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 ## 웹 배포 (Vercel)
 
-- `.github/workflows/deploy-vercel.yml`이 `apps/web/`을 Vercel에 올립니다. Vercel GitHub 연동은 조직 소유자의 앱 설치 승인이 필요해서, 대신 GitHub Actions에서 Vercel CLI를 씁니다 (Vercel 문서 "Deploying from CLI": `vercel pull` → `vercel build` → `vercel deploy --prebuilt`).
+- 브랜드 웹(`apps/web/`)과 AI 서버(`apps/server/`)는 한 Vercel 프로젝트(`4sight`)에 **Vercel Git 연동**으로 올립니다. 루트 `vercel.json`이 설정을 가집니다: 빌드 명령(`set_login_key.py -`로 로그인 공개 키를 넣음), 출력 폴더 `apps/web`, 서버 함수 `api/index.py`(`apps/server/src/main.py`의 앱을 불러 옴), `ignoreCommand`(운영 배포일 때만 빌드).
 
 | 언제 | 무엇을 | 결과 |
 | --- | --- | --- |
-| `dev`로 가는 PR에서 `apps/web/`이 바뀔 때 | AI 서버 테스트만 | 미리보기 배포는 하지 않음 (Vercel 무료 플랜 하루 배포 100회 한도, 2026-12-16). 안경원 웹(`deploy-optical.yml`)도 PR에서는 건너뜀 |
-| `main`에 `apps/web/`이 들어올 때 | 운영 배포 | 고정 주소 갱신 |
-| 자동 승격 직후 | 운영 배포를 직접 실행 | 봇의 push는 다른 워크플로를 깨우지 않기 때문 |
-| Actions 탭에서 `Run workflow` | `main`이면 운영, 그 밖은 미리보기 | |
+| `main`이 바뀔 때 (자동 승격 포함) | Vercel이 직접 빌드해 운영 배포 | 고정 주소 갱신 |
+| Vercel 대시보드 Deployments의 **Redeploy** | 같은 코드로 다시 빌드·배포 | 환경 변수를 바꾼 뒤 적용할 때 |
+| PR·`main`이 아닌 브랜치 | 빌드하지 않음 | 무료 플랜 하루 배포 100회 한도 (2026-12-16) |
 
-- fork에서 온 PR은 Secrets를 받지 못해 배포하지 않습니다. 팀원은 이 저장소 안에서 브랜치를 만들어 작업합니다.
-- Root Directory(`apps/web`)와 빌드 설정은 Vercel 프로젝트 설정에서 정하고, 워크플로는 `vercel pull`로 가져옵니다.
-- 미리보기 주소는 Vercel 프로젝트의 Deployment Protection 설정에 따라 Vercel 로그인을 요구할 수 있습니다. `[확인 필요]`
-- LLM API 키 같은 비밀 값은 Vercel 프로젝트 환경 변수에 넣습니다. 저장소와 `apps/web/` 코드에는 넣지 않습니다.
-- 필요한 설정 (저장소 관리자가 1회): Settings > Secrets and variables > Actions에 아래 세 값을 등록합니다.
-  - `VERCEL_TOKEN`: Vercel Account Settings > Tokens에서 만든 토큰 (프로젝트가 있는 팀 범위, 만료일 지정)
-  - `VERCEL_ORG_ID`: Vercel 팀 Settings > General의 Team ID (`team_…`)
-  - `VERCEL_PROJECT_ID`: Vercel 프로젝트 Settings > General의 Project ID (`prj_…`)
-- 조직 소유자가 Vercel GitHub 앱을 승인하면 Git 연동으로 바꿀 수 있습니다. 그때는 이 워크플로를 지워 배포가 두 번 되지 않게 합니다.
-
-- AI 서버(`apps/server/`)도 같은 워크플로가 웹과 같은 Vercel 프로젝트에 함께 올립니다. 순서: [apps/server/README.md](../apps/server/README.md#배포-vercel)
+- `.github/workflows/deploy-vercel.yml`은 배포하지 않고 AI 서버 테스트만 합니다.
+- Vercel 프로젝트 설정 (1회, 사람이 함): Settings > Git에 이 저장소 연결, Production Branch `main`, Root Directory는 비움(저장소 루트), Framework Preset `Other`, Build/Output/Install 명령은 비움(`vercel.json`이 정함), Ignored Build Step은 `Automatic`. 조직 소유자의 Vercel GitHub 앱 승인이 필요합니다.
+- 안경원 웹(`deploy-optical.yml`)과 관리자 앱(`deploy-admin.yml`)은 지금처럼 Actions에서 Vercel CLI로 올립니다.
+- LLM API 키 같은 비밀 값은 Vercel 프로젝트 환경 변수에 넣습니다. 저장소와 `apps/web/` 코드에는 넣지 않습니다. 값을 바꾼 뒤에는 Redeploy해야 적용됩니다.
+- 새 최상위 폴더 `api/`는 Vercel이 서버 함수를 루트의 `api/`에서만 찾아서 둔 것입니다 `[결정 필요]` (팀 확인).
+- 순서: [apps/server/README.md](../apps/server/README.md#배포-vercel)
 
 ## 이슈
 
