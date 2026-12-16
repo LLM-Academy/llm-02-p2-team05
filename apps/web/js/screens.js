@@ -352,6 +352,7 @@ let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: �
 const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
 let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
 function askBody() {
+  if (typeof chatActive === "function" && chatActive()) return `<div class="ws-box">${asksHTML(true)}</div>`; // 대화방 화면 (chat.js)
   // 왼쪽: 대화 목록 (안경원별, 도매몰). 오른쪽: 고른 곳의 문의
   const shops = [...new Map(MK.asks.filter((x) => (x.kind || "shop") === "shop").map((x) => [x.shop_id, x])).values()];
   const mallN = MK.asks.filter((x) => x.kind === "mall").length;
@@ -369,9 +370,9 @@ function talkPage() {
   const replies = MK.asks.filter((x) => x.replied_at).length, fresh = newAsks();
   const badge = (n, label) => (n ? ` <b class="ws-badge" aria-label="${label} ${n}건">${n}</b>` : "");
   const tab = (k, t, n, label) => `<button type="button" class="ws-tab${talkTab === k ? " on" : ""}" data-talk="${k}" aria-pressed="${talkTab === k}">${t}${badge(n, label)}</button>`;
-  return `<div class="head"><h1>안경원 소통</h1></div><div class="ws-tabs" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", replies, "답장")}${tab("asks", "받은 문의", fresh, "새 문의")}</div>${talkBody()}`;
+  return `<div class="head"><h1>안경원 소통</h1></div><div class="ws-tabs" role="group" aria-label="안경원 소통 나눠 보기">${tab("sent", "보낸 제작물", replies, "답장")}${tab("asks", "받은 문의", fresh, "새 문의")}${tab("promo", "홍보 결과", 0, "")}${tab("sales", "판매 현황", 0, "")}</div>${talkBody()}`;
 }
-function talkBody() { return talkTab === "asks" ? askBody() : sentBody(); }
+function talkBody() { return talkTab === "asks" ? askBody() : talkTab === "promo" && typeof promoHTML === "function" ? promoHTML() : talkTab === "sales" && typeof salesHTML === "function" ? salesHTML() : sentBody(); }
 function sentGallery() { return `${wsHead("보낸 제작물")}${sentBody()}`; }
 function sentBody() {
   const list = sentList();

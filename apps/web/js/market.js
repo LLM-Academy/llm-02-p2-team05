@@ -62,6 +62,7 @@ async function loadShops() {
 
 // 로그인한 사람이 바뀌거나 관련 화면을 열 때 부릅니다. 30초 안에는 다시 묻지 않습니다.
 async function loadMarket(force) {
+  if (typeof chatLoad === "function") chatLoad(force); // 대화방(chat.js)도 함께 읽음
   if (demo) { if (MK.state !== "ok") MK = demoMarket(); return; }
   if (!sb || !USER || role() !== "maker" || MK.state === "wait" || (!force && Date.now() - MK.at < 3e4)) return;
   const id = USER.id, now = { ...MK, state: "wait" };
@@ -81,11 +82,11 @@ async function loadMarket(force) {
   paintMarket();
 }
 const noteMap = (rows) => Object.fromEntries((Array.isArray(rows) ? rows : []).map((n) => [n.inquiry_id || n.id, { summary: n.summary || "", priority: n.priority ?? null, urgency: n.urgency || "unknown", intent: n.intent || {} }]));
-function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; }
+function clearMarket() { MK = { ...NO_MARKET }; askOpen = askErr = ""; if (typeof clearChat === "function") clearChat(); if (typeof clearPromo === "function") clearPromo(); if (typeof clearSales === "function") clearSales(); }
 // 전체를 다시 그리면 적던 글이 사라지므로, 이 파일이 맡은 칸만 다시 그립니다.
 function paintMarket() {
   const asks = $("#asks");
-  if (asks) asks.outerHTML = asksHTML(asks.dataset.page === "1");
+  if (asks) { asks.outerHTML = asksHTML(asks.dataset.page === "1"); if (typeof hydrateChatImages === "function") hydrateChatImages(); }
   const tab = document.querySelector('.side [data-mg="asks"] strong');
   if (tab) tab.innerHTML = asksLabel();
 }
@@ -94,7 +95,7 @@ const marketNote = () => ({ none: "안경원과 주고받는 기능을 준비하
 const retryHTML = () => (MK.state === "fail" ? `<p class="acts"><button type="button" class="sub" data-mk="retry">다시 시도</button></p>` : "");
 
 /* 받은 문의 */
-const newAsks = () => MK.asks.filter((x) => !x.seen_at).length;
+const newAsks = () => (typeof chatActive === "function" && chatActive() ? chatUnread() : MK.asks.filter((x) => !x.seen_at).length); // 대화방이 준비되면 그쪽의 안 읽은 수
 const asksLabel = () => `받은 문의${newAsks() ? ` <em class="ask-n">${newAsks()}<span class="sr">개 새 문의</span></em>` : ""}`;
 const askState = (x) => (x.replied_at ? "done" : x.seen_at ? "seen" : "new");
 const ASK_STATE = { new: "새 문의", seen: "답장 전", done: "답장함" };
@@ -119,6 +120,7 @@ async function digestAsks() {
   digestBusy = false; paintMarket();
 }
 function asksHTML(page = false) {
+  if (typeof chatActive === "function" && chatActive()) return chatAsksHTML(page); // 새 대화방 화면 (chat.js). 아직 준비 전이면 아래 옛 목록
   const n = newAsks(), count = (k) => askRows().filter((x) => askState(x) === k).length;
   const byPri = (a, b) => (MK.notes?.[a.id]?.priority ?? 9) - (MK.notes?.[b.id]?.priority ?? 9); // 정리한 문의는 우선순위 순, 나머지는 받은 순서 그대로
   const rows = Object.keys(MK.notes || {}).length ? [...askRows()].sort(byPri) : askRows();
