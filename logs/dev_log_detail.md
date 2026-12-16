@@ -6342,3 +6342,11 @@
     - 안경원이 견적서에 수락·수정 요청(내용 필수)·거절로 답함 (`quote_reply`), 브랜드 화면에 답이 보임
     - 문의 카드에 안경원 이름·담당자 이름을 서버 트리거가 채워 브랜드 카드에 표시
     - SQL: `apps/server/sql/quote_v1.sql` (chat_v1 뒤에 실행). 설계: `docs/plan/20261217_quote_docs_design_v1.md`
+
+### [#426](https://github.com/LLM-Academy/llm-02-p2-team05/pull/426) fix/서버: 카드 이름 트리거 함수의 호출 권한 회수
+
+- `so-jung0729` · `fix/server-quote-trigger-revoke` → `dev` · 01:08 병합 · 파일 2개 · +16 −0
+- 대화 기록: [20261217_quote_trigger_revoke.md](conversations/20261217_quote_trigger_revoke.md)
+- 변경 내용
+
+    - `quote_v1.sql`에 `messages_card_who()` 호출 권한 회수 한 줄 추가 (#425 병합 때 빠진 것). 운영 DB에는 이미 같은 내용을 적용함.

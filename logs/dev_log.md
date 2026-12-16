@@ -405,3 +405,4 @@
 | 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 문구를 제품 중심으로, 길이 제한 없이 | [#423](https://github.com/LLM-Academy/llm-02-p2-team05/pull/423) | [20261216_dalion_copy_prompt.md](conversations/20261216_dalion_copy_prompt.md) |
 | 2026-12-17 | `so-jung0729` | fix/관리자: 홈 뼈대를 먼저 보이고 지금 움직이는 상태 추가 | [#424](https://github.com/LLM-Academy/llm-02-p2-team05/pull/424) | [20261216_admin_first_paint.md](conversations/20261216_admin_first_paint.md) |
 | 2026-12-17 | `so-jung0729` | feat/채팅: 견적서·확정서 보내기, 안경원 답하기, 카드에 안경원 이름 추가 | [#425](https://github.com/LLM-Academy/llm-02-p2-team05/pull/425) | [20261217_quote_docs.md](conversations/20261217_quote_docs.md) |
+| 2026-12-17 | `so-jung0729` | fix/서버: 카드 이름 트리거 함수의 호출 권한 회수 | [#426](https://github.com/LLM-Academy/llm-02-p2-team05/pull/426) | [20261217_quote_trigger_revoke.md](conversations/20261217_quote_trigger_revoke.md) |
