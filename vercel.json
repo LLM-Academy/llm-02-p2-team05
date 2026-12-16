@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 .github/scripts/set_login_key.py -",
+  "outputDirectory": "apps/web",
+  "ignoreCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then exit 1; else exit 0; fi",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{docs,presentation,logs,archive,.github,.claude,apps/admin,apps/optical,apps/web/css,apps/web/js,apps/web/templates,apps/web/tests,apps/server/tests,apps/server/sql}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/ai/(.*)", "destination": "/api/index" },
+    { "source": "/health", "destination": "/api/index" }
+  ]
+}

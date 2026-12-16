@@ -127,7 +127,7 @@
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
-- Vercel 배포는 GitHub Actions에서 Vercel CLI로 합니다 (`.github/workflows/deploy-vercel.yml`). 조직 소유자 승인이 필요한 Vercel GitHub 연동은 쓰지 않습니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
+- 브랜드 웹과 AI 서버는 Vercel Git 연동이 배포합니다: `main`이 바뀔 때만 Vercel이 직접 빌드해 운영에 올리고, Vercel 대시보드의 Redeploy도 됩니다 (루트 `vercel.json`, `api/index.py`, 2026-12-17 바꿈, 실제 Vercel 빌드는 `[미확인]`). 안경원·관리자 웹은 GitHub Actions의 Vercel CLI입니다. 자세한 규칙: [docs/git-convention.md "웹 배포 (Vercel)"](docs/git-convention.md#웹-배포-vercel)
 - `apps/web/public/` 폴더는 만들지 않습니다. Vercel 프로젝트 설정이 `public/`이 있으면 그 폴더만 배포해서 첫 화면이 404가 됩니다 (2026-12-09 확인). 로고·파비콘 PNG는 `apps/web/assets/`에 두고, 브라우저가 자동으로 찾는 `favicon.ico`만 `apps/web/` 바로 아래에 둡니다.
 - 문서 목록과 미리보기: [docs/README.md](docs/README.md#주요-문서)
 

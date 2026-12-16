@@ -11,7 +11,7 @@ from src.agent import llm
 from src.agent.files import small_jpeg
 
 ROOT = Path(__file__).resolve().parents[2]
-# 배포할 때는 web 폴더가 없어, add_server_to_web.py가 models/로 복사해 둡니다.
+# apps/server/models/가 있으면 그것을, 없으면 apps/web/assets/models/를 씁니다 (Vercel은 저장소 전체로 빌드해 둘 다 가능).
 MODELS = ROOT / "models" if (ROOT / "models").exists() else ROOT.parent / "web" / "assets" / "models"
 WOMEN, TEENS = "1357", "78"  # 모델 1, 3, 5, 7은 여성, 7과 8은 10대
 # 10대는 상황이 바뀌어도 늘 학생다운 옷을 입습니다.
