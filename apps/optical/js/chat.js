@@ -1,0 +1,148 @@
+// 제안·문의 페이지의 '대화'와 '홍보' 구역. 브랜드와 주고받은 글·문의 카드(대화)와 브랜드가 보낸 홍보(이미지·HTML·첨부)를 나눠 보여 줍니다.
+// 표와 함수는 apps/server/sql/chat_v1.sql. 남이 적은 값은 모두 esc(), 홍보 HTML은 스크립트가 막힌 칸막이(sandbox) 안에서만 보입니다.
+const NO_CHAT = { state: "idle", convs: [], msgs: {}, open: "", draft: {}, err: "", busy: false, promoOpen: "" }; // state: idle, wait, ok, none(함수 없음), fail
+let CT = { ...NO_CHAT };
+const clearChat = () => { CT = { ...NO_CHAT, msgs: {}, draft: {} }; PROMO_TRIED.clear(); };
+const chatRooms = () => (CT.state === "ok" ? CT.convs : []);
+const clockOf = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" }); };
+const sizeOf = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`);
+const mdOf = (s) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? `${+m[1]}/${+m[2]}` : ""; };
+const CARD_NAME = { sample: "샘플 문의", order: "본 주문", terms: "가격·조건 확인" };
+const DELIV_NAME = { courier: "택배", visit: "방문 수령", any: "상관없음" };
+const PURPOSE_NAME = { display: "진열용", customer: "손님 착용용", review: "검토용" };
+const CONTACT_NAME = { phone: "전화", sms: "문자", email: "이메일" };
+
+// 예시 안경원(?demo)용 지어낸 대화
+function demoChat() {
+  const ago = hoursAgo;
+  const card = { type: "sample", product_id: "G04", item: "예시 모델 D", color: "C1, C2", colors: ["C1", "C2"], ship_to: "동네 A 예시로 1, 1층", purpose: "display", qty: 2, want_date: "2026-12-24", asap: false, area: "동네 A", delivery: "courier", traits: { ages: ["middle"], price: "high", styles: [] }, contact_method: "phone", contact: "010-0000-0000" };
+  return { state: "ok", err: "", busy: false, draft: {}, open: "", promoOpen: "",
+    convs: [{ conversation_id: "c1", other_id: "m1", other_name: "예시 공장 나", last_kind: "text", last_body: "샘플은 이번 주에 보내 드리겠습니다", last_at: ago(2), unread: 2 }],
+    msgs: { c1: [
+      { id: "a1", sender_role: "shop", kind: "inquiry_card", body: "[샘플 문의] 예시 모델 D · C1, C2 샘플 2개", payload: card, created_at: ago(30), read_at: ago(28), files: [] },
+      { id: "a1b", sender_role: "shop", kind: "text", body: "납기가 어떻게 되나요?", payload: {}, created_at: ago(29.9), read_at: ago(28), files: [] },
+      { id: "a2", sender_role: "maker", kind: "text", body: "샘플은 이번 주에 보내 드리겠습니다", payload: {}, created_at: ago(2), read_at: null, files: [] },
+      { id: "a3", sender_role: "maker", kind: "promo", body: "", payload: { title: "겨울 신제품 안내", html: '<h2>겨울 신제품</h2><p>가벼운 티타늄 테를 소개합니다.</p><script>window.top.__x=1<\/script>', catalog_link: "https://example.com/catalog", pdf_link: null }, created_at: ago(5), read_at: null, files: [{ id: "f1", name: "catalog.pdf", path: "promo/m1/x.pdf", mime: "application/pdf", size_bytes: 204800 }] }] } };
+}
+const ctCall = async (fn, args) => { try { return await sb.rpc(fn, args); } catch (error) { return { error }; } };
+async function loadChat(force) {
+  if (demo) { if (CT.state !== "ok") CT = demoChat(); return; }
+  if (!sb || !USER || !joined() || CT.state === "wait" || (CT.state !== "idle" && !force)) return;
+  const id = USER.id, keep = CT.state === "ok";
+  if (!keep) CT.state = "wait";
+  const r = await ctCall("chat_list", {});
+  if (USER?.id !== id) return;
+  CT = r.error ? { ...CT, state: CHAT_MISSING.includes(r.error.code) ? "none" : "fail" } : { ...CT, state: "ok", convs: r.data || [] };
+  paintMall();
+}
+async function loadRoom(id) {
+  if (demo) return;
+  const r = await ctCall("chat_messages", { p_conv: id, p_limit: 100 });
+  if (r.error) CT.err = "대화를 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요."; else CT.msgs[id] = r.data || [];
+}
+async function markRead(id, ids) { // 열어 본 글을 읽음으로 (브랜드가 보낸 글만, 서버가 한 번 더 거릅니다)
+  const room = CT.convs.find((c) => c.conversation_id === id), list = (CT.msgs[id] || []).filter((m) => ids.includes(m.id) && m.sender_role === "maker" && !m.read_at);
+  if (!list.length) return;
+  if (!demo && (await ctCall("chat_mark_read", { p_ids: list.map((m) => m.id) })).error) return;
+  const now = new Date().toISOString();
+  list.forEach((m) => { m.read_at = now; });
+  if (room) room.unread = Math.max(0, (Number(room.unread) || 0) - list.length);
+}
+const isPromo = (m) => m.kind === "promo";
+async function openRoom(id) {
+  CT.open = id; CT.err = ""; paintMall();
+  await loadRoom(id);
+  if (CT.open !== id) return;
+  await markRead(id, (CT.msgs[id] || []).filter((m) => !isPromo(m)).map((m) => m.id)); // 홍보는 따로 열어야 읽음
+  paintMall();
+}
+async function sendReply(id) {
+  const text = (CT.draft[id] || "").trim();
+  if (!text || CT.busy) return;
+  CT.busy = true; CT.err = ""; paintMall();
+  if (demo) { (CT.msgs[id] ||= []).push({ id: `d${Date.now()}`, sender_role: "shop", kind: "text", body: text, payload: {}, created_at: new Date().toISOString(), read_at: null, files: [] }); CT.draft[id] = ""; }
+  else {
+    const r = await ctCall("chat_send", { p_conv: id, p_kind: "text", p_body: text, p_payload: {}, p_files: [] });
+    if (r.error) CT.err = "보내지 못했습니다. 잠시 뒤 다시 눌러 주세요."; else { CT.draft[id] = ""; await loadRoom(id); }
+  }
+  CT.busy = false; paintMall();
+}
+async function fileUrl(path) { // 비공개 파일은 60초짜리 링크로만 받습니다
+  if (demo || !sb) return "";
+  const { data, error } = await sb.storage.from("chat-files").createSignedUrl(path, 60);
+  return error ? "" : data?.signedUrl || "";
+}
+// 홍보 구역은 열 때 방마다 글을 읽어 옵니다 (홍보만 골라 보여 줌)
+const PROMO_TRIED = new Set(); // 한 방은 한 번만 읽어 봄 (실패해도 다시 읽지 않음. 그리기가 끝없이 되풀이되지 않게)
+async function loadPromos() {
+  if (demo) return;
+  const todo = CT.convs.filter((c) => !CT.msgs[c.conversation_id] && !PROMO_TRIED.has(c.conversation_id));
+  if (!todo.length) return;
+  todo.forEach((c) => PROMO_TRIED.add(c.conversation_id));
+  await Promise.all(todo.map((c) => loadRoom(c.conversation_id)));
+  paintMall();
+}
+const promosOf = () => CT.convs.flatMap((c) => (CT.msgs[c.conversation_id] || []).filter(isPromo).map((m) => ({ ...m, room: c.conversation_id, from: c.other_name }))).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+const unreadPromos = () => promosOf().filter((m) => !m.read_at).length;
+const roomUnread = (c) => Math.max(0, (Number(c.unread) || 0) - (CT.msgs[c.conversation_id] || []).filter((m) => isPromo(m) && !m.read_at).length); // 홍보는 홍보 구역에서 셈
+const talkUnread = () => CT.convs.reduce((n, c) => n + roomUnread(c), 0);
+
+/* 그리기 */
+function filesList(m) {
+  const fs = m.files || [];
+  return fs.length ? `<ul class="ct-files">${fs.map((f) => `<li>${String(f.mime).startsWith("image/") ? `<img data-ct-img="${esc(f.path)}" alt="${esc(f.name)}" hidden>` : ""}<button type="button" class="back-btn" data-ct="file" data-path="${esc(f.path)}">${esc(f.name)} 받기 <small>${sizeOf(Number(f.size_bytes) || 0)}</small></button></li>`).join("")}</ul>` : "";
+}
+function cardView(m) {
+  const p = m.payload || {}, row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
+  const tr = typeof traitsLine === "function" ? traitsLine(p.traits) : "";
+  return `<div class="ct-card"><b>[${esc(CARD_NAME[p.type] || "문의")}] ${esc(p.item || p.product_id || "")}${p.color ? ` · ${esc(p.color)}` : ""}</b><dl>${row(p.type === "sample" ? "샘플 개수" : "수량", p.qty ? `${Number(p.qty)}${p.type === "sample" ? "개" : "장"}` : "")}${row("받고 싶은 날짜", p.asap ? "빠를수록 좋음" : esc(mdOf(p.want_date)))}${row("업체 위치", esc(p.area))}${row("샘플 받을 주소", esc(p.ship_to))}${row("샘플 용도", esc(PURPOSE_NAME[p.purpose] || ""))}${row("받는 방법", esc(DELIV_NAME[p.delivery]))}${row("업체 특성", esc(tr))}${row("연락", p.contact ? `${esc(CONTACT_NAME[p.contact_method] || "")} ${esc(p.contact)}` : "")}${p.legacy ? row("문구", esc(m.body)) : ""}</dl>${m.deal ? `<p class="ct-deal" data-st="${esc(m.deal.status)}">${m.deal.status === "won" ? `성사 · ${Number(m.deal.qty)}장` : "불발"}</p>` : ""}</div>`;
+}
+function bubble(m) {
+  const mine = m.sender_role === "shop";
+  const body = m.kind === "inquiry_card" ? cardView(m) : `${m.body ? `<p class="ct-text">${esc(m.body)}</p>` : ""}${filesList(m)}`;
+  const seen = mine ? `<span class="ct-read${m.read_at ? " on" : ""}">${m.read_at ? `읽음 ${clockOf(m.read_at)}` : "안읽음"}</span>` : "";
+  return `<li class="ct-m ${mine ? "me" : "you"}"><div class="ct-bub">${body}</div><small>${dayOf(m.created_at)} ${clockOf(m.created_at)} ${seen}</small></li>`;
+}
+function talkList() {
+  if (CT.state !== "ok") return `<p class="peek">${{ idle: "불러오는 중입니다.", wait: "불러오는 중입니다.", fail: "불러오지 못했습니다.", none: "대화 기능을 준비하고 있습니다." }[CT.state]}</p>`;
+  if (!CT.convs.length) return `<p class="peek">아직 주고받은 대화가 없습니다. 안경 상세에서 문의 카드를 보내 보세요.</p>`;
+  const room = CT.convs.find((c) => c.conversation_id === CT.open), msgs = room && CT.msgs[room.conversation_id];
+  const list = `<ul class="ct-rooms">${CT.convs.map((c) => `<li><button type="button" class="ct-room${CT.open === c.conversation_id ? " on" : ""}" data-ct="room" data-id="${esc(c.conversation_id)}" aria-pressed="${CT.open === c.conversation_id}"><b>${esc(c.other_name || "브랜드")}</b><small>${esc(c.last_body)}</small>${roomUnread(c) ? `<em>${roomUnread(c)}<span class="sr">개 안 읽음</span></em>` : ""}</button></li>`).join("")}</ul>`;
+  const talk = (msgs || []).filter((m) => !isPromo(m));
+  const thread = room ? `<section class="ct-thread" aria-label="${esc(room.other_name)}와의 대화"><h2>${esc(room.other_name)}</h2>${CT.err ? `<p class="error" role="alert">${esc(CT.err)}</p>` : ""}${msgs ? (talk.length ? `<ol class="ct-msgs">${talk.map(bubble).join("")}</ol>` : `<p class="peek">아직 주고받은 글이 없습니다.</p>`) : `<p class="peek">불러오는 중입니다.</p>`}
+    <form class="ct-form" data-ct-form="${esc(room.conversation_id)}"><label class="sr" for="ct-text">답장</label><textarea id="ct-text" data-ct-draft="${esc(room.conversation_id)}" maxlength="4000" placeholder="브랜드에 보낼 글">${esc(CT.draft[room.conversation_id] || "")}</textarea><button type="submit" class="main"${CT.busy ? " disabled" : ""}>${CT.busy ? "보내는 중..." : "보내기"}</button></form></section>` : `<p class="peek">브랜드를 고르면 주고받은 문의와 글이 보입니다.</p>`;
+  return `<div class="ct-split">${list}${thread}</div>`;
+}
+const httpsUrl = (u) => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+function promoList() {
+  if (CT.state !== "ok") return talkList();
+  const list = promosOf();
+  if (!list.length) return `<p class="peek">브랜드가 보낸 홍보가 아직 없습니다.</p>`;
+  return `<ul class="ct-promos">${list.map((m) => {
+    const p = m.payload || {}, on = CT.promoOpen === m.id;
+    const link = (u, t) => (httpsUrl(u) ? `<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : "");
+    return `<li class="ct-promo${m.read_at ? "" : " new"}"><button type="button" class="ct-ph" data-ct="promo" data-id="${esc(m.id)}" data-room="${esc(m.room)}" aria-expanded="${on}"><b>${esc(p.title || "홍보")}</b><small>${esc(m.from)} · ${dayOf(m.created_at)}</small>${m.read_at ? "" : pill("새 홍보", "new")}</button>
+      ${on ? `<div class="ct-pbody"><iframe sandbox="" referrerpolicy="no-referrer" title="${esc(p.title || "홍보")}" srcdoc="${esc(p.html || "")}"></iframe><p class="acts">${link(p.catalog_link, "카탈로그 보기")}${link(p.pdf_link, "PDF 보기")}</p>${filesList(m)}</div>` : ""}</li>`;
+  }).join("")}</ul>`;
+}
+async function hydrateImages() {
+  for (const img of document.querySelectorAll("img[data-ct-img]:not([src])")) { const u = await fileUrl(img.dataset.ctImg); if (u) { img.src = u; img.hidden = false; } }
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-ct]");
+  if (!b) return;
+  const { ct, id, path, room } = b.dataset;
+  if (ct === "room") openRoom(id);
+  if (ct === "promo") {
+    CT.promoOpen = CT.promoOpen === id ? "" : id; paintMall();
+    if (CT.promoOpen) { await markRead(room, [id]); paintMall(); }
+  }
+  if (ct === "file") {
+    if (demo) { CT.err = "예시 화면이라 파일을 받을 수 없습니다."; paintMall(); return; }
+    const u = await fileUrl(path);
+    if (u) window.open(u, "_blank", "noopener"); else { CT.err = "파일을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요."; paintMall(); }
+  }
+});
+document.addEventListener("input", (e) => { const t = e.target; if (t.matches?.("[data-ct-draft]")) CT.draft[t.dataset.ctDraft] = t.value; });
+document.addEventListener("submit", (e) => { const f = e.target.closest?.("[data-ct-form]"); if (f) { e.preventDefault(); sendReply(f.dataset.ctForm); } });
