@@ -2,7 +2,7 @@
 // 서버 /ai/group/{list,catalog,mail,promo/*} (apps/server/src/agent/promo.py, sql/promo_v1.sql). 카탈로그 화면(catalog.js) 아래쪽 칸에 붙습니다.
 // 순서는 사람이 누릅니다: 카탈로그 만들기 → 카탈로그 승인 → 메일 초안 만들기 → 메일 한 번에 승인 → 보내기. 메일 초안 글에는 안경원 이름이 없고, 이름은 이 화면이 시장 목록에서 붙입니다.
 // PDF는 웹 카탈로그 링크 화면의 "PDF로 저장·인쇄"로 만듭니다 (서버는 PDF 파일을 만들지 않음).
-const PGRP = { groups: null, gid: "", doc: null, drafts: null, skipped: [], busy: "", err: "", done: "", approved: { catalog: false, mail: false } };
+const PGRP = { groups: null, setId: null, gid: "", doc: null, drafts: null, skipped: [], busy: "", err: "", done: "", approved: { catalog: false, mail: false } };
 const pgOn = () => !demo && !!sb && !!USER && role() === "maker" && AI.text;
 const pgName = (id) => MK.shops.find((s) => s.id === id)?.name || "안경원";
 const pgLocal = (sid) => DB.items.find((p) => mlId(p) === sid);
@@ -11,7 +11,7 @@ const pgPost = (path, body) => callAI("group/" + path, body);
 async function pgLoad() {
   if (PGRP.groups !== null) return;
   PGRP.groups = [];
-  try { PGRP.groups = (await pgPost("list", {})).groups; if (!PGRP.gid && PGRP.groups[0]) PGRP.gid = PGRP.groups[0].id; } catch (e) { PGRP.err = e.message; }
+  try { const out = await pgPost("list", {}); PGRP.groups = out.groups; PGRP.setId = out.set_id || null; if (!PGRP.gid && PGRP.groups[0]) PGRP.gid = PGRP.groups[0].id; } catch (e) { PGRP.err = e.message; }
   catPaint();
 }
 // 카탈로그 웹 링크: 공개 주소(https)일 때만 메일에 넣습니다 (내 컴퓨터 주소는 받는 사람이 못 엶, T5-04와 같은 이유)
@@ -43,9 +43,11 @@ const pgStep = {
   send: () => pgRun("보내는 중", async () => {
     const todo = PGRP.drafts.filter((d) => d.status === "approved"), link = pgLink(), key = `catalog:${PGRP.doc.id}`.slice(0, 60), sent = [];
     for (const d of todo) {
-      const { error } = await sb.from("proposals").insert({ shop_id: d.shop_id, brand: (DB.site.name || "브랜드").slice(0, 60), item_key: key, item: (PGRP.doc.doc.text.collection || "맞춤 제안").slice(0, 80),
-        message: (d.body_text || d.subject || "맞춤 제안").slice(0, 600), link: link || "", mail_html: d.body_html, catalog_link: link || null, pdf_link: link || null });
+      const { data: row, error } = await sb.from("proposals").insert({ shop_id: d.shop_id, brand: (DB.site.name || "브랜드").slice(0, 60), item_key: key, item: (PGRP.doc.doc.text.collection || "맞춤 제안").slice(0, 80),
+        message: (d.body_text || d.subject || "맞춤 제안").slice(0, 600), link: link || "", mail_html: d.body_html, catalog_link: link || null, pdf_link: link || null }).select("id").single();
       if (error && error.code !== "23505") throw new Error(error.message); // 23505: 이미 보낸 안경원은 건너뜀
+      // 보낼 당시의 그룹 이름을 브랜드만 보는 표에 굳혀 둠 (보낸 기록 화면용). 실패해도 보내기는 그대로
+      if (row?.id) await sb.rpc("record_proposal_group", { p_proposal: row.id, p_label: (PGRP.groups.find((x) => x.id === PGRP.gid)?.label || "").slice(0, 40), p_set: PGRP.setId }).then(() => {}, () => {});
       sent.push(d.id);
     }
     if (sent.length) await pgPost("promo/sent", { ids: sent });

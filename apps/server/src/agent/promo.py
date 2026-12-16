@@ -78,12 +78,34 @@ def ordered_products(inputs: dict) -> list[dict]:
     return sorted(inputs.get("products") or [], key=lambda p: (str(p["id"]) != lead, -total.get(str(p["id"]), 0), str(p["id"])))
 
 
-def groups(token: str) -> dict:
-    """지금 승인된 판의 그룹 목록 (읽기만, AI 없음). 안경원은 수만 돌려줍니다. "새로 들어온 곳"(unassigned)은 카탈로그를 만들 수 없어 뺍니다."""
+NEW_DAYS = 7  # 새로 들어온 곳으로 세는 기간 (group.CHECK_DAYS와 같음)
+
+
+def _new_count(members: list[dict], now) -> int:
+    """지금 그룹에 새 안경원 더하기(source=added)로 들어온 지 NEW_DAYS일 안인 구성원 수."""
+    from datetime import datetime
+    n = 0
+    for m in members:
+        try:
+            when = datetime.fromisoformat(str(m.get("added_at")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if m.get("source") == "added" and 0 <= (now - when).total_seconds() < NEW_DAYS * 86400:
+            n += 1
+    return n
+
+
+def groups(token: str, *, now=None) -> dict:
+    """지금 승인된 판의 그룹 목록 (읽기만, AI 없음). 안경원은 번호만 돌려줍니다 (이름·연락처 없음, 화면이 번호로 붙임). "새로 들어온 곳"(unassigned)은 카탈로그를 만들 수 없어 뺍니다.
+    set_id = 지금 판 번호 (보낸 기록에 적음), suggested = 아직 적용 안 한 제안 판 {id, version, input_hash} 또는 None (변경 비교는 이 id로 /compare)."""
+    from datetime import datetime, timezone
+    now = now or datetime.now(timezone.utc)
     raw = supabase.rpc_json(token, "brand_group_inputs", {})
     names = {str(p["id"]): str(p.get("name") or "") for p in raw.get("products") or []}
-    return {"groups": [{"id": g["id"], "label": g.get("label") or "", "trait": g.get("trait") or "", "lead_product_id": g.get("lead_product_id"),
-                        "lead_name": names.get(str(g.get("lead_product_id")), ""), "members": len(g.get("members") or [])}
+    return {"set_id": (raw.get("set") or {}).get("id"), "suggested": raw.get("suggested"),
+            "groups": [{"id": g["id"], "label": g.get("label") or "", "trait": g.get("trait") or "", "lead_product_id": g.get("lead_product_id"),
+                        "lead_name": names.get(str(g.get("lead_product_id")), ""), "members": len(g.get("members") or []),
+                        "shop_ids": [str(m["shop_id"]) for m in g.get("members") or []], "new_count": _new_count(g.get("members") or [], now)}
                        for g in raw.get("groups") or [] if g.get("kind") != "unassigned" and g.get("lead_product_id")]}
 
 
