@@ -158,25 +158,6 @@ def summary(facts: dict[str, str]) -> dict:
             "dropped": dropped, "checked": checked}
 
 
-KINDS = {"optician": "안경 전문", "fashion": "패션몰", "general": "종합몰"}  # 화면(screens.js의 KINDS)과 같은 키
-
-
-def kind(facts: dict[str, str], strengths: list[dict], nature: str = "") -> dict:
-    """유형(카테고리) 추천 AI: 안경 전문 / 패션몰 / 종합몰 가운데 하나를 추천합니다. 고르는 것은 대표님입니다.
-
-    기획: docs/agent/20261210_agent_plan_v3.md 4절 "입점 유형과 제품, 두 가지를 봅니다"."""
-    out = llm.ask("kind", {"facts": facts, "strengths": strengths, "nature": nature}, {
-        "pick": tuple(KINDS), "why": "이 유형을 추천하는 이유 한 줄 (50자 안쪽)", "evidence": ["facts의 이름"],
-        "others": [{"kind": tuple(KINDS), "fit": "이 유형에도 맞는 점이나 안 맞는 점 한 줄 (40자 안쪽)"}],
-    })
-    why = str(out["why"]).strip()[:100]
-    if rules.bad_line(why, facts):
-        why = ""
-    others = [{"kind": o["kind"], "fit": str(o.get("fit") or "")[:80]} for o in out["others"]
-              if o.get("kind") in KINDS and o["kind"] != out["pick"] and not rules.bad_line(str(o.get("fit") or ""), facts)]
-    return {"pick": out["pick"], "why": why, "evidence": _evidence(out, facts), "others": others[:2]}
-
-
 def _points(x) -> int:
     """AI가 준 0~100 점수. 없거나 이상하면 모름(50)."""
     try:
@@ -372,6 +353,33 @@ def copy(facts: dict[str, str], shop: dict, now: dict | None = None, note: str =
     for k in ("points", "brand", "ads"):
         result[k] = [x for x in result[k] if live(x)]
     return {"copy": result, "dropped": dropped, "checked": checked}
+
+
+def block_text(facts: dict[str, str], shop: dict, block: str, slots: dict[str, dict], note: str = "") -> dict:
+    """편집기 구역 모드 2차: 구역 하나의 글 칸만 다시 씁니다. 다른 구역과 /ai/copy의 글은 건드리지 않습니다.
+
+    slots: {칸 이름: {en, ko}}. 입력에 없는 칸은 버리고, copy와 같은 코드 검사와 검수 AI(review.py)를 거칩니다.
+    걸린 칸은 돌려주지 않아(지금 글 그대로) 화면이 그 칸을 바꾸지 않습니다."""
+    slots = {k: {"en": str(v.get("en", ""))[:240], "ko": str(v.get("ko", ""))[:240]} for k, v in slots.items() if isinstance(v, dict)}
+    out = llm.ask("block_text", {"facts": facts, "shop": rules.mask_all(shop), "block": block, "slots": slots, "request": note},
+                  {"lines": [{"slot": "입력의 칸 이름", **LINE}]}, smart=True)
+    dropped, got = [], {}
+    for x in out.get("lines", [])[:20]:
+        if not isinstance(x, dict) or x.get("slot") not in slots or x["slot"] in got:
+            continue
+        if not x.get("en") or not x.get("ko"):
+            continue
+        ev = [e for e in x.get("evidence", []) if e in facts]
+        why = rules.bad_line(f"{x['en']} {x['ko']}", facts) or ("" if ev else "근거가 없음")
+        if why:
+            dropped.append({"slot": x["slot"], "text": x["ko"], "why": why})
+            continue
+        got[x["slot"]] = {"slot": x["slot"], "en": x["en"][:240], "ko": x["ko"][:240], "evidence": ev}
+    llm.tell("rules", dropped=dropped)
+    lines = list(got.values())
+    bad, checked = review("copy", facts, [{"en": x["en"], "ko": x["ko"], "evidence": x["evidence"]} for x in lines], smart=True)
+    dropped += [{"slot": lines[i]["slot"], "text": lines[i]["ko"], "why": why} for i, why in bad.items()]
+    return {"block": block, "lines": [x for i, x in enumerate(lines) if i not in bad], "dropped": dropped, "checked": checked}
 
 
 def message(facts: dict[str, str], shop: dict) -> dict:
@@ -606,7 +614,7 @@ def shared_only(features: list[str], products: list[dict[str, str]]) -> list[str
     return [f for f in features if not any(w in f for w in partial)]
 
 
-def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "") -> dict:
+def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "", brief: dict | None = None) -> dict:
     """카탈로그 AI: 대표가 확인한 브랜드·제품 정보로 디자인(틀과 색)을 정하고 짧은 글(컬렉션 이름, 소개, 공통 강점, 제품별 한 줄)을 씁니다.
 
     기획: docs/plan/20261215_catalog_bulk_upload_v1.md"""
@@ -618,7 +626,7 @@ def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "
     }
     # part: design, text, ""(둘 다). 화면이 단계별로 나란히 부릅니다
     shape = design_shape if part == "design" else text_shape if part == "text" else {**design_shape, **text_shape}
-    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid}, shape, parts=parts)
+    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid, **({"brief": rules.mask_all(brief)} if brief else {})}, shape, parts=parts)
     out = {"tpl": "", "main": "", "accent": "", "paper": "", "why": "", "collection": "", "intro": "", "brand_line": "", "features": [], "wear": "", "lines": [], **out}
     tpl = out["tpl"] if out["tpl"] in CATALOG_TPLS else "a"
     if tpl == avoid and not note.strip():  # 다시 만들기는 다른 틀로

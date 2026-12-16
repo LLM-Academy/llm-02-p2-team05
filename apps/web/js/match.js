@@ -139,16 +139,10 @@ async function matchRun(p) {
   if (matchBusy || matchMissing(p).length) return;
   matchBusy = true; matchErr = matchOpen = matchNeed = "";
   render();
-  const base = matchInput(p), pool = matchPool(), said = {};
-  let ai = false;
-  if (AI.text && !demo) {
-    try {
-      for (let i = 0; i < pool.length; i += 50) for (const r of (await callAI("shops", { ...base, shops: pool.slice(i, i + 50).map(shopRow) })).picks) if (r.judged !== false) said[r.id] = { needs: r.needs, see: r.see, reason: r.reason, unknown: r.unknown }; // 서버는 한 번에 50곳. AI가 판단하지 못한 곳(judged:false)은 점수도 선도 만들지 않음
-      ai = true;
-    } catch (e) { matchErr = e.message; }
-  }
+  const pool = matchPool(), said = {}; // 점수는 서버 /ai/match(안경원 웹과 같은 match_results.final)만 씁니다. 옛 /ai/shops는 더 부르지 않습니다
   let srv = {};
-  if (AI.text && !demo) { try { srv = await matchServer(p, pool); } catch (e) { matchErr = matchErr || e.message; } } // 실패해도 기존 매칭 결과는 그대로 보여 줌
+  if (AI.text && !demo) { try { srv = await matchServer(p, pool); } catch (e) { matchErr = e.message; } } // 실패해도 기존 매칭 결과는 그대로 보여 줌
+  const ai = Object.keys(srv).length > 0;
   matchKeep(p, said, ai, srv);
   matchBusy = false;
   save();

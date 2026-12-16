@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -88,8 +88,9 @@ let demo = false; // 전체 화면 보기에서 쓰는 예시. 저장하지 않�
 const OLD_KIND = { mall: "general", optician: "optician", kids: "optician", select: "fashion", us: "optician", jp: "optician" };
 function oldShop(x) {
   // "set"(팔 곳이 이미 정해져 있음)은 없어진 유형입니다. 만든 글과 승인이 남도록 안경 전문으로 옮깁니다.
-  const kind = (x.kind === "set" ? "optician" : x.kind) || OLD_KIND[x.shop] || "";
-  return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "type" } : {}) };
+  const old = (x.kind === "set" ? "optician" : x.kind) || OLD_KIND[x.shop] || "", kind = old && ONLY_KIND; // 유형은 안경 전문 하나만 남았습니다
+  if (old && old !== ONLY_KIND && x.vers?.[ONLY_KIND]) { const { [ONLY_KIND]: mine, ...rest } = x.vers; return { ...mine, vers: { ...rest, [old]: kvSnap(x) }, kind, step: x.step === "type" ? "page" : x.step }; } // 안경 전문 장이 따로 있으면 그것을 보는 장으로
+  return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "info" } : {}) };
 }
 function loadDB() {
   DB = { items: [fresh()], at: 0, brand: {}, site: {}, sent: [], send: null };
@@ -121,7 +122,7 @@ const pageKey = (p = S) => infoKey(p) + JSON.stringify([{ ...p.page, design: 0, 
 const confirmed = (p = S) => p.okInfo === infoKey(p);
 const approved = (p = S) => confirmed(p) && p.okPage === pageKey(p);
 // 홍보물은 유형을 고른 뒤에 엽니다. 보내기는 승인한 뒤에 (send_flow.js)
-const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && (step === "type" || !!S.kind));
+const canOpen = (step) => ["form", "info"].includes(step) || (hasMinimum() && confirmed() && true);
 const newProduct = () => ({ ...fresh(), a: { ...DB.brand } });
 const noKind = (p = S) => p.extra.filter((x) => !x.kind).length; // 종류를 고르지 않은 사진 수
 const started = (p) => p.a.photo !== undefined || p.a.name !== undefined;
@@ -245,8 +246,9 @@ function go(step) {
   if (!canOpen(step)) step = "info";
 
   if (step !== "page") DT.edit = false;
-  // 첫 상세페이지는 유형을 묻지 않고 가장 잘 맞는 곳으로 바로 만듭니다. 다른 유형은 만든 뒤에 더합니다
-  if (step === "type" && !demo && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [bestKind(S)]);
+  // 유형을 고르지 않습니다: 상세페이지가 아직 없으면 안경 전문 한 장을 바로 만들어 엽니다
+  if (["type", "page"].includes(step) && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [ONLY_KIND]);
+  if (step === "type") step = "page";
   view = null; S.step = step; error = ""; picked = [];
   if (step === "info") next();
   render();
@@ -430,7 +432,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
@@ -646,7 +648,7 @@ if (location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.okPage = pageKey();
   kvDemo(demoScreen); sfDemo(demoScreen);
-  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else render();
 }

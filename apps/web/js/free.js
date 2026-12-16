@@ -31,11 +31,11 @@ function freeParts(coming = []) {
   put("contact_title", "Request a sample", "샘플 문의");
   raw("contact", a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "Email address needed", "문의할 이메일 주소", true);
 
-  const pic = (k, src, say, need, ai) => { photos[k] = { src, say, need, ai }; };
+  const pic = (k, src, say, need, ai, asset) => { photos[k] = { src, say, need, ai, asset, kind: k.replace(/\d+$/, "") }; };
   const front = S.photo || sampleOf();
   pic("front", front, "안경 정면. 제품 전체가 보이는 대표 사진", true);
   const kinds = { wear: ["wear", "얼굴에 쓴 사진. 세로로 긺"], mood: ["mood", "분위기 사진"], a45: ["angle", "45도에서 본 안경"], side: ["side", "옆에서 본 안경"], zoom: ["zoom", "가까이 찍은 사진"], color: ["color", "색상별 사진"], case: ["case", "케이스와 구성품"] }, n = {};
-  for (const e of [...S.extra, ...coming.map((kind) => ({ kind, src: "" }))]) { const [k, say] = kinds[e.kind] || ["angle", "안경을 다른 각도에서 본 사진"]; n[k] = (n[k] || 0) + 1; pic(k + n[k], e.src, e.src ? say : `${say} ${MAKING}`, true, e.ai); }
+  for (const e of [...S.extra, ...coming.map((kind) => ({ kind, src: "" }))]) { const [k, say] = kinds[e.kind] || ["angle", "안경을 다른 각도에서 본 사진"]; n[k] = (n[k] || 0) + 1; pic(k + n[k], e.src, e.src ? say : `${say} ${MAKING}`, true, e.ai, e.asset); }
   autoCrops(3, 0.3).forEach((src, i) => pic("crop" + (i + 1), src, "정면 사진의 한 부분을 크게 자른 것"));
   return { slots, photos };
 }
@@ -99,6 +99,8 @@ function freeSections(html, parts, draft) {
     if (cls.length) el.className = cls.join(" ");
     if (hide) el.setAttribute("aria-hidden", "true");
     if (p && tag === "img") {
+      const was = from.getAttribute("data-was"); // 구역 모드: 이 자리의 사진을 바꿨으면 원래 사진은 일부러 뺀 것이라 맨 아래에 다시 붙이지 않습니다
+      if (was && /^[a-z][a-z0-9_]{0,20}$/.test(was) && was !== photo) used.add("@" + was);
       if (!hide) used.add("@" + photo);
       if (!p.src) { const d = document.createElement("div"); d.className = cls.join(" "); d.innerHTML = productImage("Product photo"); d.firstElementChild?.setAttribute("preserveAspectRatio", "xMidYMid meet"); return d; } // 사진이 없으면 그림
       el.src = p.src; el.alt = hide ? "" : p.say ? "Product photo" : "";
@@ -108,7 +110,8 @@ function freeSections(html, parts, draft) {
     if (s) {
       if (!hide) used.add(slot);
       if (slot === "contact") el.id = "contact";
-      el.innerHTML = s.html;
+      const en = from.getAttribute("data-en"), ko = from.getAttribute("data-ko"); // 구역 모드: 이 구역에서만 고친 글 (다른 구역과 글 전체는 그대로)
+      el.innerHTML = !s.box && (en || ko) ? esc(String(en || "").slice(0, 240)) + (ko ? `<span class="ko">${esc(String(ko).slice(0, 240))}</span>` : "") : s.html;
       if (hide) el.querySelector(".ko")?.remove();
       return el;
     }

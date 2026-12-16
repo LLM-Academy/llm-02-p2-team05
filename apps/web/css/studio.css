@@ -2189,3 +2189,14 @@ body[data-screen="page"] main { position: relative; }
 .ask-list details[open] .ask-pri { display: none; }
 .ask-note { margin: 0 0 10px; padding: 10px 14px; border-radius: 4px; background: #eef1f3; }
 .ask-note p { margin: 0 0 4px; font-size: 15px; } .ask-note p:last-child { margin: 0; }
+
+/* 편집기 구역 모드 2차: 구역 글·사진 고치기 (js/block_edit.js) */
+.be .be-slot, .be .be-pic { margin: 0 0 12px; padding: 8px 12px 12px; border: 1px solid var(--line); border-radius: 4px; }
+.be .be-slot label { display: grid; gap: 4px; margin-top: 6px; font-size: 14px; }
+.be .be-slot input, .be .be-ai input { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.be .be-ai { display: grid; gap: 8px; margin: 12px 0; }
+.be .be-cands { display: flex; flex-wrap: wrap; gap: 8px; }
+.be .be-cands button { display: grid; gap: 2px; width: 112px; padding: 4px; border: 2px solid transparent; border-radius: 4px; background: #f4f4f2; font: inherit; font-size: 12px; text-align: left; }
+.be .be-cands button.on { border-color: var(--accent, #14181b); }
+.be .be-cands img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.be .be-cands small.ok { color: #24543a; } .be .be-cands small.warn { color: var(--check, #8a5a00); }

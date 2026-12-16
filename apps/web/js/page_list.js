@@ -9,17 +9,15 @@ const pgState = (x) => `<span class="state${x.ok ? "" : " info"}">${x.ok ? "승�
 
 function pgNewHTML() {
   if (!PG.open) return "";
-  const list = goodsList().filter(([p]) => confirmed(p)), p = DB.items[PG.item], n = PG.ks.size;
-  const made = KINDS.filter(([k]) => p && kvHas(p, k)), rest = KINDS.filter((x) => !made.includes(x)); // 이미 만든 판매처는 단추에서 빼고 아래 한 줄로
+  const list = goodsList().filter(([p]) => confirmed(p)), p = DB.items[PG.item];
+  const made = p && kvHas(p, ONLY_KIND);
   const pics = list.map(([x, i]) => `<button type="button" class="pg-pick" data-pg="item" data-v="${i}" aria-pressed="${PG.item === i}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span>${esc(nameOf(x))}</button>`).join("");
   return `<section class="pg-new" aria-label="새로 만들기"><div><h2>제품${MUST_HTML}${list.length < goodsList().length ? " <small>정보를 확인한 제품만 나옵니다</small>" : ""}</h2><div class="pg-picks">${pics}<button type="button" class="pg-pick pg-plus" data-do="new"><span class="mn-pic">+</span>새 제품</button></div></div>
-    <div><h2>판매처${MUST_HTML} <small class="pg-sub">여러 곳을 골라도 됩니다</small></h2><div class="bf-chips">${KINDS.map(([k, t]) => { const has = p && kvHas(p, k); return `<button type="button" data-pg="ks" data-v="${k}" aria-pressed="${PG.ks.has(k)}"${has ? " disabled" : ""}>${t}${has ? " (만듦)" : ""}</button>`; }).join("")}</div></div>
-    <button type="button" class="main" data-pg="go"${p && n ? "" : " disabled"}>${!p ? "제품을 골라 주세요" : n ? `상세페이지 ${n}장 만들기` : "판매처를 골라 주세요"}</button></section>`;
+    <button type="button" class="main" data-pg="go"${p && !made ? "" : " disabled"}>${!p ? "제품을 골라 주세요" : made ? "이미 만든 제품입니다" : "상세페이지 만들기"}</button></section>`;
 }
 function pgToolsHTML(all) {
   const n = (k) => all.filter((x) => x.k === k).length;
-  return `<div class="pg-tools"><div class="bf-chips" role="group" aria-label="판매처">${[["", "전체"], ...KINDS].filter(([k]) => !k || n(k)).map(([k, t]) => `<button type="button" data-pg="kind" data-v="${k}" aria-pressed="${PG.kind === k}">${t} ${k ? n(k) : all.length}</button>`).join("")}</div>
-    <div class="pg-right"><label>정렬 <select data-pg-sort>${Object.entries(PG_SORT).map(([k, [t]]) => `<option value="${k}"${PG.sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+  return `<div class="pg-tools"><div class="pg-right"><label>정렬 <select data-pg-sort>${Object.entries(PG_SORT).map(([k, [t]]) => `<option value="${k}"${PG.sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <div class="pg-seg" role="group" aria-label="보기">${PG_VIEW.map(([v, t]) => `<button type="button" data-pg="view" data-v="${v}" aria-pressed="${PG.view === v}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PG_ICON[v]}"/></svg>${t}</button>`).join("")}</div></div></div>`;
 }
 // 카드 어디를 눌러도 고치는 화면으로
@@ -31,7 +29,7 @@ function pagesHTML() {
   if (!DB.items[PG.item] || !confirmed(DB.items[PG.item])) PG.item = -1;
   PG.open = true;
   const n = pgAll().length;
-  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품과 판매처를 고르면 판매처마다 한 장씩 만듭니다.</p>${pgNewHTML()}</div>`;
+  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품을 고르면 상세페이지를 만듭니다.</p>${pgNewHTML()}</div>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -39,14 +37,14 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const { pg, v } = b.dataset;
   if (pg === "go") {
-    const p = DB.items[PG.item], ks = KINDS.map(([k]) => k).filter((k) => PG.ks.has(k) && !kvHas(p, k));
+    const p = DB.items[PG.item], ks = p && !kvHas(p, ONLY_KIND) ? [ONLY_KIND] : [];
     if (!ks.length) return;
     DB.at = PG.item; S = p;
     Object.assign(PG, { open: false, item: -1, ks: new Set() }); return kvMake(p, ks);
   }
   const top = $("#full").scrollTop;
   if (pg === "new") PG.open = !PG.open;
-  else if (pg === "item") { PG.item = Number(v); const b = bestKind(DB.items[PG.item]); PG.ks = new Set(kvHas(DB.items[PG.item], b) ? [] : [b]); }
+  else if (pg === "item") { PG.item = Number(v); }
   else if (pg === "ks") PG.ks.has(v) ? PG.ks.delete(v) : PG.ks.add(v);
   else PG[pg] = v;
   render(); $("#full").scrollTop = top;

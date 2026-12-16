@@ -26,11 +26,13 @@ def _close_menu(page: Page) -> None:
         expect(page.locator('.side-tog[aria-expanded="true"]')).to_have_count(0)
 
 
-def _to_mail(page: Page, base: str, shop: str = "R1", goods: int = 2, photo: bool = False) -> None:
+def _to_mail(page: Page, base: str, shop: str = "R2", goods: int = 2, photo: bool = False) -> None:
     """제품 고르기 → 판매처 고르기 → 보낼 메일 확인 화면까지."""
     page.goto(base + "/?screen=send")
     page.wait_for_load_state("networkidle")
     _close_menu(page)
+    if shop.startswith("R"):  # 안경원 웹에 등록한 안경원이 없을 때의 예시 판매처(메일로 직접 보내는 곳)가 나오게 함
+        page.evaluate("() => { MK = { ...MK, shops: [] }; render(); }")
     if photo:  # 직접 올린 사진이 있는 상태 (메일 본문에 data: 그림이 들어가 임시보관함에서 cid:로 바뀜)
         src = "data:image/png;base64," + base64.b64encode(fixture("photos/frame_metal.png").read_bytes()).decode()
         page.evaluate("""(src) => {
@@ -118,7 +120,7 @@ def _decode_draft(request: dict) -> email.message.EmailMessage:
 def gmail_draft_request_shape(page: Page, base: str):
     """임시보관함 만들기 요청: 받는 사람, 한글 제목 인코딩, 본문 그림이 cid:로 붙음. 보냈다고 기록하지 않음 (done_criteria_v3 9절 15)."""
     sent = _fake_google(page)
-    _to_mail(page, base, shop="R1", photo=True)
+    _to_mail(page, base, shop="R2", photo=True)
     page.wait_for_function("typeof gm !== 'undefined' && !!gm.client", timeout=WAIT)  # 가짜 Google 도구가 불러져 로그인 창을 열 준비가 됨
     to = page.locator("#sf-to").input_value()
     subject = page.locator(".pt-subj").inner_text().strip()
@@ -182,7 +184,7 @@ def mall_proposal_once(page: Page, base: str):
     page.wait_for_load_state("networkidle")
     _close_menu(page)
     page.evaluate(FAKE_DB)
-    _pick_first_product_and_shop(page, "d15", extra="R1")  # d15 도매몰 안경원, R1 메일로 직접 보내는 판매처
+    _pick_first_product_and_shop(page, "d15", extra="R2")  # d15 도매몰 안경원, R1 메일로 직접 보내는 판매처
     step(page, "보내기 전 확인")
     page.locator('[data-sf="send"]').click()
     expect(page.get_by_role("button", name="보낸 기록 보기")).to_be_visible(timeout=WAIT)
@@ -241,7 +243,7 @@ def mail_image_public_url(page: Page, base: str):
     """메일 본문의 그림 주소: 받는 사람이 열 수 있는 공개 주소이거나 메일에 붙는 그림(data:). localhost·상대 주소가 아님."""
     if not _is_public_url(base):
         raise Skip(f"시험한 주소({urlparse(base).hostname})가 공개 주소가 아니라 건너뜀: 배포된 주소로 돌릴 때만 봄")
-    _to_mail(page, base, shop="R1", goods=2)
+    _to_mail(page, base, shop="R2", goods=2)
     pics = page.evaluate("""() => sfPicked().flatMap((x) => [...new DOMParser().parseFromString(sfMail(x).html, 'text/html').images].map((i) => [x.id, i.getAttribute('src') || '']))""")
     assert pics, "메일 본문에 그림이 하나도 없음"
     bad = [f"{shop}: {src[:80]}" for shop, src in pics if not src.startswith("data:image/") and not _is_public_url(src)]

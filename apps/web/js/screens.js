@@ -275,7 +275,7 @@ function homeHTML() {
 
 /* 메뉴: 왼쪽은 menu.js, 위쪽은 지금 만드는 제품과 순서 */
 // 만들기(제품마다). 보내기는 따로 send_flow.js
-const STEPS = [["form", "파일 올리기"], ["info", "세부 정보"], ["type", "유형 고르기"], ["page", "홍보물 확인·수정"]];
+const STEPS = [["form", "파일 올리기"], ["info", "세부 정보"], ["page", "홍보물 확인·수정"]];
 let goal = ""; // 상세페이지나 카탈로그를 눌렀지만 앞 단계가 남아 먼저 하는 중
 function goMake(kind) {
   if (!started(S)) { const i = DB.items.findIndex(started); if (i >= 0) { DB.at = i; S = DB.items[i]; } }
@@ -284,7 +284,7 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  const making = !["list", "asks", "mall", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail", "groups"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
   $(".side nav").innerHTML = menuHTML(screen);
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
@@ -621,13 +621,10 @@ const KIND_HOW = {
 };
 const KIND_GROUP = { optician: "optician", highend: "fashion", select: "fashion", fashion: "fashion", general: "general", funding: "general" }; // 서버 AI는 아직 이 세 묶음만 압니다
 const GROUP_NAME = { optician: "안경 전문", fashion: "패션몰", general: "종합몰" };
+// 유형은 고르지 않습니다: 상세페이지는 제품마다 안경 전문(안경원·도매몰) 한 장입니다. 옛 저장 데이터의 다른 유형은 불러올 때 이 값으로 옮깁니다 (studio.js oldShop)
+const ONLY_KIND = "optician";
 const KINDS = [
-  ["optician", "안경 전문", "안경원, 안경 전문 멀티브랜드"],
-  ["highend", "하이엔드 편집숍", "디자이너 브랜드 편집숍"],
-  ["select", "셀렉트숍", "국내 큐레이션 셀렉트숍"],
-  ["fashion", "패션 플랫폼", "위탁으로 입점하는 플랫폼"],
-  ["general", "종합 대형몰", "온라인 종합몰"],
-  ["funding", "펀딩 스토어", "펀딩 연계 메이커 스토어"],
+  [ONLY_KIND, "안경 전문", "안경원, 안경 전문 멀티브랜드"],
 ].map(([k, name, where]) => [k, name, where, ...KIND_HOW[KIND_GROUP[k]]]);
 /* 9. 판매처 고르기(화면은 send_flow.js): 승인한 유형에 맞는 곳을 모두 맞는 순서로 (docs/agent/20261210_agent_plan_v3.md 3-5절. 처음 기획은 최대 3곳).
    안경원 웹에 매장 정보를 적은 안경원(MK.shops)이 있으면 그곳을, 없으면 가상 판매처를 보여 줍니다.
@@ -655,8 +652,8 @@ function shopPool(kind = S.kind) {
   const real = realShops();
   return [...real, ...MALLS.filter((x) => x.kind !== "optician" || !real.length)].filter((x) => x.kind === kind);
 }
-// 규칙으로 고른 곳. AI가 고른 곳(ai.js의 aiShops)이 있으면 그 순서와 이유를 씁니다.
-function shopPicks(ai = aiShops(), kind = S.kind) {
+// 규칙으로 고른 곳 (옛 /ai/shops 답은 더 쓰지 않습니다. 안경원 순위는 match.js의 /ai/match 점수)
+function shopPicks(ai = null, kind = S.kind) {
   const w = wants(), all = shopPool(kind).map((x) => {
     const both = x.ages.filter((k) => w.ages.includes(k)), hit = { price: x.price.includes(w.price), age: both.length > 0 };
     return { ...x, both, hit, score: hit.price + hit.age };
@@ -762,18 +759,11 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
-  if (what === "kind-go") { // 고른 유형마다 한 장씩 만들고, 첫 장부터 엽니다
-    const ks = KINDS.map(([k]) => k).filter((k) => kvPick.has(k));
-    if (!ks.length) return;
-    kvPick.clear();
-    return kvMake(S, ks);
-  }
-  if (what.startsWith("kind-")) { const k = what.slice(5); kvPick.has(k) ? kvPick.delete(k) : kvPick.add(k); render(); return document.querySelector(`[data-do="${what}"]`)?.focus(); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
     if (inStop("p")) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
     say("제품 정보를 확인했습니다.");
-    if (AI.text && !demo && S.sum?.key !== kindKey()) aiSummary(); // 먼저 시작해야 유형 추천이 이 강점을 기다립니다
+    if (AI.text && !demo && S.sum?.key !== factsKey()) aiSummary();
     return go("type");
   }
   if (what === "tidy") return go("info");

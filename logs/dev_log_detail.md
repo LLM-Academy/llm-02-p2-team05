@@ -5282,3 +5282,146 @@
 
     **왜 바꿨나**
     - 그룹이 바뀐 뒤에도 이미 만든 카탈로그·메일 초안이 어긋나지 않게 하고(스냅샷 비교 + 브랜드가 하나씩 정함), 월 1회 묶기 + 주 1회 점검(AI 없음)을 완성 (`docs/agent/20261216_shop_grouping_ops_v1.md` 2·4-3절).
+
+### [#358](https://github.com/LLM-Academy/llm-02-p2-team05/pull/358) feat/웹: 그룹 단위 카탈로그와 안경원별 맞춤 메일 (C3)
+
+- `so-jung0729` · `feat/웹-catalog-mail` → `dev` · 11:23 병합 · 파일 19개 · +1316 −18
+- 대화 기록: [20261216_web_catalog_mail.md](conversations/20261216_web_catalog_mail.md)
+- 변경 내용
+
+    - **카탈로그 (그룹 단위)**: 상세페이지와 같은 길(A5 `promo_plan` → 디자인·글 `tasks.catalog`)로, **그룹의 주 카드가 카탈로그의 메시지**가 되게 함. 주 카드는 코드가 정함(구성원이 앞세우는 제품에 가장 맞는 카드로 가장 많이 꼽은 이름). 기획안 메시지에 주 카드 이름이 없으면 한 번 다시 돌고, 그래도 없으면 "○○를 찾는 매장에". `promo_docs`에 **그룹 스냅샷 다섯 칸**과 함께 저장. PDF는 웹의 "PDF로 저장·인쇄"(서버가 PDF 파일을 만들지는 않음).
+    - **메일 (C3)**: 안경원마다 **병렬**(스레드 6개), **카드마다 한 구역** "찾으시는 ○○에는 A, B"(안경원이 붙인 카드 이름 그대로, 카드당 제품 최대 2개, 이미 보낸 제품 제외), **맞는 제품이 없는 카드는 뺌**, 맞는 게 하나도 없는 안경원은 초안을 안 만듦. 코드가 고르고(구역·제품·제목 줄·사진), AI는 제목·인사·구역별 이유·맺음만 씀. `proposal_drafts`에 저장(스냅샷 다섯 칸 포함) → **카탈로그 승인 → 메일 그룹 한 번에 승인 → 보내기**(승인 안 된 초안은 못 보냄).
+    - **도매몰 받은 제안 HTML**: "카탈로그 한 권(웹 링크) + 맞춤 메일 + PDF 링크". 메일 글은 `sandbox` iframe 안에서만 보임(스크립트·이동 막힘), 링크는 https만.
+    - 화면: 브랜드 웹 카탈로그 화면 아래 "그룹으로 보내기" 칸(`apps/web/js/promo_group.js`). 그룹 화면(F5)이 웹에 아직 없어 여기서 그룹을 고름.
+    - 서버: `POST /ai/group/{list,catalog,mail,promo/approve,promo/drafts,promo/sent}`.
+
+    ### 겹치지 않게 (다른 창)
+    - **T4 창(#356)**: 견본 표지 `crossOrigin`·웹 카탈로그 링크 사진(`catalog.js`의 `catLink`, `catalog_tpl.js`)은 **고치지 않았다**. `catalog.js`는 칸 하나를 끼우는 두 줄만 더함.
+    - **T5 창(#350)**: Gmail 임시보관함 저장 코드(`send_flow.js`, `auth.js`의 gm)는 **건드리지 않았다**. 이 PR의 보내기는 도매몰 안경원(`proposals`)만이고, 메일로 직접 보내는 판매처는 기존 보내기 화면을 그대로 씀.
+- 미확인
+    - | T5-06 실제 Gmail 저장·모양 | **미확인** | 수동 한 번 (사람) |
+
+### [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기
+
+- `so-jung0729` · `refactor/서버-agent-cleanup` → `dev` · 11:36 병합 · 파일 10개 · +429 −26
+- 대화 기록: [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md)
+- 변경 내용
+
+    - **① 서버 기록**: 사람 확인에서 멈추는 실행은 `waiting_owner`(+`waiting_for`)로 끝나고(`run_agent(waits=)`: 그룹 다시 묶기 `group_approve`, 메일 초안 `mail_approve`), 사람이 [적용]·[버리기]·정리할 것·카탈로그/메일 승인을 누르면 `human` 단계(`human_action` approve·reject·edit)로 기록되고 멈춘 실행이 닫힙니다. `suggested_by` 기본값 `user`(카드·총괄은 직접 넘김). 값은 담지 않고 번호·건수 요약만.
+    - **③ 한도 확인**: 모든 AI 주소(등록 에이전트 14개 포함)가 `login` → `use_ai()` → `ai_limit_mode`·`ai_limits`를 거치고 시험 계정은 항상 test 값. **발견·수정**: AI를 안 쓰는 그룹 주소 13곳(적용·버리기·목록·카드·승인 등)도 하루 횟수를 올리고 있었음 → `login_free`(로그인만 확인)로 분리.
+    - **남은 한도 문제(이 PR에서 안 고침)**: `image_per_user_day`는 어디서도 세지 않음. `ai_calls_v13`의 `per_user constant 100`이 live 브랜드 한도(200)보다 작아 100번 뒤 호출·실행 기록이 막힘(다른 창이 같이 고치는 허용 목록 파일이라 v14 때 함께).
+
+### [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기)
+
+- `so-jung0729` · `feat/웹-editor-blocks` → `dev` · 11:36 병합 · 파일 13개 · +544 −6
+- 대화 기록: [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md)
+- 변경 내용
+
+    - 구역 줄(▲▼ 옆)에 **글**·**사진** 단추가 생겨 대화창이 열림. `data-block`이 없는 디자인(기획안 없음)은 지금처럼 구역 줄 자체가 안 나옴.
+    - **글 고치기**: 그 구역의 글 칸만 영어·한국어로 직접 고치거나, "이 구역 글만 AI로 다시 쓰기"(새 길 `POST /ai/block_text`). AI 글은 입력칸에 채워 보여 주고 사람이 "이 구역에 적용"을 눌러야 들어감. 고친 글은 구역 HTML의 `data-en`·`data-ko`에 적혀 다른 구역과 글 전체(`S.copy`)는 그대로.
+    - **사진 바꾸기**: 정면 사진과 만들어 넣은 사진 중 고름. 사진 바이트는 HTML에 안 넣고 `data-photo` 열쇠만 바꿈(원래 열쇠는 `data-was`, 안 그러면 맨 아래에 다시 붙음). A8 이력 배지(원본과 같음·다름·확인 못 함·짐작)는 `product_assets`(본인 줄 읽기)와 올릴 때 붙인 값. "다름"은 확인창.
+    - 1차 빈틈 보완: 구역 순서를 바꿔도 공유 링크용 `z`가 옛 모습이던 것을 `commitBlockDoc`으로 같이 갱신.
+    - `/ai/look`·`/ai/copy`·`/ai/design` 응답은 그대로 (코드 안 건드림).
+
+    ### 지시문 `prompts/block_text.md` (새 파일, 기존 지시문은 안 바꿈) — 응답 예시
+
+    기존 `/ai/copy` 응답은 바뀌지 않음(전/후 동일). 새 길 응답 (가짜 AI, 지어낸 값):
+
+    요청: `{"block":"hero","slots":{"lead":{"en":"Light titanium","ko":"가벼운 티타늄"},"sub":{...}},"note":"가볍게"}`
+
+    ```json
+    {"block": "hero",
+     "lines": [{"slot": "lead", "en": "Light frame for daily wear", "ko": "매일 쓰기 좋은 가벼운 안경", "evidence": ["무게"]}],
+     "dropped": [{"slot": "sub", "text": "무게 18g", "why": "숫자가 근거와 다름"}],
+     "checked": true}
+    ```
+    입력에 없는 칸 이름은 버리고, 근거 없는 줄·facts에 없는 숫자·과장은 코드가, 그 밖은 검수 AI가 뺌. 뺀 칸은 돌려주지 않아 화면이 그 칸을 바꾸지 않음. (실제 AI 문장 품질은 `[미확인]`)
+- 미확인
+    - | 5 | 고친 구역을 저장했다가 다시 열기 | 예시 화면은 저장하지 않음 | 미확인 |
+    - | 6 | SQL 운영 적용, 실제 AI 문장 품질, 운영 `product_assets` 읽기 | 총괄 창·실서버 필요 | 미확인 |
+
+### [#362](https://github.com/LLM-Academy/llm-02-p2-team05/pull/362) refactor/웹: 브랜드 웹을 새 에이전트 길로 (/ai/match, 유형 제거, A7 디자인)
+
+- `so-jung0729` · `refactor/웹-agent-switch` → `dev` · 11:48 병합 · 파일 12개 · +182 −131
+- 대화 기록: [20261216_web_agent_switch.md](conversations/20261216_web_agent_switch.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - ① 매칭: `match.js`가 옛 `/ai/shops`를 더 부르지 않고 서버 `/ai/match` 점수(`match_results.final`, 안경원 웹과 같은 값)만 씁니다. `aiShops`와 보내기 판매처의 AI 추천 호출도 걷어냈고, 판매처 목록은 안경원 매칭 결과(`matchPicks`)로 정합니다.
+    - ② 유형: `/ai/kind`와 유형 고르기 화면을 없앴습니다. 상세페이지는 제품마다 안경 전문(`ONLY_KIND`) 한 장이고, 제품 정보를 확인하면 바로 만들어집니다. `p.kind`·`p.vers` 저장 모양은 남겨 옛 데이터와 호환하고, 옛 저장 데이터의 다른 유형은 불러올 때 안경 전문으로 옮깁니다. 단계 표시줄에서 "유형 고르기"가 빠졌고, `?screen=type`은 상세페이지로 이어집니다. 제품군·분류 값(T9 `vocab.js`)은 유형과 무관해 그대로입니다.
+    - ③ 디자인: 서버 `/ai/design`은 그대로 두고, 웹이 늘 홍보 기획안(A5) `brief`를 먼저 받아 함께 보내 구역(`data-block`)이 붙은 HTML(A7)을 받습니다. 구역이 없는 답이면 안내 글을 남깁니다. 웹은 틀 이름을 더 쓰지 않습니다(서버 안의 옛 틀 선택은 F7이 지움).
+    - 시험: 새 E2E `t3_agent_path.py`(가짜 AI 서버로 지어낸 안경 하나가 매칭 → 상세페이지 → 카탈로그까지 `/ai/kind`·`/ai/shops` 없이 이어짐, `/ai/match`·기획안 `brief` 포함 `/ai/design` 호출 확인). `t3_page`(만든 상세페이지 10장 → 4장)와 `t5_mail`(판매처 R1 → R2, 안경원 목록을 비워 메일 직접 보내기 판매처가 나오게 함)은 유형이 하나가 된 예시에 맞게 고쳤습니다.
+
+    **왜 바꿨나**
+    - 서버에 새 에이전트 길(`/ai/match`, A5·A7)이 병합됐는데 웹이 옛 길을 불러, F7 창이 서버의 옛 코드를 지울 수 없었습니다.
+- 미확인
+    - | 실제 AI 서버·Supabase | 호출하지 않음 | 미확인 |
+
+### [#363](https://github.com/LLM-Academy/llm-02-p2-team05/pull/363) feat/웹: 안경원 그룹 화면 추가 (그룹·그룹 변경·보낸 기록, 예시 값)
+
+- `pmj1124` · `feat/web-shop-groups` → `dev` · 11:57 병합 · 파일 9개 · +208 −8
+- 대화 기록: [20261216_web_shop_groups.md](conversations/20261216_web_shop_groups.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    브랜드 웹 왼쪽 메뉴 보내기에 "안경원 그룹" 화면(`?screen=groups`)을 더했습니다. AI가 묶은 안경원 그룹을 제품 사진 카드로 고르고(그룹 이름 옆 ⓘ에 주 고객·특징·추천 제품), 업데이트 주기·이번 주 새 안경원·그룹 변경 확인과 적용·보낸 기록을 위쪽 탭(그룹 / 그룹 변경 / 보낸 기록)으로 봅니다. 밑줄 탭이 사이트 단추의 둥근 모서리 때문에 휘어 보이던 것을 직선으로 고쳤습니다.
+
+    **왜 바꿨나**
+    흐름을 "매칭 → 그룹 묶기 → 그룹 승인 → 카탈로그 → 메일"로 정했고, 브랜드가 AI 그룹을 보고 고르는 화면이 없었습니다. 서버 그룹 표(`shop_groups`)가 아직 없어 지금은 예시 값이고, 로그인한 실제 계정에는 "예시 그룹입니다" 안내가 나옵니다. "선택한 그룹으로 진행"은 지금의 보내기 화면으로 이어집니다.
+- 미확인
+    - | 8 | 서버 그룹 데이터를 읽는다 | 서버 표 없음 | 미확인 |
+    - | 9 | 자동 E2E 시험 | 실행하지 않음 | 미확인 |
+
+### [#364](https://github.com/LLM-Academy/llm-02-p2-team05/pull/364) refactor/서버: 웹이 안 부르는 /ai/kind 삭제
+
+- `so-jung0729` · `refactor/서버-legacy-cleanup` → `dev` · 11:57 병합 · 파일 6개 · +31 −52
+- 대화 기록: [20261216_server_kind_removal.md](conversations/20261216_server_kind_removal.md)
+- 변경 내용
+
+    서버 `/ai/kind` 삭제 (위).
+
+### [#365](https://github.com/LLM-Academy/llm-02-p2-team05/pull/365) fix/테스트: T3-04 case_names에 새 시험 이름 추가
+
+- `so-jung0729` · `fix/테스트-t3-case-names` → `dev` · 11:59 병합 · 파일 2개 · +22 −1
+- 대화 기록: [20261216_t3_case_names_fix.md](conversations/20261216_t3_case_names_fix.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/admin/sql/check_items_v1.json`의 T3-04 `case_names`에 `agent_path_match_page_catalog`를 더했습니다.
+
+    **왜 바꿨나**
+    #362에서 생긴 웹 시험 이름이 기준 목록에 없어 `test_check_frame.py::test_items_and_track_match_check_items`가 dev CI에서 실패했습니다.
+
+### [#366](https://github.com/LLM-Academy/llm-02-p2-team05/pull/366) docs/관리자: 운영 웹과 검토 기록 링크 추가
+
+- `so-jung0729` · `codex/docs-admin-web` → `dev` · 11:59 병합 · 파일 1개 · +3 −3
+- 대화 기록: 없음
+- 변경 내용
+
+    (PR 본문에 변경 내용 없음)
+
+### [#367](https://github.com/LLM-Academy/llm-02-p2-team05/pull/367) test/웹: 구역 고치기 저장 뒤 다시 열기 E2E, 점검 기준 후보, 실제 AI 3건
+
+- `so-jung0729` · `test/웹-editor-blocks-reopen` → `dev` · 12:00 병합 · 파일 3개 · +78 −1
+- 대화 기록: [20261216_web_editor_blocks_reopen.md](conversations/20261216_web_editor_blocks_reopen.md)
+- 변경 내용
+
+    - `apps/web/tests/e2e/local_blocks.py`에 **저장→새로고침→다시 열기** 시험 추가. 예시 화면은 저장하지 않으므로 보통 화면에서 빈 브라우저의 localStorage에 앱의 `save()`로 저장되게 함. 가운데 구역(features)의 글과 사진만 고쳐 저장한 뒤 새로고침하면 그 구역만 고친 모습이고 hero·spec은 처음과 같음을 확인.
+    - 코드(앱·서버)는 안 바꿈. README 한 줄, 대화 기록 추가.
+- 미확인
+    - | 4 | 로그인 계정 저장(Supabase 저장소)에서의 다시 열기 | 시험 계정 필요 | 미확인 |
+
+### [#368](https://github.com/LLM-Academy/llm-02-p2-team05/pull/368) feat/n8n: 10라운드 점검 워크플로 (가짜 관리자 API로 시험)
+
+- `so-jung0729` · `feat/n8n-rounds` → `dev` · 12:07 병합 · 파일 7개 · +1584 −1
+- 대화 기록: [20261216_n8n_rounds.md](conversations/20261216_n8n_rounds.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    n8n 워크플로 `eyeon_check_rounds_v1.json`(점검 만들기 → 라운드마다 브랜치 E2E·안경원 E2E·하네스 실행 → 끝 기다림 → 검토 작업 → 다음 라운드, 10번). 쓰는 열쇠는 Credential 이름 `CHECK_ROBOT_TOKEN` 하나, 값은 파일에 없음. 가짜 관리자 API와 n8n 없이 워크플로를 흉내 내는 시뮬레이터, pytest 4개, 설치·사람이 할 일 README.
+
+    **왜 바꿨나**
+    점검 10라운드를 사람 손 없이 돌리기 위해 (done_criteria_v2 6-1·6-4, build_sessions 물결 4). 실제 관리자 앱 API에 맞춰 라운드 실행은 `POST /api/checks/{id}/round` 한 번으로 씀. `apps/admin`은 고치지 않음.
+- 미확인
+    - | 4 | 진짜 n8n에서 Import·실행 | n8n 2.50.12를 Node 26에 설치했으나 sqlite3가 없어 DB가 안 열림 | **미확인** |
+    - | 5 | 진짜 관리자 앱·Actions로 점검 표 칸이 채워지고 검토 기록이 보임 | 배포 주소·`CHECK_ROBOT_TOKEN` 필요 | **미확인** |
