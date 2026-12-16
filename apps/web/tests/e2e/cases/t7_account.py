@@ -106,8 +106,9 @@ def logout_both(page: Page, base: str):
 
 @case("T7", items=["T7-03"], ready=False)
 def withdraw_account(page: Page, base: str):
-    """계정 관리 [탈퇴하기] → 확인 문구 → 계정과 내 데이터가 지워지고 다시 로그인 안 됨. 지금 버튼에 처리 코드가 없음 (screens.js `.withdraw-btn`).
-    done_criteria_v3 9절 5: DB 함수 delete_my_account() + 확인 문구 "탈퇴합니다". 만들면 ready를 지우고 여기를 채움."""
+    """계정 관리 [탈퇴하기] → 확인 문구 → 계정과 내 데이터가 지워지고 다시 로그인 안 됨.
+    구현됨: 화면 (screens.js `.withdraw-btn`, `#withdrawform`), 처리 (auth.js `withdrawAccount`), DB (apps/server/sql/withdraw_v1.sql).
+    아직 꺼 둠: 실제로 계정을 지우므로 전용 시험 계정(새 @eyeon.test 가입 뒤 탈퇴)으로만 켭니다. 켜면 ready를 지우고 여기를 채움."""
 
 
 @case("T7", items=["T7-04"])

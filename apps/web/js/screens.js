@@ -765,6 +765,8 @@ function act(what, button) {
   if (what === "logout") return logout();
   if (what === "pw-open") { pwOpen = true; pwMsg = null; return look("biz"); }
   if (what === "pw-close") { pwOpen = false; pwMsg = null; return look("biz"); }
+  if (what === "withdraw-open") { withdrawOpen = true; withdrawMsg = null; return look("biz"); }
+  if (what === "withdraw-close") { withdrawOpen = false; withdrawMsg = null; return look("biz"); }
   if (what.startsWith("mail-")) return mailCheck(what, document.querySelector(`#sform [data-do="${what}"]`));
   if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
@@ -1042,6 +1044,18 @@ function openBiz() {
 }
 let pwMsg = null; // 비밀번호 바꾸기 결과 { text, bad }. 한 번만 보여 줌
 let pwOpen = false; // 비밀번호 바꾸기 팝업이 열려 있는지
+let withdrawOpen = false, withdrawMsg = null; // 회원 탈퇴 확인 창과 안내 문구
+// 회원 탈퇴 확인: 확인 문구를 정확히 적어야 하고, 실패하면 창을 그대로 둡니다
+async function submitWithdraw(form) {
+  const typed = String(new FormData(form).get("confirm") || "").trim();
+  if (typed !== "탈퇴합니다") { withdrawMsg = { text: "확인 문구 \"탈퇴합니다\"를 그대로 적어 주세요.", bad: true }; return look("biz"); }
+  if (!authOn) { withdrawOpen = false; withdrawMsg = { text: "화면 시안이라 실제로 탈퇴되지 않습니다.", bad: false }; return look("biz"); }
+  form.querySelector("[type=submit]").disabled = true;
+  try { await withdrawAccount(); }
+  catch { withdrawMsg = { text: "탈퇴하지 못했습니다. 잠시 뒤 다시 눌러 주세요. 계속 안 되면 팀에 알려 주세요.", bad: true }; withdrawOpen = true; return look("biz"); }
+  withdrawOpen = false; withdrawMsg = null; mockIn = false;
+  onUser(null); look("home");
+}
 // 계정 관리의 비밀번호 바꾸기: 규칙과 확인을 본 뒤 저장. 실패하면 팝업을 그대로 둠
 async function submitPw(form) {
   const f = new FormData(form), pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
@@ -1087,8 +1101,15 @@ function bizPageHTML() {
       </div>
       ${msg}
     </form>
-    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><button type="button" class="withdraw-btn">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
-    ${pwModal}</div></div>`;
+    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 올린 자료가 모두 지워지고, 다시 로그인할 수 없습니다. 같은 계정으로 안경원 도매몰도 함께 탈퇴됩니다.</p>${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}<button type="button" class="withdraw-btn" data-do="withdraw-open">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
+    ${pwModal}${withdrawOpen ? `<div class="pw-back"><div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
+      <h2 id="withdraw-title">회원 탈퇴</h2>
+      <p>계정과 올린 자료가 모두 지워지고 되돌릴 수 없습니다. 계속하려면 아래 칸에 <b>탈퇴합니다</b>라고 적어 주세요.</p>
+      <form id="withdrawform" novalidate>
+        <label class="f">확인 문구<input name="confirm" type="text" autocomplete="off"></label>
+        ${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}
+        <div class="pw-acts"><button type="submit" class="main">탈퇴하기</button><button type="button" class="sub" data-do="withdraw-close">취소</button></div>
+      </form></div></div>` : ""}</div></div>`;
 }
 // 로그인 방법: 지금 쓰는 것과 더 연결할 수 있는 것
 let linkMsg = null; // 연결 결과 안내 { text, bad }. 한 번만 보여 줌
