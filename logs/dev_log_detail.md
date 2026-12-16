@@ -6539,3 +6539,12 @@
 - 미확인
     - | 5 | 운영 주소에서 틀이 먼저 보이고 실제 값이 채워진다 | 키가 있는 환경 필요 | 미확인 |
     - | 6 | 모바일 크기 화면 | 확인 안 함 | 미확인 |
+
+### [#443](https://github.com/LLM-Academy/llm-02-p2-team05/pull/443) fix/CI: Vercel 배포(미리보기 포함)는 main에서만 실행
+
+- `so-jung0729` · `fix/ci-deploy-skip-pr` → `dev` · 04:53 병합 · 파일 8개 · +50 −8
+- 대화 기록: [20261217_ci_deploy_skip_pr.md](conversations/20261217_ci_deploy_skip_pr.md)
+- 변경 내용
+
+    - deploy-admin / deploy-vercel / deploy-optical의 deploy 작업을 `github.ref == 'refs/heads/main' && github.event_name != 'pull_request'`로 통일 (PR 배포 없음, 미리보기도 main에서만)
+    - 각 앱(admin, server, web, optical) `vercel.json`에 `ignoreCommand` 추가: `VERCEL_ENV`가 production이 아니면 Vercel Git 연동 빌드를 건너뜀
