@@ -6,7 +6,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `git-convention.md` | Git 협업 규칙 |
-| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더, 관리자 웹 다시 설계(`20261215_admin_page_needs_v2.md` 계정·역할·메뉴·표·API, `20261215_admin_page_screens_v1.md` 화면 구성), 브랜드 웹 AI 안경원 매칭 화면 바꾸기(`20261216_match_view_change_v1.md`, 그림은 `images/20261216_match_view_*`) 시연 페르소나별 자료(12/16, 가상): `dalion_brand/`(김나래 대표: 브랜드·제품 10종 정리, 단가표·소개서·견적서·거래조건, 카톡·폰 메모), `mangwon_optical/`(박도윤 사장 망원 옵티컬: 매입 장부, 매장 소개서, 거래처 신청서, 상담 메모, 안경원 10곳 표). 제작 도면은 `design/dalion/` |
+| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더, 관리자 웹 다시 설계(`20261215_admin_page_needs_v2.md` 계정·역할·메뉴·표·API, `20261215_admin_page_screens_v1.md` 화면 구성), 브랜드 웹 AI 안경원 매칭 화면 바꾸기(`20261216_match_view_change_v1.md`, 그림은 `images/20261216_match_view_*`) |
 | `plan/board/` | 기획 보드: `20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 공용 `board_v1.css`·`.js`, 7개 페이지를 합친 PDF `20261208_board_v1.pdf` |
 | `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`). 12/11 초안(팀 확인 전): 기능 목록 v2(`service/20261211_feature_list_v2.md`), 유저 스토리 v2(`service/20261211_user_stories_v2.md`), MVP 정의서 v2(`service/20261211_mvp_definition_v2.md`), 제작 계획 v1(`service/20261211_build_plan_v1.md`) |
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
@@ -15,6 +15,7 @@
 | `plan/feedback/` | 주제 발표 피드백 정리(`.md`·`.html`), 분류표(`20261210_feedback_triage_v2.md`), 12/10 현직자 멘토링 피드백 회의록(`20261210_mentoring_feedback_v1.md`) |
 | `plan/images/` | `plan/` 문서에 쓰는 그림 (흐름도 svg, 화면 캡처) |
 | `spec/` | 명세 초안 작업 폴더: 서비스 명세 초안(`20261209_spec_plan_draft_v1.md`), 에이전트 명세(`20261209_agent_spec_v1.md`·`_v2.md`), 에이전트 구조 설계(`20261209_agent_architecture_v1.md`, 그림은 `spec/images/`), 바이어 기준 문서 맞추기 목록(`20261209_doc_alignment_v1.md`), 로그인(`20261211_login_v1.md`, 이전 안 `20261209_social_login_v1.md`), 제품 표 설계(`20261214_products_table_v1.md`), Gmail 임시 메일 만들기(`20261215_gmail_draft_v1.md`), 메일 짧은 링크(`20261215_short_link_v1.md`), 구조도 시안(`*_v1.html`·`*_v2.html`). 확정 명세는 `plan/spec.md` |
+| `persona/` | 시연 페르소나별 자료(가상): `brand/`(Dalion 김나래 대표: 브랜드·제품 10종 정리, 제작 도면 10종 html, 단가표·소개서·견적서·거래조건, 카톡·폰 메모), `optical/`(망원 옵티컬 박도윤 사장: 매입 장부, 매장 소개서, 거래처 신청서, 상담 메모, 안경원 10곳 표). 기본 도면(DL-01)·테크팩은 `design/dalion/` |
 | `research/` | 조사 자료. 모두 아래 주제 폴더에 둡니다 |
 | `research/voc/` | VOC 조사. 앞에는 결과만 두고, 합치기 전의 조사 파일 30개는 `research/voc/backup/`에 둠: 대구 안경 제조업체 VOC 조사(`v1.md`, `v2.csv`·`.html`)와 출처 확인, 판매처·소상공인 VOC와 서비스가 필요한 이유(`20261210_sales_channel_voc_v1.md`·`.csv`), 안경 도매몰 이용량과 우리 역할(`20261210_wholesale_usage_v1.md`), 안경 페인포인트 104건(`20261210_pain_points_v1.md`·`.csv`), 안경 전 분야 의견 747건(`20261210_eyewear_all_voc_v1.md`·`.csv`), 안경 마케팅 업체 48곳(`20261210_eyewear_marketing_companies_v1.csv`), 안경 회사 459곳의 사업 방식별 목록(`20261210_eyewear_companies_v1.md`·`.csv`), 도매 구조와 업체별 판매 방식 175건(`20261210_eyewear_sales_methods_v1.md`·`.csv`), 중계와 상세페이지 제작에 맞는 의견 168건(`20261210_service_fit_voc_v1.md`·`.csv`)과 도매 업체 160곳(`20261210_eyewear_wholesalers_v1.csv`), 도매상 문제점·직접 연결·상세페이지로 다시 고른 의견 54건(`20261210_direct_connect_voc_v1.md`·`.csv`), 업계 흐름과 주체별 VOC 76건(`20261210_industry_by_actor_v1.md`, `20261210_industry_by_actor_voc_v1.csv`), 상세페이지 VOC 60건과 TOP 5(`20261210_detail_page_voc_summary_v1.md`·`.pdf`, `20261210_detail_page_voc_v1.csv`), 구매자·판매자·판매처 VOC 조사 v3(`20261210_eyewear_voc_v3_seongji.md`·`.csv`, 판로·거래처 근거 포함) |
 | `research/valuechain/` | 산업 전체 밸류체인 맵(`.md`·`.html`), 수출 마케팅 밸류체인 맵, 산업 리서치 원페이지(팬텀옵티칼), 안경 산업 실태 분석(`20261215_eyewear_industry_analysis_v1.md`·`.html`: 구조도, 포터 5가지 힘, 가치사슬, KOIA·DART·KOSIS 수치, 판관비), 업계 흐름도(`20261215_eyewear_industry_flow_v1.html`). 12/15 기획 파트 근거 자료(수치 정리, 가설 보강안, 원자료 CSV)는 `presentation/20261215/backup/`에 있다. 구조도 그림은 `research/valuechain/images/` |
@@ -29,7 +30,7 @@
 | `*/backup/` | 고치기 전 옛 판을 두는 곳. 이름과 날짜는 그대로 둡니다. 예: `plan/backup/`, `plan/flow/backup/`, `plan/images/backup/`, `agent/backup/`, `research/data/backup/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
-| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님), 10종 제작 도면 요약 `dalion_drawings_all_v1.html`(A3 11쪽, 모델당 1쪽) |
+| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님) |
 | `research/samples/` | 안경 샘플 사양서·주문서·계좌 서류 공개 PDF 15개(a1~c1)와 자료 정리 문서(`20261214_sample_docs_summary_v1.md`) |
 
 ## 주요 문서
