@@ -330,7 +330,7 @@ function sfStep2() {
   return `${head}<p class="tip">보낼 안경원을 선택해 주세요. 잘 맞는 순서이며, 추천 ${top.length}곳은 미리 선택해 두었어요.${fake}</p>
     ${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}
     ${unmatched.length ? `<div class="mt-need"><p>안경원은 AI 매칭을 먼저 해야 제안할 수 있습니다: ${unmatched.map((p) => esc(nameOf(p))).join(", ")}</p><button type="button" class="sub" data-mt="go" data-v="${esc(unmatched[0].id)}">AI 매칭 하러 가기</button></div>` : ""}
-    <div class="sp-band"><p><b>보낼 제품 ${goods.length}개</b>${goods.map((p) => `<span>${esc(nameOf(p))}</span>`).join("")}${d.cat ? "<span>카탈로그</span>" : ""}${live.length ? `<small>고른 곳마다 함께 보내요</small>` : ""}</p><button type="button" class="link" data-sf="at" data-v="1">${d.one ? "다른 제품도 함께 보내기" : "제품 바꾸기"}</button></div>
+    <div class="sp-band"><p><b>보낼 제품 ${goods.length}개</b>${goods.map((p) => `<span>${esc(nameOf(p))}</span>`).join("")}${d.cat ? "<span>카탈로그</span>" : ""}</p><button type="button" class="link" data-sf="at" data-v="1">${d.one ? "다른 제품도 함께 보내기" : "제품 바꾸기"}</button></div>
     ${live.length ? `<div class="sf2">
       <div class="sf2-sel${on.length ? " on" : ""}"><p><b>${on.length ? `${on.length}곳 선택` : "선택한 곳 없음"}</b></p>
         <p class="acts">${pick("top", "추천 선택")}${pick("all", "전체 선택")}${on.length ? pick("none", "선택 해제") : ""}</p>${sfTo(3, "다음", on.length)}</div>
