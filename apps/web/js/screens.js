@@ -370,7 +370,7 @@ function askBody() {
     <div class="ask-grp"><p class="ask-chats-h">안경원</p>
     ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}</div>
     <div class="ask-grp"><p class="ask-chats-h">도매몰</p>
-    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "도매몰에서 온 문의", mallN)}</div>
+    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "", mallN)}</div>
   </nav>`;
   return `<div class="ask-split">${list}<div class="ws-box">${asksHTML(true)}</div></div>`;
 }
@@ -501,7 +501,7 @@ const BQ = () => [
   ["site", { ask: "브랜드 이름을 알려 주세요.", hint: "한글, 영어 모두 됩니다. 제품 이름 앞에 붙고, 상세페이지와 카탈로그에 들어갑니다.", chips: [["무영", "예시 이름 쓰기"]], parse: (t) => t.trim().slice(0, 30) || null, retry: "브랜드 이름을 적어 주세요. 예: 무영, 무영안경", place: "예: 무영, 무영안경", show: (v) => v }],
   ["person", { ask: "담당자 이름을 알려 주세요.", hint: "안경원이 연락할 때 보는 이름입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => t.trim().slice(0, 60) || null, retry: "담당자 이름을 적어 주세요.", place: "예: 홍길동", show: (v) => v }],
   ["phone", { ask: "연락받을 전화번호를 알려 주세요.", hint: "안경원 문의를 받을 번호입니다. 상세페이지에는 들어가지 않습니다.", chips: [], parse: (t) => (t.replace(/\D/g, "").length >= 8 ? fmtPhone(t) : null), retry: "연락처를 확인해 주세요. 예: 010-1234-5678", place: "010-0000-0000", show: (v) => fmtPhone(v) }],
-  ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요? (가치)", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
+  ["motto", { ask: "우리 브랜드를 한 문장으로 말하면요?", hint: "브랜드 소개 맨 위에 크게 들어갑니다.", chips: MOTTOS, parse: (t) => t.trim().slice(0, 60) || null, retry: "한 문장으로 적어 주세요.", place: "예: 가볍고 편한 매일의 안경", show: (v) => (MOTTOS.find((x) => x[0] === v) || [, v])[1] }],
   ["target", { ask: "주로 어떤 손님이 사나요? (고객층)", hint: "판매처를 추천할 때 씁니다. 여러 개 골라도 됩니다.", chips: TARGETS, multi: true, parse: (t) => { const v = TARGETS.filter((x) => t.includes(x[1].slice(0, 2))).map((x) => x[0]); return v.length ? v : null; }, retry: "20~30대, 40~50대, 60대 이상, 어린이·학생 중에서 골라 주세요.", show: (v) => v.map((k) => label(TARGETS, k)).join(", ") }],
   ["story", { ...Q.story, ask: "브랜드를 짧게 소개해 주세요.", hint: "시작한 이야기나 자랑할 점을 편하게 적어 주세요.", place: "예: 쓰고 싶은 안경이 없어서 직접 만들었어요", show: (v) => (STORIES.find((x) => x[0] === v) || [, v])[1] }],
   ["strengths", { ask: "다른 브랜드와 다른 우리만의 강점을 골라 주세요.", hint: "적은 브랜드·제품 정보로 추천한 것을 먼저 보여 드립니다. 여러 개 골라도 되고, 판매처를 추천할 때도 씁니다.", chips: STRENGTHS, multi: true, parse: (t) => { const v = STRENGTHS.filter((x) => x[3].test(t)).map((x) => x[0]); return v.length ? v : null; }, retry: "디자인, 착용감, 소재, 가격, 한정 생산 중에서 골라 주세요.", place: "예: 디자인이랑 착용감이요", show: (v) => v.map((k) => STRENGTHS.find((x) => x[0] === k)[1]).join(", ") }],
@@ -532,7 +532,7 @@ function setBrandField(k, raw) {
 }
 // 질문 칸. 화면은 inputs.js의 brandHTML()이 그립니다.
 function brandFormHTML() {
-  const optional = ["quote"];
+  const optional = []; // 더 적기 칸은 이미 선택 사항이라 따로 "선택" 표시를 달지 않습니다
   const card = ([k, q]) => {
     const val = bGet(k), picked = Array.isArray(val) ? val : [];
     const known = q.chips.some(([c]) => c === val), own = val && !known && !Array.isArray(val) ? val : "";

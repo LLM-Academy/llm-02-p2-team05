@@ -262,6 +262,7 @@ function approvePage() {
 }
 
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
+  floatMenu(false); // 페이지를 옮기면 떠 있는 메뉴를 닫습니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
   if (name !== view && !onPage()) foldSide(true); // 다른 페이지로 넘어가면 왼쪽 메뉴를 접습니다 (저장된 설정은 그대로)
   view = name; error = ""; render(); $("#full").scrollTop = top;
