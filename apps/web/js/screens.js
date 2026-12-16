@@ -693,7 +693,7 @@ const SENT = "name size material weight lenses colors craft pride origin year mo
 // 두 번째 칸([])은 착용 사진이 있던 자리입니다. 이미 보낸 링크와 모양을 맞추려고 둡니다.
 const pack = (p) => [SENT.map((k) => (k === "story" && !STORIES.some((x) => x[0] === p.a.story) ? 0 : p.a[k] ?? 0)), [], [...[p.page.craftFirst, p.page.minimal, p.page.big].map(Number), 0, Number(!!p.page.short)], Object.hasOwn(SAMPLES, p.a.photo || "") ? p.a.photo : 0, ...packTail(p)];
 function packTail(p) { // 없는 값은 빼서 링크를 짧게
-  const tail = [packEdit(p)[0] || 0, p.copy && withProduct(p, copyNow) ? packCopy(p.copy) : 0, packLook(p)];
+  const tail = [packEdit(p)[0] || 0, p.copy && withProduct(p, copyNow) ? packCopy(p.copy) : 0, packLook(p), sharePathOf(p) || 0]; // 마지막 칸: 직접 올린 정면 사진의 저장소 경로 (send_flow.js)
   while (tail.length && !tail[tail.length - 1]) tail.pop();
   return tail;
 }
@@ -738,7 +738,8 @@ function unpack(d) {
   }
   if (typeof d[3] === "string" && Object.hasOwn(SAMPLES, d[3])) a.photo = d[3];
   const p = Array.isArray(d[2]) ? d[2] : [];
-  return { ...fresh(), a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2] }, edit: unpackEdit(d[4]), copy: unpackCopy(d[5]), look: unpackLook(d[6]) };
+  const photo = typeof d[7] === "string" && SHARE_PATH.test(d[7]) && AUTH_CONFIG.url ? `${AUTH_CONFIG.url}/storage/v1/object/public/product-photos/${d[7]}` : null; // 경로 모양이 맞을 때만 우리 저장소 주소로
+  return { ...fresh(), photo, a, page: { craftFirst: !!p[0], short: !!p[4], minimal: !!p[1], big: !!p[2] }, edit: unpackEdit(d[4]), copy: unpackCopy(d[5]), look: unpackLook(d[6]) };
 }
 
 async function copy(text, button) {

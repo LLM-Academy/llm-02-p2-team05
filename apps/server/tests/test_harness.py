@@ -22,6 +22,7 @@ GOOD = {
     "/ai/shops": {"picks": [{"id": "S1", "reason": "편한 착용감을 찾는 손님이 많음", "unknown": ""}]},
     "/ai/copy": {"copy": {"lead": {"en": "Light at 14g", "ko": "14g으로 가볍습니다", "evidence": ["무게"]}, "sub": None, "points": [], "brand": []},
                  "dropped": [], "checked": True},
+    "/ai/design": {"look": {}, "css": "", "html": "", "why": "", "missed": "", "tpl": "a", "dropped": [], "checked": True},
     "/ai/message": {"subject": "무영 M-07 소개", "body": "안녕하세요.\n14g으로 가벼운 안경을 소개합니다."},
 }
 

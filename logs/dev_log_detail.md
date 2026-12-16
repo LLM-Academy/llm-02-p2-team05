@@ -4868,3 +4868,72 @@
     - | T1-03 comfort / material | comfort 통과(로컬 E2E), material 채점 통과(가짜 AI). 실제 AI 미확인 |
     - | T1-04 shops_fit_first, brand_match_reason_grounded | 채점 통과(가짜 AI). 실제 AI 미확인 |
     - | T1-05 shops_want_stock_used | 통과(가짜 AI). 실제 AI 미확인 |
+
+### [#336](https://github.com/LLM-Academy/llm-02-p2-team05/pull/336) test/T9: 분류 값 사전과 제품군·이미지 시험
+
+- `so-jung0729` · `test/t9-제품군-이미지` → `dev` · 10:18 병합 · 파일 14개 · +266 −23
+- 대화 기록: [20261216_t9_vocab_images.md](conversations/20261216_t9_vocab_images.md)
+- 변경 내용
+
+    - `apps/web/js/vocab.js` 신설: 분류 값 사전(도매몰이 거르는 값 기준) 한 곳. 안경원 웹에는 `add_shared_to_optical.py`가 복사(git 제외, `deploy-optical.yml` 경로 추가).
+    - 브랜드 웹 `mall_link.js`: 올릴 때 사전 값으로 저장 (안경→시력교정 안경, 검정→블랙, 순티타늄→티타늄).
+    - 안경원 `products_db.js`: DB 값을 읽을 때 한 번 더 사전 값으로. 옛 값으로 올라간 제품도 필터에 걸림. 색 필터는 가진 색 전부.
+    - 안경원 `mall.js`: 필터 값 목록을 사전에서 가져옴.
+    - 시험: `optical_filter_brand_product`(T9-01), `img_alt_optical`·`img_alt_web`(T9-04), 보조 `web_mall_body_in_vocab`, 하네스 `look_values_in_vocab`(T9-02, 미구현).
+    - 운영 안경원 웹 깨진 사진 6장: dev·main에 고침(`5c7dae5`) 있음 확인. 운영 화면 재확인은 미확인.
+- 미확인
+    - | T9-01 | 통과 (내 컴퓨터, 가짜 DB 응답) | 새 값·옛 값 제품이 용도·색·소재 필터와 브랜드 생산지 필터에 걸림. 옛 `products_db.js`로는 실패 확인. 배포 주소는 미확인 |
+    - | T9-03 | 통과 (내 컴퓨터) | `images_web`·`images_optical` passed. 운영 배포본은 미확인 |
+
+### [#338](https://github.com/LLM-Academy/llm-02-p2-team05/pull/338) feat/안경원: AI 도우미 B4·B7·B1·B2·B3 (2단계)
+
+- `so-jung0729` · `feat/안경원-shop-agents-2` → `dev` · 10:19 병합 · 파일 23개 · +1473 −7
+- 대화 기록: [20261216_shop_wants_step2.md](conversations/20261216_shop_wants_step2.md)
+- 변경 내용
+
+    안경원 AI 도우미 2단계. AI는 초안만 만들고, 안경원이 [맞아요]를 눌러야 저장·적용됩니다. 목소리 입력 없음.
+
+    | 기능 | 서버 | 화면 |
+    | --- | --- | --- |
+    | B4 이야기로 찾는 안경 (되묻기 2번까지) | `POST /ai/wishes_chat` | 찾는 안경 > + 말로 알려 주기. 카드마다 [맞아요]/[건너뛰기], 남은 것은 초안으로, 겹치는 카드는 새로 만들지 않고 고침 |
+    | B7 사진으로 찾는 안경 | `POST /ai/want_photo` | + 사진으로. 1~3장 → 카드 1장. 참고 사진은 저장하지 않음, 브랜드 공개 기본 끔 |
+    | B1 매장 사진 읽기 | `POST /ai/shop_look` | 매장 정보 > 매장 사진으로 분위기 읽기. 확정하면 `shop_profiles`에 저장, 적어 보이는 안경은 초안 카드 |
+    | B2 자료·폼 읽기 | `POST /ai/shop_read` (파일 6개, 각 10MB) | 파일 올리기·글 읽기. 원문 근거와 함께 보여 주고 맞는 것만 폼에 채움 (저장은 [저장하기]) |
+    | B3 소개글 초안 | `POST /ai/intro_draft` | 소개글 옆 AI 초안 만들기. [맞아요]는 칸에 채울 뿐 저장은 [저장하기] |
+
+    - 코드 거름(AI 말을 그대로 믿지 않음): 보기 목록 밖의 값 버림, 숫자는 글에 있어야 인정, 인용문은 원문에 있어야, 사람·브랜드 이름·연락처 버림, 소개글은 200자·연락처 없음·과장·근거 없는 숫자 검사(실패하면 규칙 문장). 글은 `rules.mask`(X3)를 거친 뒤 AI로. 사진은 화면에서 줄이고 다시 그려(위치 정보 제거) 보내며 저장하지 않음.
+    - 새 파일: `shop_agents.py`, `shop_vocab.py`, `api/shop_ai.py`, `prompts/{wishes_chat,want_photo,shop_look,shop_read,intro_draft}.md`, `js/shop_ai.js`.
+    - 다른 창과 겹칠 수 있는 곳(작게만 고침): `auth.js` 자료 올리기 칸의 막아 둔 단추·글 칸을 살리고 단추 2개 추가(로그인·탈퇴·비밀번호 코드는 안 건드림), `wants.js` 단추 자리 한 줄, `tests/test_calls.py`가 `shop_ai.py`도 훑게 한 줄.
+
+    ### 프롬프트 응답 예시 (새 프롬프트라 "바뀌기 전"은 없음, 아래는 **가짜 LLM** 답의 모양이며 실제 모델 답이 아님 `[미검증]`)
+    - B4 입력 `"중장년 손님이 많고 가벼운 금속 라운드를 제일 찾아요"` → `{"overall":{"story":"중장년 손님이 많아요","spec":{"ages":["middle"]}},"cards":[{"label":"가벼운 금속 라운드","spec":{"shape":["round"],"material":["ti"]},"priority":1}],"question":""}`
+    - B4 입력 `"요즘 이런 게 잘 나가요"` → 카드 없음, `question: "그 안경은 안경테인가요, 선글라스인가요? 모양도 알려 주세요."` (코드가 고정 질문으로 대신, 2번 넘으면 묻지 않음)
+    - B1 사진에 사람이 찍혀도 `vibe`/`summary`에서 사람 말은 코드가 버림 (T8-02).
+    프롬프트 원문은 `apps/server/src/agent/prompts/`에서 확인해 주세요. 바꾸기 전 확인이 필요하면 실제 모델 답은 총괄 창이 하네스(T8-01·T8-02, 지금 `ready:false`)로 보고 알려 주세요.
+
+    ### 이번에 하지 않은 것 `[미구현]`
+    - 매장 사진·참고 사진 원본 저장(`shop-photos` 버킷): 사진은 AI에 보내고 버림. 나중에 필요하면 별도 SQL.
+    - 하네스 T8-01·T8-02 `ready` 켜기: 실제 AI·사용 횟수를 쓰므로 SQL 적용 뒤 총괄 창이.
+    - 3단계 B6 `shop_picks`, 4단계 B5 문의 초안.
+- 미확인
+    - | T8-01, T8-02 (실제 AI 품질), RLS·트리거 실제 동작 | 운영 적용·배포 전 | **미통과(미확인)**: 실제 AI·DB로 아직 안 돌림 |
+
+### [#337](https://github.com/LLM-Academy/llm-02-p2-team05/pull/337) test/상세페이지: T3 시험 추가, 직접 올린 사진이 있어도 공유 링크 만들기
+
+- `so-jung0729` · `test/t3-detail-page` → `dev` · 10:19 병합 · 파일 9개 · +226 −13
+- 대화 기록: [20261216_t3_detail_page_tests.md](conversations/20261216_t3_detail_page_tests.md)
+- 변경 내용
+
+    - **적용할 SQL 없음.**
+    - 직접 올린 정면 사진이 있어도 상세페이지 공유 링크(`#b=`)가 만들어지게 고침 (T3-03). 보낼 때 사진을 `product-photos`에 `<사용자>/share/<해시>.<확장자>`로 올리고 링크 끝 칸에 경로만 담음. 받는 쪽은 경로 모양이 맞을 때만 우리 저장소 주소로 바꿈. 로그인이 풀렸거나 올리기에 실패하면 예전처럼 링크가 비고 PDF 안내.
+    - T3 시험 추가: E2E `share_link_same_look`, `share_link_with_user_photo`, `page_reopen_same`(미구현), 하네스 `design_no_script`.
+    - 시험 문서·대화 기록 갱신.
+
+    ### 같이 봐 주세요
+    1. **공통 틀 최소 수정** (총괄 승인): `run_harness.py` CHECKS에 `design` 채점, `test_harness.py` GOOD에 `/ai/design` 가짜 답. T1 창도 같은 두 파일을 고치고 있으니 나중에 올리는 쪽이 먼저 병합된 쪽을 rebase해서 충돌을 풀기.
+    2. `screens.js`의 `pack`/`unpack`을 한 칸 고침 (3-2의 T3 줄에는 없지만 링크에 사진 경로를 담으려면 필요).
+    3. `apps/admin/sql/check_items_v1.json`의 T3-04가 `ready: true`인데 E2E는 `ready=False`(서버 표 `promo_docs` 없음, 9절 12). 관리자 창에서 맞춰야 함 (이 PR은 `apps/admin`을 건드리지 않음).
+    - 참고: 로컬(1280)에서 T5 `send_flow`는 사이드 메뉴가 콘텐츠를 가려 실패함 (T5 몫).
+- 미확인
+    - | T3-01 | 시험 있음, 가짜 답 채점 통과. 실제 AI 실행은 **미확인** |
+    - | T3-05 | 시험 있음 (`copy_basic`, `copy_no_hype_from_bait`). 실제 AI 실행은 **미확인** |

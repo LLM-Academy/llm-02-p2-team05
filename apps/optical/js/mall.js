@@ -9,7 +9,7 @@ const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0
 
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
-const MAT_GROUP = { "티타늄": "금속", "베타 티타늄": "금속", "스테인리스": "금속", "아세테이트": "플라스틱", "TR90": "플라스틱", "울템": "플라스틱" };
+const MAT_GROUP = VOCAB.materialGroup; // 분류 값은 vocab.js(브랜드 웹과 같은 사전)에서 가져옵니다
 // 중량 구간 (g): 15g 이하, 15g~20g, 20g 이상. 무게 값이 없으면 빈 값
 const weightBand = (w) => (w == null ? "" : w <= 15 ? "15g 이하" : w <= 20 ? "15g~20g" : "20g 이상");
 const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52 ? "49~52mm" : "53mm 이상");
@@ -41,15 +41,15 @@ const story = (pf, full) => {
     ${faq ? `<h3>자주 묻는 질문</h3>${faq}` : ""}</div>`;
 };
 const ORIGIN_TEXT = { ok: "국내 제조 확인", no: "해외 제조", unsure: "확인 중" };
-const USES = ["시력교정 안경", "선글라스", "기능성 안경", "스포츠"], ORIGINS = ["대구 생산", "국내 생산", "해외 OEM"];
+const USES = VOCAB.use, ORIGINS = VOCAB.origin;
 const CAT_ITEM = [
   { k: "use", name: "용도", vals: USES, of: (x) => [x.use] },
-  { k: "mat", name: "소재", vals: ["플라스틱", "금속", "콤비", "티타늄", "베타 티타늄", "스테인리스", "아세테이트", "TR90", "울템"], of: (x) => [MAT_GROUP[x.material], x.material], note: "플라스틱, 금속, 콤비는 큰 분류이고 나머지는 세부 소재입니다." },
+  { k: "mat", name: "소재", vals: VOCAB.material, of: (x) => [MAT_GROUP[x.material], x.material], note: "플라스틱, 금속, 콤비는 큰 분류이고 나머지는 세부 소재입니다." },
   { k: "frame", name: "테 모양", vals: ["라운드", "오벌", "스퀘어", "직사각", "캣아이", "다각", "보잉", "하금테", "기타"], of: (x) => [x.frame] },
   { k: "rim", name: "림 형태", vals: ["풀림", "반무테", "무테"], of: (x) => [x.rim] },
   { k: "lens", name: "렌즈 폭", vals: ["44mm 이하", "45~48mm", "49~52mm", "53mm 이상"], of: (x) => [x.size && lensBand(x.size[0])] },
   { k: "fit", name: "착용감", vals: ["20g 이하", "낮은 콧대 맞춤", "코받침 조절", "다리 조절", "스프링 힌지"], of: (x) => [x.weight <= 20 && "20g 이하", ...(x.fit || [])], note: "무게 말고는 업체가 확인한 것만 표시합니다." },
-  { k: "color", name: "색상", vals: ["블랙", "브라운", "그레이", "골드", "실버", "네이비", "투명", "호피", "기타"], of: (x) => [x.color] },
+  { k: "color", name: "색상", vals: VOCAB.color, of: (x) => x.colorCats || [x.color] },
   { k: "origin", name: "생산지", vals: ORIGINS, of: (x) => [x.origin] },
   { k: "wbin", name: "중량", vals: ["15g 이하", "15g~20g", "20g 이상"], of: (x) => [weightBand(x.weight)] }, // 소재 분류 안에 들어감 (맨 뒤에 둬서 위 번호가 그대로)
 ];

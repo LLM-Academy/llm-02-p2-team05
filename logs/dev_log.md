@@ -321,3 +321,6 @@
 | 2026-12-16 | `so-jung0729` | test/T7: 계정 시험 추가와 안경원 PASSWORD_RECOVERY·찾기 안내 | [#332](https://github.com/LLM-Academy/llm-02-p2-team05/pull/332) | [20261216_t7_account_tests.md](conversations/20261216_t7_account_tests.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 에이전트 3단계 1차 (이미지 이력 product_assets, 편집기 구역 순서) | [#333](https://github.com/LLM-Academy/llm-02-p2-team05/pull/333) | [20261216_page_agents_step3.md](conversations/20261216_page_agents_step3.md) |
 | 2026-12-16 | `so-jung0729` | test/매칭: T1 시험과 가짜 50점·매칭 키·want/stock 고침 | [#335](https://github.com/LLM-Academy/llm-02-p2-team05/pull/335) | [20261216_t1_match_tests.md](conversations/20261216_t1_match_tests.md) |
+| 2026-12-16 | `so-jung0729` | test/T9: 분류 값 사전과 제품군·이미지 시험 | [#336](https://github.com/LLM-Academy/llm-02-p2-team05/pull/336) | [20261216_t9_vocab_images.md](conversations/20261216_t9_vocab_images.md) |
+| 2026-12-16 | `so-jung0729` | feat/안경원: AI 도우미 B4·B7·B1·B2·B3 (2단계) | [#338](https://github.com/LLM-Academy/llm-02-p2-team05/pull/338) | [20261216_shop_wants_step2.md](conversations/20261216_shop_wants_step2.md) |
+| 2026-12-16 | `so-jung0729` | test/상세페이지: T3 시험 추가, 직접 올린 사진이 있어도 공유 링크 만들기 | [#337](https://github.com/LLM-Academy/llm-02-p2-team05/pull/337) | [20261216_t3_detail_page_tests.md](conversations/20261216_t3_detail_page_tests.md) |

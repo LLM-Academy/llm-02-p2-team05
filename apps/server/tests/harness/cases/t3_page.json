@@ -3,6 +3,20 @@
   "track": "T3",
   "cases": [
     {
+      "name": "design_no_script",
+      "items": [
+        "T3-01"
+      ],
+      "route": "/ai/design",
+      "kind": "design",
+      "body": {
+        "facts": "$facts",
+        "shop": {
+          "name": "가상 안경원 가"
+        }
+      }
+    },
+    {
       "name": "copy_basic",
       "items": [
         "T3-05"
