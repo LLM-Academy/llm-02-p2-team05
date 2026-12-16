@@ -61,8 +61,9 @@ function gpSent() {
 function groupsHTML() {
   const tabs = [["g", "그룹"], ["c", "그룹 변경"], ["h", "보낸 기록"]];
   const at = tabs.some(([k]) => k === gp.at) ? gp.at : "g";
-  return `<div class="wide gp"><nav class="gp-tabs" aria-label="안경원 그룹 화면">${tabs.map(([k, t]) => `<button type="button" data-gp="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>
-    ${{ g: gpPick, c: gpChange, h: gpSent }[at]()}</div>`;
+  // 제목은 맨 위(다른 화면과 같은 자리), 세부 탭은 제목 아래에 둡니다
+  const view = { g: gpPick, c: gpChange, h: gpSent }[at](), cut = view.indexOf("</h1></div>") + "</h1></div>".length;
+  return `<div class="wide gp">${view.slice(0, cut)}<nav class="gp-tabs" aria-label="안경원 그룹 화면">${tabs.map(([k, t]) => `<button type="button" data-gp="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>${view.slice(cut)}</div>`;
 }
 
 document.addEventListener("click", (e) => {
