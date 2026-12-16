@@ -25,6 +25,37 @@ function trackCard(t, cid, small) {
   c.addEventListener("keydown", (e) => { if (e.key === "Enter") c.click(); });
   return c;
 }
+// 홈 맨 위: 지금 도는 AI 실행·접속 상황. /api/live를 5초마다 다시 읽습니다 (홈을 떠나면 멈춤).
+function homeLiveBox() {
+  return el("div", { class: "card live-home", id: "home-live" }, el("h2", {}, "지금 움직이는 것"), el("p", { class: "hint" }, "확인 중…"));
+}
+async function drawHomeLive() {
+  const box = document.getElementById("home-live");
+  if (!box || MENU !== "home" || TAB !== "overview") return;
+  if (!document.hidden) {
+    try {
+      const s = await api("/api/live");
+      const running = s.agents.filter((a) => a.running);
+      box.replaceChildren(el("h2", {}, "지금 움직이는 것"),
+        el("div", { class: "row" },
+          chip(`실행 중 ${s.running}건`, s.running > 0),
+          chip(`실행 사용자 ${s.running_users}명`, s.running_users > 0),
+          chip(`접속 ${s.active_users}명`),
+          chip(`오늘 ${num(s.today)}건 · ${s.users_today}명`),
+          s.errors_today ? chip(`오늘 오류 ${s.errors_today}`, "bad") : null,
+          el("span", { class: "hint" }, `${LIVE_SEC}초마다 새로 봅니다 · ${time(s.now)}`)),
+        el("p", { class: "hint" }, running.length
+          ? `지금 도는 기능: ${running.map((a) => `${a.name} ${a.running}건`).join(" · ")}`
+          : "지금 도는 기능은 없습니다."),
+        el("a", { href: "#ai/dashboard" }, "AI 대시보드에서 자세히"));
+    } catch (e) {
+      box.replaceChildren(el("h2", {}, "지금 움직이는 것"), el("p", { class: "msg" }, `실시간 상태를 읽지 못했습니다: ${e.message}`));
+    }
+  }
+  clearTimeout(tick);
+  tick = setTimeout(drawHomeLive, LIVE_SEC * 1000);
+}
+
 SCREENS["home/overview"] = async () => {
   // 홈은 읽기에 실패해도 기본 화면(칸과 안내)은 항상 보입니다. 못 읽은 부분만 알립니다.
   let h = { campaign: null, tracks: [], todo: [], recent: [], role: "viewer", warnings: [] }, down = "";
@@ -40,7 +71,8 @@ SCREENS["home/overview"] = async () => {
     el("button", { onclick: () => go("checks", "matrix", c.id) }, "점검 열기"));
   const todo = h.role === "viewer" ? null : card("내가 할 일", h.todo.length ? el("ul", { class: "todo" }, h.todo.map((t) => el("li", {}, el("a", { href: t.go }, t.text)))) : el("p", { class: "hint" }, "남은 일이 없습니다."));
   const main = h.tracks.filter((t) => t.main), rest = h.tracks.filter((t) => !t.main);
-  return el("div", {}, warn, el("div", { class: "grid2" }, now, todo),
+  setTimeout(drawHomeLive, 0); // 칸이 화면에 붙은 뒤에 첫 값을 읽음
+  return el("div", {}, homeLiveBox(), warn, el("div", { class: "grid2" }, now, todo),
     card("메인 기능", el("div", { class: "tracks" }, main.map((t) => trackCard(t, c?.id)))),
     card("부가 기능", el("div", { class: "tracks" }, rest.map((t) => trackCard(t, c?.id, true)))),
     card("최근 일", table([{ label: "시각", get: (r) => time(r.at) }, { label: "실행자", get: (r) => (r.actor_kind === "person" ? r.admin_email : `${r.admin_email} (${r.actor_kind})`) },
