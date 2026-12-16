@@ -111,23 +111,42 @@
 .sf2-sel.on { background: #51626f; box-shadow: none; color: #fff; } .sf2-sel.on small { color: #e8f1f7; }
 .sf2-sel.on .sub { background: transparent; box-shadow: inset 0 0 0 1.5px #fff; color: #fff; }
 .sf2-sel.on > .main { background: #fff; color: #51626f; }
-.sf2-list { margin: 0; padding: 0 20px 4px; list-style: none; border-radius: 0 0 6px 6px; box-shadow: inset 0 0 0 1px #d8dbdd; }
+.sf2-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; align-items: start; padding: 0 20px 4px; border-radius: 0 0 6px 6px; box-shadow: inset 0 0 0 1px #d8dbdd; } /* 왼쪽 추천 · 오른쪽 그 밖의 안경원 */
+.sf2-cols.one { grid-template-columns: 1fr; }
+.sf2-list { margin: 0; padding: 0; list-style: none; }
 .sf2-sec { display: flex; align-items: baseline; gap: 10px; padding: 18px 0 8px; border-bottom: 1px solid #e4e9ed; }
 .sf2-sec b { font-size: 16px; } .sf .sf2-sec small { display: inline; font-size: 14px; }
-.sf2-row { display: grid; grid-template-columns: 34px 30px 180px 150px minmax(0, 1fr); align-items: center; min-height: 52px; border-bottom: 1px solid #e4e9ed; cursor: pointer; }
+.sf2-row { display: grid; grid-template-columns: 34px 30px 160px 132px minmax(0, 1fr); align-items: center; min-height: 52px; border-bottom: 1px solid #e4e9ed; cursor: pointer; }
 .sf2-row:last-child { border-bottom: 0; }
 .sf2-row:hover { background: #f3f5f6; } .sf2-row.on { background: #e8f1f7; } .sf2-row.on:hover { background: #dde9f1; }
-.sf2-rank { font-weight: 700; color: #7a848c; } .sf2-row:nth-child(-n+4) .sf2-rank { color: #51626f; }
+.sf2-rank { font-weight: 700; color: #7a848c; } .sf2-row.top3 .sf2-rank { color: #51626f; }
 .sf2-name { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; padding-right: 12px; }
-.sf2-row .mt-meter { padding-right: 24px; } .sf2-row .mt-track { flex: none; width: 72px; } .sf2-row .mt-meter b { font-size: 18px; }
-.sf2-why { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; }
+.sf2-row .mt-meter { padding-right: 16px; } .sf2-row .mt-track { flex: none; width: 72px; } .sf2-row .mt-meter b { font-size: 18px; }
+.sf2-why { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 8px; font-size: 16px; }
 .sf2-why > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sf2-why .mt-i { flex: none; width: 26px; height: 26px; font-size: 14px; }
+.sf2-why .mt-i { flex: none; width: 26px; height: 26px; margin-left: auto; font-size: 14px; } /* ⓘ는 줄 맨 오른쪽 */
+.sf2-why .sf2-only { margin-left: auto; } .sf2-why .sf2-only + .mt-i { margin-left: 0; }
 .sf2-only { flex: none; padding: 0 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px #c4cbcf; font-size: 14px; font-style: normal; font-weight: 700; line-height: 26px; color: #435360; }
 .sf2-more { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; font-size: 16px; font-weight: 700; color: #51626f; }
 .sf2-more:hover { background: #f3f5f6; }
 .sf2-arrow { width: 9px; height: 9px; margin-top: -5px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s ease, margin .2s ease; } /* 아래 화살표 */
-.sf2-more[aria-expanded="true"] .sf2-arrow { margin-top: 5px; transform: rotate(-135deg); } /* 위 화살표 */
 @media (prefers-reduced-motion: reduce) { .sf2-arrow { transition: none; } }
+.sf2-page { margin-top: 4px; } .sf2-page h2 { margin: 10px 0 4px; font-size: 24px; } .sf2-page .tip { margin: 0; }
+.sf2-back { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; font-size: 16px; font-weight: 700; }
+.sf2-back .sf2-arrow { margin: 0 0 0 3px; transform: rotate(135deg); } /* 왼쪽 화살표 */
+.sf2-more .sf2-arrow { margin: 0; transform: rotate(-45deg); } /* 오른쪽 화살표: 다른 페이지로 감 */
+.sf2-cols.one .sf2-row { grid-template-columns: 34px 40px 220px 150px minmax(0, 1fr); } .sf2-cols.one.nobar .sf2-row { grid-template-columns: 34px 40px 220px minmax(0, 1fr); }
+/* 막대 색은 점수 구간 (숫자는 쓰지 않음) */
+.sf2-row .mt-meter.t1 .mt-fill { background: #51626f; } .sf2-row .mt-meter.t2 .mt-fill { background: #93a0a9; } .sf2-row .mt-meter.t3 .mt-fill { background: #c4cbcf; }
+.sf2-row .mt-track { width: 96px; }
+/* "모든 안경원" 머리글 한 줄과 쪽 번호 */
+.sf2-hd { display: grid; grid-template-columns: 34px 40px 220px 150px minmax(0, 1fr); align-items: end; height: 40px; padding-bottom: 6px; border-bottom: 1px solid #e4e9ed; font-size: 13px; font-weight: 700; color: #7a848c; }
+.sf2-cols.nobar .sf2-hd { grid-template-columns: 34px 40px 220px minmax(0, 1fr); } .sf2-cols.nobar .sf2-hd span:nth-child(4) { display: none; }
+.sf2-pager { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 14px 0 8px; }
+.sf2-pager button { min-width: 40px; height: 40px; border-radius: 6px; font-weight: 700; color: #525557; }
+.sf2-pager button[aria-current] { background: #51626f; color: #fff; } .sf2-pager button:disabled { color: #c4cbcf; cursor: default; }
+.sf2-pager .prev .sf2-arrow { transform: rotate(135deg); } .sf2-pager .next .sf2-arrow { transform: rotate(-45deg); } .sf2-pager .sf2-arrow { margin: 0; }
+.sf2-name { display: flex; align-items: center; gap: 8px; } .sf2-name strong { overflow: hidden; text-overflow: ellipsis; }
+.sf2-tag { flex: none; padding: 0 7px; border-radius: 4px; background: #e8f1f7; font-size: 13px; font-style: normal; font-weight: 700; line-height: 22px; color: #435360; } .sf2-row.on .sf2-tag { background: #fff; }
 .sf2-sent { margin: 14px 0 0; font-size: 15px; color: #666e74; } .sf2-sent b { margin-right: 6px; color: #525557; }
-.sf2-list.nobar .sf2-row { grid-template-columns: 34px 30px 200px minmax(0, 1fr); } .sf2-list.nobar .mt-meter { display: none; }
+.sf2-cols.nobar .sf2-row { grid-template-columns: 34px 30px 160px minmax(0, 1fr); } /* ⓘ는 이름 바로 뒤 같은 줄 */ .sf2-cols.nobar .mt-meter { display: none; }
