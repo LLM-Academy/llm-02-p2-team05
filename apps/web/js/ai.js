@@ -172,7 +172,18 @@ function aiLook(of = S) {
       if (of.a[f.key] === undefined) { of.a[f.key] = f.value; of.eye.filled.push(f.key); }
     }
     save(); if (of === S) liveSoon();
+    aiAnalyze(of, key); // 이어서 분위기·어울리는 사람·문구 씨앗도 읽습니다 (실패해도 위 결과는 그대로)
   });
+}
+/* 시각 분석(A3): 사진에서 분위기·성별·얼굴형·색·장면·문구 씨앗을 읽어 제품에 붙여 둡니다. 승인(올리기) 때 products.analysis로 저장됩니다. */
+async function aiAnalyze(of = S, key = of.photo && eyeKey(of.photo)) {
+  if (!AI.text || demo || !of.photo || of.analysis?.key === key) return;
+  try {
+    const out = await callAI("photo_analyze", { photo: await smallJpeg(of.photo) });
+    if (!of.photo || eyeKey(of.photo) !== key) return; // 그사이 사진을 바꿈
+    of.analysis = out.out?.analysis?.glasses ? { key, ...out.out.analysis } : null;
+    save();
+  } catch { /* 분석은 보조입니다. 못 읽으면 칸을 비워 둡니다 */ }
 }
 // 이 칸의 지금 값이 사진에서 읽은 값 그대로인지
 const fromEye = (k, p = S) => p.eye?.got && k in p.eye.got && JSON.stringify(p.eye.got[k]) === JSON.stringify(p.a[k]);
@@ -252,7 +263,22 @@ function recChipsHTML(k, chips, rec, picked, attr) {
 /* 요약 */
 function aiSummary() {
   const of = S, key = kindKey();
-  return withAI("summary", async () => { of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) }; });
+  return withAI("summary", async () => {
+    of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) };
+    aiFrame(of); // 요약의 강점으로 브랜드 공통 틀(순서·말투·방향)을 만듭니다 (실패해도 요약은 그대로)
+  });
+}
+
+/* 공통 틀(A4): 요약에서 확인된 강점 이름을 받아 순서·말투·방향·이야기 씨앗을 정합니다. 브랜드마다 하나(DB.frame), 승인(올리기) 때 brands.frame으로 저장됩니다. */
+async function aiFrame(of = S) {
+  if (!AI.text || demo || shared) return;
+  const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
+  if (!names.length) return;
+  try {
+    const analyses = DB.items.map((p) => p.analysis).filter(Boolean).slice(0, 10).map(({ key, ...a }) => a);
+    const out = await callAI("frame", { facts: aiFacts(of), strengths: names, analyses });
+    if (out.out?.frame) { DB.frame = out.out.frame; save(); }
+  } catch { /* 공통 틀은 보조입니다. 없으면 기획·카피가 기본값으로 갑니다 */ }
 }
 
 /* 적는 동안 확인 (브랜드 정보·제품 정보 화면): 값을 바꾸고 1초 쉬면 AI가 값끼리 맞는지, 더 적을 것, 쓸 만한 문구를 알려 줍니다.
