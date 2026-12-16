@@ -53,7 +53,7 @@ python .github/scripts/add_shared_to_optical.py
 python -m http.server 5174 --directory apps/optical
 ```
 
-첫 줄은 `apps/web`의 로고·파비콘, 로그인 설정을 복사합니다. 복사본(`assets/`, `favicon.ico`, `js/auth_config.js`)은 git에 올리지 않습니다.
+첫 줄은 `apps/web`의 로고·파비콘, 로그인 설정, 분류 값 사전(`js/vocab.js`, 브랜드 웹과 같은 값을 씀)을 복사합니다. 복사본(`assets/`, `favicon.ico`, `js/auth_config.js`, `js/vocab.js`)은 git에 올리지 않습니다.
 
 ## 로그인
 

@@ -97,11 +97,14 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         photos,
         brand: brandIds.get(key),
         name: p.model_name || "이름 없음",
-        material: p.front_material || "",
+        material: vocabMaterial(p.front_material) || p.front_material || "", // 분류 값(티타늄)으로 바꿈. 사전에 없는 글은 그대로 보여 줌
+        use: vocabUse(p.product_type), // 용도 필터 (옛 값 "안경"도 "시력교정 안경"으로)
         weight: p.weight_g ?? undefined,
         size: p.lens_width_mm ? [p.lens_width_mm, p.bridge_mm, p.temple_length_mm] : undefined,
         colors: colors.length,
-        colorNames: colors,
+        colorNames: vocabColors(colors), // 색 이름도 사전 값(블랙)
+        color: vocabColors(colors)[0] || "",     // 대표색
+        colorCats: vocabColors(colors),          // 색 필터에는 가진 색 전부
         moq: p.moq ?? undefined,
         lead: p.lead_time_days ?? undefined,
         sample: SAMPLE[p.sample_policy] || "",

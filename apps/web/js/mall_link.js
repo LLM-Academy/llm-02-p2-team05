@@ -13,10 +13,11 @@ const mlReady = (p) => !!DB.site.name && p.kind === "optician" && confirmed(p) &
 // 제품 값 → optical이 쓰는 값. 모르거나 "문의 때 안내"인 값은 비워 optical에서 "문의"로 나옵니다.
 function mallData(p) {
   const a = p.a, n = (v) => (v === undefined || v === "ask" ? undefined : Number(v));
-  const group = { ti: "titanium", tiall: "titanium", ac: "acetate", mix: "acetate" }[a.material] || "other";
-  return { name: a.name || "이름 없는 제품", group, material: a.material ? mlSaid(MATERIALS, a.material) : undefined,
+  const group = { ti: "titanium", tiall: "titanium", ac: "acetate", mix: "acetate", 금속: "metal" }[a.material] || "other";
+  return { name: a.name || "이름 없는 제품", group, material: a.material ? vocabMaterial(a.material) || mlSaid(MATERIALS, a.material) : undefined, // 분류 값(티타늄). 사전에 없으면 쓴 글 그대로
+    use: vocabUse(a.type), color: vocabColors(a.colors)[0] || "", colorCats: vocabColors(a.colors), // 도매몰 필터 값
     short: { ti: "티타늄", tiall: "티타늄", ac: "아세테이트", mix: "아세테이트·티타늄" }[a.material] || a.material || "소재 문의",
-    weight: n(a.weight), lenses: a.lenses, size: a.size ? a.size.split("-").map(Number) : undefined, colorNames: (a.colors || []).map((c) => mlSaid(COLORS, c)),
+    weight: n(a.weight), lenses: a.lenses, size: a.size ? a.size.split("-").map(Number) : undefined, colorNames: vocabColors(a.colors),
     moq: n(a.moq), lead: n(a.lead), sample: { paid: "유료", free: "무료" }[a.sample],
     photo: withProduct(p, () => S.photo || sampleOf()) };
 }
@@ -24,21 +25,22 @@ const mlBrandVal = (k) => (DB.brand[k] === "skip" ? undefined : DB.brand[k]);
 const mallBrand = () => ({ name: DB.site.name || "브랜드 이름", motto: mlBrandVal("motto") ? mlSaid(MOTTOS, DB.brand.motto) : "", year: mlBrandVal("year") || "", story: mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "" });
 
 /* 제품 표에 올릴 값 (products_v1.sql의 칸 이름). 묻지 않는 칸은 보내지 않아 비어 있습니다. */
-const ML_MATERIAL = { ti: ["순티타늄", "베타티타늄"], tiall: ["티타늄", "티타늄"], ac: ["아세테이트", "아세테이트"], mix: ["아세테이트", "티타늄"] };
+// 값은 분류 값 사전(vocab.js)의 값으로 저장합니다: 순티타늄은 티타늄 묶음, 베타티타늄은 "베타 티타늄"
+const ML_MATERIAL = { ti: ["티타늄", "베타 티타늄"], tiall: ["티타늄", "티타늄"], ac: ["아세테이트", "아세테이트"], mix: ["아세테이트", "티타늄"] };
 // 웹은 코드(round, full, optical)로 저장하지만 제품 표와 도매몰은 한글 값(라운드, 풀림, 안경)을 씁니다. DB 값은 attr_vocab 표와 같습니다.
 // 모양·림은 SHAPES·RIMS의 한글 이름을 그대로 쓰고, 종류만 DB에 있는 이름으로 바꿉니다. 모르는 값은 빈 칸으로 보냅니다.
-const ML_TYPE_DB = { optical: "안경", sun: "선글라스", blue: "블루라이트", sport: "스포츠" };
+// 종류는 분류 값 사전(vocab.js)의 용도 값으로 저장합니다: 안경 → 시력교정 안경, 블루라이트 → 기능성 안경
 const mlDbLabel = (list, v) => (list.find((x) => x[0] === v) || [])[1] || "";
 function mallBody(p) {
   const a = p.a, b = mallBrand(), whole = (v) => (v === undefined || v === "" || v === "ask" ? null : Math.round(Number(v))), list = (k) => [].concat(mlBrandVal(k) || []);
   const [lens, bridge, temple] = a.size ? a.size.split("-").map(Number) : [null, null, null], [front, side] = ML_MATERIAL[a.material] || [a.material || "", ""];
   return {
     brand: { name: b.name.slice(0, 60), email: mlBrandVal("email") || "", story: b.story.slice(0, 400), founded_year: whole(b.year), motto: b.motto.slice(0, 60), strengths: list("strengths"), target_ages: list("target"), quote: (mlBrandVal("quote") || "").slice(0, 120) },
-    product: { id: mlId(p), model_name: (a.name || "이름 없는 제품").slice(0, 80), product_type: ML_TYPE_DB[a.type] || "", frame_shape: mlDbLabel(SHAPES, a.shape), rim_type: mlDbLabel(RIMS, a.rim), lens_width_mm: lens, bridge_mm: bridge, temple_length_mm: temple,
-      front_material: front, temple_material: side, material_group: mallData(p).group, weight_g: whole(a.weight), weight_with_lenses: { yes: true, no: false }[a.lenses] ?? null,
+    product: { id: mlId(p), model_name: (a.name || "이름 없는 제품").slice(0, 80), product_type: vocabUse(a.type), frame_shape: mlDbLabel(SHAPES, a.shape), rim_type: mlDbLabel(RIMS, a.rim), lens_width_mm: lens, bridge_mm: bridge, temple_length_mm: temple,
+      front_material: vocabMaterial(front) || front, temple_material: vocabMaterial(side) || side, material_group: mallData(p).group, weight_g: whole(a.weight), weight_with_lenses: { yes: true, no: false }[a.lenses] ?? null,
       selling_points: (a.pride || []).filter((x) => ["light", "flex"].includes(x)), // 근거가 필요한 말(피부, 안 부러짐)은 보내지 않음
       origin_status: a.origin || "", price_band: a.price || "", moq: whole(a.moq), lead_time_days: whole(a.lead), sample_policy: ["paid", "free"].includes(a.sample) ? a.sample : null },
-    colors: (a.colors || []).map((c, i) => ({ color_group: c, color_name: mlSaid(COLORS, c), color_code: `C${i + 1}` })),
+    colors: (a.colors || []).map((c, i) => ({ color_group: c, color_name: vocabOf("color", c) || mlSaid(COLORS, c), color_code: `C${i + 1}` })),
   };
 }
 // 올린 뒤에 바뀌었는지 비교하는 값. 사진은 길이와 종류만 봅니다 (infoKey와 같은 방식)
