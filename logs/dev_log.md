@@ -363,3 +363,4 @@
 | 2026-12-16 | `seongjihan-19` | fix/안경원: 한눈에 비교 표 폭·줄바꿈, 맞춤 브랜드 카드, 카테고리 본문 폭 수정 | [#377](https://github.com/LLM-Academy/llm-02-p2-team05/pull/377) | [20261216_optical_table_brand_width.md](conversations/20261216_optical_table_brand_width.md) |
 | 2026-12-16 | `pmj1124` | feat/웹: 왼쪽 메뉴 보내기에 AI 안경원 매칭 추가 | [#378](https://github.com/LLM-Academy/llm-02-p2-team05/pull/378) | [20261216_web_menu_match.md](conversations/20261216_web_menu_match.md) |
 | 2026-12-16 | `seongjihan-19` | feat/안경원: 카테고리 메뉴에 AI 추천을 맨 위에 두고 데스크톱에서 고정 | [#379](https://github.com/LLM-Academy/llm-02-p2-team05/pull/379) | [20261216_optical_menu_ai_sticky.md](conversations/20261216_optical_menu_ai_sticky.md) |
+| 2026-12-16 | `lovechoi527` | feat/웹: 브랜드 정보·착용샷 화면 3차 다듬기 | [#380](https://github.com/LLM-Academy/llm-02-p2-team05/pull/380) | [20261216_web_brand_polish_round3.md](conversations/20261216_web_brand_polish_round3.md) |
