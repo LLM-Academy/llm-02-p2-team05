@@ -35,6 +35,7 @@ AI가 돌아가는 모습과 데이터를 개발자가 보고, 테스트(e2e·AI
 | 보기(viewer) | 읽기만. 단추는 숨김 (서버도 다시 막음) |
 
 - 팀원 표(`admin_members`)가 비어 있거나 읽을 수 없을 때만 `ADMIN_USER_IDS`가 비상 열쇠로 통합니다 (관리자 역할, 화면에 안내). 팀원 표에 한 명이라도 있으면 표에 있는 사람만 들어옵니다.
+- n8n(`CHECK_ROBOT_TOKEN`)용 API: `POST /api/tests/run`은 `kind=review`일 때 `scope`(`round`·`final`·`ui`)를 받습니다 (`final`은 `campaign_id`만 필요). 검토가 `POST /api/reviews`로 등록되면 그 검토 실행 줄이 `passed`(pass)·`failed`(fail·hold)로 바뀝니다. `POST /api/tests/expire`(`older_than_min` 기본 90, 선택 `campaign_id`)는 오래된 queued·running 줄을 `error`로 바꿉니다.
 - 로봇은 사람 로그인 대신 `X-Robot-Token` 머리글을 씁니다: `TEST_REPORT_TOKEN`(Actions 결과 보내기), `CHECK_ROBOT_TOKEN`(n8n의 점검 순서), `REVIEW_BOT_TOKEN`(Claude 검토 등록). 셋이 서로 같으면 모든 로봇 요청을 503으로 거절합니다.
 - 점검 기준은 [sql/check_items_v1.json](sql/check_items_v1.json)이 원본이고, `check_items` 표에는 앱이 처음 쓸 때 맞춰 넣습니다.
 - 작업 기록(`admin_actions`)에는 `actor_kind`(person·n8n·review-bot·actions)와 `role`이 같이 남습니다.
