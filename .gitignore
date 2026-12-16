@@ -36,3 +36,6 @@ venv/
 
 # e2e 시험용 매장 사진은 올리지 않음 (출처는 CREDITS.md)
 apps/web/tests/e2e/fixtures/store_photos/*.jpg
+
+# Claude Code 검토 작업이 만드는 자료 (.github/review/review_bot.py)
+/review-work/
