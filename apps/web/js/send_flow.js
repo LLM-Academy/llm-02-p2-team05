@@ -283,7 +283,7 @@ const sfTo = (v, t, ok) => `<button type="button" class="main" data-sf="at" data
 /* 1. 보낼 제품 */
 function sfStep1() {
   const d = DB.send, all = goodsList(), n = d.goods.length;
-  if (!all.length) return goodsEmpty("보낼 제품 고르기");
+  if (!all.length) return `<div class="head"><h1>보낼 제품 고르기</h1></div><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">제품 추가</button></p></div>`;
   const row = ([p, i]) => {
     const ok = kvOks(p).length > 0, m = mallData(p), name = esc(nameOf(p)), wait = kvMade(p).find((k) => !kvOk(p, k));
     return `<li class="${ok ? "" : "off"}"><label class="sf-pick"><input type="checkbox" data-sf-good="${i}"${d.goods.includes(p.id) ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b><small>${esc([p.a.material && m.short, m.weight && `${m.weight}g`].filter(Boolean).join(" · "))}</small></span></label><span class="sf-for">${kvMade(p).map((k) => kvChip(p, k)).join("") || "상세페이지가 아직 없습니다"}</span>${wait ? `<button type="button" class="sub" data-kv="${i}:${wait}" aria-label="${name} 승인하러 가기">승인하러 가기</button>` : "<span></span>"}</li>`;
@@ -373,8 +373,10 @@ function sendHTML() {
   const d = (DB.send ||= sfNew());
   d.goods = d.goods.filter((id) => { const p = sfItem(id); return p && kvOks(p).length; });
   if (!d.goods.length) Object.assign(d, { at: 1, sent: false }); else if (d.at > 2 && !sfPicked().length) d.at = 2;
-  // 단계는 오른쪽에 세로로 둡니다. 제목은 왼쪽 위에서 다른 화면과 같은 자리에 둡니다
-  return `<div class="wide kpage pt sf sf-wrap"><div class="sf-main">${[sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1]()}</div><nav class="sf-steps" aria-label="보내는 순서">${sfStepsHTML()}</nav></div>`;
+  // 제목은 다른 화면과 같은 자리(맨 위)에 두고, 단계는 제목 아래 가로 줄로 둡니다 (브랜드 정보와 같은 방식)
+  const step = [sfStep1, sfStep2, sfStep3, sfStep4][d.at - 1](), cut = step.indexOf("</h1></div>") + "</h1></div>".length;
+  const head = step.slice(0, cut), body = step.slice(cut);
+  return `<div class="wide kpage sf">${head}<nav class="in-tabs sf-steps" aria-label="보내는 순서">${sfStepsHTML()}</nav><div class="sf-main">${body}</div></div>`;
 }
 function sfStepsHTML() { // 위쪽 순서 줄
   const d = (DB.send ||= sfNew()), can = (i) => !d.sent && !sfBusy && (i === 0 || (d.goods.length && (i === 1 || Object.values(d.shops).some((x) => x.length))));
