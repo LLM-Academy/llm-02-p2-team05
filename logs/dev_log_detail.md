@@ -6186,3 +6186,17 @@
     **왜 바꿨나**
     - 피드백: 계정에 저장한 뒤 이어서 할 것도 같이 나오면 좋겠습니다.
     - 칸 3개의 내용은 글에 정해져 있지 않아, 카탈로그를 만든 뒤 하는 일(보내기 · 받기 · 다시 보기)로 골랐습니다.
+
+### [#417](https://github.com/LLM-Academy/llm-02-p2-team05/pull/417) fix/서버: 나이대 목록 순서를 안경원 웹과 맞춤
+
+- `so-jung0729` · `fix/server-ages-order` → `dev` · 20:38 병합 · 파일 2개 · +34 −1
+- 대화 기록: [20261216_server_ages_order.md](conversations/20261216_server_ages_order.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    서버 `shop_vocab.py`의 `AGES`를 `("kids", "young", "middle", "senior")`로 바꿨다.
+
+    **왜 바꿨나**
+    `2ef139a`에서 안경원 웹 `auth.js`의 `AGES`가 `kids` 먼저로 바뀌었는데 서버 순서는 그대로여서, `test_vocab_matches_optical_web`이 CI에서 실패했다. 웹 변경이 의도한 것이라 서버를 맞췄다.
+- 미확인
+    - | 2 | PR의 CI 통과 | Actions | 미확인 |
