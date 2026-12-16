@@ -51,8 +51,7 @@ def match_order_abc(page: Page, base: str):
     """안경원 A·B·C: 순서 A > B > C, C는 '맞음'이 아님 (AI 끔, 결정적)."""
     d, shops = _data()
     _open_match(page, base, shops, d["product"], d["brand_target"])
-    page.get_by_role("button", name="AI 매칭하기").click()
-    expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)
+    expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)  # 들어오면 알아서 찾음 (단추를 누르지 않음)
     step(page, "매칭 결과")
     rows = _rows(page)
     names = [n for n, _ in rows]
@@ -63,20 +62,44 @@ def match_order_abc(page: Page, base: str):
 
 
 @case("T1", items=["T1-07"])
-def match_stale_notice(page: Page, base: str):
-    """매칭한 뒤 안경원 목록이 바뀌면 '다시 매칭' 안내가 뜸. 바뀌지 않았을 때는 안 뜸."""
+def match_stale_refind(page: Page, base: str):
+    """매칭한 뒤 안경원 목록이 바뀌면 알아서 다시 찾음 (예전 '다시 매칭해 주세요' 안내는 없어짐). 바뀌지 않으면 다시 찾지 않음."""
     d, shops = _data()
     _open_match(page, base, shops, d["product"], d["brand_target"])
-    page.get_by_role("button", name="AI 매칭하기").click()
     expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)
     expect(page.get_by_text("다시 매칭해 주세요")).to_have_count(0)
-    step(page, "매칭 직후")
+    at = page.evaluate("DB.match[matchAt].at")
+    step(page, "처음 찾은 결과")
+    page.evaluate("() => render()")
+    assert page.evaluate("DB.match[matchAt].at") == at, "바뀐 것이 없는데 다시 찾음"
     extra = dict(shops[0], id="D", name="가상 안경원 D")
     page.evaluate("(x) => { MK = { ...MK, shops: [...MK.shops, x] }; render(); }", extra)
-    expect(page.get_by_text("다시 매칭해 주세요")).to_be_visible(timeout=WAIT)
-    step(page, "안경원 목록이 바뀜")
+    expect(page.locator(".mt-row")).to_have_count(4, timeout=WAIT)  # 목록이 바뀐 것을 알고 다시 찾음
+    step(page, "안경원 목록이 바뀌어 다시 찾음")
     page.evaluate("() => { MK = { ...MK, shops: MK.shops.slice(0, 3) }; render(); }")
-    expect(page.get_by_text("다시 매칭해 주세요")).to_have_count(0)  # 되돌리면 안내도 사라짐
+    expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)  # 되돌리면 되돌린 목록으로 다시 찾음
+
+
+@case("T1", items=["T1-01"])
+def match_view_parts(page: Page, base: str):
+    """새 매칭 화면: 위쪽 띠(제목·다시 찾기·찾은 때), 순위 줄, ⓘ 작은 창이 Esc로 닫히고 포커스가 돌아옴. AI 점수가 없으면 막대가 없음."""
+    d, shops = _data()
+    _open_match(page, base, shops, d["product"], d["brand_target"])
+    expect(page.locator(".mt-row")).to_have_count(3, timeout=WAIT)
+    expect(page.locator(".mt-hero h2")).to_contain_text("이 안경원들부터 제안해 보세요")
+    expect(page.locator(".mt-hero-r small")).to_contain_text("에 찾음")
+    expect(page.get_by_role("button", name="↻ 다시 찾기")).to_be_enabled()
+    assert page.locator(".mt-meter b").count() == 0, "AI 점수가 없는데 막대 숫자가 나옴"
+    first = page.locator(".mt-row").first
+    first.locator(".mt-i").click()
+    expect(page.locator(".mt-why")).to_have_count(1)
+    step(page, "ⓘ 작은 창")
+    page.keyboard.press("Escape")
+    expect(page.locator(".mt-why")).to_have_count(0)
+    assert page.evaluate("document.activeElement?.classList.contains('mt-i')"), "닫은 뒤 ⓘ로 포커스가 돌아오지 않음"
+    first.locator(".mt-i").click()
+    page.locator(".mt-hero h2").click()  # 바깥을 누르면 닫힘
+    expect(page.locator(".mt-why")).to_have_count(0)
 
 
 # 안경원 그룹핑 운영 (docs/agent/20261216_shop_grouping_ops_v1.md 5절). 기능이 없어 돌리지 않고 미구현으로 남깁니다.
