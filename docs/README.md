@@ -6,7 +6,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `git-convention.md` | Git 협업 규칙 |
-| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더, 관리자 웹 다시 설계(`20261215_admin_page_needs_v2.md` 계정·역할·메뉴·표·API, `20261215_admin_page_screens_v1.md` 화면 구성), 브랜드 웹 AI 안경원 매칭 화면 바꾸기(`20261216_match_view_change_v1.md`, 그림은 `images/20261216_match_view_*`) |
+| `plan/` | 기획·명세. 바로 아래에는 확정 명세만: 서비스 명세(`spec.md`), 상세페이지 구성 규칙(`page_structure.md`), 상세페이지 데이터셋 명세(`backup/20261209_data_spec_v1.md`), 팀 AI 사용 가이드라인(`20261209_ai_guideline_v1.md`). 나머지는 아래 하위 폴더, 관리자 웹 다시 설계(`20261215_admin_page_needs_v2.md` 계정·역할·메뉴·표·API, `20261215_admin_page_screens_v1.md` 화면 구성), 브랜드 웹 AI 안경원 매칭 화면 바꾸기(`20261216_match_view_change_v1.md`, 그림은 `images/20261216_match_view_*`) 시연 페르소나별 자료(12/16, 가상): `dalion_brand/`(김나래 대표: 브랜드·제품 10종 정리, 단가표·소개서·견적서·거래조건, 카톡·폰 메모), `mangwon_optical/`(박도윤 사장 망원 옵티컬: 매입 장부, 매장 소개서, 거래처 신청서, 상담 메모, 안경원 10곳 표). 제작 도면은 `design/dalion/` |
 | `plan/board/` | 기획 보드: `20261208_board_home_v1.html`에서 시작하는 VOC·페르소나·여정 지도·가치사슬·페인포인트 페이지, 공용 `board_v1.css`·`.js`, 7개 페이지를 합친 PDF `20261208_board_v1.pdf` |
 | `plan/service/` | 서비스 기획(`20261208_service_plan_v1.md`·`.html`), 기획 요약(`20261208_plan_brief_v2.html`, 제출용), 한 장 기획서, 4일차 산출물(`20261210_day4_plan_v1.md`, 두 웹 기획·기능 목록·일정), 데일리 산출물 분류표(`20261208_deliverable_map_v1.md`). 12/11 초안(팀 확인 전): 기능 목록 v2(`service/20261211_feature_list_v2.md`), 유저 스토리 v2(`service/20261211_user_stories_v2.md`), MVP 정의서 v2(`service/20261211_mvp_definition_v2.md`), 제작 계획 v1(`service/20261211_build_plan_v1.md`) |
 | `plan/ax/` | AX 기회 매트릭스(`.md`·`.csv`), AX 아이디어 Top 3, 리스크 4종 점검 |
@@ -29,7 +29,7 @@
 | `*/backup/` | 고치기 전 옛 판을 두는 곳. 이름과 날짜는 그대로 둡니다. 예: `plan/backup/`, `plan/flow/backup/`, `plan/images/backup/`, `agent/backup/`, `research/data/backup/` |
 | `daily/` | 일차별 산출물 목록. 날짜 폴더(`YYYYMMDD/`)마다 README 하나가 제출 체크리스트와 파일 링크를 가짐 ([규칙](daily/README.md)) |
 | `design/` | 디자인 자료: 로고 후보(`logo_candidates/`, 파일 이름에 안 번호와 채택 여부). 웹페이지에 실제로 쓰는 로고·파비콘 PNG는 `apps/web/assets/`, `favicon.ico`만 `apps/web/` 바로 아래 |
-| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님) |
+| `design/dalion/` | Dalion DL-01 시연 이미지 2장(상세페이지·카탈로그)과 테크팩 시안 v0.3 PDF, 시연용 제작 도면 `dalion_dl01_drawing_v1`(A3 4쪽, html 원본과 pdf. 가상 제품이라 실물 측정값 아님), 10종 제작 도면 요약 `dalion_drawings_all_v1.html`(A3 11쪽, 모델당 1쪽) |
 | `research/samples/` | 안경 샘플 사양서·주문서·계좌 서류 공개 PDF 15개(a1~c1)와 자료 정리 문서(`20261214_sample_docs_summary_v1.md`) |
 
 ## 주요 문서

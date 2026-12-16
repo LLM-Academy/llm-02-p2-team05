@@ -55,12 +55,13 @@ function cataHTML() {
     const at = on.indexOf(p), ok = confirmed(p), name = esc(p.a.name || "이름 없는 제품");
     return `<li><div class="cat-row"><label class="cat-use"><input type="checkbox" data-cat="item" data-v="${p.id}"${at >= 0 ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b>${ok ? "" : "<small>사양을 확인하면 넣을 수 있습니다</small>"}</span></label>${at >= 0 ? `<span class="cat-move"><button type="button" data-cat="up" data-v="${p.id}" aria-label="${name} 앞으로"${at ? "" : " disabled"}>↑</button><button type="button" data-cat="down" data-v="${p.id}" aria-label="${name} 뒤로"${at < on.length - 1 ? "" : " disabled"}>↓</button></span>` : ""}</div></li>`;
   };
-  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>다운로드 <span aria-hidden="true">▽</span></button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
+  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>${CAT_DL_IC}다운로드</button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
     ${catNext ? `<section class="cat-next" aria-labelledby="cat-next-t"><p class="cat-done" role="status" id="cat-next-t">계정에 저장했습니다. 이어서 할 일을 골라 주세요.</p><button type="button" class="cat-x" data-cat="next-x" aria-label="닫기">✕</button>
       <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="new">보내기</button></li>
-        <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><button type="button" class="sub" data-cat="dl">다운로드 ▽</button></li>
+        <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><span class="cat-next-dl" role="group" aria-label="파일로 받기">${["pdf", "png", "html"].map((k) => `<button type="button" class="sub" data-cat="${k}">${CAT_DL_IC}${k.toUpperCase()}</button>`).join("")}</span></li>
         <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>` : ""}
-    <div class="cat-two">
+    ${catAiBusy ? catMakingHTML() : ""}
+    <div class="cat-two"${catAiBusy ? " hidden" : ""}>
     <section class="cat-view" aria-label="카탈로그 미리보기">${ready ? catViewHTML() : `<p class="cat-wait">카탈로그에 넣을 제품을 골라 주세요.</p>`}</section>
     <div class="cat-set">
     <section class="cat-gen" aria-label="AI 생성">
@@ -75,11 +76,18 @@ function cataHTML() {
         <button type="button" class="link" data-look="goods">제품 올리기·고치기</button></section></div></div></div>`;
 }
 
-// 미리보기는 이메일용(메일 본문)과 인쇄용 두 가지. AI 생성 진행 상태도 여기에 보입니다
+// AI 생성 중: 작은 미리보기 대신 화면 전체에 만드는 과정을 크게 보여 줍니다. 다 만들면 미리보기로 돌아옵니다
+function catMakingHTML() {
+  const n = catItems().length;
+  return `<section class="cat-making" aria-labelledby="cat-making-t"><p class="cat-making-tag">생성 중</p><h2 id="cat-making-t">AI가 카탈로그를 만들고 있습니다</h2>
+    <p class="cat-making-sub">${esc(DB.site.name || "브랜드")} · 제품 ${n}개 · 글, 착샷, 디자인을 함께 만듭니다. 1~2분쯤 걸립니다.</p>
+    ${catStepsHTML()}<div class="cat-making-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>`;
+}
+// 미리보기는 이메일용(메일 본문)과 인쇄용 두 가지. 만든 뒤 실패한 단계가 있으면 그 결과도 여기에 남습니다
 function catViewHTML() {
   const mail = catNow().view === "mail";
   const tabs = `<div class="cat-tabs" role="group" aria-label="카탈로그 종류">${[["mail", "이메일용"], ["print", "인쇄용"]].map(([v, t]) => `<button type="button" data-cat="view" data-v="${v}" aria-pressed="${(v === "mail") === mail}">${t}</button>`).join("")}</div>`;
-  return tabs + catStepsHTML() + (catAiErr ? `<p class="bf-err" role="alert">${esc(catAiErr)}</p>` : "") + (mail ? catMailView() : catTplView());
+  return tabs + (catAiBusy ? "" : catStepsHTML()) + (catAiErr ? `<p class="bf-err" role="alert">${esc(catAiErr)}</p>` : "") + (mail ? catMailView() : catTplView());
 }
 
 /* 웹 카탈로그: 고른 제품과 카탈로그 설정을 주소(#c=)에 담아, 받는 분이 로그인 없이 브라우저에서 봅니다.
@@ -119,7 +127,9 @@ function catDropEdit() {
 }
 
 let catNext = false; // 계정에 저장한 바로 뒤에만 "이어서 할 일"을 보여 줍니다
-// 다운로드 ▽ 펼치기·접기. 바깥을 누르거나 Esc를 누르면 접습니다
+// 다운로드 단추 앞의 받기 화살표 아이콘 (아래 화살표 + 받침 선)
+const CAT_DL_IC = `<svg class="cat-dl-ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5L8 11l3.500-3.500M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// 다운로드 펼치기·접기. 바깥을 누르거나 Esc를 누르면 접습니다
 function catDl(open) {
   const b = $('.head [data-cat="dl"]'), list = $("#cat-dl"); if (!b || !list) return;
   b.setAttribute("aria-expanded", open); list.hidden = !open;
@@ -138,10 +148,9 @@ function startCatalog() {
       c.saved = new Date().toISOString(); save(); catNext = true; render(); return $(".cat-next .main")?.focus(); // 저장한 뒤 이어서 할 일 (피드백 21)
     }
     if (cat === "next-x") { catNext = false; return render(); }
-    if (cat === "dl" && b.closest(".cat-next")) { const top = $('.head [data-cat="dl"]'); top?.scrollIntoView({ block: "center" }); return catDl(true); }
-    if (cat === "dl") return catDl(b.getAttribute("aria-expanded") !== "true"); // 다운로드 ▽: PDF · PNG · HTML
+    if (cat === "dl") return catDl(b.getAttribute("aria-expanded") !== "true"); // 다운로드: PDF · PNG · HTML
     if (["pdf", "png", "html"].includes(cat)) catDl(false);
-    if (cat === "png") return catPNGButton($('[data-cat="dl"]'), catMailImage, false);
+    if (cat === "png") return catPNGButton(b.closest(".cat-next") ? b : $('[data-cat="dl"]'), catMailImage, false); // 이어서 할 일 칸에서 누르면 그 단추에 진행을 보여 줌
     if (cat === "pdf") return catTplPrint();
     if (cat === "html") return catTplSave();
     if (cat === "ai") return catGenerate();

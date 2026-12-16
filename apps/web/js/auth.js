@@ -298,6 +298,7 @@ function onUser(user) {
   const id = USER.id;
   memWait = new Promise((done) => setTimeout(async () => {
     const m = await loadMem(id);
+    if (USER?.id === id) await cloudLoad(id); // 서버의 작업을 먼저 합친 뒤 화면을 그림
     if (USER?.id === id) { MEM = m; userReady(before); }
     done();
   }));
@@ -311,6 +312,7 @@ function userReady(before) {
   if (afterDemo) { afterDemo = false; return fillExample(); }
   if (sMode === "newpw") return look("signup"); // 비밀번호 찾기의 인증번호가 맞아 새 비밀번호를 정하는 중
   if (before || view === "signup" || returned) return afterLogin();
+  if (routeBoot()) return; // 주소에 ?w= 로 적힌 화면이 있으면 로그인 확인 뒤 그 화면으로
   render();
 }
 

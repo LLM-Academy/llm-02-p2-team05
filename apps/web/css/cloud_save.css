@@ -1,0 +1,9 @@
+/* 작업 자동 저장 상태 (js/cloud_save.js). 모든 화면 왼쪽 아래에 보입니다. */
+#cloud-state { position: fixed; left: 12px; bottom: 12px; z-index: 50; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #333; box-shadow: 0 1px 6px rgba(0, 0, 0, .18); }
+#cloud-state[hidden] { display: none; }
+#cloud-state[data-state="ok"] { color: #666; }
+#cloud-state[data-state="fail"] { background: #fff1f0; color: #a8071a; }
+#cloud-state button { margin-left: 6px; font: inherit; text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; }
+
+/* 파일을 끌고 오는 동안 화면 가장자리를 표시 (js/drop.js) */
+body.dropping::after { content: "여기에 놓으면 올라갑니다"; position: fixed; inset: 8px; z-index: 60; display: grid; place-items: center; border: 3px dashed #2a6df4; border-radius: 16px; background: rgba(42, 109, 244, .08); color: #1b4fc4; font-size: 18px; font-weight: 600; pointer-events: none; }

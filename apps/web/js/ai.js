@@ -71,11 +71,11 @@ const copyKey = (p = S) => withProduct(p, () => JSON.stringify([aiFacts(), S.sho
 const copyNow = () => (S.copy && (shared || S.copyKey === copyKey()) ? S.copy : null);
 
 /* 파일에서 정보 채우기 */
-const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv,.jpg,.jpeg,.png,.webp";
+const READ_TYPES = ".pdf,.docx,.xlsx,.pptx,.hwpx,.odt,.ods,.odp,.txt,.md,.markdown,.csv,.tsv,.json,.xml,.yaml,.yml,.html,.htm,.rtf,.dxf,.svg,.stl,.obj,.step,.stp,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff";
 const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층", story: "소개 글", strengths: "강점", year: "시작한 해", ...Object.fromEntries(BPROF.map(([k, n]) => [k, n])) };
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
-const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
+const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 마크다운·텍스트, 웹 문서, 사진, 도면(DXF·SVG), 3D(STL·OBJ·STEP). 끌어다 놓아도 됩니다</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
 // 브랜드 파일 올리기: AI 자동 채우기와 직접 적기를 나눠 보입니다
 function brandReadHTML() {
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>
@@ -83,8 +83,7 @@ function brandReadHTML() {
       <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
-      ${errHTML("read")}${offHTML("text")}</div>
-    <p class="ai-manual">파일이 없다면? <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+      ${errHTML("read")}${offHTML("text")}</div></section>`; // 직접 적기는 아래 "다음: 세부 정보" 줄 (inputs.js brandHTML)
 }
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
@@ -170,7 +169,11 @@ async function takeRead() {
     S.photo = await preparePhoto(first.file); S.a.photo = "upload";
     S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
   } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
-  if (view) return render(); // 브랜드 정보 화면은 그대로
+  if (view === "brand") { // 브랜드 정보: 채우면 바로 2단계 세부 정보로 넘어가 확인합니다
+    IN.brand = "detail"; save(); render(); $("#full").scrollTop = 0;
+    return inNote("파일에서 찾은 정보를 채웠습니다. 세부 정보에서 확인해 주세요.");
+  }
+  if (view) return render();
   go("info"); save(); // 채우면 바로 세부 정보로
   inNote(added.length ? `제품 ${added.length + 1}개를 내 제품에 등록했습니다.` : "파일에서 찾은 정보를 채웠습니다.");
   scrollTo(0, 0);

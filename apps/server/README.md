@@ -59,7 +59,7 @@ python -m venv .venv
 | 주소 | 하는 일 |
 | --- | --- |
 | `GET /ai/status` | 어떤 키가 있는지 (값은 보여 주지 않음) |
-| `POST /ai/read` | 파일·글에서 제품·브랜드 정보 뽑기 (PDF, DOCX, XLSX, PPTX, HWPX, TXT, CSV, 사진) |
+| `POST /ai/read` | 파일·글에서 제품·브랜드 정보 뽑기 (PDF, DOCX, XLSX, PPTX, HWPX, ODT, MD·TXT·CSV·JSON·HTML 등 글 파일, 사진, DXF·SVG 도면, STL·OBJ·STEP 3D) |
 | `POST /ai/live` | 적는 동안 확인: 서로 안 맞는 값, 더 적을 칸, 쓸 만한 문구 (작은 모델만) |
 | `POST /ai/summary` | 정보 요약: 근거 있는 강점을 개수 제한 없이 모두 찾고 꼭 넣을 내용도 고름 |
 | `POST /ai/look` | 사진 판독: 정면 사진을 올리자마자 종류, 테 모양, 림, 색, 소재(아세테이트·혼합·금속까지)를 짐작. 화면은 빈 칸만 채우고 "사진에서"로 표시 |

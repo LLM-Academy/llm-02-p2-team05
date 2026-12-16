@@ -280,6 +280,23 @@
 .cat-steps .ok i { background: #2e7d4f; } .cat-steps .fail i { background: #b3261e; }
 .cat-steps b { min-width: 96px; }
 @keyframes cat-spin { to { transform: rotate(360deg); } }
+/* AI 생성 중: 화면 전체에 크게 (작은 미리보기 안이 아니라) */
+.cat-two[hidden] { display: none; }
+.cat-making { display: grid; justify-items: center; gap: 10px; margin-top: 8px; padding: 56px 24px 64px; border-radius: 12px; background: #ebeeef; text-align: center; }
+.cat-making-tag { margin: 0; padding: 4px 12px; border-radius: 999px; background: #1f2a33; color: #fff; font-size: 14px; font-weight: 600; }
+.cat-making h2 { margin: 6px 0 0; font-size: 30px; }
+.cat-making-sub { margin: 0 0 14px; color: #525557; font-size: 16px; }
+.cat-making .cat-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: 12px; margin: 0 0 24px; }
+.cat-making .cat-steps li { flex-direction: column; gap: 8px; padding: 18px 12px; border-radius: 10px; background: #fff; font-size: 15px; }
+.cat-making .cat-steps i { width: 22px; height: 22px; }
+.cat-making .cat-steps b { min-width: 0; font-size: 17px; }
+.cat-making .cat-steps span { color: #525557; }
+.cat-making-paper { display: grid; grid-template-columns: repeat(4, 150px); gap: 16px; }
+.cat-making-paper i { aspect-ratio: 148 / 210; border-radius: 6px; background: linear-gradient(100deg, #fff 30%, #f2f5f6 50%, #fff 70%) 0 0 / 300% 100%; box-shadow: 0 1px 3px rgb(20 24 27 / .12); animation: cat-shine 1.6s ease-in-out infinite; }
+.cat-making-paper i:nth-child(2) { animation-delay: .15s; } .cat-making-paper i:nth-child(3) { animation-delay: .3s; } .cat-making-paper i:nth-child(4) { animation-delay: .45s; }
+@keyframes cat-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .cat-making-paper i { animation: none; } }
+@media (max-width: 760px) { .cat-making { padding: 36px 16px 40px; } .cat-making h2 { font-size: 24px; } .cat-making .cat-steps { grid-template-columns: minmax(0, 1fr); width: 100%; } .cat-making-paper { grid-template-columns: repeat(2, 120px); } }
 .cat-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 .cat-tabs button { padding: 7px 16px; border: 1px solid var(--line); border-radius: 20px; background: #fff; cursor: pointer; }
 .cat-tabs button[aria-pressed="true"] { background: #1f2a33; border-color: #1f2a33; color: #fff; }
@@ -350,7 +367,9 @@
 
 /* 카테고리창: 글자 한 단계 키우고 폭 키움 (데스크톱) */
 @media (min-width: 821px) { .side nav .mg-sub, .side nav .mg-kids button { font-size: 17px; } }
-/* 카탈로그 다운로드 ▽: PDF · PNG · HTML */
+/* 카탈로그 다운로드 (앞에 받기 화살표): PDF · PNG · HTML */
+[data-cat="dl"] { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.cat-dl-ic { flex: none; }
 .cat-dl { position: relative; }
 .cat-dl-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: grid; min-width: 160px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
 .cat-dl-list[hidden] { display: none; }
@@ -365,3 +384,7 @@
 .cat-next li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 4px; background: #f5f6f7; }
 .cat-next li span { flex: 1; font-size: 14px; color: var(--steel); }
 .cat-next li button { margin-top: 8px; }
+/* 파일로 받기: 위쪽 목록을 펼치면 칸들을 가려서, 칸 안에 PDF · PNG · HTML 단추를 바로 둡니다 */
+.cat-next-dl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cat-next-dl button { display: inline-flex; align-items: center; gap: 5px; margin: 0 !important; padding-inline: 12px; }
+@media (max-width: 760px) { .cat-next ul { grid-template-columns: minmax(0, 1fr); } } /* 휴대폰: 세 칸을 위아래로 (전에는 글자가 한 자씩 꺾였음) */

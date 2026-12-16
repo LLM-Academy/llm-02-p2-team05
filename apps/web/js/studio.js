@@ -92,6 +92,7 @@ function oldShop(x) {
   if (old && old !== ONLY_KIND && x.vers?.[ONLY_KIND]) { const { [ONLY_KIND]: mine, ...rest } = x.vers; return { ...mine, vers: { ...rest, [old]: kvSnap(x) }, kind, step: x.step === "type" ? "page" : x.step }; } // 안경 전문 장이 따로 있으면 그것을 보는 장으로
   return { kind, ...(x.kind === "set" && x.copyKey ? { copyKey: x.copyKey.replace(/"set"\]$/, '"optician"]') } : {}), ...(["pick", "shop", "share", "buyer", "more"].includes(x.step) ? { step: kind ? "page" : "info" } : {}) };
 }
+let DBKEY = null; // 지금 DB에 읽어 둔 저장 칸. 로그인 직후 읽기 전의 빈 값이 저장된 작업을 덮어쓰지 않게 save가 확인함
 function loadDB() {
   DB = { items: [fresh()], at: 0, brand: {}, site: {}, sent: [], send: null };
   const key = saveKey(); // 로그인 전이면 null
@@ -101,10 +102,11 @@ function loadDB() {
     if (db?.items?.length) DB = { items: db.items.map((x) => ({ ...fresh(), ...x, step: x.step || "form", extra: (x.extra || []).map((e) => (typeof e === "string" ? { src: e, kind: "" } : e)), ...oldShop(x) })), at: db.items[db.at] ? db.at : 0, brand: db.brand || {}, site: db.site || {}, contact: db.contact || {}, shots: db.shots || [], cat: db.cat, sent: db.sent || [], send: db.send || null, match: db.match || {} };
   } catch { /* 저장된 내용이 깨짐 */ }
   S = DB.items[DB.at];
+  DBKEY = key;
 }
 loadDB();
 
-const save = () => { if (demo || shared || !saveKey()) return; DB.items[DB.at] = S; try { localStorage.setItem(saveKey(), JSON.stringify(DB)); } catch { $(".note").textContent = "사진이 커서 이 브라우저에 저장하지 못했습니다. 창을 닫으면 방금 바꾼 내용이 사라집니다."; } };
+const save = () => { if (demo || shared || !saveKey() || DBKEY !== saveKey()) return; DB.items[DB.at] = S; try { localStorage.setItem(saveKey(), JSON.stringify(DB)); } catch { csState("fail", "이 브라우저 저장 공간이 가득 찼습니다."); } cloudSoon(); };
 const say = (text) => S.log.push({ who: "agent", text });
 const me = (text) => S.log.push({ who: "me", text });
 const size = () => (S.a.size || "48-21-145").split("-").map(Number);
@@ -250,6 +252,7 @@ function go(step) {
   if (["type", "page"].includes(step) && hasMinimum() && confirmed() && !kvMade(S).length) return kvMake(S, [ONLY_KIND]);
   if (step === "type") step = "page";
   view = null; S.step = step; error = ""; picked = [];
+  if (step !== "form") IN.fromBrand = false; // 브랜드 저장 뒤 안내 띠는 제품 파일 올리기에만
   if (step === "info") next();
   render();
   $("#stage").scrollTop = $("#full").scrollTop = 0;
@@ -266,11 +269,48 @@ function approvePage() {
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
   floatMenu(false); // 페이지를 옮기면 떠 있는 메뉴를 닫습니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
-  if (name !== view && !onPage()) foldSide(true); // 다른 페이지로 넘어가면 왼쪽 메뉴를 접습니다 (저장된 설정은 그대로)
+  if (name !== view) closeSide(); // 다른 페이지로 넘어가면 왼쪽 메뉴를 닫습니다
+  IN.fromBrand = false;
+  if (name === "brand" && view !== "brand" && !routing) IN.brand = ""; // 브랜드 정보는 들어올 때마다 1. 파일 올리기부터 (뒤로 가기는 주소대로, 특정 칸 고치기는 open()이 뒤에 세부 정보로 바꿈)
   view = name; error = ""; render(); $("#full").scrollTop = top;
 }
 
 function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
+
+/* 주소: 화면마다 주소에 ?w= 를 남깁니다. 뒤로 가기·앞으로 가기·새로 고침이 그 화면으로 가고, 주소를 복사해 보내면 같은 화면이 열립니다.
+   제품 단계는 "단계.제품번호" (예: ?w=info.2), 그 밖의 화면은 이름 (예: ?w=brand). 첫 화면은 ?w= 없이. */
+const ROUTE_VIEWS = ["list", "asks", "mall", "goods", "pages", "cata", "brand", "match", "send", "sent", "ready", "more", "wear", "groups", "biz", "about", "signup", "role", "link"];
+const ROUTE_STEPS = ["form", "info", "type", "page", "share"];
+let routeKey = null, routing = false, routeWant = new URLSearchParams(location.search).get("w") || "";
+const routeNow = () => (view === "home" ? "" : view === "brand" && IN.brand === "detail" ? "brand-detail" : view || `${S.step}.${DB.at}`); // 브랜드 정보의 2단계(세부 정보)도 따로
+function routeSync() {
+  if (shared || demo) return;
+  const w = routeNow();
+  if (w === routeKey) return;
+  const u = new URL(location.href);
+  if (w) { u.searchParams.set("w", w); u.searchParams.delete("p"); } else u.searchParams.delete("w");
+  if (routing || routeKey === null) history.replaceState(null, "", u); else history.pushState(null, "", u); // 처음 그릴 때와 뒤로 가기로 온 때는 새 기록을 만들지 않음
+  routeKey = w;
+}
+function routeOpen(w) {
+  routing = true;
+  try {
+    const [, step, i] = w.match(/^([a-z]+)\.(\d+)$/) || [];
+    if (step && ROUTE_STEPS.includes(step) && DB.items[i]) return openItem(Number(i), step);
+    if (w === "brand" || w === "brand-detail") { if (IN.db !== DB) Object.assign(IN, { db: DB, was: {} }); IN.brand = w === "brand" ? "file" : "detail"; return look("brand"); } // db를 맞춰 brandHTML이 단계를 처음으로 되돌리지 않게
+    if (ROUTE_VIEWS.includes(w) || w.startsWith("retail")) return look(w);
+    if (!document.querySelector(".home")) look("home"); // 첫 화면 (?p= 는 hvShow가 맞춤)
+    hvShow(hvPage() ? 0 : hvBack);
+  } finally { routing = false; }
+}
+// 처음 열 때 주소의 화면으로. 로그인 확인을 기다려야 하면 확인한 뒤에 (auth.js userReady)
+function routeBoot() {
+  if (!routeWant || (authOn && !USER)) return false;
+  const w = routeWant; routeWant = "";
+  routeOpen(w);
+  return true;
+}
+addEventListener("popstate", () => { if (!shared && !location.hash) routeOpen(new URLSearchParams(location.search).get("w") || ""); });
 
 // 예시 제품 4개. 첫 제품은 직접 해 보도록 확인 전으로 두고, 나머지는 승인한 상태로 넣습니다.
 function exampleItems(ready) {
@@ -445,6 +485,7 @@ function render() {
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
+  routeSync(); // 주소에 지금 화면을 남김 (뒤로 가기)
   if (["list", "asks", "match", "send", "sent"].includes(screen)) loadMarket();
 }
 // 뒤늦게 불러온 것이 있어 다시 그릴 때. 가입·업체 정보 화면은 적던 내용이 지워지므로 그대로 둠
@@ -466,9 +507,12 @@ $(".steps").addEventListener("change", (e) => {
   if (back) goMake(S.tab);
 });
 $(".steps").addEventListener("click", (e) => { const b = e.target.closest("button[data-step]"); if (b) go(b.dataset.step); });
-// 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴를 접고 펴며, 그 상태를 이 브라우저에 기억합니다.
+// 로고 앞 메뉴 단추 (PC). 작업실 화면에서는 왼쪽 메뉴가 본문 위에 떠서 열립니다. ☰를 눌렀을 때만 열고,
+// 페이지를 옮기거나 창을 줄이거나 본문을 누르거나 Esc를 누르면 닫습니다 (전에는 다시 그릴 때마다 저장된 "열림"으로 다시 열려 본문을 가렸음).
 // 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
 const onPage = () => document.body.dataset.screen === "page";
+let sideWant = false; // ☰로 연 상태. 저장하지 않습니다
+function closeSide() { sideWant = false; foldSide(true); }
 function foldSide(off) {
   const b = $(".side-tog"), was = document.body.classList.contains("side-off");
   document.body.classList.toggle("side-off", off);
@@ -476,9 +520,7 @@ function foldSide(off) {
   if (was !== off) setTimeout(() => dispatchEvent(new Event("resize")), 240); // 폭이 바뀐 뒤 미리보기 크기를 다시 맞춤
 }
 function syncSide() {
-  let saved = null;
-  try { saved = localStorage.getItem("eyeon-side"); } catch {}
-  foldSide(onPage() || saved === "off");
+  foldSide(onPage() || !sideWant);
   floatMenu(onPage() && !$("#float-menu").hidden);
 }
 function floatMenu(on) {
@@ -493,12 +535,20 @@ function floatMenu(on) {
 }
 $(".side-tog").addEventListener("click", () => {
   if (onPage()) return floatMenu($("#float-menu").hidden);
-  const off = !document.body.classList.contains("side-off");
-  try { localStorage.setItem("eyeon-side", off ? "off" : "on"); } catch {}
-  foldSide(off);
+  sideWant = document.body.classList.contains("side-off");
+  foldSide(!sideWant);
 });
 document.addEventListener("pointerdown", (e) => { if (!$("#float-menu").hidden && !e.target.closest("#float-menu, .side-tog")) floatMenu(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#float-menu").hidden) { floatMenu(false); $(".side-tog").focus(); } });
+// 창을 줄이거나 본문을 누르거나 Esc를 누르면 떠 있는 왼쪽 메뉴를 닫습니다
+const sideOpen = () => innerWidth > 820 && !$(".side").hidden && !document.body.classList.contains("side-off");
+let sideW = innerWidth;
+new ResizeObserver(() => { if (innerWidth < sideW) { if (sideOpen()) closeSide(); floatMenu(false); } sideW = innerWidth; }).observe(document.documentElement);
+document.addEventListener("pointerdown", (e) => { if (sideOpen() && e.target.closest("#full, #app")) closeSide(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("#float-menu").hidden) { floatMenu(false); $(".side-tog").focus(); }
+  else if (sideOpen()) { closeSide(); $(".side-tog").focus(); }
+});
 // 위쪽 순서 줄 올리기·내리기 (PC). 올리면 맨 위 검은 띠에 제품 이름, 지금 단계, 진행 막대만 남습니다. 먼저 할 단계를 안내하는 중에는 늘 내려와 있습니다.
 function syncSteps() {
   let off = false;
@@ -655,7 +705,7 @@ if (location.hash.startsWith("#b=")) {
   kvDemo(demoScreen); sfDemo(demoScreen);
   if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
-} else render();
+} else if (!routeBoot()) render(); // 주소에 ?w= 가 있으면 그 화면부터
 }
 // 짧은 링크(?s=번호, share_link.js)로 열면 내용을 받아 온 뒤 엽니다. 못 받으면 안내만 보입니다
 if (shortId && !location.hash) {
