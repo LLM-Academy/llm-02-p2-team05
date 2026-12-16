@@ -240,7 +240,7 @@ def test_log_sql_allows_every_name_the_server_uses():
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    sql = max((root / "sql").glob("ai_calls_v*.sql")).read_text(encoding="utf-8")  # 가장 새 버전
+    sql = max((root / "sql").glob("ai_calls_v*.sql"), key=lambda f: int(f.stem.rsplit("_v", 1)[1])).read_text(encoding="utf-8")  # 가장 새 버전 (v10이 v9보다 새 것)
     code = "\n".join(p.read_text(encoding="utf-8") for p in (root / "src").rglob("*.py"))
     prompts = set(re.findall(r'(?:llm\.ask|review)\(\s*"([a-z_]+)"', code))
     routes = {"/ai" + r for f in ("ai.py", "shop_ai.py") for r in re.findall(r'@router\.post\("(/[a-z_]+)"', (root / "src" / "api" / f).read_text(encoding="utf-8"))}
