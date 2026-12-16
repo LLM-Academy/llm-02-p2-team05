@@ -161,5 +161,24 @@ def agent_run_end(token: str, run_id: str, status: str, waiting_for: str | None 
     _rpc(token, "agent_run_end", {"p_id": run_id, "p_status": status, "p_waiting_for": waiting_for}, "에이전트 실행 끝", "agent_base_v1.sql")
 
 
+def rpc_json(token: str, name: str, body: dict):
+    """Supabase 함수(security definer)를 브랜드 로그인 토큰으로 불러 결과를 돌려줍니다 (매칭·문의 정리: sql/match_notes_v1.sql).
+
+    비밀 키 없이 사용자 토큰으로 부르고, 누구의 것인지·브랜드 회원인지는 함수가 auth.uid()로 판단합니다.
+    실패하면 쉬운 말의 HTTPException: 403 권한 없음, 404 없음, 400 입력이 맞지 않음, 503 함수가 없음·연결 실패."""
+    r = _call("POST", f"/rest/v1/rpc/{name}", token, json=body)
+    if r.status_code == 200:
+        return r.json()
+    text = r.text[:300]
+    if r.status_code in (401, 403) or "forbidden" in text:
+        raise HTTPException(403, "브랜드 계정으로 로그인해야 합니다.")
+    if "not_found" in text:
+        raise HTTPException(404, "찾을 수 없는 제품입니다.")
+    if "check_violation" in text or r.status_code == 400:
+        raise HTTPException(400, "보낸 값이 맞지 않습니다.")
+    log.error("%s 실패 (%s). sql/match_notes_v1.sql을 실행했는지 확인하세요.", name, r.status_code)
+    raise HTTPException(503, "저장된 자료를 읽지 못했습니다. 잠시 뒤 다시 해 주세요.")
+
+
 def prompt_version(token: str, digest: str, name: str, body: str, refs: list | None = None) -> None:
     _rpc(token, "prompt_version_add", {"p_hash": digest, "p_name": name, "p_body": body, "p_refs": refs or []}, "지시문 버전", "agent_base_v1.sql")
