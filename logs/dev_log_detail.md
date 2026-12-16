@@ -4838,3 +4838,16 @@
     - | T7-01 | 미확인 | 화면 시험 통과, 인증번호 가입 시험(`signup_with_otp`, `optical_signup_with_otp`)은 `/api/tests/otp` 설정이 없어 skipped |
     - | T7-02 | 미확인 | 화면 시험 통과, 로그인·`logout_both`는 시험 계정이 없어 skipped |
     - | T7-05 | 미확인 | `password_reset_web/optical`은 인증번호·`TEST_RESET_EMAIL` 없어 skipped. 링크로 오는 경우는 실행 못 함 |
+
+### [#333](https://github.com/LLM-Academy/llm-02-p2-team05/pull/333) feat/서버: 상세페이지 에이전트 3단계 1차 (이미지 이력 product_assets, 편집기 구역 순서)
+
+- `so-jung0729` · `feat/서버-page-images` → `dev` · 10:03 병합 · 파일 8개 · +142 −3
+- 대화 기록: [20261216_page_agents_step3.md](conversations/20261216_page_agents_step3.md)
+- 변경 내용
+
+    - **A8·X2는 새 길을 만들지 않음**: 이미지는 이미 있는 `/ai/wear`가 만들고 `wearing_check`가 원본과 같은 안경인지 비교합니다(X2). 새로 한 일은 **이력**입니다.
+    - **이력**: AI가 만든 사진을 상세페이지에 넣을 때 만든 조건(모드·구도·각도), 어느 컷인지, 원본과 같은지(`same`·`different`·`unknown`), 짐작했는지를 붙여 두고 올린 뒤 `save_product_asset`으로 `product_assets`에 쌓음. 제품마다 최근 40개. **이미지 파일은 표에 넣지 않음**(올리기 때 기존 `product-photos` 저장소로 올라감). 쓰지 않고 버린 사진은 남기지 않음.
+    - **편집기 구역 모드 1차**: AI가 `data-block`을 붙여 만든 디자인이면 구역 순서를 ▲▼로 바꾸는 줄이 나옴. 구역별 글 고치기·이미지 바꾸기는 다음 PR.
+- 미확인
+    - | 4 | SQL 운영 적용 | 총괄 창이 적용 | 미확인 |
+    - | 5 | 실제 이미지 생성과 원본 확인, 브라우저에서 순서 바꾸기·이력 저장 | 비용·실행 환경 필요 | 미확인 |

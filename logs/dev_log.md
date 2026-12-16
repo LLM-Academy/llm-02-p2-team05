@@ -319,3 +319,4 @@
 | 2026-12-16 | `so-jung0729` | docs/시연데이터: 브랜드 소개·상세페이지 문구·로고 연결 시드 추가 | [#330](https://github.com/LLM-Academy/llm-02-p2-team05/pull/330) | [20261216_demo_brand_info_seed.md](conversations/20261216_demo_brand_info_seed.md) |
 | 2026-12-16 | `seongjihan-19` | feat/optical: 제품 목록 페이지 이동을 이전·다음 버튼만 남기고 번호 삭제 | [#331](https://github.com/LLM-Academy/llm-02-p2-team05/pull/331) | 없음 |
 | 2026-12-16 | `so-jung0729` | test/T7: 계정 시험 추가와 안경원 PASSWORD_RECOVERY·찾기 안내 | [#332](https://github.com/LLM-Academy/llm-02-p2-team05/pull/332) | [20261216_t7_account_tests.md](conversations/20261216_t7_account_tests.md) |
+| 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 에이전트 3단계 1차 (이미지 이력 product_assets, 편집기 구역 순서) | [#333](https://github.com/LLM-Academy/llm-02-p2-team05/pull/333) | [20261216_page_agents_step3.md](conversations/20261216_page_agents_step3.md) |
