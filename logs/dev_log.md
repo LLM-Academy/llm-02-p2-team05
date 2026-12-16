@@ -415,3 +415,4 @@
 | 2026-12-17 | `so-jung0729` | test/하네스: 체크 프레임 시험 틀과 케이스 자료 반영 | [#437](https://github.com/LLM-Academy/llm-02-p2-team05/pull/437) | [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md) |
 | 2026-12-17 | `so-jung0729` | fix/관리자: 대시보드 화면 최신 변경 반영 | [#438](https://github.com/LLM-Academy/llm-02-p2-team05/pull/438) | [20261216_admin_web_wrapup.md](conversations/20261216_admin_web_wrapup.md) |
 | 2026-12-17 | `so-jung0729` | feat/계정: 회원 탈퇴 추가 (브랜드·안경원 두 웹) | [#439](https://github.com/LLM-Academy/llm-02-p2-team05/pull/439) | [20261217_account_withdraw.md](conversations/20261217_account_withdraw.md) |
+| 2026-12-17 | `so-jung0729` | feat/관리자: 서비스 현황 홈, 탭 즉시 표시, 화면 방문 기록, 브랜드 웹 같은 모양 | [#440](https://github.com/LLM-Academy/llm-02-p2-team05/pull/440) | [20261217_admin_home_dashboard.md](conversations/20261217_admin_home_dashboard.md) |
