@@ -1,0 +1,209 @@
+-- 안경원 그룹 묶기(C2)의 표와 함수: 판(shop_group_sets), 그룹, 구성원, 브랜드 설정, 추천 카드, 그룹을 가리키는 기록의 스냅샷 칸.
+-- Supabase 4sight 프로젝트의 SQL Editor에 전체를 붙여 넣고 한 번 실행합니다. 다시 실행해도 됩니다 (표는 없을 때만 만들고 함수는 바꿔 씁니다).
+-- 먼저 실행해 둘 것 (순서): proposals_v1.sql → members_v1.sql → shops_guard_v1.sql(has_role) → products_v1.sql → shop_wants_v1.sql → match_notes_v1.sql(match_results)
+--   그다음 이 파일 → ai_calls_v12.sql. 카탈로그·메일 초안 표(promo_docs, proposal_drafts, F6)를 만드는 SQL은 이 파일 뒤에 실행합니다.
+--   (F6 표가 먼저 있으면 아래 5절이 스냅샷 칸을 더하고, 나중에 만들어지면 F6 SQL이 같은 칸을 직접 가져야 합니다: 5절 끝 주석.)
+-- 설명: docs/agent/20261216_shop_grouping_ops_v1.md 4절, docs/agent/20261215_agent_master_v7.md 3-3, 9절
+--
+-- 규칙
+-- - 모든 표는 브랜드 본인만 읽는다 (RLS: brand_id = 로그인한 사람 + has_role('maker')). 쓰기는 아래 함수로만 한다 (웹이 표에 직접 쓰지 못함).
+-- - 사실(누구에게 무엇을 보냈나)은 안 바뀌고 그룹은 "판"으로 바뀐다. 판은 지우지 않고 archived로 보관한다. 브랜드마다 approved 판은 하나.
+-- - 안경원 이름·연락처는 이 표들에 담지 않는다 (shop_id만).
+
+-- 1. 브랜드 설정 (묶는 주기). 브랜드마다 한 줄
+create table if not exists public.brand_settings (
+  brand_id uuid primary key references auth.users (id) on delete cascade,
+  group_cadence text not null default 'monthly' check (group_cadence in ('monthly', 'weekly', 'manual')),
+  last_check_at timestamptz,
+  last_regroup_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- 2. 묶음의 판. 다시 묶기마다 새 판 (suggested → approved, 이전 판은 archived, 버리면 dismissed)
+create table if not exists public.shop_group_sets (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references auth.users (id) on delete cascade,
+  version int not null check (version >= 1),
+  status text not null check (status in ('suggested', 'approved', 'archived', 'dismissed')),
+  made_by text not null default 'ai' check (made_by in ('ai', 'fallback')),
+  kind text not null default 'full' check (kind in ('full')),
+  based_on uuid references public.shop_group_sets (id) on delete set null,   -- 제안을 만들 때의 지금 판
+  stats jsonb not null default '{}'::jsonb check (jsonb_typeof(stats) = 'object' and char_length(stats::text) <= 4000),
+    -- {same, renamed, merged, split, new, moved, total, moved_pct, big}
+  input_hash text not null default '' check (char_length(input_hash) <= 80),
+  created_at timestamptz not null default now(),
+  approved_at timestamptz,
+  archived_at timestamptz,
+  unique (brand_id, version)
+);
+create unique index if not exists shop_group_sets_one_approved on public.shop_group_sets (brand_id) where status = 'approved';
+create index if not exists shop_group_sets_brand on public.shop_group_sets (brand_id, version desc);
+
+-- 3. 그룹. stable_key는 판을 넘어 이어지는 그룹 번호. kind=unassigned는 "새로 들어온 곳" 칸 (판마다 하나)
+create table if not exists public.shop_groups (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references auth.users (id) on delete cascade,
+  set_id uuid not null references public.shop_group_sets (id) on delete cascade,
+  stable_key uuid not null default gen_random_uuid(),
+  kind text not null default 'normal' check (kind in ('normal', 'unassigned')),
+  label text not null default '' check (char_length(label) <= 40),
+  trait text not null default '' check (char_length(trait) <= 120),
+  lead_product_id text check (lead_product_id is null or char_length(lead_product_id) between 1 and 60),  -- 앞세울 제품 (제품이 지워져도 깨지지 않게 외래키 없음)
+  basis jsonb not null default '[]'::jsonb check (jsonb_typeof(basis) = 'array' and char_length(basis::text) <= 600),  -- [{product_id, count}] 근거
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists shop_groups_set on public.shop_groups (set_id, sort);
+create unique index if not exists shop_groups_one_unassigned on public.shop_groups (set_id) where kind = 'unassigned';
+create unique index if not exists shop_groups_stable on public.shop_groups (set_id, stable_key);
+
+-- 4. 구성원. 판마다 안경원은 한 그룹에만 (주 그룹 하나). 탈퇴·끄기는 지우지 않고 left_at
+create table if not exists public.shop_group_members (
+  set_id uuid not null references public.shop_group_sets (id) on delete cascade,
+  shop_id uuid not null references public.shops (id) on delete cascade,
+  brand_id uuid not null references auth.users (id) on delete cascade,
+  group_id uuid not null references public.shop_groups (id) on delete cascade,
+  source text not null default 'full' check (source in ('full', 'added', 'moved', 'pinned')),
+  fit int check (fit is null or fit between 0 and 100),           -- 들어올 때 그 그룹의 앞세울 제품과의 점수 (fit_base)
+  pinned boolean not null default false,
+  added_at timestamptz not null default now(),
+  left_at timestamptz,
+  primary key (set_id, shop_id)
+);
+create index if not exists shop_group_members_group on public.shop_group_members (group_id);
+
+-- 5. 그룹 추천 카드 등 브랜드 화면 맨 위 카드 (v7 9절)
+create table if not exists public.suggestion_cards (
+  id uuid primary key default gen_random_uuid(),
+  brand_id uuid not null references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('shop_changed', 'new_inquiries', 'interest_up', 'product_changed', 'group_check', 'group_shop_moved', 'group_regroup')),
+  subject jsonb not null default '{}'::jsonb check (jsonb_typeof(subject) = 'object' and char_length(subject::text) <= 2000),
+  group_set_id uuid references public.shop_group_sets (id) on delete cascade,   -- 그룹 카드는 그 판에 묶임. 새 판이 적용되면 열린 것은 dismissed
+  status text not null default 'open' check (status in ('open', 'approved', 'dismissed')),
+  created_at timestamptz not null default now(),
+  acted_at timestamptz
+);
+create index if not exists suggestion_cards_brand on public.suggestion_cards (brand_id, status, created_at desc);
+
+alter table public.brand_settings enable row level security;
+alter table public.shop_group_sets enable row level security;
+alter table public.shop_groups enable row level security;
+alter table public.shop_group_members enable row level security;
+alter table public.suggestion_cards enable row level security;
+revoke all on public.brand_settings, public.shop_group_sets, public.shop_groups, public.shop_group_members, public.suggestion_cards from anon, authenticated;
+grant select on public.brand_settings, public.shop_group_sets, public.shop_groups, public.shop_group_members, public.suggestion_cards to authenticated;
+drop policy if exists "brand_settings: own" on public.brand_settings;
+create policy "brand_settings: own" on public.brand_settings for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+drop policy if exists "shop_group_sets: own" on public.shop_group_sets;
+create policy "shop_group_sets: own" on public.shop_group_sets for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+drop policy if exists "shop_groups: own" on public.shop_groups;
+create policy "shop_groups: own" on public.shop_groups for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+drop policy if exists "shop_group_members: own" on public.shop_group_members;
+create policy "shop_group_members: own" on public.shop_group_members for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+drop policy if exists "suggestion_cards: own" on public.suggestion_cards;
+create policy "suggestion_cards: own" on public.suggestion_cards for select to authenticated using (brand_id = (select auth.uid()) and (select public.has_role('maker')));
+
+-- 6. 그룹을 가리키는 기록에 스냅샷 칸 (카탈로그·메일 초안이 만들어지기 전에 칸부터. 나중에 넣으면 이미 만든 것의 "그때의 구성"을 복구할 수 없음).
+--    group_snapshot = {label, lead_product, shop_ids[], taken_at}, group_change = {kind: members_changed·lead_changed·dissolved, added[], removed[], at}
+--    resolution = pending(정리할 것) · kept(그대로 씀) · remade(다시 만듦) · discarded(버림). 기본은 kept: 그룹이 안 바뀐 기록은 정리할 것이 아님.
+alter table public.proposals add column if not exists group_label_then text check (group_label_then is null or char_length(group_label_then) <= 40);
+alter table public.proposals add column if not exists group_set_id uuid references public.shop_group_sets (id) on delete set null;
+-- 보낸 기록은 그룹 칸을 insert 때만 적고 고치지 않는다 (사실은 안 바뀜).
+create or replace function public.proposals_group_frozen() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.group_label_then is distinct from old.group_label_then or new.group_set_id is distinct from old.group_set_id then
+    raise exception 'group columns are frozen' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+drop trigger if exists proposals_group_frozen on public.proposals;
+create trigger proposals_group_frozen before update on public.proposals for each row execute function public.proposals_group_frozen();
+
+do $$
+declare t text;
+begin
+  foreach t in array array['promo_docs', 'proposal_drafts'] loop
+    if to_regclass('public.' || t) is not null then
+      execute format('alter table public.%I add column if not exists group_set_id uuid references public.shop_group_sets (id) on delete set null', t);
+      execute format('alter table public.%I add column if not exists group_key uuid', t);
+      execute format('alter table public.%I add column if not exists group_snapshot jsonb check (group_snapshot is null or jsonb_typeof(group_snapshot) = ''object'')', t);
+      execute format('alter table public.%I add column if not exists group_change jsonb check (group_change is null or jsonb_typeof(group_change) = ''object'')', t);
+      execute format('alter table public.%I add column if not exists resolution text not null default ''kept'' check (resolution in (''pending'', ''kept'', ''remade'', ''discarded''))', t);
+    end if;
+  end loop;
+end $$;
+-- F6 SQL(promo_docs, proposal_drafts)는 위와 같은 다섯 칸(group_set_id, group_key, group_snapshot, group_change, resolution)을 표를 만들 때 직접 가져야 합니다.
+
+-- 7. 지금 판과 새 안경원 더하기 입력. 브랜드 본인만.
+--    candidates = 켜진(active) 찾는 안경 카드가 있는 안경원 번호 (이름·연락처 없음). matches = 이 브랜드의 저장된 매칭 점수.
+create or replace function public.brand_group_inputs() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  cur uuid;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  select s.id into cur from public.shop_group_sets s where s.brand_id = me and s.status = 'approved';
+  return jsonb_build_object(
+    'set', (select jsonb_build_object('id', s.id, 'version', s.version, 'approved_at', s.approved_at) from public.shop_group_sets s where s.id = cur),
+    'groups', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'stable_key', g.stable_key, 'kind', g.kind, 'label', g.label, 'trait', g.trait,
+                          'lead_product_id', g.lead_product_id, 'basis', g.basis,
+                          'members', coalesce((select jsonb_agg(jsonb_build_object('shop_id', m.shop_id, 'source', m.source, 'fit', m.fit, 'pinned', m.pinned, 'added_at', m.added_at) order by m.added_at)
+                                                 from public.shop_group_members m where m.group_id = g.id and m.left_at is null), '[]'::jsonb)) order by g.sort, g.created_at)
+                          from public.shop_groups g where g.set_id = cur), '[]'::jsonb),
+    'products', coalesce((select jsonb_agg(jsonb_build_object('id', p.id::text, 'name', p.model_name) order by p.created_at) from public.products p where p.brand_id = me and p.hidden_at is null), '[]'::jsonb),
+    'candidates', coalesce((select jsonb_agg(x.shop_id) from (select distinct w.shop_id from public.shop_wants w where w.status = 'active') x), '[]'::jsonb),
+    'matches', coalesce((select jsonb_agg(jsonb_build_object('shop_id', r.shop_id, 'product_id', r.product_id, 'fit_base', r.fit_base, 'final', r.final, 'best_want_id', r.best_want_id))
+                           from (select * from public.match_results m where m.brand_id = me order by m.updated_at desc limit 3000) r), '[]'::jsonb),
+    'settings', coalesce((select jsonb_build_object('group_cadence', b.group_cadence, 'last_check_at', b.last_check_at, 'last_regroup_at', b.last_regroup_at) from public.brand_settings b where b.brand_id = me),
+                         jsonb_build_object('group_cadence', 'monthly', 'last_check_at', null, 'last_regroup_at', null)));
+end $$;
+revoke all on function public.brand_group_inputs() from public, anon;
+grant execute on function public.brand_group_inputs() to authenticated;
+
+-- 8. 새 안경원 더하기 저장. p_rows = [{shop_id, group_id | null, fit}]. group_id가 비면 "새로 들어온 곳" 칸.
+--    지금 판에 구성원 줄만 넣는다: 그룹의 이름·앞세울 제품·다른 구성원은 한 글자도 안 바뀐다 (T1-08). 이미 구성원인 안경원은 건너뜀. 승인한 판이 없으면 아무것도 안 함.
+create or replace function public.save_group_additions(p_rows jsonb) returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  cur uuid;
+  r jsonb;
+  gid uuid;
+  n int := 0;
+begin
+  if me is null or not (select public.has_role('maker')) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) > 200 then
+    raise exception 'rows' using errcode = 'check_violation';
+  end if;
+  select s.id into cur from public.shop_group_sets s where s.brand_id = me and s.status = 'approved' for update;
+  if cur is null then
+    return 0;
+  end if;
+  for r in select * from jsonb_array_elements(p_rows) loop
+    if exists (select 1 from public.shop_group_members m where m.set_id = cur and m.shop_id = (r ->> 'shop_id')::uuid and m.left_at is null) then
+      continue;
+    end if;
+    gid := nullif(r ->> 'group_id', '')::uuid;
+    if gid is not null and not exists (select 1 from public.shop_groups g where g.id = gid and g.set_id = cur and g.brand_id = me and g.kind = 'normal') then
+      raise exception 'forbidden' using errcode = '42501';
+    end if;
+    if gid is null then
+      select g.id into gid from public.shop_groups g where g.set_id = cur and g.kind = 'unassigned';
+      if gid is null then
+        insert into public.shop_groups (brand_id, set_id, kind, label, sort) values (me, cur, 'unassigned', '새로 들어온 곳', 9999) returning id into gid;
+      end if;
+    end if;
+    insert into public.shop_group_members (set_id, shop_id, brand_id, group_id, source, fit)
+    values (cur, (r ->> 'shop_id')::uuid, me, gid, 'added', nullif(r ->> 'fit', '')::int)
+    on conflict (set_id, shop_id) do update set group_id = excluded.group_id, source = 'added', fit = excluded.fit, added_at = now(), left_at = null;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.save_group_additions(jsonb) from public, anon;
+grant execute on function public.save_group_additions(jsonb) to authenticated;
