@@ -345,3 +345,4 @@
 | 2026-12-16 | `so-jung0729` | feat/서버: 그룹 정리할 것·주 1회 점검 카드·묶는 주기 설정 (그룹 ③) | [#357](https://github.com/LLM-Academy/llm-02-p2-team05/pull/357) | [20261216_server_shop_groups.md](conversations/20261216_server_shop_groups.md) |
 | 2026-12-16 | `so-jung0729` | feat/웹: 그룹 단위 카탈로그와 안경원별 맞춤 메일 (C3) | [#358](https://github.com/LLM-Academy/llm-02-p2-team05/pull/358) | [20261216_web_catalog_mail.md](conversations/20261216_web_catalog_mail.md) |
 | 2026-12-16 | `so-jung0729` | refactor/서버: 에이전트 기록(사람 확인)·한도 분리, 지울 목록 확인 대기 | [#359](https://github.com/LLM-Academy/llm-02-p2-team05/pull/359) | [20261216_server_agent_records.md](conversations/20261216_server_agent_records.md) |
+| 2026-12-16 | `so-jung0729` | feat/웹: 편집기 구역 모드 2차 (구역별 글 고치기·사진 바꾸기) | [#360](https://github.com/LLM-Academy/llm-02-p2-team05/pull/360) | [20261216_web_editor_blocks.md](conversations/20261216_web_editor_blocks.md) |
