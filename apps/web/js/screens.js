@@ -398,8 +398,10 @@ function makePage(list) {
     <div class="mk-go"><button type="button" class="main" data-mkgo${go ? "" : " disabled"}>제작하기</button></div>
   </section>`;
 }
+// 시안(목 로그인)에서 마지막으로 로그인한 이메일. 새로 고치면 메모리 값은 없어지므로 저장된 값을 씁니다.
+function savedMail() { try { return localStorage.getItem("eyeon-mock-email") || ""; } catch { return ""; } }
 function hello() { // 로그인한 아이디(이메일 앞부분)로 인사합니다. 시안에서는 마지막으로 로그인한 값을 씁니다.
-  let saved = ""; try { saved = localStorage.getItem("eyeon-mock-email") || ""; } catch {}
+  const saved = savedMail();
   const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || (mockEmail || saved).split("@")[0] || "";
   return id ? `${esc(id)} 님, ` : "";
 }
@@ -1058,7 +1060,7 @@ function bizPageHTML() {
   return `<div class="auth"><div class="auth-card join-card"><h1>계정 관리</h1>
     <section class="sec acct-id"><h2>아이디·비밀번호</h2>
       <div class="acct-box">
-      <p class="acct-line"><b>아이디</b><span>${esc(USER?.email || mockEmail || "—")}</span></p>
+      <p class="acct-line"><b>아이디</b><span>${esc(USER?.email || mockEmail || savedMail() || "—")}</span></p>
       <p class="acct-line"><b>새 비밀번호 설정</b><button type="button" class="sub" data-do="pw-open">변경</button></p>
       </div>
       ${pwDone}
