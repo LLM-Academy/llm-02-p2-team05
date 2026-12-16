@@ -545,7 +545,8 @@
     "EO"
    ],
    "case_names": [
-    "mall_publish_then_listed"
+    "mall_publish_then_listed",
+    "mall_listed_after_publish"
    ],
    "rule": "10/10",
    "importance": "must",
