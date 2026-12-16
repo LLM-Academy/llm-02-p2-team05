@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from src import supabase
-from src.agent import calls, group
+from src.agent import calls, group, promo
 from src.api import ai
 
 router = APIRouter(prefix="/ai/group", dependencies=[Depends(supabase.login)])
@@ -101,3 +101,65 @@ def card_act_route(req: Request, q: CardReq):
     """카드의 [승인하기]·[나중에]. 승인만으로는 아무것도 돌지 않고, 화면이 해당 주소(예: /ai/group/regroup)를 부름."""
     supabase.rpc_json(supabase.token_of(req), "act_suggestion_card", {"p_id": str(q.id), "p_status": q.status})
     return {"id": str(q.id), "status": q.status}
+
+
+# ---- 그룹 카탈로그와 맞춤 메일 (promo_v1.sql, 설계: docs/agent/20261215_agent_master_v7.md 3-3·3-5) ----
+class CatalogReq(BaseModel):
+    group_id: UUID
+    brand: dict[str, str] = Field(default={}, max_length=20)  # 브랜드 정보 (이 브랜드가 확인한 글)
+    note: str = Field(default="", max_length=200)
+
+
+class MailReq(BaseModel):
+    group_id: UUID
+    doc_id: UUID
+    brand_name: str = Field(default="", max_length=60)
+    catalog_link: str = Field(default="", max_length=20000, pattern="^(|https://.*)$")  # 웹 카탈로그 링크 (공개 주소)
+
+
+class DocReq(BaseModel):
+    doc_id: UUID
+
+
+class ApproveReq(DocReq):
+    what: str = Field(pattern="^(catalog|mail)$")
+
+
+class SentReq(BaseModel):
+    ids: list[UUID] = Field(min_length=1, max_length=60)
+
+
+@router.post("/list")
+def list_route(req: Request):
+    """카탈로그를 만들 수 있는 그룹 목록 (안경원은 수만, AI 없음)."""
+    return promo.groups(supabase.token_of(req))
+
+
+@router.post("/catalog")
+def catalog_route(req: Request, q: CatalogReq):
+    """그룹 카탈로그 한 권: 그룹의 주 카드가 메시지가 되는 기획(A5) → 디자인·글 → 저장 (그룹 스냅샷 포함). PDF는 웹에서 저장·인쇄."""
+    return ai.run(req, lambda: promo.catalog(supabase.token_of(req), str(q.group_id), q.brand, q.note, request_id=calls.request_id()))
+
+
+@router.post("/mail")
+def mail_route(req: Request, q: MailReq):
+    """안경원마다 병렬로 맞춤 메일 초안 (C3): 카드마다 한 구역, 맞는 제품이 없는 카드는 뺌. proposal_drafts에 저장만 하고 보내지 않음."""
+    return ai.run(req, lambda: promo.mail(supabase.token_of(req), str(q.group_id), str(q.doc_id), q.brand_name, q.catalog_link, request_id=calls.request_id()))
+
+
+@router.post("/promo/approve")
+def promo_approve_route(req: Request, q: ApproveReq):
+    """카탈로그 한 권 승인, 또는 그 카탈로그의 메일 초안 전부를 한 번에 승인 (카탈로그 승인 뒤에만). AI 없음."""
+    return promo.approve(supabase.token_of(req), str(q.doc_id), q.what)
+
+
+@router.post("/promo/drafts")
+def promo_drafts_route(req: Request, q: DocReq):
+    """한 카탈로그의 메일 초안 목록 (읽기만)."""
+    return promo.drafts(supabase.token_of(req), str(q.doc_id))
+
+
+@router.post("/promo/sent")
+def promo_sent_route(req: Request, q: SentReq):
+    """보냄 표시: 승인된 초안만 sent_at을 찍음. Gmail 임시보관함에 만든 것은 보낸 것이 아니므로 부르지 않음."""
+    return promo.mark_sent(supabase.token_of(req), [str(i) for i in q.ids])

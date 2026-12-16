@@ -79,6 +79,11 @@ python -m venv .venv
 | `POST /ai/group/cleanup/resolve` | 정리할 것 하나를 `kept`(그대로 쓰기)·`remade`(다시 만들기)·`discarded`(버리기)로 |
 | `POST /ai/group/settings` | 묶는 주기 `monthly`(기본)·`weekly`·`manual`, 브랜드마다 |
 | `POST /ai/group/cards`, `/ai/group/cards/act` | 열린 추천 카드 읽기, [승인하기]·[나중에] (승인만으로는 아무것도 안 돎) |
+| `POST /ai/group/list` | 카탈로그를 만들 수 있는 그룹 목록 (AI 없음): 이름·특징·앞세우는 제품·안경원 **수**만 (안경원 번호·이름 없음) |
+| `POST /ai/group/catalog` | 그룹 카탈로그 한 권 (A5~A8): 상세페이지와 같은 길(기획 `promo_plan` kind=catalog → 디자인·글 `tasks.catalog`)로 만들고 `promo_docs`에 **그룹 스냅샷과 함께** 저장. **그룹의 주 카드**(구성원이 앞세우는 제품에 가장 맞는 카드로 가장 많이 꼽은 카드 이름)가 카탈로그의 메시지: 기획안 `message`에 그 이름이 없으면 한 번 다시 돌고, 그래도 없으면 "○○를 찾는 매장에"로 대신. PDF는 웹의 "PDF로 저장·인쇄"(서버는 PDF 파일을 만들지 않음) |
+| `POST /ai/group/mail` | 맞춤 메일 초안 (C3, `src/agent/mail_plan.py`): 그룹 안 안경원마다 **병렬**(최대 6개 동시)로 AI 1번. **카드마다 한 구역** "찾으시는 ○○에는 A, B"(카드 이름은 안경원이 붙인 그대로, 카드마다 맞음 60점 이상 제품 최대 2개, 이미 보낸 제품 제외), **맞는 제품이 없는 카드는 뺌**, 맞는 제품이 하나도 없는 안경원은 초안을 안 만듦(`skipped`). AI는 제목·인사·구역별 이유·맺음만 쓰고(연락처·근거 없는 숫자·과장은 코드가 버림), 제목 줄·사진·모양은 코드가 조립. 사진 주소는 공개 https만. 안경원 이름·번호도 AI 입력에 없음. `proposal_drafts`에 저장만 하고 보내지 않음 |
+| `POST /ai/group/promo/approve` | `what=catalog` 카탈로그 승인, `what=mail` 그 카탈로그의 메일 초안 **전부 한 번에** 승인 (카탈로그 승인 뒤에만, 아니면 오류) |
+| `POST /ai/group/promo/drafts`, `/ai/group/promo/sent` | 초안 읽기 / 보냄 표시(승인된 초안만 `sent_at`을 찍음. Gmail 임시보관함에 만든 것은 보낸 것이 아니므로 부르지 않음) |
 | `POST /ai/brands` | 안경원 도매몰의 브랜드·안경 추천 (안경원 웹이 보낸 매장 정보와 브랜드·안경 목록 안에서만, 브랜드, 안경, 브랜드+안경 묶음을 개수 제한 없이 맞는 만큼. 이유마다 근거(안경·값)를 받아 확인하고, 근거가 없으면 뺌. 그다음 검수 AI가 자료에 없는 말, 기준에 안 맞는 근거를 걸러 냄. [구조도](../../docs/agent/20261214_brand_recommend_v1.md)) |
 | `POST /ai/copy` | 홍보물 글 쓰기와 검수 |
 | `POST /ai/design` | 상세페이지 디자인 만들기 (색·글꼴과 새 배치 HTML·CSS). 디자인 틀 8종 중 하나를 골라 그 틀 코드를 바탕으로 씀. 글과 사진은 빈자리만 받고 화면이 채움 |

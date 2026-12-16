@@ -606,7 +606,7 @@ def shared_only(features: list[str], products: list[dict[str, str]]) -> list[str
     return [f for f in features if not any(w in f for w in partial)]
 
 
-def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "") -> dict:
+def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "", avoid: str = "", photo: bytes | None = None, part: str = "", brief: dict | None = None) -> dict:
     """카탈로그 AI: 대표가 확인한 브랜드·제품 정보로 디자인(틀과 색)을 정하고 짧은 글(컬렉션 이름, 소개, 공통 강점, 제품별 한 줄)을 씁니다.
 
     기획: docs/plan/20261215_catalog_bulk_upload_v1.md"""
@@ -618,7 +618,7 @@ def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "
     }
     # part: design, text, ""(둘 다). 화면이 단계별로 나란히 부릅니다
     shape = design_shape if part == "design" else text_shape if part == "text" else {**design_shape, **text_shape}
-    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid}, shape, parts=parts)
+    out = llm.ask("catalog", {"brand": brand, "products": products, "note": note, "avoid": avoid, **({"brief": rules.mask_all(brief)} if brief else {})}, shape, parts=parts)
     out = {"tpl": "", "main": "", "accent": "", "paper": "", "why": "", "collection": "", "intro": "", "brand_line": "", "features": [], "wear": "", "lines": [], **out}
     tpl = out["tpl"] if out["tpl"] in CATALOG_TPLS else "a"
     if tpl == avoid and not note.strip():  # 다시 만들기는 다른 틀로

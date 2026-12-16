@@ -1,5 +1,8 @@
-"""A5 promo_plan: 브랜드 공통 틀(A4)과 제품 사실·사진 분석(A3)으로 상세페이지 홍보 기획안을 만든다.
-설계: docs/agent/20261215_agent_master_v7.md 1절 A5, 3-1. 기획안은 카피(A6)·디자인(A7)·이미지(A8)가 함께 읽는다.
+"""A5 promo_plan: 브랜드 공통 틀(A4)과 제품 사실·사진 분석(A3)으로 상세페이지·카탈로그 홍보 기획안을 만든다.
+설계: docs/agent/20261215_agent_master_v7.md 1절 A5, 3-1, 3-5. 기획안은 카피(A6)·디자인(A7)·이미지(A8)가 함께 읽는다.
+
+카탈로그(kind=catalog)는 상세페이지와 같은 길을 타되 입력에 그룹(group)이 들어옵니다. 그룹의 **주 카드**(안경원들이 가장 많이 찾는 카드)가
+카탈로그의 메시지가 됩니다: message에 주 카드 이름이 들어 있어야 하고, 아니면 한 번 다시 돈 뒤 규칙(주 카드 이름 + "찾는 매장에")으로 대신합니다.
 
 v7은 "도구" 에이전트로 적었지만, 입력(사실·틀·분석)은 화면이 이미 갖고 있어 코드가 모아 넘기는 판단 방식으로 만들었다
 (F0 틀의 max_tool_calls=0). 저장은 승인(올리기) 때 promo_briefs로. 지금은 상세페이지(detail)만, 카탈로그는 10단계.
@@ -17,6 +20,8 @@ SECTIONS = ("hero", "features", "detail", "wear", "spec", "story", "supply")
 VIEWS = ("front", "a45", "side", "zoom", "wear")
 MAX_CHARS = {"message": 80, "angle": 40}
 DEFAULT_SECTIONS = ["hero", "features", "detail", "spec", "story"]
+CATALOG_SECTIONS = ("cover", "brand", "goods", "wear", "compare", "end")  # 카탈로그 쪽 구성 (인쇄용 catalog_tpl.js의 표지·브랜드 소개·제품·한눈에 비교·마지막)
+CATALOG_DEFAULT = ["cover", "brand", "goods", "compare", "end"]
 
 
 class In(BaseModel):
@@ -24,7 +29,16 @@ class In(BaseModel):
     frame: dict = Field(default={}, max_length=6)  # A4 결과
     analysis: dict = Field(default={}, max_length=12)  # A3 결과
     strengths: list[str] = Field(default=[], max_length=10)
-    kind: Literal["detail"] = "detail"
+    kind: Literal["detail", "catalog"] = "detail"
+    group: dict = Field(default={}, max_length=8)  # 카탈로그만: {label, trait, lead_card: {label, summary}, products: [제품 이름]}
+
+
+def lead_label(inp: "In") -> str:
+    return str(((inp.group or {}).get("lead_card") or {}).get("label") or "").strip()[:40]
+
+
+def sections_of(inp: "In") -> tuple[tuple, list]:
+    return (CATALOG_SECTIONS, CATALOG_DEFAULT) if inp.kind == "catalog" else (SECTIONS, DEFAULT_SECTIONS)
 
 
 def _line(x, limit: int, facts: dict[str, str]) -> str:
@@ -40,9 +54,10 @@ def clean(out: dict, inp: In) -> dict:
         point = _line(p.get("point"), 30, inp.facts)
         if point and ev:
             proof.append({"point": point, "evidence": ev})
-    sections = [s for s in dict.fromkeys(out.get("sections") or []) if s in SECTIONS][:7]
+    allowed, default = sections_of(inp)
+    sections = [s for s in dict.fromkeys(out.get("sections") or []) if s in allowed][:7]
     if len(sections) < 3:
-        sections = list(DEFAULT_SECTIONS)
+        sections = list(default)
     needs = []
     for n in out.get("image_needs") or []:
         view, why = n.get("view"), _line(n.get("why"), 30, inp.facts)
@@ -56,12 +71,16 @@ def clean(out: dict, inp: In) -> dict:
 
 
 def by_rule(inp: In) -> dict:
-    return {"brief": {"kind": inp.kind, "message": "", "angle": "", "proof": [], "sections": list(DEFAULT_SECTIONS), "avoid": [], "image_needs": []}}
+    label = lead_label(inp)
+    message = f"{label}를 찾는 매장에" if inp.kind == "catalog" and label else ""
+    return {"brief": {"kind": inp.kind, "message": message, "angle": "", "proof": [], "sections": list(sections_of(inp)[1]), "avoid": [], "image_needs": []}}
 
 
 def check(out: dict, inp: In):
     b = out.get("brief") or {}
-    problems = rules.check_rules(b, max_chars=MAX_CHARS, facts=inp.facts, allowed={"sections": SECTIONS})
+    problems = rules.check_rules(b, max_chars=MAX_CHARS, facts=inp.facts, allowed={"sections": sections_of(inp)[0]})
+    if inp.kind == "catalog" and lead_label(inp) and lead_label(inp) not in (b.get("message") or ""):
+        problems.append(rules.Problem("lead_missing", "message", "카탈로그 메시지에 그룹의 주 카드 이름이 들어가야 함"))
     if not 3 <= len(b.get("sections") or []) <= 7:
         problems.append(rules.Problem("bad_count", "sections", "구역은 3~7개"))
     for i, p in enumerate(b.get("proof") or []):
@@ -72,11 +91,11 @@ def check(out: dict, inp: In):
 
 @register("promo_plan", In, graph="g1", role="maker", max_tool_calls=0, fallback=by_rule, check=check, prompt="promo_plan")
 def run(ctx: Ctx, inp: In) -> dict:
-    data = rules.mask_all({"facts": inp.facts, "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind})
+    data = rules.mask_all({"facts": inp.facts, "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind, **({"group": inp.group} if inp.kind == "catalog" else {})})
     out = llm.ask("promo_plan", data, {
         "message": "핵심 메시지 한 줄 (80자 안쪽)", "angle": "첫 화면에서 보여 줄 한 가지 (40자 안쪽)",
         "proof": [{"point": "근거 한 줄 (30자 안쪽)", "evidence": ["facts의 이름"]}],
-        "sections": [SECTIONS], "avoid": ["넣지 말 것"], "image_needs": [{"view": VIEWS, "why": "이유 (30자 안쪽)"}],
+        "sections": [sections_of(inp)[0]], "avoid": ["넣지 말 것"], "image_needs": [{"view": VIEWS, "why": "이유 (30자 안쪽)"}],
     })
     ctx.step("llm", tool="promo_plan", input=data, output=out)
     return {"brief": clean(out, inp)}

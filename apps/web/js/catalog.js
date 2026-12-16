@@ -65,7 +65,7 @@ function cataHTML() {
       <label class="cat-f"><span class="sr">원하는 느낌 (선택)</span><input data-catnote maxlength="200" value="${esc(c.note || "")}" placeholder="원하는 느낌 (선택). 예: 고급스럽게, 밝고 발랄하게"></label>
       ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}
     </section>
-    ${pointsHTML()}${brandCheckHTML()}
+    ${pointsHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
       <section class="cat-sec"><h2>불러온 제품 <small>${on.length}개 넣음</small></h2>
         ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 내 제품에서 정보를 확인하면 넣을 수 있습니다.</p>` : ""}
         <ul>${ordered.map(good).join("")}</ul>
@@ -147,4 +147,5 @@ function startCatalog() {
   });
   startBulk();
   startIdeas();
+  if (typeof startPromoGroup === "function") startPromoGroup();
 }
