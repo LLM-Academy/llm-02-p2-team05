@@ -3,7 +3,8 @@
 import os
 import re
 
-from _account import check_pw_rule, fill_mail, need_account, need_reset_account, new_email, new_password, otp_for
+from _account import (check_pw_rule, fill_mail, need_account, need_reset_account, need_shop, new_email, new_password, optical_base,
+                      otp_for, shop_login)
 from e2e_common import WAIT, Skip, case, step
 from playwright.sync_api import Page, expect
 
@@ -79,8 +80,11 @@ def signup_with_otp(page: Page, base: str):
 
 @case("T7", items=["T7-02"])
 def logout_both(page: Page, base: str):
-    """(브랜드 웹 쪽) 시험 계정으로 로그인 → 계정 관리 [로그아웃] → 다시 로그인 단추가 보임. 안경원 쪽은 optical 시험 파일의 같은 이름."""
+    """두 웹: 시험 계정으로 로그인 → [로그아웃] → 다시 로그인 단추가 보임. 브랜드 웹은 계정 관리, 안경원 웹은 내 매장의 로그아웃.
+    시험 이름이 하나라 이 파일에서 안경원 웹까지 봄 (E2E_OPTICAL_TARGET, TEST_SHOP_*)."""
     email, pw = need_account()
+    shop_email, shop_pw = need_shop()
+    obase = optical_base()
     page.goto(base + "/")
     page.get_by_role("button", name="로그인").first.click()
     fill_mail(page, email)
@@ -92,6 +96,12 @@ def logout_both(page: Page, base: str):
     page.locator("[data-do=logout]").first.click()
     expect(page.get_by_role("button", name="로그인").first).to_be_visible(timeout=WAIT)
     step(page, "로그아웃 뒤")
+    shop = page.context.new_page()
+    shop_login(shop, obase, shop_email, shop_pw)
+    shop.goto(obase + "/#my")
+    shop.locator("[data-do=logout]").first.click()
+    expect(shop.get_by_role("button", name="로그인").first).to_be_visible(timeout=WAIT)
+    step(shop, "안경원 로그아웃 뒤")
 
 
 @case("T7", items=["T7-03"], ready=False)
@@ -144,9 +154,15 @@ def password_reset_web(page: Page, base: str):
 
 @case("T7", items=["T7-06"])
 def password_rule_same(page: Page, base: str):
-    """(브랜드 웹 쪽) 가입 화면 비밀번호 칸의 경고가 표(_account.PW_CASES)와 같음. 안경원 쪽은 optical 시험 파일의 같은 이름이 같은 표로 확인 → 두 웹 규칙이 같음."""
+    """두 웹의 가입 화면 비밀번호 칸 경고가 같은 표(_account.PW_CASES)와 같음 = 규칙이 같음. 안경원 웹은 E2E_OPTICAL_TARGET으로 봄."""
+    obase = optical_base()
     page.goto(base + "/")
     page.get_by_role("button", name="회원가입").first.click()
     expect(page.locator("#sform .pw-msg")).to_be_attached(timeout=WAIT)
     check_pw_rule(page, "#sform")
     step(page, "비밀번호 규칙")
+    shop = page.context.new_page()
+    shop.goto(obase + "/#join")
+    expect(shop.locator("#join-form .pw-msg")).to_be_attached(timeout=WAIT)
+    check_pw_rule(shop, "#join-form")
+    step(shop, "안경원 비밀번호 규칙")

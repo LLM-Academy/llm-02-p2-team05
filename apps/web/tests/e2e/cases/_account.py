@@ -66,3 +66,26 @@ def check_pw_rule(page: Page, form: str) -> None:
             expect(box).to_have_text(want, timeout=WAIT)
         else:
             expect(box).to_have_text("", timeout=WAIT)
+
+
+def optical_base() -> str:
+    """안경원 웹 주소. 한 시험 이름(logout_both, password_rule_same)이 두 웹을 함께 보므로 E2E_OPTICAL_TARGET이 있어야 함 (없으면 Skip)."""
+    base = os.environ.get("E2E_OPTICAL_TARGET", "").rstrip("/")
+    if not base:
+        raise Skip("E2E_OPTICAL_TARGET(안경원 웹 주소)이 없어 건너뜀. 이 시험은 두 웹을 함께 확인함")
+    return base
+
+
+def need_shop() -> tuple[str, str]:
+    email, pw = os.environ.get("TEST_SHOP_EMAIL", ""), os.environ.get("TEST_SHOP_PASSWORD", "")
+    if not (email and pw):
+        raise Skip("TEST_SHOP_EMAIL·TEST_SHOP_PASSWORD가 없어 건너뜀")
+    return email, pw
+
+
+def shop_login(page: Page, base: str, email: str, pw: str) -> None:
+    page.goto(base + "/#login")
+    fill_mail(page, email)
+    page.locator("#login input[name=pw]").fill(pw)
+    page.locator("#login button[type=submit]").click()
+    expect(page.locator("#login")).to_have_count(0, timeout=WAIT)

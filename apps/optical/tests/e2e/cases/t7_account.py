@@ -2,7 +2,7 @@
 
 import re
 
-from _account import check_pw_rule, fill_mail, need_account, need_reset_account, new_email, new_password, otp_for, shop_login
+from _account import fill_mail, need_account, need_reset_account, new_email, new_password, otp_for, shop_login
 from e2e_common import WAIT, case, step
 from playwright.sync_api import Page, expect
 
@@ -62,18 +62,6 @@ def optical_test_login(page: Page, base: str):
     step(page, "로그인 뒤")
 
 
-@case("T7", items=["T7-02"])
-def logout_both(page: Page, base: str):
-    """(안경원 웹 쪽) 시험 계정으로 로그인 → 내 매장 [로그아웃] → 다시 로그인 단추가 보임. 브랜드 웹 쪽은 web 시험 파일의 같은 이름."""
-    email, pw = need_account()
-    shop_login(page, base, email, pw)
-    page.goto(base + "/#my")
-    step(page, "내 매장")
-    page.locator("[data-do=logout]").first.click()
-    expect(page.get_by_role("button", name="로그인").first).to_be_visible(timeout=WAIT)
-    step(page, "로그아웃 뒤")
-
-
 @case("T7", items=["T7-04"])
 def optical_find_id(page: Page, base: str):
     """로그인 화면 → [아이디·비밀번호 찾기] → "아이디는 가입할 때 쓴 이메일" 안내와 인증번호 받기 (done_criteria_v3 9절 6)."""
@@ -112,12 +100,3 @@ def password_reset_optical(page: Page, base: str):
     page.locator("[data-do=logout]").first.click()
     shop_login(page, base, email, pw)
     step(page, "새 비밀번호로 로그인")
-
-
-@case("T7", items=["T7-06"])
-def password_rule_same(page: Page, base: str):
-    """(안경원 웹 쪽) 가입 화면 비밀번호 칸의 경고가 표(_account.PW_CASES)와 같음. 브랜드 웹 쪽은 web 시험 파일의 같은 이름이 같은 표로 확인."""
-    page.goto(base + "/#join")
-    expect(page.locator("#join-form .pw-msg")).to_be_attached(timeout=WAIT)
-    check_pw_rule(page, "#join-form")
-    step(page, "비밀번호 규칙")
