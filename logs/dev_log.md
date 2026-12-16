@@ -374,3 +374,4 @@
 | 2026-12-16 | `lovechoi527` | fix/웹: 홈에서 다른 화면으로 갈 때 위쪽 메뉴 흔들림 수정 | [#389](https://github.com/LLM-Academy/llm-02-p2-team05/pull/389) | [20261216_web_home_header_transition.md](conversations/20261216_web_home_header_transition.md) |
 | 2026-12-16 | `lovechoi527` | fix/테스트: T1 시험 기준을 최근 동작에 맞추고 잘못된 연결 제거 | [#391](https://github.com/LLM-Academy/llm-02-p2-team05/pull/391) | [20261216_test_check_frame_t1.md](conversations/20261216_test_check_frame_t1.md) |
 | 2026-12-16 | `lovechoi527` | fix/웹: 브랜드 정보 확인 칸 가운데 고정 유지, 항목 제목 한 줄 | [#393](https://github.com/LLM-Academy/llm-02-p2-team05/pull/393) | 없음 |
+| 2026-12-16 | `pmj1124` | feat/웹: 보내기 판매처 고르기를 순위 목록으로 (추천 5곳 미리 고름, 이유 한 줄과 ⓘ) | [#394](https://github.com/LLM-Academy/llm-02-p2-team05/pull/394) | [20261216_web_send_shops_list.md](conversations/20261216_web_send_shops_list.md) |
