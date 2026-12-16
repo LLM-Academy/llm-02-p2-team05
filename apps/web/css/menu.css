@@ -350,3 +350,10 @@
 
 /* 카테고리창: 글자 한 단계 키우고 폭 키움 (데스크톱) */
 @media (min-width: 821px) { .side nav .mg-sub, .side nav .mg-kids button { font-size: 17px; } }
+/* 카탈로그 다운로드 ▽: PDF · PNG · HTML */
+.cat-dl { position: relative; }
+.cat-dl-list { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: grid; min-width: 160px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+.cat-dl-list[hidden] { display: none; }
+.cat-dl-list button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 16px; }
+.cat-dl-list button:hover, .cat-dl-list button:focus-visible { background: #ebeeef; }
+.cat-saved { font-size: 14px; color: var(--steel); }

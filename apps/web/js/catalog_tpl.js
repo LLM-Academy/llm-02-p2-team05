@@ -190,7 +190,7 @@ function catEditDone() {
 function catTplView() {
   const c = catNow();
   queueMicrotask(catTplPaint);
-  return `<div class="cat-bar"><h2>미리보기 <small>${c.design ? "" : "AI 생성 전 기본 디자인"}<span id="cat-pages"></span>${edited("cata") ? " · 직접 고침" : ""}</small></h2><span class="acts"><button type="button" class="sub" data-cat="html">HTML 받기</button><button type="button" class="sub" data-cat="edit">수정하기</button></span></div>
+  return `<div class="cat-bar"><h2>미리보기 <small>${c.design ? "" : "AI 생성 전 기본 디자인"}<span id="cat-pages"></span>${edited("cata") ? " · 직접 고침" : ""}</small></h2><span class="acts"><button type="button" class="sub" data-cat="edit">수정하기</button></span></div>
     <div class="cat-tpl"><iframe title="카탈로그 미리보기" id="cat-frame" sandbox="allow-same-origin allow-modals"></iframe></div>`;
 }
 let tplPainting = 0;

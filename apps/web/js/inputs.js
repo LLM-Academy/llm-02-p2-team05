@@ -22,11 +22,25 @@ function inAddOwn(w) {
 
 /* 1. 파일 올리기 */
 function formHTML() {
+  return `<div class="wide in"><div class="head"><h1>파일 올리기${MUST_HTML}</h1><p class="in-sub">사양서·단가표·도면 중 하나를 올려 주세요. AI가 읽어 세부 정보를 채웁니다.</p></div>
+    ${readHTML()}<div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "다음"}</button></p></div></div>`;
+}
+// 정면 사진: 세부 정보 맨 위에 둡니다
+function photoHTML() {
   const has = S.a.photo !== undefined;
-  return `<div class="wide in"><div class="head"><h1>파일 올리기</h1></div>
-    <section class="in-photo"><div class="pic">${has ? productImage() : "<span>정면 사진</span>"}</div><div><h2>안경 정면 사진${MUST_HTML}</h2><p>흰 종이 위에서 휴대폰으로 찍은 사진이면 됩니다.</p>
-      <p class="acts"><button type="button" class="${has ? "sub" : "main"}" data-do="upload">${has ? "사진 바꾸기" : "사진 올리기"}</button><button type="button" class="link" data-fset="photo" data-v="sample" aria-pressed="${S.a.photo === "sample"}">예시 안경으로 해 보기</button></p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}${eyeHTML()}${shotsHTML()}</div></section>
-    ${readHTML()}<div class="kd-bar"><p>${has ? "" : "정면 사진은 홍보물을 만들 때 꼭 필요합니다."}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "세부 정보 적기"}</button></p></div></div>`;
+  return `<section class="in-photo"><div class="pic">${has ? productImage() : "<span>정면 사진</span>"}</div><div><h2>안경 정면 사진${MUST_HTML}</h2><p>흰 종이 위에서 휴대폰으로 찍은 사진이면 됩니다.</p>
+      <p class="acts"><button type="button" class="${has ? "sub" : "main"}" data-do="upload">${has ? "사진 바꾸기" : "사진 올리기"}</button><button type="button" class="link" data-fset="photo" data-v="sample" aria-pressed="${S.a.photo === "sample"}">예시 안경으로 해 보기</button></p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ""}${eyeHTML()}${shotsHTML()}</div></section>`;
+}
+// 파일에서 여러 제품을 읽었으면: 제품마다 세부 정보를 고를 수 있게 위에 한 줄로 둡니다 (피드백 10·12)
+// 잠깐 보이는 알림 (몇 초 뒤 사라짐)
+function inNote(text) {
+  let n = document.querySelector("#in-note"); if (!n) { n = Object.assign(document.createElement("p"), { id: "in-note" }); n.setAttribute("role", "status"); document.body.append(n); }
+  n.textContent = text; n.classList.add("on"); clearTimeout(inNote.t); inNote.t = setTimeout(() => n.classList.remove("on"), 4000);
+}
+function readListHTML() {
+  const list = (IN.list || []).filter((p) => DB.items.includes(p));
+  if (list.length < 2 || !list.includes(S)) return "";
+  return `<nav class="in-plist" aria-label="파일에서 읽은 제품"><p>파일에서 읽은 제품 ${list.length}개 · 모두 내 제품에 등록했어요. 하나씩 눌러 세부 정보를 채우세요.</p><div>${list.map((p) => `<button type="button" data-in="open-p" data-v="${DB.items.indexOf(p)}"${p === S ? ' aria-current="true"' : ""}>${esc(p.a.name || "새 제품")}</button>`).join("")}</div></nav>`;
 }
 
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
@@ -62,7 +76,7 @@ function inLive(w) {
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
   return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    <button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+    <button type="button" class="sub in-only" data-do="save-goods">제품만 등록하기</button><button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); };
@@ -71,7 +85,7 @@ const inTwo = (form, w, cap) => `<div class="in-two">${form}<aside id="in-live" 
 const inHead = (t) => `<div class="head"><h1>${t}</h1><p class="in-sub">적으면 정보 확인에 바로 나옵니다. 필수가 아닌 것은 비워 두어도 됩니다.</p></div>`;
 function infoHTML() {
   if (IN.of !== S) { IN.of = S; IN.was = {}; } // 다른 제품으로 바꾸면 "방금 적음" 표시를 처음부터
-  return `<div class="wide in brandchat">${inHead("세부 정보")}${inTwo(productFormHTML(), "p", "정보 확인")}${AI.text || S.sum ? sumCardHTML() : ""}</div>`;
+  return `<div class="wide in brandchat">${inHead("세부 정보")}${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}</div>`, "p", "정보 확인")}${AI.text || S.sum ? sumCardHTML() : ""}</div>`;
 }
 function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
@@ -126,7 +140,7 @@ function inTo(v) {
 // 필수가 비어 있거나 정할 것이 남았으면 true. 그 질문으로 데려갑니다
 function inStop(w) {
   const left = mustLeft(w);
-  if (left[0] === "photo") { error = ""; go("form"); error = "정면 사진을 올려 주세요. 필수 항목입니다."; render(); document.querySelector(".in-photo button")?.focus(); return true; }
+  if (left[0] === "photo") { error = ""; go("info"); error = "정면 사진을 올려 주세요. 필수 항목입니다."; render(); const b = document.querySelector(".in-photo button"); b?.scrollIntoView({ block: "center" }); b?.focus({ preventScroll: true }); return true; }
   if (!left.length && (w === "b" || !inAsk())) return false;
   if (!left.length) { inPaint("p"); inBox().scrollTop = 0; document.querySelector(".in-ask button").focus(); return true; }
   for (const k of left) (w === "b" ? bErr : fErr)[k.replace("b-", "")] = "필수 항목입니다. 고르거나 적어 주세요.";
@@ -142,6 +156,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-in]");
   if (!b) return;
   const { in: what, v } = b.dataset, [w, i] = v.split(":");
+  if (what === "open-p") { openItem(Number(v), "info"); return scrollTo(0, 0); } // 읽은 제품 중 다른 것의 세부 정보로
   if (what === "own") return inAddOwn(v);
   if (what === "rec-take") { // 추천한 보기를 모두 고릅니다
     const rec = v === "strengths" ? strengthRec() : prideRec(), now = (v === "strengths" ? bGet(v) : S.a[v]) || [], add = rec.picks.map((p) => p.key).filter((x) => !now.includes(x));

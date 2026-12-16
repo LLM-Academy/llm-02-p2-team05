@@ -324,7 +324,7 @@ function wsMade(list) {
   if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
   const mk = { cata: `<button type="button" class="main" data-look="cata">${cat ? "카탈로그 고치기" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
   const body = {
-    cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
+    cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개${DB.cat.saved ? ` · ${esc(dayText(DB.cat.saved))} 저장` : ""}</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
       : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
     pages: () => (pages.length ? pgToolsHTML(pages) + (PG.view === "detail" ? `<ul class="pg-rows ws-pages"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${shown.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view} ws-pages">${shown.map(pgCard).join("")}</ul>`) : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
     wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
@@ -764,6 +764,7 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
   if (what === "upload") return $("#file").click();
+  if (what === "save-goods") { save(); look("goods"); return inNote(`${S.a.name || "제품"}을(를) 내 제품에 등록했습니다. 상세페이지는 나중에 따로 만들 수 있어요.`); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
     if (inStop("p")) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
@@ -771,7 +772,10 @@ function act(what, button) {
     if (AI.text && !demo && S.sum?.key !== factsKey()) aiSummary();
     return go("type");
   }
-  if (what === "tidy") return go("info");
+  if (what === "tidy") { // 파일 올리기는 필수입니다
+    if (!S.filed && !S.ex && !inFrom("p").size) { error = "사양서·단가표·도면 파일을 올려 주세요. 필수 항목입니다."; render(); return document.querySelector('[data-ai="pick-files"], .in .main')?.focus(); }
+    error = ""; return go("info");
+  }
   if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 홍보물 → 판매처 고르기 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터

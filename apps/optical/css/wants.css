@@ -40,6 +40,17 @@ dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
 .want-dlg .main-btn[disabled] { opacity: .6; }
 .want-dlg .error { margin: 0; color: var(--bad); font-size: 15px; }
 .want-dlg .w-note { margin: 0; color: var(--sub); font-size: 14px; }
+/* 세부 정보 창(내 매장 화면)의 항목 이름은 볼드 */
+.shop-dlg legend { font-weight: 700; font-size: 16px; }
+/* 추천 화면의 세부 정보 팝업: 박스 없이, 항목마다 분리선. 항목 이름은 크게 볼드 */
+.shop-pop .pop-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.shop-pop .pop-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.shop-pop .pop-x:hover { background: var(--warm); }
+.shop-pop fieldset.sec { min-width: 0; margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid var(--line); }
+.shop-pop fieldset.sec > legend { float: none; width: 100%; margin: 0 0 12px; padding: 0; border: 0; font-size: 20px; font-weight: 700; } /* border: 0은 내 매장 화면의 .auth 밑줄을 지움 */
+.shop-pop .dlg-body > label.f { padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 20px; font-weight: 700; }
+.shop-pop .dlg-body > label.one { padding: 18px 0 0; }
+.shop-pop .w-acts { padding-top: 8px; }
 
 /* AI 도우미 창 (js/shop_ai.js) */
 .ai-dlg .ai-body { display: grid; gap: 14px; }
@@ -66,6 +77,9 @@ dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
 .cp .cp-list, .cp .cp-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .cp .cp-want h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 16px; }
 .cp .cp-want h3 small { color: var(--sub); font-size: 13px; font-weight: 400; }
+/* 매장이 찾는 안경 추천 제목 옆에 다시 추천 버튼 (↻ 아이콘) */
+.sec-h.cp-head { justify-content: flex-start; align-items: center; }
+.cp-again span { font-size: 16px; line-height: 1; margin-right: 2px; }
 .cp .cp-items > li { padding: 12px 14px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
 .cp .reason { margin: 4px 0; }
 .cp .plain { background: none; border: 0; color: var(--sub); text-decoration: underline; cursor: pointer; }

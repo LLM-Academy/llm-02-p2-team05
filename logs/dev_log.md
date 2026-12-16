@@ -386,3 +386,12 @@
 | 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 정렬을 제품과 같은 기준으로 바꾸고 최근 등록 순은 브랜드 가입 날짜로 | [#403](https://github.com/LLM-Academy/llm-02-p2-team05/pull/403) | [20261216_optical_brand_sort.md](conversations/20261216_optical_brand_sort.md) |
 | 2026-12-16 | `seongjihan-19` | feat/optical: 내 매장 화면 다듬기 | [#404](https://github.com/LLM-Academy/llm-02-p2-team05/pull/404) | [20261216_optical_my_page_polish.md](conversations/20261216_optical_my_page_polish.md) |
 | 2026-12-16 | `seongjihan-19` | feat/optical: 매장 정보 파일 올리기 아래 안내 박스로 바꾸기 | [#405](https://github.com/LLM-Academy/llm-02-p2-team05/pull/405) | [20261216_optical_upload_limits_box.md](conversations/20261216_optical_upload_limits_box.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 고객층 나이대 순서를 어린이·학생 먼저로 맞춤 | [#406](https://github.com/LLM-Academy/llm-02-p2-team05/pull/406) | [20261216_optical_age_order.md](conversations/20261216_optical_age_order.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 맞춤 추천에서 내 매장 세부 정보를 팝업으로 바로 고치기 | [#407](https://github.com/LLM-Academy/llm-02-p2-team05/pull/407) | [20261216_optical_shop_popup.md](conversations/20261216_optical_shop_popup.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 세부 정보 창 모양을 팝업과 맞추고 다시 추천 버튼을 제목 옆으로 | [#408](https://github.com/LLM-Academy/llm-02-p2-team05/pull/408) | [20261216_optical_dialog_style.md](conversations/20261216_optical_dialog_style.md) |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 브랜드 정렬 목록에서 가격등급순 빼고 순서와 글자 정리 | [#409](https://github.com/LLM-Academy/llm-02-p2-team05/pull/409) | [20261216_optical_brand_sort_menu.md](conversations/20261216_optical_brand_sort_menu.md) |
+| 2026-12-16 | `pmj1124` | fix(web): 제품 파일 읽은 뒤 세부 정보로 넘어가고 여러 제품 등록 (피드백 10~15) | [#410](https://github.com/LLM-Academy/llm-02-p2-team05/pull/410) | 없음 |
+| 2026-12-16 | `pmj1124` | fix(web): 상세페이지 승인 뒤 도매몰 올리기 · 제품 홍보 · 다른 제품도 만들기 (피드백 16) | [#411](https://github.com/LLM-Academy/llm-02-p2-team05/pull/411) | 없음 |
+| 2026-12-16 | `pmj1124` | fix(web): 카탈로그 받기를 "다운로드 ▽" 하나로 (PDF · PNG · HTML) (피드백 19) | [#412](https://github.com/LLM-Academy/llm-02-p2-team05/pull/412) | 없음 |
+| 2026-12-16 | `pmj1124` | feat(web): 카탈로그 "계정에 저장하기" (피드백 20) | [#413](https://github.com/LLM-Academy/llm-02-p2-team05/pull/413) | 없음 |
+| 2026-12-16 | `seongjihan-19` | fix/optical: 카테고리별 정렬 순서와 글자순·가격 등급 칩 정리 | [#414](https://github.com/LLM-Academy/llm-02-p2-team05/pull/414) | [20261216_optical_category_sort.md](conversations/20261216_optical_category_sort.md) |

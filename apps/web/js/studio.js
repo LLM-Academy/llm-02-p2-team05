@@ -179,8 +179,8 @@ function next() {
 // 그 질문으로 가기. 사진은 "파일 올리기", 브랜드 것은 "브랜드 정보", 나머지는 "세부 정보"에 있습니다.
 function open(k) {
   if (BRAND.includes(k)) { look("brand"); IN.brand = "detail"; render(); return inTo("b-" + k); }
-  go(k === "photo" ? "form" : "info");
-  if (k !== "photo") inTo(k);
+  go("info");
+  if (k !== "photo") inTo(k); else document.querySelector(".in-photo")?.scrollIntoView({ block: "center" });
 }
 
 function answer(k, v) {
@@ -568,7 +568,7 @@ $("#file").addEventListener("change", async (e) => {
     if (front) { S.photo = front; S.extra = []; }
     S.extra = [...S.extra, ...rest.map((src) => ({ src, kind: "" }))].slice(0, MAX_EXTRA);
   } catch { error = "이 사진은 쓰지 못했습니다. 흰 종이 위에서 찍은 JPG나 PNG 사진을 올려 주세요."; return render(); }
-  if (more) render(); else if (!view && S.step === "form") { S.a.photo = "upload"; render(); } else answer("photo", "upload");
+  if (more) render(); else if (!view && ["form", "info"].includes(S.step)) { S.a.photo = "upload"; render(); } else answer("photo", "upload");
   if (!more) aiLook(); // 정면 사진을 올리자마자 AI가 테 모양·림·색·소재를 읽어 빈 칸에 채웁니다 (ai.js)
 });
 $("#file").addEventListener("cancel", () => { adding = false; });
