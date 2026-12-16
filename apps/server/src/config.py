@@ -48,8 +48,9 @@ def gemini_keys() -> list[str]:
     for name, value in os.environ.items():
         match = re.fullmatch(r"GEMINI_API_KEY(?:_(\d+))?", name)
         if match and value.strip():
-            found[int(match[1] or 1)] = value.strip()
-    return [found[number] for number in sorted(found)]
+            found[int(match[1] or 1)] = value
+    # 한 칸에 쉼표나 줄바꿈으로 여러 개를 넣어도 따로 나눕니다 (Vercel에서 자주 그렇게 넣음)
+    return [k for number in sorted(found) for k in re.split(r"[,\s]+", found[number].strip()) if k]
 
 
 def cloudflare_pairs() -> list[tuple[str, str]]:

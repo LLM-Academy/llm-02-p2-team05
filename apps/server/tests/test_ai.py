@@ -678,3 +678,25 @@ def test_strengths_need_evidence(monkeypatch):
                                  {"key": "material", "why": "또", "evidence": ["소재"]}]})
     out = tasks.strengths(facts)
     assert [p["key"] for p in out["picks"]] == ["material"]
+
+
+def test_read_asks_each_file_separately_then_merges(monkeypatch):
+    asked = []
+
+    def ask(name, data, shape, **k):
+        if name == "review":
+            return {"problems": []}
+        if name == "merge_read":  # 전체 보기: 같은 제품 묶기, 연도는 1번(2005)이 아니라 0번(2001)
+            assert len(data["products"]) == 2 and [b["n"] for b in data["brand"]] == [0, 1]
+            return {"same_products": [{"items": ["0", "1"]}], "brand_pick": [{"key": "year", "n": "0"}]}
+        asked.append(data["text"])
+        if "14그램" in data["text"]:
+            return {"products": [{"fields": [{"key": "name", "value": "무영 M-07", "quote": "무영 M-07"}, {"key": "weight", "value": "14", "quote": "14그램"}]}],
+                    "brand": [{"key": "year", "value": "2001", "quote": "2001년"}], "glasses": []}
+        return {"products": [{"fields": [{"key": "name", "value": "무영  m-07", "quote": "무영 M-07"}, {"key": "moq", "value": "30", "quote": "최소 30장"}]}],
+                "brand": [{"key": "year", "value": "2005", "quote": "2005년"}], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.txt", "무영 M-07 무게 14그램, 2001년 시작".encode()), ("b.txt", "무영 M-07 최소 30장, 2005년 시작".encode())], "")
+    assert len(asked) == 2 and "최소 30장" not in asked[0]  # 파일마다 따로 물음
+    assert len(out["products"]) == 1 and {f["key"] for f in out["products"][0]} == {"name", "weight", "moq"}  # 같은 제품은 합침
+    assert [f["value"] for f in out["brand"]] == ["2001"] and out["conflicts"] == [{"key": "year", "kept": "2001", "other": "2005"}]

@@ -13,8 +13,12 @@ LINE = {"en": "짧은 영어 단어나 구 (예: Titanium). 영어 문장은 쓰
 
 
 def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
-    """제품 AI·브랜드 AI: 파일과 글에서 정보를 찾아 칸을 채웁니다."""
-    parts, texts, info = [], [note] if note.strip() else [], []
+    """제품 AI·브랜드 AI: 파일과 글에서 정보를 찾아 칸을 채웁니다.
+
+    파일마다 따로 AI에 묻고 따로 검수한 뒤(한 번에 다 보내면 길고 헷갈림), 마지막에 전체를 모아 같은 제품은 합치고 겹치는 브랜드 칸은 하나로 고릅니다."""
+    info, sources = [], []  # sources: 따로 읽을 덩어리 (붙여 넣은 글 1개 + 파일마다 1개)
+    if note.strip():
+        sources.append({"label": "붙여 넣은 글", "texts": [note], "parts": []})
     for i, (name, data) in enumerate(uploads):
         try:
             kind, text, raw = docs.read(name, data)
@@ -22,15 +26,24 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
             info.append({"name": name, "error": str(e)})
             continue
         info.append({"name": name, "kind": kind})
-        if text:
-            texts.append(text)
-        if raw:
-            parts += [{"text": f"파일 {i + 1} ({kind})"}, llm.image_part(raw, "image/jpeg" if kind == "photo" else "application/pdf")]
+        parts = [{"text": f"파일 {i + 1} ({kind})"}, llm.image_part(raw, "image/jpeg" if kind == "photo" else "application/pdf")] if raw else []
+        if text or parts:
+            sources.append({"label": name, "texts": [text] if text else [], "parts": parts})
     # 연락받을 이메일은 AI에 보내지 않고(가림) 글에서 바로 찾습니다.
-    email = next(iter(rules.EMAIL.findall("\n\n".join(texts))), "")
-    source = rules.mask("\n\n".join(texts))
-    if not source.strip() and not parts:
+    email = next(iter(rules.EMAIL.findall("\n\n".join(t for s in sources for t in s["texts"]))), "")
+    if not sources:
         return {"files": info, "products": [], "brand": [], "glasses": [], "email": email}
+    results = [_read_one(s, info) for s in sources]
+    products, brand, conflicts = _merge(results)
+    return {"files": info, "products": products, "brand": brand, "glasses": [g for r in results for g in r["glasses"]],
+            "dropped": [d for r in results for d in r["dropped"]], "checked": all(r["checked"] for r in results),
+            "conflicts": conflicts, "email": email}
+
+
+def _read_one(src: dict, info: list) -> dict:
+    """덩어리 하나를 읽고 검수합니다."""
+    parts = src["parts"]
+    source = rules.mask("\n\n".join(src["texts"]))
     out = llm.ask("read_files", {"text": source}, {
         "products": [{"fields": [FOUND]}], "brand": [BRAND_FOUND],
         "glasses": [{"file": "안경 제품 사진인 파일 번호 (숫자)", "view": ("front", "a45", "side", "zoom", "wear")}],
@@ -64,7 +77,69 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
         n = str(g.get("file", "")).strip()
         if n.isdigit() and 1 <= int(n) <= len(info) and info[int(n) - 1].get("kind") == "photo":
             glasses.append({"file": int(n) - 1, "view": g.get("view")})
-    return {"files": info, "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked, "email": email}
+    return {"label": src["label"], "products": products, "brand": brand, "glasses": glasses, "dropped": dropped, "checked": checked}
+
+
+def _merge(results: list[dict]) -> tuple[list[list[dict]], list[dict], list[dict]]:
+    """전체 보기: 파일마다 읽은 결과를 AI가 한 번에 보고, 같은 제품은 묶고 겹치는 브랜드 칸은 남길 값을 고릅니다.
+    AI는 번호만 고르고 값은 만들지 못합니다. 칸 하나만 겹치면 원문에서 찾은 값이 우선이고, 다르면 conflicts에 알립니다."""
+    items = [(r["label"], p) for r in results for p in r["products"]]
+    cands = [(r["label"], f) for r in results for f in r["brand"]]
+    repeated = {k for k in (f["key"] for _, f in cands) if sum(f["key"] == k for _, f in cands) > 1}
+    groups, picks = [], {}
+    if len(results) > 1 and (len(items) > 1 or repeated):
+        try:
+            seen = llm.ask("merge_read", {
+                "products": [{"n": i, "file": lab, "fields": [{"key": f["key"], "value": f["value"]} for f in p]} for i, (lab, p) in enumerate(items)],
+                "brand": [{"n": i, "file": lab, "key": f["key"], "value": f["value"], "quote": f["quote"]} for i, (lab, f) in enumerate(cands) if f["key"] in repeated],
+            }, {"same_products": [{"items": ["묶을 제품 번호 (숫자)"]}], "brand_pick": [{"key": "브랜드 칸 이름", "n": "남길 값의 번호 (숫자)"}]})
+            groups = [[int(n) for n in g.get("items", []) if str(n).strip().isdigit() and int(n) < len(items)] for g in seen["same_products"]]
+            picks = {b.get("key"): int(b["n"]) for b in seen["brand_pick"] if str(b.get("n", "")).strip().isdigit() and int(b["n"]) < len(cands)}
+        except llm.AIError:
+            pass  # 전체 보기가 안 되면 파일별 결과를 그대로 (이름이 똑같은 제품만 코드로 합침)
+    leader = {}  # 제품 번호 → 합쳐질 대표 번호
+    for g in groups:
+        for n in g[1:]:
+            leader.setdefault(n, leader.get(g[0], g[0]))
+    if not groups:
+        first = {}
+        for i, (_, p) in enumerate(items):
+            norm = re.sub(r"\s+", "", next((str(f["value"]) for f in p if f["key"] == "name"), "")).lower()
+            if norm and first.setdefault(norm, i) != i:
+                leader[i] = first[norm]
+
+    same = lambda v: re.sub(r"\s+", "", str(v)).lower()
+    conflicts = []
+
+    def pick(old: dict, new: dict) -> dict:
+        if same(old["value"]) != same(new["value"]):
+            conflicts.append({"key": new["key"], "kept": old["value"], "other": new["value"]})
+        return new if new["sure"] and not old["sure"] else old
+
+    merged = {}
+    for i, (_, p) in enumerate(items):
+        into = merged.setdefault(leader.get(i, i), [])
+        have = {f["key"]: j for j, f in enumerate(into)}
+        for f in p:
+            if f["key"] in have:
+                into[have[f["key"]]] = pick(into[have[f["key"]]], f)
+            else:
+                into.append(f)
+    one = {}
+    for n, (_, f) in enumerate(cands):
+        if f["key"] in picks:
+            if picks[f["key"]] == n:
+                one[f["key"]] = f
+            else:
+                one.setdefault(f["key"], None)
+            continue
+        one[f["key"]] = pick(one[f["key"]], f) if one.get(f["key"]) else f
+    for k, n in picks.items():  # AI가 고른 값 외의 다른 값은 알림으로
+        chosen = cands[n][1]
+        for _, f in cands:
+            if f["key"] == k and same(f["value"]) != same(chosen["value"]):
+                conflicts.append({"key": k, "kept": chosen["value"], "other": f["value"]})
+    return list(merged.values()), [f for f in one.values() if f], conflicts
 
 
 LOOK_KEYS = ("type", "shape", "rim", "colors", "material")
