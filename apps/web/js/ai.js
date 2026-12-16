@@ -76,11 +76,23 @@ const BCAP = { site: "브랜드 이름", motto: "한 문장", target: "고객층
 const showAs = (k, v, brand) => (brand ? BQ().find((x) => x[0] === k)[1].show(v) : withProduct({ ...fresh(), a: { [k]: v } }, () => show(k)));
 // 파일 올리기 안내 (요약 불렛). 브랜드 화면은 오른쪽 칸에 따로 둡니다
 const LIMITS_HTML = `<ul class="ai-limits"><li>형식: PDF, 워드, 엑셀, PPT, HWPX, 사진</li><li>개수: 한 번에 6개, 파일마다 10MB까지</li><li>비밀 자료는 빼 주세요. 올린 자료는 Google의 무료 AI로 보냅니다.</li><li>합계 4MB가 넘으면 저장소에 잠깐 올렸다가 읽은 뒤 지웁니다.</li></ul>`;
+// 브랜드 파일 올리기: AI 자동 채우기와 직접 적기를 나눠 보입니다
+function brandReadHTML() {
+  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>
+      <span class="ai-tag">AI가 자동으로 채움</span>
+      <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
+      <p class="ai-how">파일을 올리면 AI가 읽어 브랜드 정보를 채웁니다. 채운 뒤 확인하고 저장합니다.</p>
+      <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
+      <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
+      ${errHTML("read")}${offHTML("text")}</div>
+    <p class="ai-manual">파일이 없다면 <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+}
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
   if (AI.busy.read) return `<section class="ai-read">${busyHTML("파일을 읽고 있습니다. 10~30초쯤 걸립니다.")}</section>`;
   if (mine) return reviewHTML(mine);
   const brand = view === "brand";
+  if (brand) return brandReadHTML();
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">${brand ? "회사 소개서·카탈로그" : "사양서·단가표"}</h2>
       <p>${brand ? "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다." : "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다."}</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
@@ -172,7 +184,18 @@ function aiLook(of = S) {
       if (of.a[f.key] === undefined) { of.a[f.key] = f.value; of.eye.filled.push(f.key); }
     }
     save(); if (of === S) liveSoon();
+    aiAnalyze(of, key); // 이어서 분위기·어울리는 사람·문구 씨앗도 읽습니다 (실패해도 위 결과는 그대로)
   });
+}
+/* 시각 분석(A3): 사진에서 분위기·성별·얼굴형·색·장면·문구 씨앗을 읽어 제품에 붙여 둡니다. 승인(올리기) 때 products.analysis로 저장됩니다. */
+async function aiAnalyze(of = S, key = of.photo && eyeKey(of.photo)) {
+  if (!AI.text || demo || !of.photo || of.analysis?.key === key) return;
+  try {
+    const out = await callAI("photo_analyze", { photo: await smallJpeg(of.photo) });
+    if (!of.photo || eyeKey(of.photo) !== key) return; // 그사이 사진을 바꿈
+    of.analysis = out.out?.analysis?.glasses ? { key, ...out.out.analysis } : null;
+    save();
+  } catch { /* 분석은 보조입니다. 못 읽으면 칸을 비워 둡니다 */ }
 }
 // 이 칸의 지금 값이 사진에서 읽은 값 그대로인지
 const fromEye = (k, p = S) => p.eye?.got && k in p.eye.got && JSON.stringify(p.eye.got[k]) === JSON.stringify(p.a[k]);
@@ -252,7 +275,22 @@ function recChipsHTML(k, chips, rec, picked, attr) {
 /* 요약 */
 function aiSummary() {
   const of = S, key = kindKey();
-  return withAI("summary", async () => { of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) }; });
+  return withAI("summary", async () => {
+    of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) };
+    aiFrame(of); // 요약의 강점으로 브랜드 공통 틀(순서·말투·방향)을 만듭니다 (실패해도 요약은 그대로)
+  });
+}
+
+/* 공통 틀(A4): 요약에서 확인된 강점 이름을 받아 순서·말투·방향·이야기 씨앗을 정합니다. 브랜드마다 하나(DB.frame), 승인(올리기) 때 brands.frame으로 저장됩니다. */
+async function aiFrame(of = S) {
+  if (!AI.text || demo || shared) return;
+  const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
+  if (!names.length) return;
+  try {
+    const analyses = DB.items.map((p) => p.analysis).filter(Boolean).slice(0, 10).map(({ key, ...a }) => a);
+    const out = await callAI("frame", { facts: aiFacts(of), strengths: names, analyses });
+    if (out.out?.frame) { DB.frame = out.out.frame; save(); }
+  } catch { /* 공통 틀은 보조입니다. 없으면 기획·카피가 기본값으로 갑니다 */ }
 }
 
 /* 적는 동안 확인 (브랜드 정보·제품 정보 화면): 값을 바꾸고 1초 쉬면 AI가 값끼리 맞는지, 더 적을 것, 쓸 만한 문구를 알려 줍니다.
@@ -290,13 +328,14 @@ function liveHTML() {
     if (x.tips.length) body += `<h3>더 적으면 좋은 것</h3><ul class="lv-tip">${x.tips.map((t) => `<li><b>${esc(t.name)}</b>${esc(t.why)}</li>`).join("")}</ul>`;
     if (x.lines.length) body += `<h3>추천 문구</h3><ul class="lv-line">${x.lines.map((l) => `<li>${esc(l.ko)}<small>근거: ${esc(l.evidence.join(", "))}</small></li>`).join("")}</ul>`;
   }
-  if (!body) body = `<div class="pf-none"><b>적는 대로 확인해 드립니다</b><p>값을 적고 잠시 멈추면 AI가 서로 맞는지 보고, 더 적을 것과 홍보물에 쓸 만한 문구를 알려 드립니다.</p></div>`;
+  // 결과도 확인 중도 없으면 카드를 아예 보이지 않습니다 (빈 안내 문구는 두지 않음)
+  if (!body && !(CHECK.busy && mine) && !(mine && CHECK.err)) return "";
   const state = CHECK.busy && mine ? busyHTML("AI가 확인하고 있습니다.") : mine && CHECK.err ? `<p class="bf-err" role="alert">${esc(CHECK.err)}</p>` : "";
   return `<section class="ai-live" id="ai-live" aria-labelledby="ai-live-t" aria-live="polite"><p class="pv-cap" id="ai-live-t"><span class="pv-dot" aria-hidden="true"></span>적는 동안 AI 확인</p><div class="pf-card">${state}${body}</div></section>`;
 }
 function paintLive() {
-  const old = document.getElementById("ai-live");
-  if (!old) return;
+  const old = document.getElementById("ai-live"), box = document.getElementById("in-live");
+  if (!old) { if (box) box.insertAdjacentHTML("beforeend", liveHTML()); return; } // 카드가 아직 없으면 정보 확인 끝에 붙임
   const t = document.createElement("template"); t.innerHTML = liveHTML();
   old.replaceWith(t.content);
 }
@@ -358,13 +397,30 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
   if (!AI.text || demo || (copyNow() && !again)) return;
   const of = S, kind = S.kind, key = copyKey(), was = confirmed();
   return withAI("copy", () => liveRun("copy", of, async (j) => {
-    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts() }, (x) => liveNote(j, x));
+    const brief = await aiPlan(of), frame = DB.frame || null; // 홍보 기획안(A5)과 공통 틀(A4)이 있으면 글이 그 방향을 따릅니다. 없으면 예전처럼
+    const r = await callAI("copy", { facts: aiFacts(of), shop: shopFacts(), ...(brief ? { brief } : {}), ...(frame ? { frame } : {}) }, (x) => liveNote(j, x));
     j.dropped = r.dropped;
     inVer(of, kind, () => { of.copy = r.copy; of.copyKey = key; of.changed = ["hero", "design"]; });
     if (was) of.okInfo = infoKey(of);
     of.log.push({ who: "agent", text: `${kvName(kind)}용으로 글을 썼습니다.${droppedText(r)} 고칠 곳을 말로 알려 주세요.` });
   })).then(() => kvCatchUp(of, kind)); // 실패해도 다음 유형은 이어서 만듭니다
 }
+/* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
+   못 만들어도 글은 예전처럼 만듭니다. 승인(올리기) 때 promo_briefs로 저장됩니다. */
+async function aiPlan(of = S) {
+  if (!AI.text || demo) return null;
+  const key = copyKey(of);
+  try {
+    const { key: _k, ...analysis } = of.analysis || {};
+    const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
+    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names });
+    of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
+    save();
+  } catch { of.brief = null; }
+  return briefOf(of);
+}
+// 서버에 보내는 기획안 (key·source는 화면이 붙인 표시라 뺍니다)
+const briefOf = (of = S) => { if (!of.brief) return null; const { key: _a, source: _b, ...brief } = of.brief; return brief; };
 // 디자인 AI: 상세페이지를 HTML로 새로 만듭니다. 1~2분 걸립니다. 실패하면 지금 디자인 그대로 둡니다.
 function aiDesign(note = "") {
   if (!AI.text || demo || shared || AI.busy.design) return;
@@ -373,7 +429,8 @@ function aiDesign(note = "") {
   return withAI("design", () => liveRun("design", of, async (j) => {
     const now = of.look ? { ...cleanLook(of.look), css: of.look.css || "", html: of.look.html || "" } : {};
     const [ask, photo] = await Promise.all([freeAsk(), frontJpg()]);
-    const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask }, (x) => liveNote(j, x));
+    const brief = briefOf(of) || await aiPlan(of), frame = DB.frame || null, { key: _k, ...analysis } = of.analysis || {}; // 기획안·공통 틀·사진 분석이 있으면 구역 순서와 분위기를 따릅니다
+    const r = await callAI("design", { facts: aiFacts(of), shop, note, now, photo, ...ask, ...(brief ? { brief } : {}), ...(frame ? { frame } : {}), ...(of.analysis ? { analysis } : {}) }, (x) => liveNote(j, x));
     const next = { ...cleanLook(r.look), ...(r.html ? { css: r.css, html: r.html, z: await packFree(r.css, r.html) } : {}) };
     if (!first && of === S && of.kind === kind) keepUndo();
     inVer(of, kind, () => {
@@ -502,7 +559,10 @@ function cutJob(p, kind) {
 async function addShot(p, x) {
   const src = await smaller(x.image), was = confirmed(p);
   if (p.extra.length >= MAX_EXTRA) return false;
-  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot }];
+  // asset: 만든 조건과 원본 확인 결과 (올린 뒤 save_product_asset으로 이력에 남깁니다, apps/server/sql/product_assets_v1.sql)
+  const view = { mood: "scene" }[shotKind(x)] || shotKind(x), ref = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const asset = { ref, view, status: x.check?.status || "unknown", diff: (x.check?.diff || []).slice(0, 3).map((d) => String(d).slice(0, 80)), guessed: !!x.guess, params: Object.fromEntries(Object.entries({ mode: x.mode, shot: x.shot, angle: x.angle }).filter(([, v]) => v)) };
+  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot, asset }];
   if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
   return true;
 }

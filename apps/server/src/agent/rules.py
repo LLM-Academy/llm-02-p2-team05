@@ -116,9 +116,42 @@ class Problem:
         return f"{self.where}: {self.detail or self.code}"
 
 
+# 디자인 HTML의 구역 표기 (v7 6-3 (a): AI가 HTML을 쓰되 구역을 data-block으로 표시해 편집기가 구역 단위로 다룸)
+BLOCK_KEY = re.compile(r"^[a-z][a-z0-9_]{0,20}$")
+SECTION_TAG = re.compile(r"<\s*(/?)\s*section\b[^>]*>", re.I)
+BLOCK_ATTR = re.compile(r"""\sdata-block\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+
+
+def top_sections(html: str) -> list[re.Match]:
+    """HTML에서 가장 바깥 section의 여는 태그들 (안에 든 section은 뺌)."""
+    out, depth = [], 0
+    for m in SECTION_TAG.finditer(html):
+        if m.group(1):
+            depth = max(0, depth - 1)
+        else:
+            if depth == 0:
+                out.append(m)
+            depth += 1
+    return out
+
+
+def bad_blocks(html: str) -> str:
+    """가장 바깥 section마다 겹치지 않는 data-block이 있는지. 어긋나면 이유, 괜찮으면 빈 글."""
+    seen = set()
+    for m in top_sections(html):
+        a = BLOCK_ATTR.search(m.group(0))
+        key = (a.group(1) or a.group(2) or "") if a else ""
+        if not BLOCK_KEY.fullmatch(key):
+            return "구역 표기(data-block)가 없거나 모양이 맞지 않음"
+        if key in seen:
+            return f"구역 표기가 겹침: {key}"
+        seen.add(key)
+    return ""
+
+
 def check_rules(out: dict, *, max_chars: dict[str, int] | None = None, facts: dict[str, str] | None = None,
                 allowed: dict[str, set | list | tuple] | None = None, html: tuple[str, ...] = (),
-                no_contact: tuple[str, ...] | None = None, text_keys: tuple[str, ...] | None = None) -> list[Problem]:
+                no_contact: tuple[str, ...] | None = None, text_keys: tuple[str, ...] | None = None, blocks: tuple[str, ...] = ()) -> list[Problem]:
     """에이전트 출력(사전)을 코드로 검사합니다 (X1). 어긋난 것이 없으면 빈 목록.
 
     max_chars   칸 이름 -> 글자 수 상한 (글 칸만)
@@ -127,6 +160,7 @@ def check_rules(out: dict, *, max_chars: dict[str, int] | None = None, facts: di
     html        HTML을 담은 칸 이름 (스크립트·바깥 주소 등을 막음)
     no_contact  이메일·전화가 있으면 안 되는 칸. None이면 글 칸 전체
     text_keys   facts·no_contact 검사 대상 칸. None이면 max_chars의 칸 + 출력의 모든 글 칸
+    blocks      HTML을 담은 칸 이름. 가장 바깥 section마다 겹치지 않는 data-block이 있어야 함 (v7 6-3)
     뼈대입니다: 에이전트마다 필요한 검사를 인자로 고르고, 새 검사는 이 함수 안에 더합니다.
     """
     problems: list[Problem] = []
@@ -153,4 +187,7 @@ def check_rules(out: dict, *, max_chars: dict[str, int] | None = None, facts: di
     for key in html:
         if isinstance(out.get(key), str) and BAD_HTML.search(out[key]):
             problems.append(Problem("bad_html", key, "쓸 수 없는 코드"))
+    for key in blocks:
+        if isinstance(out.get(key), str) and (why := bad_blocks(out[key])):
+            problems.append(Problem("bad_blocks", key, why))
     return problems

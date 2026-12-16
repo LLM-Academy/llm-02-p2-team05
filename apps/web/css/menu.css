@@ -112,6 +112,10 @@
 .cat-drop small { display: block; margin-top: 4px; font-size: 15px; color: var(--steel); }
 .cat-drop .cat-hint { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 15px; line-height: 1.6; color: var(--steel); }
 .cat-drop .cat-hint li { margin: 0; }
+.cat-drop-main { flex: 1; min-width: 200px; }
+.cat-drop-main .ai-tag { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-weight: 700; }
+.cat-drop-h { margin: 0; font-size: 17px; }
+.cat-drop .cat-note { margin: 6px 0 0; font-size: 15px; color: var(--steel); }
 .empty .cat-drop { max-width: 640px; margin: 20px auto 0; text-align: left; }
 .cat-same { margin-bottom: 28px; }
 .cat-same > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 16px; }
@@ -263,6 +267,17 @@
 /* 왼쪽 메뉴: 묶음 이름을 항상 보이는 라벨로 (시안 v26과 같은 구성) */
 .side nav .mg-glabel, #float-menu .mg-glabel { margin: 14px 0 2px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--steel); }
 .side nav .mg-group + .mg-group { margin-top: 6px; }
+/* 데스크톱 왼쪽 메뉴 (시안): 묶음 이름은 작은 회색 글, 안의 메뉴는 늘 펼친 채 들여쓰기, 줄 간격을 넉넉히 */
+@media (min-width: 821px) {
+  .side nav .mg-group { margin-top: 26px; }
+  .side nav .mg-group:first-child { margin-top: 8px; }
+  .side nav .mg-glabel { margin: 0 0 10px; padding: 0 14px; font-size: 14px; font-weight: 500; color: #6b7378; }
+  .side nav .mg-group .mg-kids { display: grid; gap: 10px; }
+  .side nav .mg-group .mg-sub { min-height: 40px; padding: 4px 14px 4px 26px; font-size: 17px; font-weight: 500; color: #14181b; }
+  .side nav .mg-group .mg-sub[aria-current] { font-weight: 700; }
+}
+/* 휴대폰: 묶음 이름은 숨기고 기능 이름만 한 줄로 */
+@media (max-width: 820px) { .side nav .mg-glabel { display: none !important; } }
 
 /* 카테고리창: 글자 한 단계 키우고 폭 키움 (데스크톱) */
 @media (min-width: 821px) { .side nav .mg-sub, .side nav .mg-kids button { font-size: 17px; } }

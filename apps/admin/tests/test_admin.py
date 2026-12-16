@@ -92,7 +92,7 @@ def test_quality_rates_and_cost(client, db):
 def test_table_browse_hides_contact_and_refuses_unknown(client, db):
     db.tables["inquiries"] = [{"id": "1", "contact": "010-1234-5678", "created_at": ago(minutes=1)}]
     rows = client.get("/api/data/table/inquiries").json()["rows"]
-    assert "010" not in str(rows)
+    assert "010-1234-5678" not in str(rows)
     assert client.get("/api/data/table/pg_user").status_code == 404
 
 

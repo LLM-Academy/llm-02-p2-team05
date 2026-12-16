@@ -493,10 +493,27 @@ const hex = (c) => {
   const m = /rgba?\((\d+)[, ]+(\d+)[, ]+(\d+)/.exec(c || "");
   return m ? "#" + m.slice(1, 4).map((x) => Number(x).toString(16).padStart(2, "0")).join("") : /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#111111";
 };
+// 구역 모드: AI가 구역(data-block)을 붙여 만든 디자인은 구역 단위로 순서를 바꿉니다 (홍보 기획의 구역 이름, apps/server/src/agent/tasks.py mark_blocks)
+const BLOCK_NAMES = { hero: "첫 화면", features: "특징", detail: "디테일", wear: "착용", spec: "사양", story: "브랜드 이야기", supply: "공급·문의", extra: "추가" };
+const blockTops = (doc) => [...doc.querySelectorAll("section")].filter((x) => !x.parentElement.closest("section"));
+const blockDoc = () => new DOMParser().parseFromString(S.look?.html || "", "text/html");
+const blockKeys = () => blockTops(blockDoc()).map((x) => x.getAttribute("data-block") || "");
+function moveBlock(i, d) {
+  const doc = blockDoc(), tops = blockTops(doc), a = tops[i], b = tops[i + d];
+  if (!a || !b) return;
+  if (d > 0) b.after(a); else b.before(a);
+  change(() => { S.look = { ...S.look, html: doc.body.innerHTML }; });
+}
+function blockHTML() {
+  const keys = blockKeys();
+  if (keys.length < 2 || keys.some((k) => !/^[a-z][a-z0-9_]{0,20}$/.test(k))) return "";
+  return `<ol class="ed-blocks" aria-label="구역 순서">${keys.map((k, i) => `<li><span>${esc(BLOCK_NAMES[k.replace(/\d+$/, "")] || k)}</span><button type="button" data-ed="blk:${i}:-1" aria-label="${esc(BLOCK_NAMES[k] || k)} 위로"${i ? "" : " disabled"}>▲</button><button type="button" data-ed="blk:${i}:1" aria-label="${esc(BLOCK_NAMES[k] || k)} 아래로"${i < keys.length - 1 ? "" : " disabled"}>▼</button></li>`).join("")}</ol>`;
+}
+
 // 고른 요소를 고치는 도구 줄
 function drawCtx() {
   const box = $(".ed-ctx"), els = ED.sel.map((id) => findEl(id)?.el).filter(Boolean);
-  if (freeView()) { box.innerHTML = `<p>AI가 만든 디자인입니다. 고칠 곳은 왼쪽에서 말로 알려 주세요.</p><button type="button" data-ed="loose">요소별로 직접 고치기</button>`; return; }
+  if (freeView()) { box.innerHTML = `<p>AI가 만든 디자인입니다. 고칠 곳은 왼쪽에서 말로 알려 주세요.</p>${blockHTML()}<button type="button" data-ed="loose">요소별로 직접 고치기</button>`; return; }
   if (!els.length) { box.innerHTML = `<p>누르면 옮기고, 글자는 두 번 누르면 고칩니다.</p>${edited(tabNow()) ? `<button type="button" data-ed="reset">처음 상태로</button>` : ""}`; return; }
   const el = els[0], all = (t) => els.every((x) => x.t === t);
   const color = (k, name) => `<label class="ed-color" title="${name}"><input type="color" data-k="${k}" value="${hex(el[k])}" aria-label="${name}"><span>${name}</span></label>`;
@@ -576,6 +593,7 @@ function edAct(what) {
   if (what === "approve") return approvePage();
   if (what === "cat-done") return catEditDone();
   if (what === "loose") return loosen();
+  if (what.startsWith("blk:")) { const [, i, d] = what.split(":"); return moveBlock(Number(i), Number(d)); }
   if (what === "reset") { if (confirm("직접 고친 것을 모두 지우고 AI가 만든 처음 상태로 돌릴까요?")) change(() => { myEdit(); editHost().edit[tabNow()] = blankEdit(); }); return; }
   if (["in", "out", "fit"].includes(what)) {
     const now = $(".ed-pages").clientWidth / curDoc()[0].w;

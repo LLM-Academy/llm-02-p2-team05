@@ -22,6 +22,7 @@ coverage/
 /apps/optical/data/
 /apps/optical/favicon.ico
 /apps/optical/js/auth_config.js
+/apps/optical/js/vocab.js
 # 관리자 앱이 apps/web에서 복사해 오는 파비콘 (.github/scripts/add_shared_to_admin.py)
 /apps/admin/web/favicon.ico
 /apps/admin/web/assets/
@@ -35,3 +36,6 @@ venv/
 
 # e2e 시험용 매장 사진은 올리지 않음 (출처는 CREDITS.md)
 apps/web/tests/e2e/fixtures/store_photos/*.jpg
+
+# Claude Code 검토 작업이 만드는 자료 (.github/review/review_bot.py)
+/review-work/

@@ -1,0 +1,5 @@
+{
+  "_note": "T4 카탈로그 하네스 시험. 항목은 name, items(기준 번호), route, kind, body, expect, ready(false면 돌리지 않고 unimpl). 기준: apps/admin/sql/check_items_v1.json",
+  "track": "T4",
+  "cases": []
+}

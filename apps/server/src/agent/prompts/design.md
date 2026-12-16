@@ -116,3 +116,9 @@ ref의 순서를 따릅니다. ref에 없는 구역이 필요하면 이 순서 �
 - font, air, hero, feat, wear: 가장 가까운 값. font는 틀의 제목 글꼴로 정합니다 (명조면 serif 또는 batang, 고딕이면 sans, 돋움이면 dodum).
 - why: 대표님께 왜 이렇게 만들었는지 쉬운 존댓말 한 문장(60자 안쪽). 실제로 만든 것만, 기술 용어나 숫자 없이 말합니다. 틀 글자는 쓰지 않고 모양으로 말합니다 (예: 금색 선과 어두운 바탕으로 고급스러운 테를 돋보이게 했습니다).
 - missed: 못 들어준 요청과 이유. 대표님이 알아듣는 쉬운 말로 50자 안쪽 (예: 동영상은 넣을 수 없습니다). 다 들어줬으면 빈칸.
+
+## 기획안이 있을 때 (brief, frame, analysis)
+- brief.sections가 있으면 그 순서대로 가장 바깥 section을 만듭니다. 각 section에 data-block="<구역 이름>"을 적습니다 (예: <section data-block="hero" class="...">). 이름은 brief.sections에 있는 영문 소문자 이름이고 겹치지 않습니다. 기획안에 없는 구역을 더하면 data-block은 extra로 적습니다.
+- brief.angle은 첫 section(hero)에서 보여 줄 장면입니다. brief.avoid에 있는 것은 그리지 않습니다.
+- frame.tone과 analysis.mood·palette·finish는 note처럼 분위기 참고입니다. ref의 색과 틀의 특징(1~5 순서의 규칙)은 그대로 지킵니다. 이 값들로 새 글이나 숫자를 만들지 않습니다.
+- brief가 없으면 data-block은 쓰지 않아도 됩니다.

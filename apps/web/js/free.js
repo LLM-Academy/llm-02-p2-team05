@@ -122,6 +122,8 @@ function freeSections(html, parts, draft) {
     const el = make(x, false);
     if (!el || (x.querySelector("[data-slot], [data-photo]") && !el.querySelector("img, svg") && !el.textContent.trim())) return null;
     el.className = `f${i} ${el.className}`.trim(); // 편집 화면이 블록을 부르는 이름
+    const block = x.getAttribute("data-block"); // 서버가 붙인 구역 이름 (홍보 기획의 sections). 편집기가 구역 단위로 다룰 때 씁니다
+    if (block && /^[a-z][a-z0-9_]{0,20}$/.test(block)) el.dataset.block = block;
     return el;
   }).filter(Boolean);
   for (const el of out) if ([...aiPics].some((i) => el.contains(i))) { const n = document.createElement("div"); n.className = "ainote"; n.innerHTML = line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다."); el.append(n); }

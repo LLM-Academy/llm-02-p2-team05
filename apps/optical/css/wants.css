@@ -1,0 +1,72 @@
+/* 내 매장 > 찾는 안경 (js/wants.js). 색·둥글기는 optical.css의 :root를 씀 */
+.wants .w-lead, .wants .w-note { color: var(--sub); font-size: 15px; }
+.wants .w-note.bad { color: var(--bad); }
+.wants h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.wants h3 small, .want-dlg small { color: var(--sub); font-size: 13px; font-weight: 400; }
+.wants .w-all { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 14px 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); }
+.wants .w-story { font-weight: 600; }
+.wants .wc-spec { color: var(--ink-2); font-size: 14px; }
+.wants .wcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; }
+.wants .wcard { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.wants .wcard.is-off { opacity: .6; }
+.wants .wc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wants .wc-top b { flex: 1; min-width: 0; }
+.wants .wc-pri, .wants .wc-st { padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; background: var(--warm-2); color: var(--ink-2); }
+.wants .wc-st.active { background: var(--ok-soft); color: var(--ok); }
+.wants .wc-st.draft { background: var(--new-soft); color: var(--new); }
+.wants .wc-note { font-size: 14px; color: var(--sub); }
+.wants .wc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.wants .plain, .want-dlg .plain { min-height: 36px; padding: 0 8px; background: none; border: 0; color: var(--sub); text-decoration: underline; font-size: 14px; cursor: pointer; }
+.wants .w-add { margin: 0; }
+.wants .sub[disabled] { opacity: .5; cursor: not-allowed; }
+
+dialog.want-dlg { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px; border: 0; border-radius: var(--r); background: var(--white); color: var(--ink); box-shadow: var(--shadow); overflow: auto; }
+dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
+.want-dlg form { display: grid; gap: 14px; }
+.want-dlg h2 { margin: 0; font-size: 20px; }
+.want-dlg .f { display: grid; gap: 6px; min-width: 0; font-weight: 600; font-size: 15px; }
+.want-dlg .f :is(input, textarea, select) { min-width: 0; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); font: 400 16px var(--kr); }
+.want-dlg .want-row { display: grid; gap: 6px; }
+.want-dlg .want-row b { font-size: 14px; font-weight: 600; }
+.want-dlg .w-grid, .want-dlg .w-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.want-dlg .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.want-dlg .chips label { position: relative; display: flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: var(--r-pill); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 15px; font-weight: 400; cursor: pointer; }
+.want-dlg .chips input { position: absolute; opacity: 0; }
+.want-dlg .chips label:has(input:checked) { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.want-dlg .chips label:has(input:focus-visible) { outline: 3px solid var(--anodised); outline-offset: 2px; }
+.want-dlg .w-acts { display: flex; justify-content: flex-end; gap: 10px; }
+.want-dlg .w-acts :is(.sub, .main-btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: var(--r-pill); font-weight: 500; }
+.want-dlg .main-btn { background: var(--ink); color: var(--on-ink); }
+.want-dlg .main-btn[disabled] { opacity: .6; }
+.want-dlg .error { margin: 0; color: var(--bad); font-size: 15px; }
+.want-dlg .w-note { margin: 0; color: var(--sub); font-size: 14px; }
+
+/* AI 도우미 창 (js/shop_ai.js) */
+.ai-dlg .ai-body { display: grid; gap: 14px; }
+.ai-dlg .w-all { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); }
+.ai-dlg .wcards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ai-dlg .wcard { display: grid; gap: 6px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ai-dlg .wcard.is-off { opacity: .6; }
+.ai-dlg .wc-top { display: flex; align-items: center; gap: 8px; }
+.ai-dlg .wc-top b { flex: 1; }
+.ai-dlg .wc-pri, .ai-dlg .wc-st { padding: 1px 8px; border-radius: var(--r-pill); font-size: 12px; background: var(--warm-2); color: var(--ink-2); }
+.ai-dlg .wc-spec { margin: 0; color: var(--ink-2); font-size: 14px; }
+.ai-dlg .wc-note { margin: 0; font-size: 14px; color: var(--sub); }
+.ai-dlg .wc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ai-dlg .plain { min-height: 36px; padding: 0 8px; background: none; border: 0; color: var(--sub); text-decoration: underline; font-size: 14px; cursor: pointer; }
+.ai-dlg h3 { margin: 0 0 6px; font-size: 16px; }
+.ai-dlg form { display: grid; gap: 12px; }
+.ai-asked, .ai-found { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.ai-found small { display: block; color: var(--sub); margin-left: 24px; }
+.ai-intro { margin: 0; padding: 14px 16px; border-radius: var(--r-sm); background: var(--warm); box-shadow: inset 0 0 0 1px var(--line); }
+.ai-dlg .info { margin: 0; color: var(--ok); }
+.ai-row { display: block; margin-top: 6px; }
+
+/* 맞춤 추천 > 카드별 추천 (js/picks_ai.js) */
+.cp .cp-list, .cp .cp-items { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.cp .cp-want h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 16px; }
+.cp .cp-want h3 small { color: var(--sub); font-size: 13px; font-weight: 400; }
+.cp .cp-items > li { padding: 12px 14px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.cp .reason { margin: 4px 0; }
+.cp .plain { background: none; border: 0; color: var(--sub); text-decoration: underline; cursor: pointer; }
+.cp .w-note { color: var(--sub); font-size: 15px; }

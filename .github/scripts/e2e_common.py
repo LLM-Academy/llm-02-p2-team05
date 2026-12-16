@@ -3,7 +3,7 @@
 시험은 트랙 파일(cases/t<번호>_<이름>.py)에 함수로 두고 @case로 트랙과 기준 번호를 붙입니다.
 기준 번호와 트랙은 docs/agent/20261215_done_criteria_v3.md 2절, 기준 목록 원본은 apps/admin/sql/check_items_v1.json.
 
-    from e2e_common import case, step, Skip
+    from e2e_common import case, step, fixture, Skip
 
     @case("T5", items=["T5-01"])
     def send_flow(page, base):
@@ -16,7 +16,8 @@
 - 시험 이름(함수 이름)은 한 번 정하면 바꾸지 않습니다. 이름이 바뀌면 라운드끼리 비교가 끊깁니다.
 - 모든 시험에서 화면 스크립트 오류(pageerror)와 깨진 이미지를 모읍니다. 깨진 이미지는 시험마다 실패시키지 않고,
   끝에 "images_<웹>" 시험(T9-03) 하나로 모아 판정합니다.
-결과 파일: {"status": "passed|failed", "web": "...", "cases": [{name, status, ms, message, detail}]}
+결과 파일: {"status": "passed|failed", "web": "...", "cases": [{name, status, ms, message, score(늘 null), detail}]}
+  detail: {track, items, shots, broken_images, page_errors, output_ref(늘 null)}
 status: passed | failed | skipped(조건이 없어 건너뜀) | unimpl(기능이 아직 없음) | error
 """
 
@@ -33,10 +34,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = ROOT / "apps" / "server" / "tests" / "fixtures"  # 시험 자료 (지어낸 것만). 하네스와 같은 파일을 복사하지 않고 읽음
 WAIT = 15_000  # ms
 DESKTOP = {"width": 1280, "height": 800}
 VIEWPORTS = {"desktop": DESKTOP, "tablet": {"width": 768, "height": 1024}, "mobile": {"width": 375, "height": 812}}
 TRACK = re.compile(r"T\d{1,2}")
+
+
+def fixture(rel: str) -> Path:
+    """시험 자료 경로 (예: fixture("specs/spec_txt.txt"), page.set_input_files(str(...)). 없으면 바로 알림."""
+    path = FIXTURES / rel
+    if not path.exists():
+        raise FileNotFoundError(f"시험 자료가 없습니다: {rel} (apps/server/tests/fixtures/README.md)")
+    return path
 
 
 class Skip(Exception):
@@ -120,10 +131,15 @@ def _tracks(only: str) -> set[str]:
     return want
 
 
+def detail_of(track: str, items: list[str], **more) -> dict:
+    """결과 detail의 공통 모양 (관리자 앱과 약속한 칸: docs/agent/20261215_build_sessions_v1.md 3절). E2E는 output_ref가 늘 null."""
+    return {"track": track, "items": list(items), "shots": [], "broken_images": [], "page_errors": [], "output_ref": None} | more
+
+
 def run_one(browser, c: Case, base: str, shots: Path) -> dict:
-    meta = {"track": c.track, "items": c.items}
+    meta = detail_of(c.track, c.items)
     if not c.ready:
-        return {"name": c.name, "status": "unimpl", "ms": 0, "message": "기능이 아직 없어 돌리지 않음 (ready=False)", "detail": meta}
+        return {"name": c.name, "status": "unimpl", "ms": 0, "message": "기능이 아직 없어 돌리지 않음 (ready=False)", "score": None, "detail": meta}
     ctx = browser.new_context(viewport=c.viewport, locale="ko-KR")
     page = ctx.new_page()
     errors: list[str] = []
@@ -151,7 +167,7 @@ def run_one(browser, c: Case, base: str, shots: Path) -> dict:
     ctx.close()
     meta |= {"shots": _NOW.shots, "broken_images": sorted(set(bad_img))[:30], "page_errors": errors[:5]}
     _NOW.folder = None
-    return r | {"name": c.name, "ms": ms, "detail": meta}
+    return {"message": ""} | r | {"name": c.name, "ms": ms, "score": None, "detail": meta}
 
 
 def images_case(web: str, results: list[dict]) -> dict | None:
@@ -166,7 +182,7 @@ def images_case(web: str, results: list[dict]) -> dict | None:
     msg = "; ".join(f"{u} ({', '.join(sorted(set(n))[:3])})" for u, n in list(seen.items())[:10])
     return {"name": f"images_{web}", "status": "failed" if seen else "passed", "ms": 0,
             "message": f"깨진 이미지 {len(seen)}개: {msg}"[:2000] if seen else "",
-            "detail": {"track": "T9", "items": ["T9-03"], "broken_images": list(seen)[:50]}}
+            "score": None, "detail": detail_of("T9", ["T9-03"], broken_images=list(seen)[:50])}
 
 
 def main(web: str, cases_dir: Path, argv: list[str] | None = None) -> None:

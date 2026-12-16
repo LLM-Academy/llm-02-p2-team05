@@ -151,7 +151,7 @@ def saved(monkeypatch):
         calls.add("gemini", "small", "ok", 0.0, prompt="summary")
         return {"done": True}
     monkeypatch.setattr(tasks, "summary", summary)
-    monkeypatch.setattr(tasks, "copy", lambda facts, shop: summary(facts))
+    monkeypatch.setattr(tasks, "copy", lambda facts, shop, *rest: summary(facts))
     return got
 
 
@@ -236,14 +236,14 @@ def test_one_key_still_works_like_before(gemini):
 
 
 def test_log_sql_allows_every_name_the_server_uses():
-    """기록 SQL의 허용 목록에 없는 이름이 섞이면 그 요청의 기록이 통째로 거부됩니다 (sql/ai_calls_v5.sql)."""
+    """기록 SQL의 허용 목록에 없는 이름이 섞이면 그 요청의 기록이 통째로 거부됩니다 (sql/ai_calls_v*.sql, 가장 새 것)."""
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
-    sql = (root / "sql" / "ai_calls_v5.sql").read_text(encoding="utf-8")
+    sql = max((root / "sql").glob("ai_calls_v*.sql"), key=lambda f: int(f.stem.rsplit("_v", 1)[1])).read_text(encoding="utf-8")  # 가장 새 버전 (v10이 v9보다 새 것)
     code = "\n".join(p.read_text(encoding="utf-8") for p in (root / "src").rglob("*.py"))
     prompts = set(re.findall(r'(?:llm\.ask|review)\(\s*"([a-z_]+)"', code))
-    routes = {"/ai" + r for r in re.findall(r'@router\.post\("(/[a-z]+)"', (root / "src" / "api" / "ai.py").read_text(encoding="utf-8"))}
+    routes = {"/ai" + r for f in ("ai.py", "shop_ai.py") for r in re.findall(r'@router\.post\("(/[a-z_]+)"', (root / "src" / "api" / f).read_text(encoding="utf-8"))}
     allowed = set(re.findall(r"'([a-z_/]+)'", sql))
     assert prompts and routes
     assert prompts <= allowed, prompts - allowed

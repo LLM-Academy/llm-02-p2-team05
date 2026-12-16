@@ -9,7 +9,7 @@ const firstOf = (name) => esc([...String(name).replace(/^예시 공장 /, "")][0
 
 /* 분류. docs/research/category/20261210_eyewear_category_v1.md 1절과 매칭 기준(용도, 생산지, 가격대).
    of(x)는 그 안경(브랜드)이 가진 값들. 화면에는 대분류 이름만 보이고, 펼치면 값이 나옵니다. */
-const MAT_GROUP = { "티타늄": "금속", "베타 티타늄": "금속", "스테인리스": "금속", "아세테이트": "플라스틱", "TR90": "플라스틱", "울템": "플라스틱" };
+const MAT_GROUP = VOCAB.materialGroup; // 분류 값은 vocab.js(브랜드 웹과 같은 사전)에서 가져옵니다
 // 중량 구간 (g): 15g 이하, 15g~20g, 20g 이상. 무게 값이 없으면 빈 값
 const weightBand = (w) => (w == null ? "" : w <= 15 ? "15g 이하" : w <= 20 ? "15g~20g" : "20g 이상");
 const lensBand = (w) => (w <= 44 ? "44mm 이하" : w <= 48 ? "45~48mm" : w <= 52 ? "49~52mm" : "53mm 이상");
@@ -41,15 +41,15 @@ const story = (pf, full) => {
     ${faq ? `<h3>자주 묻는 질문</h3>${faq}` : ""}</div>`;
 };
 const ORIGIN_TEXT = { ok: "국내 제조 확인", no: "해외 제조", unsure: "확인 중" };
-const USES = ["시력교정 안경", "선글라스", "기능성 안경", "스포츠"], ORIGINS = ["대구 생산", "국내 생산", "해외 OEM"];
+const USES = VOCAB.use, ORIGINS = VOCAB.origin;
 const CAT_ITEM = [
   { k: "use", name: "용도", vals: USES, of: (x) => [x.use] },
-  { k: "mat", name: "소재", vals: ["플라스틱", "금속", "콤비", "티타늄", "베타 티타늄", "스테인리스", "아세테이트", "TR90", "울템"], of: (x) => [MAT_GROUP[x.material], x.material], note: "플라스틱, 금속, 콤비는 큰 분류이고 나머지는 세부 소재입니다." },
+  { k: "mat", name: "소재", vals: VOCAB.material, of: (x) => [MAT_GROUP[x.material], x.material], note: "플라스틱, 금속, 콤비는 큰 분류이고 나머지는 세부 소재입니다." },
   { k: "frame", name: "테 모양", vals: ["라운드", "오벌", "스퀘어", "직사각", "캣아이", "다각", "보잉", "하금테", "기타"], of: (x) => [x.frame] },
   { k: "rim", name: "림 형태", vals: ["풀림", "반무테", "무테"], of: (x) => [x.rim] },
   { k: "lens", name: "렌즈 폭", vals: ["44mm 이하", "45~48mm", "49~52mm", "53mm 이상"], of: (x) => [x.size && lensBand(x.size[0])] },
   { k: "fit", name: "착용감", vals: ["20g 이하", "낮은 콧대 맞춤", "코받침 조절", "다리 조절", "스프링 힌지"], of: (x) => [x.weight <= 20 && "20g 이하", ...(x.fit || [])], note: "무게 말고는 업체가 확인한 것만 표시합니다." },
-  { k: "color", name: "색상", vals: ["블랙", "브라운", "그레이", "골드", "실버", "네이비", "투명", "호피", "기타"], of: (x) => [x.color] },
+  { k: "color", name: "색상", vals: VOCAB.color, of: (x) => x.colorCats || [x.color] },
   { k: "origin", name: "생산지", vals: ORIGINS, of: (x) => [x.origin] },
   { k: "wbin", name: "중량", vals: ["15g 이하", "15g~20g", "20g 이상"], of: (x) => [weightBand(x.weight)] }, // 소재 분류 안에 들어감 (맨 뒤에 둬서 위 번호가 그대로)
 ];
@@ -89,7 +89,8 @@ const art = (x, color = 0) => x.photo ? `<img class="art" src="${esc(x.photo)}" 
 const NO_DB = { state: "idle", proposals: [], asks: [] }; // state: idle, wait, ok, none(표 없음), fail
 let MD = { ...NO_DB };
 const STORE = () => `eyeon-mall-asks-${USER.id}`; // 예시 안경에 한 문의는 이 브라우저에만 남김
-const localAsks = () => { try { const v = JSON.parse(localStorage.getItem(STORE())); return Array.isArray(v) ? v.filter((x) => ITEMS.some((i) => i.id === x.itemId)) : []; } catch { return []; } };
+const FRESH = new Set(); // 방금 보낸 문의의 안경 번호. "문의를 보냈습니다"와 "이미 문의한 안경입니다"를 가름
+const localAsks = () => { try { const v = JSON.parse(localStorage.getItem(STORE())); return Array.isArray(v) ? v.filter((x) => ITEMS.some((i) => i.id === x.itemId)).map((x) => ({ ...x, fresh: FRESH.has(x.itemId) })) : []; } catch { return []; } };
 async function loadMall(force) {
   if (demo) { if (MD.state !== "ok") MD = { state: "ok", ...DEMO_DB() }; return; }
   if (!sb || !USER || !joined() || MD.state === "wait" || (MD.state !== "idle" && !force)) return;
@@ -97,12 +98,12 @@ async function loadMall(force) {
   MD = now;
   const [p, q] = await Promise.all([
     sb.from("proposals").select("id,maker_id,brand,item_key,item,message,link,sent_at,seen_at").eq("shop_id", id).order("sent_at", { ascending: false }).limit(200),
-    sb.from("inquiries").select("proposal_id,item,color,message,created_at,seen_at,replied_at,proposals(brand)").eq("shop_id", id).order("created_at", { ascending: false }).limit(200),
+    sb.from("inquiries").select("proposal_id,item_key,item,color,message,created_at,seen_at,replied_at,proposals(brand)").eq("shop_id", id).order("created_at", { ascending: false }).limit(200),
   ]).catch((e) => [{ error: e }, {}]);
   if (MD !== now) return; // 불러오는 사이에 로그아웃함
   const e = p.error || q.error;
   MD = e ? { ...NO_DB, state: ["PGRST205", "42P01"].includes(e.code) ? "none" : "fail", asks: localAsks() }
-    : { state: "ok", proposals: p.data.map((x) => ({ ...x, itemId: x.id })), asks: [...q.data.map((x) => ({ ...x, itemId: x.proposal_id, brand: x.proposals?.brand || "브랜드" })), ...localAsks()] };
+    : { state: "ok", proposals: p.data.map((x) => ({ ...x, itemId: x.id })), asks: [...q.data.map((x) => { const itemId = x.proposal_id || x.item_key; return { ...x, itemId, fresh: FRESH.has(itemId), brand: x.proposals?.brand || brandOf(ITEMS.find((i) => i.id === x.item_key)?.brand)?.name || "브랜드" }; }), ...localAsks()] };
   paintMall();
 }
 const clearMall = () => { MD = { ...NO_DB }; };
@@ -111,9 +112,9 @@ const newCount = () => MD.proposals.filter((x) => !x.seen_at).length;
 // 예시 안경이거나, 브랜드가 실제로 보낸 제안의 안경(주소의 번호가 제안 번호)
 function findItem(id) {
   const x = ITEMS.find((i) => i.id === id);
-  if (x) return { ...x, brandName: brandOf(x.brand).name };
+  if (x) return { ...x, brandName: brandOf(x.brand).name, live: !!x.makerId }; // makerId가 있으면 products 표에서 온 제품(실제로 전달됨)
   const p = MD.proposals.find((i) => i.id === id && i.maker_id);
-  return p ? { id, real: p, name: p.item, brandName: p.brand } : null;
+  return p ? { id, real: p, live: true, name: p.item, brandName: p.brand } : null;
 }
 // 브랜드가 제안을 보낼 수 있게 매장 정보를 올립니다. 연락처는 올리지 않습니다. 실패하면 이유를 돌려줍니다.
 async function saveShop() {
@@ -284,7 +285,7 @@ function listPage(view, q) {
     const rows = !list.length ? (brandHits.length ? "" : empty("찾는 안경이 없습니다", "", link(listHref(view, { ...st, sel: {}, cat: "", page: 1 }), "조건 지우기", "main")))
       : view === "items" ? cards(shown) : `<ul class="btiles">${shown.map(brandTile).join("")}</ul>`;
     body = (brandHits.length ? `<ul class="tiles">${brandHits.map((b) => tile(b, "브랜드관 보기")).join("")}</ul>` : "") + rows
-      + (pages > 1 && !mobile ? `<nav class="pager">${Array.from({ length: pages }, (_, k) => `<a class="pg${k + 1 === page ? " on" : ""}" href="${esc(listHref(view, { ...st, page: k + 1 }))}">${k + 1}</a>`).join("")}</nav>` : "")
+      + (pages > 1 && !mobile ? `<nav class="pager">${page > 1 ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page - 1 }))}" aria-label="이전 페이지">‹ 이전</a>` : ""}${page < pages ? `<a class="pg pg-step" href="${esc(listHref(view, { ...st, page: page + 1 }))}" aria-label="다음 페이지">다음 ›</a>` : ""}</nav>` : "")
       + (page < pages && mobile ? `<a class="more-btn" href="${esc(listHref(view, { ...st, page: page + 1 }))}">더 보기 (${list.length - shown.length}개)</a>` : "");
   }
   return side(view, st.cat, `${head}${panel}${body}`, list.length);
@@ -426,7 +427,7 @@ const PAGE = {
     const table = top.length ? sec("나란히 비교", `<span class="peek">맞는 순서로 ${top.length}개</span>`, `<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x, i) => `<th scope="col"${i ? "" : ' class="best"'}><span class="rank">${i + 1}위</span><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${top.map((p, i) => `<td${i ? "" : ' class="best"'}>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x, i) => `<td${i ? "" : ' class="best"'}>${askOf(x.id) ? link("my", "문의함", "sub sm") : link(`ask/${x.id}`, "샘플 문의", "main sm")}</td>`).join("")}</tr></tbody></table></div>`) : "";
     const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${reasonHTML(p)}</div></div>${cards(p.list.filter(Boolean))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
     const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${reasonHTML(p)}<p class="peek">${esc(p.unknown || "가격대는 아직 모름")}, ${esc(kindsOf(p.b.id))} 안경 ${itemsOf(p.b.id).length}개</p></li>`;
-    return head
+    return head + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "")
       + (sets.length ? sec(`브랜드와 함께 들일 안경 <small class="sec-cnt">${sets.length}묶음</small>`, "", `<ul class="rail sets">${sets.map(set).join("")}</ul>`) : "")
       + (items.length ? sec("맞춤 안경", link("items", "전체 제품"), `<div class="rail">${cards(items.map((p) => p.x), whyOf(items))}</div>`) : "")
       + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), `<ul class="rail bc">${brands.map(brandCard).join("")}</ul>`) : "")
@@ -501,12 +502,12 @@ const PAGE = {
     const x = findItem(id), asked = askOf(id);
     if (!x) return gone();
     const head = ban("샘플 문의", "답을 받을 연락처를 남기면 브랜드가 직접 연락합니다.");
-    if (asked) return head + empty(asked.fresh ? "문의를 보냈습니다" : "이미 문의한 안경입니다", x.real ? `${esc(x.brandName)}에서 남기신 연락처로 답을 드립니다.` : "예시 안경이라 실제로 전달되지는 않았습니다.", link("my", "보낸 문의 보기", "main") + link("items", "다른 안경 보기", "sub"));
-    const colors = x.real ? `<label class="f">보고 싶은 색 (선택)<input name="color" maxlength="40" placeholder="예: 검정"></label>` : x.colors > 1 ? `<fieldset class="sec"><legend>보고 싶은 색 <small>선택</small></legend>${chipsHTML("color", "radio", Array.from({ length: x.colors }, (_, i) => [`C${i + 1}`, `C${i + 1}`]), [])}</fieldset>` : "";
+    if (asked) return head + empty(asked.fresh ? "문의를 보냈습니다" : "이미 문의한 안경입니다", x.live ? `${esc(x.brandName)}에서 남기신 연락처로 답을 드립니다.` : "예시 안경이라 실제로 전달되지는 않았습니다.", link("my", "보낸 문의 보기", "main") + link("items", "다른 안경 보기", "sub"));
+    const colors = x.real || (x.live && !x.colorNames?.length) ? `<label class="f">보고 싶은 색 (선택)<input name="color" maxlength="40" placeholder="예: 검정"></label>` : x.colors > 1 ? `<fieldset class="sec"><legend>보고 싶은 색 <small>선택</small></legend>${chipsHTML("color", "radio", x.colorNames?.length ? x.colorNames.map((c) => [esc(c), esc(c)]) : Array.from({ length: x.colors }, (_, i) => [`C${i + 1}`, `C${i + 1}`]), [])}</fieldset>` : "";
     const sum = x.real ? `<aside class="card warm">${badge(x.brandName, "lg")}<b class="nm">${esc(x.name)}</b><p class="peek">${esc(x.brandName)}</p><dl class="spec"><dt>샘플</dt><dd>문의</dd></dl></aside>`
       : `<aside class="card warm">${art(x)}<b class="nm">${esc(x.name)}</b><p class="peek">${esc(x.brandName)}</p><dl class="spec"><dt>샘플</dt><dd>${esc(known(x.sample))}</dd><dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, "영업일")}</dd></dl></aside>`;
-    return head + `<div class="ask-grid"><div class="auth flat"><div class="auth-card"><form id="ask-form" data-id="${esc(id)}" novalidate>${colors}<label class="f"><span>답을 받을 연락처 ${req}</span><input name="contact" maxlength="80" autocomplete="tel" value="${esc(meta().biz?.phone)}"></label><label class="f">하고 싶은 말 (선택)<textarea name="message" maxlength="300" placeholder="예: 샘플 1장을 먼저 보고 싶습니다"></textarea></label>
-      <p class="tell">${x.real ? `안경원 이름과 지역, 적은 연락처가 <b>${esc(x.brandName)}</b>에 전달됩니다.` : "예시 안경입니다. 보내기를 눌러도 실제로 전달되지 않습니다."}</p><button type="submit" class="main">문의 보내기</button></form></div></div>${sum}</div>`;
+    return head + `<div class="ask-grid"><div class="auth flat"><div class="auth-card"><form id="ask-form" data-id="${esc(id)}" novalidate>${colors}<label class="f"><span>답을 받을 연락처 ${req}</span><input name="contact" maxlength="80" autocomplete="tel" value="${esc(meta().biz?.phone)}"></label><label class="f">하고 싶은 말 (선택)<textarea name="message" maxlength="300" placeholder="예: 샘플 1장을 먼저 보고 싶습니다"></textarea></label>${typeof inquiryDraftBtn === "function" ? inquiryDraftBtn() : ""}
+      <p class="error" id="ask-err" role="alert" hidden></p><p class="tell">${x.live ? `안경원 이름과 지역, 적은 연락처가 <b>${esc(x.brandName)}</b>에 전달됩니다.` : "예시 안경입니다. 보내기를 눌러도 실제로 전달되지 않습니다."}</p><button type="submit" class="main">문의 보내기</button></form></div></div>${sum}</div>`;
   },
 };
 
@@ -543,6 +544,41 @@ async function see(p) {
   let e;
   try { e = (await sb.from("proposals").update({ seen_at: p.seen_at }).eq("id", p.id)).error; } catch (err) { e = err; }
   if (e) { p.seen_at = null; paintTop(); }
+}
+
+// 샘플 문의 보내기 (설계: docs/agent/20261215_data_and_features_v2.md 6-5-1)
+const askErr = (f, t) => { const el = f.querySelector("#ask-err"); if (el) { el.textContent = t; el.hidden = !t; } };
+async function sendAsk(form) {
+  const id = form.dataset.id, x = findItem(id);
+  if (!x) return askErr(form, "안경을 찾지 못했습니다. 목록에서 다시 골라 주세요.");
+  const f = new FormData(form), contact = String(f.get("contact") || "").trim(), color = String(f.get("color") || "").trim().slice(0, 40), say = String(f.get("message") || "").trim();
+  if (!contact) return askErr(form, "답을 받을 연락처를 적어 주세요.");
+  if (contact.length > 80) return askErr(form, "연락처는 80자 안으로 적어 주세요.");
+  askErr(form, "");
+  const done = () => { FRESH.add(id); asking = ""; paintMall(true); };
+  if (!x.live) { // 예시 안경: 이 브라우저에만 남기고 실제로는 전달하지 않습니다
+    const rec = { itemId: id, item: x.name, brand: x.brandName, color, message: say.slice(0, 300), created_at: new Date().toISOString() };
+    if (!demo) { try { localStorage.setItem(STORE(), JSON.stringify([...localAsks().map(({ fresh, ...r }) => r), rec])); } catch {} }
+    MD.asks = [...MD.asks.filter((a) => a.itemId !== id), { ...rec, fresh: true }];
+    return done();
+  }
+  if (demo) { MD.asks = [...MD.asks, { itemId: id, item: x.name, brand: x.brandName, color, message: say, created_at: new Date().toISOString() }]; return done(); }
+  if (!sb || !USER) return askErr(form, "로그인한 뒤에 보낼 수 있습니다.");
+  // 받고 싶은 샘플(제품·색)을 문의 글 앞에 자동으로 적습니다. 글은 모두 300자 안입니다.
+  const note = `[샘플] ${x.name}${color ? ` · ${color}` : ""}`, message = (say ? `${note}\n${say}` : note).slice(0, 300);
+  const row = x.real
+    ? { maker_id: x.real.maker_id, proposal_id: x.real.id, item_key: String(x.real.item_key).slice(0, 60), item: String(x.real.item).slice(0, 80), color, message, contact }
+    : { maker_id: x.makerId, proposal_id: null, item_key: String(id).slice(0, 60), item: String(x.name).slice(0, 80), color, message, contact };
+  let e;
+  try { e = (await sb.from("inquiries").insert(row)).error; } catch (err) { e = err; }
+  if (e && e.code !== "23505") {
+    return askErr(form, ["PGRST205", "42P01"].includes(e.code) ? "문의를 준비하고 있습니다. 조금 뒤에 다시 시도해 주세요." : e.code === "42501" ? "이 안경에는 문의를 보낼 수 없습니다." : "문의를 보내지 못했습니다. 적은 글은 그대로 두었으니 잠시 뒤 다시 눌러 주세요.");
+  }
+  if (!e) FRESH.add(id); // 중복(23505)이면 fresh 없이 "이미 문의한 안경입니다"
+  await loadMall(true); // 보낸 문의와 새 문의 숫자를 다시 읽음
+  asking = "";
+  if (!askOf(id)) return askErr(form, e ? "이미 문의한 안경입니다. 보낸 문의에서 확인해 주세요." : "문의는 보냈지만 목록을 읽지 못했습니다. 보낸 문의를 열어 확인해 주세요.");
+  paintMall(true);
 }
 
 /* 그리기 */

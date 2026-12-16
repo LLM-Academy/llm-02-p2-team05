@@ -77,7 +77,8 @@ function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
   if (!IN.brand) IN.brand = BMAIN.some((k) => k !== "site" && bGet(k)) ? "detail" : "file";
   const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
-  if (IN.brand === "detail") return `<div class="wide in brandchat">${inHead("브랜드 정보")}${tabs}${ideaBarHTML()}${inTwo(brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
+  // 제목과 탭은 왼쪽 위에, 정보 확인은 그 옆 맨 위에서 시작해 처음부터 모든 줄이 보이게 합니다
+  if (IN.brand === "detail") return `<div class="wide in brandchat">${inTwo(inHead("브랜드 정보") + tabs + ideaBarHTML() + brandFormHTML(), "b", "브랜드 정보 확인")}</div>`;
   return `<div class="wide in"><div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>${tabs}<div class="in-two">${readHTML()}<aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
 }
 

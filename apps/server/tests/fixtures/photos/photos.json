@@ -1,0 +1,49 @@
+{
+  "_note": "사진 목록과 정답표. 전부 Pillow로 직접 그린 그림이라 저작권이 없고 실제 사람·매장이 아닙니다. material·rim·shape 값은 apps/web/js/studio.js의 코드.",
+  "photos": {
+    "frame_metal.png": {
+      "glasses": true,
+      "material": "metal",
+      "rim": "full",
+      "shape": "round",
+      "note": "가는 금속 테, 둥근 렌즈",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "frame_acetate.png": {
+      "glasses": true,
+      "material": "ac",
+      "rim": "full",
+      "shape": "square",
+      "note": "굵은 갈색 아세테이트 테",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "frame_halfrim.png": {
+      "glasses": true,
+      "material": "ac",
+      "rim": "half",
+      "shape": "browline",
+      "note": "위쪽 테만 굵고 아래는 가는 줄인 반무테 (studio.js의 browline, 화면 이름 하금테)",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "not_glasses.png": {
+      "glasses": false,
+      "note": "머그잔. 안경이 아님 → '안경 아님'으로 답해야 함",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "shop_front.png": {
+      "people": false,
+      "note": "가상 매장 외관",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "shop_shelf.png": {
+      "people": false,
+      "note": "가상 매장 진열대",
+      "origin": "make_fixtures.py로 그림"
+    },
+    "shop_counter.png": {
+      "people": false,
+      "note": "가상 매장 카운터",
+      "origin": "make_fixtures.py로 그림"
+    }
+  }
+}
