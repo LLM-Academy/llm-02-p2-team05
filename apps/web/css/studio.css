@@ -2183,7 +2183,7 @@ body[data-screen="page"] main { position: relative; }
 .ask-split .ws-box, .asks { border-radius: 8px; overflow: hidden; }
 
 /* 가입 동의: 데스크톱에서는 전체 동의부터 모든 항목을 한 줄로 */
-@media (min-width: 821px) { .auth .agree { flex-wrap: nowrap; justify-content: center; gap: 4px 14px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14.5px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
+@media (min-width: 821px) { .auth .agree { flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding: 6px 12px; } .auth .agree label { flex: none; font-size: 14px; gap: 5px; } .auth .agree input { width: 18px; height: 18px; } }
 .ed-blocks { display: flex; gap: 8px; margin: 0 8px 0 0; padding: 0; list-style: none; }
 .ed-blocks li { display: flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
 .ed-blocks button { min-width: 28px; height: 28px; padding: 0; }

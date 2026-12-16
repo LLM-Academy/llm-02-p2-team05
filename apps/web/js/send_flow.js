@@ -283,12 +283,12 @@ const sfTo = (v, t, ok) => `<button type="button" class="main" data-sf="at" data
 /* 1. 보낼 제품 */
 function sfStep1() {
   const d = DB.send, all = goodsList(), n = d.goods.length;
-  if (!all.length) return `<div class="head"><h1>보낼 제품 고르기</h1></div><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">제품 추가</button></p></div>`;
+  if (!all.length) return `<div class="head"><h1>안경원에 보내기</h1></div><div class="empty"><h2>아직 등록한 제품이 없습니다</h2><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">제품 추가</button></p></div>`;
   const row = ([p, i]) => {
     const ok = kvOks(p).length > 0, m = mallData(p), name = esc(nameOf(p)), wait = kvMade(p).find((k) => !kvOk(p, k));
     return `<li class="${ok ? "" : "off"}"><label class="sf-pick"><input type="checkbox" data-sf-good="${i}"${d.goods.includes(p.id) ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b><small>${esc([p.a.material && m.short, m.weight && `${m.weight}g`].filter(Boolean).join(" · "))}</small></span></label><span class="sf-for">${kvMade(p).map((k) => kvChip(p, k)).join("") || "상세페이지가 아직 없습니다"}</span>${wait ? `<button type="button" class="sub" data-kv="${i}:${wait}" aria-label="${name} 승인하러 가기">승인하러 가기</button>` : "<span></span>"}</li>`;
   };
-  return `<div class="head"><h1>보낼 제품 고르기</h1></div><p class="tip">상세페이지를 승인한 제품을 하나 또는 여러 개 골라 주세요.</p>
+  return `<div class="head"><h1>안경원에 보내기</h1></div><p class="tip">상세페이지를 승인한 제품을 하나 또는 여러 개 골라 주세요.</p>
     <ul class="sf-rows">${all.map(row).join("")}</ul>
     <label class="sf-cat"><input type="checkbox" data-sf-cat${d.cat ? " checked" : ""}${n ? "" : " disabled"}><span><b>카탈로그도 함께 보내기</b><small>${n ? `고른 제품 ${n}개와 브랜드 소개를 담은 인쇄용 PDF를 첨부 파일로 준비합니다. 메일 본문에는 이 칸과 상관없이 카탈로그가 늘 들어갑니다.` : "제품을 먼저 골라 주세요."}</small></span></label>
     ${sfBar(n ? `제품 ${n}개${d.cat ? "와 카탈로그 1권을" : "를"} 보냅니다.` : "", 0, sfTo(2, n ? "판매처 고르기" : "제품을 골라 주세요", n))}`;
