@@ -80,10 +80,11 @@ function catViewHTML() {
 }
 
 /* 웹 카탈로그: 고른 제품과 카탈로그 설정을 주소(#c=)에 담아, 받는 분이 로그인 없이 브라우저에서 봅니다.
-   상세페이지 링크(#b=)와 같은 방식이라 직접 올린 사진은 담기지 않고 견본 사진이나 그림으로 나옵니다. */
+   상세페이지 링크(#b=)와 같은 방식입니다. 직접 올린 사진은 저장소에 올린 주소로 담고, 올리지 못하면 견본 사진이나 그림으로 나옵니다. */
 const CAT_KEYS = ["title", ...CAT_PARTS.map(([k]) => k), "end"];
 function catLink(ids) {
   const c = catNow(), list = ids.map((id) => DB.items.find((p) => p.id === id)).filter(Boolean);
+  for (const p of list) if (p.photo) sharePhotoKick(p); // 직접 올린 사진은 저장소에 올려 경로를 링크에 담습니다 (send_flow.js). 올리는 동안은 사진 없이, 끝나면 화면을 다시 그리며 담김 (T4-04)
   const text = Object.fromEntries(CAT_KEYS.map((k) => [k, k === "title" || k === "end" ? catSay(k) : catShown(k)]).filter(([, v]) => v));
   return location.origin + location.pathname + "#c=" + encode([1, c.look, c.per, c.facts, text, list.map((p) => [pack(p), (c.lines[p.id] || "").trim()])]);
 }
