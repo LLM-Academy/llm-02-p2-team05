@@ -27,15 +27,18 @@ CONFIG = {
 def main(root: Path = ROOT) -> None:
     server, web = root / "apps/server", root / "apps/web"
     api = web / "api"
-    if api.exists() or (web / "vercel.json").exists():
-        raise SystemExit("apps/web에 api/ 또는 vercel.json이 이미 있습니다. 덮어쓰지 않고 멈춥니다.")
+    if api.exists():
+        raise SystemExit("apps/web에 api/가 이미 있습니다. 덮어쓰지 않고 멈춥니다.")
     skip = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(server / "src", api / "_server/src", ignore=skip)
     shutil.copytree(web / "assets/models", api / "_server/models")  # 착샷 모델 사진
     for name in ("requirements.txt", ".python-version"):
         shutil.copy(server / name, api / name)
     (api / "index.py").write_text(INDEX, encoding="utf-8")
-    (web / "vercel.json").write_text(json.dumps(CONFIG, indent=2), encoding="utf-8")
+    # git에 올라간 vercel.json(예: ignoreCommand)이 있으면 그 설정은 두고 functions·rewrites만 덮어씁니다.
+    path = web / "vercel.json"
+    config = {**json.loads(path.read_text(encoding="utf-8")), **CONFIG} if path.exists() else CONFIG
+    path.write_text(json.dumps(config, indent=2), encoding="utf-8")
     print("AI 서버를 웹에 합쳤습니다: apps/web/api")
 
 
