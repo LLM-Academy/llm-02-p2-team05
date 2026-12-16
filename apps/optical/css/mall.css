@@ -88,7 +88,7 @@ a.main:hover { background: var(--ink-2); }
 .tag.ok { background: var(--ok-soft); color: var(--ok); }
 .mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--on-ink); font-size: 17px; font-weight: 700; }
 .mark.lg { width: 72px; height: 72px; font-size: 26px; }
-.mark.logo { width: auto; min-width: 48px; height: 48px; padding: 0 10px; border-radius: 10px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
+.mark.logo { width: auto; min-width: 48px; height: 48px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .mark.logo.lg { height: 72px; min-width: 72px; }
 .mark.logo img { display: block; height: 100%; width: auto; max-width: 120px; object-fit: contain; }
 .peek { color: var(--sub); font-size: 15px; }
@@ -216,6 +216,7 @@ a.main:hover { background: var(--ink-2); }
 .bnav span { color: var(--sub); }
 .bnav > :is(a, button):hover { background: var(--warm-2); }
 .bnav [aria-current] { background: var(--white); font-weight: 500; }
+.bnav > button.on { background: var(--white); font-weight: 500; box-shadow: inset 3px 0 0 var(--ink); }
 .bnav hr { margin: 8px 6px; border: 0; border-top: 1px solid var(--line-2); }
 .terms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .terms div { padding: 16px 18px; border-radius: var(--r); background: var(--warm); }
@@ -397,7 +398,7 @@ li.set > .sub { align-self: flex-start; }
 @media print { #search, .cats, #foot, .buy, .tree, .side-rail { display: none; } }
 
 /* 상세페이지 (긴 구성) */
-.pdp { max-width: 880px; margin: 0 auto; }
+.pdp { max-width: 880px; margin: 0 auto; text-align: center; }
 .pdp-hero { text-align: center; padding: 56px 24px; border-radius: var(--r-lg); background: var(--warm); margin-bottom: 28px; }
 .pdp-hero .motto { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
 .pdp-hero .quote { font-size: 18px; color: var(--ink-2); margin: 8px 0 14px; }
@@ -956,7 +957,7 @@ img.art { object-fit: contain; }
 .pdp .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 .pdp .split .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pdp .split .strip > div { border-right: 0; border-bottom: 1px solid rgba(0, 0, 0, .12); padding: 14px 12px 10px 0; }
-.pdp .split .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); position: sticky; top: 84px; }
+.pdp .split .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pdp .spec dt { min-width: 7em; word-break: keep-all; }
 .pdp .strip b, .pdp .strip span { overflow-wrap: break-word; word-break: keep-all; }
 @media (max-width: 900px) { .pdp .split { grid-template-columns: 1fr; } .pdp .split .grid-3 { position: static; } }
@@ -1061,3 +1062,27 @@ ul.pick-brands li.bcard b { word-break: keep-all; }
 @media (min-width: 821px) {
   .with-side.col > .tree { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 104px); overflow-y: auto; }
 }
+
+/* 브랜드관 제품: 한 쪽 3개씩 3줄 + 쪽 번호 (휴대폰에서도 3열 유지) */
+.pager.bpager { display: flex; margin-top: 8px; }
+@media (max-width: 820px) { .goods.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; } }
+
+/* 상세페이지: 배경색 칸을 없애고 글과 사진을 한 면에 둠 (가운데 정렬) */
+.pdp .pdp-hero { background: none; padding: 24px 0 8px; margin-bottom: 8px; }
+.pdp .strip { background: none; padding: 0; }
+.pdp .tip { background: none; padding: 0; border-left: 0; }
+.pdp .ck { border: 0; padding: 0; }
+.pdp .pdp-points li { padding-left: 0; }
+.pdp .pdp-points li::before { display: none; }
+.pdp .fold-all { justify-content: center; }
+.pdp .story-1 p { margin: 0 0 10px; line-height: 1.8; }
+.pdp .story-more { margin-top: 12px; text-align: center; }
+.pdp .story-more > summary { justify-content: center; gap: 8px; }
+.pdp p, .bstory p { word-break: keep-all; }
+/* 긴 글: 문장마다 한 줄 (js/mall.js sentsHTML) */
+.sent { display: block; }
+.sent + .sent { margin-top: .35em; }
+/* 상세 사진: 홈페이지의 둥근 연회색 칸을 없애고, 사진이 가진 배경만 보이게 */
+.pdp .dph { background: none; border-radius: 0; overflow: visible; }
+/* 상세페이지 전체 가운데 정렬 (제품마다 정렬이 달라 보이지 않게, 안쪽 칸까지 모두) */
+.pdp, .pdp * { text-align: center; }
