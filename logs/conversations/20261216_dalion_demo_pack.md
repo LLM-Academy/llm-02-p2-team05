@@ -14,7 +14,7 @@
 - 첫 판은 아세테이트 뿔테·캣아이로 만들었다가 사진·테크팩과 달라 버렸다. Dalion은 가는 티타늄 와이어 풀림테로 통일.
 - 제품 10종: DL-01~06은 DB 시드·사진·테크팩 기준, DL-07~10은 지어낸 값. 렌즈 높이는 사진 비율로 추정한 값이라 `[확인 필요]`.
 - 입력값을 정리한 페르소나 md 2개와 사양표 txt는 요청과 성격이 달라 지움 (사용자 확인).
-- 폴더는 `docs/plan/persona/` 아래 `dalion_brand/`, `mangwon_optical/`로 나눔 (조사 자료가 아니라 페르소나 자료라서 research에서 옮김. 깊이 3단계라 사용자 지시로 예외). 기존 `samples/`는 건드리지 않음.
+- 폴더는 `docs/plan/` 아래 `dalion_brand/`, `mangwon_optical/`로 나눔 (조사 자료가 아니라 페르소나 자료라서 research에서 plan으로 옮김). 기존 `samples/`는 건드리지 않음.
 - 실제 자료처럼 보이도록 흠을 일부러 넣음: DL-08 납기 빈칸, DL-06 반무테/풀림 불일치, DL-03·05 "구 아세테이트", "절대 안 부러짐"·"피부에 좋음" 같은 근거 없는 문구.
 - 고르지 않은 대안: DB·앱 코드의 DL-03·05 설명(아세테이트)을 사진에 맞춰 고치기. 팀 결정이 필요해 `[결정 필요]`로 남김.
 
@@ -22,8 +22,8 @@
 | 구분 | 경로 | 내용 |
 | --- | --- | --- |
 | 추가 | `docs/design/dalion/dalion_drawings_all_v1.html` | 제품 10종 제작 도면 (A3, 표지 + 모델별 1장) |
-| 추가 | `docs/plan/persona/dalion_brand/` | 브랜드 정리 md, 제품 10종 csv, 단가표 xlsx, 소개서·견적서·거래조건 pdf, 카톡·폰 메모 |
-| 추가 | `docs/plan/persona/mangwon_optical/` | 매입 장부 xlsx, 매장 소개서·거래처 등록 신청서 pdf, 상담 메모, 안경원 10곳 csv |
+| 추가 | `docs/plan/dalion_brand/` | 브랜드 정리 md, 제품 10종 csv, 단가표 xlsx, 소개서·견적서·거래조건 pdf, 카톡·폰 메모 |
+| 추가 | `docs/plan/mangwon_optical/` | 매입 장부 xlsx, 매장 소개서·거래처 등록 신청서 pdf, 상담 메모, 안경원 10곳 csv |
 | 수정 | `docs/README.md` | 새 폴더 두 행, 기존 두 행 정리 |
 
 ## 검증
