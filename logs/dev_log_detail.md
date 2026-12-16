@@ -5165,3 +5165,24 @@
     - | T2-01 사양서 값 정답표 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 5개, 정답/오답 채점 pytest 통과. 실제 AI 점수는 하네스 실행 후 |
     - | T2-02 원문에 없는 값 버림 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | `read_drop_ungrounded`, `summary_basic`. 서버가 글만 올린 경우 지어낸 값을 버리는 것까지 가짜 답으로 확인 |
     - | T2-05 사진 읽기 값이 선택지 안, 안경 없으면 '안경 아님' | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 `look_*` 4개 |
+
+### [#350](https://github.com/LLM-Academy/llm-02-p2-team05/pull/350) test/T5: 홍보 메일 시험 추가, 영업 문구 AI 연락처 거르기
+
+- `so-jung0729` · `test/t5-promo-mail` → `dev` · 10:55 병합 · 파일 6개 · +418 −5
+- 대화 기록: [20261216_t5_promo_mail_tests.md](conversations/20261216_t5_promo_mail_tests.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - T5(홍보 메일) 기준의 시험을 `check_items_v1.json`의 `case_names` 이름 그대로 만들었습니다. E2E `send_flow`·`gmail_draft_request_shape`·`mall_proposal_once`·`mail_image_public_url`, 하네스 `message_basic`(있던 것)·`message_no_contact_leak`(새로).
+    - 시험으로 드러난 결함 하나를 고쳤습니다: `tasks.message`(영업 문구 AI)가 사실 칸의 전화번호·메일을 AI에 그대로 보내고, 답에 그 연락처가 나와도 막지 않았습니다. 이제 AI 입력을 가리고(`rules.mask_all`), 전화·메일이 든 제목·문장은 뺍니다. `message` 함수만 고쳤고 `tasks.py`의 다른 함수는 그대로입니다.
+    - 기존 `send_flow`가 dev 화면에서 왼쪽 메뉴가 제품 칸을 덮어 시간 초과로 실패해(로컬 dev 서버에서 확인), 메뉴를 접는 한 줄을 더했습니다.
+
+    **왜 바꿨나**
+    - 완료 기준 v3 2절 T5. 시험 이름은 한 번 정하면 바꾸지 않는 규칙(`build_sessions_v1.md` 0절)을 따랐습니다.
+
+    **Google 클라이언트 id가 비어 임시보관함 단추가 꺼진 것 (`auth_config.js:12`)**: 설정 문제라 코드는 고치지 않았습니다. 사람이 GitHub 변수 `GOOGLE_CLIENT_ID`(공개 값)를 넣으면 `.github/scripts/set_login_key.py`가 채웁니다 (done_criteria_v3 9절 14). 시험 `gmail_draft_request_shape`는 시험 안에서만 값을 채워 넣고 가짜 Google·Gmail로 돌리므로 id가 비어 있어도 통과합니다. 이 시험은 "단추가 켜져 있는가"가 아니라 "켜졌을 때 요청이 맞는가"를 봅니다.
+- 미확인
+    - | T5-03 | 도매몰 안경원에는 proposals 1줄, 같은 제품 두 번은 막힘 | 같음. 가짜 저장소로 줄 수·칸·글자 수, 화면에서 막힘, 다른 기기 발송(23505) 처리 확인. 망가뜨린 코드 2종(안 막음·메일 판매처에도 줄 만듦) 모두 잡음 | 통과 (E 부분). 권한(P) 부분은 실제 DB가 필요해 **미확인** |
+    - | T5-04 | 메일 이미지 주소가 공개 주소 (localhost 아님) | 로컬은 localhost라 건너뜀(skipped). 가짜 공개 주소로 돌려 정상 통과, localhost·상대 주소 그림을 섞으면 실패함을 확인. 배포 미리보기 주소로 돌린 것은 아직 없음 | **미확인** (배포 주소로 돌려야 확정. 미리보기가 로그인 보호 뒤면 공개 여부를 못 봄 `[확인 필요]`) |
+    - | T5-05 | 메일 글의 숫자·과장·연락처 검사 | 하네스 채점은 가짜 AI 답으로 `pytest` 352개 통과(새 9개 포함). 실제 AI 답 채점은 비용 때문에 안 돌림. Claude 검토(R)는 검토 작업 몫 | 채점 코드 통과 / 실제 AI 답은 **미확인** |
+    - | T5-06 | 실제 Gmail로 임시보관함 저장·모양 | 수동 1번 (실제 Google 계정 동의 필요, 클라이언트 id가 먼저 필요) | **미확인** |
