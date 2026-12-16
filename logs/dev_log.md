@@ -303,3 +303,4 @@
 | 2026-12-16 | `so-jung0729` | feat/서버: 에이전트 기반 F0 (기록·한도 표, 등록 틀, shops 읽기 제한) | [#313](https://github.com/LLM-Academy/llm-02-p2-team05/pull/313) | [20261216_agent_base_f0.md](conversations/20261216_agent_base_f0.md) |
 | 2026-12-16 | `so-jung0729` | feat/서버: 상세페이지 에이전트 1단계 (A3 사진 분석, A4 공통 틀) | [#315](https://github.com/LLM-Academy/llm-02-p2-team05/pull/315) | [20261216_page_agents_step1.md](conversations/20261216_page_agents_step1.md) |
 | 2026-12-16 | `lovechoi527` | feat/웹: 보내기 단계 세로 배치, 브랜드 정보 고정, 연락처 형식, 왼쪽 메뉴 시안 | [#316](https://github.com/LLM-Academy/llm-02-p2-team05/pull/316) | [20261216_web_brand_info_polish.md](conversations/20261216_web_brand_info_polish.md) |
+| 2026-12-16 | `lovechoi527` | fix/웹: 시안 로그인 상태 새로고침·로그아웃 수정 | [#317](https://github.com/LLM-Academy/llm-02-p2-team05/pull/317) | [20261216_web_mock_login_state.md](conversations/20261216_web_mock_login_state.md) |
