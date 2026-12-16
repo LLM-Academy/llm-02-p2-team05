@@ -410,3 +410,4 @@
 | 2026-12-17 | `so-jung0729` | rename/문서: 브랜드 자료를 about과 product 폴더로 나눔 | [#432](https://github.com/LLM-Academy/llm-02-p2-team05/pull/432) | [20261216_persona_brand_split.md](conversations/20261216_persona_brand_split.md) |
 | 2026-12-17 | `so-jung0729` | docs/발표: 최종 발표 PPT v7(36쪽)와 내용·대본 v8 올리기 (dev) | [#433](https://github.com/LLM-Academy/llm-02-p2-team05/pull/433) | [20261217_ppt_deck_final.md](conversations/20261217_ppt_deck_final.md) |
 | 2026-12-17 | `so-jung0729` | docs/에이전트: 작업 창 프롬프트와 인수인계 자료 추가 | [#434](https://github.com/LLM-Academy/llm-02-p2-team05/pull/434) | [20261216_agent_window_prompts.md](conversations/20261216_agent_window_prompts.md) |
+| 2026-12-17 | `so-jung0729` | feat/DB: 안경원 후보 적재 SQL·스크립트와 제외 목록 추가 | [#435](https://github.com/LLM-Academy/llm-02-p2-team05/pull/435) | [20261216_shop_candidates.md](conversations/20261216_shop_candidates.md) |
