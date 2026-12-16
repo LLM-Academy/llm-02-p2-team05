@@ -5142,3 +5142,26 @@
     - | - | SQL 실제 실행·권한 | 실행하지 않음 (구문만 `pglast`) | 미확인 |
     - | - | 실제 AI 호출 | 비용이 들어 가짜 LLM만 사용 | 미확인 |
     - | - | 안경원 웹과 브랜드 웹이 같은 점수를 씀 | 두 웹이 `match_results.final`을 읽게 하는 일은 웹 연결 때 (이번은 서버 값 하나로 모음) | 미확인 |
+
+### [#351](https://github.com/LLM-Academy/llm-02-p2-team05/pull/351) test/파일읽기: T2 시험 추가와 7개째 파일 안내·일괄 올리기 저장소 경유·연도 상한·금속 소재 값 고침
+
+- `so-jung0729` · `test/t2-file-to-recommend` → `dev` · 10:53 병합 · 파일 14개 · +877 −34
+- 대화 기록: [20261216_t2_read_tests.md](conversations/20261216_t2_read_tests.md)
+- 변경 내용
+
+    - **시험 (기준마다 `case_names` 이름 그대로)**
+      - E2E (브랜드 웹, `t2_read.py`): `upload_limits_web`, `upload_big_via_storage`, `bulk_big_via_storage`, `read_confirm_checked_only`, `must_fields`(기존), `upload_ai_off_notice`. AI 서버·저장소는 가짜로 꽂아 같은 화면 코드 길을 탐.
+      - 하네스 (`cases/t2_read.json` + 새 `checks_t2.py`): `read_spec_txt/docx/xlsx/pdf_text/pdf_scan`, `read_drop_ungrounded`, `summary_basic`(기존), `read_limits_server`, `look_frame_metal/acetate/halfrim`, `look_not_glasses`. 채점은 코드로만(정답표 `answers.json`·`photos.json`).
+      - pytest `test_t2_read.py`: 채점이 정답은 통과·오답은 잡는지, 서버 규칙(7개째·11MB·합계 15MB·hwp·암호 PDF)을 서버 코드로 확인 (AI 안 부름).
+    - **고침 (실패 예상 3개 + T9-02)**
+      - 7개째 파일이 안내 없이 빠짐 → 6개까지 읽고 "한 번에 6개까지 올릴 수 있어요. 나머지 N개는 다시 올려 주세요" 표시 (9절 16). `ai.js`
+      - 일괄 올리기가 4MB 넘는 파일의 저장소 저장을 건너뜀 → 올리는 길을 `readUpload` 하나로 모아 일괄 올리기도 저장소 경유 후 삭제. `ai.js`, `catalog_bulk.js`
+      - 연도 상한 2026 → 올해 + 1 (9절 17). `rules.py`, `studio.js`(한 줄, 표에 없는 파일이라 이 한 줄만 고침)
+      - 금속 소재 읽기 값 `"금속테 (티타늄인지 확인 필요)"` → 분류표 값 `"금속"` (9절 22, T9-02). `tasks.py` `LOOK_MATERIAL`
+    - **공통 틀 최소 수정 (창2 파일)**: `run_harness.py`에 파일 올리기(multipart), 요청 여러 번 보내기(`requests`), 기대 상태 번호(`expect_status`)만 더함. `test_harness.py`는 T2 `/ai/read`·`/ai/look` 시험을 GOOD 답 하나로 채점하지 않게 제외(그 채점은 `test_t2_read.py`). T9가 제안한 사진 읽기 채점 `look`은 `checks_t2.py`에 넣음 (`$photo:` 채우기는 이미 dev에 있음).
+    - **프롬프트 변경 없음.** 다만 `/ai/look` 응답의 소재 값이 바뀜:
+      - 전: `{"key":"material","value":"금속테 (티타늄인지 확인 필요)"}` → 후: `{"key":"material","value":"금속"}` (화면은 같은 칸에 같은 안내 문구를 이미 보임)
+- 미확인
+    - | T2-01 사양서 값 정답표 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 5개, 정답/오답 채점 pytest 통과. 실제 AI 점수는 하네스 실행 후 |
+    - | T2-02 원문에 없는 값 버림 | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | `read_drop_ungrounded`, `summary_basic`. 서버가 글만 올린 경우 지어낸 값을 버리는 것까지 가짜 답으로 확인 |
+    - | T2-05 사진 읽기 값이 선택지 안, 안경 없으면 '안경 아님' | **통과(채점 확인)** · 실제 AI 미실행 `[미확인]` | 하네스 `look_*` 4개 |
