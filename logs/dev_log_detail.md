@@ -5880,3 +5880,18 @@
     | `README.md` | 이용 순서 "판매처 고르기" 설명 |
 - 미확인
     - | 로그인 후 실제 /ai/match 결과로 보기 | 하지 않음 | 미확인 |
+
+### [#399](https://github.com/LLM-Academy/llm-02-p2-team05/pull/399) docs/리서치: 안경 샘플 자료와 Dalion 시연 자료 추가
+
+- `seongjihan-19` · `docs/research-sample-docs` → `dev` · 16:21 병합 · 파일 21개 · +169 −0
+- 대화 기록: [20261216_sample_docs_upload.md](conversations/20261216_sample_docs_upload.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경 샘플 자료(공개 사양서·기술시트·주문서·계좌 서류 PDF 15개와 자료 정리 문서 1개)와 Dalion DL-01 시연 이미지 2장, Dalion 테크팩 시안 PDF 1개를 `dev`에 올린다. 대분류 README(`docs/README.md`) 표에 새 하위 폴더 두 개를 추가한다.
+
+    **왜 바꿨나**
+    시연 자료가 로컬에만 있어서 팀이 볼 수 없었다. 팀 규칙에 맞게 `docs/research/samples/`(조사 자료)와 `docs/design/dalion/`(디자인 자료)에 나눠 둔다.
+- 미확인
+    - | 4 | PDF 내용을 열어 확인했다 | 열지 않음 | 미확인 |
+    - | 5 | 브랜드 자료 재배포가 허용된다 | 이용 조건 확인 안 함 | 미확인 `[확인 필요]` |
