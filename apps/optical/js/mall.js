@@ -815,6 +815,47 @@ document.addEventListener("click", (e) => {
   const box = b.closest(".pdp");
   box?.querySelectorAll("details.fold").forEach((d) => { d.open = b.dataset.fold === "open"; });
 });
+/* 사진 바탕을 흰색으로 맞춤. 사진 네 귀퉁이의 색(바탕)에 가까운 픽셀을 흰색으로 바꾸고, 가장자리는 조금씩 섞습니다.
+   바탕이 어두운 사진(검정 배경)과 주소가 다른 곳에서 읽을 수 없는 사진은 그대로 둡니다. 원본 파일은 바꾸지 않습니다. */
+async function whitenPhoto(img) {
+  if (img.dataset.white || !img.src || /^(data|blob):/.test(img.src)) return;
+  img.dataset.white = "1";
+  try {
+    // 사진을 CORS로 다시 받아 캔버스에 올려야 픽셀을 읽을 수 있습니다 (받을 수 없는 주소면 원래대로 둠)
+    const blob = await (await fetch(img.src, { mode: "cors" })).blob();
+    const url = URL.createObjectURL(blob);
+    const pic = new Image();
+    pic.src = url;
+    await pic.decode();
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, 1000 / Math.max(pic.naturalWidth, pic.naturalHeight)), w = Math.round(pic.naturalWidth * k), h = Math.round(pic.naturalHeight * k);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(pic, 0, 0, w, h);
+    const id = ctx.getImageData(0, 0, w, h), p = id.data;
+    const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+    let r = 0, g = 0, b = 0;
+    for (const i of corners) { r += p[i]; g += p[i + 1]; b += p[i + 2]; }
+    r /= 4; g /= 4; b /= 4;
+    if (Math.min(r, g, b) < 200) return; // 어두운 바탕은 그대로 둠
+    for (let i = 0; i < p.length; i += 4) {
+      const dist = Math.hypot(p[i] - r, p[i + 1] - g, p[i + 2] - b);
+      if (dist <= 10) { p[i] = p[i + 1] = p[i + 2] = 255; }
+      else if (dist <= 26) {
+        const t = (dist - 10) / 16;
+        p[i] += (255 - p[i]) * (1 - t); p[i + 1] += (255 - p[i + 1]) * (1 - t); p[i + 2] += (255 - p[i + 2]) * (1 - t);
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    img.src = c.toDataURL("image/png");
+  } catch { /* 읽을 수 없는 사진은 원래대로 둠 */ }
+}
+// 제품 사진(목록 그림, 상세 사진)이 불러와질 때마다 흰 바탕으로 맞춤. 로고와 아이콘은 건드리지 않음
+document.addEventListener("load", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.matches(".art, .dph img")) whitenPhoto(t);
+}, true);
 function detailBody(d, photos, x) {
   const bp = d.brand_page || {};
   const tpl = (bp.template || "").split("/").pop() || "default";
@@ -841,26 +882,35 @@ function detailBody(d, photos, x) {
   // 긴 상세 글(pages.copy.sections, faq): 있으면 소개 뒤에 이어서 보여 줍니다. 없으면 아무것도 안 나옵니다.
   // 긴 글은 접을 수 있게: 사진을 보고 쓴 "디테일"·"스타일링"만 펼쳐 두고 나머지는 접어 둡니다.
   const OPEN_SEC = new Set(["디테일", "스타일링"]);
-  const more = `${(d.sections || []).length || (d.faq || []).length ? `<p class="fold-all"><button type="button" data-fold="open">모두 펼치기</button><button type="button" data-fold="close">모두 접기</button></p>` : ""}${(d.sections || []).map((x) => fold(x.title, `<p>${esc(x.body)}</p>`, OPEN_SEC.has(x.title))).join("")}${(d.faq || []).length ? fold("자주 묻는 질문", d.faq.map((f) => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("")) : ""}`;
+  const more = `${(d.sections || []).map((x) => fold(x.title, `<p>${esc(x.body)}</p>`, OPEN_SEC.has(x.title))).join("")}${(d.faq || []).length ? fold("자주 묻는 질문", d.faq.map((f) => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("")) : ""}`;
   const pts = (d.product_points || []).length ? `<ul class="pdp-points">${d.product_points.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
   const lead = `${d.intro ? `<p class="lead">${esc(d.intro)}</p>` : ""}${pts}${d.material_note ? `<p>${esc(d.material_note)}</p>` : ""}${d.fit_tip ? `<p class="tip">${esc(d.fit_tip)}</p>` : ""}${more}`;
+  // 상세 순서는 모든 제품 공통: 브랜드 로고 → 브랜드 소개 → 제품 이미지 → 제품 사양. 제품 설명과 접기 글은 그 뒤에 둡니다.
+  // 제품마다 사진 배치 형태(템플릿)는 그대로 두고, 순서만 맞춥니다.
+  const CK = cks ? `<div class="ck-row">${cks}</div>` : "";
+  const SPEC = `${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}`;
   const body = {
-    // 가온아이: 큰 치수 그림, 띠, 체크포인트 2열, 사진 2열
-    c_night_spec: () => `${hero}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div><div class="grid-2">${imgs()}</div>${lead}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 루미나: 사진과 체크포인트를 번갈아 한 줄씩
-    d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 다솜광학: 왼쪽에 글, 오른쪽 3열 사진 (시스템 느낌)
-    a_swiss_mono: () => `${hero}<div class="split"><div class="side">${lead}${specFigure(sp)}${strip}</div><div class="grid-3">${imgs()}</div></div>${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${cks ? `<div class="ck-row">${cks}</div>` : ""}${care}`,
-    // 모아프레임: 가로로 넘겨 보는 사진 띠, 체크포인트는 알약형
-    b_cobalt_pop: () => `${hero}<div class="rail">${imgs()}</div><div class="ck-row">${cks}</div>${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 빛결아이: 위쪽이 둥근 사진 2열
-    c_atelier: () => `${hero}<div class="grid-2 arch">${imgs()}</div>${lead}${specFigure(sp)}${strip}<div class="ck-row">${cks}</div>${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 소나무안경: 설계도 타일 (첫 사진은 가로 2칸, 나머지 3열)
-    b_blueprint: () => `${hero}<div class="bento-p">${photos.map((_, i) => img(i, i === 0 ? "span2" : "")).join("")}</div>${specFigure(sp)}${strip}<div class="ck-row">${cks}</div>${lead}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 하늘결: 번호 목록 타일 3열
-    e_terra_index: () => `${hero}<div class="grid-3 idx">${photos.map((_, i) => `<div class="cell"><b>${String(i + 1).padStart(2, "0")}</b>${img(i)}</div>`).join("")}</div>${(bp.checkpoints || []).map(ck).join("")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-    // 유채아이웨어: 사진 한 장씩 전체 폭, 그다음 두 장씩
-    a_gallery: () => `${hero}${photos.map((_, i) => img(i, i % 3 === 0 ? "wide" : "")).join("")}${lead}${specFigure(sp)}${strip}${fold("사양", dl(sp), true)}${fold("주문 정보", dl(o), true)}${care}`,
-  }[tpl] || (() => `${hero}${imgs()}${lead}${strip}${dl(sp)}${dl(o)}${care}`);
+    // 가온아이: 브랜드 소개 → 체크포인트 → 사진 2열 → 사양
+    c_night_spec: () => `${hero}${CK}<div class="grid-2">${imgs()}</div>${SPEC}${lead}${care}`,
+    // 루미나: 사진과 체크포인트를 번갈아 한 줄씩 → 사양
+    d_wear_story: () => `${hero}${(bp.checkpoints || []).map((c, i) => `${img(i, "wide")}<div class="zig">${ck(c, i)}</div>`).join("")}${imgs((bp.checkpoints || []).length, "wide")}${SPEC}${lead}${care}`,
+    // 다솜광학: 사진 3열 → 사양
+    // 체크포인트 1개 → 사진 1개씩 세로로. 체크포인트보다 남은 사진은 3열로 이어서 보여 줌
+    a_swiss_mono: () => {
+      const cps = bp.checkpoints || [];
+      const pairs = cps.map((c, i) => `<div class="zig">${ck(c, i)}</div>${img(i, "wide")}`).join("");
+      return `${hero}${cps.length ? `<div class="pair-stack">${pairs}</div>` : ""}${cps.length < photos.length ? `<div class="grid-3">${imgs(cps.length)}</div>` : ""}${SPEC}${lead}${care}`;
+    },
+    // 모아프레임: 가로로 넘겨 보는 사진 띠 → 사양
+    b_cobalt_pop: () => `${hero}${CK}<div class="rail">${imgs()}</div>${SPEC}${lead}${care}`,
+    // 빛결아이: 위쪽이 둥근 사진 2열 → 사양
+    c_atelier: () => `${hero}${CK}<div class="grid-2 arch">${imgs()}</div>${SPEC}${lead}${care}`,
+    // 소나무안경: 설계도 타일 (첫 사진은 가로 2칸) → 사양
+    b_blueprint: () => `${hero}${CK}<div class="bento-p">${photos.map((_, i) => img(i, i === 0 ? "span2" : "")).join("")}</div>${SPEC}${lead}${care}`,
+    // 하늘결: 번호 목록 타일 3열 → 사양
+    e_terra_index: () => `${hero}${CK}<div class="grid-3 idx">${photos.map((_, i) => `<div class="cell"><b>${String(i + 1).padStart(2, "0")}</b>${img(i)}</div>`).join("")}</div>${SPEC}${lead}${care}`,
+    // 유채아이웨어: 사진 한 장씩 전체 폭, 그다음 두 장씩 → 사양
+    a_gallery: () => `${hero}${photos.map((_, i) => img(i, i % 3 === 0 ? "wide" : "")).join("")}${SPEC}${lead}${care}`,
+  }[tpl] || (() => `${hero}${CK}${imgs()}${SPEC}${lead}${care}`);
   return `<div class="pdp lay-${esc(tpl)}">${body()}</div>`;
 }
