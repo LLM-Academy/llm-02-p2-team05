@@ -32,10 +32,10 @@ const story = (pf, full) => {
   return `<div class="bstory">${head}
     ${pf.philosophy ? `<h3>만드는 생각</h3>${para(pf.philosophy)}` : ""}
     ${hist ? `<h3>걸어 온 길</h3><ol class="tl">${hist}</ol>` : ""}
-    ${fac ? `<h3>공장</h3><dl class="spec">${fac}</dl>${eq ? `<ul class="dots">${eq}</ul>` : ""}` : ""}
+    ${fac ? `<h3>공장</h3><dl class="spec">${fac}</dl>${eq ? `<ul class="bullets">${eq}</ul>` : ""}` : ""}
     ${proc ? `<h3>만드는 순서</h3><ol class="steps">${proc}</ol>` : ""}
     ${pf.materials_policy ? `<h3>소재를 고르는 기준</h3>${para(pf.materials_policy)}` : ""}
-    ${insp || q.defect_policy ? `<h3>품질 검사와 불량 대응</h3>${insp ? `<ol class="steps">${insp}</ol>` : ""}${para(q.defect_policy)}${std ? `<ul class="dots">${std}</ul>` : ""}` : ""}
+    ${insp || q.defect_policy ? `<h3>품질 검사와 불량 대응</h3>${insp ? `<ol class="steps">${insp}</ol>` : ""}${para(q.defect_policy)}${std ? `<ul class="bullets">${std}</ul>` : ""}` : ""}
     ${pf.design_team ? `<h3>디자인 팀</h3>${para(pf.design_team)}` : ""}
     ${pf.signature_lineup ? `<h3>대표 라인업</h3>${para(pf.signature_lineup)}` : ""}
     ${faq ? `<h3>자주 묻는 질문</h3>${faq}` : ""}</div>`;
