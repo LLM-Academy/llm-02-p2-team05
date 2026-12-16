@@ -44,7 +44,7 @@
 - 휴대폰 크기에서 첫 화면 확인 `[미확인]`.
 - `apps/web/assets/hero_eyewear.jpg`, `home_mall.webp`는 이제 화면에서 쓰지 않음. 지울지 팀 확인 `[확인 필요]`.
 - 착용샷 카드는 Unsplash 실제 인물 사진. 서비스에서 만든 착용샷으로 바꿀지 `[결정 필요]`.
-- `hero_light.jpg`, `brand_temple.jpg`, `eyeon_script.webp`는 사용자가 준 예시 이미지를 바탕으로 만듦. 예시 이미지의 출처와 사용 권한 `[확인 필요]`.
+- `hero_light.jpg`, `brand_temple.jpg`, `eyeon_script.webp`는 사용자가 준 예시 이미지를 바탕으로 만듦. 예시 이미지는 써도 되는 것으로 사용자가 확인함 (2026-12-16).
 
 ## 출처
 - Unsplash 사진 번호: 1574258495973-f010dfbb5371, 1758600587839-56ba05596c69, 1611222777277-61319d63ca94, 1504198322253-cfa87a0ff25f, 1667964395265-854a9808da4d
