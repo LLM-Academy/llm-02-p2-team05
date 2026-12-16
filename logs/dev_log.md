@@ -329,3 +329,4 @@
 | 2026-12-16 | `so-jung0729` | feat/안경원: AI 문의 초안 B5 inquiry_draft (4단계) | [#341](https://github.com/LLM-Academy/llm-02-p2-team05/pull/341) | [20261216_shop_wants_step4.md](conversations/20261216_shop_wants_step4.md) |
 | 2026-12-16 | `so-jung0729` | test/T8: 매장 사진 읽기 E2E·하네스 시험 (T8-01~03) | [#342](https://github.com/LLM-Academy/llm-02-p2-team05/pull/342) | [20261216_t8_shop_photo_tests.md](conversations/20261216_t8_shop_photo_tests.md) |
 | 2026-12-16 | `so-jung0729` | fix/CI: dev → main 자동 승격이 병합 커밋 뒤에도 동작하도록 수정 | [#343](https://github.com/LLM-Academy/llm-02-p2-team05/pull/343) | [20261216_promote_dev_to_main_fix.md](conversations/20261216_promote_dev_to_main_fix.md) |
+| 2026-12-16 | `so-jung0729` | test/T8: 점검 항목 T8-01·02 ready 켬 | [#344](https://github.com/LLM-Academy/llm-02-p2-team05/pull/344) | [20261216_t8_ready_on.md](conversations/20261216_t8_ready_on.md) |

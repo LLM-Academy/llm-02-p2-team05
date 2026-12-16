@@ -5029,3 +5029,17 @@
     사람이 dev → main PR을 병합 커밋으로 올리면(#288, #314) main에만 커밋이 생겨, 봇의 fast-forward push가 `non-fast-forward`로 계속 거절됐습니다. 2026-12-15 07:01 UTC 이후 8번 중 7번 실패했습니다(`gh run list`).
 - 미확인
     - | 2 | main에만 커밋이 있어도 승격된다 | 병합 후 Run workflow | 미확인 |
+
+### [#344](https://github.com/LLM-Academy/llm-02-p2-team05/pull/344) test/T8: 점검 항목 T8-01·02 ready 켬
+
+- `so-jung0729` · `test/t8-ready-on` → `dev` · 10:36 병합 · 파일 2개 · +23 −2
+- 대화 기록: [20261216_t8_ready_on.md](conversations/20261216_t8_ready_on.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `apps/admin/sql/check_items_v1.json`에서 T8-01·T8-02의 `ready`를 `false` → `true` (두 줄).
+
+    **왜 바꿨나**
+    B1 `shop_look`(#338)과 T8 시험(#342)이 dev에 있어서, 점검 항목이 "미구현"으로 잡히지 않게 함.
+- 미확인
+    - | T8-01 | 항목 켬. 시험은 #342에서 로컬 통과, 운영 주소 실행은 미확인 |
