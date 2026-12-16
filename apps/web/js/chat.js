@@ -5,13 +5,13 @@ const NO_CHAT = { state: "idle", convs: [], at: 0, open: "", msgs: {}, draft: {}
 let CH = { ...NO_CHAT };
 const chatActive = () => CH.state === "ok";
 const chatUnread = () => CH.convs.reduce((n, c) => n + (Number(c.unread) || 0), 0);
-function clearChat() { CH = { ...NO_CHAT, msgs: {}, draft: {} }; }
+function clearChat() { CH = { ...NO_CHAT, msgs: {}, draft: {} }; if (typeof quoteClear === "function") quoteClear(); }
 
 const CARD_KIND = { sample: "샘플 문의", order: "본 주문", terms: "가격·조건 확인" };
 const CARD_DELIVERY = { courier: "택배", visit: "방문 수령", any: "상관없음" };
 const PURPOSE_NAME = { display: "진열용", customer: "손님 착용용", review: "검토용" };
 const CARD_CONTACT = { phone: "전화", sms: "문자", email: "이메일" };
-const KIND_LABEL = { inquiry_card: "문의 카드", promo: "홍보", attachment: "첨부", text: "" };
+const KIND_LABEL = { inquiry_card: "문의 카드", promo: "홍보", attachment: "첨부", quote: "견적서", quote_reply: "견적서 답", text: "" };
 const labelOf = (list, v) => (Array.isArray(list) ? list.find((t) => t[0] === v)?.[1] : "") || v;
 const clock = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" }); };
 const mdText = (s) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? `${+m[1]}/${+m[2]}` : ""; };
@@ -20,7 +20,7 @@ const sizeText = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Mat
 // 예시 화면(?screen=)용 지어낸 값
 function demoChat() {
   const ago2 = (h) => new Date(Date.now() - h * 36e5).toISOString();
-  const card = { type: "sample", product_id: "m07", item: "무영 M-07", color: "검정, 갈색", colors: ["검정", "갈색"], ship_to: "대구 수성구 예시로 1, 1층", purpose: "display", qty: 2, want_date: "2026-12-24", asap: false, area: "대구 수성구", delivery: "courier",
+  const card = { shop_name: "담빛안경원", person: "홍길동", type: "sample", product_id: "m07", item: "무영 M-07", color: "검정, 갈색", colors: ["검정", "갈색"], ship_to: "대구 수성구 예시로 1, 1층", purpose: "display", qty: 2, want_date: "2026-12-24", asap: false, area: "대구 수성구", delivery: "courier",
     traits: { ages: ["middle"], price: "mid", styles: ["fit"] }, contact_method: "phone", contact: "010-0000-0000" };
   return { state: "ok", at: Infinity, open: "", err: "", busy: false, draft: {},
     convs: [
@@ -46,7 +46,7 @@ async function chatLoad(force) {
   paintMarket();
 }
 async function chatOpen(id) {
-  CH.open = id; CH.err = ""; paintMarket();
+  CH.open = id; CH.err = ""; if (typeof quoteClear === "function") quoteClear(); paintMarket();
   if (!demo) {
     const r = await chatCall("chat_messages", { p_conv: id, p_limit: 100 });
     if (CH.open !== id) return;
@@ -101,6 +101,7 @@ async function chatDeal(id, status, qty, amount) {
   }
   if (typeof SD !== "undefined" && !demo) SD.state = "idle"; // 판매 현황은 다음에 열 때 다시 읽음
   CH.busy = false; paintMarket();
+  if (status === "won" && !CH.err && typeof quoteOpen === "function") quoteOpen(id, "confirm"); // 성사 표시 뒤 확정서 초안을 바로 보여 줌
 }
 async function chatFileUrl(path) { // 비공개 파일: 60초짜리 링크로만 내려받음
   if (demo || !sb) return "";
@@ -114,7 +115,7 @@ function cardHTML(m) {
   const p = m.payload || {}, row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
   const when = p.asap ? "빠를수록 좋음" : mdText(p.want_date), tr = traitsText(p.traits);
   const title = `[${esc(CARD_KIND[p.type] || "문의")}] ${esc(p.item || p.product_id || "")}${p.color ? ` · ${esc(p.color)}` : ""}`;
-  return `<div class="ch-card" data-type="${esc(p.type || "")}"><b class="ch-card-t">${title}</b><dl>${row(p.type === "sample" ? "샘플 개수" : "수량", p.qty ? `${Number(p.qty)}${p.type === "sample" ? "개" : "장"}` : "")}${row("받고 싶은 날짜", esc(when))}${row("업체 위치", esc(p.area))}${row("샘플 받을 주소", esc(p.ship_to))}${row("샘플 용도", esc(PURPOSE_NAME[p.purpose] || ""))}${row("배송방식", esc(CARD_DELIVERY[p.delivery] || ""))}${row("업체 특성", esc(tr))}${row("연락", p.contact ? `${esc(CARD_CONTACT[p.contact_method] || "")} ${contactHTML(p.contact)}` : "")}${p.legacy ? row("문구", esc(m.body)) : ""}</dl></div>`;
+  return `<div class="ch-card" data-type="${esc(p.type || "")}"><b class="ch-card-t">${title}</b><dl>${row(p.type === "sample" ? "샘플 개수" : "수량", p.qty ? `${Number(p.qty)}${p.type === "sample" ? "개" : "장"}` : "")}${row("안경원", esc([p.shop_name, p.person && `담당 ${p.person}`].filter(Boolean).join(" · ")))}${row("받고 싶은 날짜", esc(when))}${row("업체 위치", esc(p.area))}${row("샘플 받을 주소", esc(p.ship_to))}${row("샘플 용도", esc(PURPOSE_NAME[p.purpose] || ""))}${row("배송방식", esc(CARD_DELIVERY[p.delivery] || ""))}${row("업체 특성", esc(tr))}${row("연락", p.contact ? `${esc(CARD_CONTACT[p.contact_method] || "")} ${contactHTML(p.contact)}` : "")}${p.legacy ? row("문구", esc(m.body)) : ""}</dl></div>`;
 }
 function filesHTML(m) {
   const fs = m.files || [];
@@ -123,7 +124,9 @@ function filesHTML(m) {
 function msgHTML(m) {
   const mine = m.sender_role === "maker", note = MK.notes?.[m.legacy_inquiry_id];
   let body;
-  if (m.kind === "inquiry_card") body = cardHTML(m) + dealHTML(m) + (note ? noteHTML(note) : "");
+  if (m.kind === "inquiry_card") body = cardHTML(m) + dealHTML(m) + (typeof quoteBtnHTML === "function" ? quoteBtnHTML(m) : "") + (note ? noteHTML(note) : "");
+  else if (m.kind === "quote" && typeof quoteCardHTML === "function") body = quoteCardHTML(m) + (typeof quoteReplyHTML === "function" ? quoteReplyHTML(m, CH.msgs[CH.open]) : "");
+  else if (m.kind === "quote_reply" && typeof quoteReplyLine === "function") body = quoteReplyLine(m);
   else if (m.kind === "promo") body = `<div class="ch-promo"><b>[홍보] ${esc(m.payload?.title || "")}</b></div>${filesHTML(m)}`;
   else body = `${m.body ? `<p class="ch-text">${esc(m.body)}</p>` : ""}${filesHTML(m)}`;
   const seen = mine ? `<span class="ch-read${m.read_at ? " on" : ""}">${m.read_at ? `읽음 ${clock(m.read_at)}` : "안읽음"}</span>` : "";
