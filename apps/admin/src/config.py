@@ -35,6 +35,7 @@ TABLES = {  # 둘러볼 표: 사용자 id가 들어 있는 칸, 정렬할 칸
     "ai_usage": (("user_id",), "day"),
     "ai_calls": (("user_id",), "at"),
     "ai_runs": (("user_id",), "started_at"),
+    "page_views": ((), "at"),
     "admin_actions": (("admin_id",), "at"),
     "test_runs": (("requested_by",), "started_at"),
     "test_cases": ((), "id"),
