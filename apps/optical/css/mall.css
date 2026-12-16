@@ -1057,3 +1057,7 @@ ul.rail.sets > li.set { background: #ffffff; border: 1px solid #000000; box-shad
 /* 맞춤 브랜드 카드: 로고 아래에 브랜드 이름 전체를 카드 안에 둠 */
 ul.pick-brands li.bcard > a { flex-direction: column; align-items: flex-start; gap: 10px; }
 ul.pick-brands li.bcard b { word-break: keep-all; }
+/* 데스크톱: 카테고리 메뉴를 스크롤해도 화면에 남게 고정 (위 머리글 아래). 길면 메뉴 안에서 스크롤 */
+@media (min-width: 821px) {
+  .with-side.col > .tree { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 104px); overflow-y: auto; }
+}
