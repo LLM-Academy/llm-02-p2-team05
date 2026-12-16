@@ -31,9 +31,9 @@
 .in-top .pic { flex: none; width: 112px; height: 80px; overflow: hidden; border-radius: 4px; background: #fff; }
 .in-top .pic > * { display: block; width: 100%; height: 100%; object-fit: contain; }
 .in-dl { margin: 0 0 18px; border-top: 1px solid #d0d6da; }
-.in-dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); border-bottom: 1px solid #d0d6da; }
+.in-dl > div { display: grid; grid-template-columns: 132px minmax(0, 1fr); border-bottom: 1px solid #d0d6da; }
 .in-dl dt, .in-dl dd { margin: 0; padding: 5px 0; font-size: 16px; }
-.in-dl dt { color: #525557; }
+.in-dl dt { color: #525557; white-space: nowrap; }
 .in-dl .need-mark { margin-left: 4px; }
 .in-dl dd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .in-dl button { padding: 0; text-align: left; font-weight: 600; overflow-wrap: anywhere; }
