@@ -15,7 +15,11 @@
 .in-detail > #in-live { grid-column: 2; grid-row: 2; align-self: start; }
 .in-file .in-lead { grid-column: 1; grid-row: 1; min-width: 0; }
 .in-lead .head { margin-bottom: 8px; } /* 탭을 제목 바로 아래로 올림 */
-.in-file > .ai-read { grid-column: 1; grid-row: 2; min-width: 0; }
+.in-file > :is(.ai-read, .in-step) { grid-column: 1; grid-row: 2; min-width: 0; }
+/* 브랜드 정보를 저장하고 제품 파일 올리기로 넘어왔을 때의 안내 띠 */
+.in-from { display: grid; gap: 2px; margin: 0 0 20px; padding: 14px 18px 14px 46px; border-radius: 10px; background: #e1efe6; color: #1f3d2b; font-size: 16px; position: relative; }
+.in-from::before { content: ""; position: absolute; left: 18px; top: 17px; width: 16px; height: 16px; border-radius: 50%; background: #2e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.500 2.500L12 5.500' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.in-from > b { font-size: 17px; }
 .in-file > .in-note { grid-column: 2; grid-row: 2; align-self: start; }
 .in-tabs { display: flex; justify-content: center; gap: 28px; margin-bottom: 24px; border-bottom: 1px solid #c4cbcf; }
 .in-tabs button { min-height: 48px; padding: 0 2px; font-size: 17px; color: #525557; }
@@ -50,6 +54,9 @@
 .in-str .typing { background: none; box-shadow: inset 0 0 0 1px #81898e; }
 .in-none { margin: 0 0 18px; color: #525557; font-size: 16px; }
 #in-live > .main { position: sticky; bottom: -22px; width: 100%; }
+#in-live > .in-acts { position: sticky; bottom: -16px; display: grid; justify-items: center; gap: 2px; padding-top: 10px; background: #eef1f2; }
+#in-live > .in-acts .main { width: 100%; }
+#in-live > .in-acts .link { min-height: 36px; font-size: 15px; color: #3a4248; text-decoration: underline; text-underline-offset: 4px; }
 #in-live [data-row] { margin-inline: -10px; padding-inline: 10px; transition: background .2s; }
 #in-live h3[data-row] { padding-block: 4px; border-radius: 4px; }
 #in-live .on { background: #d3dde3; }
@@ -60,8 +67,16 @@
 #in-live .new { animation: in-new 1.6s ease-out; }
 @keyframes in-new { from { background: #c9d5dd; } }
 @media (prefers-reduced-motion: reduce) { #in-live .new { animation: none; } }
-@media (max-width: 900px) { .in-two, .in-photo { grid-template-columns: minmax(0, 1fr); } /* 좁은 화면: 아래에 붙어 따라다닙니다 */
-  #in-live { top: auto; bottom: 0; max-height: 34dvh; padding: 12px 20px; box-shadow: 0 -1px 0 #81898e; border-radius: 0; } .in-top { display: none; } #in-live > .main { bottom: -12px; } }
+/* 세부 정보는 왼쪽에 적고 오른쪽 정보 확인에서 바로 봅니다. 태블릿 폭(721~900px)에서도 두 단을 지킵니다 (전에는 한 단으로 바뀌며 확인 칸이 맨 아래로 떨어졌음) */
+@media (min-width: 721px) and (max-width: 900px) {
+  .in-two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; }
+  .in-photo { grid-template-columns: minmax(0, 1fr); }
+  #in-live, .brandchat #in-live { top: 12px; max-height: calc(100dvh - 120px); padding: 14px 16px; }
+}
+/* 좁은 화면(720px 이하): 정보 확인을 질문 위로 올리고, 스크롤하면 맨 위에 붙어 따라 내려옵니다 */
+@media (max-width: 720px) { .in-two, .in-photo { grid-template-columns: minmax(0, 1fr); }
+  .in-two > #in-live { order: -1; z-index: 3; top: 0; max-height: 36dvh; padding: 12px 20px; box-shadow: 0 1px 0 #81898e, 0 6px 12px rgb(20 24 27 / .08); border-radius: 0; } .in-top { display: none; } #in-live > .main { bottom: -12px; }
+  .in-detail > .in-lead { grid-row: 1; } .in-detail > #in-live { grid-column: 1; grid-row: 2; } .in-detail > .in-form { grid-row: 3; } }
 
 .in-ask { margin: 0 0 16px; padding: 14px 16px; border-radius: 4px; background: #fbefdc; color: #14181b; }
 .in-ask p { margin: 0 0 10px; font-size: 16px; }

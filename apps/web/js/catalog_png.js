@@ -27,7 +27,7 @@ async function catPNG(html, width) {
 }
 // 단추를 눌러 PNG를 받거나 복사합니다. 진행과 실패는 단추 글로 알립니다
 async function catPNGButton(button, make, copy) {
-  const was = button.textContent;
+  const was = button.innerHTML; // 아이콘(⌄)까지 되돌리려고 HTML로 기억
   button.disabled = true; button.textContent = "만드는 중";
   try {
     const { html, width, name } = make();
@@ -37,7 +37,7 @@ async function catPNGButton(button, make, copy) {
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
     button.textContent = copy ? "복사했습니다" : "받았습니다";
-  } catch { button.textContent = copy ? "복사하지 못했습니다. 다운로드 ▽에서 PNG를 받아 주세요" : "만들지 못했습니다"; }
-  button.disabled = false; setTimeout(() => (button.textContent = was), 2500);
+  } catch { button.textContent = copy ? "복사하지 못했습니다. 다운로드에서 PNG를 받아 주세요" : "만들지 못했습니다"; }
+  button.disabled = false; setTimeout(() => (button.innerHTML = was), 2500);
 }
 const catFileName = (name, kind) => `${String(name || "brand").replace(/[^\w가-힣-]+/g, "_")}_${kind}`;

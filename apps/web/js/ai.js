@@ -83,8 +83,7 @@ function brandReadHTML() {
       <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
-      ${errHTML("read")}${offHTML("text")}</div>
-    <p class="ai-manual">파일이 없다면? <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+      ${errHTML("read")}${offHTML("text")}</div></section>`; // 직접 적기는 아래 "다음: 세부 정보" 줄 (inputs.js brandHTML)
 }
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
@@ -170,7 +169,11 @@ async function takeRead() {
     S.photo = await preparePhoto(first.file); S.a.photo = "upload";
     S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
   } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
-  if (view) return render(); // 브랜드 정보 화면은 그대로
+  if (view === "brand") { // 브랜드 정보: 채우면 바로 2단계 세부 정보로 넘어가 확인합니다
+    IN.brand = "detail"; save(); render(); $("#full").scrollTop = 0;
+    return inNote("파일에서 찾은 정보를 채웠습니다. 세부 정보에서 확인해 주세요.");
+  }
+  if (view) return render();
   go("info"); save(); // 채우면 바로 세부 정보로
   inNote(added.length ? `제품 ${added.length + 1}개를 내 제품에 등록했습니다.` : "파일에서 찾은 정보를 채웠습니다.");
   scrollTo(0, 0);
