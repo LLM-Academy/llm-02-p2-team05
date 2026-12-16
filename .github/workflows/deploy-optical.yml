@@ -75,7 +75,5 @@ jobs:
           fi
           flag=""
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then flag="--prod"; fi
-          # 루트의 vercel.json(웹용 functions 설정)을 같이 읽지 않도록 저장소 밖으로 복사해서 올립니다.
-          rm -rf "$RUNNER_TEMP/optical" && cp -r apps/optical "$RUNNER_TEMP/optical"
-          url=$(vercel deploy --cwd "$RUNNER_TEMP/optical" $flag --yes --token="$VERCEL_TOKEN")
+          url=$(vercel deploy --cwd apps/optical $flag --yes --token="$VERCEL_TOKEN")
           echo "안경원 웹 배포: ${url}" >> "$GITHUB_STEP_SUMMARY"
