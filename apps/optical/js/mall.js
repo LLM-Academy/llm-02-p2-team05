@@ -304,7 +304,7 @@ function listPage(view, q) {
 /* 홈 배너 (프로토타입 v2): 3장이 5초마다 넘어가고, 화살표·점으로 넘기거나 끌어서 넘김. 가리키고 있거나 끌 때는 멈춤 */
 // 홈 카드: 원래 배너의 색(#5a3d3d·#3a4a44·#2b2a27 계열)을 그라데이션 없이 연하게 한 단색. shape는 안경 선그림(art)의 모양
 const SLIDES = [
-  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "맞춤 추천 보기", bg: "#14181b", fg: "#ffffff", img: "assets/illustrations/picks.png" },
+  { t: "내 매장에 맞는 안경", d: "매장 정보를 적으면 맞춤 추천을 받을 수 있어요.", go: "picks", cta: "AI 추천 보기", bg: "#14181b", fg: "#ffffff", img: "assets/illustrations/picks.png" },
   { t: "새로 들어온 안경", d: "다양한 브랜드의 신제품을 확인하세요.", go: "items", cta: "제품 보기", bg: "#51626f", fg: "#ffffff", img: "assets/illustrations/items.png" },
   { t: "매장에 들일 안경", d: "브랜드를 둘러보고 샘플을 문의하세요.", go: "brands", cta: "브랜드 보기", bg: "#e8f1f7", fg: "#14181b", img: "assets/illustrations/brands.png" },
 ];
@@ -463,8 +463,8 @@ const PAGE = {
     const capped = (list, render) => render(list.slice(0, SHOW)) + (list.length > SHOW ? `<details class="fold more"><summary>더보기</summary><div class="fold-b">${render(list.slice(SHOW))}</div></details>` : "");
     const setsHTML = capped(sets, (xs) => `<ul class="rail sets">${xs.map(set).join("")}</ul>`);
     const brandsHTML = capped(brands, (xs) => `<ul class="pick-brands">${xs.map(brandCard).join("")}</ul>`);
-    // 순서: 요약 → 한눈에 비교 → 찾는 안경 카드별 추천(제품 목록) → 맞춤 브랜드 → 묶음(맨 아래)
-    return head + table + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "")
+    // 순서: 요약 → 매장이 찾는 안경 추천 → 한눈에 비교 → 맞춤 브랜드 → 브랜드와 함께 들일 안경
+    return head + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "") + table
       + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), brandsHTML) : "")
       + (sets.length ? sec("브랜드와 함께 들일 안경", "", setsHTML) : "");
   },
@@ -674,6 +674,11 @@ function startMall() {
   $("#foot").innerHTML = demo ? `예시 안경원으로 둘러보는 중입니다. 아무것도 저장하거나 보내지 않습니다. <a href="${esc(location.pathname)}">그만 보기</a>` : `지금 보이는 브랜드와 안경은 모두 지어낸 예시입니다. <a href="?demo">예시 안경원으로 둘러보기</a>`;
   if (demo) USER = DEMO_USER();
   window.addEventListener("hashchange", show);
+  // 이미 보고 있는 주소를 다시 누르면 hashchange가 없으므로, 맨 위로 올려 처음 화면과 같게 맞춤
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); scrollTo(0, 0); }
+  });
   // 배너: 화살표·점, 끌어서 넘기기, 5초마다 넘김 (홈에서만, 가리키거나 끌 때는 멈춤)
   document.addEventListener("click", (e) => {
     const bn = e.target.closest(".banner");
