@@ -62,7 +62,7 @@ function inLive(w) {
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
   return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    <button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 유형 고르기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+    <button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); };

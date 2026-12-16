@@ -128,7 +128,7 @@ function mlGoHTML(st) {
   if (st === "wait") {
     if (!DB.site.name) return `<h2>아직 올릴 수 없습니다</h2><p>안경원이 어느 브랜드인지 알 수 있게 브랜드 이름을 먼저 적어 주세요.</p><p class="acts"><button type="button" class="main" data-look="brand">브랜드 정보 적기</button></p>`;
     const [why, todo, to] = !confirmed() ? ["제품 정보를 먼저 확인해 주세요.", "정보 확인하기", "info"]
-      : S.kind !== "optician" ? [S.kind ? "도매몰에는 '안경 전문'용만 나옵니다. 안경 전문용 상세페이지를 하나 더 만들어 주세요." : "어디에 팔지 먼저 골라 주세요. '안경 전문'을 고르면 도매몰에 올릴 수 있습니다.", "유형 고르기", "type"]
+      : S.kind !== "optician" ? ["상세페이지를 먼저 만들어 주세요.", "상세페이지 만들기", "type"]
       : ["홍보물을 승인하면 올릴 수 있습니다.", "홍보물 보기", "page"];
     return `<h2>아직 올릴 수 없습니다</h2><p>${why}</p><p class="acts"><button type="button" class="main" data-item="${DB.at}" data-to="${to}">${todo}</button></p>`;
   }

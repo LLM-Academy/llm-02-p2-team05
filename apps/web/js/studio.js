@@ -145,7 +145,7 @@ function prompt() {
   if (S.step === "info") {
     if (S.follow.length) return { ...FOLLOW[S.follow[0]], place: "위에서 골라 주세요" };
     if (S.cur) return { ...Q[S.cur], skip: !["photo", "name"].includes(S.cur) };
-    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["type", "유형 고르기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
+    if (confirmed()) return { ask: "확인한 제품 정보입니다.", hint: "고칠 곳이 있으면 안경 주변의 글을 누르세요. 고치면 한 번 더 확인합니다.", chips: [["type", "상세페이지 보기", "go"], ["fix", "입력한 내용 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
     const left = ORDER.filter(isOpen).length;
     return { ask: "AI가 이렇게 정리했습니다. 맞나요?", hint: (left ? `답하지 않은 ${left}개는 빼거나 'Ask us'로 씁니다. ` : "") + "틀린 곳이 있으면 안경 주변의 글을 누르거나, 입력한 내용으로 돌아가 고치세요.", chips: [["ok", "맞아요", "go"], ["fix", "틀린 곳 고치기", "quiet"]], place: "위 버튼을 눌러 주세요" };
   }
@@ -259,7 +259,7 @@ function go(step) {
 function approvePage() {
   if (approved()) return look("ready");
   if (S.photo) return go("share");
-  S.okPage = pageKey(); me("승인하기"); say(`${kvName(S.kind)}용을 승인했습니다.`);
+  S.okPage = pageKey(); me("승인하기"); say("상세페이지를 승인했습니다.");
   look("ready");
 }
 

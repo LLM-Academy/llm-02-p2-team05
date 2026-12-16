@@ -29,7 +29,7 @@ function inVer(p, k, job, keep = true) { // 잠깐 그 유형으로 바꿔서 �
 const withVer = (p, k, draw) => inVer(p, k, () => withProduct(p, draw), false); // 그려 보기만
 const kvOk = (p, k) => kvHas(p, k) && withVer(p, k, () => approved());
 const kvOks = (p) => kvMade(p).filter((k) => kvOk(p, k));
-const kvChip = (p, k) => { const ok = kvOk(p, k); return `<span class="state${ok ? "" : " info"}">${kvName(k)}용 ${ok ? "승인함" : "승인 전"}</span>`; };
+const kvChip = (p, k) => { const ok = kvOk(p, k); return `<span class="state${ok ? "" : " info"}">상세페이지 ${ok ? "승인함" : "승인 전"}</span>`; };
 // AI가 한 유형을 만드는 사이 다른 유형을 열었으면, 끝난 뒤 지금 보는 유형도 이어서 만듭니다
 // 여러 유형을 한 번에 고르면 한 장씩 이어서 만듭니다. 한 장의 글과 디자인이 끝나면 다음 장으로 넘어가고, 다 되면 첫 장으로 돌아옵니다
 const KV_Q = { of: null, rest: [], first: "" };
@@ -70,7 +70,7 @@ function detailHTML() {
   queueMicrotask(dtPaint);
   return `<div class="wide mn cat dt"><div class="head"><h1>상세페이지</h1><span class="acts">${pick}</span></div>${kvSwitchHTML()}
     <div class="cat cat-two"><section class="cat-view" aria-label="미리보기">
-        <div class="cat-bar"><h2>미리보기 <small>${kvName(S.kind)}용 · ${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="main" data-kv-send="${i}">보내기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
+        <div class="cat-bar"><h2>미리보기 <small>${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="main" data-kv-send="${i}">보내기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
         ${dtStepsHTML()}${errHTML("copy")}${errHTML("design")}
         <div class="dt-view"><div class="dt-paper" inert></div></div></section>
       <div class="cat-set dt-set">
@@ -117,7 +117,7 @@ const bestKind = () => ONLY_KIND;
 // 상세페이지 위쪽: 만든 유형을 눌러 바꿔 보고, 새 유형을 더합니다
 function kvSwitchHTML() {
   const made = kvMade(S), waiting = (k) => KV_Q.of === S && KV_Q.rest.includes(k);
-  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>${kvName(k)}</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}<button type="button" data-kv-cata><b>카탈로그</b><small>${kvCataState()}</small></button>${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}</div>`;
+  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>상세페이지</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}<button type="button" data-kv-cata><b>카탈로그</b><small>${kvCataState()}</small></button>${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}</div>`;
 }
 
 document.addEventListener("click", (e) => {

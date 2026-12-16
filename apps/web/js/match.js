@@ -177,7 +177,7 @@ function matchRowHTML(p, r, at) {
   return `<li class="mt-row${r.matched ? "" : " off"}"><div class="mt-top"><span class="mt-rank">${r.matched ? at + 1 : ""}</span><span class="mt-name"><strong>${esc(x.name)}</strong><small>${esc(x.what)}</small>${r.srv ? `<small class="mt-final" title="카드별 맞음과 문의 이력을 합친 점수">점수 ${Number(r.srv.final)}${r.srv.interest ? ` (문의 +${Number(r.srv.interest)})` : ""}</small>` : ""}</span>
       <button type="button" class="mt-i" data-mt="why" data-v="${id}" aria-expanded="${open}" aria-label="${esc(x.name)} 매칭 이유">i</button>${act}</div>
     ${open ? matchWhyHTML(r) : ""}
-    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 안경 전문용 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "보고 승인하기" : "만들기"}</button></div>` : ""}</li>`;
+    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "보고 승인하기" : "만들기"}</button></div>` : ""}</li>`;
 }
 
 function matchHTML() {
