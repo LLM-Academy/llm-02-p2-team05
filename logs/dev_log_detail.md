@@ -6350,3 +6350,17 @@
 - 변경 내용
 
     - `quote_v1.sql`에 `messages_card_who()` 호출 권한 회수 한 줄 추가 (#425 병합 때 빠진 것). 운영 DB에는 이미 같은 내용을 적용함.
+
+### [#429](https://github.com/LLM-Academy/llm-02-p2-team05/pull/429) rename/문서: Dalion·망원 옵티컬 자료를 docs/persona/로 이동
+
+- `so-jung0729` · `rename/docs-persona-folder` → `dev` · 02:02 병합 · 파일 19개 · +39 −9
+- 대화 기록: [20261216_dalion_demo_pack.md](conversations/20261216_dalion_demo_pack.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    PR #421이 병합된 뒤에 올린 이동 커밋이 dev에 들어가지 않아 따로 올립니다. 페르소나 자료를 `docs/plan/`에서 `docs/persona/`로 옮깁니다. 내용은 고치지 않고 링크와 README 경로만 맞췄습니다.
+
+    **왜 바꿨나**
+    조사 자료나 기획 문서가 아니라 시연 페르소나(김나래 대표, 박도윤 사장)별 자료라서 페르소나 폴더로 모읍니다. 폴더 이름은 영문 소문자 규칙에 맞춰 `persona/brand`, `persona/optical`로 했습니다.
+- 미확인
+    - | 3 | 브랜드 md의 상대 링크가 열린다 | 링크 대상 파일 존재 확인은 하지 않음 | 미확인 |
