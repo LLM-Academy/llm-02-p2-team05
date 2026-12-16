@@ -493,16 +493,16 @@ function sentHTML() {
     ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : `<div class="empty"><h2>아직 보낸 곳이 없습니다</h2><p>상세페이지를 승인하면 판매처에 보낼 수 있습니다.</p></div>`}</div>`;
 }
 
-/* 승인한 바로 뒤: 다른 유형을 더 만들지, 이 제품만 보낼지, 모아서 보낼지 */
+/* 승인한 바로 뒤: 도매몰에 올리기 → 제품 홍보(안경원에 보내기) → 다른 제품도 만들기 */
 function readyHTML() {
   const n = sfReady().length, i = DB.items.indexOf(S), wait = kvMade(S).filter((k) => !kvOk(S, k)), more = KINDS.filter(([k]) => !kvHas(S, k)).map(([, t]) => t);
   const card = (t, x, btn) => `<li><h2>${t}</h2><p>${x}</p>${btn}</li>`;
   return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} 상세페이지를 승인했습니다</h1></div><p class="tip">이어서 할 일을 골라 주세요.</p>
     <p class="kv-chips">${kvMade(S).map((k) => kvChip(S, k)).join("")}</p><ul class="sf-next">
-      ${wait.length ? card(`${kvName(wait[0])}용도 확인하기`, "같이 만든 상세페이지가 승인을 기다립니다.", `<button type="button" class="main" data-kv="${i}:${wait[0]}">보고 승인하기</button>`) : more.length ? card("다른 유형도 만들기", `${more.join(", ")}용을 더 만들 수 있습니다.`, `<button type="button" class="sub" data-do="type">유형 고르기</button>`) : ""}
-      ${card("이 제품만 보내기", "판매처 고르기로 바로 이어집니다.", `<button type="button" class="${wait.length ? "sub" : "main"}" data-sf="one">판매처 고르기</button>`)}
-      ${n > 1 ? card("여러 제품 함께 보내기", `승인한 제품 ${n}개 중에서 골라 한 번에 보냅니다.`, `<button type="button" class="sub" data-sf="many">보낼 제품 고르기</button>`) : ""}
-      ${card("다른 제품 먼저 만들기", "제품을 더 만들어 두고 나중에 보냅니다.", `<button type="button" class="sub" data-do="new">새 제품 등록</button>`)}</ul></div>`;
+      ${wait.length ? card(`${kvName(wait[0])}용도 확인하기`, "같이 만든 상세페이지가 승인을 기다립니다.", `<button type="button" class="main" data-kv="${i}:${wait[0]}">보고 승인하기</button>`) : ""}
+      ${card("도매몰 올리기", "만든 상세페이지로 안경원 도매몰에 올립니다. 안경원이 보고 샘플을 문의합니다.", `<button type="button" class="${wait.length ? "sub" : "main"}" data-look="mall">도매몰 올리기</button>`)}
+      ${card("제품 홍보", "이 제품에 맞는 안경원을 골라 상세페이지를 보냅니다.", `<p class="acts"><button type="button" class="sub" data-sf="one">안경원에 보내기</button>${n > 1 ? `<button type="button" class="link" data-sf="many">승인한 제품 ${n}개 함께 보내기</button>` : ""}</p>`)}
+      ${card("다른 제품도 만들기", "다음 제품을 등록하고 상세페이지를 만듭니다.", `<button type="button" class="sub" data-do="new">새 제품 등록</button>`)}</ul></div>`;
 }
 
 /* 파일 받기. 인쇄 창에서 PDF로 저장합니다 */
