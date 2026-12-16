@@ -2,6 +2,7 @@
 // AI는 입력(카드, 매장 정보, 도매몰 안경 값)이 바뀌었을 때와 [다시 추천]에서만 부릅니다. 그 사이에는 저장본을 보여 줍니다 (input_hash).
 // AI가 안 되면 서버가 규칙 추천(source=fallback)을 돌려주고, 서버에 닿지 못하면 저장본을 그대로 보여 줍니다. mall.js 다음에 불러옵니다.
 const CP = { uid: "", state: "idle", rows: [], hash: "", src: "", checked: false, msg: "", store: null };
+const BP = { uid: "", map: null }; // 브랜드 매칭(my_picks) 순위. 점수는 오지 않고 순위·이유 한 줄만 옴. 없으면 null
 const CP_KINDS = ["optical", "sun", "blue", "sport"];
 
 const cpHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + s.length.toString(16); };
@@ -56,6 +57,16 @@ async function loadCardPicks(force) {
   paintCardPicks();
 }
 
+/* 브랜드가 매칭을 돌려 둔 제품의 순위 (서버 match_results.final 순서). 표나 함수가 없으면 조용히 건너뜀. 데모는 없음 */
+async function loadBrandPicks() {
+  if (demo || !USER || BP.uid === USER.id) return;
+  BP.uid = USER.id;
+  try { const r = await sb.rpc("my_picks"); BP.map = r.error ? null : new Map((r.data || []).map((p) => [String(p.product_id), p])); } catch { BP.map = null; }
+  if (BP.map) paintCardPicks();
+}
+const bpOf = (id) => BP.map?.get(String(id));
+const bpSort = (rows) => (BP.map ? [...rows].sort((a, b) => (bpOf(a.product_id)?.rank ?? 999) - (bpOf(b.product_id)?.rank ?? 999)) : rows);
+
 function cardPicksHTML() {
   if (CP.state === "wait" || CP.state === "idle") return `<p class="w-note" role="status">찾는 안경 카드에 맞는 안경을 찾는 중입니다…</p>`;
   if (CP.state === "nowant") return `<p class="w-note">내 매장의 "찾는 안경"을 적으면 카드마다 맞는 안경을 골라 드립니다. <a href="#my">찾는 안경 적으러 가기</a></p>`;
@@ -64,8 +75,8 @@ function cardPicksHTML() {
   const who = CP.src === "ai" ? `AI가 찾는 안경 카드마다 골랐습니다. ${CP.checked ? "검수 AI가 이유를 한 번 더 확인했습니다." : "검수 AI가 확인하지 못했습니다."}` : "AI가 지금 답하지 못해 카드 조건으로 거른 목록입니다.";
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
-    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${rows.map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
-      return `<li><a href="#item/${esc(x.id)}"><b>${esc(x.name)}</b></a> <span class="peek">${esc(brandOf(x.brand)?.name || "")}</span><p class="reason">${esc(r.reason)}</p>${proof({ ev: r.evidence })}${r.unknown ? `<p class="peek">아직 모르는 것: ${esc(r.unknown)}</p>` : ""}</li>`; }).join("")}</ul>`
+    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}<small>${esc(specText(w.spec))}</small></h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id), bp = bpOf(r.product_id);
+      return `<li><a href="#item/${esc(x.id)}"><b>${esc(x.name)}</b></a> <span class="peek">${esc(brandOf(x.brand)?.name || "")}</span>${bp ? ` <span class="cp-bp">브랜드도 추천</span>` : ""}${bp?.reason_shop ? `<p class="peek">${esc(bp.reason_shop)}</p>` : ""}<p class="reason">${esc(r.reason)}</p>${proof({ ev: r.evidence })}${r.unknown ? `<p class="peek">아직 모르는 것: ${esc(r.unknown)}</p>` : ""}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
   return `<p class="ai-by" role="status">${who}</p>${CP.msg ? `<p class="w-note bad" role="status">${esc(CP.msg)}</p>` : ""}<ul class="cp-list">${body}</ul>
@@ -75,6 +86,7 @@ function paintCardPicks() { const el = $("#card-picks"); if (el) el.innerHTML = 
 // mall.js의 맞춤 추천 화면이 부르는 자리. 문자열을 돌려주고 칸은 바로 뒤에 채웁니다.
 function cardPicksSlot() {
   if (!USER || !joined()) return "";
+  loadBrandPicks();
   setTimeout(() => (CP.state === "idle" || CP.state === "nowant" || CP.state === "fail" || CP.hash !== cpKeySafe() ? loadCardPicks() : paintCardPicks()));
   return `<section class="sec-m cp" id="card-picks-sec"><div class="sec-h"><h2>찾는 안경 카드별 추천</h2></div><div id="card-picks">${cardPicksHTML()}</div></section>`;
 }

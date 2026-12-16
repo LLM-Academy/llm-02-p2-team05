@@ -2184,3 +2184,8 @@ body[data-screen="page"] main { position: relative; }
 .ed-blocks li { display: flex; align-items: center; gap: 1px; padding: 0 2px 0 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; }
 .ed-blocks button { min-width: 28px; height: 28px; padding: 0; }
 .ed-blocks button:disabled { opacity: .3; }
+.ask-pri { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: #51626f; }
+.ask-pri[data-pri="0"] { display: none; }
+.ask-list details[open] .ask-pri { display: none; }
+.ask-note { margin: 0 0 10px; padding: 10px 14px; border-radius: 4px; background: #eef1f3; }
+.ask-note p { margin: 0 0 4px; font-size: 15px; } .ask-note p:last-child { margin: 0; }
