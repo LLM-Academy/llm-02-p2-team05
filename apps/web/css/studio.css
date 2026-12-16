@@ -1547,7 +1547,10 @@ html.pc .home .hv-stage { min-height: 0; }
 .bc .bcards .bf-chips:has(+ input), .bc .bcards .bf-chips:has(+ textarea) { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; padding: 0; background: none; }
 .bc .bcards .bf-chips:has(+ input) button, .bc .bcards .bf-chips:has(+ textarea) button { background: #fff; box-shadow: inset 0 0 0 1px #dbe0e5; color: #40464a; font-weight: 400; }
 .bc .bcards .bf-chips:has(+ input) button[aria-pressed="true"] { background: #e8f1f7; box-shadow: inset 0 0 0 1.5px #51626f; color: #14181b; }
-.bc .bcards .bf-chips button { white-space: nowrap; }@media (max-width: 720px) { .bc .bcards .bf { grid-template-columns: minmax(0, 1fr); } .bc .bcards .bf-chips { flex-wrap: wrap !important; max-width: 100%; } }
+.bc .bcards .bf-chips button { white-space: nowrap; }
+/* 브랜드 소개 글 칸: 왼쪽 제목 열을 건너 가로 전체를 씁니다 */
+.bc .bcards .bf > textarea { grid-column: 1 / -1 !important; }
+@media (max-width: 720px) { .bc .bcards .bf { grid-template-columns: minmax(0, 1fr); } .bc .bcards .bf-chips { flex-wrap: wrap !important; max-width: 100%; } }
 /* 직접 쓰기 칸이 붙은 보기: 앞의 한 줄 묶음 규칙보다 우선 */ :is(#bcards, #pform) .bf-chips:has(+ input), :is(#bcards, #pform) .bf-chips:has(+ textarea) { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; min-width: 0; }
 /* 채움 표시: 질문 맨 앞 동그라미로 (빈 칸은 빈 동그라미, 채우면 금색 체크) */
 .bc .bcards .bf-top { justify-content: flex-start; align-items: flex-start; gap: 10px; }
