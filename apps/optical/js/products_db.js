@@ -4,6 +4,7 @@
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.
 const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price_band 등급 코드 (금액은 아직 정하지 않음)
 const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_policy 코드
+const USE = { "안경": "시력교정 안경", "선글라스": "선글라스", "블루라이트": "기능성 안경", "스포츠": "스포츠" }; // products.product_type(브랜드 웹 값) → 도매몰 용도 (mall.js USES)
 (async () => {
   if (demo || !CONFIG.url || !CONFIG.key) return;
   try {
@@ -113,6 +114,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         frame: p.frame_shape || "",
         rim: p.rim_type || "",
         kind: p.product_type || "",
+        use: USE[p.product_type] || "", // 용도 (상세 사양표, 용도 필터와 검색에 씁니다)
         // 승인된 안경원용 상세페이지 문구(pages.copy)는 목록에서 읽지 않고, 상세를 열 때 loadItemDetail로 읽습니다.
         detail: undefined,
         hasPage: (Array.isArray(p.pages) ? p.pages : []).some((g) => g.listing_type === "optician" && g.approved_at),
