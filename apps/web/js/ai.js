@@ -81,11 +81,10 @@ function brandReadHTML() {
   return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read>
       <span class="ai-tag">AI가 자동으로 채움</span>
       <h2 id="ai-read-t">회사 소개서·카탈로그 올리기</h2>
-      <p class="ai-how">파일을 올리면 AI가 읽어 브랜드 정보를 채웁니다. 채운 뒤 확인하고 저장합니다.</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣어 채우기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="회사 소개 글을 붙여 넣으세요.">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
       ${errHTML("read")}${offHTML("text")}</div>
-    <p class="ai-manual">파일이 없다면 <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
+    <p class="ai-manual">파일이 없다면? <button type="button" class="link" data-in="brand" data-v="detail">직접 적기</button></p></section>`;
 }
 function readHTML() {
   const r = AI.read, mine = r && (r.of === S || view === "brand") ? r : null;
