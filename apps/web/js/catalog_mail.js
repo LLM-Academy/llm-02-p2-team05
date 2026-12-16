@@ -39,7 +39,7 @@ const catMailDoc = () => `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="
 
 function catMailView() {
   queueMicrotask(() => { const f = $("#cat-mail"); if (f) f.srcdoc = catMailDoc(); });
-  return `<div class="cat-mail"><div class="cat-bar"><h2>미리보기 <small>메일에 넣는 그림</small></h2><span class="acts"><button type="button" class="sub" data-cat="mail-copy">이미지 복사</button><button type="button" class="main" data-cat="mail-save">PNG 받기</button></span></div>
+  return `<div class="cat-mail"><div class="cat-bar"><h2>미리보기 <small>메일에 넣는 그림</small></h2><span class="acts"><button type="button" class="sub" data-cat="mail-copy">이미지 복사</button></span></div>
     <iframe title="이메일 카탈로그 미리보기" id="cat-mail" sandbox="allow-same-origin allow-popups"></iframe></div>`;
 }
 const catMailImage = () => ({ html: catMailDoc(), width: 640, name: catFileName(DB.site.name, "catalog.png") });
