@@ -6451,3 +6451,18 @@
 - 미확인
     - | 1 | 하네스가 로컬에서 실행된다 | `run_harness.py` 실행 | 미확인 |
     - | 2 | 워크플로가 CI에서 통과한다 | CI 실행 결과 확인 | 미확인 |
+
+### [#438](https://github.com/LLM-Academy/llm-02-p2-team05/pull/438) fix/관리자: 대시보드 화면 최신 변경 반영
+
+- `so-jung0729` · `fix/admin-dashboard-screens` → `dev` · 02:53 병합 · 파일 5개 · +45 −13
+- 대화 기록: [20261216_admin_web_wrapup.md](conversations/20261216_admin_web_wrapup.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    관리자 대시보드 화면을 최신 변경으로 맞췄습니다. 관리자 웹(`admin.js`, `index.html`, `admin.css`), 설정, 시험 파일, 관리자 README와 루트 README가 바뀌었습니다.
+
+    **왜 바꿨나**
+    워크트리 `admin-dash`에 커밋되지 않고 남아 있던 최신 변경입니다. 옛 브랜치는 `dev`보다 423커밋 뒤처져 있었습니다. 충돌 6파일은 워크트리 쪽을 택해 해결했습니다.
+- 미확인
+    - | 1 | 관리자 화면이 뜨고 주요 메뉴가 동작한다 | 로컬 실행 후 확인 | 미확인 |
+    - | 2 | 관리자 시험이 통과한다 | `apps/admin/tests` 실행 | 미확인 |

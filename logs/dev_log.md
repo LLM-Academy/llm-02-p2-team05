@@ -413,3 +413,4 @@
 | 2026-12-17 | `so-jung0729` | feat/DB: 안경원 후보 적재 SQL·스크립트와 제외 목록 추가 | [#435](https://github.com/LLM-Academy/llm-02-p2-team05/pull/435) | [20261216_shop_candidates.md](conversations/20261216_shop_candidates.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 그룹별 페이지 구성과 카탈로그 맞춤 화면 반영 | [#436](https://github.com/LLM-Academy/llm-02-p2-team05/pull/436) | [20261216_page_by_group.md](conversations/20261216_page_by_group.md) |
 | 2026-12-17 | `so-jung0729` | test/하네스: 체크 프레임 시험 틀과 케이스 자료 반영 | [#437](https://github.com/LLM-Academy/llm-02-p2-team05/pull/437) | [20261216_e2e_check_frame.md](conversations/20261216_e2e_check_frame.md) |
+| 2026-12-17 | `so-jung0729` | fix/관리자: 대시보드 화면 최신 변경 반영 | [#438](https://github.com/LLM-Academy/llm-02-p2-team05/pull/438) | [20261216_admin_web_wrapup.md](conversations/20261216_admin_web_wrapup.md) |
