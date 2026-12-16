@@ -4595,3 +4595,23 @@
     - 로그아웃해도 인사말에 이전 아이디가 남았고, 화면도 다시 그려지지 않았음.
 - 미확인
     - | 3 | Supabase 로그인 흐름이 바뀌지 않는다 | Supabase 설정 없이 점검 불가 | 미확인 |
+
+### [#318](https://github.com/LLM-Academy/llm-02-p2-team05/pull/318) test/공통틀: AI 하네스 트랙 분리, 보고 detail, 가상 픽스처, 점검 항목 이름 맞춤
+
+- `so-jung0729` · `test/공통틀-하네스-보고` → `dev` · 09:34 병합 · 파일 42개 · +1734 −80
+- 대화 기록: [20261216_check_frame_harness.md](conversations/20261216_check_frame_harness.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - AI 하네스를 트랙별 파일(`apps/server/tests/harness/cases/t<n>_*.json`)로 나눴다. 공통 데이터는 `shared.json`. `ready:false`는 실행하지 않고 `unimpl`로 기록. AI 답은 `harness-out.json` 산출물로 남기고 결과에는 `detail.output_ref`로 연결.
+    - `report_tests.py`가 detail(track, items, shots, broken_images, page_errors, output_ref)과 `unimpl`을 그대로 관리자 앱에 보낸다. 모르는 status는 `error`로 처리.
+    - `apps/server/tests/fixtures/`에 지어낸 픽스처 추가 (안경원 A/B/C와 정답표, 규격서 6종과 정답, 사진 목록, 큰 파일 생성기).
+    - 테스트 이름·`items`를 `apps/admin/sql/check_items_v1.json`과 맞췄다 (예: `images_optical`=T9-03). 옛 이름은 유지. 일관성 테스트(`test_check_frame.py`) 추가.
+    - `ai-harness.yml`에 `only` 입력, `harness-out` artifact 업로드 추가.
+
+    **왜 바꿨나**
+    점검표(55개 항목)와 시험 이름을 이어 붙이고, 트랙 담당 창이 파일 하나씩만 채우면 되게 하려고.
+- 미확인
+    - | 4 | 실제 GitHub Actions `workflow_dispatch` 실행 | 푸시 직후 실행 예정 | 미확인 |
+    - | 5 | AI 하네스 실제 호출 | 비용 발생, 승인 후 | 미확인 |
+    - | 6 | `shops_abc.json` 기대값이 실제 match.js와 같다 | 파이썬 재구현으로만 확인 | 미확인 |
