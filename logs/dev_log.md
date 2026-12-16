@@ -367,3 +367,4 @@
 | 2026-12-16 | `pmj1124` | fix/웹: 화면에 남은 "안경 전문용·유형" 문구를 "상세페이지"로 정리 | [#381](https://github.com/LLM-Academy/llm-02-p2-team05/pull/381) | [20261216_web_kind_copy.md](conversations/20261216_web_kind_copy.md) |
 | 2026-12-16 | `lovechoi527` | feat/웹: 보내기 화면 정리·메뉴 자동 닫기·중복 버튼 제거 (4차) | [#382](https://github.com/LLM-Academy/llm-02-p2-team05/pull/382) | [20261216_web_brand_polish_round4.md](conversations/20261216_web_brand_polish_round4.md) |
 | 2026-12-16 | `lovechoi527` | feat/웹: 보내기·가입·그룹·도매몰 화면 정리 (5차) | [#383](https://github.com/LLM-Academy/llm-02-p2-team05/pull/383) | [20261216_web_brand_polish_round5.md](conversations/20261216_web_brand_polish_round5.md) |
+| 2026-12-16 | `so-jung0729` | feat/웹: 브랜드 상세 소개 입력·상세페이지·카탈로그·도매몰 동기화, 오류 문구, 관리자 홈 보강 | [#384](https://github.com/LLM-Academy/llm-02-p2-team05/pull/384) | [20261216_web_brand_detail_fields.md](conversations/20261216_web_brand_detail_fields.md) |
