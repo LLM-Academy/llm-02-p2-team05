@@ -5248,3 +5248,22 @@
      "unassigned": []}
     ```
       코드가 이름을 지금 그룹과 같게 이어받고(앞세울 제품이 같을 때), 안경원이 한 번만 나오게·모르는 번호는 버리게 정리하며, 이름·특징은 검수 AI가 한 번 더 봄 (걸리면 "<제품 이름> 중심").
+
+### [#356](https://github.com/LLM-Academy/llm-02-p2-team05/pull/356) test/카탈로그: T4 시험 4개 추가, 견본 표지 crossOrigin·웹 카탈로그 링크 사진 고침
+
+- `so-jung0729` · `test/t4-catalog` → `dev` · 11:07 병합 · 파일 6개 · +256 −7
+- 대화 기록: [20261216_t4_catalog_tests.md](conversations/20261216_t4_catalog_tests.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - T4 카탈로그 시험 4개 추가: `catalog_pdf_count`, `catalog_html_opens`, `catalog_sample_cover_photo`, `catalog_web_link_photos` (브랜드 웹 E2E, 공통 틀 `@case` 그대로).
+    - 시험 기능 문서의 T4 "실패 예상" 2건 고침: 견본 표지 사진 `crossOrigin`(`catalog_tpl.js catPhoto`), 웹 카탈로그 링크에 올린 사진 담기(`catalog.js catLink`가 `sharePhotoKick`을 불러 저장소에 올림).
+    - 서버 단위 시험 `test_t4_catalog.py` (표지 사진이 모델에 가고, 이상한 틀·색은 걸러짐).
+
+    **왜 바꿨나**
+    - 견본 사진은 다른 주소라 `crossOrigin`이 없으면 캔버스가 막혀 디자인 AI에 사진이 빈 값으로 감.
+    - 카탈로그 링크는 직접 올린 사진을 저장소에 올린 경로가 없어 사진 없이 그림으로 나옴.
+
+    **공통 틀·다른 트랙 파일**: 고치지 않음. `send_flow.js`의 기존 `sharePhotoKick`만 불러 씀.
+
+    **프롬프트 변경**: 없음 (전후 응답 예시 해당 없음).
