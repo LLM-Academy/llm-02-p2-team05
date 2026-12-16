@@ -432,7 +432,7 @@ function listHTML() {
       <button type="button" class="ws-qb" data-sf="new">보내기</button>
     </div></div>
     <section class="ws-card ws-made">
-      <div class="ws-head"><h2>제작물</h2><div class="ws-acts"><button type="button" class="ws-btn" data-wv="sent">보낸 제작물</button><button type="button" class="ws-btn on" data-wv="make">제작하러 가기</button></div></div>
+      <div class="ws-head"><h2>제작물</h2><div class="ws-acts"><button type="button" class="ws-btn on" data-wv="make">제작하러 가기</button></div></div>
       <div class="ws-tiles">${tiles.map((t) => `<div class="ws-th">${t}</div>`).join("")}</div>
       <div class="ws-foot"><button type="button" class="ws-open" data-wv="made">제작물 전체</button></div>
     </section>
