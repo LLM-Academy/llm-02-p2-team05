@@ -19,6 +19,11 @@
 - 안경원 웹(`apps/optical`)에도 `drop.js`·`drop.css`와 확장자 목록·안내 문구 확대를 넣음. 안경원 작업은 이미 DB 표에 직접 저장하는 구조라 자동 저장은 따로 붙이지 않음 [확인 필요: 전체 흐름은 다 읽지 않음].
 - 채택하지 않은 것: DWG·FBX 등 변환 도구가 필요한 형식은 내보내기 안내만 함.
 
+## 추가 요청: DB 시간 초과
+
+- 안경원 웹 제품 조회를 동시 3개에서 순서대로 1개, 재시도 간격 늘림, 끝내 실패하면 빈 곳 없이 읽은 만큼만 보임. DB에는 `pages_in_mall` 부분 색인 1개만 추가(`apps/server/sql/mall_read_index_v1.sql`).
+- 채택하지 않은 것: 정책을 집합 방식으로 바꾸기(1건 실행 0.24→0.30초, 빨라지지 않음), anon 제한 시간 3→8초(남용 방어가 약해짐), 한 번에 읽는 RPC(쿼리 1.6초). 효과는 측정하지 못함 [미검증].
+
 ## 바꾼 파일
 
 `apps/server/sql/brand_works_v1.sql`, `apps/web/js/cloud_save.js`, `css/cloud_save.css`, `js/auth.js`, `js/studio.js`, `index.html`, `tests/e2e/fake_supabase.js`, `tests/e2e/local_work_sync.py`, `docs/spec/20261216_work_autosave_v1.md`, `apps/web/js/drop.js`, `apps/server/src/agent/files_3d.py`, `files.py`, `tests/test_files_more.py`, README
