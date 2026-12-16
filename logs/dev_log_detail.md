@@ -5506,3 +5506,17 @@
 - 미확인
     - | 3 | 실제 제품 사진에서 보인다 | 데모에는 실제 사진이 없음 | 미확인 |
     - | 4 | 배포 사이트에서 같은 결과 | 병합 후 확인 필요 | 미확인 |
+
+### [#375](https://github.com/LLM-Academy/llm-02-p2-team05/pull/375) feat/n8n: 시간 초과 expire·10라운드 뒤 종합 검토·검토 대기 정리
+
+- `so-jung0729` · `feat/n8n-expire-final` → `dev` · 13:34 병합 · 파일 7개 · +778 −89
+- 대화 기록: [20261216_n8n_expire_final.md](conversations/20261216_n8n_expire_final.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    관리자 앱 #372에 맞춰 n8n 워크플로를 고침: ① 실행(25분)·라운드 검토(60분)가 시간을 넘기면 `POST /api/tests/expire`(`older_than_min`, `campaign_id`)로 정리하고 다음으로, ② 10라운드 뒤 `POST /api/tests/run`(`kind=review`, `scope=final`, `campaign_id`)으로 종합 검토를 요청하고 기다린 뒤 `점검 끝내기`, ③ 검토 줄이 `passed/failed/error`가 되면 바로 다음으로(60분은 상한). `.github/review/review_bot.py`는 매니페스트에 `run_id`가 있을 때만 검토 본문에 실어 보냄. 가짜 관리자 API·시뮬레이터·pytest도 맞춤.
+
+    **왜 바꿨나**
+    #372로 검토 상태 갱신·`scope=final`·expire가 생겼기 때문. 고친 버그: 반복 노드의 끝 출력이 항목 10개를 한꺼번에 내보내 뒤 노드가 10번 되풀이됨(종합 검토 10번 요청, 끝내기 10번 호출). `라운드 모두 끝` 노드로 한 항목으로 줄임 (#368의 `점검 끝내기`도 같은 문제였음).
+- 미확인
+    - | 5 | 진짜 n8n·관리자 앱에서 동작 | - | **미확인** |
