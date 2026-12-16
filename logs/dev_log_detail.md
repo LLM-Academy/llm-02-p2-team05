@@ -4960,3 +4960,23 @@
     - 4단계 B5 문의 초안 (다음 PR).
 - 미확인
     - | 실제 AI 추천 품질, RLS·실제 DB 저장, 실제 제품 종류 값(`kind`)과 목록 맞음 | 운영 적용·배포 전 | **미통과(미확인)** |
+
+### [#340](https://github.com/LLM-Academy/llm-02-p2-team05/pull/340) test/검토: Claude Code 검토 작업 test-review.yml과 검토 지시문 추가
+
+- `so-jung0729` · `test/review-bot` → `dev` · 10:30 병합 · 파일 9개 · +1277 −1
+- 대화 기록: [20261216_test_review_bot.md](conversations/20261216_test_review_bot.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Actions에서 Claude Code가 한 라운드를 사람 검토자처럼 검토하는 작업을 추가했습니다: `.github/workflows/test-review.yml`, 검토 지시문 `.github/review/test_review.md`·`ui_review.md`, 파이썬 `review_bot.py`(자료 만들기 → `claude -p` 검토 → 규칙 재확인 → 관리자 앱 `POST /api/reviews`). `REVIEW_BOT_TOKEN` 하나만 씁니다.
+
+    **왜 바꿨나**
+    [완료 기준 v2 6-2](docs/agent/20261215_done_criteria_v2.md)·[v3 4절](docs/agent/20261215_done_criteria_v3.md)의 검토 작업을 만들기 위해서입니다. 규칙(인용 없는 '예'는 통과가 아님, 보류는 통과가 아님, 심각은 다시 봄)은 모델에게 부탁하지 않고 `review_bot.py`가 코드로 다시 확인합니다.
+
+    - 방식: `claude-code-action` 대신 CLI(`claude -p --tools Read,Grep,Glob`)를 직접 호출. 저장소는 `contents: read`, 코드·지시문은 읽기만.
+    - 라운드 검토(`scope=round`), 10라운드 종합(`final`, 규칙 판정은 코드, 서술만 모델), UI 평가(`ui`, 사용자·디자이너 두 입장)를 한 워크플로로 처리.
+    - AI 답 원문은 artifact(`harness-out.json`)에서만 읽고 DB에는 인용(≤200자)과 판정만 보냅니다.
+    - **첫 라운드(보정)**: Claude 판정은 저장은 하되, 저장소가 공개라 Actions 로그·요약·artifact에는 내지 않습니다 (관리자 웹이 사람이 20개를 다 넣을 때까지 숨김).
+- 미확인
+    - | 8 | Actions에서 실제 실행, 실제 `claude -p` 호출 | Secrets·비용 때문에 안 돌림 | **미확인** |
+    - | 9 | 워크플로 문법 | YAML 파싱만. actionlint는 이 PC에 없음 | 미확인 |

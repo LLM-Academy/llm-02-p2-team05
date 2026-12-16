@@ -325,3 +325,4 @@
 | 2026-12-16 | `so-jung0729` | feat/안경원: AI 도우미 B4·B7·B1·B2·B3 (2단계) | [#338](https://github.com/LLM-Academy/llm-02-p2-team05/pull/338) | [20261216_shop_wants_step2.md](conversations/20261216_shop_wants_step2.md) |
 | 2026-12-16 | `so-jung0729` | test/상세페이지: T3 시험 추가, 직접 올린 사진이 있어도 공유 링크 만들기 | [#337](https://github.com/LLM-Academy/llm-02-p2-team05/pull/337) | [20261216_t3_detail_page_tests.md](conversations/20261216_t3_detail_page_tests.md) |
 | 2026-12-16 | `so-jung0729` | feat/안경원: AI 맞춤 추천 B6 shop_picks (3단계) | [#339](https://github.com/LLM-Academy/llm-02-p2-team05/pull/339) | [20261216_shop_wants_step3.md](conversations/20261216_shop_wants_step3.md) |
+| 2026-12-16 | `so-jung0729` | test/검토: Claude Code 검토 작업 test-review.yml과 검토 지시문 추가 | [#340](https://github.com/LLM-Academy/llm-02-p2-team05/pull/340) | [20261216_test_review_bot.md](conversations/20261216_test_review_bot.md) |
