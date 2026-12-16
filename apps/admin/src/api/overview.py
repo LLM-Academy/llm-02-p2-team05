@@ -82,7 +82,8 @@ def overview(who: dict = auth.member):
 
     def server_part():
         s = ai.status()
-        out["server"] = {"up": s["server"]["up"], "text": s["server"]["text"], "image": s["server"]["image"], "last_ok": s["last_ok"]}
+        out["server"] = {"up": s["server"]["up"], "text": s["server"]["text"], "image": s["server"]["image"], "last_ok": s["last_ok"],
+                         "models": s["answered_models"]}
         if not s["server"]["up"]:
             out["attention"].append({"level": "bad", "text": "AI 서버가 응답하지 않습니다", "go": "#ai/status"})
 

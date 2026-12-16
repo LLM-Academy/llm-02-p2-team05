@@ -145,7 +145,7 @@ function goHash() { const { menu, tab, arg } = parseHash(); go(MENUS[menu] ? men
 
 function buildMenu() {
   const nav = $("#menu");
-  nav.replaceChildren(...Object.entries(MENUS).map(([k, m]) => el("button", { "data-menu": k, onclick: () => go(k, visibleTabs(k)[0][0]) }, m.label)));
+  nav.replaceChildren(...Object.entries(MENUS).map(([k, m]) => el("button", { "data-menu": k, onclick: () => ME && go(k, visibleTabs(k)[0][0]) }, m.label))); // 로그인 확인 전(틀만 보이는 동안)에는 눌러도 아무 일 없음
 }
 function buildSub(menu, tab) {
   document.querySelectorAll("#menu button").forEach((b) => b.classList.toggle("on", b.dataset.menu === menu));
@@ -172,17 +172,11 @@ async function go(menu, tab, arg) {
   // 전에 본 화면(또는 미리 읽어 둔 화면)이 있으면 바로 보여 주고, 뒤에서 새로 읽어 바꿔 끼웁니다.
   const key = lastHash;
   const cached = CACHE.get(key);
-  let count = null;
-  const frame = document.querySelector(`template[data-frame="${menu}/${tab}"]`); // index.html에 적어 둔 화면 틀
+  // index.html에 적어 둔 화면 틀: 줄을 눌러 연 상세 화면(문자열 arg)은 "메뉴/탭/detail", 그 밖에는 "메뉴/탭", 둘 다 없으면 공통 틀
+  const pick = (n) => document.querySelector(`template[data-frame="${n}"]`);
+  const frame = (typeof arg === "string" && pick(`${menu}/${tab}/detail`)) || pick(`${menu}/${tab}`) || pick("*");
   if (cached) view.replaceChildren(cached);
-  else if (frame && !arg) view.replaceChildren(frame.content.cloneNode(true)); // 틀(제목·표 머리·칸)은 서버를 기다리지 않고 바로 보여 줌
-  else {
-    // 틀이 없는 화면이 오래 걸리면 몇 초째인지 보여 줘서, 멈춘 것과 느린 것을 구분합니다.
-    const wait = el("p", { class: "hint" }, "불러오는 중...");
-    view.replaceChildren(wait);
-    const t0 = Date.now();
-    count = setInterval(() => { wait.textContent = `불러오는 중... ${Math.round((Date.now() - t0) / 1000)}초`; }, 1000);
-  }
+  else view.replaceChildren(frame.content.cloneNode(true)); // 틀은 서버를 기다리지 않고 바로 보여 줌. 글자로 "불러오는 중"을 띄우지 않음
   try {
     const out = await (PENDING.get(key) || build(key, menu, tab, arg));
     if (lastHash === key) { // 기다리는 사이 다른 탭으로 갔으면 덮어쓰지 않음
@@ -191,9 +185,7 @@ async function go(menu, tab, arg) {
       if (cached) window.scrollTo(0, y);
     }
   } catch (e) {
-    if (lastHash === key) { if (!cached) view.replaceChildren(); say(e.message); }
-  } finally {
-    if (count) clearInterval(count);
+    if (lastHash === key) { if (!cached && frame.dataset.frame === "*") view.replaceChildren(); say(e.message); } // 전용 틀은 그대로 두고 오류만 위에 알림 (틀까지 지우면 빈 화면이 됨)
   }
 }
 
