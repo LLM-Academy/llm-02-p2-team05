@@ -99,6 +99,11 @@ class ShopsIn(FactsIn):
     shops: list[dict] = Field(max_length=50)
 
 
+class KindIn(FactsIn):
+    strengths: list[dict] = Field(default=[], max_length=10)  # 요약 카드의 강점
+    nature: str = Field(default="", max_length=10)
+
+
 class LiveIn(FactsIn):
     changed: list[str] = Field(default=[], max_length=20)  # 방금 바꾼 칸 이름
 
@@ -223,6 +228,11 @@ def strengths(req: Request, q: FactsIn):
 @router.post("/shops")
 def shops(req: Request, q: ShopsIn):
     return run(req, tasks.shops, q.facts, q.wants, q.shops)
+
+
+@router.post("/kind")
+def kind(req: Request, q: KindIn):
+    return run(req, tasks.kind, q.facts, q.strengths, q.nature)
 
 
 @router.post("/live")

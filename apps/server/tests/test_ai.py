@@ -126,6 +126,20 @@ def test_summary_does_not_limit_strength_count(monkeypatch):
     assert len(tasks.summary(facts)["strengths"]) == 12
 
 
+def test_kind_picks_one_of_three(monkeypatch):
+    fake(monkeypatch, {"pick": "optician", "why": "14g이라 착용감을 보는 안경원에 맞습니다", "evidence": ["무게", "없는 칸"],
+                       "others": [{"kind": "fashion", "fit": "색 정보가 적습니다"}, {"kind": "optician", "fit": "겹침"},
+                                  {"kind": "general", "fit": "99g이라 무겁습니다"}]})
+    out = tasks.kind(FACTS, [], "기능")
+    assert out["pick"] == "optician" and out["evidence"] == ["무게"]
+    assert [o["kind"] for o in out["others"]] == ["fashion"]  # 고른 유형, 없는 숫자는 뺌
+
+
+def test_kind_drops_made_up_reason(monkeypatch):
+    fake(monkeypatch, {"pick": "general", "why": "최고의 가성비", "evidence": [], "others": []})
+    assert tasks.kind(FACTS, [])["why"] == ""
+
+
 def test_live_checks_only_what_was_written(monkeypatch):
     fake(monkeypatch, {
         "problems": [{"name": "무게", "why": "가벼움을 자랑하기엔 무겁습니다"}, {"name": "없는 칸", "why": "?"}],

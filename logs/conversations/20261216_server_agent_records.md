@@ -17,9 +17,10 @@
 - ② 지우기는 하지 않음: 옛 /ai/shops(웹 match.js·aiShops), kind(웹 S.kind 18개 파일, /ai/kind), 틀 선택(/ai/design이 아직 사용)을 모두 apps/web이 부르고 있어 서버만 지우면 브랜드 웹이 깨짐. 지울 목록을 총괄 창에 보내고 확인을 기다림. 고르지 않은 대안: 웹과 상관없이 서버 코드만 먼저 삭제.
 - 고르지 않음: `ai_calls_v13`의 `per_user constant 100`(로그 줄 수 상한)을 ai_limits에서 읽게 고치는 것 → 다른 창이 허용 목록을 같이 고치는 파일이라 덮어쓰기 위험. 후속으로 적음.
 
-## 추가 결정 (사용자 지시)
-- 사용자가 "웹은 건드리지 말고 서버만, 웹에서 바꿀 것은 정리"라고 해서 `/ai/kind`(라우트·`tasks.kind`·`KINDS`·`prompts/kind.md`·시험)를 서버에서 지움. 웹 변경 목록은 `docs/agent/20261216_web_changes_for_cleanup_v1.md`.
-- `/ai/shops`는 T1 하네스 케이스(시험 이름은 못 바꿈)와 `tasks.shops` 시험이 얽혀 있고, 틀 선택은 `/ai/design`의 지시문(`design.md`)이 틀(`ref`)을 전제로 쓰여 있어 A7 없이 지우면 디자인이 깨짐 → 웹 전환 뒤로 미룸.
+## 추가 결정 (총괄 창 정정)
+- 사용자 요청으로 `/ai/kind`를 한 번 지웠다가, 총괄 창이 "웹이 부르는 코드는 지우지 마. 배포 직후 웹 유형 추천이 404가 된다"고 해서 되돌림. `/ai/kind` 삭제는 웹 전환 창이 `aiKind`를 걷어낸 PR이 병합된 뒤 별도 커밋으로.
+- 웹이 바꿔야 할 것은 `docs/agent/20261216_web_changes_for_cleanup_v1.md`. 매칭 페이지(`match.js`)는 다른 팀원 담당으로 표시.
+- `/ai/shops`는 T1 하네스 케이스와, 틀 선택은 `/ai/design` 지시문과 얽혀 있어 지우지 않음.
 
 ## 바꾼 파일
 | 구분 | 경로 | 내용 |
@@ -35,7 +36,7 @@
 ## 검증
 | 확인 | 방법 | 결과 |
 | --- | --- | --- |
-| 서버 전체 시험 | `python -m pytest -q` (apps/server, 가짜 Supabase·LLM) | 495개 통과 (`/ai/kind` 시험 2개 삭제) |
+| 서버 전체 시험 | `python -m pytest -q` (apps/server, 가짜 Supabase·LLM) | 497개 통과 |
 | 모든 /ai 주소의 한도 경로 | 주소마다 빈 몸으로 불러 use_ai 호출 여부 확인 | 통과 |
 | SQL(`agent_base_v2.sql`) 실제 실행 | - | 미확인 (총괄 창이 적용) |
 | 지우기 | - | 미실행 (확인 대기) |
