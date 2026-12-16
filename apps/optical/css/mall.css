@@ -1016,6 +1016,9 @@ details.more > .fold-b { margin-top: 14px; }
 ul.pick-brands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 /* 찾는 안경 추천: 제품 카드를 가로로 나열 (이름은 제품 링크) */
 .cp .cp-items { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+/* 찾는 안경 카드: 제품 이미지, 제품명, 매칭 기준만 보임 */
+.cp .cp-items > li > a { display: flex; flex-direction: column; gap: 10px; color: inherit; }
+.cp .cp-items .art { width: 100%; aspect-ratio: 4 / 3; margin: 0; padding: 10%; }
 ul.pick-brands > li.bcard { flex: none; width: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line-2); }
 ul.pick-brands li.bcard > a { gap: 10px; }
 
@@ -1026,6 +1029,9 @@ ul.rail.sets > li.set .who { margin-bottom: 10px; }
 ul.rail.sets > li.set .goods { gap: 10px; }
 ul.rail.sets > li.set .goods b { margin-top: 6px; font-size: 14px; }
 ul.rail.sets > li.set .goods span { display: none; }
+/* 묶음 카드: 카드 높이를 내용에 맞추고, 브랜드관 보기 버튼은 모든 카드에서 같은 크기 */
+ul.rail.sets { align-items: start; }
+ul.rail.sets > li.set > .sub { align-self: flex-start; box-sizing: border-box; min-width: 148px; min-height: 40px; justify-content: center; }
 
 /* 강조 표시: 주황 채움 (눈에 띄게). 매칭 기준 꼬리표, 한눈에 비교 칸, 맞는 안경 표시 */
 /* 강조색: 첨부 이미지의 남보라 안경테 색 #2c247c (흰 글자) */

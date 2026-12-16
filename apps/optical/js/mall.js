@@ -454,7 +454,7 @@ const PAGE = {
     const head = `<section class="reco-hero"><div class="rh-top"><h1>${shop}에 맞춘 추천</h1><a class="back-btn" href="#my">내 매장에서 정보 수정</a></div><dl class="rh-grid">${[["맞는 안경", `${items.length}개`], ["맞는 브랜드", `${brands.length}개`], ...factRows()].map(([k, v]) => `<div class="rh-cell"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>`;
     // 한눈에 비교 표는 찾는 안경 카드별 추천이 끝나면 채웁니다 (compareHTML, 아래 cardFour)
     const table = `<div id="compare-slot">${compareHTML(cardFour())}</div>`;
-    const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${matchTag(p)}</div></div>${cards(p.list.filter(Boolean))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
+    const set = (p) => `<li class="set"><div class="who">${badge(p.b.name)}<div><b>${esc(p.b.name)}</b>${matchTag(p)}</div></div>${cards(p.list.filter(Boolean).slice(0, 2))}${link(`brand/${p.b.id}`, "브랜드관 보기", "sub sm")}</li>`;
     // 브랜드 카드: 이름과 매칭 기준만 보입니다 (이유·근거·가격 설명은 숨김)
     const matchTag = (p) => (p.want ? `<p class="proof"><span class="want-tag">매칭 기준: ${esc(p.want)}</span></p>` : "");
     const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${matchTag(p)}</li>`;
