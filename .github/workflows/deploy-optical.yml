@@ -45,8 +45,8 @@ env:
 
 jobs:
   deploy:
-    # PR에서는 미리보기를 만들지 않습니다 (main 병합과 직접 실행만 배포).
-    if: github.event_name != 'pull_request'
+    # 배포(운영·미리보기 모두)는 main에서만 합니다. PR과 다른 브랜치의 수동 실행에서는 건너뜁니다.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
