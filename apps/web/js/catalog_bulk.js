@@ -131,7 +131,7 @@ function bulkHTML() {
 
 const bulkAddHTML = () => catBusy
   ? `<div class="cat-drop" role="status">${busyHTML(catBusy)}</div>`
-  : `<div class="cat-drop" data-catdrop><p><b>제품 사진과 자료를 한꺼번에 올리기</b><ul class="cat-hint"><li>모델마다 정면 사진 한 장씩 (${BULK_MAX}장까지)</li><li>테크팩·사양표·회사 소개 같은 자료 (${BULK_DOCS}개까지)</li><li>AI가 읽어 채우고, 확인한 뒤에 넣습니다</li></ul></p><button type="button" class="sub" data-cat="b-files">파일 고르기</button><input type="file" id="cat-files" accept="image/*,.pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv" multiple hidden></div>`;
+  : `<div class="cat-drop" data-catdrop><div class="cat-drop-main"><span class="ai-tag">AI가 자동으로 채움</span><p class="cat-drop-h"><b>제품 사진과 자료를 함께 올리기</b></p><ul class="cat-hint"><li>제품 사진: 모델마다 정면 사진 한 장 (${BULK_MAX}장까지)</li><li>자료: 테크팩·사양표·회사 소개 (${BULK_DOCS}개까지)</li></ul><p class="cat-note">AI가 읽어 채운 뒤 확인하고 넣습니다.</p></div><button type="button" class="sub" data-cat="b-files">파일 고르기</button><input type="file" id="cat-files" accept="image/*,.pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv" multiple hidden></div>`;
 
 const bulkEmptyHTML = () => `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1></div>
   <div class="empty"><h2>카탈로그에 넣을 제품부터 올려 주세요</h2><p>제품샷 폴더와 테크팩·사양표를 한꺼번에 올리면 AI가 모델마다 정보를 자동으로 채웁니다.</p>${bulkAddHTML()}<p class="acts"><button type="button" class="link" data-do="new">한 개씩 자세히 등록하기</button></p></div></div>`;
