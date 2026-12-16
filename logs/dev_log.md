@@ -419,3 +419,4 @@
 | 2026-12-17 | `so-jung0729` | fix/서버: 파일을 파일마다 읽고 AI가 전체에서 합치기, Gemini 키 쉼표 입력 허용 | [#441](https://github.com/LLM-Academy/llm-02-p2-team05/pull/441) | [20261217_read_files_per_file_merge.md](conversations/20261217_read_files_per_file_merge.md) |
 | 2026-12-17 | `so-jung0729` | fix/관리자: 모든 화면 틀을 먼저 보이고, 홈을 전체·브랜드·안경원으로 나눔 | [#442](https://github.com/LLM-Academy/llm-02-p2-team05/pull/442) | [20261217_admin_blank_screen.md](conversations/20261217_admin_blank_screen.md) |
 | 2026-12-17 | `so-jung0729` | fix/CI: Vercel 배포(미리보기 포함)는 main에서만 실행 | [#443](https://github.com/LLM-Academy/llm-02-p2-team05/pull/443) | [20261217_ci_deploy_skip_pr.md](conversations/20261217_ci_deploy_skip_pr.md) |
+| 2026-12-17 | `so-jung0729` | fix/CI: 웹 배포 스크립트가 git의 vercel.json과 합치도록 | [#444](https://github.com/LLM-Academy/llm-02-p2-team05/pull/444) | [20261217_deploy_script_merge_vercel_json.md](conversations/20261217_deploy_script_merge_vercel_json.md) |
