@@ -314,3 +314,4 @@
 | 2026-12-16 | `so-jung0729` | feat/관리자: 홈(완료 현황)과 점검 화면 추가 | [#325](https://github.com/LLM-Academy/llm-02-p2-team05/pull/325) | [20261216_admin_home_check_screens.md](conversations/20261216_admin_home_check_screens.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: 검토 기록·보정·승인·UI 평가 추가 | [#326](https://github.com/LLM-Academy/llm-02-p2-team05/pull/326) | [20261216_admin_review_approval.md](conversations/20261216_admin_review_approval.md) |
 | 2026-12-16 | `so-jung0729` | feat/관리자: AI 실행 단계와 시험 안경원 데이터 보강 | [#327](https://github.com/LLM-Academy/llm-02-p2-team05/pull/327) | [20261216_admin_ai_steps_data.md](conversations/20261216_admin_ai_steps_data.md) |
+| 2026-12-16 | `so-jung0729` | fix/안경원웹: DB 제품의 용도(use)를 제품 종류에서 채움 | [#328](https://github.com/LLM-Academy/llm-02-p2-team05/pull/328) | [20261216_optical_brand_info_use_fill.md](conversations/20261216_optical_brand_info_use_fill.md) |
