@@ -4,7 +4,7 @@
 const MALL_SITE = "https://4sight-optical.vercel.app/"; // 누르면 열리는 도매몰. 내 PC에서 시험할 때도 이 주소로 갑니다
 const MALL_WEB = ["localhost", "127.0.0.1"].includes(location.hostname) ? `http://${location.hostname}:5174/` : MALL_SITE; // 미리보기(iframe)만 씁니다
 const MALL_ORIGIN = new URL(MALL_WEB).origin;
-const MALL_OPEN = false; // 안경원 웹이 제품 표를 읽어 보여 주면 true로 (설계 9절 3번). 그 전에는 "안경원이 보고 있다"고 말하지 않습니다
+// 안경원 웹은 제품 표를 읽어 올린 제품을 바로 보여 줍니다 (apps/optical/js/products_db.js). 그래서 안내 문구는 "바로 보입니다"로 둡니다 (done_criteria_v3 9절 10번)
 let mlTab = "item", mlWide = true, mlOpen = "", mlErr = "", mlDone = "", mlBad = "", mlAsk = false, mlRights = false, mlBusy = null;
 const mlMock = () => demo || !sb || !USER; // 예시 화면이거나 로그인 설정이 없음. 아무것도 보내지 않습니다
 
@@ -49,7 +49,7 @@ const mallNow = (p) => JSON.stringify([mallBody(p), p.photo ? p.photo.length : p
 // 상태: none(올리기 전), live(보임), edit(고친 내용을 아직 안 올림), off(내려 둠), wait(앞 단계가 남음)
 const mallState = (p) => (p.kind !== "optician" && kvHas(p, "optician") ? withVer(p, "optician", () => mlState(p)) : mlState(p));
 const mlState = (p) => (!p.mall ? (mlReady(p) ? "none" : "wait") : p.mall.off ? "off" : p.mall.now === mallNow(p) ? "live" : "edit");
-const MALL_STATE = { none: "올리기 전", live: MALL_OPEN ? "도매몰에 보임" : "올림", edit: "고친 내용 안 올림", off: "내려 둠", wait: "승인 전" };
+const MALL_STATE = { none: "올리기 전", live: "도매몰에 보임", edit: "고친 내용 안 올림", off: "내려 둠", wait: "승인 전" };
 const mallBadge = (p) => { const s = mallState(p); return `<span class="state mls-${s}">${MALL_STATE[s]}</span>`; };
 
 /* 고칠 수 있는 칸: optical에 실제로 나오는 값만 */
@@ -132,9 +132,9 @@ function mlGoHTML(st) {
       : ["홍보물을 승인하면 올릴 수 있습니다.", "홍보물 보기", "page"];
     return `<h2>아직 올릴 수 없습니다</h2><p>${why}</p><p class="acts"><button type="button" class="main" data-item="${DB.at}" data-to="${to}">${todo}</button></p>`;
   }
-  if (st === "live") return `${done}<h2>${MALL_OPEN ? "도매몰에 보이고 있습니다" : "도매몰에 올려 두었습니다"}</h2>${mlAsk
+  if (st === "live") return `${done}<h2>도매몰에 보이고 있습니다</h2>${mlAsk
     ? `<p role="alert">내리면 안경원이 이 안경을 볼 수 없습니다. 받은 문의는 그대로 남고, 언제든 다시 올릴 수 있습니다.</p><p class="acts"><button type="button" class="sub" data-ml="off-no">취소</button><button type="button" class="main" data-ml="off"${busy}>네, 내립니다</button></p>`
-    : `<p>${MALL_OPEN ? "안경원이 이 안경을 보고 샘플을 문의할 수 있습니다." : "지금 도매몰에는 예시 안경만 나옵니다. 올린 안경을 보여 주는 기능이 열리면 이 안경도 나옵니다."}</p><p class="acts">${MALL_OPEN ? `<a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a>` : ""}<button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
+    : `<p>올린 제품은 도매몰에 바로 보입니다. 안경원이 이 안경을 보고 샘플을 문의할 수 있습니다.</p><p class="acts"><a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a><button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
   const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : "";
   const up = (t) => `<button type="button" class="main" data-ml="up" data-key="up"${busy || (S.photo && !mlRights) ? " disabled" : ""}>${busy ? "올리는 중" : t}</button>`;
   if (st === "off") return `${done}<h2>도매몰에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;
@@ -192,10 +192,14 @@ function mlWhy(e) {
 }
 // 직접 올린 사진을 사진 상자에 넣고 목록을 만듭니다. 파일 이름을 내용으로 정해서, 바뀌지 않은 사진은 다시 올라가지 않습니다.
 async function mlPhotos(p, me) {
-  if (!p.photo) return p.a.photo && Object.hasOwn(SAMPLES, p.a.photo) ? [{ image_url: `sample:${p.a.photo}`, image_type: "front", rights_confirmed: true }] : [];
+  // 견본 사진(SAMPLES)은 `sample:s2` 같은 이름 대신 사진 상자에 올린 주소로 저장합니다 (도매몰이 읽을 수 있게. done_criteria_v3 9절 11번)
+  const front = p.photo || (p.a.photo && Object.hasOwn(SAMPLES, p.a.photo) ? samplePhoto(p.a.photo) : "");
+  if (!front) return [];
   const out = [];
-  for (const [src, kind] of [[p.photo, "front"], ...p.extra.filter((x) => x.kind).map((x) => [x.src, x.kind])]) {
-    const file = await (await fetch(src)).blob(), sum = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  for (const [src, kind] of [[front, "front"], ...p.extra.filter((x) => x.kind).map((x) => [x.src, x.kind])]) {
+    let file;
+    try { const r = await fetch(src); if (!r.ok) throw new Error(`사진을 받지 못했습니다 (${r.status})`); file = await r.blob(); } catch (e) { if (!p.photo && src === front) continue; throw e; } // 견본 사진을 못 받으면 사진 없이 올립니다 (올리기를 막지 않음)
+    const sum = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
     const name = [...new Uint8Array(sum)].slice(0, 12).map((n) => n.toString(16).padStart(2, "0")).join("");
     const path = `${me}/${mlId(p)}/${name}.${{ "image/png": "png", "image/webp": "webp" }[file.type] || "jpg"}`;
     const { error } = await sb.storage.from("product-photos").upload(path, file, { contentType: file.type });

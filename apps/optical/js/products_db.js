@@ -3,6 +3,9 @@
 // 브랜드 이름·소개는 brands 표에서, 색상은 product_colors 표에서 같이 읽습니다.
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.
 const GRADE = { high: "고가", mid: "중가", low: "저가" }; // products.price_band 등급 코드 (금액은 아직 정하지 않음)
+// 브랜드 웹의 견본 사진(apps/web/js/drawing.js SAMPLES)과 같은 사진. 예전 제품 행에 남은 `sample:<이름>`용
+const SAMPLE_PHOTOS = { sample: "1602703522866-fb486308da5d", s2: "1574258495973-f010dfbb5371", s3: "1646083774155-2a40b675641d", s4: "1646084081219-1090f72a531c" };
+const sampleUrl = (k) => (SAMPLE_PHOTOS[k] ? `https://images.unsplash.com/photo-${SAMPLE_PHOTOS[k]}?w=900&q=80&auto=format&fit=crop` : "");
 const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_policy 코드
 (async () => {
   if (demo || !CONFIG.url || !CONFIG.key) return;
@@ -86,7 +89,9 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
         .slice().sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0));
       const pic = pics.find((x) => x.image_type === "front") || pics[0];
       // 상자 이름이 앞에 붙은 경로("product-images/…")는 그 상자에서, 아니면 product-photos에서 읽습니다 (Dalion 사진은 product-images에 있음).
-      const pubUrl = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
+      // 예전에 `sample:s2`로 올라간 견본 사진은 상자에 없으므로 견본 사진 주소로 바꿔 읽습니다 (새로 올리는 것은 브랜드 웹이 상자에 올림)
+      const pubUrl = (u) => { if (u.startsWith("sample:")) return sampleUrl(u.slice(7)); return pubUrlBox(u); };
+      const pubUrlBox = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
       const photo = pic ? pubUrl(pic.image_url) : undefined;
       // 상세페이지 중간에 넣는 사진 전부 (대표 사진 포함, 정렬 순서대로)
       const photos = pics.map((x) => pubUrl(x.image_url));
@@ -131,7 +136,8 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
     BRANDS = brands;
     ITEMS = items;
     // 상세페이지 글과 사진 전부를 제품 하나만 읽어 옵니다 (목록은 가볍게 두기 위해)
-    const pubOf = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
+    const pubOf = (u) => { if (u.startsWith("sample:")) return sampleUrl(u.slice(7)); return pubOfBox(u); };
+    const pubOfBox = (u) => { const bk = u.startsWith("product-images/") ? "product-images" : "product-photos", rest = bk === "product-images" ? u.slice(15) : u; return `${CONFIG.url.replace(/\/$/, "")}/storage/v1/object/public/${bk}/${rest.split("/").map(encodeURIComponent).join("/")}`; };
     window.loadItemDetail = async (id) => {
       const it = ITEMS.find((i) => i.id === id);
       if (!it || it.detail !== undefined) return;
