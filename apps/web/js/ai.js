@@ -559,7 +559,10 @@ function cutJob(p, kind) {
 async function addShot(p, x) {
   const src = await smaller(x.image), was = confirmed(p);
   if (p.extra.length >= MAX_EXTRA) return false;
-  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot }];
+  // asset: 만든 조건과 원본 확인 결과 (올린 뒤 save_product_asset으로 이력에 남깁니다, apps/server/sql/product_assets_v1.sql)
+  const view = { mood: "scene" }[shotKind(x)] || shotKind(x), ref = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const asset = { ref, view, status: x.check?.status || "unknown", diff: (x.check?.diff || []).slice(0, 3).map((d) => String(d).slice(0, 80)), guessed: !!x.guess, params: Object.fromEntries(Object.entries({ mode: x.mode, shot: x.shot, angle: x.angle }).filter(([, v]) => v)) };
+  p.extra = [...p.extra, { src, kind: shotKind(x), ai: true, cut: x.shot, asset }];
   if (was) p.okInfo = infoKey(p); // 사진만 더한 것이라 정보 확인은 이어집니다. 홍보물 승인은 다시 받습니다.
   return true;
 }
