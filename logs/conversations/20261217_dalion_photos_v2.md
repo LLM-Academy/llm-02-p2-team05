@@ -3,7 +3,7 @@
 - 날짜: 2026-12-17
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `fix/db-dalion-photos-v2` / #(PR 번호는 열린 뒤 확인)
+- 브랜치 / PR: `fix/db-dalion-photos-v2` / #489
 
 ## 요청
 - 로컬 브랜치 정리 중, 병합이 끝난 `fix/owami-photos-ascii-path`(PR #305) worktree에 커밋되지 않은 `dalion_photos_v2.sql`이 남아 있음을 찾음.
