@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에이전트 세부 도면 (목표 구조 + 현재 상태)</title>
+<style>
+  body{margin:0;background:#e9ecf1;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1f2937}
+  .slide{width:1280px;height:720px;margin:24px auto;background:#fff;position:relative;overflow:hidden;box-shadow:0 2px 12px #0002}
+  h1{position:absolute;left:36px;top:14px;margin:0;font-size:26px}
+  .note{position:absolute;right:36px;top:20px;font-size:13px;color:#6b7280;text-align:right}
+  .srv{position:absolute;left:24px;right:24px;top:56px;bottom:40px;border:1.5px dashed #9aa3b2;border-radius:14px;padding:30px 16px 10px;box-sizing:border-box}
+  .srv>.t{position:absolute;left:14px;top:6px;font-size:14px;color:#374151}
+  .orch{background:#eceef2;border:1.5px solid #4b5563;border-radius:10px;text-align:center;font-weight:700;font-size:15px;padding:10px 8px;line-height:1.35}
+  .orch small{display:block;font-weight:400;font-size:12px;color:#4b5563}
+  .cap{font-size:12px;color:#6b7280;margin:6px 0 3px}
+  .arr{display:flex;justify-content:space-around;height:18px;color:#4b5563;font-size:15px;line-height:18px}
+  .row{display:flex;gap:10px}
+  .ag{flex:1;border:1.5px solid #6d93e8;background:#e8f0ff;border-radius:10px;padding:7px 8px;text-align:center;font-size:12px;line-height:1.35;position:relative}
+  .ag b{display:block;font-size:14px;margin-bottom:2px}
+  .ag .fn{display:block;color:#6b7280;font-size:11px;margin-top:3px}
+  .ag .tl{display:block;margin-top:4px;font-size:11px;color:#1d4ed8}
+  .s2{border-style:dashed;border-color:#e39a5c;background:#fff6ec}
+  .s3{border-style:dotted;border-width:2px;border-color:#d9534f;background:#fff0f0}
+  .badge{position:absolute;right:5px;top:3px;font-size:10px;padding:0 5px;border-radius:8px;color:#fff;background:#3b6fd4}
+  .s2 .badge{background:#e07b1f}.s3 .badge{background:#d9534f}
+  .data{border:1.5px solid #6bb584;background:#eef8f1;border-radius:10px;padding:6px 8px}
+  .data .cap{margin-top:0;color:#166534}
+  .db{flex:1;border:1.5px solid #6bb584;background:#fff;border-radius:8px;padding:6px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.3}
+  .db small{display:block;font-weight:400;color:#4b5563;font-size:11px}
+  .tools{border:1.5px solid #a0a6b2;background:#f7f7f9;border-radius:10px;padding:6px 8px}
+  .tools .cap{margin-top:0}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .tt{border:1.5px solid #a0a6b2;background:#eef0f3;border-radius:8px;padding:5px 6px;text-align:center;font-size:12px;font-weight:700;line-height:1.3;position:relative}
+  .tt small{display:block;font-weight:400;color:#6b7280;font-size:10.5px}
+  .tt.s2{border-color:#e39a5c;background:#fff6ec}.tt.s3{border-color:#d9534f;background:#fff0f0}
+  .human{border:1.5px solid #e39a5c;background:#fff1e6;border-radius:10px;padding:5px 8px;font-size:12px;text-align:center;margin-top:6px}
+  .leg{position:absolute;left:36px;bottom:12px;font-size:12px;color:#4b5563;display:flex;gap:14px}
+  .leg i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .src{position:absolute;right:36px;bottom:12px;font-size:11.5px;color:#9aa3b2}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+  .col{border:1.5px solid #cbd2dc;border-radius:10px;padding:8px}
+  .col h4{margin:0 0 6px;font-size:14px;color:#374151;text-align:center}
+  .col .ag{margin-bottom:6px;flex:none}
+</style>
+</head>
+<body>
+
+<!-- 0. 전체 -->
+<section class="slide">
+  <h1>전체 구조: 오케스트레이터 + 에이전트 + 데이터 + 코드 도구</h1>
+  <div class="note">현재 코드 기준 상태 표시 · 승격 = 함수를 에이전트로 등록</div>
+  <div class="srv"><div class="t">서버 (apps/server) · Python + FastAPI [팀 확인 전] · Gemini</div>
+    <div class="orch">오케스트레이터: registry.run_agent (입력 검사 → 기록 → 도구 한도 → 출력 검사 → 어긋나면 다시 돌림 → 규칙 대체) + promo 흐름 (사람 확인 지점에서 멈춤)
+      <small>사람 확인 지점(waits): group_approve · catalog_approve · mail_approve · 사진·값 확인(웹)</small></div>
+    <div class="arr"><span>↓</span><span>↓</span><span>↓</span><span>↓</span></div>
+    <div class="cols">
+      <div class="col"><h4>① 파일 읽기</h4>
+        <div class="ag s2"><span class="badge">승격</span><b>읽기</b>read_files</div>
+        <div class="ag s2"><span class="badge">승격</span><b>병합</b>merge_read</div>
+        <div class="ag"><span class="badge">등록됨</span><b>사진 분석</b>photo_analyze</div>
+        <div class="ag"><span class="badge">등록됨</span><b>매장 읽기</b>shop_read</div>
+        <div class="ag"><span class="badge">등록됨</span><b>매장 사진 판독</b>shop_look · want_photo</div></div>
+      <div class="col"><h4>② 자료 만들기</h4>
+        <div class="ag"><span class="badge">등록됨</span><b>공통 틀 · 기획</b>frame · promo_plan</div>
+        <div class="ag s2"><span class="badge">승격</span><b>카피</b>copy · block_text</div>
+        <div class="ag s2"><span class="badge">승격</span><b>디자인</b>design · catalog</div>
+        <div class="ag s2"><span class="badge">승격</span><b>말로 수정 (도구 루프)</b>chat</div>
+        <div class="ag s2"><span class="badge">승격</span><b>제품·브랜드 정리</b>summary · strengths · live · brand_ideas</div></div>
+      <div class="col"><h4>③ AI 매칭</h4>
+        <div class="ag"><span class="badge">등록됨</span><b>매칭</b>match</div>
+        <div class="ag"><span class="badge">등록됨</span><b>그룹 묶기</b>group</div>
+        <div class="ag"><span class="badge">등록됨</span><b>브랜드 고르기</b>shop_picks</div>
+        <div class="ag s2"><span class="badge">승격</span><b>브랜드 추천 · 옛 매칭</b>brands · shops<span class="fn">match로 합치기</span></div>
+        <div class="ag"><span class="badge">등록됨</span><b>매장 대화</b>wishes_chat</div></div>
+      <div class="col"><h4>④ 보내기</h4>
+        <div class="ag"><span class="badge">등록됨</span><b>메일</b>mail_plan</div>
+        <div class="ag"><span class="badge">등록됨</span><b>문의 초안 · 소개</b>inquiry_draft · intro_draft</div>
+        <div class="ag"><span class="badge">등록됨</span><b>문의 정리</b>inquiry_digest (도구 3번)</div>
+        <div class="ag s2"><span class="badge">승격</span><b>판매처 글</b>message</div>
+        <div class="ag s3"><span class="badge">신규</span><b>검수 (모든 에이전트 공통)</b>review를 에이전트로</div></div>
+    </div>
+    <div class="data" style="margin-top:8px"><div class="cap">데이터 (Supabase)</div><div class="row">
+      <div class="db">제품·브랜드 값<small>+ 근거 인용</small></div><div class="db">사진 + 각도<small>product-photos</small></div><div class="db">공통 틀 · 기획안<small>brands.frame · promo_briefs</small></div><div class="db">매칭 · 그룹<small>match_results</small></div><div class="db">초안 · 제안 · 문의<small>proposal_drafts · proposals</small></div><div class="db">AI 기록<small>ai_calls · agent_runs</small></div></div></div>
+  </div>
+  <div class="leg"><span><i style="background:#e8f0ff;border:1.5px solid #6d93e8"></i>등록됨 (registry.register)</span><span><i style="background:#fff6ec;border:1.5px dashed #e39a5c"></i>함수만 있음 → 에이전트로 승격</span><span><i style="background:#fff0f0;border:2px dotted #d9534f"></i>새로 만들기</span></div>
+  <div class="src">근거: apps/server/src/agent/registry.py, tasks.py, api/ai.py (2026-12-17 확인)</div>
+</section>
+
+<!-- 1. 파일 읽기 -->
+<section class="slide">
+  <h1>① 파일 읽기: 세부 도면</h1>
+  <div class="note">AI는 값과 원문 인용을 뽑고, 도구로 스스로 대조·수정</div>
+  <div class="srv"><div class="t">서버 · 파일 읽기 흐름 (POST /ai/read, /ai/shop_read)</div>
+    <div class="orch">오케스트레이터: 파일마다 읽기 에이전트 병렬 실행 → 병합 → 사람 확인(웹)에서 멈춤 · 검수 재시도 최대 2번
+      <small>지금: tasks.read_files 함수가 순서를 직접 돌림 (registry 밖)</small></div>
+    <div class="cap">에이전트 (LLM 호출)</div>
+    <div class="row">
+      <div class="ag s2"><span class="badge">승격</span><b>① 입력 정리</b>파일 종류 · 사진 각도 분류<span class="fn">지금: read_files 안에서 처리</span><span class="tl">도구: parse_file</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>② 읽기</b>칸 값 + 원문 인용<span class="fn">tasks.read_files / _read_one</span><span class="tl">도구: find_quote · check_value</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>③ 병합</b>같은 제품 묶기 · 충돌<span class="fn">llm.ask("merge_read")</span><span class="tl">AI는 번호만 고름</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑤ 검수</b>값이 원문에 있나<span class="fn">review.review()</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>사진 분석</b>종류 · 테 모양 · 색<span class="fn">photo_analyze</span></div>
+    </div>
+    <div class="arr"><span>↕</span><span>↕</span><span>↕</span><span>↕</span><span>↕</span></div>
+    <div class="data"><div class="cap">데이터 · 모든 결과가 같은 값 묶음을 읽음 (바꾸는 곳은 ②와 사람 확인뿐)</div><div class="row">
+      <div class="db">제품 값 + 인용<small>quote · sure</small></div><div class="db">브랜드 값 + 인용</div><div class="db">사진 + 각도 태그<small>front · a45 · side · zoom · wear</small></div><div class="db">충돌 · 뺀 값<small>conflicts · dropped</small></div></div></div>
+    <div class="arr"><span>↓</span></div>
+    <div class="tools"><div class="cap">코드 도구 (LLM 아님) · 지금 rules.py·files.py에 있고 도구 호출 모양으로 감싸면 됨</div><div class="grid">
+      <div class="tt">parse_file<small>files.read · 8종 형식 → 글</small></div>
+      <div class="tt">find_quote<small>rules.in_source · 인용이 원문에 있나</small></div>
+      <div class="tt">check_value<small>rules.clean_value · 값 모양·범위</small></div>
+      <div class="tt">mask_pii<small>rules.mask · 이메일·전화 가림</small></div>
+      <div class="tt">resize_photo<small>files.small_jpeg</small></div>
+      <div class="tt">find_email<small>정규식 · AI에 안 보냄</small></div>
+      <div class="tt s2"><span class="badge">웹</span>save_facts<small>화면 확인 후 저장 (서버 밖)</small></div>
+      <div class="tt s3"><span class="badge">신규</span>compare_files<small>파일 간 같은 칸 값 비교</small></div></div></div>
+    <div class="human">사람 확인: 값 · 인용 · 충돌 표시를 보고 확인한 뒤 저장</div>
+  </div>
+  <div class="leg"><span><i style="background:#e8f0ff;border:1.5px solid #6d93e8"></i>등록됨</span><span><i style="background:#fff6ec;border:1.5px dashed #e39a5c"></i>승격 필요</span><span><i style="background:#fff0f0;border:2px dotted #d9534f"></i>신규</span></div>
+  <div class="src">근거: tasks.py read_files · _read_one · _merge, files.py, rules.py, photo_analyze.py</div>
+</section>
+
+<!-- 2. 자료 만들기 -->
+<section class="slide">
+  <h1>② 자료 만들기: 세부 도면</h1>
+  <div class="note">틀(코드) 위에서 AI가 쓰고, check_page 도구로 스스로 검사·수정</div>
+  <div class="srv"><div class="t">서버 · 자료 만들기 흐름 (/ai/promo_plan, /copy, /design, /catalog, /chat)</div>
+    <div class="orch">오케스트레이터: 사실 확인 → 공통 틀 → 기획 → 글·디자인 → 검사 → 검수 → 사람 승인에서 멈춤 · 검수 재시도 최대 2번
+      <small>지금: 웹 화면이 단계마다 서버를 따로 부름 · promo.catalog()가 그룹 카탈로그 순서를 묶음</small></div>
+    <div class="cap">에이전트 (LLM 호출)</div>
+    <div class="row">
+      <div class="ag"><span class="badge">등록됨</span><b>① 입력 정리</b>사진 분석<span class="fn">photo_analyze</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>② 톤 설정</b>순서 · 말투 · 방향<span class="fn">frame</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>③ 기획</b>구역 순서 · 메시지<span class="fn">promo_plan</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>④ 카피</b>칸별 문구 en/ko + 근거<span class="fn">tasks.copy · block_text</span><span class="tl">도구: get_rules · check_page</span></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="ag s2"><span class="badge">승격</span><b>⑤ 디자인</b>틀 8종 중 고르고 고쳐 씀<span class="fn">tasks.design + design_pick</span><span class="tl">도구: render_page · check_page</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑥ 카탈로그</b>그룹별 색·구성·글<span class="fn">tasks.catalog</span><span class="tl">도구: render_page · check_page</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑦ 검수 (문장)</b>과장 · 사실과 다른 말<span class="fn">review.review()</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑧ 수정 (tool calling)</b>도구를 골라 씀 · 최대 5번<span class="fn">tasks.chat · TOOLS 6개</span><span class="tl">+ check_page 추가</span></div>
+    </div>
+    <div class="arr"><span>↕</span><span>↕</span><span>↕</span><span>↕</span></div>
+    <div class="data"><div class="cap">데이터 · 모든 결과가 제품 값 한 벌을 읽음 (바꾸는 곳은 사람 확인 · set_fact뿐)</div><div class="row">
+      <div class="db">제품 값 + 사진 분석</div><div class="db">공통 틀 · 기획안<small>frame · brief</small></div><div class="db">문구 JSON<small>en · ko · evidence</small></div><div class="db">페이지 HTML·CSS · 카탈로그 설정</div><div class="db">검사 결과 · 수정 기록<small>dropped · agent_steps</small></div></div></div>
+    <div class="arr"><span>↓</span></div>
+    <div class="tools"><div class="cap">코드 도구 (LLM 아님)</div><div class="grid">
+      <div class="tt">get_rules<small>rules.CHOICES · BANNED · 구성 규칙</small></div>
+      <div class="tt">render_page<small>designs/ 틀 8종 · 인쇄 틀 5종</small></div>
+      <div class="tt s3"><span class="badge">신규</span>check_page<small>rules.bad_page · bad_line를 도구로</small></div>
+      <div class="tt">save_doc<small>promo_docs · 틀 굳힘</small></div>
+      <div class="tt s2"><span class="badge">웹</span>make_qr<small>화면(screens.js)에서 만듦</small></div>
+      <div class="tt">wear_photo<small>wearing.make · Cloudflare 착샷</small></div>
+      <div class="tt s3"><span class="badge">신규</span>remove_bg<small>없음 · 덱에서 빼거나 구현</small></div>
+      <div class="tt s3"><span class="badge">확인</span>fit_graph<small>핏 그래프 · 코드에서 못 찾음</small></div></div></div>
+    <div class="human">사람 승인: 미리보기 확인 → 올리기 (승인은 AI 도구에 없음)</div>
+  </div>
+  <div class="leg"><span><i style="background:#e8f0ff;border:1.5px solid #6d93e8"></i>등록됨</span><span><i style="background:#fff6ec;border:1.5px dashed #e39a5c"></i>승격 필요</span><span><i style="background:#fff0f0;border:2px dotted #d9534f"></i>신규</span></div>
+  <div class="src">근거: tasks.py design · copy · catalog · chat(TOOLS), promo_plan.py, frame.py, rules.py, designs/</div>
+</section>
+
+<!-- 3. 매칭 -->
+<section class="slide">
+  <h1>③ AI 매칭: 세부 도면</h1>
+  <div class="note">AI는 판단과 이유, 도구와 코드는 계산·한도·이력 조회</div>
+  <div class="srv"><div class="t">서버 · 매칭 흐름 (POST /ai/match, /ai/brands, /ai/shop_picks, /ai/group)</div>
+    <div class="orch">오케스트레이터: match.compute (저장본 확인 → 모자란 곳만 AI → 저장) → 그룹 묶기 → 사람 승인(group_approve)에서 멈춤
+      <small>지금: 코드 함수가 순서를 돌림 · match, group은 registry 등록됨</small></div>
+    <div class="cap">에이전트 (LLM 호출)</div>
+    <div class="row">
+      <div class="ag"><span class="badge">등록됨</span><b>① 매칭 (브랜드 → 안경원)</b>카드마다 맞음 + 이유 + 인용<span class="fn">match · 제품 1 × 안경원 ≤10</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>② 그룹 묶기</b>비슷한 안경원 묶음 제안<span class="fn">group · stitch로 흔들림 줄임</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>③ 브랜드 고르기 (안경원 → 브랜드)</b><span class="fn">shop_picks</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>④ 브랜드·안경 추천</b>근거 값 필수<span class="fn">tasks.brands · 옛 tasks.shops는 match로 통합</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑤ 검수</b>이유가 근거로 뒷받침되나<span class="fn">match·group은 이미 호출</span></div>
+    </div>
+    <div class="arr"><span>↕</span><span>↕</span><span>↕</span><span>↕</span><span>↕</span></div>
+    <div class="data"><div class="cap">데이터 · 점수는 match_results.final 하나, 두 웹이 같이 읽음</div><div class="row">
+      <div class="db">제품 값 · 한도<small>무게 · 최소 주문 · 납기</small></div><div class="db">안경원 프로필 · 카드<small>찾는 안경 · 피하고 싶은 것</small></div><div class="db">매칭 결과<small>fit_by_want · final · 이유</small></div><div class="db">그룹 · 구성원<small>stable_key</small></div><div class="db">문의 이력<small>가산점의 근거</small></div></div></div>
+    <div class="arr"><span>↓</span></div>
+    <div class="tools"><div class="cap">코드 도구 (LLM 아님)</div><div class="grid">
+      <div class="tt">score_card<small>match.score · 가중치 1 / 0.85 / 0.7 [가설]</small></div>
+      <div class="tt">check_limits<small>match.limits · 무게·최소주문·납기</small></div>
+      <div class="tt">avoid_hits<small>피하고 싶은 것에 해당?</small></div>
+      <div class="tt">check_numbers<small>rules.bad_line · 이유 속 숫자</small></div>
+      <div class="tt">load_saved<small>input_hash로 저장본 재사용</small></div>
+      <div class="tt">stitch<small>group · 이어붙이기 · 옮기는 문턱 15점</small></div>
+      <div class="tt s3"><span class="badge">신규</span>get_history<small>문의 이력 조회를 AI가 호출</small></div>
+      <div class="tt s3"><span class="badge">신규</span>get_limits<small>제품 한도를 AI가 호출</small></div></div></div>
+    <div class="human">사람 확인: 점수와 이유를 보고 선택 · 그룹 승인</div>
+  </div>
+  <div class="leg"><span><i style="background:#e8f0ff;border:1.5px solid #6d93e8"></i>등록됨</span><span><i style="background:#fff6ec;border:1.5px dashed #e39a5c"></i>승격 필요</span><span><i style="background:#fff0f0;border:2px dotted #d9534f"></i>신규</span></div>
+  <div class="src">근거: match.py, group.py, shop_picks.py, tasks.py brands · shops (max_tool_calls는 모두 0, 도구 호출은 아직 없음)</div>
+</section>
+
+<!-- 4. 보내기 -->
+<section class="slide">
+  <h1>④ 맞춤 홍보 보내기: 세부 도면</h1>
+  <div class="note">고르기는 코드, 말은 AI, 발송은 사람이 승인한 뒤에만</div>
+  <div class="srv"><div class="t">서버 · 보내기 흐름 (/ai/group/catalog, /mail, /approve, /drafts, /sent, /ai/inquiry_digest)</div>
+    <div class="orch">오케스트레이터: promo.py (그룹 승인 → 카탈로그 → 메일 초안 → 승인 → 발송 기록) · 사람 확인 지점마다 멈춤
+      <small>지금: 코드 안 mail_approve 같은 지점에서 waiting_owner로 멈춤 (registry waits)</small></div>
+    <div class="cap">에이전트 (LLM 호출)</div>
+    <div class="row">
+      <div class="ag"><span class="badge">등록됨</span><b>① 홍보 기획</b>그룹의 주 카드가 메시지<span class="fn">promo_plan (kind=catalog)</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>② 메일</b>제목 · 인사 · 이유 한 줄 (안경원마다 병렬)<span class="fn">mail_plan</span></div>
+      <div class="ag s3"><span class="badge">신규</span><b>③ 검수 (메일)</b>없는 숫자 · 과장 · 근거<span class="fn">지금 mail_plan은 코드 검사만, 검수 AI 안 거침</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>④ 문의 초안 (안경원)</b><span class="fn">inquiry_draft</span></div>
+      <div class="ag"><span class="badge">등록됨</span><b>⑤ 문의 정리 (브랜드)</b>요약 · 의도 · 우선순위<span class="fn">inquiry_digest · 도구 3번</span></div>
+      <div class="ag s2"><span class="badge">승격</span><b>⑥ 판매처 글</b>안경원 외 판매처용<span class="fn">tasks.message</span></div>
+    </div>
+    <div class="arr"><span>↕</span><span>↕</span><span>↕</span><span>↕</span><span>↕</span><span>↕</span></div>
+    <div class="data"><div class="cap">데이터 · 안경원 이름·연락처는 AI 입력에 없음 (안경원 번호만)</div><div class="row">
+      <div class="db">카탈로그 문서<small>promo_docs · 그룹 스냅샷</small></div><div class="db">메일 초안<small>proposal_drafts</small></div><div class="db">보낸 제안 · 기록<small>proposals · 제품당 1번</small></div><div class="db">문의 · 정리 결과<small>의도(want_id) · 우선순위</small></div></div></div>
+    <div class="arr"><span>↓</span></div>
+    <div class="tools"><div class="cap">코드 도구 (LLM 아님)</div><div class="grid">
+      <div class="tt">plan_sections<small>카드마다 한 구역 · 맞음 60↑ · 카드당 2개</small></div>
+      <div class="tt">render_mail<small>제목·사진·모양 조립 · 스크립트 없음</small></div>
+      <div class="tt">save_drafts · approve<small>RPC · 승인은 사람만</small></div>
+      <div class="tt">mark_sent<small>보낸 기록 · 중복 막음</small></div>
+      <div class="tt s2"><span class="badge">웹</span>send_proposal<small>proposals insert (send_flow.js)</small></div>
+      <div class="tt s2"><span class="badge">웹</span>gmail_draft<small>임시보관함 · 보내기는 Gmail에서 사람</small></div>
+      <div class="tt">check_numbers<small>rules · 없는 숫자·과장</small></div>
+      <div class="tt s3"><span class="badge">신규</span>check_mail<small>mail_plan.check를 도구로</small></div></div></div>
+    <div class="human">사람 승인: 그룹 한 번에 승인해야 발송 · 서버는 메일을 직접 보내지 않음</div>
+  </div>
+  <div class="leg"><span><i style="background:#e8f0ff;border:1.5px solid #6d93e8"></i>등록됨</span><span><i style="background:#fff6ec;border:1.5px dashed #e39a5c"></i>승격 필요</span><span><i style="background:#fff0f0;border:2px dotted #d9534f"></i>신규</span></div>
+  <div class="src">근거: promo.py, mail_plan.py(review 호출 없음 확인), inquiry_digest.py, web/js/send_flow.js</div>
+</section>
+
+</body>
+</html>
