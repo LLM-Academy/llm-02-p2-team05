@@ -92,3 +92,9 @@
 .mb-need li small { color: var(--steel); }
 .mb-need li.on b { color: #2f6b45; }
 @media (max-width: 1100px) { .mb-grid { grid-template-columns: minmax(0, 1fr); } .mb-view { position: static; max-height: none; } }
+
+/* 브랜드관 소개: AI가 되묻는 칸 */
+.mb-q { margin: 12px 0; padding: 12px; border: 1px solid var(--line, #e3e3e3); border-radius: 10px; background: #fafafa; }
+.mb-q label { display: block; margin-bottom: 8px; }
+.mb-q input { width: 100%; box-sizing: border-box; }
+.mb-draft .ai-asked { margin: 8px 0; padding-left: 18px; color: #555; font-size: 13px; }

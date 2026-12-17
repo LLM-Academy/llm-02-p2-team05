@@ -1,7 +1,7 @@
 // 도매몰 브랜드관 소개: 안경원 사장님이 처음 보는 브랜드 이야기. 제품은 여기에 넣지 않고 "도매몰 상품 등록"에서 따로 올립니다.
 // 소개 글·눈여겨볼 강점·만드는 생각은 AI가 사실만으로 초안을 쓰고(서버 brand_intro), 연혁·공장·만드는 순서·품질은 대표가 적습니다 (brand_profile.js).
 // 올리기는 save_brand_profile (apps/server/sql/brand_profile_v1.sql). 이름·한 줄 소개·시작한 해는 제품을 올릴 때 함께 올라갑니다.
-const MB = { busy: false, draft: null, err: "", note: "", bad: "", done: "", up: false };
+const MB = { busy: false, draft: null, err: "", note: "", bad: "", done: "", up: false, asked: [], q: "" }; // asked/q: AI가 되물은 질문과 대표의 대답 (최대 2번)
 const MB_INTRO_MAX = 700;
 const mbHL = () => (Array.isArray(DB.brand.hl) ? DB.brand.hl.filter((x) => x?.title && x?.body) : []);
 const mbIntro = () => (typeof DB.brand.intro === "string" ? DB.brand.intro.trim() : "");
@@ -15,14 +15,21 @@ function mbFacts() {
 }
 async function mbAsk() {
   if (MB.busy || !AI.text) return;
-  MB.busy = true; MB.err = ""; MB.draft = null; mbPaint();
+  MB.busy = true; MB.err = ""; MB.draft = null; MB.q = ""; mbPaint();
   try {
     const strengths = (DB.brand.strengths && DB.brand.strengths !== "skip" ? labels(STRENGTHS, DB.brand.strengths).split(", ") : []).concat(DB.brand.own || []).filter(Boolean).slice(0, 10);
-    const r = await callAI("brand_intro", { facts: mbFacts(), strengths, frame: DB.frame || {}, products: DB.items.map((p) => p.a.name).filter(Boolean) });
+    const r = await callAI("brand_intro", { facts: mbFacts(), strengths, asked: MB.asked.slice(0, 2), frame: DB.frame || {}, products: DB.items.map((p) => p.a.name).filter(Boolean) });
     MB.draft = { ...r.out.draft, source: r.source };
+    MB.q = MB.asked.length < 2 ? r.out.question || "" : "";
     if (!MB.draft.intro && !MB.draft.philosophy?.length) MB.err = "쓸 수 있는 사실이 부족해 초안을 만들지 못했습니다. 브랜드 정보를 먼저 채워 주세요.";
   } catch (e) { MB.err = e.message; }
   MB.busy = false; mbPaint();
+}
+function mbAnswer() { // 되물음에 한 줄로 답하고 그 답을 넣어 다시 씁니다
+  const ans = ($("#mb-ans")?.value || "").trim().slice(0, 300);
+  if (!ans) { MB.err = "질문에 한 줄로 답해 주세요."; return mbPaint(); }
+  MB.asked.push({ q: MB.q, a: ans });
+  mbAsk();
 }
 function mbUse() {
   const d = MB.draft;
@@ -32,7 +39,7 @@ function mbUse() {
   DB.brand.hl = (d.highlights || []).map(({ title, body }) => ({ title, body }));
   if (d.philosophy?.length) DB.brand.philosophy = d.philosophy.join("\n");
   if (d.tagline && !mlBrandVal("motto")) DB.brand.motto = d.tagline;
-  MB.draft = null; MB.done = ""; save(); mbPaint();
+  MB.draft = null; MB.q = ""; MB.asked = []; MB.done = ""; save(); mbPaint();
 }
 
 /* 안경원 사장님이 보는 모양 (제품 없음) */
@@ -54,6 +61,8 @@ function mbGenHTML() {
     ${d.tagline ? `<p><b>한 줄</b> ${esc(d.tagline)}</p>` : ""}${d.intro ? `<p>${esc(d.intro)}</p>` : ""}
     ${d.philosophy?.length ? `<ul>${d.philosophy.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${d.highlights?.length ? `<ul class="mb-hl">${d.highlights.map((h) => `<li><b>${esc(h.title)}</b><span>${esc(h.body)}</span></li>`).join("")}</ul>` : ""}
+    ${MB.q && MB.asked.length < 2 ? `<div class="mb-q"><label for="mb-ans"><b>AI가 하나 물어봅니다</b> ${esc(MB.q)}</label><input id="mb-ans" maxlength="300" placeholder="한 줄로 답해 주세요"><p class="acts"><button type="button" class="main" data-mb="answer"${can ? "" : " disabled"}>답하고 다시 쓰기</button><button type="button" class="sub" data-mb="skipq">묻지 않고 이 초안 쓰기</button></p></div>` : ""}
+    ${MB.asked.length ? `<ul class="ai-asked">${MB.asked.map((a) => `<li><small>${esc(a.q)}</small> ${esc(a.a)}</li>`).join("")}</ul>` : ""}
     <p class="acts"><button type="button" class="main" data-mb="use">이 초안으로 채우기</button><button type="button" class="sub" data-mb="ask">다시 쓰기</button></p></div>` : "";
   return `<section class="mb-sec"><h2>1. AI로 브랜드 소개 쓰기</h2><p class="ml-hint">적어 둔 브랜드 정보만 근거로 소개 글, 눈여겨볼 강점, 만드는 생각을 씁니다. 없는 연도·숫자·제품 이야기는 쓰지 않습니다. 읽고 고친 뒤 올려 주세요.</p>
     ${MB.busy ? busyHTML("브랜드 정보를 읽고 소개를 쓰고 있습니다.") : ""}${MB.err ? `<p class="bf-err" role="alert">${esc(MB.err)}</p>` : ""}${AI.text ? "" : offHTML("text")}
@@ -109,6 +118,8 @@ function startMallBrand() {
     if (!b || !$(".mb-side")) return;
     const { mb, v } = b.dataset;
     if (mb === "ask") mbAsk();
+    if (mb === "answer") mbAnswer();
+    if (mb === "skipq") { MB.q = ""; mbPaint(); }
     if (mb === "use") mbUse();
     if (mb === "up") mbPublish();
     if (mb === "hl-drop") { DB.brand.hl = mbHL().filter((_, i) => i !== Number(v)); save(); MB.done = ""; mbPaint(); }
