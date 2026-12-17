@@ -154,7 +154,7 @@ const matchPicks = (p) => matchRows(p).filter((r) => r.fit !== "조건 다름")
   .map((r) => ({ ...r.x, fit: r.fit, why: r.reason || `${[...new Set([...r.same, ...r.crits.filter((c) => c.ok)].map((c) => c.name))].join(", ")} 맞음`, unknown: r.unknown }));
 
 function matchSend(p, id) {
-  if (!kvOk(p, "optician")) { matchNeed = id; return render(); }
+  if (!kvOk(p, "optician")) { flowKeep(p, [id]); matchNeed = id; return render(); } // 홍보물이 아직 없으면 만든 뒤에 보내도록 이 안경원을 기억
   DB.send = { ...sfNew([p], 3), shops: { [id]: [mlId(p)] } };
   look("send");
 }
@@ -204,12 +204,12 @@ function matchRowHTML(p, r, at) {
     : `<span class="mt-meter${r.matched && at < 3 ? " hi" : ""}" role="img" aria-label="맞는 정도 ${final}점"><span class="mt-track"><span class="mt-fill" style="width:${final}%"></span></span><b>${final}</b></span>`;
   const act = !r.matched ? `<span class="mt-no">맞는 조건 없음</span>`
     : sent ? `<span class="mt-no">보냄</span>`
-    : `<button type="button" class="main" data-mt="send" data-v="${id}">제안 메일 쓰기</button>`;
+    : "";
   return `<li class="mt-row${r.matched ? "" : " off"}"><div class="mt-top"><span class="mt-rank">${r.matched ? at + 1 : ""}</span><span class="mt-name"><strong>${esc(x.name)}</strong><small>${esc(x.what)}</small></span>
       ${meter}<span class="mt-short">${esc(short)}</span>
       <button type="button" class="mt-i" data-mt="why" data-v="${id}" aria-expanded="${open}" aria-label="${esc(x.name)} 매칭 이유">i</button>${act}</div>
     ${open ? matchWhyHTML(r) : ""}
-    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "승인하러 가기" : "만들고 승인하러 가기"}</button></div>` : ""}</li>`;
+    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>보낼 홍보물이 아직 없습니다. 만들고 나면 이 안경원에 바로 보낼 수 있게 기억해 둘게요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "상세페이지 승인하러 가기" : "상세페이지 만들기"}</button><button type="button" class="sub" data-sf="tocata" data-i="${i}">카탈로그 만들기</button></div>` : ""}</li>`;
 }
 
 function matchHTML() {
@@ -230,7 +230,9 @@ function matchHTML() {
   const i = DB.items.indexOf(p), onMall = !!p.mall && !p.mall.off;
   // 서버 점수는 도매몰에 올린 제품만 받습니다 (match_results). 안 올렸으면 올리러 가는 길을 보여 줍니다
   const mall = !demo && !onMall && !missing.length ? `<div class="mt-need" role="status"><p>먼저 도매몰에 올리면 서버 점수를 받습니다. 올리지 않아도 조건이 맞는 안경원은 볼 수 있습니다.</p><button type="button" class="sub" data-mt="mall" data-v="${i}">도매몰에 올리러 가기</button></div>` : "";
-  const nav = `<p class="acts mt-nav"><button type="button" class="link" data-look="pages">← 상세페이지</button>${kvOks(p).length ? `<button type="button" class="main" data-kv-send="${i}">이 제품 보내기</button>` : `<button type="button" class="link" data-kv="${i}:optician">상세페이지를 승인하면 보낼 수 있습니다</button>`}</p>`;
+  const nav = `<p class="acts mt-nav"><button type="button" class="link" data-item="${i}" data-to="info">← 제품 정보</button></p>`;
+  // 다음 단계: 홍보물 만들기 (상세페이지 또는 카탈로그). 만든 홍보물은 매칭된 안경원에 바로 보냅니다
+  const next = got && !matchBusy ? `<section class="flow-next" aria-label="다음에 할 일"><div><b>다음: 홍보물 만들기 → 홍보하기</b><span>맞는 안경원 ${matchRows(p).filter((r) => r.matched).length}곳을 기억해 둡니다. 카탈로그는 브랜드 전체 홍보물이고, 상세페이지는 고를 때만 함께 갑니다.</span></div><p class="acts"><button type="button" class="sub" data-flow="keep" data-sf="tocata" data-i="${i}">카탈로그 만들기</button><button type="button" class="sub" data-flow="keep" data-kv="${i}:optician" data-i="${i}">상세페이지 만들기</button><button type="button" class="main" data-flow="promote" data-keep data-i="${i}">홍보하기</button></p></section>` : "";
   const busy = (text) => `<div class="mt-busy" role="status">${matchPic(p, 240)}<p>${text}</p><span class="mt-prog" aria-hidden="true"><i></i></span></div>`;
   let body = pick ? `<div class="mt-bar">${pick}</div>` : "";
   if (matchBusy) body = busy(got ? "맞는 안경원을 다시 찾고 있어요" : `${name}에 맞는 안경원을 찾고 있어요`);
@@ -246,7 +248,7 @@ function matchHTML() {
     if (matchOpen) setTimeout(matchPlace);
   }
   return `<div class="wide mt">${head}${pfBackHTML()}${fake ? `<p class="tip">지금 나오는 안경원은 예시이며 실제 업체가 아닙니다.</p>` : ""}
-    ${nav}${need}${mall}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
+    ${nav}${need}${next}${mall}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
 }
 
 document.addEventListener("click", (e) => {

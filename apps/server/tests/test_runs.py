@@ -65,7 +65,7 @@ def test_run_is_not_ended_when_start_was_not_saved(runs, monkeypatch):
 
 def test_big_file_fetch_is_not_a_run_of_its_own(runs, monkeypatch):
     monkeypatch.setattr(supabase, "take_file", lambda token, path: b"hello")
-    monkeypatch.setattr(tasks, "read_files", lambda uploads, note: {"n": len(uploads)})
+    monkeypatch.setattr(tasks, "read_files", lambda uploads, note, brand=None: {"n": len(uploads)})
     path = "11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222"
     r = client.post("/ai/read", data={"paths": [path], "names": ["a.txt"]}, headers=AUTH)
     assert r.status_code == 200

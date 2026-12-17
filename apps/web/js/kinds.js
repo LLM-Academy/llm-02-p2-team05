@@ -46,7 +46,7 @@ function dtGroupHTML(busy) {
 // 착용 사진: 여러 장 올리거나 AI로 한 장씩 더합니다. 모든 그룹이 함께 씁니다
 function dtWearHTML(busy) {
   const xs = S.extra.map((x, i) => [x, i]).filter(([x]) => x.kind === "wear" || x.kind === "mood"), full = S.extra.length >= MAX_EXTRA;
-  return `<section class="cat-sec" aria-label="착용 사진"><h2>착용 사진 <small>${xs.length ? `${xs.length}장 넣음` : "여러 장 넣을 수 있습니다"}</small></h2>
+  return `<section class="cat-sec" aria-label="추가로 넣을 자료"><h2>추가로 넣을 자료 <small>${xs.length ? `${xs.length}장 넣음` : "사진을 더 넣을 수 있습니다"}</small></h2>
     ${xs.length ? `<ul class="cat-wearlist">${xs.map(([x, i], k) => `<li><img src="${esc(x.src)}" alt="착용 사진 ${k + 1}"><p><small>${x.ai ? "AI" : "올린 사진"}</small><button type="button" class="link" data-dt-drop="${i}" aria-label="착용 사진 ${k + 1} 지우기"${busy ? " disabled" : ""}>지우기</button></p></li>`).join("")}</ul>` : ""}
     <p class="acts"><button type="button" class="sub" data-dt="wear-add"${full || busy ? " disabled" : ""}>사진 여러 장 올리기</button><button type="button" class="sub" data-dt="wear-make"${AI.image && !demo && !full && !busy ? "" : " disabled"}>AI로 한 장 만들기</button></p>
     <p class="cat-note">추가 사진은 모두 더해 ${S.extra.length}/${MAX_EXTRA}장입니다. 사진이 바뀌면 승인을 다시 받습니다.</p></section>`;
@@ -101,14 +101,14 @@ function detailHTML() {
   queueMicrotask(dtPaint);
   return `<div class="wide mn cat dt"><div class="head"><h1>상세페이지</h1><span class="acts"><button type="button" class="link" data-look="pages">← 상세페이지 목록</button>${pick}</span></div>${kvSwitchHTML()}
     <div class="cat cat-two"><section class="cat-view" aria-label="미리보기">
-        <div class="cat-bar"><h2>미리보기 <small>${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="sub" data-look="cata">카탈로그 만들기</button><button type="button" class="sub" data-mt="go" data-v="${mlId(S)}">안경원 매칭</button><button type="button" class="sub" data-kv-send="${i}" data-way="mail">메일로 보내기</button><button type="button" class="main" data-kv-send="${i}" data-way="web">안경원 웹으로 보내기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
+        <div class="cat-bar"><h2>미리보기 <small>${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="main" data-mt="mall" data-v="${i}">안경원 웹에 올리기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
         ${dtStepsHTML()}${errHTML("copy")}${errHTML("design")}
         <div class="dt-view"><div class="dt-paper" inert></div></div></section>
       <div class="cat-set dt-set">
         <section class="cat-sec"><button type="button" class="main" data-dt="ai"${AI.text && !demo && !busy ? "" : " disabled"}>${busy ? "만드는 중" : S.look ? "AI로 다시 생성하기" : "AI 생성하기"}</button>
           <label class="cat-f"><span>원하는 느낌 (선택)</span><input data-pgnote value="${esc(pgNote)}" placeholder="예: 고급스럽게"></label>
           ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}</section>
-        ${dtGroupHTML(busy)}${dtWearHTML(busy)}${dtCopyHTML()}
+        ${dtGroupHTML(busy)}${dtCopyHTML()}${dtWearHTML(busy)}
         <section class="cat-sec"><h2>담긴 제품 정보</h2><dl class="cat-info">${specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
           <button type="button" class="link" data-open="name">제품 정보 고치기</button></section>
       </div></div></div>`;
@@ -156,7 +156,7 @@ const bestKind = () => ONLY_KIND;
 // 상세페이지 위쪽: 만든 유형을 눌러 바꿔 보고, 새 유형을 더합니다
 function kvSwitchHTML() {
   const made = kvMade(S), waiting = (k) => KV_Q.of === S && KV_Q.rest.includes(k);
-  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>상세페이지</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}<button type="button" data-kv-cata><b>카탈로그</b><small>${kvCataState()}</small></button>${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}</div>`;
+  return `<div class="kv-sw" role="group" aria-label="보는 상세페이지">${made.map((k) => `<button type="button" data-kv-tab="${k}" aria-pressed="${k === S.kind}"><b>상세페이지</b><small>${waiting(k) ? "만들 차례를 기다림" : kvOk(S, k) ? "승인함" : "승인 전"}</small></button>`).join("")}${made.length < KINDS.length ? `<button type="button" data-kv-add>+ 유형 더하기</button>` : ""}</div>`;
 }
 
 document.addEventListener("click", (e) => {

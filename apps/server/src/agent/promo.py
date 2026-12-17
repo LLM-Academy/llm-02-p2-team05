@@ -1,25 +1,20 @@
-"""그룹 단위 카탈로그(A5~A8)와 맞춤 메일(C3)을 만들어 저장하는 부르는 쪽. 설계: docs/agent/20261215_agent_master_v7.md 3-3, 3-5, 10절 10·11단계,
+"""그룹 단위 카탈로그를 만들어 저장하는 부르는 쪽 (맞춤 메일 기능은 뺌). 설계: docs/agent/20261215_agent_master_v7.md 3-3, 3-5, 10절 10·11단계,
 docs/agent/20261216_shop_grouping_ops_v1.md 4절.
 
 흐름 (그룹 하나 기준, 사람이 누르는 곳은 ◆)
   ◆그룹 승인(F5) → catalog(): A5 홍보 기획(kind=catalog, **그룹의 주 카드가 메시지**) → 디자인·글(tasks.catalog, 기획안을 따름) → promo_docs 저장(그룹 스냅샷 굳힘)
-  ◆카탈로그 승인(approve) → mail(): 안경원마다 병렬로 C3 mail_plan → 카드마다 한 구역, 맞는 제품 없는 카드는 뺌 → proposal_drafts 저장
-  ◆메일 한 번에 승인(approve) → 웹이 보냄(임시보관함·proposals) → mark_sent()
+  ◆카탈로그 승인(approve) → 보내기는 웹의 "안경원에 보내기"가 함
 PDF는 웹의 "PDF로 저장·인쇄"(웹 카탈로그 링크 화면)로 만듭니다. 서버는 PDF 파일을 만들지 않습니다.
 안경원 이름·연락처는 AI 입력에도 응답에도 없습니다 (안경원 번호만).
 """
 
-import contextvars
 import os
-from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import HTTPException
 
 from src import supabase
-from src.agent import mail_plan, promo_plan, registry, tasks
+from src.agent import promo_maker, registry, tasks
 
-MAX_SHOPS = 40  # 한 번에 메일을 만드는 안경원 수 (호출은 안경원마다 AI 1번)
-WORKERS = 6
 MATERIAL = {"titanium": "티타늄", "acetate": "아세테이트", "metal": "금속", "soft": "유연 소재"}
 
 
@@ -128,57 +123,28 @@ def catalog(token: str, group_id: str, brand: dict[str, str], note: str = "", *,
     g = inputs["group"]
     facts = {f"제품 {i + 1} {k}": v for i, p in enumerate(prods) for k, v in facts_of(p).items()}
     facts["주 카드"] = card["label"]
-    plan = registry.run_agent("promo_plan", promo_plan.In(kind="catalog", facts=facts, group={"label": g["label"], "trait": g.get("trait") or "", "lead_card": card, "products": [p["name"] for p in prods]}),
-                              token=token, subject={"kind": "group", "id": group_id}, request_id=request_id)
-    brief = (plan.out or {}).get("brief") or {}
-    group = {"label": str(g.get("label") or ""), "trait": str(g.get("trait") or ""), "lead_product": str(prods[0]["name"])}
-    if group["label"] == card["label"]:  # 카드가 없어 그룹 이름이 메시지가 된 경우: 이름을 글에서 빼는 검사를 하지 않습니다
-        group.pop("label")
-    text = tasks.catalog(brand, [facts_of(p) | {"name": str(p["name"])} for p in prods], note, brief=brief, group=group)
-    doc = {"brief_message": brief.get("message", ""), "lead_card": card["label"], "product_ids": [str(p["id"]) for p in prods], "text": {k: text[k] for k in ("collection", "intro", "brand_line", "features", "wear", "lines")}, "design": text["design"]}
+    group = {"lead_product": str(prods[0]["name"])}
+    inner = {"label": str(g.get("label") or ""), "trait": str(g.get("trait") or ""), **group}
+    if inner["label"] == card["label"]:  # 카드가 없어 그룹 이름이 메시지가 된 경우: 이름을 글에서 빼는 검사를 하지 않습니다
+        inner.pop("label")
+    made = registry.run_agent("promo_maker", promo_maker.In(
+        kind="catalog", facts=facts, brand=brand, products=[facts_of(p) | {"name": str(p["name"])} for p in prods], note=note,
+        group={"label": g["label"], "trait": g.get("trait") or "", "lead_card": card, "products": [p["name"] for p in prods], "inner": inner}),
+        token=token, subject={"kind": "group", "id": group_id}, request_id=request_id)
+    out = made.out or {}
+    brief = out.get("brief") or {}
+    text = ((out.get("copy") or {}).get("copy")) or {}
+    design = (out.get("design") or {}).get("design")
+    if not design or not text:  # 글이나 디자인 갈래가 실패: 저장하지 않고 이유를 알림 (반쪽 카탈로그를 승인하게 두지 않음)
+        why = "; ".join(f"{k}: {v.get('error')}" for k, v in (out.get("lanes") or {}).items() if not v.get("ok")) or "AI가 만들지 못했습니다"
+        raise HTTPException(503, f"카탈로그를 다 만들지 못했습니다 ({why}). 다시 해 주세요.")
+    doc = {"brief_message": brief.get("message", ""), "lead_card": card["label"], "product_ids": [str(p["id"]) for p in prods],
+           "text": {k: text.get(k, "" if k in ("collection", "intro", "brand_line", "wear") else []) for k in ("collection", "intro", "brand_line", "features", "wear", "lines")}, "design": design}
     saved = supabase.rpc_json(token, "save_promo_doc", {"p_group": group_id, "p_lead_product": g.get("lead_product_id"), "p_brief": brief, "p_doc": doc})
-    return {"id": saved["id"], "brief": brief, "doc": doc, "source": plan.source, "group_snapshot": saved.get("group_snapshot")}
-
-
-def _mail_one(inp: mail_plan.In, token: str, request_id: str | None) -> dict:
-    res = registry.run_agent("mail_plan", inp, token=token, subject={"kind": "shop", "id": inp.shop_id}, request_id=request_id, waits="mail_approve")
-    plan = (res.out or {}).get("plan") or mail_plan.by_rule(inp)["plan"]
-    return {"shop_id": inp.shop_id, "source": res.source if res.source == "ai" else "fallback", "sections": inp.sections, "plan": plan, **mail_plan.render(inp, plan)}
-
-
-def mail(token: str, group_id: str, doc_id: str, brand_name: str, catalog_link: str = "", *, request_id: str | None = None) -> dict:
-    """안경원마다 병렬로 맞춤 메일 초안을 만들어 저장합니다. 맞는 제품이 하나도 없는 안경원은 초안을 만들지 않고 skipped에 이유를 적습니다."""
-    inputs = _inputs(token, group_id)
-    products = {str(p["id"]): mail_plan.Prod(id=str(p["id"]), name=str(p.get("name") or ""), facts={k: v for k, v in facts_of(p).items() if k != "이름"}, image=photo_url(str(p.get("image") or ""))) for p in inputs.get("products") or []}
-    wants, sent = wants_by_shop(inputs), {}
-    for s in inputs.get("sent") or []:
-        sent.setdefault(str(s["shop_id"]), set()).add(str(s["item_key"]))
-    shops = [str(s) for s in inputs.get("members") or []][:MAX_SHOPS]
-    jobs, skipped = [], []
-    for sid in shops:
-        mine = [m for m in inputs.get("matches") or [] if str(m.get("shop_id")) == sid]
-        sections = mail_plan.plan_sections(wants.get(sid, []), mine, products, sent.get(sid, set()))
-        if sections:
-            jobs.append(mail_plan.In(brand=brand_name, shop_id=sid, sections=sections, catalog_link=catalog_link))
-        else:
-            skipped.append({"shop_id": sid, "reason": "맞는 제품이 없음"})
-    if not jobs:
-        return {"doc_id": doc_id, "drafts": [], "skipped": skipped}
-    with ThreadPoolExecutor(max_workers=min(WORKERS, len(jobs))) as pool:  # 안경원마다 병렬
-        drafts = list(pool.map(lambda j: contextvars.copy_context().run(_mail_one, j, token, request_id), jobs))
-    rows = [{"shop_id": d["shop_id"], "subject": d["subject"], "body_text": d["body_text"], "body_html": d["body_html"], "source": d["source"],
-             "sections": [{"want_id": s.want_id, "label": s.label, "products": [{"id": p.id, "name": p.name} for p in s.products], "why": d["plan"]["whys"].get(s.want_id, "")} for s in d["sections"]]} for d in drafts]
-    saved = supabase.rpc_json(token, "save_proposal_drafts", {"p_doc": doc_id, "p_rows": rows})
-    return {"doc_id": doc_id, "drafts": [{k: r[k] for k in ("shop_id", "subject", "body_text", "source", "sections")} for r in rows], "ids": saved.get("ids", []), "skipped": skipped}
+    return {"id": saved["id"], "brief": brief, "doc": doc, "source": made.source, "plan": out.get("plan"), "critic": out.get("critic"), "tools": out.get("tools"), "group_snapshot": saved.get("group_snapshot")}
 
 
 def approve(token: str, doc_id: str, what: str) -> dict:
     return supabase.rpc_json(token, "approve_promo", {"p_doc": doc_id, "p_what": what})
 
 
-def drafts(token: str, doc_id: str) -> dict:
-    return {"drafts": supabase.rpc_json(token, "promo_drafts_of", {"p_doc": doc_id})}
-
-
-def mark_sent(token: str, ids: list[str]) -> dict:
-    return {"sent": supabase.rpc_json(token, "mark_drafts_sent", {"p_ids": ids})}

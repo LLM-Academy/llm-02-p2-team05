@@ -142,6 +142,7 @@ class Ctx:
     rows: list[dict] = field(default_factory=list)
     problems: list[rules.Problem] = field(default_factory=list)  # 다시 돌 때 지난번에 걸린 이유 (처음엔 빈 목록)
     attempt: int = 1
+    token: str = ""  # 하위 에이전트를 부를 때 같은 기록 주인으로 이어 가기 위해
     _seen: set = field(default_factory=set)
     _tools: int = 0
 
@@ -219,7 +220,7 @@ def run_agent(name: str, raw: dict | BaseModel, *, token: str = "", subject: dic
     run_id = str(uuid.uuid4())
     started = supabase.agent_run_start(token, run_id, name, graph=agent.graph, subject=subject, suggested_by=suggested_by or "user",
                                        actor_role=agent.role, request_id=request_id)
-    ctx = Ctx(agent, run_id)
+    ctx = Ctx(agent, run_id, token=token)
     ctx.step("code", input=inp)
     if started:
         _record_prompt(token, agent)

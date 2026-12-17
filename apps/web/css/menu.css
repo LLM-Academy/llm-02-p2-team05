@@ -12,7 +12,6 @@
 .mg-set > p { margin: 2px 0 6px; padding: 0 12px 0 44px; font-size: 15px; line-height: 1.45; color: #525557; word-break: keep-all; }
 .mg-must { flex: none; padding: 1px 7px; border-radius: 4px; background: #51626f; color: #fff; font-size: 14px; font-style: normal; font-weight: 700; }
 .side nav .mg-out { margin-top: 10px; color: var(--steel); }
-@media (min-width: 821px) { body:has(.side:not([hidden])):not(.side-off) { grid-template-columns: 336px minmax(0, 1fr); } .side nav { width: 300px; } }
 /* 수정 화면에서 펼치는 메뉴 */
 #float-menu .mg-set { border-top-color: #d5dadd; }
 #float-menu .mg-set :is(h2, button, strong) { color: #14181b; }
@@ -431,3 +430,39 @@
 #float-menu .mg-group + .mg-group { margin-top: 14px; }
 .side nav .mg-sublabel, #float-menu .mg-sublabel { margin: 10px 0 0; padding: 0 14px 0 26px; font-size: 13px; font-weight: 600; color: #6b7378; }
 @media (max-width: 820px) { .side nav .mg-sublabel { display: none; } }
+
+/* 왼쪽 카테고리 (안경원 웹과 같은 모양): 제목 "카테고리", 굵은 묶음 이름, 글자 메뉴, 묶음 사이 줄. 아이콘은 숨깁니다 */
+.side .cat-h { display: none; }
+@media (min-width: 821px) {
+  .side { padding: 14px 14px 10px; }
+  .side .cat-h { display: block; margin: 0 0 8px 14px; font-size: 18px; font-weight: 700; color: #14181b; }
+  .side nav svg { display: none; }
+  .side nav .mg-group { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e4e9ed; }
+  .side nav .mg-group:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+  .side nav .mg-group + .mg-group { margin-top: 0; }
+  .side nav .mg-glabel { margin: 0 0 2px; padding: 0 14px; font-size: 16px; font-weight: 800; color: #14181b; }
+  .side nav .mg-group .mg-kids { display: grid; gap: 0; }
+  .side nav { min-height: 0; height: auto; flex: none; }
+  .side nav .mg-group .mg-sub { min-height: 0; padding: 3px 14px 3px 26px; border-radius: 4px; font-size: 15px; font-weight: 500; color: #3a4248; }
+  .side nav .mg-group .mg-sub[aria-current] { font-weight: 700; }
+  .side nav .mg-sublabel { margin: 4px 0 0; padding: 0 14px 0 26px; font-size: 13px; font-weight: 600; color: #6b7378; }
+}
+
+/* 카테고리는 스크롤 없이 화면에 모두 펼칩니다 */
+@media (min-width: 821px) {
+  .side, .side nav { overflow: visible; }
+}
+/* 가로 화면에서는 위쪽 머리글을 전체 폭 검은 띠로 둡니다 (첫 화면은 떠 있는 머리글이라 여기서 끔) */
+@media (min-width: 821px) {
+  body:has(.side:not([hidden])) .top { position: static !important; right: auto !important; inset: auto !important; z-index: auto; background: #14181b !important; color: #fff; }
+}
+/* 카테고리 색은 화면 배경을 따릅니다 (studio.js paintSide가 배경색을 넣고, 어두우면 .side-dark로 글자를 밝게) */
+@media (min-width: 821px) {
+  .side.side-dark { color: #fff; border-right-color: #2a3035; }
+  .side.side-dark .cat-h, .side.side-dark nav .mg-glabel { color: #fff; }
+  .side.side-dark nav .mg-group { border-bottom-color: #2a3035; }
+  .side.side-dark nav .mg-group .mg-sub { color: #d5dadd; }
+  .side.side-dark nav .mg-group .mg-sub[aria-current] { background: #2a3035; color: #fff; }
+  .side.side-dark nav button:hover:not([aria-current]) { background: #1f2427; }
+  .side.side-dark nav .mg-sublabel { color: #9aa3a8; }
+}

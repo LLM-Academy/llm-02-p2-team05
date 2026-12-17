@@ -1,10 +1,11 @@
 """AI마다 하는 일. 기획: docs/agent/20261211_agent_architecture_v1.md"""
 
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 from src.agent import files as docs
-from src.agent import llm, rules
+from src.agent import llm, rules, scout
 from src.agent.review import review
 
 FOUND = {"key": rules.PRODUCT, "value": "화면에서 쓰는 값", "quote": "이 값을 찾은 원문 그대로. 사진에서 봤으면 빈칸"}
@@ -12,11 +13,11 @@ BRAND_FOUND = {**FOUND, "key": rules.BRAND}
 LINE = {"en": "짧은 영어 단어나 구 (예: Titanium). 영어 문장은 쓰지 않음", "ko": "한국인에게 쓰는 홍보 문장 (한국어)", "evidence": ["근거가 된 facts의 이름"]}
 
 
-def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
+def read_files(uploads: list[tuple[str, bytes]], note: str, brand: dict[str, str] | None = None) -> dict:
     """제품 AI·브랜드 AI: 파일과 글에서 정보를 찾아 칸을 채웁니다.
 
     파일마다 따로 AI에 묻고 따로 검수한 뒤(한 번에 다 보내면 길고 헷갈림), 마지막에 전체를 모아 같은 제품은 합치고 겹치는 브랜드 칸은 하나로 고릅니다."""
-    info, sources = [], []  # sources: 따로 읽을 덩어리 (붙여 넣은 글 1개 + 파일마다 1개)
+    info, sources, images = [], [], {}  # sources: 따로 읽을 덩어리 (붙여 넣은 글 1개 + 파일마다 1개)
     if note.strip():
         sources.append({"label": "붙여 넣은 글", "texts": [note], "parts": []})
     for i, (name, data) in enumerate(uploads):
@@ -26,7 +27,11 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
             info.append({"name": name, "error": str(e)})
             continue
         info.append({"name": name, "kind": kind})
+        if kind == "photo":
+            images[str(i + 1)] = data  # 크게 보기(view_file) 도구가 원본에서 잘라 봅니다
         parts = [{"text": f"파일 {i + 1} ({kind})"}, llm.image_part(raw, "image/jpeg" if kind == "photo" else "application/pdf")] if raw else []
+        if not parts and (nat := docs.native(name, data)):  # 워드·PPT·엑셀: AI가 원본을 직접 읽음. 변환한 글은 인용 대조용으로만 남김
+            parts = [{"text": f"파일 {i + 1} ({kind})"}, llm.image_part(nat[1], nat[0])]
         if text or parts:
             sources.append({"label": name, "texts": [text] if text else [], "parts": parts})
     # 연락받을 이메일은 AI에 보내지 않고(가림) 글에서 바로 찾습니다.
@@ -34,20 +39,99 @@ def read_files(uploads: list[tuple[str, bytes]], note: str) -> dict:
     if not sources:
         return {"files": info, "products": [], "brand": [], "glasses": [], "email": email}
     results = [_read_one(s, info) for s in sources]
-    products, brand, conflicts = _merge(results)
-    return {"files": info, "products": products, "brand": brand, "glasses": [g for r in results for g in r["glasses"]],
+    products, brand_found, conflicts = _merge(results)
+    products, found_brand, filled = _fill_gaps(products, brand_found, [t for s in sources for t in s["texts"]], images, brand)
+    conflicts += _brand_conflicts(found_brand, brand)
+    return {"filled": filled, "files": info, "products": products, "brand": found_brand, "glasses": [g for r in results for g in r["glasses"]],
             "dropped": [d for r in results for d in r["dropped"]], "checked": all(r["checked"] for r in results),
             "conflicts": conflicts, "email": email}
+
+
+FILL_PRODUCT = ("material", "weight", "size", "moq", "lead")  # 거래를 정할 때 먼저 보는 칸. 첫 읽기에서 빠졌으면 다시 찾아 봅니다
+FILL_BRAND = ("story", "year", "strengths")
+FILL_ROUNDS = 2
+
+
+def _brand_conflicts(read: list[dict], known: dict[str, str] | None) -> list[dict]:
+    """이미 적어 둔 브랜드 값과 이번에 읽은 값이 다르면 알립니다 (코드가 비교, 덮어쓰지 않음)."""
+    same = lambda v: re.sub(r"\s+", "", str(v)).lower()
+    return [{"key": f["key"], "kept": str(known[f["key"]]), "other": f["value"]} for f in read if known and known.get(f["key"]) and same(known[f["key"]]) != same(f["value"])]
+
+
+def _fill_gaps(products: list[list[dict]], brand: list[dict], texts: list[str], images: dict | None = None, known: dict[str, str] | None = None) -> tuple[list[list[dict]], list[dict], list[dict]]:
+    """빈 칸 다시 찾기 (읽기 에이전트의 도구 사용): 첫 읽기에서 빈 칸이 있으면 AI가 도구로 되짚어 채웁니다.
+    도구: search_source(원문에서 줄 찾기), view_file(사진 한 부분 크게 보기), search_brand(이미 적어 둔 브랜드 값 찾기).
+    뼈대(읽기→검수)는 그대로입니다. 글에서 찾은 값은 원문 인용이 코드 검사(in_source·clean_value)를 통과해야 들어가고,
+    사진에서 본 값은 sure=False로 표시한 뒤 검수 AI가 그 그림으로 확인합니다. 실패해도 첫 읽기 결과는 그대로."""
+    from src.agent import tools  # 순환 import 방지
+    source = rules.mask("\n\n".join(texts))
+    gaps = [{"target": n, "key": k} for n, p in enumerate(products) for k in FILL_PRODUCT if k not in {f["key"] for f in p}] + \
+           [{"target": "brand", "key": k} for k in FILL_BRAND if k not in {f["key"] for f in brand}]
+    if not (source.strip() or images) or not gaps:
+        return products, brand, []
+    allowed = ({"search_source"} if source.strip() else set()) | ({"view_file"} if images else set()) | ({"search_brand"} if known else set())
+    box = tools.Toolbox({"source": [source], "images": images or {}, "brand": known or {}, "products": []}, allowed=allowed)
+    found, fields = [], []
+    shape = {"calls": [{"tool": tuple(sorted(allowed)), "query": "찾을 내용 (search_*일 때)", "k": "개수 (숫자 글자, 선택)", "file": "파일 번호 (view_file일 때)", "region": "x0,y0,x1,y1 퍼센트 (view_file일 때)"}], "done": bool,
+             "fields": [{"target": "brand 또는 제품 번호", "key": "칸 이름", "value": "값", "quote": "원문 그대로 (사진에서 본 값은 빈칸)"}]}
+    try:
+        for rnd in range(1, FILL_ROUNDS + 1):
+            views = [llm.image_part(v, "image/jpeg") for v in box.ctx.get("views", [])]
+            out = llm.ask("read_fill", {"gaps": gaps[:24], "tools": tools.catalog_for_planner(allowed), "found": found, "round": rnd}, shape, parts=views or None)
+            calls = [] if rnd == FILL_ROUNDS else (out.get("calls") or [])[:3]
+            scout.run_tools(box, calls, found)
+            if out.get("done") or not calls:
+                fields = out.get("fields") or []
+                break
+    except llm.AIError:
+        return products, brand, []
+    seen = bool(box.ctx.get("views"))
+    got = []
+    for f in fields[:24]:
+        target, key, quote = str(f.get("target")), f.get("key"), str(f.get("quote") or "").strip()
+        into = brand if target == "brand" else products[int(target)] if target.isdigit() and int(target) < len(products) else None
+        allow = rules.BRAND if target == "brand" else rules.PRODUCT
+        if into is None or key not in allow or {"target": "brand" if target == "brand" else int(target), "key": key} not in gaps:
+            continue
+        value = rules.clean_value(key, f.get("value"))
+        if value is None:
+            continue
+        sure = bool(quote) and rules.in_source(quote, source)
+        if quote and not sure:  # 원문에 없는 인용은 지어낸 것
+            continue
+        if not quote and not seen:  # 인용도 확대 그림도 없는 값은 근거가 없음
+            continue
+        got.append((into, {"key": key, "value": value, "quote": quote if sure else "", "sure": sure}, target))
+    if not got:
+        return products, brand, []
+    if any(not f["sure"] for _, f, _ in got):  # 사진에서 본 값은 검수 AI가 확대 그림으로 확인
+        views = [llm.image_part(v, "image/jpeg") for v in box.ctx.get("views", [])]
+        rows = [{"key": f["key"], "value": f["value"], "quote": f["quote"]} for _, f, _ in got]
+        bad, _ = review("read_files", {"원문": source[:8000]}, rows, how="인용이 있으면 원문에 있는지, 인용이 없으면 함께 보낸 확대 그림에 그 값이 보이는지만 봅니다.", parts=views or None)
+        got = [x for i, x in enumerate(got) if i not in bad]
+    filled = []
+    for into, f, target in got:
+        into.append(f)
+        filled.append({"target": target, "key": f["key"], "value": f["value"], "quote": f["quote"]})
+    return products, brand, filled
 
 
 def _read_one(src: dict, info: list) -> dict:
     """덩어리 하나를 읽고 검수합니다."""
     parts = src["parts"]
     source = rules.mask("\n\n".join(src["texts"]))
-    out = llm.ask("read_files", {"text": source}, {
+    shape = {
         "products": [{"fields": [FOUND]}], "brand": [BRAND_FOUND],
         "glasses": [{"file": "안경 제품 사진인 파일 번호 (숫자)", "view": ("front", "a45", "side", "zoom", "wear")}],
-    }, parts=parts)
+    }
+    try:
+        out = llm.ask("read_files", {"text": source}, shape, parts=parts)
+    except llm.AIError:
+        if not (src["texts"] and parts):
+            raise
+        parts = []  # 원본을 AI가 못 받으면(형식 미지원 등) 글로 바꾼 것으로 다시 읽음
+        out = llm.ask("read_files", {"text": source}, shape)
+    strict = bool(src["texts"])  # 인용을 댈 글이 있으면 원문에 없는 값은 지어낸 것
 
     def keep(fields, allowed):
         got = {}
@@ -57,7 +141,7 @@ def _read_one(src: dict, info: list) -> dict:
             if value is None or key in got:
                 continue
             sure = rules.in_source(quote, source)
-            if not sure and not parts:  # 글만 올렸는데 원문에 없으면 지어낸 것
+            if not sure and strict:  # 인용을 댈 글이 있는데 원문에 없으면 지어낸 것
                 continue
             got[key] = {"key": key, "value": value, "quote": quote if sure else "", "sure": sure}
         return list(got.values())
@@ -567,20 +651,23 @@ def mark_blocks(html: str, order: list[str] | None = None) -> str:
 
 def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None = None,
            slots: dict[str, str] | None = None, photos: dict[str, str] | None = None, photo: bytes | None = None,
-           brief: dict | None = None, frame: dict | None = None, analysis: dict | None = None) -> dict:
+           brief: dict | None = None, frame: dict | None = None, analysis: dict | None = None, fresh: dict | None = None) -> dict:
     """디자인 AI: 상세페이지의 HTML과 CSS, 그리고 카탈로그와 링크에 쓸 색과 글꼴.
+
+    fresh({direction, refs})가 있으면 틀을 고르지 않고 참고자료로 처음부터 새로 설계합니다 (promo_maker).
 
     틀을 하나 골라 그 틀 파일(ref)을 함께 보내고, AI는 그 틀을 이 제품에 맞게 고쳐 씁니다.
     HTML을 쓸 수 없으면 css와 html을 비워 돌려주고, 화면은 색과 글꼴만 바꿉니다."""
     parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
-    key = pick_template(facts, shop, note, now, parts)
+    key = "" if fresh else pick_template(facts, shop, note, now, parts)
     llm.tell("template", tpl=key)
     shape = {"plan": "디자인 계획. 세 문장 안쪽", "css": "CSS", "html": "section으로 이루어진 HTML", **LOOK,
              "why": "이유 한 문장", "missed": "못 들어준 요청과 이유. 없으면 빈칸"}
-    data = {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {}, "now": now or None, "ref": template(key)}
+    data = {"facts": facts, "shop": shop, "note": note, "slots": slots or {}, "photos": photos or {}, "now": now or None}
+    data |= {"direction": rules.mask(str(fresh.get("direction") or "")), "refs": fresh.get("refs") or []} if fresh else {"ref": template(key)}
     if brief or frame or analysis:  # 기획안(A5)·공통 틀(A4)·사진 분석(A3)이 있으면 그 구역 순서와 분위기를 따름. 없으면 예전과 같음
         data |= rules.mask_all({"brief": brief or {}, "frame": frame or {}, "analysis": analysis or {}})
-    out = llm.ask("design", data, shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
+    out = llm.ask("design_fresh" if fresh else "design", data, shape, parts=parts, good=lambda x: not rules.bad_page(str(x["css"]), str(x["html"])))
     for k, v in LOOK.items():
         if out[k] not in v if isinstance(v, tuple) else not re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k])):
             raise llm.AIError("디자인을 만들지 못했습니다. 다시 해 주세요.")
@@ -590,7 +677,7 @@ def design(facts: dict[str, str], shop: dict, note: str = "", now: dict | None =
     # 검수: 페이지에 보이는 글. HTML은 고치지 않고, 걸린 글을 알려 대표님이 고치게 합니다.
     texts = page_texts(html)
     bad, checked = review("design", {**facts, "shop": str(shop), "slots": str(slots or {})}, [{"text": x} for x in texts])
-    result = {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html else "",
+    result = {"look": {k: out[k] for k in LOOK}, "css": css, "html": mark_template(html, key) if html and key else html,
               "why": str(out["why"])[:120], "missed": missed, "tpl": key,
               "dropped": [{"text": texts[n], "why": why} for n, why in bad.items()], "checked": checked}
     if brief and result["html"]:  # 구역 표기: 기획안이 있을 때만 (편집기 구역 모드, v7 6-3 (a))
@@ -739,3 +826,97 @@ def catalog(brand: dict[str, str], products: list[dict[str, str]], note: str = "
     got["lines"] = {k: v for k, v in got["lines"].items() if f"{k}: {v}" not in gone}
     return {**got, "design": {"tpl": tpl, "colors": colors, "layout": catalog_layout(out), "why": str(out["why"]).strip()[:120]},
             "dropped": [{"text": rows[n]["text"], "why": why} for n, why in bad.items()], "checked": checked}
+
+
+# ---- 카탈로그 처음부터 새로 설계 (promo_maker). 쪽 HTML은 AI가 짜고, 글·사진은 칸 이름만 달아 화면이 채웁니다 ----
+CF_FIXED = {"title", "motto", "story", "year", "strengths", "email", "end", "collection", "intro", "brand_line", "wear", "feature1", "feature2", "feature3"}
+CF_PRODUCT = ("name", "line", "shape", "material", "size", "weight", "colors", "moq", "lead", "sample", "price")
+CF_VOID = {"img", "br", "hr", "input", "meta", "link", "source", "wbr"}
+
+
+class _Literal(HTMLParser):
+    """data-slot 칸 밖에 직접 쓴 글을 모읍니다."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.found = [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in CF_VOID:
+            self.stack.append(any(k == "data-slot" for k, _ in attrs) or bool(self.stack and self.stack[-1]))
+
+    def handle_endtag(self, tag):
+        if tag not in CF_VOID and self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        t = data.strip()
+        if t and not (self.stack and self.stack[-1]):
+            self.found.append(t)
+
+
+def cf_literal_text(html: str) -> list[str]:
+    p = _Literal()
+    p.feed(html)
+    return p.found
+
+
+def cf_clean_page(html: str, count: int) -> str:
+    """아는 칸·사진 이름만 남깁니다. 모르는 칸 이름은 빼고, 모르는 사진 이름의 img는 지웁니다."""
+    slots = CF_FIXED | {f"p{i}.{k}" for i in range(1, count + 1) for k in CF_PRODUCT}
+    photos = {"cover"} | {f"p{i}" for i in range(1, count + 1)} | {f"wear{i}" for i in range(1, 9)}
+    html = re.sub(r'\sdata-slot="([^"]*)"', lambda m: m.group(0) if m.group(1) in slots else "", html)
+    html = re.sub(r"<img\b[^>]*>", lambda m: re.sub(r'\s(?:src|srcset)="[^"]*"', "", m.group(0)) if re.search(r'data-photo="([^"]*)"', m.group(0)) and re.search(r'data-photo="([^"]*)"', m.group(0)).group(1) in photos else "", html)
+    return html
+
+
+def cf_scope_css(css: str) -> str:
+    """모든 선택자를 .cf 안으로 가둡니다 (웹 화면의 다른 스타일을 건드리지 않게)."""
+    out = []
+    for block in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        sels = []
+        for sel in (x.strip() for x in block[0].split(",")):
+            if not sel:
+                continue
+            if sel.startswith(".cf"):
+                sels.append(sel)
+            elif sel in ("*", "html", "body", ":root"):
+                sels += [".cf", ".cf *"] if sel == "*" else [".cf"]
+            else:
+                sels.append(f".cf {sel}")
+        if sels:
+            out.append(f"{','.join(sels)}{{{block[1].strip()}}}")
+    return "\n".join(out)
+
+
+def cf_bad(css: str, pages: list[dict]) -> str:
+    if not 200 <= len(css) <= 24_000 or css.count("{") != css.count("}") or rules.BAD_CSS.search(css) or "@" in css:
+        return "CSS를 쓸 수 없음"
+    if not 3 <= len(pages) <= 12:
+        return "쪽 수가 맞지 않음"
+    for p in pages:
+        h = str(p.get("html") or "")
+        if not 40 <= len(h) <= 9000 or rules.BAD_HTML.search(h) or re.search(r"https?:|<\s*section\b", h, re.I):
+            return "쪽 HTML을 쓸 수 없음"
+        if any(len(t) > 8 for t in cf_literal_text(h)):
+            return "칸 밖에 직접 쓴 글이 있음"
+    return ""
+
+
+def catalog_fresh(brand: dict[str, str], products: list[dict[str, str]], note: str = "", photo: bytes | None = None, brief: dict | None = None,
+                  refs: list | None = None) -> dict:
+    """카탈로그 디자인 AI (v2): 틀 없이 쪽 HTML과 CSS를 처음부터 설계합니다. 글은 data-slot 칸, 사진은 data-photo 이름만 쓰고 화면이 채웁니다.
+
+    쓸 수 없는 답이면 llm.AIError를 냅니다 (부르는 쪽이 예전 틀 방식으로 대신함)."""
+    parts = [llm.image_part(docs.small_jpeg(photo, 768), "image/jpeg")] if photo else None
+    count = len(products)
+    shape = {"css": "CSS", "pages": [{"name": "쪽 이름", "html": "쪽 하나의 안쪽 HTML"}], "main": "#rrggbb", "accent": "#rrggbb", "paper": "#rrggbb", "why": "이유 한 문장"}
+    data = rules.mask_all({"brand": brand, "products": [{"번호": i + 1, **p} for i, p in enumerate(products)], "count": count, "note": note,
+                           "brief": brief or {}, "direction": (brief or {}).get("direction", ""), "refs": refs or []})
+    out = llm.ask("catalog_fresh", data, shape, parts=parts, good=lambda x: not cf_bad(str(x["css"]), x["pages"]))
+    css, pages = str(out["css"]), [p for p in out["pages"] if isinstance(p, dict)]
+    if why := cf_bad(css, pages):
+        raise llm.AIError(f"카탈로그 디자인을 만들지 못했습니다 ({why}).")
+    colors = {k: str(out[k]).lower() for k in ("main", "accent", "paper") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(out[k]))}
+    return {"design": {"tpl": "", "fresh": True, "css": cf_scope_css(css), "pages": [{"name": str(p.get("name") or "")[:20], "html": cf_clean_page(str(p["html"]), count)} for p in pages],
+                       "colors": colors, "layout": {}, "why": str(out["why"]).strip()[:120]}}

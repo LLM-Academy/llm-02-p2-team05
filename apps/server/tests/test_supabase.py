@@ -71,7 +71,7 @@ def read(**data):
 
 
 def test_reads_stored_file_then_deletes_it(calls, monkeypatch):
-    monkeypatch.setattr(tasks, "read_files", lambda uploads, note: {"got": [(n, d.decode()) for n, d in uploads]})
+    monkeypatch.setattr(tasks, "read_files", lambda uploads, note, brand=None: {"got": [(n, d.decode()) for n, d in uploads]})
     r = read(paths=[f"{ME}/{FILE}"], names=["카탈로그.pdf"])
     assert r.json() == {"got": [["카탈로그.pdf", "pdf"]]}
     assert [m for m, _ in calls[0]] == ["POST", "GET", "DELETE"]

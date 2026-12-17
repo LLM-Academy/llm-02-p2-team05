@@ -76,12 +76,13 @@ function cataHTML() {
         ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 정보를 확인하면 넣을 수 있습니다.</p><p class="cat-done">${list.filter(([p]) => !confirmed(p)).map(([p, i]) => `<button type="button" class="link" data-item="${i}" data-to="info">${esc(nameOf(p))} 정보 확인하러 가기</button>`).join(" ")}</p>` : ""}
         <ul>${ordered.map(good).join("")}</ul>
         <button type="button" class="link" data-look="goods">제품 올리기·고치기</button></section>
-    ${catGroupHTML()}${pointsHTML()}${catWearHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
+    ${catGroupHTML()}${pointsHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
     <section class="cat-gen" aria-label="AI 생성"><h2>5. 카탈로그 만들기</h2>
       <button type="button" class="main" data-cat="ai"${AI.text && on.length && !catAiBusy ? "" : " disabled"}>${catAiBusy ? "만드는 중" : c.design ? "AI로 다시 생성하기" : "AI 생성하기"}</button>
       <label class="cat-f"><span class="sr">원하는 느낌 (선택)</span><input data-catnote maxlength="200" value="${esc(c.note || "")}" placeholder="원하는 느낌 (선택). 예: 고급스럽게, 밝고 발랄하게"></label>
       ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}
     </section>
+    ${catWearHTML()}
     </div></div>`}</div>`;
 }
 

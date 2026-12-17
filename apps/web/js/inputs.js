@@ -53,7 +53,7 @@ function readListHTML() {
   const list = inBatch();
   if (!list) return "";
   const ok = list.filter((p) => confirmed(p)).length;
-  return `<nav class="in-plist" aria-label="파일에서 읽은 제품"><p><b>파일에서 읽은 제품 ${list.length}개</b> · 등록 ${ok}/${list.length}. 제품마다 맞는지 확인하고 “맞아요”를 누르면 등록됩니다. 모두 등록하면 제품 목록으로 갑니다.</p>
+  return `<nav class="in-plist" aria-label="파일에서 읽은 제품"><p><b>파일에서 읽은 제품 ${list.length}개</b> · 등록 ${ok}/${list.length}. 제품마다 맞는지 확인하고 “등록하기”를 누르세요. 모두 등록하면 AI 매칭으로 갑니다.</p>
     <ol>${list.map((p, n) => `<li><button type="button" data-in="open-p" data-v="${DB.items.indexOf(p)}"${p === S ? ' aria-current="true"' : ""}><span class="st${confirmed(p) ? " ok" : ""}" aria-hidden="true">${confirmed(p) ? "✓" : n + 1}</span>${esc(p.a.name || "새 제품")}<small>${confirmed(p) ? "등록함" : p === S ? "지금 확인 중" : "확인 전"}</small></button></li>`).join("")}</ol></nav>`;
 }
 // 다음에 확인할 제품 (지금 제품 뒤에서부터 돌아가며). 모두 확인했으면 null
@@ -91,8 +91,9 @@ function inLive(w) {
     return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><div class="in-acts"><button type="button" class="main" data-do="brand-next" data-v="make">${brandThenNew ? "저장하고 제품 등록하기" : "저장하고 상세페이지 만들기"}</button><button type="button" class="link" data-do="brand-next" data-v="only">저장만 하기</button></div>${liveHTML()}`; // 저장한 뒤 바로 상세페이지(제품 등록부터)로 이어 가거나, 저장만 하고 작업실로
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
-  return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    ${inBatch() ? `<button type="button" class="main" data-do="confirm">${inNextLeft() ? "맞아요, 등록하고 다음 제품" : "맞아요, 모두 등록하고 제품 목록 보기"}</button>` : `<button type="button" class="sub in-only" data-do="save-goods">제품만 등록하기</button><button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button>`}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+  const reg = (cls) => inBatch() ? `<button type="button" class="${cls}" data-do="confirm">${inNextLeft() ? "등록하고 다음 제품" : "모두 등록하기"}</button>` : `<button type="button" class="${cls}" data-do="confirm">등록하기</button>`; // 등록하기는 위·아래에 둘 다
+  return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인<small class="in-name">${esc(nameOf(S))}</small></h2>${reg("main in-reg")}</div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
+    ${reg("main")}${inBatch() ? "" : `<button type="button" class="link in-only" data-do="save-goods">등록만 하고 끝내기</button>`}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); if (w === "p") sumSoon(); };
@@ -102,7 +103,7 @@ const inHead = (t) => `<div class="head"><h1>${t}</h1><p class="in-sub">적으�
 function infoHTML() {
   if (IN.of !== S) { IN.of = S; IN.was = {}; } // 다른 제품으로 바꾸면 "방금 적음" 표시를 처음부터
   // 강점 요약 카드는 질문 칸과 같은 왼쪽 열에 둡니다. 오른쪽 정보 확인은 스크롤해도 따라 내려옵니다
-  return `<div class="wide in brandchat">${inHead("세부 정보")}${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}${AI.text || S.sum ? sumCardHTML() : ""}</div>`, "p", "정보 확인")}</div>`;
+  return `<div class="wide in brandchat">${inHead("세부 정보")}<p class="in-cur">지금 적는 제품 <b>${esc(S.a.name || "새 제품")}</b></p>${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}${AI.text || S.sum ? sumCardHTML() : ""}</div>`, "p", "정보 확인")}</div>`;
 }
 function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함

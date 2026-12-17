@@ -3,12 +3,14 @@
 // [키, 이름, 묶음 안 메뉴]
 // 내 작업실: 대시보드, 안경원 소통(받은 문의·보낸 제작물), 제품, 제작물, 브랜드 정보(마지막). ["-", 이름]은 묶음 안의 작은 소제목
 const MENU_MAIN = [
-  ["work", "내 작업실", [["list", "대시보드"], ["-", "안경원 소통"], ["talk-asks", "받은 문의"], ["talk-sent", "보낸 제작물"], ["goods", "제품"], ["made", "제작물"], ["brand", "브랜드 정보"]]],
-  ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
-  ["ship", "보내기", [["groups", "안경원 그룹·매칭"], ["send", "안경원에 보내기"], ["mallbrand", "도매몰 브랜드관"], ["mall", "도매몰 상품 등록"]]],
+  ["work", "내 작업실", [["list", "대시보드"], ["-", "안경원 소통"], ["talk-asks", "받은 문의"], ["talk-sent", "보낸 제작물"]]],
+  ["goodsg", "내 제품", [["new", "제품 등록"], ["goods", "제품 목록"], ["brand", "브랜드 정보"]]],
+  ["make", "홍보물 만들기", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
+  ["ship", "홍보하기", [["match", "AI 에이전트 매칭"], ["send", "홍보하기"], ["mallbrand", "안경원 웹 브랜드관"], ["mall", "안경원 웹 상품 등록"]]],
 ];
 const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
+  new: "M12 5v14M5 12h14", goodsg: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10",
   make: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", ship: "M4 12l16-8-5 16-4-6zM11 14l9-10",
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
@@ -22,11 +24,12 @@ const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
 const menuAt = (screen) => {
+  if (screen === "home") return ""; // 첫 화면에서는 아무 메뉴도 고르지 않은 상태
   if (screen === "list") { // 내 작업실 안에서 어느 쪽을 보는지
     const o = WS.open;
     return o === "made" ? "made" : o === "goods" ? "goods" : ["asks", "trade"].includes(o) ? "talk-asks" : o === "sent" ? "talk-sent" : o === "talk" ? (talkTab === "asks" ? "talk-asks" : "talk-sent") : "list";
   }
-  return screen === "asks" ? "talk-asks" : screen === "sent" ? "talk-sent" : ["brand", "goods", "pages", "cata", "wear", "send", "biz", "mall", "mallbrand", "groups"].includes(screen) ? screen : screen === "match" ? "groups" : !goal && ["form", "info"].includes(screen) ? "goods" : "pages";
+  return screen === "asks" ? "talk-asks" : screen === "sent" ? "talk-sent" : ["pages", "cata", "wear", "send", "mall", "mallbrand", "match"].includes(screen) ? screen : ["brand", "goods"].includes(screen) ? screen : screen === "biz" ? "list" : screen === "groups" ? "match" : ["form", "info"].includes(screen) ? "new" : "pages";
 };
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
 // 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)
@@ -61,6 +64,7 @@ function menuGo(k) {
   menuLogin = k === "login"; PF.ask = PF.back = null;
   if (k === "logout") return demo ? look("home") : logout();
   if (k === "send") return sfOpen();
+  if (k === "new") return act("new"); // 제품 등록은 새 제품 파일 올리기부터
   if (k === "biz" || k === "login") { act("biz"); return menuLogin ? $("#full .links")?.scrollIntoView({ block: "center" }) : undefined; }
   if (k === "goods") mnItem = null; // 늘 목록부터
   if (k === "talk-asks" || k === "talk-sent") { talkTab = k === "talk-asks" ? "asks" : "sent"; WS.open = "talk"; return look("list"); } // 안경원 소통 (screens.js)
@@ -126,7 +130,7 @@ function pfCataHTML() {
     <p class="acts"><button type="button" class="${g ? "sub" : "main"}" data-pf="change" data-v="${i}:cata">${g ? "그룹 바꾸기" : "안경원 매칭 보기"}</button><button type="button" class="link" data-pf="cata-ok">${g ? "그대로 두기" : "나중에"}</button></p></div>`;
 }
 const pfActs = (p, i) => confirmed(p)
-  ? `<button type="button" class="main" data-pf="go" data-v="${i}:page">${kvMade(p).length ? "상세페이지 이어 쓰기" : "상세페이지 작성"}</button><button type="button" class="sub" data-pf="go" data-v="${i}:cata">카탈로그 보내기</button>`
+  ? `<button type="button" class="main" data-pf="go" data-v="${i}:page">${kvMade(p).length ? "상세페이지 이어 쓰기" : "상세페이지 작성"}</button>`
   : `<button type="button" class="main" data-item="${i}" data-to="info">세부 정보 확인하기</button>`;
 
 function goodsHTML() {
