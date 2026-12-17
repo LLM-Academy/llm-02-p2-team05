@@ -489,6 +489,7 @@ function render() {
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
+  flowSync(screen); // 제품 등록 → AI 매칭 → 홍보물 → 대시보드 순서 줄
   routeSync(); // 주소에 지금 화면을 남김 (뒤로 가기)
   if (["list", "asks", "match", "send", "sent"].includes(screen)) loadMarket();
 }
