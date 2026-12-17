@@ -30,13 +30,13 @@ const PF_STEPS = [
 ];
 const pfStepsHTML = (now) => `<ol class="in-flow" aria-label="제품 등록 순서">${PF_STEPS.map(([t, d], i) => `<li${i === now ? ' aria-current="step"' : ""}><span class="n">${i + 1}</span><b>${t}</b><small>${d}</small></li>`).join("")}</ol>`;
 // 1. 파일 올리기 / 2. 세부 정보 탭 (브랜드 정보와 제품 정보가 같은 모양)
-function stepTabsHTML(cur, pairs, act) { return `<div class="in-tabs" role="group" aria-label="순서">${pairs.map(([v, n]) => `<button type="button" ${act(v)}${cur === v ? ' aria-current="step"' : ""}>${n}</button>`).join("")}</div>`; }
+function stepTabsHTML(cur, pairs, act) { return `<div class="in-tabs" role="group" aria-label="순서">${pairs.map(([v, n], i) => `<button type="button" ${act(v)}${cur === v ? ' aria-current="step"' : ""}${i === 1 && cur === pairs[0][0] ? " disabled" : ""}>${n}</button>`).join("")}</div>`; }
 const PSTEP_TABS = (cur) => stepTabsHTML(cur, [["form", "1. 파일 올리기"], ["info", "2. 세부 정보"]], (v) => `data-in="pstep" data-v="${v}"`);
 function formHTML() {
   // 브랜드 정보에서 "저장하고 제품 등록하기"로 왔으면: 앞으로 할 일을 순서대로 먼저 알립니다
   const from = IN.fromBrand ? `<section class="in-from" role="status" aria-label="브랜드 정보 저장 뒤 안내"><b>브랜드 정보를 저장했습니다. 이제 제품을 등록합니다.</b><span>제품 등록은 아래 네 단계로 이어집니다. 지금은 1단계입니다.</span>${pfStepsHTML(0)}</section>` : "";
-  return `<div class="wide in">${from}<div class="head in-head"><div><h1>제품 파일 올리기</h1><p class="in-sub">사양서·단가표·도면 중 하나를 올려 주세요. AI가 읽어 세부 정보를 채웁니다.</p></div><button type="button" class="sub" data-mg="goods">목록</button></div>${PSTEP_TABS("form")}
-    <div class="in-two in-file"><div class="in-step">${readHTML()}</div><aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div><div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="sub" data-do="tidy-skip">직접 입력</button></p></div></div>`; // 다음 단추는 없앴고, 직접 입력이 세부 정보로 가는 길입니다 (AI가 채우면 자동으로 세부 정보)
+  return `<div class="wide in">${from}<div class="in-two in-file"><div class="in-lead"><div class="head in-head"><div><h1>제품 파일 올리기</h1><p class="in-sub">사양서·단가표·도면 중 하나를 올리세요.</p></div><button type="button" class="sub" data-mg="goods">목록</button></div>${PSTEP_TABS("form")}</div>
+    <div class="in-step">${readHTML()}</div><aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div><div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="sub" data-do="tidy-skip">직접 입력</button></p></div></div>`; // 다음 단추는 없앴고, 직접 입력이 세부 정보로 가는 길입니다 (AI가 채우면 자동으로 세부 정보)
 }
 // 정면 사진: 세부 정보 맨 위에 둡니다
 function photoHTML() {
@@ -85,18 +85,19 @@ function inStr(list, w) {
 // 바이어가 믿지 않는 자랑("피부에도 좋아요", "절대 안 부러져요")은 어떻게 할지 먼저 정합니다
 const inAsk = () => (S.a.pride || []).find((x) => FOLLOW[x]);
 const inAskHTML = () => { const k = inAsk(); return k ? `<div class="in-ask" role="group" aria-label="확인할 것"><p>${esc(FOLLOW[k].ask)}</p><div class="bf-chips">${FOLLOW[k].chips.map(([v, t]) => `<button type="button" data-in="ask" data-v="${k}:${v}">${esc(t)}</button>`).join("")}</div></div>` : ""; };
+const regHTML = (cls) => inBatch() ? `<button type="button" class="${cls}" data-do="confirm">${inNextLeft() ? "등록하고 다음 제품" : "모두 등록하기"}</button>` : `<button type="button" class="${cls}" data-do="confirm">등록하기</button>`;
 function inLive(w) {
   const must = mustLeft(w).length;
   if (w === "b") {
     const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"], ...BPROF.map(([k, n]) => [k, n])], q = Object.fromEntries(BQ());
     const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
     const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
-    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><div class="in-acts"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button></div>${liveHTML()}`; // 저장한 뒤 바로 상세페이지(제품 등록부터)로 이어 가거나, 저장만 하고 작업실로
+    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl>${liveHTML()}`; // 저장한 뒤 바로 상세페이지(제품 등록부터)로 이어 가거나, 저장만 하고 작업실로
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
-  const reg = (cls) => inBatch() ? `<button type="button" class="${cls}" data-do="confirm">${inNextLeft() ? "등록하고 다음 제품" : "모두 등록하기"}</button>` : `<button type="button" class="${cls}" data-do="confirm">등록하기</button>`; // 등록하기는 위·아래에 둘 다
-  return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인<small class="in-name">${esc(nameOf(S))}</small></h2>${reg("main in-reg")}</div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    ${reg("main")}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+  const reg = regHTML; // 등록하기는 위에 두고, 아래 것은 확인 칸 밖에 둡니다
+  return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인<small class="in-name">${esc(nameOf(S))}</small></h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
+    <p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); if (w === "p") sumSoon(); };
@@ -106,7 +107,7 @@ const inHead = (t) => `<div class="head"><h1>${t}</h1><p class="in-sub">적으�
 function infoHTML() {
   if (IN.of !== S) { IN.of = S; IN.was = {}; } // 다른 제품으로 바꾸면 "방금 적음" 표시를 처음부터
   // 강점 요약 카드는 질문 칸과 같은 왼쪽 열에 둡니다. 오른쪽 정보 확인은 스크롤해도 따라 내려옵니다
-  return `<div class="wide in brandchat">${inHead("세부 정보")}${PSTEP_TABS("info")}<p class="in-cur">지금 적는 제품 <b>${esc(S.a.name || "새 제품")}</b></p>${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}${AI.text || S.sum ? sumCardHTML() : ""}</div>`, "p", "정보 확인")}</div>`;
+  return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${inHead("세부 정보")}${PSTEP_TABS("info")}</div><div class="in-form"><p class="in-cur">지금 적는 제품 <b>${esc(S.a.name || "새 제품")}</b></p>${readListHTML()}${photoHTML()}${productFormHTML()}${AI.text || S.sum ? sumCardHTML() : ""}</div><div class="in-side"><aside id="in-live" aria-label="정보 확인">${inLive("p")}</aside><div class="in-save">${regHTML("main")}</div></div></div></div>`;
 }
 function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
@@ -117,7 +118,7 @@ function brandHTML() {
   const head = `<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>`; // 두 단계의 문구 길이가 같아야 탭 높이가 같습니다
   // 제목·탭은 왼쪽 열 맨 위에 둡니다. 오른쪽 칸은 그 줄에서 시작하므로 처음부터 화면 위에 온전히 보입니다
   // 2단계: 제목·탭은 왼쪽 맨 위, 질문 칸은 그 아래, 브랜드 정보 확인은 질문 칸과 같은 줄에 둡니다
-  if (IN.brand === "detail") return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${head}${brandTabs}</div><div class="in-form">${ideaBarHTML()}${brandFormHTML()}</div><aside id="in-live" aria-label="브랜드 정보 확인">${inLive("b")}</aside></div></div>`;
+  if (IN.brand === "detail") return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${head}${brandTabs}</div><div class="in-form">${ideaBarHTML()}${brandFormHTML()}</div><div class="in-side"><aside id="in-live" aria-label="브랜드 정보 확인">${inLive("b")}</aside><div class="in-save"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button></div></div></div></div>`;
   // 파일 안내는 올리기 카드와 같은 줄(맨 위)에 맞춥니다
   // 직접 입력은 제품 정보와 같이 화면 맨 아래 오른쪽에 둡니다 (kd-bar, 읽은 뒤 확인 카드가 떠 있을 땐 숨김)
   const bar = AI.read || AI.busy.read ? "" : `<div class="kd-bar in-next"><p></p><p class="acts"><button type="button" class="sub" data-in="brand" data-v="detail">직접 입력</button></p></div>`;
@@ -138,7 +139,7 @@ function inMark() {
 function inGo(key, smooth) {
   IN.at = key; const [box, on] = inMark();
   if (!on) return;
-  const top = on.tagName === "H3" ? (innerWidth > 900 ? 0 : on.offsetTop - 8) : on.offsetTop - (box.clientHeight - box.querySelector(":scope > :is(.main, .in-acts)").offsetHeight - on.offsetHeight) / 2; // 아래 단추에 가리지 않는 가운데
+  const top = on.tagName === "H3" ? (innerWidth > 900 ? 0 : on.offsetTop - 8) : on.offsetTop - (box.clientHeight - (box.querySelector(":scope > :is(.main, .in-acts)")?.offsetHeight || 0) - on.offsetHeight) / 2; // 아래 단추에 가리지 않는 가운데
   box.scrollTo({ top, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
 }
 function inSync(smooth) {

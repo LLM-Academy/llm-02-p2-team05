@@ -148,3 +148,10 @@
 .kd-bar .acts { display: flex; align-items: center; gap: 12px; }
 .in-next { justify-content: flex-end; } /* 브랜드 정보의 직접 입력: 오른쪽 아래 */
 @media (min-width: 901px) { #in-live { position: static !important; top: auto !important; max-height: none !important; overflow: visible !important; } } /* 우측 확인 칸은 스크롤 없이 전부 펼침 */
+.in-side { display: grid; gap: 14px; align-content: start; }
+.in-detail > .in-side { grid-column: 2; grid-row: 2; align-self: start; }
+/* 저장하기는 확인 칸 바로 아래에 둡니다 (스크롤해서 내려가야 보임) */
+.in-save .main { width: 100%; }
+.in-tabs button:disabled { color: #aeb8bf; cursor: default; }
+@media (max-width: 720px) { .in-detail > .in-side { grid-column: 1; grid-row: 2; } }
+@media (min-width: 821px) { body:has(.side:not([hidden])) .steps:not([hidden]) + .st-tog { position: absolute; top: 76px; right: 16px; } } /* 단계 접기 단추가 줄을 차지하지 않게 해서 제목·탭 위치를 브랜드 정보와 맞춤 */
