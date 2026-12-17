@@ -7037,3 +7037,31 @@
     브랜드 웹(`4sight`)을 Vercel이 직접 빌드하면 `PYTHON_REQUIREMENTS_PARSE_ERROR: Error parsing included file in /vercel/build/requirements.txt`로 실패합니다. 의존성 설치(uv)는 되지만 그 뒤 Vercel 파이썬 빌더가 `-r`을 읽지 못합니다. 지금까지는 Actions가 미리 빌드(prebuilt)해서 드러나지 않았습니다. 같은 내용을 직접 적은 파일로 CLI 배포했을 때 통과했습니다.
 - 미확인
     - | 4 | Git 연동 빌드 | Vercel Git 연결 뒤 | 미확인 (아직 연결 안 됨) |
+
+### [#478](https://github.com/LLM-Academy/llm-02-p2-team05/pull/478) fix/서버: 글 AI를 Claude(Sonnet·Haiku)로 바꿀 수 있게 하고 기다리는 시간 늘림
+
+- `so-jung0729` · `fix/server-claude-switch` → `dev` · 17:35 병합 · 파일 8개 · +210 −5
+- 대화 기록: [20261217_server_claude_switch.md](conversations/20261217_server_claude_switch.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    서버의 글 AI(`llm.ask()`)를 Claude로 부를 수 있게 했습니다. `LLM_PROVIDERS` 맨 앞이 `claude`이고 `ANTHROPIC_API_KEY`가 있으면 높은 일·디자인은 `claude-sonnet-5-5`, 나머지는 `claude-haiku-5-5`를 부릅니다. 기다리는 시간도 늘렸습니다 (Claude 빠른 일 90초, 높은 일 150초, 디자인 240초. 웹 요청 제한 240초 → 295초).
+
+    **왜 바꿨나**
+    배포 사이트에서 카탈로그의 글·착용 사진·디자인이 모두 실패했습니다. Vercel 로그와 Supabase `ai_calls`를 보니 Gemini 호출이 전부 `400 API key not valid`로 끝났습니다 (2026-12-17 09시(KST)부터 성공 0건). 착용 사진은 그림은 만들어졌지만, 원본과 같은지 보는 Gemini 확인이 실패해서 넣지 않았습니다. 그래서 유료 Claude로 바꾸기로 했습니다.
+- 미확인
+    - | 5 | 배포 사이트에서 카탈로그 글·디자인이 만들어진다 | 병합·배포 뒤 Vercel에서 시험 | 미확인 |
+
+### [#479](https://github.com/LLM-Academy/llm-02-p2-team05/pull/479) fix/서버: Claude는 상세페이지·카탈로그 제작에만 쓰고 나머지는 Gemini로
+
+- `so-jung0729` · `fix/server-claude-promo-only` → `dev` · 17:55 병합 · 파일 5개 · +60 −16
+- 대화 기록: [20261217_server_claude_promo_only.md](conversations/20261217_server_claude_promo_only.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Claude는 상세페이지·카탈로그 제작에만 쓰고, 나머지 글 AI는 모두 Gemini로 돌렸습니다. `llm.py`의 `CLAUDE_TASKS`에 든 일만 Claude로 갑니다: `copy`, `design`, `design_fresh`, `design_pick`, `catalog`, `catalog_fresh`, `promo_plan`, `promo_director`, `promo_critic`, `wearing_plan`, `wearing_check`.
+
+    **왜 바꿨나**
+    #478은 `LLM_PROVIDERS=claude`이면 모든 글 AI를 Claude로 보냈습니다. 유료 호출을 제작 일로만 줄이자는 결정에 따라 바꿨습니다. 이제 `LLM_PROVIDERS`는 읽지 않습니다. `ANTHROPIC_API_KEY`가 없으면 제작 일도 Gemini로 갑니다.
+- 미확인
+    - | 3 | 배포 사이트에서 카탈로그·상세페이지가 Claude로 만들어진다 | 배포 뒤 `ai_calls`의 provider 확인 | 미확인 |

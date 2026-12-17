@@ -1,4 +1,4 @@
-"""AI 부르기. 글은 Gemini, 착샷은 Cloudflare Workers AI를 씁니다."""
+"""AI 부르기. 글은 Gemini, 상세페이지·카탈로그 제작(CLAUDE_TASKS)만 Claude, 착샷 그림은 Cloudflare Workers AI를 씁니다."""
 
 import base64
 import json
@@ -32,7 +32,21 @@ class AIError(Exception):
 
 
 def has_text() -> bool:
-    return bool(config.gemini_keys())
+    return bool(config.gemini_keys()) or bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
+
+
+# 상세페이지·카탈로그를 만드는 일만 Claude로 부릅니다 (2026-12-17 결정). 나머지는 모두 Gemini.
+CLAUDE_TASKS = frozenset({
+    "copy", "design", "design_fresh", "design_pick",       # 상세페이지 글·디자인
+    "catalog", "catalog_fresh",                            # 카탈로그 글·디자인
+    "promo_plan", "promo_director", "promo_critic",        # 홍보물 기획·비평
+    "wearing_plan", "wearing_check",                       # 착용 사진 계획·같은 안경인지 확인
+})
+
+
+def _claude_on(name: str) -> bool:
+    """CLAUDE_TASKS에 든 일이고 ANTHROPIC_API_KEY가 있으면 Claude로 부릅니다. 키가 없으면 Gemini."""
+    return name in CLAUDE_TASKS and bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
 
 
 # Gemini 키 여러 개 (GEMINI_API_KEY, _2, _3 ...). 한 키가 429면 잠시 쉬게 하고 다음 키로 다시 부릅니다.
@@ -90,6 +104,16 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
         raise AIError("AI 키가 없습니다. 서버의 .env에 GEMINI_API_KEY를 넣어 주세요.")
     system = prompt("common") + "\n\n" + prompt(name)
     _asking.set({"prompt": name, "prompt_hash": calls.phash(system)})
+    if _claude_on(name):  # 높은 일(smart, 디자인)은 Sonnet, 나머지는 Haiku
+        tell("ai", name=name)
+        level = "SMART" if (smart or good) else "FAST"
+        wait = CLAUDE_LONG_WAIT if good else CLAUDE_SMART_WAIT if smart else CLAUDE_FAST_WAIT
+        for _ in range(2 if good else 1):  # 디자인처럼 쓸 만하지 않은 답이면 한 번 더
+            out = _claude(config.DEFAULT_MODELS["claude"][level], system, parts, data, shape, wait)
+            if not good or good(out):
+                return out
+            calls.mark_last("low_quality")
+        return out
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [*(parts or []), {"text": json.dumps(data, ensure_ascii=False)}]}],
@@ -127,6 +151,117 @@ DESIGN_MODELS, LONG_WAIT = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-
 # 이만큼 한 글자도 안 오면 붐비는 것으로 봅니다 (2026-12-11 측정: 첫 글자까지 2.6~8.5초).
 QUIET = 15
 _rest_until = 0.0
+
+# Claude 기다리는 시간(초). 이만큼 글자가 안 와도 기다리고, 전체도 이 시간 안에 끝나야 합니다.
+# 서버 함수 제한 300초(apps/server/vercel.json), 웹 제한 295초(apps/web/js/ai.js) 안쪽. 2026-12-17에 늘림.
+CLAUDE_FAST_WAIT, CLAUDE_SMART_WAIT, CLAUDE_LONG_WAIT = 90, 150, 240
+_claude_client = None
+
+
+def _claude_api():
+    global _claude_client
+    if _claude_client is None:
+        import anthropic  # Claude를 켤 때만 필요
+
+        _claude_client = anthropic.Anthropic(max_retries=1)  # ANTHROPIC_API_KEY를 읽음
+    return _claude_client
+
+
+def json_schema(x) -> dict:
+    """짧은 표기(schema와 같음)를 Claude 구조화 출력의 JSON Schema로."""
+    if isinstance(x, dict):
+        return {"type": "object", "properties": {k: json_schema(v) for k, v in x.items()}, "required": list(x),
+                "additionalProperties": False}
+    if isinstance(x, list):
+        return {"type": "array", "items": json_schema(x[0])}
+    if isinstance(x, tuple):
+        return {"type": "string", "enum": list(x)}
+    if x is bool:
+        return {"type": "boolean"}
+    return {"type": "string", "description": x}
+
+
+CLAUDE_IMAGES = ("image/jpeg", "image/png", "image/gif", "image/webp")
+
+
+def _claude_part(p: dict) -> dict | None:
+    """Gemini 모양의 조각(image_part, {"text"})을 Claude 내용 조각으로. PDF는 document, 사진은 image.
+
+    워드·PPT·엑셀 원본은 Claude가 받지 않아 뺍니다 (None). 그 파일은 글로 바꾼 것이 data에 함께 갑니다."""
+    if "text" in p:
+        return {"type": "text", "text": p["text"]}
+    d = p["inlineData"]
+    if d["mimeType"] == "application/pdf":
+        kind = "document"
+    elif d["mimeType"] in CLAUDE_IMAGES:
+        kind = "image"
+    else:
+        return None
+    return {"type": kind, "source": {"type": "base64", "media_type": d["mimeType"], "data": d["data"]}}
+
+
+def _claude(model: str, system: str, parts: list[dict] | None, data, shape: dict, wait: float, turns: int = 2) -> dict:
+    import anthropic
+
+    content = [*filter(None, (_claude_part(p) for p in parts or [])), {"type": "text", "text": json.dumps(data, ensure_ascii=False)}]
+    kw = {"model": model, "max_tokens": 32000, "system": system, "messages": [{"role": "user", "content": content}],
+          "output_config": {"effort": "low" if "haiku" in model else "medium",
+                            "format": {"type": "json_schema", "schema": json_schema(shape)}}}
+    if model == "claude-sonnet-5-5":  # 안전 분류기가 거절하면 서버가 다른 모델로 이어서 답함
+        kw |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+    for turn in range(turns):
+        tell("model", model=model)
+        began, note = time.monotonic(), {}
+
+        def log(status: str, **more):
+            calls.add("claude", model, status, began, attempt=turn + 1, first=note.get("first"), tokens=note.get("tokens"),
+                      key_slot=1, **_asking.get(), **more)
+        end = began + wait
+        try:
+            with _claude_api().with_options(timeout=wait).beta.messages.stream(**kw) as s:
+                for piece in s.text_stream:
+                    if time.monotonic() > end:
+                        raise AIError(LATE)
+                    if piece:
+                        note.setdefault("first", time.monotonic())
+                        tell("text", text=piece)
+                msg = s.get_final_message()
+        except AIError as e:
+            log("timeout", error=str(e))
+            raise
+        except (anthropic.APITimeoutError, anthropic.APIConnectionError):
+            log("timeout", error=LATE)
+            raise AIError(LATE) from None
+        except anthropic.RateLimitError:
+            e = AIError("AI를 쓸 수 있는 횟수를 잠시 다 썼습니다. 1분 뒤 다시 해 주세요.")
+            log("rate_limit", http_status=429, error=str(e))
+            raise e from None
+        except anthropic.AuthenticationError:
+            e = AIError("AI 키가 맞지 않습니다. 서버의 ANTHROPIC_API_KEY를 확인해 주세요.")
+            log("error", http_status=401, error=str(e))
+            raise e from None
+        except anthropic.APIStatusError as err:
+            busy = err.status_code in (503, 529)
+            e = AIError(f"AI가 답하지 못했습니다 ({err.status_code}). 잠시 뒤 다시 해 주세요.")
+            log("busy" if busy else "error", http_status=err.status_code, error=str(e))
+            if busy and turn < turns - 1:
+                time.sleep(3)
+                continue
+            raise e from None
+        note["tokens"] = (msg.usage.input_tokens, msg.usage.output_tokens)
+        if msg.stop_reason == "refusal":
+            e = AIError("AI가 이 요청에는 답하지 않았습니다. 내용을 바꿔 다시 해 주세요.")
+            log("error", http_status=200, error=str(e))
+            raise e
+        try:
+            out = json.loads("".join(b.text for b in msg.content if b.type == "text"))
+            if isinstance(out, dict) and all(k in out for k in shape):
+                log("ok", http_status=200)
+                return out
+        except ValueError:
+            pass
+        log("bad_shape", http_status=200)
+    raise AIError("AI의 답을 읽지 못했습니다. 다시 해 주세요.")
 
 
 def _gemini(model: str, body: dict, shape: dict, wait: float, turns: int = 3, quiet: float | None = None) -> dict:

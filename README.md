@@ -89,7 +89,7 @@
 | 영역 | 스택 |
 | --- | --- |
 | 웹 | ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) 프레임워크 `[결정 필요]` |
-| 서버·에이전트 | Python + FastAPI `[팀 확인 전]`, 글은 Gemini, 착샷은 Cloudflare Workers AI (FLUX.2 klein). 모두 무료 범위 `[팀 확인 전]` |
+| 서버·에이전트 | Python + FastAPI `[팀 확인 전]`, 글은 Gemini, 상세페이지·카탈로그 제작만 Claude(Sonnet 5.5·Haiku 5.5, 유료), 착샷은 Cloudflare Workers AI (FLUX.2 klein) `[팀 확인 전]` |
 | 배포 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) |
 | 협업·도구 | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Slack](https://img.shields.io/badge/Slack%20PR%20알림-4A154B?style=flat-square&logo=slack&logoColor=white) ![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) |
 
