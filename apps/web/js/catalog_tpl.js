@@ -341,7 +341,8 @@ async function catGenerate() {
     for (const [k, v] of Object.entries({ ...brand, ...(chosen ? { "내세울 점": chosen } : {}) })) facts[k] = String(v).slice(0, 200);
     products.slice(0, 8).forEach((p, i) => { for (const [k, v] of Object.entries(p)) if (k !== "name" && Object.keys(facts).length < 40) facts[`제품 ${i + 1} ${k}`] = String(v).slice(0, 100); });
     const g = c.groupInfo, group = { label: g?.label || "전체", trait: g?.trait || "", lead_card: { label: g?.label || kvName(aim), summary: "" }, products: names.slice(0, 12), inner: g ? { label: g.label, trait: g.trait || "", lead_product: cover.a.name || "" } : {} };
-    return callAI("promo", { kind: "catalog", facts, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, products: products.slice(0, 12), group, note: (c.note || "").trim(), photo: await catPhoto(cover.photo || photoOf(cover)), ...(shot ? { glasses: await catPhoto(photoOf(cover)) } : {}) }); // 사진이 있으면 착샷도 기획 AI가 함께 계획해 만듭니다
+    const res = await callAI("promo", { kind: "catalog", facts, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, products: products.slice(0, 12), group, note: (c.note || "").trim(), photo: await catPhoto(cover.photo || photoOf(cover)), ...(shot ? { glasses: await catPhoto(photoOf(cover)) } : {}) }); // 사진이 있으면 착샷도 기획 AI가 함께 계획해 만듭니다
+    return res.out || {}; // 서버 응답은 {out, source}라 out을 꺼내 써야 글·디자인·착샷이 보입니다
   })();
   made.catch(() => {});
   await Promise.all([

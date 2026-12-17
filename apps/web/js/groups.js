@@ -147,12 +147,17 @@ function gsStat(label, value, act) { // 기존 gpStat과 같은 모양, 주기 �
   return `<div class="gp-st${act?.hot ? " hot" : ""}"><div><small>${label}</small><strong>${value}</strong></div>${act ? `<button type="button" class="${act.hot ? "sub" : "link"}" data-gp="${act.go}"${act.go === "cycle" ? ` aria-expanded="${gp.cyc}"` : ""}${GS.busy ? " disabled" : ""}>${act.text}</button>` : ""}${act?.go === "cycle" && gp.cyc ? `<ul class="gp-cyc">${Object.entries(GS_CYC).map(([k, c]) => `<li><button type="button" data-gp="cyc" data-v="${k}" aria-pressed="${k === GS.cadence}">${c}</button></li>`).join("")}</ul>` : ""}</div>`;
 }
 const gsMoved = () => GS.cmp?.stats?.moved || 0;
+// 라인업에 올라가 있는 제품 수 (보이는 것과 고친 내용을 아직 안 올린 것). 모르면 -1
+const gsLineupN = () => (typeof mallState === "function" ? DB.items.filter((p) => ["live", "edit"].includes(mallState(p))).length : -1);
 function gsPick() {
   const sel = GS.groups.filter((g) => GS.pick.has(g.id)), shops = sel.reduce((a, g) => a + g.members, 0), fresh = GS.check?.added ?? GS.groups.reduce((a, g) => a + (g.new_count || 0), 0);
   const stats = `<div class="gp-stats">${gsStat("업데이트 주기", GS_CYC[GS.cadence] || GS_CYC.monthly, { go: "cycle", text: "변경" })}${gsStat("이번 주 새 안경원", `${fresh}곳 추가`)}${GS.cmp && GS.suggested ? gsStat("그룹 변경 안내", `${gsMoved()}곳 이동 예정`, { go: "c", text: "확인하기", hot: true }) : gsStat("그룹 변경 안내", "변경 사항 없음")}</div>`;
   if (!GS.groups.length) {
     const wait = GS.check?.waiting || 0;
-    return stats + gsEmpty("승인한 안경원 그룹이 아직 없습니다", wait ? `새 안경원 ${wait}곳이 기다리고 있어요. 안경원 그룹을 먼저 묶고 적용해 주세요.` : "안경원 그룹을 먼저 묶고 적용해 주세요. 묶으려면 등록한 제품과 EYEON 라인업 안경원이 필요합니다.",
+    if (gsLineupN() === 0) // 그룹은 EYEON 라인업에 올린 제품으로 묶습니다. 작업실에만 있는 제품은 포함되지 않아서 먼저 올리도록 안내합니다
+      return stats + gsEmpty("라인업에 올린 제품이 아직 없습니다", "안경원 그룹은 EYEON 라인업에 올린 제품을 기준으로 묶습니다. 작업실에 제품이 있어도 올리기 전에는 포함되지 않아요. 먼저 제품을 라인업에 올려 주세요.",
+        `<p class="acts"><button type="button" class="main" data-gp="lineup">라인업에 제품 올리기</button></p>`);
+    return stats + gsEmpty("승인한 안경원 그룹이 아직 없습니다", wait ? `새 안경원 ${wait}곳이 기다리고 있어요. 안경원 그룹을 먼저 묶고 적용해 주세요.` : "안경원 그룹을 먼저 묶고 적용해 주세요. 묶으려면 라인업에 올린 제품과 EYEON 라인업 안경원이 필요합니다.",
       `<p class="acts"><button type="button" class="main" data-gp="regroup"${GS.busy ? " disabled" : ""}>AI로 그룹 묶기</button></p>`);
   }
   const card = (g) => {
@@ -197,6 +202,7 @@ function gsClick(k, v) {
   gp.tip = null;
   if (k === "login") { sMode = "login"; return look("home"); }
   if (k === "reload") { GS.st = "idle"; return render(); }
+  if (k === "lineup") return look("mall");
   if (k === "sentreload") { GS.sent = null; GS.sentErr = ""; return render(); }
   if (k === "pick") { GS.pick.has(v) ? GS.pick.delete(v) : GS.pick.add(v); return render(); }
   if (["g", "c"].includes(k)) { gp.at = k; render(); return $("#full").scrollTo?.(0, 0); }
