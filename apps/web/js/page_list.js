@@ -22,7 +22,7 @@ function pgNextHTML() {
   const p = pgNextP();
   return p ? `<p class="tip pg-next" role="status"><b>${esc(nameOf(p))}</b>의 카탈로그를 이어서 만들 차례입니다. <button type="button" class="main" data-look="cata">카탈로그 만들기</button><button type="button" class="link" data-pg="skipnext">나중에</button></p>` : "";
 }
-const mkTabs = (at) => `<nav class="gp-tabs mk-tabs" aria-label="만들 것 고르기">${[["pages", "상세페이지"], ["cata", "카탈로그"], ["wear", "착용샷"]].map(([k, t]) => `<button type="button" data-look="${k}"${k === at ? ' aria-current="page"' : ""}>${t}${k === "cata" && pgNextP() && at !== "cata" ? " <small>· 이어서</small>" : ""}</button>`).join("")}</nav>`;
+const mkTabs = () => ""; // 상세페이지·카탈로그·착용샷은 왼쪽 메뉴에서 따로 엽니다 (2026-12-17)
 // 상세페이지 만들기 (메뉴 > 제작 > 상세페이지). 12/17 시안 E (design_options/pages_made, 레퍼런스: Canva 템플릿 목록·Notion 갤러리)
 // 맨 앞 "+ 제품 추가", 제품마다 큰 사진 + 이름 + 상태 칩 하나. 카드를 한 번 누르면 엽니다: 안 만든 제품은 바로 만들고, 만든 제품은 고칩니다.
 // 할 일 단어와 "보내기"는 늘 보입니다. 만든 상세페이지 모아 보기는 내 작업실 > 만든 홍보물 (pgAll, pgCard는 screens.js가 씀)
@@ -34,7 +34,7 @@ function pagesHTML() {
     const chip = !made ? '<span class="pg-chip new">만들기 전</span>' : ok ? '<span class="pg-chip ok">승인함</span>' : '<span class="pg-chip wait">확인 전</span>';
     const verb = !made ? "만들기" : ok ? "고치기" : "확인하기";
     const go = made ? `data-kv="${i}:${ONLY_KIND}"` : `data-pg="make" data-v="${i}"`;
-    return `<li><button type="button" class="pg-card2" ${go} aria-label="${esc(nameOf(x))} 상세페이지 ${verb}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span><span class="pg-row"><b>${esc(nameOf(x))}</b>${chip}</span><span class="pg-verb" aria-hidden="true">${verb} →</span></button><span class="pg-acts"><button type="button" class="pg-both" data-pg="both" data-v="${i}" title="${made ? "이 제품으로 카탈로그를 만듭니다" : "상세페이지를 만들고 이어서 카탈로그를 이 제품으로 만듭니다"}" aria-label="${esc(nameOf(x))} 카탈로그도 만들기">카탈로그도 만들기</button>${ok ? `<button type="button" class="pg-send" data-kv-send="${i}" aria-label="${esc(nameOf(x))} 보내기">보내기</button>` : ""}</span></li>`;
+    return `<li><button type="button" class="pg-card2" ${go} aria-label="${esc(nameOf(x))} 상세페이지 ${verb}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span><span class="pg-row"><b>${esc(nameOf(x))}</b>${chip}</span><span class="pg-verb" aria-hidden="true">${verb} →</span></button><span class="pg-acts"></span></li>`;
   };
   const add = `<li><button type="button" class="pg-card2 pg-add" data-do="new"><span class="mn-pic"><i aria-hidden="true">+</i>제품 추가</span></button></li>`;
   const hidden = list.length < goodsList().length ? '<p class="tip">정보를 확인한 제품만 나옵니다.</p>' : "";

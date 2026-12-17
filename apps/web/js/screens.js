@@ -302,7 +302,7 @@ function wsNext(p, i) { // 제품마다 다음에 할 일 하나
   if (!kvMade(p).length) return `<button type="button" class="main" data-item="${i}" data-to="type">상세페이지 만들기</button>`;
   const wait = kvMade(p).find((k) => !kvOk(p, k));
   if (wait) return `<button type="button" class="main" data-kv="${i}:${wait}">보고 승인하기</button>`;
-  if (!sfEver(p)) return `<button type="button" class="main" data-kv-send="${i}">판매처에 보내기</button>`;
+  if (!onMallNow(p)) return `<button type="button" class="main" data-mt="mall" data-v="${i}">안경원 웹에 올리기</button>`;
   return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
 }
 const wsSay = (p) => { const w = kvMade(p).filter((k) => !kvOk(p, k)).length; return !confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : w ? `상세페이지 ${w}장을 확인해 주세요` : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄"; };
@@ -836,10 +836,11 @@ function act(what, button) {
       const list = inBatch(), next = inNextLeft(), left = list.filter((p) => !confirmed(p)).length, done = nameOf(S);
       save();
       if (next) { openItem(DB.items.indexOf(next), "info"); scrollTo(0, 0); return inNote(`${done}을(를) 등록했습니다. 남은 제품 ${left}개를 이어서 확인해 주세요.`); }
-      IN.list = null; mnItem = null; look("goods"); scrollTo(0, 0);
-      return inNote(`제품 ${list.length}개를 모두 등록했습니다. 제품마다 상세페이지를 쓰거나 카탈로그로 보낼 수 있어요.`);
+      IN.list = null; mnItem = null; matchAt = null; look("match"); scrollTo(0, 0);
+      return inNote(`제품 ${list.length}개를 모두 등록했습니다. 이어서 이 제품을 찾는 안경원을 찾아 봅니다.`);
     }
-    return go("type");
+    save(); matchAt = mlId(S); look("match"); scrollTo(0, 0); // 다음 단계는 AI 매칭. 상세페이지·카탈로그는 매칭 뒤에 만듭니다
+    return inNote(`${nameOf(S)}을(를) 등록했습니다. 이 제품을 찾는 안경원을 찾아 봅니다.`);
   }
   if (what === "tidy") { // 파일 올리기는 필수입니다
     if (!S.filed && !S.ex && !inFrom("p").size) { error = "사양서·단가표·도면 파일을 올려 주세요. 필수 항목입니다."; render(); return document.querySelector('[data-ai="pick-files"], .in .main')?.focus(); }
