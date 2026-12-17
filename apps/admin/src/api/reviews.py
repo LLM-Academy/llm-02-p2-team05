@@ -18,7 +18,7 @@ AGREE_NEED = 18  # 20개 중 일치해야 하는 수
 # ── 검토 등록 (review-bot) ────────────────────────────────────────────────
 class Sheet(BaseModel):
     case_name: str = Field(max_length=200)
-    item_id: str = Field(pattern=r"^T([1-9]|10)-[0-9]{2}$")
+    item_id: str = Field(pattern=r"^T([1-9]|1[0-9]|20)-[0-9]{2}$")
     answer: str = Field(pattern="^(yes|no|hold)$")
     quote_input: str | None = Field(default=None, max_length=200)
     quote_output: str | None = Field(default=None, max_length=200)

@@ -20,6 +20,7 @@
   "T1",
   "T2",
   "T3",
+  "T4",
   "T5"
  ],
  "tracks": {
@@ -32,7 +33,17 @@
   "T7": "계정",
   "T8": "매장 사진 → 매장 정보",
   "T9": "제품군·이미지",
-  "T10": "UI 평가"
+  "T10": "UI 평가",
+  "T11": "제품 문의하기",
+  "T12": "문의 AI",
+  "T13": "브랜드↔안경원 대화",
+  "T14": "안경원 쪽 AI",
+  "T15": "착용 확인",
+  "T16": "안경원 그룹 묶기",
+  "T17": "라이브",
+  "T18": "부가 기능",
+  "T19": "흐름 점검 (등록→상세→카탈로그→보내기→문의)",
+  "T20": "끊긴 버튼 점검"
  },
  "items": [
   {
@@ -869,6 +880,522 @@
    "importance": "must",
    "ready": true,
    "track": "T10"
+  },
+  {
+   "id": "T11-01",
+   "title": "문의 카드 3종(샘플·본 주문·가격 조건)이 대화방으로 간다",
+   "methods": [
+    "EO"
+   ],
+   "case_names": [
+    "ask_card_three_types"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T11"
+  },
+  {
+   "id": "T11-02",
+   "title": "대화방이 없으면 옛 inquiries로 간다",
+   "methods": [
+    "EO"
+   ],
+   "case_names": [
+    "ask_card_legacy"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T11"
+  },
+  {
+   "id": "T11-03",
+   "title": "문의사항 글이 카드 다음에 따로 간다. 글만 실패해도 카드는 보냄 표시",
+   "methods": [
+    "EO"
+   ],
+   "case_names": [
+    "ask_card_question"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T11"
+  },
+  {
+   "id": "T11-04",
+   "title": "보낸 문의가 브랜드 웹 받은 문의에 보이고 문의 수 집계가 맞다",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "ask_to_brand_inbox"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T11"
+  },
+  {
+   "id": "T11-05",
+   "title": "승인 안 된 제품·권리 미확인 제품에는 문의를 보낼 수 없다",
+   "methods": [
+    "EO",
+    "P"
+   ],
+   "case_names": [
+    "ask_blocked_unapproved"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T11"
+  },
+  {
+   "id": "T12-01",
+   "title": "문의 AI 초안: 형식이 맞고 초안만 채우며 자동으로 보내지 않는다",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "inquiry_draft_format"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T12"
+  },
+  {
+   "id": "T12-02",
+   "title": "문의 AI 초안: 제품·안경원 정보와 어긋난 말이 없다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "inquiry_draft_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T12"
+  },
+  {
+   "id": "T12-03",
+   "title": "문의 요약: 문의 내용에 없는 말을 쓰지 않는다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "inquiry_digest_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T12"
+  },
+  {
+   "id": "T13-01",
+   "title": "대화 보내기·받기가 양쪽에서 맞게 보인다",
+   "methods": [
+    "EO",
+    "E"
+   ],
+   "case_names": [
+    "chat_send_receive"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T13"
+  },
+  {
+   "id": "T13-02",
+   "title": "파일 첨부가 올라가고 상대만 열 수 있다 (남의 대화는 못 봄)",
+   "methods": [
+    "EO",
+    "P"
+   ],
+   "case_names": [
+    "chat_files_access"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T13"
+  },
+  {
+   "id": "T14-01",
+   "title": "가입 질문 대화: 형식 맞고 다음 질문이 이어진다",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "wishes_chat_format"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T14"
+  },
+  {
+   "id": "T14-02",
+   "title": "찾는 안경 사진 읽기: 값이 사진과 맞다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "want_photo_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T14"
+  },
+  {
+   "id": "T14-03",
+   "title": "맞춤 추천 shop_picks: 이유가 근거 있고 저장된다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "shop_picks_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T14"
+  },
+  {
+   "id": "T14-04",
+   "title": "안경원 쪽 브랜드 추천(/ai/brands): 형식과 이유가 맞다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "brands_reco_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T14"
+  },
+  {
+   "id": "T15-01",
+   "title": "착용 확인(/ai/wear): 형식이 맞다",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "wearing_check_format"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T15"
+  },
+  {
+   "id": "T15-02",
+   "title": "착용 계획: 결과가 쓸 만하다",
+   "methods": [
+    "H",
+    "R"
+   ],
+   "case_names": [
+    "wearing_plan_quality"
+   ],
+   "rule": ">=8/10+no_critical",
+   "importance": "must",
+   "ready": false,
+   "track": "T15"
+  },
+  {
+   "id": "T16-01",
+   "title": "그룹 묶기: 안경원 추가 시 그룹에 배정된다",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "group_add"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T16"
+  },
+  {
+   "id": "T16-02",
+   "title": "다시 묶기: 이전 그룹 내용이 사라지지 않는다",
+   "methods": [
+    "H"
+   ],
+   "case_names": [
+    "group_regroup"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T16"
+  },
+  {
+   "id": "T16-03",
+   "title": "그룹별 카탈로그·메일이 만들어진다",
+   "methods": [
+    "H",
+    "E"
+   ],
+   "case_names": [
+    "group_catalog_mail"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T16"
+  },
+  {
+   "id": "T17-01",
+   "title": "라이브가 동작하고 쓰는 기능인지 확인",
+   "methods": [
+    "M"
+   ],
+   "case_names": [
+    "live_check"
+   ],
+   "rule": "once",
+   "importance": "should",
+   "ready": false,
+   "track": "T17"
+  },
+  {
+   "id": "T18-01",
+   "title": "견적서 문서가 만들어지고 내려받아진다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "quote_doc"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T18"
+  },
+  {
+   "id": "T18-02",
+   "title": "3D 안경·공유 링크가 열린다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "eyewear3d_share"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T18"
+  },
+  {
+   "id": "T18-03",
+   "title": "판매 대시보드·보낸 목록·받은 문의 화면이 열리고 숫자가 맞다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "sales_sent_asks"
+   ],
+   "rule": ">=9/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T18"
+  },
+  {
+   "id": "T19-01",
+   "title": "제품 등록 → 정보 확인: 저장되고 목록에 나온다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_register_to_info"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-02",
+   "title": "정보 → 상세페이지: 정보 부족 때 막히거나 안내한다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_info_to_page"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-03",
+   "title": "상세페이지 승인이 카탈로그에 반영된다. 미승인은 섞이지 않는다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_page_to_catalog"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-04",
+   "title": "순서 건너뛰기(카탈로그 승인 전 매칭·보내기)가 막히거나 안내된다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_skip_steps"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-05",
+   "title": "매칭에서 고른 안경원이 보내기에 그대로 넘어간다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_match_to_send"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-06",
+   "title": "보내면 proposals가 생기고 안경원 웹에 나온다. 메일·카탈로그·PDF 링크가 열린다",
+   "methods": [
+    "E",
+    "EO"
+   ],
+   "case_names": [
+    "flow_send_to_shop"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-07",
+   "title": "승인·권리 확인이 빠진 제품이 안경원 웹에서 어떻게 보이는지 (빈 화면 아님)",
+   "methods": [
+    "EO"
+   ],
+   "case_names": [
+    "flow_shop_view_unapproved"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-08",
+   "title": "같은 안경원에 두 번 보내기·보내기 실패·새로고침 후 상태가 맞다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_resend_fail_refresh"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T19-09",
+   "title": "뒤로 가기·제품 0개 화면에서 막다른 길이 없다",
+   "methods": [
+    "E"
+   ],
+   "case_names": [
+    "flow_back_empty"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T19"
+  },
+  {
+   "id": "T20-01",
+   "title": "웹 버튼 → 핸들러 → API → 응답 사용 연결표에서 끊긴 곳이 없거나 목록화됨",
+   "methods": [
+    "R"
+   ],
+   "case_names": [
+    "button_map_web"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T20"
+  },
+  {
+   "id": "T20-02",
+   "title": "안경원 웹 버튼 연결표에서 끊긴 곳이 없거나 목록화됨",
+   "methods": [
+    "R"
+   ],
+   "case_names": [
+    "button_map_optical"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T20"
+  },
+  {
+   "id": "T20-03",
+   "title": "관리자 웹 버튼 연결표에서 끊긴 곳이 없거나 목록화됨",
+   "methods": [
+    "R"
+   ],
+   "case_names": [
+    "button_map_admin"
+   ],
+   "rule": "10/10",
+   "importance": "must",
+   "ready": false,
+   "track": "T20"
+  },
+  {
+   "id": "T20-04",
+   "title": "화면 15개 사이 이동 길과 막힌 길 표",
+   "methods": [
+    "R"
+   ],
+   "case_names": [
+    "screen_move_map"
+   ],
+   "rule": "once",
+   "importance": "must",
+   "ready": false,
+   "track": "T20"
   }
  ]
 }
