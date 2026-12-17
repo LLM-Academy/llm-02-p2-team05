@@ -75,5 +75,10 @@ jobs:
           fi
           flag=""
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then flag="--prod"; fi
-          url=$(vercel deploy --cwd apps/optical $flag --yes --token="$VERCEL_TOKEN")
+          # 저장소 안에서 배포하면 CLI가 루트 vercel.json(브랜드 웹의 functions: api/index.py)까지 읽어
+          # 배포 요청에 넣고, 안경원 빌드가 unused_function으로 실패합니다 (2026-12-17, dpl_APV8PCafZuDW97pWvUky6kzmVxLo).
+          # 올라간 파일은 apps/optical 49개뿐이었으므로, 위쪽 폴더가 없는 저장소 밖 복사본에서 배포합니다.
+          dir="$RUNNER_TEMP/optical"
+          rm -rf "$dir" && cp -r apps/optical "$dir"
+          url=$(vercel deploy --cwd "$dir" $flag --yes --token="$VERCEL_TOKEN")
           echo "안경원 웹 배포: ${url}" >> "$GITHUB_STEP_SUMMARY"
