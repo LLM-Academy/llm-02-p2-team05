@@ -4,7 +4,6 @@
 // AI(서버 shops)는 글로 적은 것만 읽어 needs, see, 이유를 씁니다. needs·see는 안경과 안경원을 잇는 선 하나가 됩니다.
 // DB.match[제품 번호] = { key, ai, said: { 안경원 번호: AI 답 }, srv, at(찾은 때) }. 순위는 저장하지 않고 그릴 때 냅니다. 안경원 이름은 AI에 보내지 않습니다.
 let matchAt = null, matchOpen = "", matchNeed = "", matchBusy = false, matchErr = "", matchTried = ""; // matchTried: 자동으로 찾아 본 입력 키 (같은 입력으로 두 번 자동으로 찾지 않음)
-const MT_PAGED = new URLSearchParams(location.search).get("mtv") === "page"; // 테스트: ?mtv=page 는 5곳씩 쪽 나누기 (기본은 스크롤)
 const MT_SIZE = 5;
 let matchPg = 0;
 const WANT_MATS = [["ti", "티타늄"], ["ac", "아세테이트"], ["metal", "금속"], ["tr", "TR90·울템"]]; // apps/optical/js/auth.js의 고르기 칸과 같은 값
@@ -224,7 +223,7 @@ function matchNextBox(n) {
   return `<section class="flow-next mt-next" aria-label="다음 단계"><div><b>다음 단계 : 홍보물 만들기</b><span>${cnt}을 기억해 둡니다. 카탈로그는 브랜드 전체 홍보물이고, 상세페이지는 고를 때만 함께 갑니다.</span></div><p class="acts"><button type="button" class="main" data-gp="next"${n ? "" : " disabled"}>선택한 그룹으로 진행</button></p></section>`;
 }
 function matchHTML() {
-  const head = `<div class="head"><h1>안경원 그룹·매칭</h1></div>${gmTabs("m")}`, list = goodsList().map(([p]) => p);
+  const head = `<div class="head"><h1>안경원 매칭</h1></div>`, list = goodsList().map(([p]) => p);
   if (!list.length) return `<div class="wide mt">${head}<div class="empty"><h2>매칭할 안경이 없습니다</h2><p>안경을 먼저 등록해 주세요.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   const p = list.find((x) => x.id && x.id === matchAt) || (list.includes(S) ? S : list[0]);
   matchAt = mlId(p);
@@ -249,15 +248,14 @@ function matchHTML() {
   else if (got) {
     const rows = matchRows(p), when = matchWhen(got.at);
     const pages = Math.max(1, Math.ceil(rows.length / MT_SIZE)); matchPg = Math.min(matchPg, pages - 1);
-    const off = MT_PAGED ? matchPg * MT_SIZE : 0, shown = MT_PAGED ? rows.slice(off, off + MT_SIZE) : rows;
-    const pager = MT_PAGED && pages > 1 ? `<nav class="mt-pager" aria-label="안경원 쪽 나누기"><button type="button" class="sub" data-mt="pg" data-v="${matchPg - 1}"${matchPg ? "" : " disabled"}>이전</button><span>${matchPg + 1} / ${pages} 쪽 · ${off + 1}–${off + shown.length}곳</span><button type="button" class="sub" data-mt="pg" data-v="${matchPg + 1}"${matchPg < pages - 1 ? "" : " disabled"}>다음</button></nav>` : "";
-    const listHTML = `<div class="mt-scroll"><ul class="mt-list">${shown.map((r, i) => matchRowHTML(p, r, off + i)).join("")}</ul></div>${pager}`;
+    const off = matchPg * MT_SIZE, shown = rows.slice(off, off + MT_SIZE);
+    const pager = pages > 1 ? `<nav class="mt-pager" aria-label="안경원 쪽 나누기"><button type="button" class="sub" data-mt="pg" data-v="${matchPg - 1}"${matchPg ? "" : " disabled"}>이전</button><button type="button" class="sub" data-mt="pg" data-v="${matchPg + 1}"${matchPg < pages - 1 ? "" : " disabled"}>다음</button></nav>` : "";
+    const listHTML = `<ul class="mt-list">${shown.map((r, i) => matchRowHTML(p, r, off + i)).join("")}</ul>${pager}`;
     body = `<section class="mt-hero">
         <div class="mt-hero-t"><h2>${name}, 이 안경원들부터 제안해 보세요</h2><p>안경원마다 찾는 안경이 달라요. AI가 이 안경을 찾는 곳을 미리 골라 뒀어요.</p>${pick}</div>
       </section>
       ${matchErr ? `<p class="bf-err" role="alert">${esc(matchErr)}</p>` : ""}${got.ai ? "" : `<p class="bf-hint">AI 없이 찾은 결과입니다. 안경원이 글로 적은 것은 반영하지 않았습니다.</p>`}
-      <div class="mt-list-head"><h3 class="mt-list-h">안경원 목록</h3><div class="mt-run"><button type="button" class="sub" data-mt="run"${missing.length ? " disabled" : ""}>↻ 다시 찾기</button>${when ? `<small>${esc(when)}에 찾음</small>` : ""}</div></div>
-      <p class="mt-sum">전체 ${rows.length}곳</p>
+      <div class="mt-list-head"><div><h3 class="mt-list-h">안경원 목록</h3><p class="mt-sum">전체 ${rows.length}곳</p></div><div class="mt-run"><button type="button" class="sub" data-mt="run"${missing.length ? " disabled" : ""}>↻ 다시 찾기</button>${when ? `<small>${esc(when)}에 찾음</small>` : ""}</div></div>
       ${listHTML}`;
     if (matchOpen) setTimeout(matchPlace);
   }

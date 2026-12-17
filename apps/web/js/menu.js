@@ -5,7 +5,7 @@
 const MENU_MAIN = [
   ["work", "내 작업실", [["list", "대시보드"], ["-", "안경원 소통"], ["talk-asks", "받은 문의"], ["talk-sent", "보낸 제작물"]]],
   ["goodsg", "내 브랜드", [["brand", "브랜드 정보"], ["new", "제품 정보"]]],
-  ["match", "AI 매칭"],
+  ["match", "AI 매칭", [["groups", "그룹"], ["match", "안경원 매칭"]]],
   ["make", "홍보물 만들기", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
   ["ship", "홍보하기", [["send", "홍보하기"], ["mallbrand", "라인업 브랜드관 등록"], ["mall", "라인업 제품 등록"]]],
 ];
@@ -30,7 +30,7 @@ const menuAt = (screen) => {
     const o = WS.open;
     return o === "made" ? "made" : o === "goods" ? "goods" : ["asks", "trade"].includes(o) ? "talk-asks" : o === "sent" ? "talk-sent" : o === "talk" ? (talkTab === "asks" ? "talk-asks" : "talk-sent") : "list";
   }
-  return screen === "asks" ? "talk-asks" : screen === "sent" ? "talk-sent" : ["pages", "cata", "wear", "send", "mall", "mallbrand", "match"].includes(screen) ? screen : ["brand", "goods"].includes(screen) ? screen : screen === "biz" ? "list" : screen === "groups" ? "match" : ["form", "info"].includes(screen) ? "new" : "pages";
+  return screen === "asks" ? "talk-asks" : screen === "sent" ? "talk-sent" : ["pages", "cata", "wear", "send", "mall", "mallbrand", "match", "groups"].includes(screen) ? screen : ["brand", "goods"].includes(screen) ? screen : screen === "biz" ? "list" : screen === "groups" ? "match" : ["form", "info"].includes(screen) ? "new" : "pages";
 };
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
 // 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)

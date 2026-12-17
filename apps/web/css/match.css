@@ -71,7 +71,8 @@
 }
 .mt-hero-t .mt-pick { color: #3f4a52; font-weight: 600; }
 .mt-hero-t .mt-pick select { background: transparent; border: 0; border-bottom: 1px solid #8a969e; border-radius: 0; padding: 2px 4px; min-height: 36px; font-size: 16px; font-weight: 400; color: #14181b; }
-.mt-pager { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 14px 0; font-size: 15px; color: #3f4a52; }
+.mt-pager { display: flex; justify-content: center; gap: 12px; padding: 12px 0 0; }
+.mt-pager .sub { min-height: 32px; padding: 4px 14px; font-size: 15px; }
 .mt-pager .sub[disabled] { opacity: .4; cursor: default; }
 .mt .flow-next { border: 0; }
 .mt .flow-next .mt-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
@@ -91,3 +92,6 @@
 .mt-next .acts { margin: 0; }
 .flow-next.mt-next b { font-size: 22px; }
 .mt-next span { display: block; margin-top: 6px; text-align: left; font-size: 14px; }
+.mt-list-head + .mt-sum { margin: 2px 0 10px; }
+.mt-list-head .mt-list-h { font-size: 24px; line-height: 1.3; }
+.mt-list-head .mt-sum { margin: 6px 0 8px; }
