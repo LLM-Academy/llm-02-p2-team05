@@ -426,3 +426,4 @@
 | 2026-12-17 | `so-jung0729` | feat/웹: 한국어 단일 표시, 착용샷 기획 연동, 카탈로그 흐름 정리 | [#448](https://github.com/LLM-Academy/llm-02-p2-team05/pull/448) | [20261217_catalog_ko_wear.md](conversations/20261217_catalog_ko_wear.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 제품 등록 흐름 정리 (단계 안내, 여러 제품 등록, 사진·요약 자동) | [#449](https://github.com/LLM-Academy/llm-02-p2-team05/pull/449) | [20261217_web_product_flow.md](conversations/20261217_web_product_flow.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 승인 뒤 화면·보내는 방법 선택·안경원별 메일 문단 | [#450](https://github.com/LLM-Academy/llm-02-p2-team05/pull/450) | [20261217_web_send_flow_fix.md](conversations/20261217_web_send_flow_fix.md) |
+| 2026-12-17 | `so-jung0729` | feat/웹: 내 작업실 미리보기, 메뉴 정리, 보낸 제작물 상세 추가 | [#451](https://github.com/LLM-Academy/llm-02-p2-team05/pull/451) | [20261217_web_workspace_thumbs_sent_detail.md](conversations/20261217_web_workspace_thumbs_sent_detail.md) |
