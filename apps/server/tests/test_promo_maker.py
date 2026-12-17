@@ -274,6 +274,7 @@ def test_recommend_review_facts_hide_contacts(monkeypatch):
     monkeypatch.setattr(llm, "ask", lambda name, data, shape, **k: (sink.update(data=data) or {"problems": []}) if name == "review" else {"strengths": [{"point": "티타늄", "evidence": ["브랜드 story"]}], "audiences": [], "slogans": []})
     run_agent("recommend", recommend.In(brand={"story": "티타늄 공방 010-1234-5678"}, products=[]))
     assert "010-1234-5678" not in str(sink["data"]["facts"])
+    assert "010-1234-5678" not in str(sink["data"]["lines"])  # 줄에 붙는 근거 값도 가림
 
 
 def test_recommend_ai_down_gives_empty_not_invented(monkeypatch):

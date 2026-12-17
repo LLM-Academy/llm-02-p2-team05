@@ -3,7 +3,7 @@
 - 날짜: 2026-12-17
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `fix/server-recommend-review-rules` / #(PR 번호는 열린 뒤 확인)
+- 브랜치 / PR: `fix/server-recommend-review-rules` / #488
 
 ## 요청
 - 로컬 브랜치·미커밋을 dev 기준으로 정리하다가, 병합이 끝난 `feat/server-agent-planner`(PR #471) worktree에 dev에 없는 미커밋 작업이 남아 있음을 찾음.
@@ -31,6 +31,7 @@
 
 ## 남은 일
 - 실제 AI로 추천을 돌려 버려지는 줄이 너무 많지 않은지 확인 `[미검증]`.
+- 검수 AI에 보내는 줄의 근거 값도 가리도록 고침 (커밋 후 보안 검토 지적 반영, 시험에 확인 한 줄 추가).
 - 다른 검수 호출도 사실을 가리지 않고 보내는지 `[확인 필요]` (문서 2절 #11).
 
 ## 출처

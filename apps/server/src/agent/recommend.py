@@ -129,13 +129,15 @@ def run(ctx: Ctx, inp: In) -> dict:
     }, smart=True)
     ctx.step("llm", tool="recommend", input={"facts": len(facts)}, output=out)
     got, dropped = _clean(out, inp, facts)
+    shown = rules.mask_all(facts)  # 검수 AI에 보내는 사실·근거 값은 모두 가린 것만 (연락처가 밖으로 나가지 않게)
+
     def ev(names: list[str]) -> list[str]:
-        return [f"{e} · {facts[e][:120]}" for e in names]
+        return [f"{e} · {shown[e][:120]}" for e in names]
 
     rows = ([{"kind": "strength", "text": x["point"], "evidence": ev(x["evidence"])} for x in got["strengths"]]
             + [{"kind": "audience", "text": f"{x['who']} {x['why']}", "evidence": ev(x["evidence"])} for x in got["audiences"]]
             + [{"kind": "slogan", "text": x["ko"], "evidence": ev(x["evidence"])} for x in got["slogans"]])
-    bad, checked = review("recommend", rules.mask_all(facts), rows, how=HOW, smart=True)
+    bad, checked = review("recommend", shown, rows, how=HOW, smart=True)
     if bad:
         keys = [("strengths", len(got["strengths"])), ("audiences", len(got["audiences"])), ("slogans", len(got["slogans"]))]
         start = 0
