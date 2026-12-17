@@ -26,3 +26,26 @@ def test_brand_intro_fallback_uses_only_given_facts(monkeypatch, db):
     d = r.out["draft"]
     assert r.source == "fallback" and "2012년부터" in d["intro"] and "통영 바다" in d["intro"]
     assert "브랜드 연혁" not in {n["name"] for n in d["need"]}
+
+
+def test_brand_intro_asks_one_question_and_uses_the_answer(monkeypatch, db):
+    fake_llm(monkeypatch, {**GOOD, "question": "공장은 어디에 있나요?"})
+    r = run_agent("brand_intro", {"facts": FACTS})
+    assert r.out["question"] == "공장은 어디에 있나요?"
+    # 대답을 받은 뒤: 같은 질문은 되풀이하지 않고, 대답을 근거로 쓴 강점이 남음 (대답 안의 숫자도 근거)
+    answered = {"facts": FACTS, "asked": [{"q": "공장은 어디에 있나요?", "a": "통영에 있고 직원은 30명입니다"}]}
+    fake_llm(monkeypatch, {**GOOD, "question": "공장은 어디에 있나요?",
+                           "highlights": [{"title": "통영 공장", "body": "직원 30명이 만듭니다.", "evidence": ["대답 1"]}]})
+    d = run_agent("brand_intro", answered).out
+    assert d["question"] == ""
+    assert [h["title"] for h in d["draft"]["highlights"]] == ["통영 공장"]
+
+
+def test_brand_intro_stops_asking_after_two_and_drops_contact_questions(monkeypatch, db):
+    two = [{"q": "하나?", "a": "가"}, {"q": "둘?", "a": "나"}]
+    fake_llm(monkeypatch, {**GOOD, "question": "또 있나요?"})
+    assert run_agent("brand_intro", {"facts": FACTS, "asked": two}).out["question"] == ""
+    fake_llm(monkeypatch, {**GOOD, "question": "연락처 010-1234-5678 맞나요?"})
+    assert run_agent("brand_intro", {"facts": FACTS}).out["question"] == ""
+    fake_llm(monkeypatch, RuntimeError("ai off"))
+    assert run_agent("brand_intro", {"facts": FACTS}).out["question"] == ""
