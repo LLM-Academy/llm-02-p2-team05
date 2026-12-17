@@ -460,6 +460,16 @@ function setPicks() {
   return picks().map((p) => ({ ...p, list: fits.filter((x) => x.brand === p.b.id) })).filter((x) => x.list.length);
 }
 const whyOf = (list) => Object.fromEntries(list.map((p) => [p.x.id, p]));
+// 맞춤 브랜드·브랜드와 함께 들일 안경: '매장이 찾는 안경 추천'에 나온 제품을 브랜드별로 묶음 (많이 나온 브랜드 먼저)
+function cpBrandPicks() {
+  const byBrand = new Map();
+  cardPool().forEach((p) => {
+    const id = p.x.brand, e = byBrand.get(id) || { b: brandOf(id), list: [], ev: [], n: 0 };
+    e.list.push(p.x); e.ev.push(...p.ev); e.n += p.n; byBrand.set(id, e);
+  });
+  return [...byBrand.values()].filter((e) => e.b).sort((a, b) => b.n - a.n)
+    .map((e) => ({ b: e.b, list: e.list, want: [...new Set(e.ev.map((x) => criterionOf(String(x.text || ""))).filter(Boolean))].join(", ") }));
+}
 // 한눈에 비교에서 고른 후보 제품 id 목록 (사장님이 "후보 바꾸기"로 고른 것). 없으면 자동으로 앞의 4개
 let CMP_PICK = null;
 // 찾는 안경 카드별 추천에 나온 제품 전부. 여러 카드에 든 제품부터, 같으면 카드 순서
@@ -523,7 +533,8 @@ const PAGE = {
   picks() { return side("picks", "", this.pickBody()); },
   pickBody() {
     if (!infoDone()) return ban("맞춤 추천", "매장 정보에 맞는 브랜드와 안경을 골라 드립니다.") + empty("매장 정보를 적으면 추천해 드립니다", "손님 나이대, 가격대, 손님이 중요하게 보는 것을 적어 주세요.", link("my", "매장 정보 적기", "main"));
-    const brands = picks(), items = itemPicks(), sets = setPicks(), shop = esc(meta().biz?.shopName);
+    // 맞춤 브랜드와 함께 들일 안경은 '매장이 찾는 안경 추천'에 나온 제품에서 만듭니다
+    const cpb = cpBrandPicks(), brands = cpb, items = itemPicks(), sets = cpb.filter((p) => p.list.length), shop = esc(meta().biz?.shopName);
     const by = `<p class="ai-by" role="status">${byLine()}</p>`;
     if (!brands.length && !items.length) return ban(`${shop}에 맞춘 추천`, by) + empty("지금은 매장 정보에 맞는 브랜드와 안경이 없습니다", "새 브랜드가 들어오면 다시 찾아 드립니다.", link("my", "매장 정보 고치기", "sub") + link("brands", "브랜드 둘러보기", "main"));
     const head = `<section class="reco-hero"><div class="rh-top"><h1>${shop}에 맞춘 추천</h1><button type="button" class="back-btn" data-do="shop-edit">내 매장에서 정보 수정</button></div><dl class="rh-grid">${[["맞는 안경", `${items.length}개`], ["맞는 브랜드", `${brands.length}개`], ...factRows()].map(([k, v]) => `<div class="rh-cell"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></section>`;
@@ -535,13 +546,15 @@ const PAGE = {
     const brandCard = (p) => `<li class="bcard"><a href="#brand/${p.b.id}">${badge(p.b.name)}<b>${esc(p.b.name)}</b></a>${matchTag(p)}</li>`;
     // 목록은 4개만 보이고, 나머지는 "더보기" 접기 안에 둡니다 (펼치면 전부 보임)
     const SHOW = 4;
-    const capped = (list, render) => render(list.slice(0, SHOW)) + (list.length > SHOW ? `<details class="fold more"><summary>더보기</summary><div class="fold-b">${render(list.slice(SHOW))}</div></details>` : "");
+    // 더보기는 항목 이름 줄 오른쪽 버튼으로 펼치고 접습니다 (나머지는 숨겨 둠)
+    const moreBtn = (n) => (n > SHOW ? `<button type="button" class="sub sm more-toggle" data-more-toggle aria-expanded="false">더보기</button>` : "");
+    const capped = (list, render) => render(list.slice(0, SHOW)) + (list.length > SHOW ? `<div class="more-rest" hidden>${render(list.slice(SHOW))}</div>` : "");
     const setsHTML = capped(sets, (xs) => `<ul class="rail sets">${xs.map(set).join("")}</ul>`);
     const brandsHTML = capped(brands, (xs) => `<ul class="pick-brands">${xs.map(brandCard).join("")}</ul>`);
     // 순서: 요약 → 매장이 찾는 안경 추천 → 한눈에 비교 → 맞춤 브랜드 → 브랜드와 함께 들일 안경
     return head + (typeof cardPicksSlot === "function" ? cardPicksSlot() : "") + table
-      + (brands.length ? sec("맞춤 브랜드", link("brands", "브랜드 전체"), brandsHTML) : "")
-      + (sets.length ? sec("브랜드와 함께 들일 안경", "", setsHTML) : "");
+      + (brands.length ? sec("맞춤 브랜드", moreBtn(brands.length), brandsHTML) : "")
+      + (sets.length ? sec("브랜드와 함께 들일 안경", moreBtn(sets.length), setsHTML) : "");
   },
   brand(id, q) {
     const b = brandOf(id);
@@ -1005,3 +1018,9 @@ function detailBody(d, photos, x) {
   }[tpl] || (() => `${hero}${stack}${rest("grid-2")}${SPEC}${lead}${care}`);
   return `<div class="pdp lay-${esc(tpl)}">${body()}</div>`;
 }
+// 맞춤 추천의 "더보기": 항목 이름 줄의 버튼으로 숨긴 카드를 펼치고 접음
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-more-toggle]"); if (!b) return;
+  const rest = b.closest("section")?.querySelector(".more-rest"); if (!rest) return;
+  rest.hidden = !rest.hidden; b.setAttribute("aria-expanded", String(!rest.hidden)); b.textContent = rest.hidden ? "더보기" : "접기";
+});

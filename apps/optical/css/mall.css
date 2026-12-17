@@ -1137,4 +1137,6 @@ ul.pick-brands li.bcard b { word-break: keep-all; }
 .cmp-pick-list svg, .cmp-pick-list img { width: 100%; max-width: 160px; height: auto; }
 .cmp-pick-list span { display: grid; }
 .cmp-pick-list small { color: var(--muted, #666); }
-@media (max-width: 480px) { .cmp-pick-list { grid-template-columns: minmax(0, 1fr); } }
+/* 맞춤 추천: 항목 이름 줄의 더보기 버튼과 숨긴 카드 */
+.more-rest[hidden] { display: none; }
+.sec-h .more-toggle { display: inline-flex; flex: none; margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; color: var(--sub); cursor: pointer; }
