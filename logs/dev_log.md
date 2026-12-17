@@ -460,3 +460,4 @@
 | 2026-12-17 | `so-jung0729` | fix/웹: 작업 사진 중 이미 올린 것은 다시 올리지 않음 | [#482](https://github.com/LLM-Academy/llm-02-p2-team05/pull/482) | [20261217_web_photo_skip_existing.md](conversations/20261217_web_photo_skip_existing.md) |
 | 2026-12-17 | `so-jung0729` | docs/리서치: 기술 파트 4개·에이전트 전환 조사 문서 추가 | [#484](https://github.com/LLM-Academy/llm-02-p2-team05/pull/484) | [20261217_tech_four_agent_docs.md](conversations/20261217_tech_four_agent_docs.md) |
 | 2026-12-17 | `so-jung0729` | docs/기획: 설계 문서 v1과 화면 캡처 79장 추가 | [#483](https://github.com/LLM-Academy/llm-02-p2-team05/pull/483) | [20261217_design_docs_v1.md](conversations/20261217_design_docs_v1.md) |
+| 2026-12-17 | `so-jung0729` | docs/리서치: Dalion 모델-안경원 매칭표와 수업용 가상 안경원 추가 | [#485](https://github.com/LLM-Academy/llm-02-p2-team05/pull/485) | [20261217_dalion_shop_match.md](conversations/20261217_dalion_shop_match.md) |
