@@ -60,7 +60,7 @@ function gpSent() {
     <ul class="gp-tbl"><li class="hd"><span>제품</span><span>안경원</span><span>보낸 날</span><span>그룹</span></li>${d.sent.map(row).join("")}</ul>`;
 }
 // 그룹을 만드는 것도, 그 그룹에 맞는 안경원을 찾는 것도 같은 일이라 한 화면의 탭으로 둡니다 (AI 안경원 매칭 match.js 포함)
-const gmTabs = (at) => `<nav class="gp-tabs" aria-label="안경원 그룹과 매칭">${[["g", "그룹"], ["m", "안경원 매칭"], ["c", "그룹 변경"]].map(([k, t]) => `<button type="button" data-gm="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
+const gmTabs = (at) => `<nav class="gp-tabs" aria-label="안경원 그룹과 매칭">${[["g", "그룹"], ["c", "그룹 변경"]].map(([k, t]) => `<button type="button" data-gm="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 function groupsHTML() {
   if (!demo) return gsHTML();
   const tabs = [["g", "그룹"], ["c", "그룹 변경"]];
