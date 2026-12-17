@@ -473,3 +473,4 @@
 | 2026-12-17 | `so-jung0729` | fix/웹: 라인업 목록이 AI 추천의 없는 브랜드 때문에 멈추는 오류 수정 | [#496](https://github.com/LLM-Academy/llm-02-p2-team05/pull/496) | [20261217_optical_lineup_stale_picks.md](conversations/20261217_optical_lineup_stale_picks.md) |
 | 2026-12-17 | `so-jung0729` | fix/웹: 그룹 화면 빈 상태에서 라인업에 올린 제품이 필요하다고 안내 | [#497](https://github.com/LLM-Academy/llm-02-p2-team05/pull/497) | [20261217_group_empty_guide.md](conversations/20261217_group_empty_guide.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 내 작업실 할 일 박스, 홍보물 쪽 나누기, 버튼 정리 | [#498](https://github.com/LLM-Academy/llm-02-p2-team05/pull/498) | [20261217_web_workroom_home.md](conversations/20261217_web_workroom_home.md) |
+| 2026-12-17 | `lovechoi527` | docs/발표: 최종 덱 v34와 20261218 발표 자료 dev에도 추가 | [#500](https://github.com/LLM-Academy/llm-02-p2-team05/pull/500) | [20261217_ppt_deck_v34.md](conversations/20261217_ppt_deck_v34.md) |

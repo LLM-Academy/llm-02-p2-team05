@@ -7334,3 +7334,15 @@
     - | 그리드 8개, 자세히 5개 쪽 나누기 | 데이터 부족 | 미확인 |
     - | 멈춘 카탈로그 박스 | 카탈로그 제품을 화면에서 골라 둔 상태 | 미확인 (실제 멈춘 작업 아님) |
     - | 모바일 배치 | 확인 안 함 | 미확인 |
+
+### [#500](https://github.com/LLM-Academy/llm-02-p2-team05/pull/500) docs/발표: 최종 덱 v34와 20261218 발표 자료 dev에도 추가
+
+- `lovechoi527` · `docs/presentation-ppt-deck-v34-dev` → `dev` · 22:51 병합 · 파일 22개 · +978 −1
+- 대화 기록: [20261217_ppt_deck_v34.md](conversations/20261217_ppt_deck_v34.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation` 브랜치 PR #499(최종 덱 v34)의 파일을 `dev`에도 넣습니다. `dev`에 아직 없던 PR #486(기술 파트 구조도·에이전트 도면, 덱 v7 PDF·수정본)의 `presentation/20261218/` 파일도 함께 넣어, 두 브랜치의 `presentation/20261218/`을 같게 맞췄습니다.
+
+    **왜 바꿨나**
+    규칙상 `presentation`에 올린 발표 파일은 `dev`에도 같은 파일을 둡니다 (`docs/git-convention.md`).
