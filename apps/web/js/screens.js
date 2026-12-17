@@ -844,6 +844,7 @@ function act(what, button) {
     if (!S.filed && !S.ex && !inFrom("p").size) { error = "사양서·단가표·도면 파일을 올려 주세요. 필수 항목입니다."; render(); return document.querySelector('[data-ai="pick-files"], .in .main')?.focus(); }
     error = ""; return go("info");
   }
+  if (what === "tidy-skip") { error = ""; return go("info"); } // AI 서버가 꺼져 있을 때: 파일 없이 직접 입력 (세부 정보 칸에서 손으로 채움)
   if (what === "demo") { guestExample = !USER; return fillExample(); } // 예시는 로그인 없이 입력 → 홍보물 → 판매처 고르기 → 내보내기까지 엽니다 (저장은 로그인한 뒤에만)
   if (["list", "brand"].includes(what)) return look(what);
   if (what === "feat-shop" || what === "feat-page") { // 하던 제품이 있으면 그 단계로, 없으면 새 제품부터
