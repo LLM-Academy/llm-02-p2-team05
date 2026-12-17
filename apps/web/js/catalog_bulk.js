@@ -8,6 +8,7 @@ const BULK_SAME = ["moq", "lead", "sample", "price"]; // 공장마다 보통 같
 const BULK_BRAND = [["site", "브랜드 이름", true, "예: Dalion"], ["email", "연락받을 이메일", true, "예: hello@example.com"], ["motto", "한 줄 소개", false, "예: 대구 공장에서 만드는 가벼운 티타늄 안경"], ["year", "시작한 해", false, "예: 2005"], ["story", "브랜드 이야기", false, "왜 시작했는지 두세 문장"]];
 let catDraft = null; // { brand: {k: 값}, src: {k: 어디서}, items: [초안 제품], reading: 남은 AI 일, note, err }
 let catBusy = "", catNote = "", catErr = {};
+let catBulkGroup = false; // 일괄로 넣은 직후: 보낼 안경원 그룹을 알리고 바꿀지 묻는 줄을 카탈로그 위에 보여 줍니다 (제품 목록과 같은 분기, menu.js pfCataHTML)
 
 const bulkName = (f) => f.name.replace(/\.[^.]+$/, "").replace(/[_\s]+/g, " ").trim().slice(0, 30) || "이름 없는 제품";
 // 이름 비교: 브랜드 이름, 공백·기호를 빼고 봅니다 (Dalion M-03 = m03)
@@ -128,7 +129,7 @@ const bulkAddHTML = () => catBusy
   ? `<div class="cat-drop" role="status">${busyHTML(catBusy)}</div>`
   : `<div class="cat-drop" data-catdrop><div class="cat-drop-main"><span class="ai-tag">AI가 자동으로 채움</span><p class="cat-drop-h"><b>제품 사진과 자료를 함께 올리기</b></p><ul class="cat-hint"><li>제품 사진: 모델마다 정면 사진 한 장 (${BULK_MAX}장까지)</li><li>자료: 테크팩·사양표·회사 소개 (${BULK_DOCS}개까지)</li></ul><p class="cat-note">AI가 읽어 채운 뒤 확인하고 넣습니다.</p></div><button type="button" class="sub" data-cat="b-files">파일 고르기</button><input type="file" id="cat-files" accept="image/*,.pdf,.docx,.xlsx,.pptx,.hwpx,.txt,.csv" multiple hidden></div>`;
 
-const bulkEmptyHTML = () => `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1></div>
+const bulkEmptyHTML = () => `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1></div>${mkTabs("cata")}
   <div class="empty"><h2>카탈로그에 넣을 제품부터 올려 주세요</h2><p>제품샷 폴더와 테크팩·사양표를 한꺼번에 올리면 AI가 모델마다 정보를 자동으로 채웁니다.</p>${bulkAddHTML()}<p class="acts"><button type="button" class="link" data-do="new">한 개씩 자세히 등록하기</button></p></div></div>`;
 
 /* 3. 고치기와 확인 */
@@ -170,6 +171,7 @@ function bulkCommit() {
   if (c.items) c.items = [...c.items, ...made.map((p) => p.id)];
   catDraft = null; catErr = {}; catOpen.add("goods"); catOpen.add("look");
   catNote = `${made.length}개를 확인하고 넣었습니다.`;
+  catBulkGroup = true;
   c.ai = null; c.design = null; delete c.edit; // 제품이 바뀌었으니 'AI로 생성하기'를 다시 누릅니다
   save(); $("#full").scrollTop = 0; render();
 }
@@ -181,7 +183,7 @@ function startBulk() {
     if (!b) return;
     const cat = b.dataset.cat;
     if (cat === "b-files") return $("#cat-files")?.click();
-    if (cat === "b-cancel") { catDraft = null; catErr = {}; full.scrollTop = 0; return render(); }
+    if (cat === "b-cancel") { catBulkGroup = false; catDraft = null; catErr = {}; full.scrollTop = 0; return render(); }
     if (cat === "b-ok") return bulkCommit();
   });
   full.addEventListener("change", (e) => {

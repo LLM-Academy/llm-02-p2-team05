@@ -1631,8 +1631,7 @@ html.pc .home .hv-stage { min-height: 0; }
 .irows dt { color: #7a848c; }
 .irows dd { color: var(--ink); }
 .irows dd button { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 0; text-align: left; text-decoration: none; color: inherit; }
-.irows dd button::after { content: "고치기"; flex: none; font-size: 13px; color: #51626f; opacity: 0; transition: opacity .15s; }
-.irows dd button:hover::after, .irows dd button:focus-visible::after { opacity: 1; }
+.irows dd button::after { content: "고치기"; flex: none; font-size: 14px; font-weight: 700; color: #51626f; } /* 늘 보입니다 (12/17: 마우스를 올려야 보이는 글자는 두지 않기) */
 .irows dd button:hover { color: var(--ink); }
 .wide > .imiss, .wide > .inote { margin-top: 16px; }
 .wide > .imiss { padding: 22px 32px; }
@@ -1879,7 +1878,8 @@ body[data-screen="page"] main { position: relative; }
 
 /* 되돌리기·다시 하기: 왼쪽 도구와 같은 선 그림 */
 .ed .ed-hist { display: flex; gap: 4px; }
-.ed .ed-hist button { display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 4px; color: var(--ink); }
+.ed .ed-hist button { display: flex; align-items: center; gap: 6px; width: auto; min-width: 40px; height: 40px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 4px; color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; } /* 그림 옆에 "되돌리기", "다시 하기" 글자 */
+.ed .ed-hist button svg { flex: none; }
 .ed .ed-hist button:hover:not(:disabled) { background: var(--tint); color: var(--anodised); }
 .ed .ed-hist svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
@@ -2021,6 +2021,8 @@ body[data-screen="page"] main { position: relative; }
   body:has(.side:not([hidden])) > .side { position: fixed; top: 68px; bottom: 0; left: 0; width: 264px; grid-area: auto; z-index: 40; transition: transform .25s ease, visibility .25s; box-shadow: 2px 0 12px rgb(20 24 27 / .08); }
   body.side-off > .side { transform: translateX(-100%); visibility: hidden; box-shadow: none; }
 }
+/* 홍보물 고치기: 메뉴를 접으면 편집 도구 띠(76px)가 왼쪽에 고정되므로, 위 줄·안내 줄·패널·편집 칸은 그 오른쪽에서 시작 (12/17 패널 앞부분이 띠에 가려지던 문제) */
+@media (min-width: 821px) { body.side-off[data-screen="page"] .ed > :is(.bar, .ed-ctx, .ed-body) { margin-left: 76px; } }
 
 /* 내 제품: 제품 추가·자세히 보기 단추도 다른 단추처럼 모서리를 둥글게 */
 .mn .head > .main, .mn-acts .sub { border-radius: 4px; }
@@ -2216,3 +2218,8 @@ body[data-screen="page"] main { position: relative; }
 .page .bp-steps { counter-reset: bp; }
 .page .bp-steps li { counter-increment: bp; display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--pl); }
 .page .bp-steps li::before { content: counter(bp, decimal-leading-zero); font-weight: 700; color: var(--pa); }
+
+/* 파일 읽기: AI가 값이 다르게 읽힌 칸을 되묻는 질문 */
+.ai-ask { margin: 12px 0; padding: 12px; border: 1px solid #e4e9ed; border-radius: 10px; background: #fafafa; }
+.ai-ask h3 { margin: 0 0 6px; }
+.ai-ask .acts { margin: 6px 0 10px; }

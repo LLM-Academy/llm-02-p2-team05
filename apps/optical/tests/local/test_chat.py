@@ -59,7 +59,7 @@ def test_valid_card_sends_and_shows_done(page, base):
     form.locator("[name=message]").fill("납기가 어떻게 되나요?")
     form.locator("[type=submit]").click()
     expect(page.locator(".empty h2")).to_have_text("문의를 보냈습니다")
-    expect(page.get_by_role("link", name="대화 보기")).to_be_visible()
+    expect(page.get_by_role("link", name="보낸 문의 보기")).to_be_visible()  # 예시 안경은 보낸 문의 탭으로 (O3)
 
 
 def test_asap_replaces_date(page, base):

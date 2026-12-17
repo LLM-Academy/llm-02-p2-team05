@@ -99,9 +99,9 @@ function detailHTML() {
   const specs = [["material", "소재"], ["weight", "무게"], ["colors", "색상"]].map(([k, t]) => [t, S.a[k] === undefined || S.a[k] === "ask" ? "" : show(k)]).filter(([, v]) => v);
   const pick = made.length > 1 ? `<select data-dt-item aria-label="제품 고르기">${made.map(([p, k]) => `<option value="${k}"${k === i ? " selected" : ""}>${esc(nameOf(p))}</option>`).join("")}</select>` : `<b>${esc(nameOf(S))}</b>`;
   queueMicrotask(dtPaint);
-  return `<div class="wide mn cat dt"><div class="head"><h1>상세페이지</h1><span class="acts">${pick}</span></div>${kvSwitchHTML()}
+  return `<div class="wide mn cat dt"><div class="head"><h1>상세페이지</h1><span class="acts"><button type="button" class="link" data-look="pages">← 상세페이지 목록</button>${pick}</span></div>${kvSwitchHTML()}
     <div class="cat cat-two"><section class="cat-view" aria-label="미리보기">
-        <div class="cat-bar"><h2>미리보기 <small>${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="main" data-kv-send="${i}">보내기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
+        <div class="cat-bar"><h2>미리보기 <small>${ok ? "승인함" : "승인 전"}</small></h2><span class="acts"><button type="button" class="sub" data-dt="edit">수정하기</button>${ok ? `<button type="button" class="sub" data-look="cata">카탈로그 만들기</button><button type="button" class="sub" data-mt="go" data-v="${mlId(S)}">안경원 매칭</button><button type="button" class="sub" data-kv-send="${i}" data-way="mail">메일로 보내기</button><button type="button" class="main" data-kv-send="${i}" data-way="web">안경원 웹으로 보내기</button>` : `<button type="button" class="main" data-dt="approve"${busy ? " disabled" : ""}>승인하기</button>`}</span></div>
         ${dtStepsHTML()}${errHTML("copy")}${errHTML("design")}
         <div class="dt-view"><div class="dt-paper" inert></div></div></section>
       <div class="cat-set dt-set">
@@ -165,7 +165,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.kvAdd !== undefined) return go("type");
   if (b.dataset.kvCata !== undefined) return look("cata");
   if (b.dataset.kvTab) { kvUse(S, b.dataset.kvTab); return act("page"); }
-  if (b.dataset.kvSend) { const ps = b.dataset.kvSend.split(",").map((i) => DB.items[Number(i)]); return ps.length > 1 ? sfStart(ps) : sfOne(ps[0]); }
+  if (b.dataset.kvSend) { const ps = b.dataset.kvSend.split(",").map((i) => DB.items[Number(i)]); return ps.length > 1 ? sfStart(ps) : sfOne(ps[0], b.dataset.way || ""); }
   const [i, k] = b.dataset.kv.split(":"), p = DB.items[Number(i)];
   DB.at = Number(i); S = p; kvUse(p, k);
   act("page"); // 아직 글이나 디자인이 없으면 AI가 만듭니다

@@ -85,3 +85,8 @@ dialog.want-dlg::backdrop { background: rgb(20 24 27 / .45); }
 .cp .plain { background: none; border: 0; color: var(--sub); text-decoration: underline; cursor: pointer; }
 .cp .w-note { color: var(--sub); font-size: 15px; }
 .cp .cp-bp { display: inline-block; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line, #d8d8d8); border-radius: 999px; color: var(--sub); font-size: 12px; }
+
+/* AI가 되묻는 칸 (소개글·문의 초안) */
+.ai-ask { margin: 12px 0; padding: 12px; border: 1px solid #e4e9ed; border-radius: 10px; background: #fafafa; }
+.ai-ask label { display: block; margin-bottom: 8px; }
+.ai-ask input { width: 100%; box-sizing: border-box; }

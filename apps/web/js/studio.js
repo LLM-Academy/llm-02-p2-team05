@@ -3,7 +3,9 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+// 착용 화면(ai.js의 wearHTML) 위에 제품이 하나도 없을 때의 안내를 붙입니다
+const wearScreen = () => { const h = wearHTML(); return goodsList().length ? h : h.replace('<p class="tip">', `<p class="tip">등록한 제품이 아직 없습니다. 아래에 사진을 바로 올려도 되고, <button type="button" class="link" data-do="new">제품 등록</button>을 먼저 하면 상세페이지에 바로 쓸 수 있습니다. </p><p class="tip">`); };
+const FULL = ["home", "list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -234,6 +236,7 @@ function choose(v) {
 
 function submit(text) {
   error = "";
+  if (S.step === "page" && S.planQ && AI.text && !demo && !AI.busy.chat) return aiPlanAnswer(text); // AI가 기획 질문을 했으면 이 입력이 그 답입니다
   if (S.step === "page") return AI.busy.chat ? undefined : AI.text ? aiRevise(text) : revise(text);
   if (S.follow.length || !S.cur) { error = "위 버튼 중에 골라 주세요."; return render(); }
   const q = Q[S.cur];
@@ -279,7 +282,7 @@ function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 
 /* 주소: 화면마다 주소에 ?w= 를 남깁니다. 뒤로 가기·앞으로 가기·새로 고침이 그 화면으로 가고, 주소를 복사해 보내면 같은 화면이 열립니다.
    제품 단계는 "단계.제품번호" (예: ?w=info.2), 그 밖의 화면은 이름 (예: ?w=brand). 첫 화면은 ?w= 없이. */
-const ROUTE_VIEWS = ["list", "asks", "mall", "goods", "pages", "cata", "brand", "match", "send", "sent", "ready", "more", "wear", "groups", "biz", "about", "signup", "role", "link"];
+const ROUTE_VIEWS = ["list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "match", "send", "sent", "ready", "more", "wear", "groups", "biz", "about", "signup", "role", "link"];
 const ROUTE_STEPS = ["form", "info", "type", "page", "share"];
 let routeKey = null, routing = false, routeWant = new URLSearchParams(location.search).get("w") || "";
 const routeNow = () => (view === "home" ? "" : view === "brand" && IN.brand === "detail" ? "brand-detail" : view || `${S.step}.${DB.at}`); // 브랜드 정보의 2단계(세부 정보)도 따로
@@ -412,17 +415,16 @@ function renderInfo() {
 }
 
 /* 상세페이지 */
-const line = (en, ko, tag = "p") => `<${tag}>${esc(en)}<span class="ko">${esc(ko)}</span></${tag}>`;
-const row = (en, ko, v, vko) => `<dt>${en}<span class="ko">${ko}</span></dt><dd>${esc(v)}${vko ? `<span class="ko">${esc(vko)}</span>` : ""}</dd>`;
+// 한국인 판매처 담당자가 읽는 페이지라 한국어만 보여 줍니다. 한국어가 비면 원문(en)을 씁니다
+const line = (en, ko, tag = "p") => `<${tag}>${esc(ko || en)}</${tag}>`;
+const row = (en, ko, v, vko) => `<dt>${ko || en}</dt><dd>${esc(vko || v)}</dd>`;
 
 function checks() {
   const a = S.a, out = ORDER.filter((k) => isOpen(k)).map((k) => [k, `${Q[k].cap}: 아직 답하지 않았습니다`]);
-  if (a.material && !MATERIALS.some((m) => m[0] === a.material)) out.push(["material", "소재: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
-  if (a.story && !STORIES.some((x) => x[0] === a.story) && !copyNow()?.brand?.length) out.push(["story", "브랜드 이야기: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
-  if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 Made in Korea를 넣습니다"]);
+  if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 한국산을 넣습니다"]);
   if (a.origin === "no") out.push(["origin", "원산지: 업체와 표기를 정할 때까지 문구를 뺐습니다"]);
   if (noKind()) out.push(["photo", `사진: 종류를 고르지 않은 사진이 ${noKind()}장 있습니다`]);
-  ["moq", "lead", "sample"].forEach((k) => a[k] === "ask" && out.push([k, `${Q[k].cap}: 바이어에게는 Ask us로 보입니다`]));
+  ["moq", "lead", "sample"].forEach((k) => a[k] === "ask" && out.push([k, `${Q[k].cap}: 판매처에는 "문의 주세요"로 보입니다`]));
   out.push(...editChecks());
   return out;
 }
@@ -477,11 +479,13 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, mallbrand: mallbrandHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearScreen, groups: groupsHTML }[screen]();
     if (screen === "mall") mlPaint();
+    if (screen === "mallbrand") mbPaint();
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
     inAfter();
+    if (screen === "info") sumSoon(); // 세부 정보에 들어오거나 값이 바뀌면 강점 요약을 자동으로
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();
@@ -704,7 +708,7 @@ if (location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.okPage = pageKey();
   kvDemo(demoScreen); sfDemo(demoScreen);
-  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else if (!routeBoot()) render(); // 주소에 ?w= 가 있으면 그 화면부터
 }
@@ -716,6 +720,7 @@ if (shortId && !location.hash) {
 startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
 startInputs(); // 정보 받기: 정보 확인이 스크롤을 따라 움직이게 (inputs.js)
 startMallLink(); // 안경원 도매몰 (mall_link.js)
+startMallBrand(); // 도매몰 브랜드관 소개 (mall_brand.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인

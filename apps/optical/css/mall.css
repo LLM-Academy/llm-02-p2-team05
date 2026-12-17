@@ -238,6 +238,14 @@ a.main:hover { background: var(--ink-2); }
 .buybox h1 { font-size: 30px; }
 .buybox > .tag { margin-top: 8px; }
 .buybox .spec { margin-top: 16px; }
+/* 제품 화면(웹): 제품 정보 칸은 오른쪽에 고정되어 페이지를 끝까지 스크롤해도 화면에 보임.
+   왼쪽에는 사진 아래에 상세페이지, 그 아래에 이 브랜드의 다른 안경이 옴 (둘 다 칸 바깥이 아닌 같은 묶음 안) */
+@media (min-width: 821px) {
+  .detail > div:first-child { grid-column: 1; grid-row: 1; }
+  .detail > .buybox { grid-column: 2; grid-row: 1; position: sticky; top: 96px; align-self: start; }
+  .detail > section:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .detail > section:nth-of-type(2) { grid-column: 1 / -1; grid-row: 3; }
+}
 .by a { color: var(--sub); text-decoration: none; }
 .by a:hover { text-decoration: underline; }
 .buy { margin-top: 22px; }
@@ -712,6 +720,8 @@ html { scrollbar-gutter: stable; }
 .my-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 16px; }
 .my-top h1 { margin: 0; font-size: 22px; }
 .my-top .stats { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; }
+.my-inbox-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.my-inbox-links a { font-size: 14px; text-decoration: underline; }
 .my-top .stats div { display: flex; flex-direction: row; align-items: baseline; gap: 6px; padding: 0; background: none; box-shadow: none; text-align: left; }
 .my-top .stats small { font-size: 13px; }
 .my-top .stats b { margin: 0; font-size: 16px; }
@@ -1116,3 +1126,25 @@ ul.pick-brands li.bcard b { word-break: keep-all; }
 .pdp .pair-stack .zig { padding: 8px 0 16px; }
 .pdp .dim { max-width: 560px; margin: 0 auto; }
 .pdp .strip { margin: 20px auto 28px; }
+
+/* 제안·문의 상시 진입 링크의 새 소식 배지 (헤더·내 매장 바로가기) */
+.hbtn em, .ib-quick em { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: #b3261e; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+.ib-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.ib-quick a { text-decoration: none; }
+
+/* 한눈에 비교: 후보 바꾸기 팝업 */
+.cmp-pick { font-size: 14px; }
+#cmp-dlg .pop-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#cmp-dlg .pop-x { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+#cmp-dlg .pop-x:hover { background: var(--warm); }
+.cmp-pick-list { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: 50dvh; overflow: auto; }
+.cmp-pick-list label { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: var(--r-md, 8px); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; text-align: center; }
+.cmp-pick-list label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink, #111); }
+.cmp-pick-list label:has(input:disabled) { opacity: 0.45; cursor: default; }
+.cmp-pick-list input { position: absolute; top: 10px; left: 10px; margin: 0; }
+.cmp-pick-list svg, .cmp-pick-list img { width: 100%; max-width: 160px; height: auto; }
+.cmp-pick-list span { display: grid; }
+.cmp-pick-list small { color: var(--muted, #666); }
+/* 맞춤 추천: 항목 이름 줄의 더보기 버튼과 숨긴 카드 */
+.more-rest[hidden] { display: none; }
+.sec-h .more-toggle { display: inline-flex; flex: none; margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; color: var(--sub); cursor: pointer; }

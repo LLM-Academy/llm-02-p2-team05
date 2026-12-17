@@ -76,7 +76,7 @@ function cardPicksHTML() {
   const wants = cpWants(), by = (id) => CP.rows.filter((r) => r.want_id === id);
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
-    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}</h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
+    return `<li class="cp-want">${w.label && w.label !== "매장 전체" ? `<h3>${esc(w.label)}</h3>` : ""}${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
       return `<li><a href="#item/${esc(x.id)}">${art(x)}<b>${esc(x.name)}</b></a>${criteriaTag(r.evidence)}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
@@ -95,3 +95,30 @@ function cardPicksSlot() {
 }
 const cpKeySafe = () => { try { return WS.state === "ok" && ITEMS.length ? cpKey(cpWants()) : ""; } catch { return ""; } };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-cp]"); if (b && !b.disabled) loadCardPicks(true); });
+// 한눈에 비교: "후보 바꾸기" 팝업. 찾는 안경 추천에 나온 안경 가운데 비교할 만큼(최대 4개) 고름
+function openCmpPick() {
+  const pool = cardPool(), need = Math.min(4, pool.length);
+  if (!need) return;
+  let d = $("#cmp-dlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "cmp-dlg"; d.className = "want-dlg"; document.body.append(d); }
+  const cur = new Set(cardFour().map((p) => p.x.id));
+  d.innerHTML = `<form id="cmp-form" novalidate><div class="pop-top"><h2>비교할 안경 고르기</h2><button type="button" class="pop-x" data-cmp-close aria-label="닫기">✕</button></div>
+    <p class="peek">매장이 찾는 안경 추천에 나온 안경 가운데 ${need}개를 고르세요.</p>
+    <ul class="cmp-pick-list">${pool.map((p) => `<li><label><input type="checkbox" name="pid" value="${esc(p.x.id)}"${cur.has(p.x.id) ? " checked" : ""}>${art(p.x)}<span><b>${esc(p.x.name)}</b><small>${esc(brandOf(p.x.brand)?.name || "")}</small></span></label></li>`).join("")}</ul>
+    <p class="error" id="cmp-err" role="alert" hidden></p>
+    <div class="w-acts"><button type="submit" class="main-btn">적용하기</button></div></form>`;
+  const form = d.querySelector("#cmp-form"), boxes = [...form.querySelectorAll('input[name="pid"]')], err = form.querySelector("#cmp-err");
+  const sync = () => { const n = boxes.filter((b) => b.checked).length; boxes.forEach((b) => { b.disabled = !b.checked && n >= need; }); };
+  boxes.forEach((b) => b.addEventListener("change", () => { err.hidden = true; sync(); }));
+  sync();
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const picked = boxes.filter((b) => b.checked).map((b) => b.value);
+    if (picked.length !== need) { err.textContent = `${need}개를 골라 주세요.`; err.hidden = false; return; }
+    CMP_PICK = picked; d.close();
+    const cs = $("#compare-slot"); if (cs) cs.innerHTML = compareHTML(cardFour());
+  });
+  d.querySelector("[data-cmp-close]").addEventListener("click", () => d.close());
+  d.showModal();
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cmp='pick']")) openCmpPick(); });

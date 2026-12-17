@@ -105,6 +105,26 @@ function readHTML() {
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="${brand ? "회사 소개 글을 붙여 넣으세요." : "제품 설명을 붙여 넣으세요."}">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
       ${errHTML("read")}${offHTML("text")}${brand ? "" : LIMITS_HTML}</div></section>`;
 }
+// 파일마다 값이 다르게 읽힌 칸(서버 conflicts)을 AI가 되묻는 질문으로 보여 줍니다. 두 값 중 하나를 고르면 그 값으로 채웁니다.
+const sameVal = (a, b) => String(a).replace(/\s+/g, "").toLowerCase() === String(b).replace(/\s+/g, "").toLowerCase();
+function readAskHTML(r) {
+  const open = (r.conflicts || []).map((c, i) => [c, i]).filter(([c]) => !c.done);
+  if (!open.length) return "";
+  const show = (c, v) => { const brand = r.brand.some((f) => f.key === c.key); try { return showAs(c.key, v, brand); } catch { return String(v); } };
+  const cap = (c) => (r.brand.some((f) => f.key === c.key) ? BCAP[c.key] : Q[c.key]?.cap) || c.key;
+  return `<div class="ai-ask" role="group" aria-label="AI의 질문"><h3>AI가 하나 물어봅니다</h3>${open.slice(0, 2).map(([c, i]) => `<p><b>${esc(cap(c))}</b> 값이 파일마다 다르게 적혀 있습니다. 어느 쪽이 맞나요?</p>
+    <p class="acts"><button type="button" class="sub" data-ai="pick:${i}:0">${esc(show(c, c.kept))}</button><button type="button" class="sub" data-ai="pick:${i}:1">${esc(show(c, c.other))}</button></p>`).join("")}</div>`;
+}
+function readPick(v) { // v: "충돌 번호:0(지금 값)|1(다른 값)"
+  const [i, which] = v.split(":").map(Number), r = AI.read, c = r?.conflicts?.[i];
+  if (!c) return;
+  if (which === 1) { // 다른 값으로 바꿉니다. 지금 값과 같은 칸만 찾아 바꿉니다
+    for (const f of r.brand) if (f.key === c.key && sameVal(f.value, c.kept)) { f.value = c.other; f.sure = true; }
+    for (const x of r.products) for (const f of x) if (f.key === c.key && sameVal(f.value, c.kept)) { f.value = c.other; f.sure = true; }
+  }
+  c.done = true;
+  render();
+}
 function reviewHTML(r) {
   const form = view !== "brand", p = r.products[r.at];
   const row = (f, brand) => {
@@ -118,7 +138,7 @@ function reviewHTML(r) {
   const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
   const none = !prod && !brand && !others.length && !r.photos.length;
   return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}${checkNote(r)}
-    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
+    ${readAskHTML(r)}${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
     ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
     ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
     ${brand ? `<h3>브랜드 정보</h3><ul class="ai-take">${brand}</ul>` : ""}
@@ -159,6 +179,38 @@ function readFiles(files) {
     AI.read = { ...out, of, at: 0, over, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
   });
 }
+// 사진 파일 이름에 제품 이름(브랜드 이름을 뺀 모델명)이 들어 있으면 그 제품의 사진으로 봅니다. 공백·기호는 무시합니다
+const photoKey = (t) => { const brand = (DB.site.name || "").toLowerCase(), s = String(t || "").toLowerCase().trim(); return (brand && s.startsWith(brand) ? s.slice(brand.length) : s).replace(/[^a-z0-9가-힣]/g, ""); };
+// 읽은 사진을 제품에 나눕니다. 이름이 맞는 것이 먼저, 안 맞는 정면 사진은 사진이 없는 제품에 차례로, 나머지는 첫 제품에 붙입니다.
+function splitPhotos(photos, targets) {
+  const out = new Map(targets.map((t) => [t.p, []])), rest = [];
+  for (const ph of photos) {
+    const fk = photoKey(String(ph.file.name || "").replace(/\.[^.]+$/, "")), hit = targets.find((t) => { const k = photoKey(t.name); return k.length >= 2 && fk.includes(k); });
+    (hit ? out.get(hit.p) : rest).push(ph);
+  }
+  const front = (list) => list.find((x) => x.kind === "front");
+  for (const ph of [...rest.filter((x) => x.kind === "front"), ...rest.filter((x) => x.kind !== "front")]) {
+    const t = targets.find((x) => !out.get(x.p).length);
+    if (!t) break;
+    out.get(t.p).push(ph); rest.splice(rest.indexOf(ph), 1);
+  }
+  out.get(targets[0].p).push(...rest);
+  for (const [, list] of out) list.sort((a, b) => (b.kind === "front") - (a.kind === "front")); // 정면 사진이 맨 앞
+  return out;
+}
+// 제품마다 첫 사진을 정면 사진으로, 나머지를 추가 사진으로. 배경을 못 지우는 사진은 그대로 줄여서 씁니다. 넣지 못한 장수를 돌려줍니다
+async function putPhotos(photos, targets) {
+  let failed = 0;
+  for (const [p, list] of splitPhotos(photos, targets)) {
+    const [first, ...more] = list;
+    if (!first) continue;
+    try { p.photo = await preparePhoto(first.file); } catch { try { p.photo = await shrinkPhoto(first.file); } catch { failed++; continue; } }
+    p.a.photo = "upload";
+    const extra = await Promise.all(more.slice(0, MAX_EXTRA).map(async (x) => { try { return { src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind }; } catch { failed++; return null; } }));
+    p.extra = extra.filter(Boolean);
+  }
+  return failed;
+}
 async function takeRead() {
   const r = AI.read, on = new Set([...document.querySelectorAll("[data-take]")].filter((x) => x.checked).map((x) => x.dataset.take));
   const put = (a, f) => { a[f.key] = f.key === "name" ? withBrand(f.value).slice(0, 40) : f.value; };
@@ -172,11 +224,12 @@ async function takeRead() {
   S.filed = true; added.forEach((p) => (p.filed = true)); // 파일 올리기(필수)를 마침
   IN.list = added.length ? [S, ...added] : null; // 세부 정보 위에 제품 줄로 보입니다
   AI.read = null; AI.note = "";
-  if (on.has("photos")) try {
-    const [first, ...rest] = r.photos;
-    S.photo = await preparePhoto(first.file); S.a.photo = "upload";
-    S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
-  } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
+  // 파일에서 찾은 안경 사진: 읽은 제품마다 나눠 정면 사진부터 자동으로 넣습니다 (추가 제품에도). 지금 제품은 체크를 풀면 그대로 둡니다
+  const targets = [...(on.has("photos") ? [{ p: S, name: S.a.name || "" }] : []), ...added.map((p) => ({ p, name: p.a.name || "" }))];
+  if (targets.length && r.photos.length) {
+    const failed = await putPhotos(r.photos, targets);
+    if (failed) AI.err.read = `사진 ${failed}장은 넣지 못했습니다. 세부 정보에서 따로 올려 주세요.`;
+  }
   if (view === "brand") { // 브랜드 정보: 채우면 바로 2단계 세부 정보로 넘어가 확인합니다
     IN.brand = "detail"; save(); render(); $("#full").scrollTop = 0;
     return inNote("파일에서 찾은 정보를 채웠습니다. 세부 정보에서 확인해 주세요.");
@@ -304,6 +357,19 @@ function aiSummary() {
   });
 }
 
+// 요약은 버튼을 누르지 않아도 돕니다: 세부 정보에 들어오거나 적은 값이 바뀌고 잠깐 쉬면, 지금 값으로 정리한 요약이 없을 때 AI가 정리합니다 (aiLook의 key 비교와 같은 방식).
+// 같은 값으로는 한 번만 자동으로 돌리고 (실패해도), 그다음은 "다시 정리" 단추입니다. 적은 것이 너무 적으면 기다립니다.
+const SUM = { tried: new WeakMap(), wait: 0 };
+function sumSoon() { clearTimeout(SUM.wait); SUM.wait = setTimeout(autoSum, 1200); }
+function autoSum() {
+  const of = S;
+  if (!AI.text || demo || shared || AI.busy.summary || document.body.dataset.screen !== "info" || !started(of)) return;
+  const key = factsKey(of);
+  if (of.sum?.key === key || SUM.tried.get(of) === key || Object.keys(aiFacts(of)).length < 3) return;
+  SUM.tried.set(of, key);
+  aiSummary();
+}
+
 /* 공통 틀(A4): 요약에서 확인된 강점 이름을 받아 순서·말투·방향·이야기 씨앗을 정합니다. 브랜드마다 하나(DB.frame), 승인(올리기) 때 brands.frame으로 저장됩니다. */
 async function aiFrame(of = S) {
   if (!AI.text || demo || shared) return;
@@ -398,17 +464,39 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
 }
 /* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
    못 만들어도 글은 예전처럼 만듭니다. 승인(올리기) 때 promo_briefs로 저장됩니다. */
-async function aiPlan(of = S) {
+const PLANS = new WeakMap(); // 같은 제품의 기획을 글과 사진이 동시에 부르면 한 번만 물어봅니다
+function aiPlan(of = S) {
+  if (PLANS.has(of)) return PLANS.get(of);
+  const run = planRun(of).finally(() => PLANS.delete(of));
+  PLANS.set(of, run);
+  return run;
+}
+async function planRun(of) {
   if (!AI.text || demo) return null;
   const key = copyKey(of);
   try {
     const { key: _k, ...analysis } = of.analysis || {};
     const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
-    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
+    const asked = (of.planAsked || []).slice(0, 2);
+    const out = await callAI("promo_plan", { facts: aiFacts(of), ...(asked.length ? { asked } : {}), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
     of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
+    const q = asked.length < 2 && of.brief ? out.out?.question || "" : ""; // AI가 되묻는 질문 한 개 (최대 2번). 다음 채팅 입력이 그 답이 됩니다
+    if (q && q !== of.planQ) of.log.push({ who: "agent", text: `기획을 더 정확히 하려고 하나 여쭤볼게요. ${q} 아래 입력칸에 답해 주세요. 건너뛰려면 "건너뛰기"라고 적어 주세요.` });
+    of.planQ = q;
     save();
   } catch { of.brief = null; }
   return briefOf(of);
+}
+// 기획 되묻기에 대한 답: 채팅 입력을 답으로 받아 기획과 글을 다시 씁니다. "건너뛰기"면 지금 기획 그대로 둡니다
+function aiPlanAnswer(text) {
+  const of = S, q = of.planQ, skip = /^건너\s*뛰기$/.test(text.trim());
+  me(text);
+  of.planQ = "";
+  if (skip) { of.log.push({ who: "agent", text: "알겠습니다. 지금 정보 그대로 진행합니다." }); save(); return render(); }
+  of.planAsked = [...(of.planAsked || []), { q, a: text.trim().slice(0, 300) }].slice(0, 2);
+  of.log.push({ who: "agent", text: "답을 넣어 기획과 글을 다시 씁니다." });
+  save(); render();
+  return aiCopy(true); // 글을 쓰기 전에 기획(aiPlan)을 새로 짭니다
 }
 // 서버에 보내는 기획안 (key·source는 화면이 붙인 표시라 뺍니다)
 const briefOf = (of = S) => { if (!of.brief) return null; const { key: _a, source: _b, ...brief } = of.brief; return brief; };
@@ -489,7 +577,7 @@ function wearHTML() {
   const have = DB.items.map((p, i) => [p, i]).filter(([p]) => photoOf(p));
   const target = w.item >= 0 ? DB.items[w.item] : null, gallery = DB.shots || [];
   const shot = (x, i) => `<li><img src="${x.image}" alt="AI ${x.mode === "wear" ? "착용샷" : "제품컷"} ${i + 1}"><div>${shotCheck(x)}<p class="acts">${target ? `<button type="button" class="main" data-ai="w-use:${i}"${x.used ? " disabled" : ""}>${x.used ? "넣었습니다" : "상세페이지에 쓰기"}</button>` : ""}<button type="button" class="sub" data-ai="w-keep:${i}"${x.kept ? " disabled" : ""}>${x.kept ? "담았습니다" : "사진함에 담기"}</button><a class="sub" href="${x.image}" download="eyeon_shot_${i + 1}.jpg">내려받기</a></p></div></li>`;
-  return `<div class="wide wear"><div class="head"><h1>착용샷</h1></div><p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
+  return `<div class="wide wear"><div class="head"><h1>착용샷</h1></div>${mkTabs("wear")}<p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
     <div class="wear-grid"><div class="wear-set">
       <section><div class="wear-h"><h2>1. 안경 사진</h2><button type="button" class="sub" data-ai="w-file">사진 올리기</button></div><div class="wear-src" data-drop-wear>${src ? `<img src="${src}" alt="고른 안경">` : `<p>정면 사진을 올리거나 끌어다 놓으세요</p>`}</div>
         <div class="bf-chips" role="group" aria-label="안경 사진">${have.map(([p, i]) => `<button type="button" data-ai="w-item:${i}" aria-pressed="${w.item === i}">${esc(p.a.name || "이름 없는 제품")}</button>`).join("")}${w.src ? `<button type="button" data-ai="w-item:-2" aria-pressed="${w.item === -2}">방금 올린 사진</button>` : ""}</div></section>
@@ -595,21 +683,41 @@ function openCut(kind) {
   if (p.extra.length >= MAX_EXTRA) { err = `추가 사진은 ${MAX_EXTRA}장까지입니다. 제품 정보에서 한 장을 빼 주세요.`; return draw(); }
   make();
 }
-// 상세페이지를 처음 만들 때 대표 화보 한 장만 자동으로 넣습니다. 나머지는 편집 화면에서 한 장씩 만듭니다.
+// 상세페이지를 처음 만들 때 착용 사진을 홍보 기획대로 자동으로 만듭니다 (대표 화보 + 기획이 정한 장수, 2~6장).
+// 모델과 배경은 기획안(brief.wear_shots)이 정합니다. 기획이 없으면 주 고객층의 기본 모델 하나로 만듭니다.
 const photoMark = (src) => src.length + src.slice(-40); // 사진을 통째로 저장하지 않고 같은 사진인지만 알아봅니다
+const WEAR_CUTS = [["front", "face"], ["turn", "face"], ["tilt", "close"], ["front", "half"], ["turn", "half"], ["temple", "face"]]; // 화보 다음 착용 사진의 포즈와 구도 (장마다 다르게)
+function shotPlan(of) {
+  const look = pageLook(of), ws = (of.brief?.wear_shots || []).filter((x) => MODELS.some((m) => m[0] === x.model));
+  const pick = (i) => ({ model: ws[i]?.model || (i % 2 ? PAIR[look.model] : look.model), scene: ws[i]?.scene || look.scene });
+  const total = Math.min(Math.max(ws.length, 2), WEAR_CUTS.length + 1, MAX_EXTRA - of.extra.length);
+  return Array.from({ length: Math.max(total, 0) }, (_, i) => (i === 0 ? { ...cutJob(of, "mood"), ...pick(0) } : { mode: "wear", pose: WEAR_CUTS[i - 1][0], shot: WEAR_CUTS[i - 1][1], ...pick(i) }));
+}
 function pageShots() {
   const of = S, src = photoOf(of);
   if (!AI.image || demo || shared || !src || of.shotsDone || of.shotsTried === photoMark(src) || AI.busy.shots || of.extra.length >= MAX_EXTRA || of.extra.some((x) => x.kind === "mood")) return;
-  const job = cutJob(of, "mood");
-  AI.coming = { of, kinds: ["mood"] }; // 디자인 AI가 자리를 비워 둘 사진
-  return withAI("shots", () => liveRun("shots", of, async (j) => {
-    const x = await shoot(src, job, j.tiles[0]);
+  AI.coming = { of, kinds: ["mood", "wear"] }; // 디자인 AI가 자리를 비워 둘 사진 (기획이 나오면 아래에서 장수에 맞춥니다)
+  return withAI("shots", async () => {
+    if (!of.brief && AI.text && !demo) await aiPlan(of);
+    const jobs = shotPlan(of);
+    if (!jobs.length) return;
+    AI.coming = { of, kinds: jobs.map((x, i) => (i === 0 ? "mood" : "wear")) };
     of.shotsTried = photoMark(src); // 넣지 못해도 같은 안경 사진으로 또 만들지 않음 (무료 한도)
-    if (x.check.status !== "same") throw new Error((x.check.status === "unknown" ? "대표 화보가 원본 안경과 같은지 AI가 비교하지 못해 넣지 않았습니다." : "대표 화보가 원본 안경과 다르거나 어색해서 넣지 않았습니다.") + " 왼쪽 '이미지 넣기'에서 다시 만들 수 있습니다.");
-    while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
-    if (photoOf(of) !== src) return; // 그사이 안경 사진을 바꿨으면 버림
-    if (await addShot(of, x)) of.shotsDone = true;
-  }, { tiles: [jobTile(src, job)] }));
+    return liveRun("shots", of, async (j) => {
+      let made = 0, err = "";
+      for (const [i, job] of jobs.entries()) {
+        try {
+          const x = await shoot(src, job, j.tiles[i]);
+          if (x.check.status !== "same") { err ||= (x.check.status === "unknown" ? "원본 안경과 같은지 AI가 비교하지 못해 넣지 않은 사진이 있습니다." : "원본 안경과 다르거나 어색해서 넣지 않은 사진이 있습니다.") + " 왼쪽 '이미지 넣기'에서 다시 만들 수 있습니다."; continue; }
+          while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
+          if (photoOf(of) !== src) return; // 그사이 안경 사진을 바꿨으면 버림
+          if (await addShot(of, x)) made++;
+        } catch (e) { err ||= e.message; } // 한 장이 실패해도 다음 사진은 이어서 만듭니다
+      }
+      if (made) of.shotsDone = true;
+      else throw new Error(err || "착용 사진을 만들지 못했습니다.");
+    }, { tiles: jobs.map((job) => jobTile(src, job)) });
+  });
 }
 async function useShot(x) {
   const p = DB.items[AI.wear.item];
@@ -635,6 +743,7 @@ async function aiClick(what, button) {
   if (name === "read-note") { if (AI.note.trim()) return readFiles([]); AI.err.read = "글을 먼저 붙여 넣어 주세요."; return render(); }
   if (name === "read-at") { AI.read.at = Number(v); return render(); }
   if (name === "read-close") { AI.read = null; return render(); }
+  if (name === "pick") return readPick(v);
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
   if (name === "look") return aiLook();

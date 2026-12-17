@@ -16,8 +16,8 @@ function blockInfo(i) {
     const k = el.getAttribute("data-slot");
     if (!Object.hasOwn(parts.slots, k) || parts.slots[k].box || el.getAttribute("aria-hidden") === "true" || slots[k]) continue;
     const h = document.createElement("div"); h.innerHTML = parts.slots[k].html;
-    const base = { en: [...h.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(""), ko: h.querySelector(".ko")?.textContent || "" };
-    slots[k] = { base, en: el.getAttribute("data-en") ?? base.en, ko: el.getAttribute("data-ko") ?? base.ko };
+    const t = h.textContent, base = { en: t, ko: t }; // 한국어 한 칸만 보여 줍니다
+    slots[k] = { base, en: t, ko: el.getAttribute("data-ko") ?? t };
   }
   for (const el of top.querySelectorAll("img[data-photo]")) if (el.getAttribute("aria-hidden") !== "true") pics.push({ was: el.getAttribute("data-was") || el.getAttribute("data-photo"), key: el.getAttribute("data-photo") });
   return { doc, top, key: top.getAttribute("data-block") || "", slots, pics, parts };
@@ -46,8 +46,7 @@ function openBlockEdit(i, kind) {
       const keys = Object.keys(info.slots);
       box.innerHTML = `<h2>${esc(name)} 구역 글 고치기</h2><p class="ai-small">이 구역의 글만 바뀝니다. 다른 구역과 처음 만든 글은 그대로입니다.</p>
         ${keys.length ? keys.map((k) => `<fieldset class="be-slot"><legend>${esc(slotName(k))}</legend>
-          <label>영어<input data-be="en:${k}" maxlength="${SLOT_MAX}" value="${esc(text[k].en)}"></label>
-          <label>한국어<input data-be="ko:${k}" maxlength="${SLOT_MAX}" value="${esc(text[k].ko)}"></label></fieldset>`).join("") : "<p>이 구역에는 고칠 수 있는 글이 없습니다.</p>"}
+          <label>글<input data-be="ko:${k}" maxlength="${SLOT_MAX}" value="${esc(text[k].ko)}"></label></fieldset>`).join("") : "<p>이 구역에는 고칠 수 있는 글이 없습니다.</p>"}
         ${keys.length ? `<div class="be-ai"><label>AI에게 부탁할 말<input id="be-note" maxlength="200" value="${esc(note)}" placeholder="예: 더 짧게, 가벼움을 앞에"></label>
           <button type="button" class="sub" data-be="ai"${busy || !AI.text ? " disabled" : ""}>이 구역 글만 AI로 다시 쓰기</button></div>${AI.text ? "" : offHTML("text")}` : ""}
         ${busy ? busyHTML("이 구역의 글만 다시 쓰고 있습니다.") : ""}${msg ? `<p class="ai-small" role="status">${msg}</p>` : ""}
@@ -68,8 +67,8 @@ function openBlockEdit(i, kind) {
     const { doc, top } = fresh;
     if (kind === "text") {
       for (const [k, v] of Object.entries(text)) for (const el of top.querySelectorAll(`[data-slot="${k}"]`)) {
-        const same = v.en === info.slots[k].base.en && v.ko === info.slots[k].base.ko;
-        if (same) { el.removeAttribute("data-en"); el.removeAttribute("data-ko"); } else { el.setAttribute("data-en", v.en.slice(0, SLOT_MAX)); el.setAttribute("data-ko", v.ko.slice(0, SLOT_MAX)); }
+        const same = v.ko === info.slots[k].base.ko;
+        if (same) { el.removeAttribute("data-en"); el.removeAttribute("data-ko"); } else { el.setAttribute("data-ko", v.ko.slice(0, SLOT_MAX)); }
       }
     } else {
       const imgs = [...top.querySelectorAll("img[data-photo]")].filter((el) => el.getAttribute("aria-hidden") !== "true");
@@ -89,7 +88,7 @@ function openBlockEdit(i, kind) {
     try {
       const slots = Object.fromEntries(Object.entries(text).map(([k, v]) => [k, { en: v.en, ko: v.ko }]));
       const r = await callAI("block_text", { facts: aiFacts(), shop: pageShop(), block: info.key, slots, note });
-      for (const l of r.lines || []) if (text[l.slot]) text[l.slot] = { en: l.en, ko: l.ko };
+      for (const l of r.lines || []) if (text[l.slot]) text[l.slot] = { en: l.ko, ko: l.ko };
       msg = (r.lines?.length ? `${r.lines.length}칸을 다시 썼습니다. 읽어 보고 '이 구역에 적용'을 눌러 주세요.` : "바꿀 수 있는 글이 없었습니다.") + (r.dropped?.length ? ` 근거가 맞지 않아 뺀 글 ${r.dropped.length}칸은 그대로 둡니다.` : "") + (r.checked ? "" : " 검수 AI가 확인하지 못했습니다.");
     } catch (e) { msg = esc(e.message); }
     busy = false; draw();

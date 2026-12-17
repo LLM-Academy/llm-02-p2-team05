@@ -1,9 +1,11 @@
 // 왼쪽 메뉴와 거기서 여는 화면: 내 제품(추가·지우기·고치기). 상세페이지는 page_list.js, 카탈로그는 catalog.js, 보내기는 send_flow.js
 // 메뉴에는 기능 이름만 둡니다. 묶음(안경원에 제안하기 등)은 누르면 펼쳐지고, 지금 화면이 든 묶음은 늘 펼쳐 둡니다.
 // [키, 이름, 묶음 안 메뉴]
+// 내 작업실: 대시보드, 안경원 소통(받은 문의·보낸 제작물), 제품, 제작물, 브랜드 정보(마지막). ["-", 이름]은 묶음 안의 작은 소제목
 const MENU_MAIN = [
+  ["work", "내 작업실", [["list", "대시보드"], ["-", "안경원 소통"], ["talk-asks", "받은 문의"], ["talk-sent", "보낸 제작물"], ["goods", "제품"], ["made", "제작물"], ["brand", "브랜드 정보"]]],
   ["make", "제작", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
-  ["ship", "보내기", [["match", "AI 안경원 매칭"], ["groups", "안경원 그룹"], ["send", "안경원에 보내기"], ["mall", "도매몰 등록"]]],
+  ["ship", "보내기", [["groups", "안경원 그룹·매칭"], ["send", "안경원에 보내기"], ["mallbrand", "도매몰 브랜드관"], ["mall", "도매몰 상품 등록"]]],
 ];
 const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
@@ -11,14 +13,21 @@ const MENU_IC = {
   list: "M4 11l8-7 8 7v9h-6v-6h-4v6H4z", brand: "M4 4h8l8 8-8 8-8-8zM8 8h.01", goods: "M9.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20.500 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9.500 13.500q2.500-2 5 0M3.500 13.500L6 7M20.500 13.500L18 7",
   pages: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01", cata: "M12 6v14M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2", wear: "M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.500 3.500 0 1 0 .01 0",
   match: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.500 18.500h5", send: "M4 12l16-8-5 16-4-6zM11 14l9-10", sent: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", login: "M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5zM12 15v2",
-  biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
+  mallbrand: "M5 20V5h14v15M5 20h14M9 9h6M9 13h6M9 17h3", biz: "M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3", mall: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M9 20v-6h6v6", asks: "M4 5h16v12H11l-4 3v-3H4z", logout: "M14 4H5v16h9M10 12h10M17 8.500l3.500 3.500-3.500 3.500",
   propose: "M4 12l16-8-5 16-4-6zM11 14l9-10", groups: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15.5c.6-.3 1.300-.5 2-.5 3 0 6 2 6 5", upload: "M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16M12 17v-6M9.500 13.500L12 11l2.500 2.500",
+  "talk-asks": "M4 5h16v12H11l-4 3v-3H4z", "talk-sent": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h3", made: "M4 4h16v16H4zM4 14l5-4 4 3 3-2 4 3M15 8h.01",
   set: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.400-2.300.9a7 7 0 0 0-2.100-1.200L14 3h-4l-.5 2.600a7 7 0 0 0-2.100 1.200l-2.300-.9-2 3.400 2 1.500a7 7 0 0 0 0 2.400l-2 1.500 2 3.400 2.300-.9a7 7 0 0 0 2.100 1.200L10 21h4l.5-2.600a7 7 0 0 0 2.100-1.200l2.300.9 2-3.400-2-1.500q.1-.6.1-1.200z",
 };
 const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MENU_IC[k]}"/></svg>`;
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
-const menuAt = (screen) => (["sent", "asks"].includes(screen) ? "list" : ["list", "brand", "goods", "pages", "cata", "wear", "match", "send", "biz", "mall", "groups"].includes(screen) ? screen : !goal && ["form", "info"].includes(screen) ? "goods" : "pages");
+const menuAt = (screen) => {
+  if (screen === "list") { // 내 작업실 안에서 어느 쪽을 보는지
+    const o = WS.open;
+    return o === "made" ? "made" : o === "goods" ? "goods" : ["asks", "trade"].includes(o) ? "talk-asks" : o === "sent" ? "talk-sent" : o === "talk" ? (talkTab === "asks" ? "talk-asks" : "talk-sent") : "list";
+  }
+  return screen === "asks" ? "talk-asks" : screen === "sent" ? "talk-sent" : ["brand", "goods", "pages", "cata", "wear", "send", "biz", "mall", "mallbrand", "groups"].includes(screen) ? screen : screen === "match" ? "groups" : !goal && ["form", "info"].includes(screen) ? "goods" : "pages";
+};
 const menuGroupOf = (k) => MENU_MAIN.find(([, , kids]) => kids?.some(([c]) => c === k))?.[0];
 // 묶음을 펼친 상태. 페이지가 바뀌면 모두 접힙니다 (저장하지 않음)
 let menuOpen = {};
@@ -27,7 +36,8 @@ function menuSetOpen(g, on) { menuOpen[g] = on; }
 function menuHTML(screen, skip = []) {
   const at = menuAt(screen), here = (k) => (k === at ? ' aria-current="page"' : "");
   if (screen !== menuShown) { menuOpen = {}; menuShown = screen; } // 페이지를 옮기면 묶음을 모두 접음
-  const leaf = ([k, name], sub) => `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}</span></button>`;
+  const badge = (k) => { const n = k === "talk-asks" && typeof newAsks === "function" ? newAsks() : 0; return n ? ` <b class="ws-badge" aria-label="새 문의 ${n}건">${n}</b>` : ""; };
+  const leaf = ([k, name], sub) => (k === "-" ? `<p class="mg-sublabel">${name}</p>` : `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}${badge(k)}</span></button>`);
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
     if (!kids) return leaf([k, name]);
@@ -48,11 +58,14 @@ document.addEventListener("click", (e) => {
   document.querySelectorAll(".mg-kids").forEach((box) => { box.hidden = !menuOpen[box.id.replace("mg-", "")]; });
 });
 function menuGo(k) {
-  menuLogin = k === "login";
+  menuLogin = k === "login"; PF.ask = PF.back = null;
   if (k === "logout") return demo ? look("home") : logout();
   if (k === "send") return sfOpen();
   if (k === "biz" || k === "login") { act("biz"); return menuLogin ? $("#full .links")?.scrollIntoView({ block: "center" }) : undefined; }
   if (k === "goods") mnItem = null; // 늘 목록부터
+  if (k === "talk-asks" || k === "talk-sent") { talkTab = k === "talk-asks" ? "asks" : "sent"; WS.open = "talk"; return look("list"); } // 안경원 소통 (screens.js)
+  if (k === "made") { WS.open = "made"; return look("list"); }
+  if (k === "list") WS.open = "";
   look(k);
 }
 
@@ -69,6 +82,53 @@ let mnItem = null; // 자세히 보는 제품
 const gdKeys = (p) => withProduct(p, () => ["photo", ...FORM.flatMap((g) => g[1])].filter(needed));
 const gdLeft = (p) => gdKeys(p).filter((k) => p.a[k] === undefined);
 
+/* 제품 목록에서 상세페이지 작성·카탈로그 보내기로 갈 때: 보낼 안경원 그룹을 먼저 봅니다.
+   그룹이 아직 없으면 AI 안경원 매칭 화면으로 가서 맞는 안경원을 본 뒤 이어 가고,
+   이미 정해져 있으면 어느 그룹인지 알려 주고 바꿀지 묻습니다 (바꾸면 매칭 화면으로). 새로 저장하는 값은 없습니다. */
+const PF = { ask: null, back: null }; // ask: 그룹을 바꿀지 묻는 중 { i, to }, back: 매칭 화면에서 이어 갈 곳 { i, to }
+const PF_TO = { page: "상세페이지 작성", cata: "카탈로그 보내기" }, PF_GO = { page: "상세페이지 작성으로 이어 가기", cata: "카탈로그 보내기로 이어 가기" };
+const pfGroup = (p, to) => (to === "cata" ? DB.cat?.groupInfo : p.groupInfo) || null; // 상세페이지는 제품마다, 카탈로그는 한 권에 그룹 하나
+function pfRun(i, to) { // 그룹을 정한 뒤(또는 그룹 없이) 실제로 그 화면으로
+  PF.ask = PF.back = null;
+  if (to === "cata") { DB.at = i; S = DB.items[i]; catOpen.add("goods"); return look("cata"); }
+  return openItem(i, "type");
+}
+function pfMatch(i, to) { // 안경원 매칭 화면으로. 위에 안내 띠를 둡니다 (match.js의 matchHTML)
+  PF.ask = null; PF.back = { i, to }; catBulkGroup = false;
+  DB.at = i; S = DB.items[i]; matchAt = mlId(S);
+  look("match");
+}
+function pfGo(i, to) {
+  const g = pfGroup(DB.items[i], to);
+  if (!g) return pfMatch(i, to);
+  PF.ask = { i, to }; render();
+  document.querySelector(".pf-ask .main")?.focus();
+}
+// 매칭 화면 위의 안내 띠
+function pfBackHTML() {
+  const b = PF.back;
+  if (!b || !DB.items[b.i]) return "";
+  const p = DB.items[b.i], g = pfGroup(p, b.to);
+  return `<div class="pf-back" role="status"><p><b>${esc(nameOf(p))}</b>의 ${b.to === "cata" ? "카탈로그를 보내기" : "상세페이지를 쓰기"} 전에, 보낼 안경원 그룹을 정합니다.${g ? ` 지금은 <b>‘${esc(g.label)}’</b> 그룹입니다.` : ""} 아래에서 이 안경을 찾는 안경원을 본 뒤 이어 가세요. ${b.to === "cata" ? "카탈로그" : "상세페이지"} 화면 아래쪽 “보낼 안경원 그룹”에서 그룹을 고를 수 있습니다.</p>
+    <p class="acts"><button type="button" class="main" data-pf="run">${PF_GO[b.to]}</button><button type="button" class="sub" data-pf="groups">안경원 그룹 보기</button><button type="button" class="link" data-pf="close">나중에</button></p></div>`;
+}
+function pfAskHTML(i) {
+  const a = PF.ask;
+  if (!a || a.i !== i) return "";
+  const g = pfGroup(DB.items[i], a.to);
+  return `<div class="pf-ask" role="group" aria-label="보낼 그룹 확인"><p>이 ${a.to === "cata" ? "카탈로그" : "상세페이지"}는 <b>‘${esc(g.label)}’</b> 그룹으로 정해져 있습니다. 그룹을 바꿀까요?</p>
+    <p class="acts"><button type="button" class="main" data-pf="keep" data-v="${i}:${a.to}">그대로 ${PF_TO[a.to]}</button><button type="button" class="sub" data-pf="change" data-v="${i}:${a.to}">그룹 바꾸기</button><button type="button" class="link" data-pf="close">닫기</button></p></div>`;
+}
+// 카탈로그 일괄 등록 직후: 카탈로그의 보낼 그룹을 알립니다 (제품 목록의 상세페이지·카탈로그 단추와 같은 분기)
+function pfCataHTML() {
+  const g = DB.cat?.groupInfo, i = DB.at;
+  return `<div class="pf-ask" role="group" aria-label="보낼 그룹 확인"><p>${g ? `이 카탈로그는 <b>‘${esc(g.label)}’</b> 그룹으로 정해져 있습니다. 그룹을 바꿀까요?` : "이 카탈로그를 보낼 안경원 그룹이 아직 정해지지 않았습니다. 맞는 안경원을 보고 정할 수 있습니다."}</p>
+    <p class="acts"><button type="button" class="${g ? "sub" : "main"}" data-pf="change" data-v="${i}:cata">${g ? "그룹 바꾸기" : "안경원 매칭 보기"}</button><button type="button" class="link" data-pf="cata-ok">${g ? "그대로 두기" : "나중에"}</button></p></div>`;
+}
+const pfActs = (p, i) => confirmed(p)
+  ? `<button type="button" class="main" data-pf="go" data-v="${i}:page">${kvMade(p).length ? "상세페이지 이어 쓰기" : "상세페이지 작성"}</button><button type="button" class="sub" data-pf="go" data-v="${i}:cata">카탈로그 보내기</button>`
+  : `<button type="button" class="main" data-item="${i}" data-to="info">세부 정보 확인하기</button>`;
+
 function goodsHTML() {
   const list = goodsList();
   if (!list.length) return goodsEmpty("내 제품");
@@ -79,7 +139,8 @@ function goodsHTML() {
     const facts = [mlSaid(TYPES, p.a.type), p.a.material && d.short, d.weight && `${d.weight}g`, d.colorNames.length && `${d.colorNames.length}색`].filter(Boolean).join(" · ");
     return `<li><div class="mn-pic">${productImage("")}</div><div class="mn-what"><button type="button" data-mn="open" data-v="${i}">${name}</button><p>${esc(facts || "아직 적은 정보가 없습니다")}</p></div>
       <p class="mn-fill"><span class="state${confirmed() ? "" : " info"}">${confirmed() ? "정보 확인함" : "정보 확인 전"}</span><small>${left.length ? `빠진 정보: ${left.slice(0, 2).map((k) => Q[k].cap).join(", ")}${left.length > 2 ? ` 외 ${left.length - 2}개` : ""}` : `${keys.length}개 모두 채움`}</small></p>
-      <p class="mn-acts"><button type="button" class="sub" data-mn="open" data-v="${i}" aria-label="${name} 자세히 보기">자세히 보기</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></p></li>`;
+      <p class="mn-acts"><button type="button" class="sub" data-mn="open" data-v="${i}" aria-label="${name} 자세히 보기">자세히 보기</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></p>
+      <div class="mn-go"><p class="acts">${pfActs(p, i)}</p>${pfAskHTML(i)}</div></li>`;
   });
   const rows = mnPick("goods", list, test);
   return `<div class="wide mn"><div class="head"><h1>내 제품 <small>${list.length}개</small></h1><button type="button" class="main" data-do="new">제품 추가</button></div>
@@ -114,6 +175,19 @@ function goodHTML(p, i) {
   });
 }
 
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-pf]");
+  if (!b) return;
+  const { pf, v } = b.dataset, [i, to] = (v || "").split(":");
+  if (pf === "go") return pfGo(Number(i), to);
+  if (pf === "keep") return pfRun(Number(i), to);
+  if (pf === "change") return pfMatch(Number(i), to);
+  if (pf === "run" && PF.back) return pfRun(PF.back.i, PF.back.to);
+  if (pf === "groups") return look("groups");
+  if (pf === "cata-ok") { catBulkGroup = false; return render(); }
+  if (pf === "close") { const back = PF.back; PF.ask = PF.back = null; return back ? look("goods") : render(); }
+});
 
 function startMenu() {
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-mg]"); if (b) menuGo(b.dataset.mg); });

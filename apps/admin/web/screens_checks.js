@@ -10,6 +10,16 @@ const day = (v) => (v ? new Date(v).toLocaleDateString("ko-KR") : "-");
 const short8 = (v) => (v ? String(v).slice(0, 8) : "-");
 let TRACK_FILTER = "";
 
+// 되돌릴 수 없는 단추: 첫 번째 누름은 안내만 보이고, 두 번째 누름(확인 단추)에서 실행합니다.
+function twoStep(label, warn, doit, cls) {
+  const box = el("span", { class: "row" });
+  const first = () => el("button", { class: cls || "ghost", onclick: () => box.replaceChildren(el("span", { class: "hint" }, warn),
+    el("button", { onclick: async () => { box.replaceChildren(el("span", { class: "hint" }, "처리 중...")); try { await doit(); } catch (e) { say(e.message); box.replaceChildren(first()); } } }, `${label} 확인`),
+    el("button", { class: "ghost", onclick: () => box.replaceChildren(first()) }, "취소")) }, label);
+  box.append(first());
+  return box;
+}
+
 async function campaigns() { return (await api("/api/checks")).rows; }
 function campaignSelect(rows, current, onPick) {
   return el("select", { onchange: (e) => onPick(e.target.value) }, rows.map((c) => el("option", { value: c.id, selected: c.id === current }, `${c.name} (${day(c.started_at)})`)));
@@ -136,7 +146,10 @@ SCREENS["checks/matrix"] = async (cid) => {
     can(WRITE) && c.status === "running" ? el("button", { class: "ghost", onclick: async () => {
       if (!confirm(`"${c.name}" 점검을 중지합니다. ${ME.shown} 이름으로 남습니다.`)) return;
       try { await api(`/api/checks/${cid}/stop`, {}); go("checks", "matrix", cid); } catch (e) { say(e.message); }
-    } }, "점검 중지") : null);
+    } }, "점검 중지") : null,
+    can(WRITE) && c.status === "running" ? twoStep("점검 끝내기",
+      `${m.rounds_done}/${N} 라운드가 끝났습니다. 끝내면 더 돌릴 수 없고 ${ME.shown} 이름으로 남습니다. 결론은 종합 검토와 승인에서 정합니다.`,
+      async () => { await api(`/api/checks/${cid}/finish`, {}); say("점검을 끝냈습니다. 종합 검토와 승인으로 넘어가세요.", true); go("checks", "matrix", cid); }) : null);
   const trackSel = el("select", { onchange: (e) => { st.track = TRACK_FILTER = e.target.value; draw(); } },
     el("option", { value: "" }, "트랙 모두"), m.tracks.map((t) => el("option", { value: t.track, selected: t.track === st.track }, `${t.track} ${t.name}`)));
   const flag = (key, label) => el("label", { class: "chk" }, el("input", { type: "checkbox", onchange: (e) => { st[key] = e.target.checked; draw(); } }), ` ${label}`);
@@ -216,7 +229,8 @@ SCREENS["checks/ui"] = async (arg) => {
   const picker = el("div", { class: "row" }, "점검", campaignSelect(rows, f.campaign, (v) => { f.campaign = v; apply(); }),
     "웹", el("select", { onchange: (e) => { f.web = e.target.value; apply(); } }, [["web", "브랜드"], ["optical", "안경원"]].map(([k, t]) => el("option", { value: k, selected: k === f.web }, t))),
     "라운드", ...["a", "b"].flatMap((k, i) => [i ? "와" : null, el("select", { onchange: (e) => { f[k] = e.target.value; apply(); } }, ["0", "5", "10"].map((r) => el("option", { value: r, selected: r === f[k] }, r)))]));
-  if (!ui.length) return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "UI 평가는 0·5·10라운드에 합니다. 아직 없습니다.")));
+  const form = can(WRITE) ? uiForm(f, apply) : null;
+  if (!ui.length) return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "UI 평가는 0·5·10라운드에 합니다. 아직 없습니다.")), form);
   const screens = [...new Set(ui.map((r) => r.screen))];
   const cell = (round, screen, vp) => {
     const rs = ui.filter((r) => String(r.round_no) === String(round) && r.screen === screen && r.viewport === vp && r.role === "designer");
@@ -233,8 +247,48 @@ SCREENS["checks/ui"] = async (arg) => {
       return el("td", { class: `num ${c && c.avg < 3.5 ? "bad" : ""}`.trim(), onclick: c ? () => uiPanel(s, v, f, c) : null, style: c ? "cursor:pointer" : "" },
         c ? [c.avg == null ? "-" : c.avg.toFixed(1), c.low ? el("span", { class: "warnmark" }, ` ⚠${c.low}`) : null] : "-");
     }), el("td", {}, TASK[task(round, s)] || "-"))))));
-  return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "칸: 디자이너 9항목 평균(1~5), ⚠n은 1~2점 항목 수, 3.5 미만은 빨강. 칸을 누르면 항목별 점수를 봅니다."), grid(f.a), grid(f.b)));
+  return el("div", {}, picker, card("UI 평가", el("p", { class: "hint" }, "칸: 디자이너 9항목 평균(1~5), ⚠n은 1~2점 항목 수, 3.5 미만은 빨강. 칸을 누르면 항목별 점수를 봅니다."), grid(f.a), grid(f.b)), form);
 };
+
+// UI 평가 입력: 한 번에 한 줄(웹·화면·크기·역할). 점수는 1~5, 안 본 항목은 비움. 1~2점에는 지적이 있어야 함 (.github/review/ui_review.md)
+const UI_ITEMS = ["위계", "정렬·간격", "글자", "색·대비", "일관성", "상태", "반응형", "이미지", "접근성"];
+function uiForm(f, after) {
+  const sel = (opts, val) => el("select", {}, opts.map(([v, t]) => el("option", { value: v, selected: String(v) === String(val) }, t)));
+  const round = el("input", { type: "number", min: 0, max: 20, value: f.a, size: 3 });
+  const web = sel([["web", "브랜드"], ["optical", "안경원"]], f.web), vp = sel([[1280, "1280"], [768, "768"], [375, "375"]], 1280);
+  const role = sel([["designer", "디자이너 (화면 9항목)"], ["user", "사용자 (과업)"]], "designer");
+  const screen = el("input", { maxlength: 40, size: 20, placeholder: "화면 이름 (예: 첫 화면)" });
+  const scoreSel = UI_ITEMS.map((k) => [k, sel([["", "-"], ...[1, 2, 3, 4, 5].map((n) => [n, String(n)])], "")]);
+  const task = sel([["pass", "성공"], ["helped", "도움 받아 성공"], ["fail", "실패"], ["na", "해당 없음"]], "pass");
+  const finds = el("div", {});
+  const addFind = () => {
+    const sev = sel([["critical", "심각"], ["warn", "주의"], ["note", "참고"]], "warn");
+    const where = el("input", { maxlength: 80, size: 18, placeholder: "위치 (캡처 위)" }), what = el("input", { maxlength: 200, size: 40, placeholder: "무엇이 문제인지" });
+    const row = el("div", { class: "row", "data-find": "" }, sev, where, what, el("button", { class: "ghost", onclick: () => row.remove() }, "빼기"));
+    row.get = () => ({ severity: sev.value, where: where.value.trim(), what: what.value.trim() });
+    finds.append(row);
+  };
+  const shot = el("input", { maxlength: 300, size: 40, placeholder: "캡처 이름 (선택)" });
+  const designerBox = el("div", {}, el("div", { class: "row" }, scoreSel.map(([k, s2]) => el("label", {}, `${k} `, s2))), el("p", { class: "hint" }, "1 쓰기 어려움 · 2 고쳐야 함 · 3 눈에 띄는 흠 · 4 사소한 흠 · 5 흠 없음. 캡처로 알 수 없는 항목은 비워 둡니다. 1~2점에는 아래 지적이 꼭 있어야 합니다."),
+    finds, el("button", { class: "ghost", onclick: addFind }, "지적 추가"));
+  const userBox = el("div", { class: "row" }, "과업 결과", task);
+  const sync = () => { designerBox.hidden = role.value !== "designer"; userBox.hidden = role.value !== "user"; };
+  role.addEventListener("change", sync); sync();
+  const submit = async () => {
+    const scores = {};
+    for (const [k, s2] of scoreSel) if (role.value === "designer" && s2.value) scores[k] = Number(s2.value);
+    const findings = role.value === "designer" ? [...finds.children].map((r) => r.get()).filter((x) => x.what) : [];
+    if (!screen.value.trim()) return say("화면 이름을 적어 주세요.");
+    if (role.value === "designer" && !Object.keys(scores).length) return say("점수를 한 항목 이상 넣어 주세요.");
+    if (Object.values(scores).some((v) => v <= 2) && !findings.length) return say("1~2점 항목에는 지적(무엇이 문제인지)을 적어 주세요.");
+    const body = { campaign_id: f.campaign, round_no: Number(round.value), web: web.value, screen: screen.value.trim(), viewport: Number(vp.value), role: role.value,
+      scores, findings, task_result: role.value === "user" ? task.value : null, shot_ref: shot.value.trim() || null };
+    try { const r = await api("/api/ui-reviews", [body]); say(`${r.added}줄을 넣었습니다.`, true); after(); } catch (e) { say(e.message); }
+  };
+  return card("UI 평가 입력", el("p", { class: "hint" }, `위 "점검"에서 고른 점검에 한 줄씩 넣습니다. ${ME.shown} 이름으로 남습니다.`),
+    el("div", { class: "row" }, "라운드", round, "웹", web, "화면", screen, "크기", vp, "역할", role), designerBox, userBox, el("div", { class: "row" }, shot),
+    el("div", { class: "row" }, el("button", { onclick: submit }, "넣기")));
+}
 function uiPanel(screen, vp, f, c) {
   const first = c.rs[0];
   openPanel(`${screen} · ${vp} · 라운드 ${first.round_no}`,
@@ -331,10 +385,21 @@ SCREENS["review/approval"] = async (arg) => {
       if (!reason) return;
       try { await api(`/api/checks/${cid}/approve`, { action: "redo", reason }); say("다시 점검으로 표시했습니다.", true); go("review", "approval", cid); } catch (e) { say(e.message); }
     } }, "다시 점검"));
+  // 종합 검토(scope=final): 점검 전체를 Claude가 한 번 보는 작업. 끝나면 "종합 검토 있음"이 ✓가 됨
+  const fr = a.final || decided ? [] : (await api(`/api/tests/runs?kind=review&campaign=${cid}&limit=30`)).rows.filter((r) => r.target === `campaign:${cid}`);
+  const live = fr.find((r) => ["queued", "running"].includes(r.status)), lastFail = fr.find((r) => ["error", "failed"].includes(r.status));
+  const finalCard = a.final || decided ? null : card("종합 검토 시작",
+    el("p", { class: "hint" }, "10라운드가 끝난 뒤 점검 전체를 Claude가 한 번에 검토합니다 (GitHub Actions, 몇 분 걸림). 끝나면 이 화면의 \"종합 검토 있음\"이 ✓가 됩니다."),
+    live ? el("p", {}, pill(live.status), ` ${time(live.started_at)}에 요청함. 끝날 때까지 기다린 뒤 새로 고침합니다.`) : null,
+    lastFail && !live ? el("p", { class: "hint" }, `지난 요청 ${lastFail.status}: ${lastFail.note || "이유 없음"}`) : null,
+    !can(WRITE) ? el("p", { class: "hint" }, "검토자·관리자만 시작할 수 있습니다.") : live ? null : twoStep("종합 검토 시작",
+      `"${a.campaign.name}" 전체를 검토하는 작업을 GitHub Actions에서 시작합니다. ${ME.shown} 이름으로 남습니다.`,
+      async () => { await api("/api/tests/run", { kind: "review", scope: "final", campaign_id: cid, note: `${a.campaign.name} 종합 검토` }); say("종합 검토를 요청했습니다.", true); go("review", "approval", cid); }, ""));
   return el("div", {}, picker,
     card(`승인 · ${a.campaign.name}`, el("ul", { class: "conds" }, cond.map((c) => el("li", {}, el("span", { class: c.ok ? "yes" : "no" }, c.ok ? "✓" : "✗"), ` ${c.text}`))),
       !a.ready && !decided ? el("p", { class: "hint" }, "조건이 모두 ✓여야 [완료 확정]이 켜집니다.") : null, btns,
       a.campaign.approved_at && a.campaign.verdict ? chip(`결론 ${a.campaign.verdict === "complete" ? "완료" : "미완료"}`, a.campaign.verdict === "complete") : null),
+    finalCard,
     card("트랙별 must", table([{ label: "트랙", get: (t) => `${t.track} ${t.name}` }, { label: "충족", get: (t) => `${t.must_met}/${t.must_total}`, num: true }], a.tracks)),
     card("못 채운 기준", a.unmet.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unmet) : el("p", { class: "hint" }, "없음")),
     card("미구현", a.unimpl.length ? table([{ label: "기준", key: "id", mono: true }, { label: "내용", key: "title" }], a.unimpl) : el("p", { class: "hint" }, "없음")),

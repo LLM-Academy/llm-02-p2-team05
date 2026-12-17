@@ -26,12 +26,18 @@ const mallBrand = () => ({ name: DB.site.name || "브랜드 이름", motto: mlBr
 
 // 브랜드관 "브랜드 이야기"에 올릴 상세 소개 (brands.public_profile, save_brand_profile). 도매몰 mall.js story()가 읽는 모양입니다.
 // 값이 없는 칸은 null로 보내 도매몰에서도 지웁니다. 대표가 적은 글을 그대로 옮기고 AI가 새로 쓰지 않습니다 (brand_profile.js).
+// 브랜드관 소개 글(+눈여겨볼 강점). 대표가 쓴 소개 글이 없으면 예전처럼 시작한 이야기를 씁니다 (mall_brand.js)
+function mbStory(story) {
+  const intro = typeof DB.brand.intro === "string" ? DB.brand.intro.trim() : "", hl = Array.isArray(DB.brand.hl) ? DB.brand.hl.filter((x) => x?.title && x?.body) : [];
+  const text = [intro || story || mlBrandVal("motto") || "", ...(intro || story ? hl.map((x) => `${x.title}: ${x.body}`) : [])].filter(Boolean).join("\n");
+  return text ? text.slice(0, 2000) : null;
+}
 function mallProfile() {
   const L = (k) => bprofLines(bprofText(k)), has = (k) => L(k).length;
   const story = mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "", quote = (mlBrandVal("quote") || "").slice(0, 120);
   const text = (k) => (has(k) ? L(k).join("\n") : null);
   return {
-    story_long: story || mlBrandVal("motto") || null, quote: quote || null,
+    story_long: mbStory(story), quote: quote || null,
     philosophy: text("philosophy"),
     history: has("history") ? L("history").map((l) => { const y = bprofYear(l); return { year: y ? y[0] : "", event: y ? y[1] : l }; }) : null,
     process: has("process") ? L("process").map((l) => ({ step: bprofStep(l), detail: "" })) : null,
@@ -109,15 +115,16 @@ function mlSet(k, raw) {
 const mlShown = () => DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
 function mallHTML() {
   const list = mlShown();
-  if (!list.length) return `<div class="wide ml"><div class="head"><h1>도매몰 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
+  if (!list.length) return `<div class="wide ml"><div class="head"><h1>도매몰 상품 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
-  return `<div class="wide ml"><div class="head"><h1>도매몰 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+  return `<div class="wide ml"><div class="head"><h1>도매몰 상품 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+    <p class="acts"><button type="button" class="link" data-look="pages">← 상세페이지</button><button type="button" class="link" data-mt="go" data-v="${mlId(S)}">안경원 매칭 보기</button><button type="button" class="link" data-sf="new">보내기</button></p>
     <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 도매몰이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">
       <section class="ml-view" aria-label="미리보기">
-        <div class="ml-bar">${seg("tab", "볼 화면", [["item", "안경 페이지"], ["list", "상품 목록"], ["brand", "브랜드관"]])}${seg("wide", "화면 크기", [["1", "PC"], ["", "휴대폰"]])}</div>
+        <div class="ml-bar">${seg("tab", "볼 화면", [["item", "안경 페이지"], ["list", "상품 목록"]])}${seg("wide", "화면 크기", [["1", "PC"], ["", "휴대폰"]])}</div>
         <div class="ml-frame"><iframe title="안경원 도매몰 미리보기" src="${MALL_WEB}?demo&preview#items"></iframe><p class="ml-wait" role="status">미리보기를 불러오는 중입니다.</p></div>
         <p class="ml-note">미리보기에서 고치고 싶은 글자를 누르면 고치는 칸이 열립니다.</p>
       </section>
@@ -125,6 +132,7 @@ function mallHTML() {
     </div></div>`;
 }
 function mlPaint() {
+  if ($(".mb-grid")) return mbPaint(); // 브랜드관 화면 (mall_brand.js)
   if (!$(".ml-grid")) return;
   if (kvHas(S, "optician")) kvUse(S, "optician");
   const focus = document.activeElement?.dataset?.key;
@@ -152,7 +160,7 @@ function mlGoHTML(st) {
   if (st === "live") return `${done}<h2>도매몰에 보이고 있습니다</h2>${mlAsk
     ? `<p role="alert">내리면 안경원이 이 안경을 볼 수 없습니다. 받은 문의는 그대로 남고, 언제든 다시 올릴 수 있습니다.</p><p class="acts"><button type="button" class="sub" data-ml="off-no">취소</button><button type="button" class="main" data-ml="off"${busy}>네, 내립니다</button></p>`
     : `<p>올린 제품은 도매몰에 바로 보입니다. 안경원이 이 안경을 보고 샘플을 문의할 수 있습니다.</p><p class="acts"><a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a><button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
-  const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : "";
+  const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 직접 찍었거나 허락받은 사진입니다</label>` : "";
   const up = (t) => `<button type="button" class="main" data-ml="up" data-key="up"${busy || (S.photo && !mlRights) ? " disabled" : ""}>${busy ? "올리는 중" : t}</button>`;
   if (st === "off") return `${done}<h2>도매몰에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;
   if (st === "none") return `${done}<h2>아직 올리지 않았습니다</h2><p>미리보기가 맞으면 올려 주세요. 적은 정보와 사진이 올라갑니다.</p>${own}<p class="acts">${up("도매몰에 올리기")}</p>`;

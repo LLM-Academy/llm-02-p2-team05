@@ -10,7 +10,7 @@ let catOnly = null; // 보내기 화면에서 PDF를 받을 때: 고른 제품�
 let catOpen = new Set(["look"]), catBig = -1; // 펼친 칸, 크게 보는 쪽(-1이면 한눈에)
 
 // 예전에 저장한 카탈로그에 없는 칸은 처음 값으로 채웁니다.
-const catNow = () => (DB.cat = Object.assign(DB.cat || {}, { off: [], items: null, tpl: "a_swiss_mono", sides: "4", ai: null, points: null, wear: [], wearOff: [], wearShare: {}, shots: 1, group: "", groupInfo: null, vers: {}, view: "mail", design: null, note: "", look: "dark", per: "2", facts: ["shape", "material", "size", "weight", "colors", "moq"], text: {}, lines: {}, cover: "", ...DB.cat }, DB.cat?.tpl === "" ? { tpl: "a_swiss_mono" } : {}));
+const catNow = () => (DB.cat = Object.assign(DB.cat || {}, { off: [], items: null, tpl: "a_swiss_mono", sides: "4", ai: null, points: null, wear: [], wearOff: [], wearShare: {}, shots: 0, group: "", groupInfo: null, vers: {}, view: "mail", design: null, note: "", look: "dark", per: "2", facts: ["shape", "material", "size", "weight", "colors", "moq"], text: {}, lines: {}, cover: "", ...DB.cat }, DB.cat?.tpl === "" ? { tpl: "a_swiss_mono" } : {}));
 const catPart = (k) => { const v = DB.brand[k]; if (k === "strengths") return [labels(STRENGTHS, v && v !== "skip" ? v : []), ...(DB.brand.own || [])].filter(Boolean).join(", "); return !v || v === "skip" || !v.length ? "" : k === "motto" ? mlSaid(MOTTOS, v) : k === "story" ? mlSaid(STORIES, v) : k === "year" ? `${v}년` : v; };
 const catSay = (k) => (catNow().text[k] || "").trim() || (k === "title" ? DB.site.name || "브랜드 이름" : k === "end" ? CAT_END : catPart(k));
 const catShown = (k) => (catNow().off.includes(k) ? "" : catSay(k));
@@ -57,39 +57,50 @@ function cataHTML() {
   const list = goodsList();
   if (!list.length) return bulkEmptyHTML();
   DB.items.forEach((p) => { if (started(p)) mlId(p); });
-  const c = catNow(), on = catItems(), ready = on.length;
+  const c = catNow(), on = catItems(), ready = on.length, result = catStageNow() === "result" && !catAiBusy && ready;
   const ordered = [...on, ...list.map(([p]) => p).filter((p) => !on.includes(p))];
   const good = (p) => {
     const at = on.indexOf(p), ok = confirmed(p), name = esc(p.a.name || "이름 없는 제품");
     return `<li><div class="cat-row"><label class="cat-use"><input type="checkbox" data-cat="item" data-v="${p.id}"${at >= 0 ? " checked" : ""}${ok ? "" : " disabled"}><span class="mn-pic">${withProduct(p, () => productImage(""))}</span><span><b>${name}</b>${ok ? "" : "<small>사양을 확인하면 넣을 수 있습니다</small>"}</span></label>${at >= 0 ? `<span class="cat-move"><button type="button" data-cat="up" data-v="${p.id}" aria-label="${name} 앞으로"${at ? "" : " disabled"}>↑</button><button type="button" data-cat="down" data-v="${p.id}" aria-label="${name} 뒤로"${at < on.length - 1 ? "" : " disabled"}>↓</button></span>` : ""}</div></li>`;
   };
-  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>${CAT_DL_IC}다운로드</button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
+  return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>${CAT_DL_IC}다운로드</button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>${mkTabs("cata")}
     ${catNext ? `<section class="cat-next" aria-labelledby="cat-next-t"><p class="cat-done" role="status" id="cat-next-t">계정에 저장했습니다. 이어서 할 일을 골라 주세요.</p><button type="button" class="cat-x" data-cat="next-x" aria-label="닫기">✕</button>
-      <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="new">보내기</button></li>
+      <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="catsend">보내기</button></li>
         <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><span class="cat-next-dl" role="group" aria-label="파일로 받기">${["pdf", "png", "html"].map((k) => `<button type="button" class="sub" data-cat="${k}">${CAT_DL_IC}${k.toUpperCase()}</button>`).join("")}</span></li>
-        <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>` : ""}
+        <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>${catBulkGroup ? pfCataHTML() : ""}` : ""}
     ${catAiBusy ? catMakingHTML() : ""}
-    <div class="cat-two"${catAiBusy ? " hidden" : ""}>
+    ${result ? catResultHTML() : `<div class="cat-two">
     <section class="cat-view" aria-label="카탈로그 미리보기">${ready ? catViewHTML() : `<p class="cat-wait">카탈로그에 넣을 제품을 골라 주세요.</p>`}</section>
     <div class="cat-set">
-    <section class="cat-gen" aria-label="AI 생성">
+      <section class="cat-sec"><h2>1. 제품 고르기 <small>${on.length}개 넣음</small></h2>
+        ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 정보를 확인하면 넣을 수 있습니다.</p><p class="cat-done">${list.filter(([p]) => !confirmed(p)).map(([p, i]) => `<button type="button" class="link" data-item="${i}" data-to="info">${esc(nameOf(p))} 정보 확인하러 가기</button>`).join(" ")}</p>` : ""}
+        <ul>${ordered.map(good).join("")}</ul>
+        <button type="button" class="link" data-look="goods">제품 올리기·고치기</button></section>
+    ${catGroupHTML()}${pointsHTML()}${catWearHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
+    <section class="cat-gen" aria-label="AI 생성"><h2>5. 카탈로그 만들기</h2>
       <button type="button" class="main" data-cat="ai"${AI.text && on.length && !catAiBusy ? "" : " disabled"}>${catAiBusy ? "만드는 중" : c.design ? "AI로 다시 생성하기" : "AI 생성하기"}</button>
       <label class="cat-f"><span class="sr">원하는 느낌 (선택)</span><input data-catnote maxlength="200" value="${esc(c.note || "")}" placeholder="원하는 느낌 (선택). 예: 고급스럽게, 밝고 발랄하게"></label>
       ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}
     </section>
-    ${catGroupHTML()}${catWearHTML()}${pointsHTML()}${brandCheckHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}
-      <section class="cat-sec"><h2>불러온 제품 <small>${on.length}개 넣음</small></h2>
-        ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 내 제품에서 정보를 확인하면 넣을 수 있습니다.</p>` : ""}
-        <ul>${ordered.map(good).join("")}</ul>
-        <button type="button" class="link" data-look="goods">제품 올리기·고치기</button></section></div></div></div>`;
+    </div></div>`}</div>`;
 }
 
-// AI 생성 중: 작은 미리보기 대신 화면 전체에 만드는 과정을 크게 보여 줍니다. 다 만들면 미리보기로 돌아옵니다
+// 만든 결과는 화면을 바꾸지 않고 한 화면에 크게 보여 줍니다. "설정 바꿔 다시 만들기"를 누르면 설정 화면으로 돌아갑니다
+let catStage = ""; // "setup" | "result". 비어 있으면 만든 카탈로그가 있을 때 결과를 먼저 보여 줍니다
+const catStageNow = () => catStage || (catNow().design ? "result" : "setup");
+function catResultHTML() {
+  const c = catNow();
+  return `<section class="cat-result" aria-label="만든 카탈로그">
+    <div class="cat-result-bar"><div><h2>${esc(DB.site.name || "브랜드")} 카탈로그</h2><p>제품 ${catItems().length}개${c.groupInfo ? ` · ${esc(c.groupInfo.label)}` : ""}${edited("cata") ? " · 직접 고침" : ""}</p></div>
+      <span class="acts"><button type="button" class="main" data-cat="edit">글·사진 수정하기</button><button type="button" class="sub" data-cat="setup">설정 바꿔 다시 만들기</button></span></div>
+    <div class="cat-view cat-view-big">${catViewHTML()}</div></section>`;
+}
+// AI 생성 중: 화면을 바꾸지 않고 그 위에 진행 팝업을 띄웁니다. 다 만들면 닫히고 결과를 크게 보여 줍니다
 function catMakingHTML() {
   const n = catItems().length;
-  return `<section class="cat-making" aria-labelledby="cat-making-t"><p class="cat-making-tag">생성 중</p><h2 id="cat-making-t">AI가 카탈로그를 만들고 있습니다</h2>
+  return `<div class="cat-pop"><section class="cat-making" role="dialog" aria-modal="true" aria-labelledby="cat-making-t"><p class="cat-making-tag">생성 중</p><h2 id="cat-making-t">AI가 카탈로그를 만들고 있습니다</h2>
     <p class="cat-making-sub">${esc(DB.site.name || "브랜드")} · 제품 ${n}개 · 글, 착샷, 디자인을 함께 만듭니다. 1~2분쯤 걸립니다.</p>
-    ${catStepsHTML()}<div class="cat-making-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>`;
+    ${catStepsHTML()}<div class="cat-making-paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section></div>`;
 }
 // 미리보기는 이메일용(메일 본문)과 인쇄용 두 가지. 만든 뒤 실패한 단계가 있으면 그 결과도 여기에 남습니다
 function catViewHTML() {
@@ -163,6 +174,7 @@ function startCatalog() {
     if (cat === "html") return catTplSave();
     if (cat === "ai") return catGenerate();
     if (cat === "edit") return catEditStart();
+    if (cat === "setup") { catStage = "setup"; return catPaint(); }
     if (cat === "view") { c.view = v; save(); return catPaint(self); }
     if (cat === "mail-copy" || cat === "mail-save") return catPNGButton(b, catMailImage, cat === "mail-copy");
     if (cat !== "up" && cat !== "down") return;

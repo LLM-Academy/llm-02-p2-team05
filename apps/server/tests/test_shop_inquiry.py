@@ -59,3 +59,13 @@ def test_route_is_draft_only(monkeypatch, db):
     finally:
         app.dependency_overrides.pop(supabase.login, None)
     assert r.status_code == 200 and r.json()["out"]["message"] and r.json()["source"] == "ai"
+
+
+def test_inquiry_draft_asks_one_question_and_passes_the_answer(monkeypatch, db):
+    res, asked = run(monkeypatch, db, {**GOOD, "question": "어떤 손님이 쓰실 건가요?"})
+    assert res.out["question"] == "어떤 손님이 쓰실 건가요?"
+    body = {**BODY, "asked": [{"q": "어떤 손님이 쓰실 건가요?", "a": "단골 어르신"}]}
+    res, asked = run(monkeypatch, db, {**GOOD, "question": "어떤 손님이 쓰실 건가요?"}, body=body)
+    assert res.out["question"] == "" and asked[0][1]["answers"] == ["단골 어르신"]  # 같은 질문은 되풀이하지 않고, 대답은 입력으로 들어감
+    res, _ = run(monkeypatch, db, {**GOOD, "question": "회신은 a@b.com 로 할까요?"})
+    assert res.out["question"] == ""  # 연락처가 든 질문은 버림

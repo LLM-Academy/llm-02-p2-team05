@@ -245,13 +245,25 @@ def shop_read(ctx: Ctx, inp: ReadIn) -> dict:
 
 
 # ---------- B3 소개글 초안 ----------
+ASK_MAX = 2
+
+
+def ask_q(x, asked) -> str:
+    """되물을 질문 한 개. 두 번 물었거나, 같은 질문이거나, 연락처가 든 질문은 버립니다."""
+    q = str(x or "").strip()[:80]
+    if not q or len(asked) >= ASK_MAX or q in {a.q for a in asked} or rules.mask(q) != q or "@" in q:
+        return ""
+    return q
+
+
 class IntroIn(BaseModel):
     area: str = Field(default="", max_length=60)
     ages: list[str] = Field(default_factory=list, max_length=4)
     price: str = Field(default="", max_length=10)
-    style: list[str] = Field(default_factory=list, max_length=4)
+    style: list[str] = Field(default_factory=list, max_length=5)  # 안경원 웹 선택지 5개(auth.js STYLES)를 다 골라도 통과
     vibe: list[str] = Field(default_factory=list, max_length=4)  # B1이 읽은 분위기 (확정한 것)
     wants: list[str] = Field(default_factory=list, max_length=6)  # 찾는 안경 카드 이름
+    asked: list[Asked] = Field(default_factory=list, max_length=ASK_MAX)  # 앞에서 되물은 질문과 사장님의 대답
 
 
 AGE_TEXT = {"young": "20~30대", "middle": "40~50대", "senior": "60대 이상", "kids": "어린이·학생"}
@@ -261,7 +273,8 @@ PRICE_TEXT = {"low": "10만 원 아래", "mid": "10만~20만 원", "high": "20�
 
 def intro_facts(inp: IntroIn) -> dict:
     return {"지역": v.text(inp.area, 60), "손님 나이대": [AGE_TEXT[x] for x in v.pick(inp.ages, v.AGES)], "가격대": PRICE_TEXT.get(inp.price, ""),
-            "중요하게 보는 것": [STYLE_TEXT[x] for x in v.pick(inp.style, v.STYLES)], "분위기": v.lines(inp.vibe, 4, 12), "찾는 안경": v.lines(inp.wants, 6, 40)}
+            "중요하게 보는 것": [STYLE_TEXT[x] for x in v.pick(inp.style, v.STYLES)], "분위기": v.lines(inp.vibe, 4, 12), "찾는 안경": v.lines(inp.wants, 6, 40),
+            **({"사장님 대답": [a.a[:300] for a in inp.asked if a.a.strip()]} if any(a.a.strip() for a in inp.asked) else {})}
 
 
 def intro_by_rule(inp: IntroIn) -> dict:
@@ -269,7 +282,7 @@ def intro_by_rule(inp: IntroIn) -> dict:
     first = " ".join(x for x in [f"{f['지역']}에서" if f["지역"] else "", f"{', '.join(f['손님 나이대'])} 손님이 많은" if f["손님 나이대"] else "", "안경원입니다."] if x)
     second = f"{', '.join(f['중요하게 보는 것'])}을(를) 중요하게 봅니다." if f["중요하게 보는 것"] else ""
     text = " ".join(x for x in (first, second) if x)
-    return {"intro": text[:200] if len(text) > len("안경원입니다.") else ""}
+    return {"intro": text[:200] if len(text) > len("안경원입니다.") else "", "question": ""}
 
 
 def intro_check(out: dict, inp: IntroIn):
@@ -289,6 +302,6 @@ def intro_check(out: dict, inp: IntroIn):
 
 @register("intro_draft", IntroIn, graph="g2", role="shop", max_tool_calls=0, fallback=intro_by_rule, check=intro_check, prompt="intro_draft")
 def intro_draft(ctx: Ctx, inp: IntroIn) -> dict:
-    out = llm.ask("intro_draft", {"facts": rules.mask_all(intro_facts(inp)), "problems": [p.text() for p in ctx.problems]}, {"intro": "매장 소개 한두 문장 (180자 안쪽)"})
+    out = llm.ask("intro_draft", {"facts": rules.mask_all(intro_facts(inp)), "problems": [p.text() for p in ctx.problems]}, {"intro": "매장 소개 한두 문장 (180자 안쪽)", "question": "소개가 더 정확해지려면 사장님께 꼭 물어야 할 것 한 가지 (80자 안쪽). 충분하면 빈칸"})
     ctx.step("llm", tool="intro_draft", input=intro_facts(inp), output=out)
-    return {"intro": str(out.get("intro") or "").strip()}
+    return {"intro": str(out.get("intro") or "").strip(), "question": ask_q(out.get("question"), inp.asked)}

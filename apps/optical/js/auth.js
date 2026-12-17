@@ -217,7 +217,7 @@ function drawMy() {
   const { biz = {}, shop = {}, news } = meta(), on = (USER.identities || []).map((x) => x.provider);
   const rows = ["kakao", "google"].filter((k) => social.includes(k) || on.includes(k));
   // 위: 매장 정보(추천 기준)를 가장 먼저, 오른쪽 위 작은 숫자 줄. 아래: 보낸 문의와 받은 제안(mall.js의 paintSent가 채움), 로그인 방법
-  $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1></div>
+  $("#my").innerHTML = side("my", "", `<div class="mall dash"><div class="my-top"><h1>${esc(biz.shopName || "내 매장")}님, 안녕하세요</h1><nav class="my-inbox-links" aria-label="제안·문의 바로가기"><a href="#inbox?tab=new">받은 제안</a> <a href="#inbox?tab=talk">대화</a> <a href="#inbox?tab=promo">홍보</a> <a href="#inbox?tab=sent">보낸 문의</a></nav></div>
     <div class="inbox-pair grid" id="my-inbox"><section class="card"><div class="sec-h"><h2>받은 제안</h2><span id="my-proposals-more"></span></div><div id="my-proposals"></div></section><section class="card"><div class="sec-h"><h2>보낸 문의</h2><span id="my-asks-more"></span></div><div id="my-asks"></div></section></div>
     <div class="dash-grid auth flat"><div class="inbox-pair my-pair"><details class="card pair-card" id="my-info" open><summary class="sec-h"><h2>매장 정보</h2></summary>
     <form id="my-form" tabindex="-1" novalidate><fieldset class="sec"><legend>기본 정보</legend>${bizHTML(biz)}</fieldset>
@@ -339,7 +339,12 @@ const SUBMIT = {
     const d = demo ? { user: { ...USER, user_metadata: { ...meta(), biz, shop, news } } } : m && await ask(() => sb.auth.updateUser({ data: { shop } }));
     if (USER?.id !== id) return; // 저장하는 사이에 로그아웃함
     if (!demo && m) MEM = m;
-    if (d) { USER = d.user; dirty = false; paintUser(); if (!demo) saveShop(); closeShopDlgs(); }
+    if (d) { USER = d.user; dirty = false; paintUser(); }
+    // shops 표(추천·제안에 쓰는 매장 목록) 저장 결과를 확인합니다. 실패하면 창을 닫지 않고 알려서 [저장하기]로 다시 시도하게 합니다
+    const shopErr = d && !demo ? await saveShop() : null;
+    if (USER?.id !== id) return;
+    if (shopErr) return note(form, "매장 정보는 저장했지만 추천에 쓰는 매장 목록에는 저장하지 못했습니다. 잠시 뒤 [저장하기]를 다시 눌러 주세요.", true);
+    if (d) closeShopDlgs();
     note(form, d ? (demo ? "바꿨습니다. 예시라 새로 고치면 사라집니다." : "저장했습니다.") : error, !d); // 적던 내용이 사라지지 않게 다시 그리지 않음
   },
   async "shop-pop-form"(f, form) { // 추천 화면의 팝업 저장: 내 매장 저장과 같고, 끝나면 추천을 다시 그림
