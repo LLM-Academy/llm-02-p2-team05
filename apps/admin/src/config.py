@@ -26,7 +26,7 @@ PRICES = {
 }
 
 # 사용 횟수 한도 (apps/server/sql/ai_server_v1.sql의 use_ai()와 같아야 함) [결정 필요]
-PER_USER, PER_ALL = 100, 500
+PER_USER, PER_ALL = 300, 500  # 2026-12-17 test 모드 1인 한도 100 → 300 (Supabase ai_limits에 직접 바꿈)
 
 TABLES = {  # 둘러볼 표: 사용자 id가 들어 있는 칸, 정렬할 칸
     "shops": (("id",), "updated_at"),

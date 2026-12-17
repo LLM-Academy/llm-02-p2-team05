@@ -19,15 +19,32 @@ function csState(state, text) {
 }
 function csRetry() { CS.fails = 0; if (CS.blocked) { csPull(USER.id).then(() => { location.reload(); }, () => csState("fail", "아직 불러오지 못했습니다.")); } else cloudSoon(0); }
 
+// 이 계정 폴더에 이미 있는 사진 이름. 계정마다 한 번 읽습니다 (못 읽으면 빈 목록으로 두고 올릴 때 중복을 걸러 냄).
+let csHaveP = null;
+function csHave() {
+  const uid = USER.id;
+  if (!csHaveP || csHaveP.uid !== uid) {
+    const p = sb.storage.from(CS_BOX).list(uid, { limit: 10000 }).then(({ data, error }) => new Set(error ? [] : (data || []).map((f) => f.name)), () => new Set());
+    csHaveP = { uid, p };
+  }
+  return csHaveP.p;
+}
+
 // 사진 → 저장소. data URL 하나를 올리고 참조 글을 돌려줍니다 (올릴 수 없는 모양이면 그대로 둠).
 async function csUpload(url) {
   if (CS.urlRef.has(url)) return CS.urlRef.get(url);
   const m = /^data:(image\/(?:png|jpeg|webp));base64,/.exec(url);
   if (!m) return url;
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
-  const name = `${hash}.${CS_EXT[m[1]]}`, blob = await (await fetch(url)).blob();
-  const { error } = await sb.storage.from(CS_BOX).upload(`${USER.id}/${name}`, blob, { contentType: m[1], upsert: true });
-  if (error && !/exists|Duplicate/i.test(error.message || "")) throw error;
+  const name = `${hash}.${CS_EXT[m[1]]}`, have = await csHave();
+  // 이름이 내용으로 만든 값이라 같은 이름이면 같은 사진입니다. 이미 있으면 올리지 않습니다.
+  // 덮어쓰지 않습니다 (upsert는 수정 권한이 필요한데 상자에 수정 권한이 없어 400이 남). 이미 있다는 400(409)은 성공으로 봅니다.
+  if (!have.has(name)) {
+    const blob = await (await fetch(url)).blob();
+    const { error } = await sb.storage.from(CS_BOX).upload(`${USER.id}/${name}`, blob, { contentType: m[1], upsert: false });
+    if (error && !/exists|Duplicate|409/i.test(`${error.message || ""} ${error.statusCode || ""}`)) throw error;
+    have.add(name);
+  }
   CS.urlRef.set(url, CS_REF + name); CS.refUrl.set(CS_REF + name, url);
   return CS_REF + name;
 }
