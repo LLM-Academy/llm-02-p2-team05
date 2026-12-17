@@ -3,7 +3,7 @@
 - 날짜: 2026-12-17
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/research-dalion-shop-match` / [PR 번호]
+- 브랜치 / PR: `docs/research-dalion-shop-match` / #485
 
 ## 요청
 - 작업 폴더에 쌓인 미커밋 변경을 모두 정리해 커밋·PR로 올려 달라는 요청. 변경을 작업 단위로 나눠 PR 4개로 올림 (설계 문서, 기술·에이전트 조사, 안경원 매칭 데이터, 발표 자료).
