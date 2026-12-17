@@ -445,17 +445,18 @@ const aiItemWhy = (id) => {
 };
 function picks() {
   if (!USER || !joined() || !infoDone()) return [];
-  if (aiOn()) return REC.picks.map((p) => ({ b: brandOf(p.id), unknown: p.unknown, ...fromAI(p) }));
+  // 브랜드 목록이 DB에서 다시 불려온 뒤에는 AI 추천에 든 옛 브랜드가 없을 수 있어, 없는 브랜드는 건너뜀
+  if (aiOn()) return REC.picks.map((p) => ({ b: brandOf(p.id), unknown: p.unknown, ...fromAI(p) })).filter((p) => p.b);
   return BRANDS.map((b) => ({ b, ...ruleWhy(itemsOf(b.id), b) })).filter((x) => x.why).sort((a, b) => b.n - a.n);
 }
 function itemPicks() {
   if (!USER || !joined() || !infoDone()) return [];
-  if (aiOn()) return REC.items.map((p) => ({ x: ITEMS.find((i) => i.id === p.id), ...fromAI(p) }));
+  if (aiOn()) return REC.items.map((p) => ({ x: ITEMS.find((i) => i.id === p.id), ...fromAI(p) })).filter((p) => p.x);
   return ITEMS.map((x) => ({ x, ...ruleWhy([x]) })).filter((a) => a.why).sort((a, b) => b.n - a.n || a.x.weight - b.x.weight);
 }
 // 브랜드+안경 묶음. AI가 고른 묶음이 있으면 그것을, 아니면 추천 브랜드마다 규칙에 맞는 그 브랜드 안경 모두
 function setPicks() {
-  if (aiOn() && REC.sets.length) return REC.sets.map((p) => ({ b: brandOf(p.id), list: p.items.map((id) => ITEMS.find((i) => i.id === id)), ...fromAI(p) }));
+  if (aiOn() && REC.sets.length) return REC.sets.map((p) => ({ b: brandOf(p.id), list: p.items.map((id) => ITEMS.find((i) => i.id === id)).filter(Boolean), ...fromAI(p) })).filter((p) => p.b && p.list.length);
   const fits = itemPicks().map((p) => p.x);
   return picks().map((p) => ({ ...p, list: fits.filter((x) => x.brand === p.b.id) })).filter((x) => x.list.length);
 }
