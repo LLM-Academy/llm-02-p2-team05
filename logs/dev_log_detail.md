@@ -7023,3 +7023,17 @@
 - 미확인
     - | 3 | Vercel Git 연동으로 안경원 웹이 빌드된다 | Vercel 배포 | 미확인 |
     - | 4 | FastAPI 프로젝트(관리자·AI 서버)에서 `vercel.json` buildCommand가 실행된다 | Vercel 배포 | 미확인 `[확인 필요]` |
+
+### [#477](https://github.com/LLM-Academy/llm-02-p2-team05/pull/477) fix/서버: 루트 requirements.txt에 의존성 직접 적기 (Vercel이 -r을 못 읽음)
+
+- `so-jung0729` · `fix/ci-root-requirements` → `dev` · 16:27 병합 · 파일 4개 · +65 −3
+- 대화 기록: [20261217_vercel_cli_deploy_requirements.md](conversations/20261217_vercel_cli_deploy_requirements.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    저장소 루트 `requirements.txt`를 `-r apps/server/requirements.txt` 한 줄 대신 의존성을 직접 적는 파일로 바꾸고, 두 파일이 같은지 확인하는 테스트를 더했습니다. README 배포 표에 관리자 앱 주소와 2026-12-17 CLI 배포 상황을 적었습니다.
+
+    **왜 바꿨나**
+    브랜드 웹(`4sight`)을 Vercel이 직접 빌드하면 `PYTHON_REQUIREMENTS_PARSE_ERROR: Error parsing included file in /vercel/build/requirements.txt`로 실패합니다. 의존성 설치(uv)는 되지만 그 뒤 Vercel 파이썬 빌더가 `-r`을 읽지 못합니다. 지금까지는 Actions가 미리 빌드(prebuilt)해서 드러나지 않았습니다. 같은 내용을 직접 적은 파일로 CLI 배포했을 때 통과했습니다.
+- 미확인
+    - | 4 | Git 연동 빌드 | Vercel Git 연결 뒤 | 미확인 (아직 연결 안 됨) |
