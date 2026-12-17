@@ -451,3 +451,4 @@
 | 2026-12-17 | `seongjihan-19` | fix/웹: 추천 판매처 찾기를 AI 안경원 매칭으로 연결, 카테고리 색 기준 수정 | [#473](https://github.com/LLM-Academy/llm-02-p2-team05/pull/473) | [20261217_web_login_menu.md](conversations/20261217_web_login_menu.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 제품 등록→AI 매칭→홍보물→홍보하기→대시보드 순서로 화면 재정리 | [#474](https://github.com/LLM-Academy/llm-02-p2-team05/pull/474) | [20261217_web_flow_order_promote.md](conversations/20261217_web_flow_order_promote.md) |
 | 2026-12-17 | `so-jung0729` | fix/CI: 안경원 배포를 저장소 밖 복사본에서 실행 (루트 vercel.json functions 오류) | [#475](https://github.com/LLM-Academy/llm-02-p2-team05/pull/475) | [20261217_optical_deploy_root_config.md](conversations/20261217_optical_deploy_root_config.md) |
+| 2026-12-17 | `so-jung0729` | fix/CI: Vercel 배포를 Git 연동만으로 (Actions 배포 워크플로 제거) | [#476](https://github.com/LLM-Academy/llm-02-p2-team05/pull/476) | [20261217_vercel_git_only_deploy.md](conversations/20261217_vercel_git_only_deploy.md) |

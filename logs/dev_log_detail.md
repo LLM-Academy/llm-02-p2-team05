@@ -7008,3 +7008,18 @@
     #446이 같은 방식이었지만 #447 되돌림과 같은 승격(`caa67cc`)에 들어가 한 번도 실행되지 않았습니다.
 - 미확인
     - | 3 | main에서 안경원 배포가 성공한다 | 승격 후 deploy-optical 수동 실행 | 미확인 |
+
+### [#476](https://github.com/LLM-Academy/llm-02-p2-team05/pull/476) fix/CI: Vercel 배포를 Git 연동만으로 (Actions 배포 워크플로 제거)
+
+- `so-jung0729` · `fix/ci-vercel-git-only` → `dev` · 15:56 병합 · 파일 13개 · +67 −203
+- 대화 기록: [20261217_vercel_git_only_deploy.md](conversations/20261217_vercel_git_only_deploy.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    GitHub Actions에서 Vercel CLI로 배포하던 워크플로(`deploy-optical.yml`, `deploy-server.yml`, `deploy-admin.yml`의 배포 단계, 자동 승격의 배포 호출)를 모두 지우고, 배포는 각 Vercel 프로젝트의 Git 연동만 하도록 바꿨습니다. Actions에서 하던 빌드 전 준비는 각 앱 `vercel.json`의 `buildCommand`로 옮겼습니다.
+
+    **왜 바꿨나**
+    안경원 배포가 루트 `vercel.json`의 `functions: api/index.py`를 같이 읽어 `doesn't match any Serverless Functions` 오류로 계속 실패했습니다 (#446, #447, #475에서 고쳐도 반복). 안경원 프로젝트의 Root Directory를 `apps/optical`로 두고 Vercel이 직접 빌드하면 루트 설정을 읽지 않습니다.
+- 미확인
+    - | 3 | Vercel Git 연동으로 안경원 웹이 빌드된다 | Vercel 배포 | 미확인 |
+    - | 4 | FastAPI 프로젝트(관리자·AI 서버)에서 `vercel.json` buildCommand가 실행된다 | Vercel 배포 | 미확인 `[확인 필요]` |
