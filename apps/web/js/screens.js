@@ -600,7 +600,7 @@ function productFormHTML() {
 
 /* 6. 요약 카드: 근거가 있는 강점 모두, 그 강점에 맞춰 꼭 넣을 내용, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
 function sumCardHTML() {
-  const x = S.sum, old = x && x.key !== copyKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
+  const x = S.sum, old = x && x.key !== factsKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
   const ev = (n) => `<li><span>${esc(n)}</span>${facts[n] ? `<b>${esc(facts[n])}</b>` : ""}</li>`;
   let strong;
   if (AI.busy.summary) strong = busyHTML("AI가 강점을 정리하고 있습니다.");
@@ -778,6 +778,13 @@ function act(what, button) {
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
     say("제품 정보를 확인했습니다.");
     if (AI.text && !demo && S.sum?.key !== factsKey()) aiSummary();
+    if (inBatch()) { // 파일에서 읽은 제품이 여럿이면: 다음 제품을 이어서 확인하고, 모두 등록하면 제품 목록으로
+      const list = inBatch(), next = inNextLeft(), left = list.filter((p) => !confirmed(p)).length, done = nameOf(S);
+      save();
+      if (next) { openItem(DB.items.indexOf(next), "info"); scrollTo(0, 0); return inNote(`${done}을(를) 등록했습니다. 남은 제품 ${left}개를 이어서 확인해 주세요.`); }
+      IN.list = null; mnItem = null; look("goods"); scrollTo(0, 0);
+      return inNote(`제품 ${list.length}개를 모두 등록했습니다. 제품마다 상세페이지를 쓰거나 카탈로그로 보낼 수 있어요.`);
+    }
     return go("type");
   }
   if (what === "tidy") { // 파일 올리기는 필수입니다
