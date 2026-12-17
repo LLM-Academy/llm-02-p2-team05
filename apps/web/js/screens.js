@@ -653,7 +653,7 @@ function productFormHTML() {
 
 /* 6. 요약 카드: 근거가 있는 강점 모두, 그 강점에 맞춰 꼭 넣을 내용, 맞는 고객, 빠진 것. 강점·고객은 AI(ai.js의 S.sum), 빠진 것은 답하지 않은 질문입니다. */
 function sumCardHTML() {
-  const x = S.sum, old = x && x.key !== copyKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
+  const x = S.sum, old = x && x.key !== factsKey(), facts = aiFacts(), left = ORDER.filter(isOpen);
   const ev = (n) => `<li><span>${esc(n)}</span>${facts[n] ? `<b>${esc(facts[n])}</b>` : ""}</li>`;
   let strong;
   if (AI.busy.summary) strong = busyHTML("AI가 강점을 정리하고 있습니다.");
@@ -765,14 +765,14 @@ const warnHTML = (p = S) => withProduct(p, () => { const list = checks(); return
 // 직접 올린 사진이 있는 제품은 승인할 때 쓸 권리를 한 번 더 확인합니다
 function shareHTML() {
   const warn = warnHTML();
-  return `<div class="wide share"><div class="head"><h1>이대로 보내도 될까요?</h1></div>${warn ? `<div class="warn"><strong>보내기 전에 확인할 것 ${checks().length}개</strong>${warn}</div>` : ""}
-    <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>대표님이 승인해야 링크와 QR, PDF가 나옵니다. 승인한 뒤 내용을 고치면 다시 승인받습니다.</p>
-      ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : ""}
-      <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>보내도 됩니다</button><button type="button" class="sub" data-do="buyer">판매처 담당자 화면 보기</button><button type="button" class="sub" data-do="page">고치러 가기</button></p></div></div></div>`;
+  return `<div class="wide share"><div class="head"><h1>보내기 전에 확인해 주세요</h1></div>${warn ? `<div class="warn"><strong>채울 정보가 ${checks().length}개 있습니다. 수정하시겠습니까?</strong>${warn}</div>` : ""}
+    <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div><p>승인한 뒤 내용을 고치면 다시 승인해야 합니다.</p>
+      ${S.photo ? `<label><input type="checkbox" name="rights">올린 사진은 직접 찍었거나 허락받은 사진입니다</label>` : ""}
+      <p class="acts"><button type="button" class="main" id="approve" data-do="approve"${S.photo ? " disabled" : ""}>승인하기</button><button type="button" class="sub" data-do="buyer">결과 보기</button><button type="button" class="sub" data-do="page">수정하기</button></p></div></div></div>`;
 }
 
 /* 바이어 페이지 */
-const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">판매처 담당자에게는 이렇게 보입니다. <button type="button" class="sub" data-do="buyer-back">돌아가기</button></p>`}${viewHTML("page")}</div>`;
+const buyerHTML = () => `<div class="buyer">${shared ? "" : `<p class="peek">안경원 사장님에게는 이렇게 보입니다. <button type="button" class="sub" data-do="buyer-back">돌아가기</button></p>`}${viewHTML("page")}</div>`;
 
 // 링크 내용은 누구나 바꿀 수 있으므로 아는 값만 받습니다.
 function unpack(d) {
@@ -831,6 +831,13 @@ function act(what, button) {
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
     say("제품 정보를 확인했습니다.");
     if (AI.text && !demo && S.sum?.key !== factsKey()) aiSummary();
+    if (inBatch()) { // 파일에서 읽은 제품이 여럿이면: 다음 제품을 이어서 확인하고, 모두 등록하면 제품 목록으로
+      const list = inBatch(), next = inNextLeft(), left = list.filter((p) => !confirmed(p)).length, done = nameOf(S);
+      save();
+      if (next) { openItem(DB.items.indexOf(next), "info"); scrollTo(0, 0); return inNote(`${done}을(를) 등록했습니다. 남은 제품 ${left}개를 이어서 확인해 주세요.`); }
+      IN.list = null; mnItem = null; look("goods"); scrollTo(0, 0);
+      return inNote(`제품 ${list.length}개를 모두 등록했습니다. 제품마다 상세페이지를 쓰거나 카탈로그로 보낼 수 있어요.`);
+    }
     return go("type");
   }
   if (what === "tidy") { // 파일 올리기는 필수입니다
@@ -848,7 +855,7 @@ function act(what, button) {
   if (what === "page") { goal = ""; go("page"); if (view || S.step !== "page") return; aiCopy(); pageShots(); if (!S.look) aiDesign(); return; /* 셋을 한꺼번에. 디자인은 아직 없는 글과 사진의 자리를 비워 두고 시작합니다 */ }
   if (what === "approve") { S.okPage = pageKey(); S.step = "page"; return look("ready"); }
   if (what === "bookweb-print") return window.print(); // 웹 카탈로그를 받은 분이 PDF로 저장 (인쇄 창에서 "PDF로 저장")
-  if (what === "buyer-back") { S.step = "page"; if (buyerBack) { buyerBack = false; return look("send"); } return go(S.photo && !approved() ? "share" : "page"); }
+  if (what === "buyer-back") { S.step = "page"; if (buyerBack) { const to = buyerBack; buyerBack = ""; return look(to); } return go(S.photo && !approved() ? "share" : "page"); }
   go(what);
 }
 

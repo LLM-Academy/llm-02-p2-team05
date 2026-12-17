@@ -58,7 +58,7 @@ document.addEventListener("click", (e) => {
   document.querySelectorAll(".mg-kids").forEach((box) => { box.hidden = !menuOpen[box.id.replace("mg-", "")]; });
 });
 function menuGo(k) {
-  menuLogin = k === "login";
+  menuLogin = k === "login"; PF.ask = PF.back = null;
   if (k === "logout") return demo ? look("home") : logout();
   if (k === "send") return sfOpen();
   if (k === "biz" || k === "login") { act("biz"); return menuLogin ? $("#full .links")?.scrollIntoView({ block: "center" }) : undefined; }
@@ -82,6 +82,53 @@ let mnItem = null; // 자세히 보는 제품
 const gdKeys = (p) => withProduct(p, () => ["photo", ...FORM.flatMap((g) => g[1])].filter(needed));
 const gdLeft = (p) => gdKeys(p).filter((k) => p.a[k] === undefined);
 
+/* 제품 목록에서 상세페이지 작성·카탈로그 보내기로 갈 때: 보낼 안경원 그룹을 먼저 봅니다.
+   그룹이 아직 없으면 AI 안경원 매칭 화면으로 가서 맞는 안경원을 본 뒤 이어 가고,
+   이미 정해져 있으면 어느 그룹인지 알려 주고 바꿀지 묻습니다 (바꾸면 매칭 화면으로). 새로 저장하는 값은 없습니다. */
+const PF = { ask: null, back: null }; // ask: 그룹을 바꿀지 묻는 중 { i, to }, back: 매칭 화면에서 이어 갈 곳 { i, to }
+const PF_TO = { page: "상세페이지 작성", cata: "카탈로그 보내기" }, PF_GO = { page: "상세페이지 작성으로 이어 가기", cata: "카탈로그 보내기로 이어 가기" };
+const pfGroup = (p, to) => (to === "cata" ? DB.cat?.groupInfo : p.groupInfo) || null; // 상세페이지는 제품마다, 카탈로그는 한 권에 그룹 하나
+function pfRun(i, to) { // 그룹을 정한 뒤(또는 그룹 없이) 실제로 그 화면으로
+  PF.ask = PF.back = null;
+  if (to === "cata") { DB.at = i; S = DB.items[i]; catOpen.add("goods"); return look("cata"); }
+  return openItem(i, "type");
+}
+function pfMatch(i, to) { // 안경원 매칭 화면으로. 위에 안내 띠를 둡니다 (match.js의 matchHTML)
+  PF.ask = null; PF.back = { i, to }; catBulkGroup = false;
+  DB.at = i; S = DB.items[i]; matchAt = mlId(S);
+  look("match");
+}
+function pfGo(i, to) {
+  const g = pfGroup(DB.items[i], to);
+  if (!g) return pfMatch(i, to);
+  PF.ask = { i, to }; render();
+  document.querySelector(".pf-ask .main")?.focus();
+}
+// 매칭 화면 위의 안내 띠
+function pfBackHTML() {
+  const b = PF.back;
+  if (!b || !DB.items[b.i]) return "";
+  const p = DB.items[b.i], g = pfGroup(p, b.to);
+  return `<div class="pf-back" role="status"><p><b>${esc(nameOf(p))}</b>의 ${b.to === "cata" ? "카탈로그를 보내기" : "상세페이지를 쓰기"} 전에, 보낼 안경원 그룹을 정합니다.${g ? ` 지금은 <b>‘${esc(g.label)}’</b> 그룹입니다.` : ""} 아래에서 이 안경을 찾는 안경원을 본 뒤 이어 가세요. ${b.to === "cata" ? "카탈로그" : "상세페이지"} 화면 아래쪽 “보낼 안경원 그룹”에서 그룹을 고를 수 있습니다.</p>
+    <p class="acts"><button type="button" class="main" data-pf="run">${PF_GO[b.to]}</button><button type="button" class="sub" data-pf="groups">안경원 그룹 보기</button><button type="button" class="link" data-pf="close">나중에</button></p></div>`;
+}
+function pfAskHTML(i) {
+  const a = PF.ask;
+  if (!a || a.i !== i) return "";
+  const g = pfGroup(DB.items[i], a.to);
+  return `<div class="pf-ask" role="group" aria-label="보낼 그룹 확인"><p>이 ${a.to === "cata" ? "카탈로그" : "상세페이지"}는 <b>‘${esc(g.label)}’</b> 그룹으로 정해져 있습니다. 그룹을 바꿀까요?</p>
+    <p class="acts"><button type="button" class="main" data-pf="keep" data-v="${i}:${a.to}">그대로 ${PF_TO[a.to]}</button><button type="button" class="sub" data-pf="change" data-v="${i}:${a.to}">그룹 바꾸기</button><button type="button" class="link" data-pf="close">닫기</button></p></div>`;
+}
+// 카탈로그 일괄 등록 직후: 카탈로그의 보낼 그룹을 알립니다 (제품 목록의 상세페이지·카탈로그 단추와 같은 분기)
+function pfCataHTML() {
+  const g = DB.cat?.groupInfo, i = DB.at;
+  return `<div class="pf-ask" role="group" aria-label="보낼 그룹 확인"><p>${g ? `이 카탈로그는 <b>‘${esc(g.label)}’</b> 그룹으로 정해져 있습니다. 그룹을 바꿀까요?` : "이 카탈로그를 보낼 안경원 그룹이 아직 정해지지 않았습니다. 맞는 안경원을 보고 정할 수 있습니다."}</p>
+    <p class="acts"><button type="button" class="${g ? "sub" : "main"}" data-pf="change" data-v="${i}:cata">${g ? "그룹 바꾸기" : "안경원 매칭 보기"}</button><button type="button" class="link" data-pf="cata-ok">${g ? "그대로 두기" : "나중에"}</button></p></div>`;
+}
+const pfActs = (p, i) => confirmed(p)
+  ? `<button type="button" class="main" data-pf="go" data-v="${i}:page">${kvMade(p).length ? "상세페이지 이어 쓰기" : "상세페이지 작성"}</button><button type="button" class="sub" data-pf="go" data-v="${i}:cata">카탈로그 보내기</button>`
+  : `<button type="button" class="main" data-item="${i}" data-to="info">세부 정보 확인하기</button>`;
+
 function goodsHTML() {
   const list = goodsList();
   if (!list.length) return goodsEmpty("내 제품");
@@ -92,7 +139,8 @@ function goodsHTML() {
     const facts = [mlSaid(TYPES, p.a.type), p.a.material && d.short, d.weight && `${d.weight}g`, d.colorNames.length && `${d.colorNames.length}색`].filter(Boolean).join(" · ");
     return `<li><div class="mn-pic">${productImage("")}</div><div class="mn-what"><button type="button" data-mn="open" data-v="${i}">${name}</button><p>${esc(facts || "아직 적은 정보가 없습니다")}</p></div>
       <p class="mn-fill"><span class="state${confirmed() ? "" : " info"}">${confirmed() ? "정보 확인함" : "정보 확인 전"}</span><small>${left.length ? `빠진 정보: ${left.slice(0, 2).map((k) => Q[k].cap).join(", ")}${left.length > 2 ? ` 외 ${left.length - 2}개` : ""}` : `${keys.length}개 모두 채움`}</small></p>
-      <p class="mn-acts"><button type="button" class="sub" data-mn="open" data-v="${i}" aria-label="${name} 자세히 보기">자세히 보기</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></p></li>`;
+      <p class="mn-acts"><button type="button" class="sub" data-mn="open" data-v="${i}" aria-label="${name} 자세히 보기">자세히 보기</button><button type="button" class="del" data-remove="${i}" aria-label="${name} 지우기">지우기</button></p>
+      <div class="mn-go"><p class="acts">${pfActs(p, i)}</p>${pfAskHTML(i)}</div></li>`;
   });
   const rows = mnPick("goods", list, test);
   return `<div class="wide mn"><div class="head"><h1>내 제품 <small>${list.length}개</small></h1><button type="button" class="main" data-do="new">제품 추가</button></div>
@@ -127,6 +175,19 @@ function goodHTML(p, i) {
   });
 }
 
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-pf]");
+  if (!b) return;
+  const { pf, v } = b.dataset, [i, to] = (v || "").split(":");
+  if (pf === "go") return pfGo(Number(i), to);
+  if (pf === "keep") return pfRun(Number(i), to);
+  if (pf === "change") return pfMatch(Number(i), to);
+  if (pf === "run" && PF.back) return pfRun(PF.back.i, PF.back.to);
+  if (pf === "groups") return look("groups");
+  if (pf === "cata-ok") { catBulkGroup = false; return render(); }
+  if (pf === "close") { const back = PF.back; PF.ask = PF.back = null; return back ? look("goods") : render(); }
+});
 
 function startMenu() {
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-mg]"); if (b) menuGo(b.dataset.mg); });

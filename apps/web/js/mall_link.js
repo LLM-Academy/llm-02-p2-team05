@@ -152,7 +152,7 @@ function mlGoHTML(st) {
   if (st === "live") return `${done}<h2>도매몰에 보이고 있습니다</h2>${mlAsk
     ? `<p role="alert">내리면 안경원이 이 안경을 볼 수 없습니다. 받은 문의는 그대로 남고, 언제든 다시 올릴 수 있습니다.</p><p class="acts"><button type="button" class="sub" data-ml="off-no">취소</button><button type="button" class="main" data-ml="off"${busy}>네, 내립니다</button></p>`
     : `<p>올린 제품은 도매몰에 바로 보입니다. 안경원이 이 안경을 보고 샘플을 문의할 수 있습니다.</p><p class="acts"><a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a><button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
-  const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 우리가 써도 되는 사진입니다 (직접 찍었거나 허락받은 사진)</label>` : "";
+  const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 직접 찍었거나 허락받은 사진입니다</label>` : "";
   const up = (t) => `<button type="button" class="main" data-ml="up" data-key="up"${busy || (S.photo && !mlRights) ? " disabled" : ""}>${busy ? "올리는 중" : t}</button>`;
   if (st === "off") return `${done}<h2>도매몰에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;
   if (st === "none") return `${done}<h2>아직 올리지 않았습니다</h2><p>미리보기가 맞으면 올려 주세요. 적은 정보와 사진이 올라갑니다.</p>${own}<p class="acts">${up("도매몰에 올리기")}</p>`;

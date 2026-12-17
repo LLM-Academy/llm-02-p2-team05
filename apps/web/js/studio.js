@@ -481,6 +481,7 @@ function render() {
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
     inAfter();
+    if (screen === "info") sumSoon(); // 세부 정보에 들어오거나 값이 바뀌면 강점 요약을 자동으로
   } else { ({ info: renderInfo, page: renderPage })[screen](); renderChat(); }
   fitFree();
   save();

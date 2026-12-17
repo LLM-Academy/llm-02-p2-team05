@@ -151,6 +151,10 @@
 .sf2-sent { margin: 14px 0 0; font-size: 15px; color: #666e74; } .sf2-sent b { margin-right: 6px; color: #525557; }
 .sf2-cols.nobar .sf2-row { grid-template-columns: 34px 30px 160px minmax(0, 1fr); } /* ⓘ는 이름 바로 뒤 같은 줄 */ .sf2-cols.nobar .mt-meter { display: none; }
 
+/* 보내는 방법 고르기(안경원 웹 / 메일 / 둘 다), 안경원 웹만 보낼 때 한 칸, 승인한 뒤 결과 화면 */
+.sf-way { max-width: 640px; padding: 0 0 16px; }
+.pt-mailgrid.pt-one { grid-template-columns: minmax(0, 1fr); }
+.sf .approve h2 { margin: 0 0 14px; font-size: 24px; } .sf .approve .acts { margin-top: 14px; flex-wrap: wrap; }
 /* 내 작업실 첫 화면의 미리보기 카드, 보낸 제작물 카드와 상세 (js/screens.js wsMadeTiles, sentBody, sentDetail) */
 .wv-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .wv-sum .wv-tile { min-height: 124px; padding: 16px 18px; gap: 4px; } .wv-sum .wv-tile b { font-size: 17px; } .wv-sum .wv-tile strong { font-size: 30px; } .wv-sum .wv-tile strong small { font-size: 16px; } .wv-sum .wv-go { top: 16px; right: 18px; font-size: 18px; } .wv-sum .wv-line { font-size: 15px; }
