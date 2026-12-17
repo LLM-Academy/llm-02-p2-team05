@@ -475,3 +475,4 @@
 | 2026-12-17 | `seongjihan-19` | feat/웹: 내 작업실 할 일 박스, 홍보물 쪽 나누기, 버튼 정리 | [#498](https://github.com/LLM-Academy/llm-02-p2-team05/pull/498) | [20261217_web_workroom_home.md](conversations/20261217_web_workroom_home.md) |
 | 2026-12-17 | `lovechoi527` | docs/발표: 최종 덱 v34와 20261218 발표 자료 dev에도 추가 | [#500](https://github.com/LLM-Academy/llm-02-p2-team05/pull/500) | [20261217_ppt_deck_v34.md](conversations/20261217_ppt_deck_v34.md) |
 | 2026-12-17 | `so-jung0729` | docs/설계: 설계서 v2 (화면 재캡처, 사용자 흐름, AI 설계도 보강) | [#501](https://github.com/LLM-Academy/llm-02-p2-team05/pull/501) | [20261217_design_docs_v2.md](conversations/20261217_design_docs_v2.md) |
+| 2026-12-18 | `so-jung0729` | perf/웹: 라인업 제품 목록과 로그인 직후 읽기 속도 개선 | [#502](https://github.com/LLM-Academy/llm-02-p2-team05/pull/502) | [20261217_optical_lineup_load_speed.md](conversations/20261217_optical_lineup_load_speed.md) |
