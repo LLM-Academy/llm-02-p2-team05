@@ -20,7 +20,12 @@
 .pg-chip.wait { background: #14181b; color: #fff; } /* 12/17 확인 전은 검정 (C안) */
 .pg-chip.ok { background: #e4ebef; color: #35444f; }
 .pg-verb { padding: 0 20px; font-size: 18px; font-weight: 800; color: #14181b; } /* 할 일은 늘 보입니다 (12/17: 마우스를 올려야 보이는 글자·단추는 두지 않기) */
-.pg-send { position: absolute; right: 16px; bottom: 12px; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #51626f; color: #fff; font-size: 17px; font-weight: 700; }
+.pg-acts { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 8px; } /* 카드 오른쪽 아래 단추: "카탈로그도 만들기"(PR 453 함께 만들기), 승인한 제품은 "보내기"도 */
+.pg-send, .pg-both { min-height: 44px; padding: 0 16px; border-radius: 6px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.pg-send { background: #51626f; color: #fff; }
+.pg-both { background: #fff; color: #14181b; box-shadow: inset 0 0 0 1.5px #aeb8bf; }
+.pg-both:hover { box-shadow: inset 0 0 0 1.5px #51626f; }
+.pg-cards li:has(.pg-send) .pg-card2 { padding-bottom: 76px; } /* 단추가 둘이면 할 일 글자 아래 줄에 둠 */
 .pg-add { padding: 0; background: #f6f8f9; }
 .pg-add .mn-pic { display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: auto; height: 100%; border-bottom: 0; background: none; font-size: 22px; font-weight: 700; color: #3a4248; }
 .pg-add .mn-pic i { font-style: normal; font-size: 56px; line-height: 1; font-weight: 300; color: #51626f; }
