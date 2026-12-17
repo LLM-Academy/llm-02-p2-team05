@@ -21,9 +21,17 @@ function inAddOwn(w) {
 }
 
 /* 1. 파일 올리기 */
+// 제품을 등록하는 순서. 브랜드 정보를 저장한 뒤 맨 먼저 보여 줍니다
+const PF_STEPS = [
+  ["제품 파일 올리기", "사양서·단가표·도면을 올리면 AI가 제품을 읽어 옵니다. 한 파일에 제품이 여러 개여도 됩니다."],
+  ["제품별 세부 정보", "읽어 온 제품마다 맞는지 확인하고 등록합니다."],
+  ["제품 목록", "등록한 제품이 한곳에 모입니다."],
+  ["상세페이지 · 카탈로그", "제품마다 상세페이지를 쓰거나 카탈로그로 보낼 수 있습니다."],
+];
+const pfStepsHTML = (now) => `<ol class="in-flow" aria-label="제품 등록 순서">${PF_STEPS.map(([t, d], i) => `<li${i === now ? ' aria-current="step"' : ""}><span class="n">${i + 1}</span><b>${t}</b><small>${d}</small></li>`).join("")}</ol>`;
 function formHTML() {
-  // 브랜드 정보에서 "저장하고 상세페이지 만들기"로 왔으면: 브랜드 화면과 헷갈리지 않게 지금 어디인지 띠로 알립니다
-  const from = IN.fromBrand ? `<div class="in-from" role="status"><b>브랜드 정보를 저장했습니다.</b><span>상세페이지는 제품마다 만듭니다. 이제 상세페이지를 만들 <b>제품</b>의 사양서·단가표·도면을 올려 주세요.</span></div>` : "";
+  // 브랜드 정보에서 "저장하고 제품 등록하기"로 왔으면: 앞으로 할 일을 순서대로 먼저 알립니다
+  const from = IN.fromBrand ? `<section class="in-from" role="status" aria-label="브랜드 정보 저장 뒤 안내"><b>브랜드 정보를 저장했습니다. 이제 제품을 등록합니다.</b><span>제품 등록은 아래 네 단계로 이어집니다. 지금은 1단계입니다.</span>${pfStepsHTML(0)}</section>` : "";
   return `<div class="wide in">${from}<div class="head"><h1>제품 파일 올리기${MUST_HTML}</h1><p class="in-sub">사양서·단가표·도면 중 하나를 올려 주세요. AI가 읽어 세부 정보를 채웁니다.</p></div>
     ${readHTML()}<div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "다음"}</button></p></div></div>`;
 }
@@ -39,11 +47,17 @@ function inNote(text) {
   let n = document.querySelector("#in-note"); if (!n) { n = Object.assign(document.createElement("p"), { id: "in-note" }); n.setAttribute("role", "status"); document.body.append(n); }
   n.textContent = text; n.classList.add("on"); clearTimeout(inNote.t); inNote.t = setTimeout(() => n.classList.remove("on"), 4000);
 }
+// 파일에서 한꺼번에 읽은 제품들 (지금 보는 제품이 그 안에 있을 때만)
+const inBatch = () => { const list = (IN.list || []).filter((p) => DB.items.includes(p)); return list.length >= 2 && list.includes(S) ? list : null; };
 function readListHTML() {
-  const list = (IN.list || []).filter((p) => DB.items.includes(p));
-  if (list.length < 2 || !list.includes(S)) return "";
-  return `<nav class="in-plist" aria-label="파일에서 읽은 제품"><p>파일에서 읽은 제품 ${list.length}개 · 모두 내 제품에 등록했어요. 하나씩 눌러 세부 정보를 채우세요.</p><div>${list.map((p) => `<button type="button" data-in="open-p" data-v="${DB.items.indexOf(p)}"${p === S ? ' aria-current="true"' : ""}>${esc(p.a.name || "새 제품")}</button>`).join("")}</div></nav>`;
+  const list = inBatch();
+  if (!list) return "";
+  const ok = list.filter((p) => confirmed(p)).length;
+  return `<nav class="in-plist" aria-label="파일에서 읽은 제품"><p><b>파일에서 읽은 제품 ${list.length}개</b> · 등록 ${ok}/${list.length}. 제품마다 맞는지 확인하고 “맞아요”를 누르면 등록됩니다. 모두 등록하면 제품 목록으로 갑니다.</p>
+    <ol>${list.map((p, n) => `<li><button type="button" data-in="open-p" data-v="${DB.items.indexOf(p)}"${p === S ? ' aria-current="true"' : ""}><span class="st${confirmed(p) ? " ok" : ""}" aria-hidden="true">${confirmed(p) ? "✓" : n + 1}</span>${esc(p.a.name || "새 제품")}<small>${confirmed(p) ? "등록함" : p === S ? "지금 확인 중" : "확인 전"}</small></button></li>`).join("")}</ol></nav>`;
 }
+// 다음에 확인할 제품 (지금 제품 뒤에서부터 돌아가며). 모두 확인했으면 null
+const inNextLeft = () => { const list = inBatch(); if (!list) return null; const at = list.indexOf(S); return [...list.slice(at + 1), ...list.slice(0, at)].find((p) => !confirmed(p)) || null; };
 
 /* 2. 세부 정보: 왼쪽에 적으면 오른쪽에 바로 */
 const inRow = (k, cap, v, w) => {
@@ -78,16 +92,17 @@ function inLive(w) {
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
   return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인</h2></div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    <button type="button" class="sub in-only" data-do="save-goods">제품만 등록하기</button><button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button><p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+    ${inBatch() ? `<button type="button" class="main" data-do="confirm">${inNextLeft() ? "맞아요, 등록하고 다음 제품" : "맞아요, 모두 등록하고 제품 목록 보기"}</button>` : `<button type="button" class="sub in-only" data-do="save-goods">제품만 등록하기</button><button type="button" class="main" data-do="confirm">${kvMade(S).length ? "맞아요, 상세페이지 보기" : "맞아요, 상세페이지 만들기"}</button>`}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
-const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); };
+const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); if (w === "p") sumSoon(); };
 
 const inTwo = (form, w, cap) => `<div class="in-two">${form}<aside id="in-live" aria-label="${cap}">${inLive(w)}</aside></div>`;
 const inHead = (t) => `<div class="head"><h1>${t}</h1><p class="in-sub">적으면 정보 확인에 바로 나옵니다. 필수가 아닌 것은 비워 두어도 됩니다.</p></div>`;
 function infoHTML() {
   if (IN.of !== S) { IN.of = S; IN.was = {}; } // 다른 제품으로 바꾸면 "방금 적음" 표시를 처음부터
-  return `<div class="wide in brandchat">${inHead("세부 정보")}${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}</div>`, "p", "정보 확인")}${AI.text || S.sum ? sumCardHTML() : ""}</div>`;
+  // 강점 요약 카드는 질문 칸과 같은 왼쪽 열에 둡니다. 오른쪽 정보 확인은 스크롤해도 따라 내려옵니다
+  return `<div class="wide in brandchat">${inHead("세부 정보")}${readListHTML()}${inTwo(`<div class="in-form">${photoHTML()}${productFormHTML()}${AI.text || S.sum ? sumCardHTML() : ""}</div>`, "p", "정보 확인")}</div>`;
 }
 function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함

@@ -159,6 +159,38 @@ function readFiles(files) {
     AI.read = { ...out, of, at: 0, over, photos: order.map((g) => ({ file: list[g.file], kind: g.view })) };
   });
 }
+// 사진 파일 이름에 제품 이름(브랜드 이름을 뺀 모델명)이 들어 있으면 그 제품의 사진으로 봅니다. 공백·기호는 무시합니다
+const photoKey = (t) => { const brand = (DB.site.name || "").toLowerCase(), s = String(t || "").toLowerCase().trim(); return (brand && s.startsWith(brand) ? s.slice(brand.length) : s).replace(/[^a-z0-9가-힣]/g, ""); };
+// 읽은 사진을 제품에 나눕니다. 이름이 맞는 것이 먼저, 안 맞는 정면 사진은 사진이 없는 제품에 차례로, 나머지는 첫 제품에 붙입니다.
+function splitPhotos(photos, targets) {
+  const out = new Map(targets.map((t) => [t.p, []])), rest = [];
+  for (const ph of photos) {
+    const fk = photoKey(String(ph.file.name || "").replace(/\.[^.]+$/, "")), hit = targets.find((t) => { const k = photoKey(t.name); return k.length >= 2 && fk.includes(k); });
+    (hit ? out.get(hit.p) : rest).push(ph);
+  }
+  const front = (list) => list.find((x) => x.kind === "front");
+  for (const ph of [...rest.filter((x) => x.kind === "front"), ...rest.filter((x) => x.kind !== "front")]) {
+    const t = targets.find((x) => !out.get(x.p).length);
+    if (!t) break;
+    out.get(t.p).push(ph); rest.splice(rest.indexOf(ph), 1);
+  }
+  out.get(targets[0].p).push(...rest);
+  for (const [, list] of out) list.sort((a, b) => (b.kind === "front") - (a.kind === "front")); // 정면 사진이 맨 앞
+  return out;
+}
+// 제품마다 첫 사진을 정면 사진으로, 나머지를 추가 사진으로. 배경을 못 지우는 사진은 그대로 줄여서 씁니다. 넣지 못한 장수를 돌려줍니다
+async function putPhotos(photos, targets) {
+  let failed = 0;
+  for (const [p, list] of splitPhotos(photos, targets)) {
+    const [first, ...more] = list;
+    if (!first) continue;
+    try { p.photo = await preparePhoto(first.file); } catch { try { p.photo = await shrinkPhoto(first.file); } catch { failed++; continue; } }
+    p.a.photo = "upload";
+    const extra = await Promise.all(more.slice(0, MAX_EXTRA).map(async (x) => { try { return { src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind }; } catch { failed++; return null; } }));
+    p.extra = extra.filter(Boolean);
+  }
+  return failed;
+}
 async function takeRead() {
   const r = AI.read, on = new Set([...document.querySelectorAll("[data-take]")].filter((x) => x.checked).map((x) => x.dataset.take));
   const put = (a, f) => { a[f.key] = f.key === "name" ? withBrand(f.value).slice(0, 40) : f.value; };
@@ -172,11 +204,12 @@ async function takeRead() {
   S.filed = true; added.forEach((p) => (p.filed = true)); // 파일 올리기(필수)를 마침
   IN.list = added.length ? [S, ...added] : null; // 세부 정보 위에 제품 줄로 보입니다
   AI.read = null; AI.note = "";
-  if (on.has("photos")) try {
-    const [first, ...rest] = r.photos;
-    S.photo = await preparePhoto(first.file); S.a.photo = "upload";
-    S.extra = await Promise.all(rest.slice(0, MAX_EXTRA).map(async (x) => ({ src: await shrinkPhoto(x.file), kind: x.kind === "front" ? "" : x.kind })));
-  } catch { AI.err.read = "사진은 넣지 못했습니다. 아래에서 따로 올려 주세요."; }
+  // 파일에서 찾은 안경 사진: 읽은 제품마다 나눠 정면 사진부터 자동으로 넣습니다 (추가 제품에도). 지금 제품은 체크를 풀면 그대로 둡니다
+  const targets = [...(on.has("photos") ? [{ p: S, name: S.a.name || "" }] : []), ...added.map((p) => ({ p, name: p.a.name || "" }))];
+  if (targets.length && r.photos.length) {
+    const failed = await putPhotos(r.photos, targets);
+    if (failed) AI.err.read = `사진 ${failed}장은 넣지 못했습니다. 세부 정보에서 따로 올려 주세요.`;
+  }
   if (view === "brand") { // 브랜드 정보: 채우면 바로 2단계 세부 정보로 넘어가 확인합니다
     IN.brand = "detail"; save(); render(); $("#full").scrollTop = 0;
     return inNote("파일에서 찾은 정보를 채웠습니다. 세부 정보에서 확인해 주세요.");
@@ -302,6 +335,19 @@ function aiSummary() {
     of.sum = { key, ...(await callAI("summary", { facts: aiFacts(of) })) };
     aiFrame(of); // 요약의 강점으로 브랜드 공통 틀(순서·말투·방향)을 만듭니다 (실패해도 요약은 그대로)
   });
+}
+
+// 요약은 버튼을 누르지 않아도 돕니다: 세부 정보에 들어오거나 적은 값이 바뀌고 잠깐 쉬면, 지금 값으로 정리한 요약이 없을 때 AI가 정리합니다 (aiLook의 key 비교와 같은 방식).
+// 같은 값으로는 한 번만 자동으로 돌리고 (실패해도), 그다음은 "다시 정리" 단추입니다. 적은 것이 너무 적으면 기다립니다.
+const SUM = { tried: new WeakMap(), wait: 0 };
+function sumSoon() { clearTimeout(SUM.wait); SUM.wait = setTimeout(autoSum, 1200); }
+function autoSum() {
+  const of = S;
+  if (!AI.text || demo || shared || AI.busy.summary || document.body.dataset.screen !== "info" || !started(of)) return;
+  const key = factsKey(of);
+  if (of.sum?.key === key || SUM.tried.get(of) === key || Object.keys(aiFacts(of)).length < 3) return;
+  SUM.tried.set(of, key);
+  aiSummary();
 }
 
 /* 공통 틀(A4): 요약에서 확인된 강점 이름을 받아 순서·말투·방향·이야기 씨앗을 정합니다. 브랜드마다 하나(DB.frame), 승인(올리기) 때 brands.frame으로 저장됩니다. */
