@@ -405,22 +405,41 @@ const infoDone = () => { const s = meta().shop || {}; return !!(s.ages?.length &
 const styleName = (k) => STYLES.find(([v]) => v === k)?.[1] || "";
 // 규칙: 매장 기준마다 맞는 안경 값. best: 여러 안경 가운데 가장 맞는 것. 확인된 값(소재, 무게, 색 수, 최소 주문)만 봅니다.
 const RULE = {
-  material: { ok: (x) => /티타늄/.test(x.material || ""), best: (a, b) => a.weight - b.weight, ev: (x) => `소재 ${x.material}`, why: (x) => `소재를 보신다면 ${x.name}의 소재가 ${x.material}입니다.` },
-  fit: { ok: (x) => x.weight <= 20, best: (a, b) => a.weight - b.weight, ev: (x) => `무게 ${x.weight}g`, why: (x) => `착용감을 보신다면 ${x.name}의 무게가 ${x.weight}g입니다.` },
-  design: { ok: (x) => x.colors >= 3, best: (a, b) => b.colors - a.colors, ev: (x) => `색 ${x.colors}가지`, why: (x) => `디자인을 보신다면 ${x.name}의 색이 ${x.colors}가지입니다.` },
-  few: { ok: (x) => x.moq <= 30, best: (a, b) => a.moq - b.moq, ev: (x) => `최소 주문 ${x.moq}장`, why: (x) => `한정 생산이라면 ${x.name}의 최소 주문이 ${x.moq}장입니다.` },
+  material: { ok: (x) => /티타늄/.test(x.material || ""), best: (a, b) => a.weight - b.weight, ev: (x) => `소재 ${x.material}`, clause: (x) => `${x.material} 소재` },
+  fit: { ok: (x) => x.weight <= 20, best: (a, b) => a.weight - b.weight, ev: (x) => `무게 ${x.weight}g`, clause: (x) => `무게 ${x.weight}g` },
+  design: { ok: (x) => x.colors >= 3, best: (a, b) => b.colors - a.colors, ev: (x) => `색 ${x.colors}가지`, clause: (x) => `${x.frame ? `${x.frame} 테, ` : ""}색 ${x.colors}가지` },
+  few: { ok: (x) => x.moq <= 30, best: (a, b) => a.moq - b.moq, ev: (x) => `최소 주문 ${x.moq}장`, clause: (x) => `최소 주문 ${x.moq}장` },
 };
-function ruleWhy(list) { // 안경 목록에서 매장 기준에 맞는 것. 맞는 기준이 없으면 null
+// 조사 고르기: 받침이 있으면 a, 없으면 b
+const josa = (w, a = "은", b = "는") => { const c = String(w ?? "").trim().slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 ? ((c - 0xac00) % 28 ? a : b) : b; };
+// 매장의 손님 나이대를 이유 문장 앞에 쓸 말로 바꿈 (항목을 그대로 나열하지 않음)
+// 매장 소개 글에서 키워드를 찾아 짧은 말로 바꿈 (글을 그대로 옮기지 않음). 맞는 키워드가 없으면 빈 말
+const LEAD_CUES = [[/가볍|가벼/, "가벼운 안경을 찾는 매장이라"], [/튼튼|잘 부러|안 부러|오래/, "오래 쓸 안경을 찾는 매장이라"], [/디자인|색|패션/, "디자인을 중시하는 매장이라"], [/학생|어린이/, "학생이 많이 찾는 매장이라"]];
+// 이유 첫 문장 앞에 붙이는 말: 손님 나이대(선택값)와 매장 소개 키워드
+const leadOf = () => {
+  const { shop = {} } = meta(), ages = labels(AGES, shop.ages), cue = (LEAD_CUES.find(([re]) => re.test(String(shop.intro || ""))) || [])[1];
+  const parts = [ages.length ? `${ages.join("·")} 손님이 많은 곳이고` : "", cue || ""].filter(Boolean);
+  return parts.length ? `${parts.join(", ")}, ` : "";
+};
+// 안경 목록에서 매장 기준에 맞는 것. 맞는 기준이 없으면 null. brand가 있으면 브랜드 글, 없으면 안경 한 개의 글
+function ruleWhy(list, brand = null) {
   const hits = meta().shop.style.map((k) => RULE[k] && [k, list.filter(RULE[k].ok).sort(RULE[k].best)[0]]).filter((h) => h && h[1]);
   if (!hits.length) return null;
-  return { why: hits.map(([k, x]) => RULE[k].why(x)).join(" "), ev: hits.map(([k, x]) => ({ name: x.name, text: RULE[k].ev(x) })), want: styleName(hits[0][0]), n: hits.length };
+  const lead = leadOf();
+  const why = brand
+    ? (() => { // 브랜드: 매장 쪽 이유와 맞는 안경 수만 씀 (제품 설명은 넣지 않음)
+        const ok = [...new Set(hits.flatMap(([k]) => list.filter(RULE[k].ok)))];
+        return `${lead}${brand.name}에는 맞는 안경이 ${ok.length}개 있습니다.`;
+      })()
+    : `${lead}${list[0].name}${josa(list[0].name)} ${hits.map(([k]) => styleName(k)).join("·")} 기준에 맞춰 고른 안경입니다.`; // 제품 사양 숫자는 쓰지 않음
+  return { why, ev: hits.map(([k, x]) => ({ name: x.name, text: RULE[k].ev(x) })), want: styleName(hits[0][0]), n: hits.length };
 }
 const aiOn = () => REC.state === "ok" && REC.key === recKey();
 const fromAI = (p) => ({ why: p.reason, ev: p.evidence || [], want: p.want || "", ai: true });
 function picks() {
   if (!USER || !joined() || !infoDone()) return [];
   if (aiOn()) return REC.picks.map((p) => ({ b: brandOf(p.id), unknown: p.unknown, ...fromAI(p) }));
-  return BRANDS.map((b) => ({ b, ...ruleWhy(itemsOf(b.id)) })).filter((x) => x.why).sort((a, b) => b.n - a.n);
+  return BRANDS.map((b) => ({ b, ...ruleWhy(itemsOf(b.id), b) })).filter((x) => x.why).sort((a, b) => b.n - a.n);
 }
 function itemPicks() {
   if (!USER || !joined() || !infoDone()) return [];
@@ -530,7 +549,7 @@ const PAGE = {
     const nav = `<nav class="bnav" data-sel="${esc(sel)}" aria-label="브랜드 안"><a href="#brand/${id}"${m ? "" : ' aria-current="true"'}>전체 제품<span>${all.length}</span></a>${matsOf(id).map((t) => `<a class="in" href="#brand/${id}?${new URLSearchParams({ mat: t })}"${m === t ? ' aria-current="true"' : ""}>${esc(t)}<span>${all.filter((x) => x.material === t).length}</span></a>`).join("")}<hr>${b.profile ? `<button type="button" data-jump="b-story">브랜드 이야기</button>` : ""}<button type="button" data-jump="b-about">브랜드 소개</button><button type="button" data-jump="b-terms">거래 조건</button></nav>`;
     return side("brand", "", `<p class="crumb">${link("brands", "브랜드", "")} / ${esc(b.name)}</p>
       <section class="bhero">${badge(b.name, "lg")}<div><h1>${esc(b.name)}</h1><p>${esc(b.motto || `${kindsOf(id)} 안경테를 만듭니다.`)}</p><p class="tags">${[b.origin, kindsOf(id), b.price, ...usesOf(id)].filter(Boolean).map((t) => pill(t)).join("")}</p></div></section>
-      ${why ? `<div class="why"><b>추천 이유</b>${reasonHTML(why)}</div>` : ""}
+      ${why ? `<div class="why"><b>추천 이유</b><p class="reason">${esc(why.why)}</p></div>` : ""}
       <div class="binner">${nav}<div>${cards(shown, {}, "c3")}${pager}
         ${b.profile ? sec("브랜드 이야기", "", story(b.profile, true), "b-story") : ""}
         ${sec("브랜드 소개", "", `<dl class="spec">${about.map(([k, v]) => `<dt>${k}</dt><dd>${sentsHTML(v)}</dd>`).join("")}</dl>`, "b-about")}
@@ -553,7 +572,7 @@ const PAGE = {
     const crumb = `<p class="crumb">${link("items", "제품", "")} / ${x.material ? `${link(MAT_GROUP[x.material] || CAT_ITEM[1].vals.includes(x.material) ? `items?mat=${encodeURIComponent(x.material)}` : "items", esc(x.material), "")} / ` : ""}${esc(x.name)}</p>`;
     const spec = `<dl class="spec">${opt("용도", esc(x.use || ""))}<dt>소재</dt><dd>${g ? `${g}<small>${esc(x.material)}</small>` : esc(known(x.material))}</dd>${opt("테 모양", esc(x.frame || ""))}${opt("림 형태", esc(x.rim || ""))}<dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭, 코 다리, 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd>${opt("색상", x.color ? `${esc(x.color)}${x.colors > 1 ? ` 외 ${x.colors - 1}가지` : ""}` : "")}${opt("생산지", esc(ORIGIN_TEXT[x.origin] || x.origin || ""))}<dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${esc(known(x.sample))}</dd><dt>도매가</dt><dd>문의</dd></dl>`;
     return side("item", "", `${crumb}${from}<div class="detail"><div><div class="big-art">${art(x)}</div>${x.photo ? "" : `<p class="peek">사진을 준비하고 있어 그림으로 보여 드립니다. 색은 예시입니다.</p>`}</div>
-      <aside class="buybox"><p class="by">${link(`brand/${x.brand}`, esc(x.brandName), "")}</p><h1>${esc(x.name)}</h1>${rank >= 0 ? pill(`맞춤 안경 ${rank + 1}위`, "new") : ""}${fit ? `<div class="why"><b>추천 이유</b>${reasonHTML(fit)}</div>` : ""}${spec}${buy}</aside></div>
+      <aside class="buybox"><p class="by">${link(`brand/${x.brand}`, esc(x.brandName), "")}</p><h1>${esc(x.name)}</h1>${fit ? `<div class="why"><b>추천 이유</b><p class="reason">${esc(fit.why)}</p></div>` : ""}${spec}${buy}</aside></div>
       ${sec("상세페이지", "", x.detail ? detailBody(x.detail, x.photos || [], x) : loadingPage ? `<p class="blank">상세페이지를 불러오는 중입니다.</p>` : x.colorNames ? `<p class="page"><span class="sub">브랜드가 만든 상세페이지 보기</span></p>` : `<p class="blank">예시 안경이라 아직 상세페이지가 없습니다.</p>`)}${rest.length ? sec("이 브랜드의 다른 안경", link(`brand/${x.brand}`, "브랜드관"), cards(rest.slice(0, 4))) : ""}`);
   },
   proposals(_, q) {
