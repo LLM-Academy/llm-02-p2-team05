@@ -217,7 +217,7 @@ function viewHTML(kind) {
   if (!edited(kind)) return kind === "book" ? bookHTML() : pageHTML(false);
   const pages = docOf(kind, true), p = pages[0];
   const size = kind === "book" ? `148mm ${((148 * p.h) / p.w + 0.5).toFixed(2)}mm` : `${Math.round(p.w)}px ${Math.ceil(p.h) + 2}px`;
-  return `<style>@media print { @page { size: ${size}; margin: 0; } }</style><article class="cv cv-${kind}" lang="en">${pages.map((x, i) => pageBox(x, i, false)).join("")}</article>`;
+  return `<style>@media print { @page { size: ${size}; margin: 0; } }</style><article class="cv cv-${kind}" lang="ko">${pages.map((x, i) => pageBox(x, i, false)).join("")}</article>`;
 }
 
 /* 3. 편집 화면 */
@@ -439,13 +439,13 @@ function renderPage() {
     <div class="bar"><span class="ed-hist"><button type="button" data-ed="undo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"${ED.undo.length ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5L4 9.500 8.500 14M4.500 9.500H14a5 5 0 0 1 0 10H9"/></svg></button><button type="button" data-ed="redo" aria-label="다시 하기" title="다시 하기 (Ctrl+Y)"${ED.redo.length ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5L20 9.500 15.500 14M19.500 9.500H10a5 5 0 0 0 0 10h5"/></svg></button></span>
       ${list.length ? `<details class="ed-pop"><summary>확인할 것 ${list.length}</summary><ul>${list.map(([k, text]) => (k ? `<li><button type="button" data-open="${k}">${esc(text)}</button></li>` : `<li>${esc(text)}</li>`)).join("")}</ul></details>` : ""}
       ${!ED.cat && S.history.length ? `<details class="ed-pop"><summary>고친 기록 ${S.history.length}</summary><ul>${S.history.map((h, i) => `<li>버전 ${i + 2}: ${esc(h.what)} (요청: ${esc(h.text)})</li>`).join("")}</ul></details>` : ""}
-      ${ED.cat ? `<button type="button" class="main" data-ed="cat-done">수정 끝내기</button>` : `<label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻</label>
+      ${ED.cat ? `<button type="button" class="main" data-ed="cat-done">수정 끝내기</button>` : `
       <button type="button" class="sub" data-dt="done">수정 끝내기</button><button type="button" class="main" data-ed="approve">승인하기</button>`}</div>
     <div class="ed-ctx"></div>
     <div class="ed-body">
       <div class="ed-rail" role="group" aria-label="넣을 것">${rail.map(([k, t, i]) => `<button type="button" data-panel="${k}" aria-pressed="${ED.panel === k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg>${t}</button>`).join("")}</div>
       ${ED.panel ? `<div class="ed-panel" data-of="${ED.panel}">${panelHTML()}</div>` : ""}
-      <div class="ed-view"><div class="ed-pages cv" lang="en"></div></div>
+      <div class="ed-view"><div class="ed-pages cv" lang="ko"></div></div>
       <div class="ed-map" aria-label="전체 보기"></div>
       <div class="ed-zoom" role="group" aria-label="화면 크기"><button type="button" data-ed="out" aria-label="작게 보기">−</button><button type="button" data-ed="fit" title="화면에 맞추기"></button><button type="button" data-ed="in" aria-label="크게 보기">+</button></div>
     </div>
