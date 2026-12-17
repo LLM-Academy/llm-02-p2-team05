@@ -468,3 +468,4 @@
 | 2026-12-17 | `seongjihan-19` | feat/웹: AI 매칭 소분류 (그룹·안경원 매칭), 안경원 목록 5곳씩 | [#491](https://github.com/LLM-Academy/llm-02-p2-team05/pull/491) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 라인업 등록 대분류 (브랜드관·제품), 홍보하기 단일 대분류 | [#492](https://github.com/LLM-Academy/llm-02-p2-team05/pull/492) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |
 | 2026-12-17 | `so-jung0729` | fix/웹: 로그인 뒤 내 작업실로 이동, 카탈로그 그룹별 목록과 새로 만들기 | [#493](https://github.com/LLM-Academy/llm-02-p2-team05/pull/493) | [20261217_web_login_catalog_list.md](conversations/20261217_web_login_catalog_list.md) |
+| 2026-12-17 | `seongjihan-19` | feat/웹: 내 작업실 첫 화면 카드 4개로 정리 | [#494](https://github.com/LLM-Academy/llm-02-p2-team05/pull/494) | [20261217_web_workroom_home.md](conversations/20261217_web_workroom_home.md) |
