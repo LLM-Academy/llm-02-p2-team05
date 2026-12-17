@@ -443,3 +443,4 @@
 | 2026-12-17 | `so-jung0729` | feat/웹: 브랜드관 소개 AI가 모자란 정보를 되묻기 | [#465](https://github.com/LLM-Academy/llm-02-p2-team05/pull/465) | [20261217_brand_intro_ask.md](conversations/20261217_brand_intro_ask.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 상세페이지 홍보 기획 AI가 모자란 정보를 되묻기 | [#466](https://github.com/LLM-Academy/llm-02-p2-team05/pull/466) | [20261217_promo_plan_ask.md](conversations/20261217_promo_plan_ask.md) |
 | 2026-12-17 | `seongjihan-19` | fix/optical: 제품 화면 제품 정보 칸을 스크롤해도 보이게 고정 | [#467](https://github.com/LLM-Academy/llm-02-p2-team05/pull/467) | [20261217_optical_sticky_buybox.md](conversations/20261217_optical_sticky_buybox.md) |
+| 2026-12-17 | `so-jung0729` | feat/웹: 파일 읽기에서 값이 다르게 읽힌 칸을 AI가 되묻기 | [#468](https://github.com/LLM-Academy/llm-02-p2-team05/pull/468) | [20261217_read_ask.md](conversations/20261217_read_ask.md) |
