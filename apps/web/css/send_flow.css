@@ -191,5 +191,6 @@
 .sd-files { grid-template-columns: repeat(auto-fill, minmax(190px, 230px)); }
 @media (max-width: 1100px) { .th-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 820px) { .wv-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .th-prods { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sd-facts { grid-template-columns: 96px minmax(0, 1fr); } .sg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ws-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #f4f6f8; border-radius: 12px; padding: 16px 20px; margin: 0 0 20px; }
+.ws-boxes { display: grid; gap: 10px; margin: 0 0 20px; }
+.ws-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #f4f6f8; border-radius: 12px; padding: 16px 20px; margin: 0; }
 .ws-next b { font-size: 17px; } .ws-next p { margin: 4px 0 0; color: var(--steel); font-size: 14px; }
