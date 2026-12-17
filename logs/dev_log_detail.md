@@ -7065,3 +7065,16 @@
     #478은 `LLM_PROVIDERS=claude`이면 모든 글 AI를 Claude로 보냈습니다. 유료 호출을 제작 일로만 줄이자는 결정에 따라 바꿨습니다. 이제 `LLM_PROVIDERS`는 읽지 않습니다. `ANTHROPIC_API_KEY`가 없으면 제작 일도 Gemini로 갑니다.
 - 미확인
     - | 3 | 배포 사이트에서 카탈로그·상세페이지가 Claude로 만들어진다 | 배포 뒤 `ai_calls`의 provider 확인 | 미확인 |
+
+### [#480](https://github.com/LLM-Academy/llm-02-p2-team05/pull/480) feat/웹: 브랜드 정보 탭·다음 정리, 직접 입력 버튼, 저장·카테고리 이름 정리
+
+- `seongjihan-19` · `feat/web-login-menu` → `dev` · 17:57 병합 · 파일 36개 · +241 −189
+- 대화 기록: [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md)
+- 변경 내용
+
+    - 브랜드 정보: "1. 파일 올리기 / 2. 세부 정보" 탭 삭제
+    - 브랜드 정보 파일 올리기 화면의 "다음" 버튼 삭제. AI가 파일·글을 읽고 "고른 것 채우기"를 누르면 세부 정보로 자동 이동 (코드 확인 `apps/web/js/ai.js` takeRead)
+    - 파일 올리기 화면 맨 아래 오른쪽에 "직접 입력" 버튼 추가 (제품 정보 화면과 같은 kd-bar 위치·스타일), 세부 정보로 이동
+    - 이전 커밋(d72acd5 이전까지)의 변경 포함: AI 자동 채움 태그 위치·색, 브랜드 "저장하기", 제품 "등록하기 → 제품 목록", 카테고리 이름(내 브랜드 · 제품 정보 · 라인업 제품 등록)
+    - README 왼쪽 메뉴 설명 갱신
+    - dev 최신(d1dfff2 등)을 병합 (충돌 없음)
