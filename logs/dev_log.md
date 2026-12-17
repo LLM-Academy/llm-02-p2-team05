@@ -445,3 +445,4 @@
 | 2026-12-17 | `seongjihan-19` | fix/optical: 제품 화면 제품 정보 칸을 스크롤해도 보이게 고정 | [#467](https://github.com/LLM-Academy/llm-02-p2-team05/pull/467) | [20261217_optical_sticky_buybox.md](conversations/20261217_optical_sticky_buybox.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 파일 읽기에서 값이 다르게 읽힌 칸을 AI가 되묻기 | [#468](https://github.com/LLM-Academy/llm-02-p2-team05/pull/468) | [20261217_read_ask.md](conversations/20261217_read_ask.md) |
 | 2026-12-17 | `seongjihan-19` | fix/웹: 판매처 찾기를 로그인 상태에 따라 나눔 | [#469](https://github.com/LLM-Academy/llm-02-p2-team05/pull/469) | [20261217_web_start_route.md](conversations/20261217_web_start_route.md) |
+| 2026-12-17 | `so-jung0729` | feat/optical: 소개글·문의 초안 AI가 모자란 정보를 되묻기 | [#470](https://github.com/LLM-Academy/llm-02-p2-team05/pull/470) | [20261217_optical_draft_ask.md](conversations/20261217_optical_draft_ask.md) |
