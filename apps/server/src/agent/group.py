@@ -341,8 +341,10 @@ def regroup(token: str, *, request_id: str | None = None) -> dict:
     inputs = supabase.rpc_json(token, "brand_group_inputs", {})
     products = [p for p in inputs.get("products") or [] if isinstance(p, dict) and p.get("id")][:MAX_PRODUCTS]
     shops = sorted({str(s) for s in inputs.get("candidates") or []} | members_of(inputs.get("groups") or []))[:MAX_REGROUP_SHOPS]
-    if not products or not shops:
-        raise HTTPException(400, "묶을 안경원이나 제품이 없습니다.")
+    if not products:  # products는 EYEON 라인업에 올린 제품 (작업실에만 있는 제품은 없음)
+        raise HTTPException(400, "EYEON 라인업에 올린 제품이 없습니다. 라인업 제품 등록에서 제품을 올린 뒤 다시 묶어 주세요.")
+    if not shops:  # candidates는 켜진 찾는 안경 카드가 있는 안경원
+        raise HTTPException(400, "묶을 안경원이 아직 없습니다. 찾는 안경 카드를 올린 안경원이 생기면 묶을 수 있습니다.")
     pids = [str(p["id"]) for p in products]
     current = [{"key": str(g["stable_key"]), "label": g["label"], "trait": g.get("trait", ""), "lead_product_id": g.get("lead_product_id"), "shop_ids": sorted(_members(g))}
                for g in inputs.get("groups") or [] if g.get("kind") == "normal"]
