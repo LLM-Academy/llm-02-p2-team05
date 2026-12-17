@@ -3,7 +3,7 @@
 - 날짜: 2026-12-17
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `fix/web-photo-skip-existing` / #[PR 번호]
+- 브랜치 / PR: `fix/web-photo-skip-existing` / #482
 
 ## 요청
 - 배포 화면 콘솔에서 `work-photos` 상자 업로드(POST)가 400으로 반복 실패하는 로그를 붙여 넣고 원인과 수정을 요청.
