@@ -322,13 +322,16 @@ function wsMade(list) {
   if (PG.kind && !pages.some((x) => x.k === PG.kind)) PG.kind = "";
   const shown = pages.filter((x) => !PG.kind || x.k === PG.kind).sort(PG_SORT[PG.sort][1]); // 판매처로 거르고 정렬 (단추는 page_list.js의 pgToolsHTML)
   const shots = wsShots(list);
+  const per = pgPerNow(), pn = Math.max(1, Math.ceil(shown.length / per)); // 쪽 수 (쪽 번호 없이 이전·다음)
+  if (PG.page > pn) PG.page = pn; if (PG.page < 1) PG.page = 1;
+  const pageItems = shown.slice((PG.page - 1) * per, PG.page * per);
   const tabs = [["cata", "카탈로그", cats.length], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
   if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
-  const mk = { cata: `<button type="button" class="main" data-catlist="go-home">${cat ? "카탈로그 목록" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
+  const mk = { cata: "", pages: "", wear: "" }; // 홍보물 탭의 만들기 버튼은 두지 않습니다 (2026-12-17)
   const body = {
     cata: () => (cat ? `<ul class="ws-cata">${cats.map((x) => `<li><button type="button" class="ws-name" data-catlist="go" data-v="${esc(x.gid)}">${esc(catLabel(x))} 카탈로그</button><small>제품 ${x.n}개${x.saved ? ` · ${esc(dayText(x.saved))} 저장` : ""}</small><button type="button" class="sub" data-catlist="go" data-v="${esc(x.gid)}" aria-label="${esc(catLabel(x))} 카탈로그 보고 고치기">보고 고치기</button></li>`).join("")}</ul>`
       : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
-    pages: () => (pages.length ? pgToolsHTML(pages) + (PG.view === "detail" ? `<ul class="pg-rows ws-pages"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${shown.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view} ws-pages">${shown.map(pgCard).join("")}</ul>`) : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
+    pages: () => (pages.length ? pgToolsHTML(pages) + (PG.view === "detail" ? `<ul class="pg-rows ws-pages"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${pageItems.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view} ws-pages">${pageItems.map(pgCard).join("")}</ul>`) + pgPagerHTML(pn) : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
     wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
   };
   return `<section class="ws-box" aria-labelledby="ws-made">${wsHead('<span id="ws-made">만든 홍보물</span>', "", mk[WS.tab])}
@@ -340,19 +343,29 @@ function wsSent() {
     ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
 }
 const WS_BLOCKS = [["goods", "내 제품", "goods"], ["made", "만든 홍보물", "pages"], ["brand", "브랜드 정보", "brand"], ["trade", "보낸 문의 기록", "asks"]];
-function wsSum(list) { // 블록마다 숫자 하나와 한 줄, 눈에 띄게 할지
-  const pages = pgAll().length, cat = DB.cat && list.length ? 1 : 0, shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
+function wsSum(list) { // 블록마다 숫자 하나와 한 줄. 할 일(todo)은 인사말 아래 회색 박스로 보입니다
+  const pages = pgAll(), cat = DB.cat && list.length ? 1 : 0, shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
   const wait = list.filter(([p]) => !confirmed(p) || kvMade(p).some((k) => !kvOk(p, k))).length, sent = sentList(), fresh = newAsks(), left = mustLeft("b").length;
+  const unapproved = pages.filter((x) => !x.ok).length;
+  const cataHalf = !!DB.cat?.items?.length && !catMade(DB.cat); // 카탈로그 제품은 골랐는데 만들기·저장이 안 끝난 것
+  const todo = {
+    goods: !list.length ? ["제품을 먼저 등록하세요", "안경 정면 사진 한 장이면 시작할 수 있습니다"] : wait ? [`할 일이 있는 제품 ${wait}개`, "이어서 적거나 상세페이지를 만들어 주세요"] : null,
+    made: unapproved ? [`승인 전 상세페이지 ${unapproved}장`, "보고 승인하면 안경원에 보낼 수 있습니다"] : null,
+    trade: fresh ? [`새 문의 ${fresh}건`, "받은 문의를 확인해 주세요"] : null,
+    cata: cataHalf ? ["만들다 멈춘 카탈로그가 있어요", `제품 ${DB.cat.items.length}개 · 이어서 만들어 저장해 주세요`] : null,
+    brand: left ? [`필수 ${left}개가 비어 있어요`, "브랜드 정보를 채우면 제품을 올릴 수 있습니다"] : null,
+  };
   return {
-    goods: [list.length, "개", list.length ? (wait ? `할 일이 있는 제품 ${wait}개` : "모두 정리됨") : "아직 없음"],
-    made: [pages + cat + shots, "개", `카탈로그 ${cat} · 상세페이지 ${pages} · 착용샷 ${shots}`],
-    trade: [sent.length, "건 보냄", fresh ? `새 문의 ${fresh}건 · 받은 문의 ${MK.asks.length}건` : `받은 문의 ${MK.asks.length}건`, fresh],
-    brand: [0, "", left ? `필수 ${left}개가 비어 있음` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글")],
+    goods: [list.length, "개", list.length ? "모두 정리됨" : "아직 없음", 0, todo.goods],
+    made: [pages.length + cat + shots, "개", `카탈로그 ${cat} · 상세페이지 ${pages.length} · 착용샷 ${shots}`, 0, todo.made],
+    trade: [sent.length, "건 보냄", `받은 문의 ${MK.asks.length}건`, 0, todo.trade],
+    cata: [0, "", "", 0, todo.cata],
+    brand: [0, "", esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글"), 0, todo.brand],
   };
 }
 function wsTile([k, t, ic], s) {
-  const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : k === "goods" ? 'data-look="goods"' : `data-wv="${k}"`;
-  return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
+  const [n, unit, line] = s[k], at = k === "brand" ? 'data-do="brand"' : k === "goods" ? 'data-look="goods"' : `data-wv="${k}"`;
+  return `<li><button type="button" class="wv-tile" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
 let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: 종류, 고른 제품, 검색어, 쪽 번호
 const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리), 검색어
@@ -468,14 +481,20 @@ function listHTML() {
     WS.open = "";
   }
   const s = wsSum(list), left = mustLeft("b").length;
-  // 다음 할 일 한 줄: 브랜드 정보가 비었으면 그것부터, 아니면 제품이 없을 때 제품 등록 (카드 위치는 시안 4칸 한 줄)
-  const next = left ? `<div class="ws-next"><div><b>다음 할 일: 브랜드 정보 입력</b><p>필수 ${left}개가 비어 있어요. 채우면 제품을 올릴 수 있습니다.</p></div><button type="button" class="ws-btn on" data-do="brand">브랜드 정보 입력</button></div>`
-    : !list.length ? `<div class="ws-next"><div><b>다음 할 일: 제품 등록</b><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p></div><button type="button" class="ws-btn on" data-do="new">제품 등록하기</button></div>` : "";
+  // 인사말 아래 회색 박스: 할 일이 있는 블록마다 한 개 (카드 안에는 넣지 않음)
+  const box = (k, btn) => s[k][4] ? `<div class="ws-next"><div><b>${s[k][4][0]}</b><p>${s[k][4][1]}</p></div>${btn}</div>` : "";
+  const boxes = [
+    box("brand", `<button type="button" class="ws-btn on" data-do="brand">브랜드 정보 입력</button>`),
+    box("goods", list.length ? `<button type="button" class="ws-btn on" data-look="goods">제품 보기</button>` : `<button type="button" class="ws-btn on" data-do="new">제품 등록하기</button>`),
+    box("cata", `<button type="button" class="ws-btn on" data-look="cata">카탈로그 이어 쓰기</button>`),
+    box("made", `<button type="button" class="ws-btn on" data-wv="made">홍보물 보기</button>`),
+    box("trade", `<button type="button" class="ws-btn on" data-wv="trade">문의 확인하기</button>`),
+  ].join("");
   return `<div class="wide ws-home">
     <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
-      <button type="button" class="ws-qb" data-sf="new">보내기</button>
+      <button type="button" class="ws-qb" data-sf="new">홍보하기</button>
     </div></div>
-    ${next}
+    ${boxes ? `<div class="ws-boxes">${boxes}</div>` : ""}
     <ul class="wv-tiles wv-sum">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul>
   </div>`;
 }

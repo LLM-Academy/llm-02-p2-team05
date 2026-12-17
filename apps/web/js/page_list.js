@@ -1,5 +1,8 @@
 // 상세페이지: 만들기 화면(pagesHTML, 제품 카드)과 내 작업실이 쓰는 만든 장 목록(pgAll, pgCard, pgRow). 만든 장은 정렬하고 세 가지 모양으로 봅니다.
-const PG = { sort: "new", kind: "", view: "album", next: "" }; // 만든 홍보물 기본 보기는 앨범 (12/17: 상세페이지 모습이 크게 보이게)
+const PG = { sort: "new", kind: "", view: "album", next: "", page: 1 }; // page: 만든 홍보물 쪽 번호 (쪽 번호는 숨기고 이전·다음만 둠)
+const PG_PER = { album: 2, grid: 8, detail: 5 }; // 한 쪽에 보이는 홍보물 수 (앨범 2, 그리드 8, 자세히 5)
+const pgPerNow = () => PG_PER[PG.view] || 2;
+const pgPagerHTML = (total) => total > 1 ? `<nav class="pg-pager" aria-label="홍보물 쪽 넘기기"><button type="button" class="sub" data-pg="pgnum" data-v="-1"${PG.page <= 1 ? " disabled" : ""}>이전</button><button type="button" class="sub" data-pg="pgnum" data-v="1"${PG.page >= total ? " disabled" : ""}>다음</button></nav>` : ""; // 만든 홍보물 기본 보기는 앨범 (12/17: 상세페이지 모습이 크게 보이게)
 const PG_SORT = { new: ["최근 만든 순", (x, y) => y.day - x.day], name: ["제품 이름순", (x, y) => x.name.localeCompare(y.name, "ko")], kind: ["판매처순", (x, y) => x.n - y.n], wait: ["승인 전 먼저", (x, y) => x.ok - y.ok || y.day - x.day] };
 const PG_ICON = { detail: "M4 6h3v3H4zM10 7.5h10M4 15h3v3H4zM10 16.5h10", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", album: "M4 4h16v12H4zM4 20h16" };
 const PG_VIEW = [["detail", "자세히"], ["grid", "그리드"], ["album", "앨범"]];
@@ -61,6 +64,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const { pg, v } = b.dataset;
   if (pg === "skipnext") { PG.next = ""; return render(); }
+  if (pg === "pgnum") { PG.page += Number(v); const top0 = $("#full").scrollTop; render(); $("#full").scrollTop = top0; return; }
   if (pg === "both") { // 상세페이지 카드의 "카탈로그도 만들기" (PR 453 함께 만들기)
     const i = Number(v), p = DB.items[i];
     if (!p) return;
@@ -77,10 +81,11 @@ document.addEventListener("click", (e) => {
     kvMake(p, [ONLY_KIND]); return pgUndoBar(p);
   }
   const top = $("#full").scrollTop;
+  if (pg === "view") PG.page = 1; // 보기를 바꾸면 첫 쪽부터
   PG[pg] = v;
   render(); $("#full").scrollTop = top;
   document.querySelector(`[data-pg="${pg}"]${v === undefined ? "" : `[data-v="${v}"]`}`)?.focus({ preventScroll: true });
 });
-document.addEventListener("change", (e) => { if (e.target.matches?.("[data-pg-sort]")) { PG.sort = e.target.value; render(); document.querySelector("[data-pg-sort]").focus(); } });
+document.addEventListener("change", (e) => { if (e.target.matches?.("[data-pg-sort]")) { PG.sort = e.target.value; PG.page = 1; render(); document.querySelector("[data-pg-sort]").focus(); } });
 // 카탈로그로 넘어가면 "이어서" 안내는 거둡니다
 document.addEventListener("click", (e) => { if (PG.next && e.target.closest?.('[data-look="cata"]')) PG.next = ""; }, true);
