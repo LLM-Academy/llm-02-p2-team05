@@ -346,7 +346,11 @@ function sfStep2() {
   const d = DB.send, goods = sfGoods(), head = `<div class="head"><h1>판매처 고르기</h1></div>`;
   if (marketWaiting() && goods.some((p) => kvOk(p, "optician"))) return `${head}<div class="tip">${busyHTML("안경원 목록을 불러오고 있습니다.")}</div>`;
   const all = sfRank(goods), sent = all.filter((x) => !sfDefault(x).length), live = all.filter((x) => sfDefault(x).length), top = live.slice(0, SF_TOP);
-  if (!d.auto && live.length) { d.auto = true; for (const x of top) d.shops[x.id] = sfDefault(x).map((p) => p.id); } // 처음 한 번만 추천 곳을 선택해 둠
+  if (!d.auto && live.length) { // 처음 한 번만 선택해 둠: 안경원 그룹을 골라 왔으면 그 그룹의 안경원, 아니면 추천 곳
+    d.auto = true;
+    const gids = new Set((d.groups || []).flatMap((g) => g.shop_ids || [])), inGroup = live.filter((x) => gids.has(x.id));
+    for (const x of inGroup.length ? inGroup : top) d.shops[x.id] = sfDefault(x).map((p) => p.id);
+  }
   const on = all.filter((x) => sfFor(x).length), real = !demo && all.some((x) => x.send);
   const unmatched = goods.filter((p) => kvOk(p, "optician") && !matchOf(p));
   const row = (x, n) => {
@@ -518,7 +522,7 @@ async function sfSend() {
 // 보내는 순간의 글·메일·그룹. 메일 본문이 너무 길면 글만 남깁니다.
 function sfSnap(x) {
   const g = x.group, out = { msg: sfText(x).trim(), cat: !!sfCat(x) };
-  const grp = typeof g === "string" ? g : g?.name || x.group_name || ""; // 안경원 그룹 이름 (서버의 그룹 표가 생기면 채워짐 [확인 필요])
+  const grp = (typeof g === "string" ? g : g?.name || x.group_name || "") || (DB.send?.groups || []).find((y) => (y.shop_ids || []).includes(x.id))?.name || ""; // 안경원 그룹 이름 (서버의 그룹 표가 생기면 채워짐 [확인 필요])
   if (grp) out.grp = grp;
   if (!sfNow(x)) {
     try { const m = sfMail(x), html = sfClean(m.html); if (html.length <= 60000) out.mail = { subject: m.subject, html }; else out.mail = { subject: m.subject, html: "" }; } catch { /* 메일 본문을 못 만들면 글만 */ }
@@ -551,6 +555,10 @@ function readyHTML() {
   const go = (w, t, cls) => `<button type="button" class="${cls}" data-sf="one" data-way="${w}">${t}</button>`;
   return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} 상세페이지를 승인했습니다</h1></div>
     <p class="kv-chips">${kvMade(S).map((k) => kvChip(S, k)).join("")}</p>
+    <section class="cat-next" aria-label="이어서 할 일"><p class="cat-done">이어서 할 일을 골라 주세요.</p>
+      <ul><li><b>카탈로그 만들기</b><span>이 제품을 넣은 카탈로그를 만듭니다.</span><button type="button" class="sub" data-sf="tocata" data-i="${i}">카탈로그 만들기</button></li>
+        <li><b>착용샷 만들기</b><span>안경 사진으로 모델 착용샷을 만듭니다.</span><button type="button" class="sub" data-sf="towear" data-i="${i}">착용샷 만들기</button></li>
+        <li><b>AI 안경원 매칭</b><span>이 안경을 찾는 안경원을 먼저 골라 봅니다.</span><button type="button" class="sub" data-mt="go" data-v="${mlId(S)}">안경원 매칭 보기</button></li></ul></section>
     <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div>
       <h2>이대로 보낼까요?</h2>
       <p class="acts">${go("web", "안경원 웹으로 보내기", "main")}${go("mail", "메일로 보내기", "main")}</p>
@@ -578,6 +586,9 @@ document.addEventListener("click", (e) => {
   if (sf === "one") return sfOne(S, b.dataset.way || "");
   if (sf === "many") return sfStart([S]);
   if (sf === "new") return sfStart();
+  if (sf === "tocata") { const c = catNow(), id = mlId(p); c.items = [...new Set([...(c.items || catItems().map(mlId)), id])]; return look("cata"); } // 카탈로그에 이 제품을 더해서 엽니다
+  if (sf === "towear") { AI.wear.item = Number(i); return look("wear"); }
+  if (sf === "catsend") return sfStart(catItems()); // 카탈로그에 넣은 제품이 1단계에 미리 골라짐
   if (sf === "copy") return copy(sfText(sfPicked().find((x) => x.id === v)), b);
   if (sf === "link") return copy(withVer(p, v, shareLink), b);
   if (sf === "see") return sfSee(p, v, b.dataset.back || "send");

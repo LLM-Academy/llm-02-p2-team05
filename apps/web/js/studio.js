@@ -3,6 +3,8 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
+// 착용 화면(ai.js의 wearHTML) 위에 제품이 하나도 없을 때의 안내를 붙입니다
+const wearScreen = () => { const h = wearHTML(); return goodsList().length ? h : h.replace('<p class="tip">', `<p class="tip">등록한 제품이 아직 없습니다. 아래에 사진을 바로 올려도 되고, <button type="button" class="link" data-do="new">제품 등록</button>을 먼저 하면 상세페이지에 바로 쓸 수 있습니다. </p><p class="tip">`); };
 const FULL = ["home", "list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
@@ -476,7 +478,7 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, mallbrand: mallbrandHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, mallbrand: mallbrandHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearScreen, groups: groupsHTML }[screen]();
     if (screen === "mall") mlPaint();
     if (screen === "mallbrand") mbPaint();
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게

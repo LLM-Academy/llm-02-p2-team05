@@ -33,7 +33,7 @@ function formHTML() {
   // 브랜드 정보에서 "저장하고 제품 등록하기"로 왔으면: 앞으로 할 일을 순서대로 먼저 알립니다
   const from = IN.fromBrand ? `<section class="in-from" role="status" aria-label="브랜드 정보 저장 뒤 안내"><b>브랜드 정보를 저장했습니다. 이제 제품을 등록합니다.</b><span>제품 등록은 아래 네 단계로 이어집니다. 지금은 1단계입니다.</span>${pfStepsHTML(0)}</section>` : "";
   return `<div class="wide in">${from}<div class="head"><h1>제품 파일 올리기${MUST_HTML}</h1><p class="in-sub">사양서·단가표·도면 중 하나를 올려 주세요. AI가 읽어 세부 정보를 채웁니다.</p></div>
-    ${readHTML()}<div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "다음"}</button></p></div></div>`;
+    ${readHTML()}<div class="kd-bar"><p>${error ? `<span class="error" role="alert">${esc(error)}</span>` : ""}</p><p class="acts"><button type="button" class="main" data-do="tidy">${inFrom("p").size ? "찾은 정보 확인하기" : "다음"}</button></p>${AI.text ? "" : `<p class="inote" role="status">지금은 AI 서버에 연결되지 않아 파일을 읽을 수 없습니다. 파일 없이 직접 입력해서 계속할 수 있어요.</p><p class="acts"><button type="button" class="sub" data-do="tidy-skip">직접 입력으로 계속하기</button></p>`}</div></div>`;
 }
 // 정면 사진: 세부 정보 맨 위에 둡니다
 function photoHTML() {
