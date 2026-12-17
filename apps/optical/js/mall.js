@@ -436,6 +436,13 @@ function ruleWhy(list, brand = null) {
 }
 const aiOn = () => REC.state === "ok" && REC.key === recKey();
 const fromAI = (p) => ({ why: p.reason, ev: p.evidence || [], want: p.want || "", ai: true });
+// 제품 추천 이유는 AI가 쓴 것만 보여 줌. 찾는 안경 추천 줄(CP)이나 AI 제품 목록(REC)에 든 제품만 해당
+const aiItemWhy = (id) => {
+  const row = CP.state === "ok" ? CP.rows.find((r) => String(r.product_id) === String(id) && r.reason) : null;
+  if (row) return { why: row.reason, ev: row.evidence || [], want: "", ai: true };
+  const p = aiOn() ? REC.items.find((i) => i.id === id) : null;
+  return p ? fromAI(p) : null;
+};
 function picks() {
   if (!USER || !joined() || !infoDone()) return [];
   if (aiOn()) return REC.picks.map((p) => ({ b: brandOf(p.id), unknown: p.unknown, ...fromAI(p) }));
@@ -531,7 +538,7 @@ const PAGE = {
   brand(id, q) {
     const b = brandOf(id);
     if (!b) return empty("없는 브랜드입니다", "", link("home", "첫 화면으로", "main"));
-    const all = itemsOf(id), why = picks().find((x) => x.b.id === id);
+    const all = itemsOf(id), why = aiOn() ? picks().find((x) => x.b.id === id) : undefined; // 브랜드 추천 이유도 AI가 쓴 것만
     if (!all.length) return side("brand", "", ban(esc(b.name), "") + empty("지금 볼 수 있는 안경이 없습니다", "", link("brands", "브랜드 목록", "main")));
     const m = matsOf(id).includes(q.get("mat")) ? q.get("mat") : "", list = all.filter((x) => !m || x.material === m);
     // 제품은 한 쪽에 3개씩 3줄(9개)로 나눠 보여 줍니다. 쪽 번호는 주소의 page 값
@@ -567,7 +574,7 @@ const PAGE = {
       const page = p.link?.startsWith(BRAND_WEB) ? `<p class="page"><a class="sub" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">브랜드가 만든 상세페이지 보기</a></p>` : "";
       return `${from}<div class="detail one"><div class="buybox"><p class="by">${esc(x.brandName)}</p><h1>${esc(x.name)}</h1><dl class="spec"><dt>도매가</dt><dd>${esc(x.price ? "등급 " + x.price : "문의")}</dd></dl>${page}${buy}</div></div>`;
     }
-    const rest = itemsOf(x.brand).filter((i) => i.id !== id), mine = itemPicks(), rank = mine.findIndex((p) => p.x.id === id), fit = mine[rank];
+    const rest = itemsOf(x.brand).filter((i) => i.id !== id), fit = aiItemWhy(id);
     const g = MAT_GROUP[x.material], opt = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : ""); // 분류 값은 있을 때만
     const crumb = `<p class="crumb">${link("items", "제품", "")} / ${x.material ? `${link(MAT_GROUP[x.material] || CAT_ITEM[1].vals.includes(x.material) ? `items?mat=${encodeURIComponent(x.material)}` : "items", esc(x.material), "")} / ` : ""}${esc(x.name)}</p>`;
     const spec = `<dl class="spec">${opt("용도", esc(x.use || ""))}<dt>소재</dt><dd>${g ? `${g}<small>${esc(x.material)}</small>` : esc(known(x.material))}</dd>${opt("테 모양", esc(x.frame || ""))}${opt("림 형태", esc(x.rim || ""))}<dt>크기</dt><dd>${x.size ? `${x.size.join(" / ")} mm<small>렌즈 폭, 코 다리, 다리 길이</small>` : "문의"}</dd><dt>무게</dt><dd>${known(x.weight, "g")}${x.colorNames && (!x.weight || !x.lenses) ? "" : `<small>${x.lenses === "yes" ? "렌즈 포함한 값" : "렌즈 뺀 값"}</small>`}</dd>${opt("색상", x.color ? `${esc(x.color)}${x.colors > 1 ? ` 외 ${x.colors - 1}가지` : ""}` : "")}${opt("생산지", esc(ORIGIN_TEXT[x.origin] || x.origin || ""))}<dt>최소 주문</dt><dd>${known(x.moq, "장")}</dd><dt>납기</dt><dd>${known(x.lead, x.colorNames ? "일" : "영업일")}</dd><dt>샘플</dt><dd>${esc(known(x.sample))}</dd><dt>도매가</dt><dd>문의</dd></dl>`;
