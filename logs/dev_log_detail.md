@@ -7093,3 +7093,59 @@
     `/ai/match` 429는 Google 키 한도가 아니라 앱 자체 한도(test 모드 1인 하루 100번)였습니다. Supabase `ai_limits`에서 300으로 올렸고(DB에 직접 적용), 관리자 화면 표시 값도 맞췄습니다.
 - 미확인
     - | 4 | 배포 뒤 사진이 있는 작업이 "저장됨"으로 끝난다 | 병합·배포 뒤 로그인해 확인 | 미확인 |
+
+### [#482](https://github.com/LLM-Academy/llm-02-p2-team05/pull/482) fix/웹: 작업 사진 중 이미 올린 것은 다시 올리지 않음
+
+- `so-jung0729` · `fix/web-photo-skip-existing` → `dev` · 18:47 병합 · 파일 2개 · +53 −4
+- 대화 기록: [20261217_web_photo_skip_existing.md](conversations/20261217_web_photo_skip_existing.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    작업 자동 저장이 사진을 올리기 전에 계정 폴더(`work-photos/<계정>/`)의 목록을 한 번 읽고, 이미 있는 사진은 다시 올리지 않습니다.
+
+    **왜 바꿨나**
+    배포 화면에서 `work-photos` 업로드 POST가 400으로 반복됐습니다. 같은 내용의 사진이 이미 있는데 덮어쓰려 해서(수정 권한 없음) 실패한 것입니다. #481로 "이미 있음"은 성공으로 보게 고쳤지만, 새로고침 뒤 저장할 때마다 사진 수만큼 400 요청이 계속 나갑니다. 이제 이미 있는 사진은 요청 자체를 보내지 않습니다. 목록을 못 읽으면 #481 방식으로 처리합니다.
+- 미확인
+    - | 3 | 로그인 후 사진이 든 작업 저장 시 콘솔에 400 없음 | 배포 화면에서 확인 | 미확인 |
+
+### [#484](https://github.com/LLM-Academy/llm-02-p2-team05/pull/484) docs/리서치: 기술 파트 4개·에이전트 전환 조사 문서 추가
+
+- `so-jung0729` · `docs/research-tech-four-agent` → `dev` · 18:47 병합 · 파일 6개 · +422 −0
+- 대화 기록: [20261217_tech_four_agent_docs.md](conversations/20261217_tech_four_agent_docs.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    기술 파트 4개 구현 상태·강조점, 에이전트 전환 목록, 자율 에이전트 계획, AI 사용처 목록 문서 5개를 추가합니다.
+
+    **왜 바꿨나**
+    작업 폴더에만 있던 조사 문서를 저장소에 올립니다. 문서가 가리키는 도면은 presentation 브랜치 PR에 있습니다.
+- 미확인
+    - | 1 | 문서 내용 사실 확인 | - | 미확인 (작성 당시 내용 그대로) |
+
+### [#483](https://github.com/LLM-Academy/llm-02-p2-team05/pull/483) docs/기획: 설계 문서 v1과 화면 캡처 79장 추가
+
+- `so-jung0729` · `docs/plan-design-docs-v1` → `dev` · 18:48 병합 · 파일 81개 · +4713 −0
+- 대화 기록: [20261217_design_docs_v1.md](conversations/20261217_design_docs_v1.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    설계 문서 `docs/plan/20261217_design_docs_v1.html`과 문서가 쓰는 캡처 79장을 추가합니다.
+
+    **왜 바꿨나**
+    작업 폴더에만 있던 문서를 저장소에 올립니다.
+- 미확인
+    - | 2 | 브라우저에서 깨짐 없음 | - | 미확인 |
+
+### [#485](https://github.com/LLM-Academy/llm-02-p2-team05/pull/485) docs/리서치: Dalion 모델-안경원 매칭표와 수업용 가상 안경원 추가
+
+- `so-jung0729` · `docs/research-dalion-shop-match` → `dev` · 18:48 병합 · 파일 4개 · +18808 −0
+- 대화 기록: [20261217_dalion_shop_match.md](conversations/20261217_dalion_shop_match.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경원별 맞는 Dalion 모델 추정표 v1·v2와 수업용 가상 안경원 20곳 CSV를 추가합니다.
+
+    **왜 바꿨나**
+    작업 폴더에만 있던 자료를 저장소에 올립니다. 매칭표는 공공 인허가 업소 정보와 추정값이며 개인 연락처는 없습니다.
+- 미확인
+    - | 2 | 추정값 정확도 | - | 미확인 |
