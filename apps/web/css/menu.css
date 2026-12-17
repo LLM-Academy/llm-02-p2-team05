@@ -465,4 +465,6 @@
   .side.side-dark nav .mg-group .mg-sub[aria-current] { background: #2a3035; color: #fff; }
   .side.side-dark nav button:hover:not([aria-current]) { background: #1f2427; }
   .side.side-dark nav .mg-sublabel { color: #9aa3a8; }
+  .side.side-dark nav .mg-main > button { color: #fff; }
+  .side.side-dark nav .mg-main > button[aria-current] { background: #2a3035; color: #fff; }
 }
