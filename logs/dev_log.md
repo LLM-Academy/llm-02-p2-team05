@@ -432,3 +432,4 @@
 | 2026-12-17 | `pmj1124` | feat/웹: 상세페이지 메뉴 카드 화면, 늘 보이는 단추, 편집 화면 잘림 고치기 | [#454](https://github.com/LLM-Academy/llm-02-p2-team05/pull/454) | [20261217_web_pages_cards.md](conversations/20261217_web_pages_cards.md) |
 | 2026-12-17 | `seongjihan-19` | fix/optical: 제품 색 박스 제거, 다른 안경 4개, 시작한 이야기 2문장 | [#455](https://github.com/LLM-Academy/llm-02-p2-team05/pull/455) | [20261217_optical_item_brand_tweaks.md](conversations/20261217_optical_item_brand_tweaks.md) |
 | 2026-12-17 | `so-jung0729` | fix/관리자: 점검 기준 T11~T20 추가와 점검 끝내기·종합 검토·UI 평가 화면 | [#456](https://github.com/LLM-Academy/llm-02-p2-team05/pull/456) | [20261217_admin_check_tracks.md](conversations/20261217_admin_check_tracks.md) |
+| 2026-12-17 | `so-jung0729` | fix/웹: 등록→상세→카탈로그→매칭→보내기 이동 연결과 그룹 화면 서버 연결 | [#458](https://github.com/LLM-Academy/llm-02-p2-team05/pull/458) | [20261217_web_flow_groups.md](conversations/20261217_web_flow_groups.md) |
