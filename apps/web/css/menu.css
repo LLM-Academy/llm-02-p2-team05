@@ -441,6 +441,7 @@
   .side nav .mg-group:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
   .side nav .mg-group + .mg-group { margin-top: 0; }
   .side nav .mg-glabel { margin: 0 0 2px; padding: 0 14px; font-size: 16px; font-weight: 800; color: #14181b; }
+  .side nav .mg-lead { display: block; width: 100%; min-height: 0; margin: 0 0 2px; padding: 0 14px; border: 0; border-radius: 0; background: none; font: inherit; font-size: 16px; font-weight: 800; color: #14181b; text-align: left; cursor: pointer; }
   .side nav .mg-group .mg-kids { display: grid; gap: 0; }
   .side nav { min-height: 0; height: auto; flex: none; }
   .side nav .mg-group .mg-sub { min-height: 0; padding: 3px 14px 3px 26px; border-radius: 4px; font-size: 15px; font-weight: 500; color: #3a4248; }
@@ -465,6 +466,5 @@
   .side.side-dark nav .mg-group .mg-sub[aria-current] { background: #2a3035; color: #fff; }
   .side.side-dark nav button:hover:not([aria-current]) { background: #1f2427; }
   .side.side-dark nav .mg-sublabel { color: #9aa3a8; }
-  .side.side-dark nav .mg-main > button { color: #fff; }
-  .side.side-dark nav .mg-main > button[aria-current] { background: #2a3035; color: #fff; }
+  .side.side-dark nav .mg-lead { color: #fff; }
 }

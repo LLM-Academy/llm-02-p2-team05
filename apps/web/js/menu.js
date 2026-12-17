@@ -4,7 +4,7 @@
 // 내 작업실: 대시보드, 안경원 소통(받은 문의·보낸 제작물), 제품, 제작물, 브랜드 정보(마지막). ["-", 이름]은 묶음 안의 작은 소제목
 const MENU_MAIN = [
   ["work", "내 작업실", [["list", "대시보드"], ["-", "안경원 소통"], ["talk-asks", "받은 문의"], ["talk-sent", "보낸 제작물"]]],
-  ["goodsg", "내 제품", [["new", "제품 등록"], ["goods", "제품 목록"], ["brand", "브랜드 정보"]]],
+  ["goodsg", "내 제품", [["brand", "브랜드 정보"], ["new", "제품 등록"]]],
   ["match", "AI 매칭"],
   ["make", "홍보물 만들기", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
   ["ship", "홍보하기", [["send", "홍보하기"], ["mallbrand", "라인업 브랜드관 등록"], ["mall", "라인업 상품 등록"]]],
@@ -44,7 +44,7 @@ function menuHTML(screen, skip = []) {
   const leaf = ([k, name], sub) => (k === "-" ? `<p class="mg-sublabel">${name}</p>` : `<button type="button" data-mg="${k}" data-tip="${name}"${here(k)}${sub ? ' class="mg-sub"' : ""}>${menuIcon(k)}<span>${name}${badge(k)}</span></button>`);
   const node = ([k, name, kids]) => {
     if (skip.includes(k)) return "";
-    if (!kids) return leaf([k, name]);
+    if (!kids) return `<div class="mg-group"><button type="button" class="mg-lead" data-mg="${k}" data-tip="${name}"${here(k)}>${menuIcon(k)}<span>${name}</span></button></div>`; // 소분류 없는 대분류 (AI 매칭): 다른 대분류와 같은 글씨
     // 묶음 이름은 글만 두고, 안의 메뉴는 늘 펼쳐 보입니다 (접기·펼치기 없음)
     return `<div class="mg-group"><p class="mg-glabel">${name}</p><div class="mg-kids" id="mg-${k}">${kids.map((c) => leaf(c, true)).join("")}</div></div>`;
   };

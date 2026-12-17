@@ -239,7 +239,7 @@ function homeMotion() {
     if (key === "auto") { auto = !auto; return play(); }
     if (key === "page") return hvGo(v);
     if (key === "voice") return voices.scrollBy({ left: Number(v) * (voices.firstElementChild.offsetWidth + 20), behavior: how });
-    if (key === "ask") return act("start"); // 추천 판매처 찾기: 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면 (판매처 찾기와 같은 길)
+    if (key === "ask") return look("match"); // 추천 판매처 찾기: AI 안경원 매칭 화면 (판매처 찾기와 같은 길)
     if (key === "more") hv.more = !hv.more; else hv[key] = v;
     if (key === "price" || key === "age") return home.querySelectorAll(`[data-hv^="${key}:"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
     const out = home.querySelector(".hv-out");
@@ -260,7 +260,7 @@ function homeHTML() {
   const now = hvPage();
   return `<div class="home" data-page="${now}">
     <section class="intro hs"><img class="hero-photo" src="assets/hero_light.jpg" alt="빛이 비치는 검정 바탕 위의 금색 금속테 안경" fetchpriority="high">
-      <div class="words"><h1><span>좋은 안경을<br>만드는 일에 집중하세요.</span><span class="big"><b>판매처</b>를 찾는 일은</span><span class="big sig"><i class="hs-sig" role="img" aria-label="EyeOn"></i><span class="tail">이 합니다.</span></span></h1><p>안경 브랜드와 판매처를 연결하는<br>가장 스마트한 비즈니스 플랫폼</p><p class="acts"><button type="button" class="main" data-do="start">판매처 찾기 <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h18M13 1l6 6-6 6"/></svg></button></p></div>
+      <div class="words"><h1><span>좋은 안경을<br>만드는 일에 집중하세요.</span><span class="big"><b>판매처</b>를 찾는 일은</span><span class="big sig"><i class="hs-sig" role="img" aria-label="EyeOn"></i><span class="tail">이 합니다.</span></span></h1><p>안경 브랜드와 판매처를 연결하는<br>가장 스마트한 비즈니스 플랫폼</p><p class="acts"><button type="button" class="main" data-look="match">판매처 찾기 <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h18M13 1l6 6-6 6"/></svg></button></p></div>
       <div class="hs-link"><div><svg width="66" height="28" viewBox="0 0 66 28" aria-hidden="true"><circle cx="18" cy="15" r="11"/><circle cx="48" cy="15" r="11"/><path d="M29 13q4-4 8 0M7 12L1 9M59 12l6-3"/></svg><b>BRAND</b><small>다양한 안경 브랜드</small></div><u></u><em>EYEON</em><u></u><div><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M7 2h22l5 10a4 4 0 0 1-8 1 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8-1zM5 17v13h26V17M13 2l-3 11M23 2l3 11M18 2v11"/></svg><b>RETAILER</b><small>전국 판매처와 연결</small></div></div>
     </section>
     ${homeWhyHTML()}

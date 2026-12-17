@@ -45,8 +45,7 @@ const wantsLogin = () => authOn && !USER;
 
 // 보려는 화면 대신 보여 줄 화면. 그대로 봐도 되면 null
 function gate(screen) {
-  if (!authOn || shared || demo || (guestExample && !USER) || PUBLIC.includes(screen)) return null;
-  if (!USER) return "signup";
+  if (!authOn || shared || demo || !USER || PUBLIC.includes(screen)) return null; // 로그인 없이도 화면은 모두 봅니다. 올리기·추가는 loginGuard가 막음
   if (!joined()) return "role";
   return role() === "shop" && !["biz", "link"].includes(screen) && !screen.startsWith("retail") ? "retail" : null; // 안경원은 안경원 화면과 업체 정보만
 }
@@ -391,3 +390,26 @@ function startAuth() {
     }
   });
 }
+
+// 로그인 없이도 화면은 모두 볼 수 있습니다. 파일을 올리거나 제품을 추가·저장하는 동작만 막고 팝업을 띄웁니다.
+const LOGIN_NEEDED = 'input[type="file"], [data-do="new"], [data-do="upload"], [data-do="save-goods"], [data-do="brand-next"], [data-do="confirm"], [data-do="approve"], [data-ai="pick-files"], [data-ai="w-file"], [data-ai="take"], [data-add="file"]';
+function loginPop() {
+  if (document.querySelector(".login-pop")) return;
+  const d = document.createElement("div");
+  d.className = "pw-back login-pop";
+  d.innerHTML = '<div class="pw-modal" role="alertdialog" aria-modal="true" aria-describedby="login-pop-msg"><p id="login-pop-msg">로그인 후 사용할 수 있는 기능입니다.</p><p class="pw-acts"><button type="button" class="main" data-pop-ok>확인</button></p></div>';
+  const close = () => { d.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-pop-ok]")) close(); });
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(d);
+  d.querySelector("[data-pop-ok]").focus();
+}
+document.addEventListener("click", (e) => {
+  if (inAccount() || !e.target.closest || !e.target.closest(LOGIN_NEEDED)) return;
+  e.preventDefault(); e.stopPropagation(); loginPop();
+}, true);
+document.addEventListener("drop", (e) => {
+  if (inAccount() || !e.dataTransfer?.files?.length) return;
+  e.preventDefault(); e.stopPropagation(); loginPop();
+}, true);

@@ -83,11 +83,11 @@ function mbGoHTML() {
   return `<section class="mb-sec"><h2>4. 안경원 브랜드관에 올리기</h2>
     ${MB.bad ? `<p class="error" role="alert">${esc(MB.bad)}</p>` : MB.done ? `<p class="ml-ok" role="status">${esc(MB.done)}</p>` : ""}
     <p class="ml-hint">소개 글, 만드는 생각, 연혁, 공장, 만드는 순서, 품질이 올라갑니다. 브랜드 이름·한 줄 소개·시작한 해는 제품을 올릴 때 함께 올라갑니다.</p>
-    <p class="acts"><button type="button" class="main" data-mb="up"${ready && !busy ? "" : " disabled"}>${MB.up ? "올리는 중" : "브랜드관 올리기"}</button><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">EYEON 라인업 열기 <span aria-hidden="true">↗</span></a></p>
+    <p class="acts"><button type="button" class="main" data-mb="up"${ready && !busy ? "" : " disabled"}>${MB.up ? "올리는 중" : "브랜드관 올리기"}</button></p>
     ${ready ? "" : `<p class="ml-hint">브랜드 이름을 먼저 적어 주세요. <button type="button" class="link" data-look="brand">브랜드 정보 적기</button></p>`}</section>`;
 }
 function mallbrandHTML() {
-  return `<div class="wide ml mb"><div class="head"><h1>안경원 브랜드관</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">EYEON 라인업 열기 <span aria-hidden="true">↗</span></a></div>
+  return `<div class="wide ml mb"><div class="head"><h1>안경원 브랜드관</h1></div>
     <p class="tip">안경원 사장님이 거래를 정하기 전에 읽는 브랜드 소개입니다. 제품은 여기에 넣지 않고 <button type="button" class="link" data-look="mall">안경원 상품 등록</button>에서 따로 올립니다.</p>
     <div class="mb-grid"><section class="mb-view" aria-label="브랜드관 미리보기"><p class="ml-note">안경원에게 이렇게 보입니다</p><div class="mb-prev"></div></section><aside class="mb-side"></aside></div></div>`;
 }
