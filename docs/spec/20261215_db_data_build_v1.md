@@ -36,7 +36,7 @@
 | Dalion 브랜드 + 제품 6개 | 성지님 시드 `apps/server/sql/demo/dalion_brand_seed_v1.sql` (origin/dev) | 입력 완료 (마이그레이션 `db_data_v1_dalion`). 로그인 계정(`2be5bc7f-…`)이 `auth.users`에 없어, 사용자 허용을 받아 외래키 검사를 끄고 입력. 브랜드는 `demo_synthetic`, 제품 6개는 `maker_input`(최소 주문·납기·샘플 출처 `maker`) |
 
 - `brand_candidates`는 로그인 계정이 없는 실제 업체용입니다. `brands`와 따로 둡니다. 연락처·대구 소재 여부 등 확인 못 한 칸은 문서대로 `[확인 필요]`이거나 `null`입니다. 이 표의 숫자(79곳)는 문서 표를 합친 것이고 사이트에서 다시 확인하지 않았습니다.
-- Dalion 소개글에는 `[가상]` 표시가 있고, 사진은 Storage에 없습니다 (`dalion_photos_v1.sql`은 파일이 올라간 뒤에 실행).
+- Dalion 소개글에는 `[가상]` 표시가 있고, 사진은 Storage에 없습니다 (`dalion_photos_v2.sql`은 파일이 올라간 뒤에 실행. 브랜드 id가 바뀐 뒤라 v1은 쓰지 않음).
 
 ## 테스트 회원 연결 + 한글 라벨 수정 (2026-12-15)
 
