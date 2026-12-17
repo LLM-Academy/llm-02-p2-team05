@@ -12,7 +12,7 @@ async function callAI(path, body, watch) {
   if (watch) headers.Accept = "application/x-ndjson, application/json";
   let r;
   try {
-    r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers, signal: AbortSignal.timeout(240000) } : { signal: AbortSignal.timeout(20000) });
+    r = await fetch(AI_URL + "/ai/" + path, body ? { method: "POST", body: form ? body : JSON.stringify(body), headers, signal: AbortSignal.timeout(295000) } : { signal: AbortSignal.timeout(20000) });
   } catch { throw new Error("AI 서버에 연결하지 못했습니다. " + (AT_HOME ? "서버가 켜져 있는지 확인해 주세요." : "잠시 뒤 다시 해 주세요.")); }
   if (watch && r.ok && r.headers.get("content-type")?.includes("ndjson")) return readLive(r, watch);
   const out = await r.json().catch(() => ({}));
