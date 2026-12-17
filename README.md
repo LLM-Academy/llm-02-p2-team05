@@ -125,8 +125,8 @@
 | 사이트 | 무엇이 있나 | 언제 바뀌나 | 주소 |
 | --- | --- | --- | --- |
 | **브랜드 웹** (Vercel) | 실제 서비스 화면 (`apps/web/`, 지금은 EyeOn 화면 시안이 첫 화면이고, AI 서버도 같은 주소로 배포할 예정이고 지금 AI는 꺼져 있음) | `main`에 들어가면 자동 (`dev`로 가는 PR에는 미리보기 주소가 댓글로 달림) | [4sight-eyewear.vercel.app](https://4sight-eyewear.vercel.app/) |
-| **안경원 웹** (Vercel) | 안경원 사장님용 화면 (`apps/optical/`, 로그인과 도매몰. 매장 정보를 적으면 AI가 맞는 브랜드와 안경을 추천. 지금은 지어낸 가상 브랜드 54곳·상품 873개(브랜드마다 12개 이상, 로고·브랜드 이야기 포함, 설계 [docs/spec/20261215_db_mock_data_v2.md](docs/spec/20261215_db_mock_data_v2.md))가 DB에 있고 상세페이지는 접을 수 있고, 상품 사진은 얼굴 검사를 거쳐 577장만 공개. 실제 브랜드 상품 508개는 숨김. 맞춤 추천·제안·문의 화면, 카테고리 서랍 포함) | `main`이 바뀌면 Vercel Git 연동이 자동 (2026-12-17 바꿈, Vercel 프로젝트 설정 뒤 실제 빌드 `[미확인]`) | [4sight-optical.vercel.app](https://4sight-optical.vercel.app/) |
-| **관리자 앱** (Vercel, 개발자용) | 점검·검토·승인, AI 기록, 데이터 관리, 팀 (`apps/admin/`) | `main`이 바뀌면 Vercel Git 연동이 자동 (Vercel 프로젝트를 만든 뒤) | 배포 전 `[확인 필요]` |
+| **안경원 웹** (Vercel) | 안경원 사장님용 화면 (`apps/optical/`, 로그인과 도매몰. 매장 정보를 적으면 AI가 맞는 브랜드와 안경을 추천. 지금은 지어낸 가상 브랜드 54곳·상품 873개(브랜드마다 12개 이상, 로고·브랜드 이야기 포함, 설계 [docs/spec/20261215_db_mock_data_v2.md](docs/spec/20261215_db_mock_data_v2.md))가 DB에 있고 상세페이지는 접을 수 있고, 상품 사진은 얼굴 검사를 거쳐 577장만 공개. 실제 브랜드 상품 508개는 숨김. 맞춤 추천·제안·문의 화면, 카테고리 서랍 포함) | `main`이 바뀌면 Vercel Git 연동이 자동 (Git 연결 전이라 2026-12-17에는 CLI로 손으로 배포, 응답 200 확인) | [4sight-optical.vercel.app](https://4sight-optical.vercel.app/) |
+| **관리자 앱** (Vercel, 개발자용) | 점검·검토·승인, AI 기록, 데이터 관리, 팀 (`apps/admin/`) | `main`이 바뀌면 Vercel Git 연동이 자동 (Git 연결 전이라 2026-12-17에는 CLI로 손으로 배포) | [4sight-admin.vercel.app](https://4sight-admin.vercel.app/) |
 | **작업물 모음** (GitHub Pages) | 기획·조사 문서와 발표 자료 HTML. 첫 화면에서 결과물·발표 자료·작업 과정 근거 자료를 탭으로 나눠 봄 (`.github/site/results.txt`, 하루 끝에 정리) | 문서는 `main`에 들어가면 자동 (`dev → main`은 하루 3번), 발표 자료는 `presentation` 브랜치에 들어가면 바로 | [바로가기](https://llm-academy.github.io/llm-02-p2-team05/) `[확인 필요: 첫 배포 전]` |
 
 - 작업물 모음에는 `apps/`와 `backup/` 폴더가 올라가지 않습니다. 서비스 화면은 Vercel에만 올라갑니다.
