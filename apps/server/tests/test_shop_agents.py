@@ -295,3 +295,21 @@ def test_all_shop_agents_registered_with_shop_role():
 def test_intro_in_accepts_all_five_styles():
     IntroIn = shop_agents.IntroIn  # 안경원 웹 스타일 선택지 5개를 다 골라도 422가 나지 않아야 함
     assert len(IntroIn(style=["design", "fit", "material", "price", "few"]).style) == 5
+
+
+# ---------- B3 intro_draft 되묻기 ----------
+def test_intro_draft_asks_one_question_uses_answer_and_stops_after_two(monkeypatch, db):
+    ok = "대구 북구에서 40~50대 손님이 많은 안경원입니다."
+    fake_llm(monkeypatch, {"intro": ok, "question": "어떤 손님이 가장 자주 오나요?"})
+    assert run_agent("intro_draft", FACTS).out["question"] == "어떤 손님이 가장 자주 오나요?"
+    asked = [{"q": "어떤 손님이 가장 자주 오나요?", "a": "동네 단골 어르신"}]
+    seen = fake_llm(monkeypatch, {"intro": ok, "question": "어떤 손님이 가장 자주 오나요?"})
+    out = run_agent("intro_draft", {**FACTS, "asked": asked}).out
+    assert out["question"] == "" and seen[0][1]["facts"]["사장님 대답"] == ["동네 단골 어르신"]  # 같은 질문은 되풀이하지 않고, 대답은 입력으로 들어감
+    two = [{"q": "하나?", "a": "가"}, {"q": "둘?", "a": "나"}]
+    fake_llm(monkeypatch, {"intro": ok, "question": "또?"})
+    assert run_agent("intro_draft", {**FACTS, "asked": two}).out["question"] == ""
+    fake_llm(monkeypatch, {"intro": ok, "question": "연락처 010-1234-5678 맞나요?"})
+    assert run_agent("intro_draft", FACTS).out["question"] == ""
+    fake_llm(monkeypatch, llm.AIError("x"))
+    assert run_agent("intro_draft", FACTS).out["question"] == ""
