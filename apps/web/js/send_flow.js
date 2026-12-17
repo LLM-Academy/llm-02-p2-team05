@@ -487,7 +487,8 @@ const sfLink = () => { const t = S.photo && !sharePathOf(S) ? "" : shareLink(); 
 async function sfSend() {
   const d = DB.send, db = DB, me = USER?.id, list = sfPicked(), todo = (x) => sfFor(x).filter((p) => !sfGot(x, p));
   if (sfBusy || d.sent || list.some((x) => todo(x).length && sfWrong(x))) return;
-  const entry = (x, ps) => ({ shop: x.id, name: x.name, kind: x.kind, goods: ps.map((p) => ({ id: p.id, name: nameOf(p) })), files: sfWith(x), day: new Date().toISOString(), send: !!sfNow(x) });
+  // 보낸 기록에는 보낸 글, 메일 본문, 받는 사람, 그룹 이름을 그 순간 그대로 남깁니다 (보낸 제작물 화면에서 다시 봄). 옛 기록에는 이 칸들이 없습니다.
+  const entry = (x, ps) => ({ shop: x.id, name: x.name, kind: x.kind, goods: ps.map((p) => ({ id: p.id, name: nameOf(p) })), files: sfWith(x), day: new Date().toISOString(), send: !!sfNow(x), ...sfSnap(x) });
   // 누른 때의 내용을 보냅니다. 기다리는 동안 화면을 옮겨도 달라지지 않습니다
   for (const x of list) if (sfNow(x)) for (const p of todo(x)) await sharePhoto(p); // 직접 올린 사진을 먼저 올려 링크에 담음
   const jobs = list.filter((x) => sfNow(x) && todo(x).length).map((x) => ({ x, message: sfText(x).trim(), log: entry(x, []), goods: todo(x).map((p) => [p, withVer(p, x.kind, sfLink)]) }));
@@ -514,6 +515,17 @@ async function sfSend() {
 }
 
 /* 보낸 기록 */
+// 보내는 순간의 글·메일·그룹. 메일 본문이 너무 길면 글만 남깁니다.
+function sfSnap(x) {
+  const g = x.group, out = { msg: sfText(x).trim(), cat: !!sfCat(x) };
+  const grp = typeof g === "string" ? g : g?.name || x.group_name || ""; // 안경원 그룹 이름 (서버의 그룹 표가 생기면 채워짐 [확인 필요])
+  if (grp) out.grp = grp;
+  if (!sfNow(x)) {
+    try { const m = sfMail(x), html = sfClean(m.html); if (html.length <= 60000) out.mail = { subject: m.subject, html }; else out.mail = { subject: m.subject, html: "" }; } catch { /* 메일 본문을 못 만들면 글만 */ }
+    const to = sfRcpt(x); if (to) out.to = to;
+  }
+  return out;
+}
 function sentList() { // 내 작업실에서도 씁니다
   const mine = (DB.sent || []).map((x) => ({ ...x, at: Date.parse(x.day) })), seen = new Set(mine.flatMap((x) => x.goods.map((g) => `${x.shop}:${g.id}`)));
   const web = MK.sent.filter((x) => !seen.has(`${x.shop_id}:${x.item_key}`)).map((x) => ({ shop: x.shop_id, name: MK.shops.find((s) => s.id === x.shop_id)?.name || "안경원", goods: [{ id: x.item_key, name: x.item || "제품" }], files: "글과 상세페이지", day: x.sent_at, at: Date.parse(x.sent_at) || 0, send: true })); // 다른 기기에서 보낸 것
@@ -525,7 +537,7 @@ function sentRow(x) {
     const ids = x.goods.map((g) => g.id), has = (l) => l.some((y) => y.shop_id === x.shop && ids.includes(y.item_key));
     return has(MK.asks) ? `<button type="button" class="sub" data-look="list" data-wv="trade">문의 보기</button>` : `<span class="state">${has(MK.sent.filter((y) => y.seen_at)) ? "제안을 봄" : "보냄"}</span>`;
   };
-  return `<li><div><b>${esc(x.name)}</b><small>${dayText(x.day)}</small></div><div><span>${x.goods.map((g) => esc(g.name)).join(", ")}</span><small>${esc(x.files)}</small></div>${state(x)}</li>`;
+  return `<li><div><b>${esc(x.name)}</b><small>${dayText(x.day)}</small></div><div><span>${x.goods.map((g) => esc(g.name)).join(", ")}</span><small>${esc(x.files)}</small></div><span class="sf-own">${state(x)}<button type="button" class="link" data-sent="${esc(`${x.shop}|${x.day}`)}" aria-label="${esc(x.name)}에 보낸 내용 보기">내용 보기</button></span></li>`;
 }
 function sentHTML() {
   const list = sentList();

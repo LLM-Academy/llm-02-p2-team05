@@ -426,3 +426,8 @@
 .cat-models { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cat-models button img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 @media (max-width: 760px) { .cat-models { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cat-pop .cat-making-paper { grid-template-columns: repeat(2, 96px); } }
+
+/* 왼쪽 메뉴: 묶음 안의 작은 소제목 (내 작업실 › 안경원 소통) */
+#float-menu .mg-group + .mg-group { margin-top: 14px; }
+.side nav .mg-sublabel, #float-menu .mg-sublabel { margin: 10px 0 0; padding: 0 14px 0 26px; font-size: 13px; font-weight: 600; color: #6b7378; }
+@media (max-width: 820px) { .side nav .mg-sublabel { display: none; } }
