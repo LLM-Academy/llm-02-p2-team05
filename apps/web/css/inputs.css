@@ -4,7 +4,7 @@
 .in-sub { margin: 4px 0 0; min-height: 54px; color: #525557; } /* 두 줄 자리를 늘 잡아 두어 탭과 아래 내용이 페이지를 넘겨도 같은 자리에 있음 */
 .in .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .in .link { min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
-.in-must { margin-left: 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 14px; font-style: normal; vertical-align: middle; }
+.in-must { margin-left: 6px; padding: 2px 8px; border-radius: 4px; background: #b3261e; color: #fff; font-size: 14px; font-style: normal; vertical-align: middle; }
 
 .in-photo { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: center; margin-bottom: 24px; }
 .in-photo .pic { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: #f1f3f4; color: #525557; }
@@ -143,3 +143,6 @@
 .in-form .sc-grid { grid-template-columns: minmax(0, 1fr); }
 .in-form .sc-str { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .in-two > #in-live { align-self: start; }
+.in .in-head { display: flex; align-items: flex-start; gap: 16px; } /* .in .head의 block을 이김 */
+.in-head > div { flex: 1; min-width: 0; }
+.kd-bar .acts { display: flex; align-items: center; gap: 12px; }

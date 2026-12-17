@@ -99,7 +99,7 @@ function readHTML() {
   if (mine) return reviewHTML(mine);
   const brand = view === "brand";
   if (brand) return brandReadHTML();
-  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">${brand ? "회사 소개서·카탈로그" : "사양서·단가표"}</h2>
+  return `<section class="ai-read" aria-labelledby="ai-read-t"><div class="ai-drop" data-drop-read><h2 id="ai-read-t">${brand ? "회사 소개서·카탈로그" : "사양서·단가표"}${brand ? "" : MUST_HTML}</h2>
       <p>${brand ? "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다." : "AI가 읽어 채웁니다. 끌어다 놓아도 됩니다."}</p>
       <p class="acts"><button type="button" class="main" data-ai="pick-files"${AI.text ? "" : " disabled"}>파일 올리기</button></p>
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="${brand ? "회사 소개 글을 붙여 넣으세요." : "제품 설명을 붙여 넣으세요."}">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
