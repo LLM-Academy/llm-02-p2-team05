@@ -201,7 +201,7 @@ def test_recommend_keeps_only_evidenced_suggestions(monkeypatch):
             return {"problems": []}
         return {"strengths": [{"point": "12g의 가벼움", "evidence": ["제품 1 무게"]}, {"point": "세계 최고의 품질", "evidence": ["제품 1 무게"]}, {"point": "근거 없는 장점", "evidence": ["없는 이름"]}],
                 "audiences": [{"product": "무영 M-07", "who": "가벼운 착용감을 찾는 동네 안경원", "why": "무게가 12g입니다", "evidence": ["제품 1 무게"]}, {"product": "없는 제품", "who": "누구", "why": "x", "evidence": ["제품 1 무게"]}],
-                "slogans": [{"ko": "12g 티타늄, 하루 종일 가볍게", "evidence": ["제품 1 무게", "제품 1 소재"]}]}
+                "slogans": [{"ko": "12g 티타늄, 하루 종일 가볍게", "evidence": ["브랜드 story", "제품 1 무게"]}]}
     monkeypatch.setattr(llm, "ask", ask)
     r = run_agent("recommend", rec_in())
     o = r.out
@@ -214,10 +214,67 @@ def test_recommend_review_removes_what_reviewer_flags(monkeypatch):
     def ask(name, data, shape, **k):
         if name == "review":
             return {"problems": [{"n": "0", "why": "근거가 약함"}]}
-        return {"strengths": [{"point": "가벼움", "evidence": ["제품 1 무게"]}], "audiences": [], "slogans": [{"ko": "12g 티타늄", "evidence": ["제품 1 무게"]}]}
+        return {"strengths": [{"point": "가벼움", "evidence": ["제품 1 무게"]}], "audiences": [], "slogans": [{"ko": "12g 티타늄", "evidence": ["브랜드 story", "제품 1 무게"]}]}
     monkeypatch.setattr(llm, "ask", ask)
     o = run_agent("recommend", rec_in()).out
     assert o["strengths"] == [] and len(o["slogans"]) == 1
+
+
+def _rec_out(monkeypatch, out, review_sink=None):
+    def ask(name, data, shape, **k):
+        if name == "review":
+            if review_sink is not None:
+                review_sink.update(data=data, smart=k.get("smart"))
+            return {"problems": []}
+        return {"strengths": [], "audiences": [], "slogans": [], **out}
+    monkeypatch.setattr(llm, "ask", ask)
+    return run_agent("recommend", recommend.In(brand={"story": "대구 티타늄 공방"}, products=[{"name": "A", "소재": "티타늄", "무게": "12g", "최소 주문": "30"}, {"name": "B", "소재": "아세테이트", "무게": "25g"}])).out
+
+
+def test_recommend_number_must_come_from_the_cited_evidence(monkeypatch):
+    o = _rec_out(monkeypatch, {"strengths": [{"point": "12g 가벼움", "evidence": ["제품 1 무게"]}, {"point": "25g 가벼움", "evidence": ["제품 1 무게"]}]})
+    assert [s["point"] for s in o["strengths"]] == ["12g 가벼움"]
+    assert any("25" in d["why"] for d in o["dropped"])
+
+
+def test_recommend_extra_banned_words_and_duplicates(monkeypatch):
+    o = _rec_out(monkeypatch, {"strengths": [{"point": "인기 많은 소재", "evidence": ["제품 1 소재"]}, {"point": "티타늄 소재", "evidence": ["제품 1 소재"]}, {"point": "티타늄  소재", "evidence": ["제품 1 소재"]}]})
+    assert [s["point"] for s in o["strengths"]] == ["티타늄 소재"]
+    whys = {d["why"] for d in o["dropped"]}
+    assert any("인기" in w for w in whys) and "같은 말이 이미 있음" in whys
+
+
+def test_recommend_too_long_is_dropped_not_cut(monkeypatch):
+    long = "가" * 21
+    o = _rec_out(monkeypatch, {"strengths": [{"point": long, "evidence": ["제품 1 소재"]}]})
+    assert o["strengths"] == [] and {"text": long, "why": "20자를 넘음"} in o["dropped"]
+
+
+def test_recommend_audience_needs_real_name_and_one_per_product(monkeypatch):
+    aud = lambda who: {"product": "A", "who": who, "why": "소재가 티타늄입니다", "evidence": ["제품 1 소재"]}
+    o = _rec_out(monkeypatch, {"audiences": [aud("소재를 중시하는 안경원"), aud("금속 소재를 찾는 안경원"), {"product": "", "who": "누구", "why": "x", "evidence": ["제품 1 소재"]}]})
+    assert [a["who"] for a in o["audiences"]] == ["소재를 중시하는 안경원"]
+
+
+def test_recommend_slogan_must_be_brand_wide(monkeypatch):
+    o = _rec_out(monkeypatch, {"slogans": [{"ko": "티타늄 한 줄", "evidence": ["제품 1 소재"]}, {"ko": "공방의 티타늄", "evidence": ["브랜드 story"]}, {"ko": "가볍고 단단한 소재", "evidence": ["제품 1 소재", "제품 2 소재"]}]})
+    assert [s["ko"] for s in o["slogans"]] == ["공방의 티타늄", "가볍고 단단한 소재"]
+
+
+def test_recommend_review_gets_kind_values_smart_and_masked_facts(monkeypatch):
+    sink = {}
+    _rec_out(monkeypatch, {"strengths": [{"point": "티타늄 소재", "evidence": ["제품 1 소재"]}]}, sink)
+    row = sink["data"]["lines"][0]
+    assert row["kind"] == "strength" and row["evidence"] == ["제품 1 소재 · 티타늄"] and sink["smart"] is True
+    assert "연결표" in sink["data"]["how"]
+
+
+def test_recommend_review_facts_hide_contacts(monkeypatch):
+    sink = {}
+    monkeypatch.setattr(llm, "ask", lambda name, data, shape, **k: (sink.update(data=data) or {"problems": []}) if name == "review" else {"strengths": [{"point": "티타늄", "evidence": ["브랜드 story"]}], "audiences": [], "slogans": []})
+    run_agent("recommend", recommend.In(brand={"story": "티타늄 공방 010-1234-5678"}, products=[]))
+    assert "010-1234-5678" not in str(sink["data"]["facts"])
+    assert "010-1234-5678" not in str(sink["data"]["lines"])  # 줄에 붙는 근거 값도 가림
 
 
 def test_recommend_ai_down_gives_empty_not_invented(monkeypatch):
