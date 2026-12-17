@@ -359,3 +359,29 @@ def test_brand_web_calls_the_group_routes_in_order():
     assert js.index('what: "catalog"') < js.index('what: "mail"')  # 카탈로그 승인이 메일 승인보다 먼저
     assert 'status === "approved"' in js  # 승인한 초안만 보냄
     assert "promo_group.js" in (WEB / "web" / "index.html").read_text(encoding="utf-8")
+
+
+# ---------- A5 promo_plan 되묻기 (상세페이지만) ----------
+def test_detail_plan_asks_one_question_and_uses_the_answer(monkeypatch, db):
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "question": "주로 어떤 손님이 쓰나요?"}])
+    r = run_agent("promo_plan", {"facts": {"무게": "12g"}})
+    assert r.out["question"] == "주로 어떤 손님이 쓰나요?" and r.out["brief"]["message"] == "가볍습니다"
+    # 대답을 받은 뒤: 같은 질문은 되풀이하지 않고, 대답을 근거(대답 1)로 쓴 proof가 남음
+    asked = [{"q": "주로 어떤 손님이 쓰나요?", "a": "30대 직장인이 많습니다"}]
+    seen = fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "question": "주로 어떤 손님이 쓰나요?",
+                                    "proof": [{"point": "30대 직장인이 많이 씁니다", "evidence": ["대답 1"]}]}])
+    d = run_agent("promo_plan", {"facts": {"무게": "12g"}, "asked": asked}).out
+    assert d["question"] == "" and d["brief"]["proof"][0]["evidence"] == ["대답 1"]
+    assert seen[0][1]["asked"] == asked
+
+
+def test_plan_stops_asking_after_two_skips_contact_questions_and_catalog(monkeypatch, db):
+    two = [{"q": "하나?", "a": "가"}, {"q": "둘?", "a": "나"}]
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "question": "또 있나요?"}])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}, "asked": two}).out["question"] == ""
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "question": "연락처 010-1234-5678 맞나요?"}])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}}).out["question"] == ""
+    fake_plan(monkeypatch, [{"message": "가벼운 티타늄을 찾는 매장에 맞춘 두 가지", "sections": ["cover", "goods", "end"], "question": "물어도 되나요?"}])
+    assert run_agent("promo_plan", {"kind": "catalog", "facts": FACTS, "group": GROUP}).out["question"] == ""  # 카탈로그는 묻지 않음
+    fake_plan(monkeypatch, [RuntimeError("ai off")])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}}).out["question"] == ""

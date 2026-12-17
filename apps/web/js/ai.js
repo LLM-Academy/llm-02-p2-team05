@@ -457,11 +457,26 @@ async function planRun(of) {
   try {
     const { key: _k, ...analysis } = of.analysis || {};
     const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
-    const out = await callAI("promo_plan", { facts: aiFacts(of), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
+    const asked = (of.planAsked || []).slice(0, 2);
+    const out = await callAI("promo_plan", { facts: aiFacts(of), ...(asked.length ? { asked } : {}), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
     of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
+    const q = asked.length < 2 && of.brief ? out.out?.question || "" : ""; // AI가 되묻는 질문 한 개 (최대 2번). 다음 채팅 입력이 그 답이 됩니다
+    if (q && q !== of.planQ) of.log.push({ who: "agent", text: `기획을 더 정확히 하려고 하나 여쭤볼게요. ${q} 아래 입력칸에 답해 주세요. 건너뛰려면 "건너뛰기"라고 적어 주세요.` });
+    of.planQ = q;
     save();
   } catch { of.brief = null; }
   return briefOf(of);
+}
+// 기획 되묻기에 대한 답: 채팅 입력을 답으로 받아 기획과 글을 다시 씁니다. "건너뛰기"면 지금 기획 그대로 둡니다
+function aiPlanAnswer(text) {
+  const of = S, q = of.planQ, skip = /^건너\s*뛰기$/.test(text.trim());
+  me(text);
+  of.planQ = "";
+  if (skip) { of.log.push({ who: "agent", text: "알겠습니다. 지금 정보 그대로 진행합니다." }); save(); return render(); }
+  of.planAsked = [...(of.planAsked || []), { q, a: text.trim().slice(0, 300) }].slice(0, 2);
+  of.log.push({ who: "agent", text: "답을 넣어 기획과 글을 다시 씁니다." });
+  save(); render();
+  return aiCopy(true); // 글을 쓰기 전에 기획(aiPlan)을 새로 짭니다
 }
 // 서버에 보내는 기획안 (key·source는 화면이 붙인 표시라 뺍니다)
 const briefOf = (of = S) => { if (!of.brief) return null; const { key: _a, source: _b, ...brief } = of.brief; return brief; };
