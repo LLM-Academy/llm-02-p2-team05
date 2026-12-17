@@ -1,1 +1,10 @@
--r apps/server/requirements.txt
+# Vercel 브랜드 웹 배포(api/index.py)가 읽는 의존성입니다. apps/server/requirements.txt와 같게 둡니다.
+# Vercel 파이썬 빌더가 -r(다른 파일 불러오기)을 읽지 못해 직접 적습니다 (2026-12-17, PYTHON_REQUIREMENTS_PARSE_ERROR).
+# 두 파일이 같은지는 apps/server/tests/test_root_requirements.py가 확인합니다.
+fastapi==0.166.0
+uvicorn==0.56.0
+python-dotenv==1.2.4
+httpx==0.29.0
+python-multipart==0.0.34
+pypdf==7.3.1
+pillow==13.0.0
