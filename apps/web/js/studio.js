@@ -272,7 +272,6 @@ function approvePage() {
 function look(name) { // 브랜드 정보는 값을 바꿀 때마다 다시 그리므로 보던 자리를 지킵니다
   floatMenu(false); // 페이지를 옮기면 떠 있는 메뉴를 닫습니다
   const top = name === view && name === "brand" ? $("#full").scrollTop : 0;
-  if (name !== view) closeSide(); // 다른 페이지로 넘어가면 왼쪽 메뉴를 닫습니다
   IN.fromBrand = false;
   if (name === "brand" && view !== "brand" && !routing) IN.brand = ""; // 브랜드 정보는 들어올 때마다 1. 파일 올리기부터 (뒤로 가기는 주소대로, 특정 칸 고치기는 open()이 뒤에 세부 정보로 바꿈)
   view = name; error = ""; render(); $("#full").scrollTop = top;
@@ -471,11 +470,12 @@ function render() {
   ["list", "brand"].includes(screen) ? $("#mine").setAttribute("aria-current", "page") : $("#mine").removeAttribute("aria-current"); // 내 작업실 안에 있으면 위쪽 단추에 표시
   if (screen !== "home") homeLeave();
   const inside = !shared && screen !== "home" && !["about", "signup", "role", "link"].includes(screen); // 왼쪽 메뉴가 있는 작업실 화면 (안경원 화면 포함)
-  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !inside;
+  $("#app").hidden = full; $("#full").hidden = !full; $(".top").hidden = shared; $(".side").hidden = !(inside || (screen === "home" && innerWidth > 820 && !shared)); // 첫 화면에도 카테고리를 둡니다 (가로 화면)
   $("#app").dataset.step = S.step;
   liveSync(); // 편집 화면이 폭을 재기 전에 자리를 정합니다
   $("#join").textContent = "로그인"; $("#join").hidden = inAccount(); $(".side .logout").hidden = true; /* 로그아웃은 업체 정보 안에 있음 (안경원 화면은 위쪽 줄) */ $("#signup-go").hidden = inAccount(); $("#account").hidden = !inAccount(); $("#mine").hidden = !inAccount() && !demo; /* 예시 모드에서도 내 작업실로 갈 수 있게 */
-  if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside) renderSide(screen);
+  if (rt || (screen === "biz" && role() === "shop")) renderRetailSide(screen); else if (inside || !$(".side").hidden) renderSide(screen); // 첫 화면도 카테고리를 채웁니다
+  requestAnimationFrame(paintSide); // 카테고리 배경은 지금 보이는 화면의 배경색을 따릅니다
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
@@ -515,13 +515,24 @@ $(".steps").addEventListener("click", (e) => { const b = e.target.closest("butto
 // 페이지를 옮기거나 창을 줄이거나 본문을 누르거나 Esc를 누르면 닫습니다 (전에는 다시 그릴 때마다 저장된 "열림"으로 다시 열려 본문을 가렸음).
 // 홍보물을 고치는 화면에서는 왼쪽 자리를 편집 도구가 쓰므로, 메뉴가 화면 위에 카드로 떠서 열립니다.
 const onPage = () => document.body.dataset.screen === "page";
-let sideWant = false; // ☰로 연 상태. 저장하지 않습니다
+let sideWant = true; // 왼쪽 메뉴는 늘 펼쳐 둡니다. ☰로 접고 펼칩니다. 저장하지 않습니다
 function closeSide() { sideWant = false; foldSide(true); }
 function foldSide(off) {
   const b = $(".side-tog"), was = document.body.classList.contains("side-off");
   document.body.classList.toggle("side-off", off);
   if (!onPage()) { b.setAttribute("aria-controls", "side-nav"); b.setAttribute("aria-expanded", String(!off)); b.setAttribute("aria-label", off ? "메뉴 펴기" : "메뉴 접기"); b.title = off ? "메뉴 펴기" : "메뉴 접기"; }
   if (was !== off) setTimeout(() => dispatchEvent(new Event("resize")), 240); // 폭이 바뀐 뒤 미리보기 크기를 다시 맞춤
+}
+// 카테고리 배경: 카테고리 바로 오른쪽에 보이는 화면의 배경색을 읽어 같은 색으로 칠합니다. 어두우면 글자를 흰색으로 바꿉니다
+function paintSide() {
+  const side = $(".side");
+  if (!side || side.hidden || onPage()) { if (side) side.style.background = ""; return; }
+  const r = side.getBoundingClientRect(), y = Math.min(150, innerHeight - 1);
+  let el = document.elementFromPoint(r.right + 12, y), bg = "rgb(255, 255, 255)";
+  for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") { bg = c; break; } }
+  const [R, G, B] = (bg.match(/\d+(\.\d+)?/g) || [255, 255, 255]).map(Number);
+  side.style.background = bg;
+  side.classList.toggle("side-dark", 0.299 * R + 0.587 * G + 0.114 * B < 128);
 }
 function syncSide() {
   foldSide(onPage() || !sideWant);
@@ -543,15 +554,13 @@ $(".side-tog").addEventListener("click", () => {
   foldSide(!sideWant);
 });
 document.addEventListener("pointerdown", (e) => { if (!$("#float-menu").hidden && !e.target.closest("#float-menu, .side-tog")) floatMenu(false); });
-// 창을 줄이거나 본문을 누르거나 Esc를 누르면 떠 있는 왼쪽 메뉴를 닫습니다
+// 창을 줄이면 왼쪽 메뉴를 접고, 홍보물 고치기 화면에서 떠 있는 메뉴는 본문을 누르거나 Esc로 닫습니다. 나머지 화면에서는 ☰를 눌러야만 접힙니다.
 const sideOpen = () => innerWidth > 820 && !$(".side").hidden && !document.body.classList.contains("side-off");
 let sideW = innerWidth;
 new ResizeObserver(() => { if (innerWidth < sideW) { if (sideOpen()) closeSide(); floatMenu(false); } sideW = innerWidth; }).observe(document.documentElement);
-document.addEventListener("pointerdown", (e) => { if (sideOpen() && e.target.closest("#full, #app")) closeSide(); });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("#float-menu").hidden) { floatMenu(false); $(".side-tog").focus(); }
-  else if (sideOpen()) { closeSide(); $(".side-tog").focus(); }
 });
 // 위쪽 순서 줄 올리기·내리기 (PC). 올리면 맨 위 검은 띠에 제품 이름, 지금 단계, 진행 막대만 남습니다. 먼저 할 단계를 안내하는 중에는 늘 내려와 있습니다.
 function syncSteps() {

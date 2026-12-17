@@ -280,8 +280,8 @@ function goMake(kind) {
   go(confirmed() && hasMinimum() ? "type" : started(S) && S.step !== "form" ? "info" : "form");
 }
 function renderSide(screen) {
-  const making = !["list", "asks", "mall", "mallbrand", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail", "groups"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
-  $(".side nav").innerHTML = menuHTML(screen);
+  const making = !["home", "list", "asks", "mall", "mallbrand", "brand", "goods", "pages", "cata", "wear", "match", "biz", "sent", "ready", "detail", "groups"].includes(screen), step = { buyer: "page", more: "page", share: "page" }[screen] || screen;
+  $(".side nav").innerHTML = menuHTML(screen, ["work"]); // 카테고리에서는 내 작업실을 뺍니다 (내 작업실은 위쪽 줄에 있음)
   // 끝낸 단계(✓): 다음 단계로 넘어갈 조건을 채운 것
   const done = { form: confirmed() || hasMinimum(), info: confirmed(), type: !!S.kind, page: approved() };
   const items = DB.items.map((p, i) => [p, i]).filter(([p]) => started(p) || p === S), name = (p) => esc(p.a.name || "새 제품");
@@ -1251,4 +1251,4 @@ function retailHTML(screen) {
   ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
-function afterLogin() { if (!authOn) mockIn = true; if (askLink) return look("link"); if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); }
+function afterLogin() { if (!authOn) mockIn = true; if (askLink) return look("link"); if (sMode === "login") { sMode = "signup"; return look("home"); } if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); } // 로그인 화면에서 로그인하면 메인 화면으로

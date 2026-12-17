@@ -22,6 +22,7 @@ const menuIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${
 let menuLogin = false; // "로그인 방법"으로 업체 정보를 연 상태
 // 지금 화면이 어느 메뉴인지. 제품을 적는 단계는 "내 제품", 홍보물부터는 "상세페이지 만들기", 받은 문의·보낸 기록은 내 작업실 안
 const menuAt = (screen) => {
+  if (screen === "home") return ""; // 첫 화면에서는 아무 메뉴도 고르지 않은 상태
   if (screen === "list") { // 내 작업실 안에서 어느 쪽을 보는지
     const o = WS.open;
     return o === "made" ? "made" : o === "goods" ? "goods" : ["asks", "trade"].includes(o) ? "talk-asks" : o === "sent" ? "talk-sent" : o === "talk" ? (talkTab === "asks" ? "talk-asks" : "talk-sent") : "list";
