@@ -424,3 +424,4 @@
 | 2026-12-17 | `so-jung0729` | fix/CI: 안경원 배포를 저장소 밖 복사본에서 실행 | [#446](https://github.com/LLM-Academy/llm-02-p2-team05/pull/446) | [20261217_optical_deploy_isolate.md](conversations/20261217_optical_deploy_isolate.md) |
 | 2026-12-17 | `so-jung0729` | fix/CI: 안경원 배포를 원래 방식으로 되돌림 (#446 취소) | [#447](https://github.com/LLM-Academy/llm-02-p2-team05/pull/447) | [20261217_optical_deploy_revert.md](conversations/20261217_optical_deploy_revert.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 한국어 단일 표시, 착용샷 기획 연동, 카탈로그 흐름 정리 | [#448](https://github.com/LLM-Academy/llm-02-p2-team05/pull/448) | [20261217_catalog_ko_wear.md](conversations/20261217_catalog_ko_wear.md) |
+| 2026-12-17 | `so-jung0729` | feat/웹: 제품 등록 흐름 정리 (단계 안내, 여러 제품 등록, 사진·요약 자동) | [#449](https://github.com/LLM-Academy/llm-02-p2-team05/pull/449) | [20261217_web_product_flow.md](conversations/20261217_web_product_flow.md) |
