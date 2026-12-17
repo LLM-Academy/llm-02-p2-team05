@@ -220,7 +220,7 @@ TREAGENT(`k-1026/TREAGENT`)의 `git-convention.md`를 바탕으로, 이 저장�
 
 - `.github/workflows/deploy-vercel.yml`은 배포하지 않고 AI 서버 테스트만 합니다.
 - Vercel 프로젝트 설정 (1회, 사람이 함): Settings > Git에 이 저장소 연결, Production Branch `main`, Root Directory는 비움(저장소 루트), Framework Preset `Other`, Build/Output/Install 명령은 비움(`vercel.json`이 정함), Ignored Build Step은 `Automatic`. 조직 소유자의 Vercel GitHub 앱 승인이 필요합니다.
-- 안경원 웹(`deploy-optical.yml`)과 관리자 앱(`deploy-admin.yml`)은 지금처럼 Actions에서 Vercel CLI로 올립니다.
+- 안경원 웹과 관리자 앱도 같은 방식(Vercel Git 연동)입니다. GitHub Actions에서 Vercel CLI로 올리던 `deploy-optical.yml`·`deploy-server.yml`과 `deploy-admin.yml`의 배포 단계는 2026-12-17에 지웠습니다 (루트 `vercel.json`의 `functions`를 같이 읽어 안경원 빌드가 계속 실패). 두 프로젝트는 Root Directory를 각각 `apps/optical`, `apps/admin`으로 두고, 빌드 명령은 그 폴더의 `vercel.json`이 정합니다. Settings > General(Build and Deployment)의 "Include files outside the root directory"는 켜 둡니다 (빌드가 `../../.github/scripts/`를 부름).
 - LLM API 키 같은 비밀 값은 Vercel 프로젝트 환경 변수에 넣습니다. 저장소와 `apps/web/` 코드에는 넣지 않습니다. 값을 바꾼 뒤에는 Redeploy해야 적용됩니다.
 - 새 최상위 폴더 `api/`는 Vercel이 서버 함수를 루트의 `api/`에서만 찾아서 둔 것입니다 `[결정 필요]` (팀 확인).
 - 순서: [apps/server/README.md](../apps/server/README.md#배포-vercel)
