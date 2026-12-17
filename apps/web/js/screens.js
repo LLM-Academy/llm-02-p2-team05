@@ -293,7 +293,7 @@ function renderSide(screen) {
   if (innerWidth <= 820) for (const x of document.querySelectorAll(".steps [aria-current], .side [aria-current]")) x.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-/* 내 작업실: 블록 네 개(내 제품, 만든 홍보물, 보낸 기록과 문의, 브랜드 정보). 블록을 누르면 그 내용만 크게 봅니다 (2026-12-15 시안 A). */
+/* 내 작업실: 블록 네 개(내 제품, 만든 홍보물, 브랜드 정보, 보낸 문의 기록). 블록을 누르면 그 내용만 크게 봅니다 (2026-12-15 시안 A). */
 const WS = { tab: "", open: "" }; // tab: 만든 홍보물에서 연 탭(cata, pages, wear), open: 들어간 블록(goods, made, trade)
 const wsHead = (t, n, btn) => `<div class="ws-head"><h2>${t}${n ? ` <small>${n}</small>` : ""}</h2>${btn || ""}</div>`;
 const wsEmpty = (t, btn) => `<div class="ws-empty"><p>${t}</p>${btn}</div>`;
@@ -339,15 +339,15 @@ function wsSent() {
   return `<section class="ws-box" aria-labelledby="ws-sent">${wsHead('<span id="ws-sent">보낸 기록</span>', list.length ? `${list.length}건` : "", list.length ? btn : "")}
     ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", btn)}</section>`;
 }
-const WS_BLOCKS = [["goods", "내 제품", "goods"], ["made", "만든 홍보물", "pages"], ["trade", "보낸 기록과 문의", "asks"], ["brand", "브랜드 정보", "brand"]];
+const WS_BLOCKS = [["goods", "내 제품", "goods"], ["made", "만든 홍보물", "pages"], ["brand", "브랜드 정보", "brand"], ["trade", "보낸 문의 기록", "asks"]];
 function wsSum(list) { // 블록마다 숫자 하나와 한 줄, 눈에 띄게 할지
   const pages = pgAll().length, cat = DB.cat && list.length ? 1 : 0, shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
   const wait = list.filter(([p]) => !confirmed(p) || kvMade(p).some((k) => !kvOk(p, k))).length, sent = sentList(), fresh = newAsks(), left = mustLeft("b").length;
   return {
     goods: [list.length, "개", list.length ? (wait ? `할 일이 있는 제품 ${wait}개` : "모두 정리됨") : "아직 없음"],
-    made: [pages + cat + shots, "개", `상세페이지 ${pages} · 카탈로그 ${cat} · 착용샷 ${shots}`],
+    made: [pages + cat + shots, "개", `카탈로그 ${cat} · 상세페이지 ${pages} · 착용샷 ${shots}`],
     trade: [sent.length, "건 보냄", fresh ? `새 문의 ${fresh}건 · 받은 문의 ${MK.asks.length}건` : `받은 문의 ${MK.asks.length}건`, fresh],
-    brand: [0, "", left ? `필수 ${left}개가 비어 있음` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글"), left],
+    brand: [0, "", left ? `필수 ${left}개가 비어 있음` : esc(DB.site.name || "브랜드 이름, 주 고객층, 소개 글")],
   };
 }
 function wsTile([k, t, ic], s) {
@@ -436,9 +436,8 @@ function makePage(list) {
 }
 // 시안(목 로그인)에서 마지막으로 로그인한 이메일. 새로 고치면 메모리 값은 없어지므로 저장된 값을 씁니다.
 function savedMail() { try { return localStorage.getItem("eyeon-mock-email") || ""; } catch { return ""; } }
-function hello() { // 로그인한 아이디(이메일 앞부분)로 인사합니다. 시안에서는 마지막으로 로그인한 값을 씁니다.
-  const saved = savedMail();
-  const id = USER?.user_metadata?.name || USER?.email?.split("@")[0] || (mockEmail || saved).split("@")[0] || "";
+function hello() { // 인사말의 이름은 담당자 이름(브랜드 정보의 담당자)을 씁니다. 비어 있으면 이름 없이 인사합니다.
+  const id = bGet("person");
   return id ? `${esc(id)} 님, ` : "";
 }
 // 전화번호: 숫자만 받고 000-0000-0000 형식으로 합니다 (입력 중에도, 저장되거나 보일 때도 같은 형식)
@@ -469,28 +468,15 @@ function listHTML() {
     WS.open = "";
   }
   const s = wsSum(list), left = mustLeft("b").length;
-  const brandRows = [["회사명", bGet("site")], ["담당자", bGet("person")], ["연락처", bGet("phone")], ["주 고객층", (DB.brand.target || []).map((v) => TARGETS.find((t) => t[0] === v)?.[1] || v).join(", ")]];
-  const prod = ([p, i]) => withProduct(p, () => `<li><button type="button" class="th-card th-prod" data-mn="open" data-v="${i}" aria-label="${esc(nameOf(p))} 자세히 보기"><span class="th-pic">${productImage("", 480)}</span><b>${esc(nameOf(p))}</b><small>${wsSay(p)}</small></button></li>`);
+  // 다음 할 일 한 줄: 브랜드 정보가 비었으면 그것부터, 아니면 제품이 없을 때 제품 등록 (카드 위치는 시안 4칸 한 줄)
+  const next = left ? `<div class="ws-next"><div><b>다음 할 일: 브랜드 정보 입력</b><p>필수 ${left}개가 비어 있어요. 채우면 제품을 올릴 수 있습니다.</p></div><button type="button" class="ws-btn on" data-do="brand">브랜드 정보 입력</button></div>`
+    : !list.length ? `<div class="ws-next"><div><b>다음 할 일: 제품 등록</b><p>안경 정면 사진 한 장이면 시작할 수 있습니다.</p></div><button type="button" class="ws-btn on" data-do="new">제품 등록하기</button></div>` : "";
   return `<div class="wide ws-home">
     <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
       <button type="button" class="ws-qb" data-sf="new">보내기</button>
     </div></div>
+    ${next}
     <ul class="wv-tiles wv-sum">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul>
-    <section class="ws-card ws-made">
-      <div class="ws-head"><h2>제작물</h2><div class="ws-acts"><button type="button" class="ws-btn on" data-wv="make">제작하러 가기</button></div></div>
-      ${wsMadeTiles(list)}
-      <div class="ws-foot"><button type="button" class="ws-open" data-wv="made">제작물 전체</button></div>
-    </section>
-    <div class="ws-two">
-      <section class="ws-card">
-        <div class="ws-brand-top"><h2>브랜드 정보 ${left ? `<span class="ws-tag">입력 필요</span>` : ""}</h2><button type="button" class="ws-open" data-do="brand">열기</button></div>
-        <dl class="ws-form">${brandRows.map(([k, v]) => `<dt>${k}</dt><dd>${v ? esc(v) : "—"}</dd>`).join("")}</dl>
-      </section>
-      <section class="ws-card">
-        <div class="ws-brand-top"><h2>내 제품 <small class="ws-cnt">${list.length}건</small></h2><button type="button" class="ws-open" data-look="goods">열기</button></div>
-        ${list.length ? `<ul class="th-prods">${list.slice(0, 6).map(prod).join("")}</ul>` : `<p class="ws-line">아직 제품이 없습니다</p>`}
-      </section>
-    </div>
   </div>`;
 }
 document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-ws]"); if (!b) return; WS.tab = b.dataset.ws; render(); document.querySelector(`[data-ws="${WS.tab}"]`)?.focus(); });
