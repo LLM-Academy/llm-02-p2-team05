@@ -315,8 +315,9 @@ function onUser(user) {
   // members 표에서 브랜드 가입 정보를 읽은 뒤 화면을 정합니다. onAuthStateChange 안에서 기다리지 않게 미룹니다.
   const id = USER.id;
   memWait = new Promise((done) => setTimeout(async () => {
-    const m = await loadMem(id);
-    if (USER?.id === id) await cloudLoad(id); // 서버의 작업을 먼저 합친 뒤 화면을 그림
+    if (USER?.id !== id) return done();
+    // 가입 정보와 서버의 작업은 서로 기다릴 이유가 없어 동시에 읽습니다 (예전에는 차례로 읽어 요청 시간이 더해졌음)
+    const [m] = await Promise.all([loadMem(id), cloudLoad(id)]); // 서버의 작업을 먼저 합친 뒤 화면을 그림
     if (USER?.id === id) { MEM = m; userReady(before); }
     done();
   }));

@@ -20,3 +20,6 @@ docs/plan/board/20261208_board_persona_v1.html
 docs/plan/board/20261208_board_journey_v1.html
 docs/plan/board/20261208_board_valuechain_v1.html
 docs/plan/board/20261208_board_painpoint_v1.html
+
+# 12/17 결과물: 설계서 v2 (시스템 아키텍처 · AI · 사용자 흐름 · 화면 · DB · API). 같은 폴더의 pdf는 목차 · 쪽 번호가 있는 인쇄판.
+docs/plan/20261217_design_docs_v2.html
