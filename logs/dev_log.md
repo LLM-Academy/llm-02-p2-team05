@@ -463,3 +463,4 @@
 | 2026-12-17 | `so-jung0729` | docs/리서치: Dalion 모델-안경원 매칭표와 수업용 가상 안경원 추가 | [#485](https://github.com/LLM-Academy/llm-02-p2-team05/pull/485) | [20261217_dalion_shop_match.md](conversations/20261217_dalion_shop_match.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 브랜드·제품 파일 올리기와 세부 정보 화면 정리 | [#487](https://github.com/LLM-Academy/llm-02-p2-team05/pull/487) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |
 | 2026-12-17 | `so-jung0729` | fix/서버: 추천 AI 검수 기준을 종류별로 나누고 코드 검사 보강 | [#488](https://github.com/LLM-Academy/llm-02-p2-team05/pull/488) | [20261217_recommend_review_rules.md](conversations/20261217_recommend_review_rules.md) |
+| 2026-12-17 | `so-jung0729` | fix/시연데이터: Dalion 사진 연결 SQL v2 (바뀐 브랜드 id 폴더) | [#489](https://github.com/LLM-Academy/llm-02-p2-team05/pull/489) | [20261217_dalion_photos_v2.md](conversations/20261217_dalion_photos_v2.md) |

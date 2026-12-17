@@ -7185,3 +7185,17 @@
     - 검수 AI: 줄마다 종류와 `이름 · 값` 근거, 매칭과 같은 연결표, smart 모델, 연락처를 가린 사실
 - 미확인
     - | 3 | 실제 AI로 돌렸을 때 버려지는 줄이 지나치지 않음 | - | 미확인 |
+
+### [#489](https://github.com/LLM-Academy/llm-02-p2-team05/pull/489) fix/시연데이터: Dalion 사진 연결 SQL v2 (바뀐 브랜드 id 폴더)
+
+- `so-jung0729` · `fix/db-dalion-photos-v2` → `dev` · 20:02 병합 · 파일 3개 · +81 −1
+- 대화 기록: [20261217_dalion_photos_v2.md](conversations/20261217_dalion_photos_v2.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Dalion 제품 사진 10장을 `product_images`에 연결하는 SQL의 v2를 추가하고, 데이터 명세가 v2를 실행하라고 가리키게 했습니다. 병합된 `fix/owami-photos-ascii-path`(#305) worktree에 커밋되지 않고 남아 있던 파일을 최신 dev 위로 옮긴 것이고 내용은 그대로입니다.
+
+    **왜 바꿨나**
+    테스트 회원 연결(`db_data_v1_test_brand_accounts`) 뒤 Dalion 브랜드 id가 `2be5bc7f-…`에서 `9700cbd1-…`로 바뀌어, v1의 사진 경로로는 도매몰이 사진을 찾지 못합니다. v2는 새 id 폴더(`product-photos/9700cbd1-…/dalion/`)를 쓰고, 사진이 아직 없으면 실행 중 멈춥니다.
+- 미확인
+    - | 4 | SQL 실행 후 사진 행 10개가 생긴다 | - | 미확인 (실행 안 함) |
