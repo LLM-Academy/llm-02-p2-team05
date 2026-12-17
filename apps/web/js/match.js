@@ -4,6 +4,9 @@
 // AI(서버 shops)는 글로 적은 것만 읽어 needs, see, 이유를 씁니다. needs·see는 안경과 안경원을 잇는 선 하나가 됩니다.
 // DB.match[제품 번호] = { key, ai, said: { 안경원 번호: AI 답 }, srv, at(찾은 때) }. 순위는 저장하지 않고 그릴 때 냅니다. 안경원 이름은 AI에 보내지 않습니다.
 let matchAt = null, matchOpen = "", matchNeed = "", matchBusy = false, matchErr = "", matchTried = ""; // matchTried: 자동으로 찾아 본 입력 키 (같은 입력으로 두 번 자동으로 찾지 않음)
+const MT_PAGED = new URLSearchParams(location.search).get("mtv") === "page"; // 테스트: ?mtv=page 는 5곳씩 쪽 나누기 (기본은 스크롤)
+const MT_SIZE = 5;
+let matchPg = 0;
 const WANT_MATS = [["ti", "티타늄"], ["ac", "아세테이트"], ["metal", "금속"], ["tr", "TR90·울템"]]; // apps/optical/js/auth.js의 고르기 칸과 같은 값
 
 // 안경원이 저장한 값은 다른 사람이 쓴 것이라, 정해진 값만 남깁니다 (모양이 틀리면 화면이 멈추고, 아무 글이나 AI 요청에 섞일 수 있음)
@@ -212,6 +215,14 @@ function matchRowHTML(p, r, at) {
     ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>보낼 홍보물이 아직 없습니다. 만들고 나면 이 안경원에 바로 보낼 수 있게 기억해 둘게요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "상세페이지 승인하러 가기" : "상세페이지 만들기"}</button><button type="button" class="sub" data-sf="tocata" data-i="${i}">카탈로그 만들기</button></div>` : ""}</li>`;
 }
 
+// 그룹 탭 회색 박스: 제목 · 설명 · 선택한 그룹으로 진행 버튼 (안경원 매칭 결과가 있으면 그 수를 씀)
+function matchNextBox(n) {
+  const list = goodsList().map(([p]) => p);
+  const p = list.length ? (list.find((x) => x.id && x.id === matchAt) || (list.includes(S) ? S : list[0])) : null;
+  const got = p && !matchBusy ? matchOf(p) : null;
+  const cnt = got ? `맞는 안경원 ${matchRows(p).filter((r) => r.matched).length}곳` : "선택한 그룹의 안경원";
+  return `<section class="flow-next mt-next" aria-label="다음 단계"><div><b>다음 단계 : 홍보물 만들기</b><span>${cnt}을 기억해 둡니다. 카탈로그는 브랜드 전체 홍보물이고, 상세페이지는 고를 때만 함께 갑니다.</span></div><p class="acts"><button type="button" class="main" data-gp="next"${n ? "" : " disabled"}>선택한 그룹으로 진행</button></p></section>`;
+}
 function matchHTML() {
   const head = `<div class="head"><h1>안경원 그룹·매칭</h1></div>${gmTabs("m")}`, list = goodsList().map(([p]) => p);
   if (!list.length) return `<div class="wide mt">${head}<div class="empty"><h2>매칭할 안경이 없습니다</h2><p>안경을 먼저 등록해 주세요.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
@@ -225,30 +236,33 @@ function matchHTML() {
     matchTried = tryKey;
     setTimeout(() => matchRun(p));
   }
-  const pick = list.length > 1 ? `<label class="mt-pick">다른 안경 고르기<select data-mt-pick>${list.map((x) => `<option value="${mlId(x)}"${x === p ? " selected" : ""}>${esc(nameOf(x))}</option>`).join("")}</select></label>` : "";
+  const pick = list.length > 1 ? `<label class="mt-pick"><span class="mt-arrow" aria-hidden="true">▶</span>다른 안경 고르기<select data-mt-pick>${list.map((x) => `<option value="${mlId(x)}"${x === p ? " selected" : ""}>${esc(nameOf(x))}</option>`).join("")}</select></label>` : "";
   const need = missing.length ? `<div class="mt-need"><p>${missing.join(", ")}을 적으면 매칭할 수 있습니다.</p>${missing.includes("안경 가격대") ? `<button type="button" class="sub" data-item="${DB.items.indexOf(p)}" data-to="info">안경 정보 적기</button>` : ""}${missing.includes("브랜드의 주 고객") ? `<button type="button" class="sub" data-do="brand">브랜드 정보 적기</button>` : ""}</div>` : "";
   const i = DB.items.indexOf(p), onMall = !!p.mall && !p.mall.off;
   // 서버 점수는 EYEON 라인업에 올린 제품만 받습니다 (match_results). 안 올렸으면 올리러 가는 길을 보여 줍니다
   const mall = !demo && !onMall && !missing.length ? `<div class="mt-need" role="status"><p>먼저 EYEON 라인업에 올리면 서버 점수를 받습니다. 올리지 않아도 조건이 맞는 안경원은 볼 수 있습니다.</p><button type="button" class="sub" data-mt="mall" data-v="${i}">EYEON 라인업에 올리러 가기</button></div>` : "";
-  const nav = `<p class="acts mt-nav"><button type="button" class="link" data-item="${i}" data-to="info">← 제품 정보</button></p>`;
   // 다음 단계: 홍보물 만들기 (상세페이지 또는 카탈로그). 만든 홍보물은 매칭된 안경원에 바로 보냅니다
-  const next = got && !matchBusy ? `<section class="flow-next" aria-label="다음에 할 일"><div><b>다음: 홍보물 만들기 → 홍보하기</b><span>맞는 안경원 ${matchRows(p).filter((r) => r.matched).length}곳을 기억해 둡니다. 카탈로그는 브랜드 전체 홍보물이고, 상세페이지는 고를 때만 함께 갑니다.</span></div><p class="acts"><button type="button" class="sub" data-flow="keep" data-sf="tocata" data-i="${i}">카탈로그 만들기</button><button type="button" class="sub" data-flow="keep" data-kv="${i}:optician" data-i="${i}">상세페이지 만들기</button><button type="button" class="main" data-flow="promote" data-keep data-i="${i}">홍보하기</button></p></section>` : "";
   const busy = (text) => `<div class="mt-busy" role="status">${matchPic(p, 240)}<p>${text}</p><span class="mt-prog" aria-hidden="true"><i></i></span></div>`;
   let body = pick ? `<div class="mt-bar">${pick}</div>` : "";
   if (matchBusy) body = busy(got ? "맞는 안경원을 다시 찾고 있어요" : `${name}에 맞는 안경원을 찾고 있어요`);
   else if (marketWaiting()) body = busy("안경원 목록을 불러오고 있어요");
   else if (got) {
     const rows = matchRows(p), when = matchWhen(got.at);
-    body = `<section class="mt-hero">${matchPic(p, 160)}
+    const pages = Math.max(1, Math.ceil(rows.length / MT_SIZE)); matchPg = Math.min(matchPg, pages - 1);
+    const off = MT_PAGED ? matchPg * MT_SIZE : 0, shown = MT_PAGED ? rows.slice(off, off + MT_SIZE) : rows;
+    const pager = MT_PAGED && pages > 1 ? `<nav class="mt-pager" aria-label="안경원 쪽 나누기"><button type="button" class="sub" data-mt="pg" data-v="${matchPg - 1}"${matchPg ? "" : " disabled"}>이전</button><span>${matchPg + 1} / ${pages} 쪽 · ${off + 1}–${off + shown.length}곳</span><button type="button" class="sub" data-mt="pg" data-v="${matchPg + 1}"${matchPg < pages - 1 ? "" : " disabled"}>다음</button></nav>` : "";
+    const listHTML = `<div class="mt-scroll"><ul class="mt-list">${shown.map((r, i) => matchRowHTML(p, r, off + i)).join("")}</ul></div>${pager}`;
+    body = `<section class="mt-hero">
         <div class="mt-hero-t"><h2>${name}, 이 안경원들부터 제안해 보세요</h2><p>안경원마다 찾는 안경이 달라요. AI가 이 안경을 찾는 곳을 미리 골라 뒀어요.</p>${pick}</div>
-        <div class="mt-hero-r"><button type="button" class="sub" data-mt="run"${missing.length ? " disabled" : ""}>↻ 다시 찾기</button>${when ? `<small>${esc(when)}에 찾음</small>` : ""}</div></section>
+      </section>
       ${matchErr ? `<p class="bf-err" role="alert">${esc(matchErr)}</p>` : ""}${got.ai ? "" : `<p class="bf-hint">AI 없이 찾은 결과입니다. 안경원이 글로 적은 것은 반영하지 않았습니다.</p>`}
-      <p class="mt-sum">전체 ${rows.length}곳 <span>잘 맞는 순서입니다</span><em>제안 메일은 AI가 써 두고, 보내기 전에 보여 드려요</em></p>
-      <div class="mt-scroll"><ul class="mt-list">${rows.map((r, at) => matchRowHTML(p, r, at)).join("")}</ul></div>`;
+      <div class="mt-list-head"><h3 class="mt-list-h">안경원 목록</h3><div class="mt-run"><button type="button" class="sub" data-mt="run"${missing.length ? " disabled" : ""}>↻ 다시 찾기</button>${when ? `<small>${esc(when)}에 찾음</small>` : ""}</div></div>
+      <p class="mt-sum">전체 ${rows.length}곳</p>
+      ${listHTML}`;
     if (matchOpen) setTimeout(matchPlace);
   }
   return `<div class="wide mt">${head}${pfBackHTML()}${fake ? `<p class="tip">지금 나오는 안경원은 예시이며 실제 업체가 아닙니다.</p>` : ""}
-    ${nav}${need}${next}${mall}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
+    ${need}${mall}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -257,7 +271,8 @@ document.addEventListener("click", (e) => {
   if (matchOpen && view === "match" && !e.target.closest?.(".mt-why") && b?.dataset.mt !== "why") { matchOpen = ""; matchPaint(); }
   if (!b || b.disabled) return;
   const { mt, v } = b.dataset, p = DB.items.find((x) => x.id === matchAt);
-  if (mt === "go") { matchAt = v || null; matchOpen = matchNeed = matchErr = ""; return look("match"); }
+  if (mt === "go") { matchAt = v || null; matchOpen = matchNeed = matchErr = ""; matchPg = 0; return look("match"); }
+  if (mt === "pg") { matchPg = Number(v); return render(); }
   if (mt === "goods") { DB.at = Number(v); S = DB.items[DB.at]; return go("info"); }
   if (mt === "mall") { DB.at = Number(v); S = DB.items[DB.at]; return look("mall"); }
   if (mt === "close") return matchShut();

@@ -39,7 +39,7 @@ function gpPick() {
     <div class="gp-stats">${gpStat("업데이트 주기", d.cycle, { go: "cycle", text: "변경" })}${gpStat("이번 주 새 안경원", `${d.fresh}곳 추가`)}${d.moved ? gpStat("그룹 변경 안내", `${d.moved}곳 이동 예정`, { go: "c", text: "확인하기", hot: true }) : gpStat("그룹 변경 안내", "변경 사항 없음")}</div>
     <div class="gp-hd"><h2>브랜드 맞춤 안경원 그룹</h2><p>성향이 비슷한 안경원끼리 모았습니다.</p></div>
     <ul class="gp-grid">${d.groups.map(gpCard).join("")}</ul>
-    <div class="kd-bar"><p><b>${sel.length}개 그룹</b> · 안경원 <b>${shops}곳</b> 선택</p><p class="acts"><button type="button" class="main" data-gp="next"${sel.length ? "" : " disabled"}>선택한 그룹으로 진행</button></p></div>`;
+    <div class="kd-bar"><p><b>${sel.length}개 그룹</b> · 안경원 <b>${shops}곳</b> 선택</p></div>${matchNextBox(sel.length)}`;
 }
 function gpChange() {
   const d = GP_DEMO;
@@ -60,13 +60,13 @@ function gpSent() {
     <ul class="gp-tbl"><li class="hd"><span>제품</span><span>안경원</span><span>보낸 날</span><span>그룹</span></li>${d.sent.map(row).join("")}</ul>`;
 }
 // 그룹을 만드는 것도, 그 그룹에 맞는 안경원을 찾는 것도 같은 일이라 한 화면의 탭으로 둡니다 (AI 안경원 매칭 match.js 포함)
-const gmTabs = (at) => `<nav class="gp-tabs" aria-label="안경원 그룹과 매칭">${[["g", "그룹"], ["m", "안경원 매칭"], ["c", "그룹 변경"], ["h", "보낸 기록"]].map(([k, t]) => `<button type="button" data-gm="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
+const gmTabs = (at) => `<nav class="gp-tabs" aria-label="안경원 그룹과 매칭">${[["g", "그룹"], ["m", "안경원 매칭"], ["c", "그룹 변경"]].map(([k, t]) => `<button type="button" data-gm="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 function groupsHTML() {
   if (!demo) return gsHTML();
-  const tabs = [["g", "그룹"], ["c", "그룹 변경"], ["h", "보낸 기록"]];
+  const tabs = [["g", "그룹"], ["c", "그룹 변경"]];
   const at = tabs.some(([k]) => k === gp.at) ? gp.at : "g";
   // 제목은 맨 위(다른 화면과 같은 자리), 세부 탭은 제목 아래에 둡니다
-  const view = { g: gpPick, c: gpChange, h: gpSent }[at](), cut = view.indexOf("</h1></div>") + "</h1></div>".length;
+  const view = { g: gpPick, c: gpChange }[at](), cut = view.indexOf("</h1></div>") + "</h1></div>".length;
   return `<div class="wide gp">${view.slice(0, cut)}${gmTabs(at)}${view.slice(cut)}</div>`;
 }
 
@@ -85,9 +85,9 @@ document.addEventListener("click", (e) => {
   if (k === "tip") { gp.tip = gp.tip === v ? null : v; return render(); }
   gp.tip = null;
   if (k === "pick") { gp.pick.has(v) ? gp.pick.delete(v) : gp.pick.add(v); return render(); }
-  if (["g", "c", "h"].includes(k)) { gp.at = k; render(); return $("#full").scrollTo?.(0, 0); }
+  if (["g", "c"].includes(k)) { gp.at = k; render(); return $("#full").scrollTo?.(0, 0); }
   if (k === "apply") { GP_DEMO.moved = 0; gp.at = "g"; return render(); }
-  if (k === "next") return sfOpen(); // 예시 보기에서는 지금 보내기 순서로만 이어집니다
+  if (k === "next") return look("cata"); // 예시 보기: 선택한 그룹으로 카탈로그 제작 화면을 엽니다
   if (k === "cycle") { gp.cyc = !gp.cyc; return render(); }
   if (k === "cyc") { GP_DEMO.cycle = v; gp.cyc = false; return render(); }
 });
@@ -136,12 +136,12 @@ function gsShell(inner, at) { // 탭은 제목 아래
 }
 const gsEmpty = (title, text, btn) => `<div class="gp-empty" role="status"><h2>${title}</h2><p>${text}</p>${btn || ""}</div>`;
 function gsHTML() {
-  const at = ["g", "c", "h"].includes(gp.at) ? gp.at : "g";
+  const at = ["g", "c"].includes(gp.at) ? gp.at : "g";
   if (!gsOk()) return gsShell(gsEmpty("로그인이 필요합니다", "브랜드 계정으로 로그인하면 내 브랜드의 안경원 그룹을 볼 수 있어요. 지금 보이는 것은 없습니다.", `<p class="acts"><button type="button" class="main" data-gp="login">로그인하기</button></p>`), at);
   if (GS.uid !== USER.id || GS.st === "idle") { queueMicrotask(() => gsLoad(true)); return gsShell(`<p class="gp-note" role="status">그룹을 불러오는 중입니다.</p>`, at); }
   if (GS.st === "load") return gsShell(`<p class="gp-note" role="status">그룹을 불러오는 중입니다.</p>`, at);
   if (GS.st === "err") return gsShell(gsEmpty("그룹을 불러오지 못했습니다", esc(GS.err) + " AI 서버가 켜져 있는지 확인한 뒤 다시 불러와 주세요.", `<p class="acts"><button type="button" class="main" data-gp="reload">다시 불러오기</button></p>`), at);
-  return gsShell({ g: gsPick, c: gsChange, h: gsSent }[at](), at);
+  return gsShell({ g: gsPick, c: gsChange }[at](), at);
 }
 function gsStat(label, value, act) { // 기존 gpStat과 같은 모양, 주기 목록만 실제 값
   return `<div class="gp-st${act?.hot ? " hot" : ""}"><div><small>${label}</small><strong>${value}</strong></div>${act ? `<button type="button" class="${act.hot ? "sub" : "link"}" data-gp="${act.go}"${act.go === "cycle" ? ` aria-expanded="${gp.cyc}"` : ""}${GS.busy ? " disabled" : ""}>${act.text}</button>` : ""}${act?.go === "cycle" && gp.cyc ? `<ul class="gp-cyc">${Object.entries(GS_CYC).map(([k, c]) => `<li><button type="button" data-gp="cyc" data-v="${k}" aria-pressed="${k === GS.cadence}">${c}</button></li>`).join("")}</ul>` : ""}</div>`;
@@ -199,7 +199,7 @@ function gsClick(k, v) {
   if (k === "reload") { GS.st = "idle"; return render(); }
   if (k === "sentreload") { GS.sent = null; GS.sentErr = ""; return render(); }
   if (k === "pick") { GS.pick.has(v) ? GS.pick.delete(v) : GS.pick.add(v); return render(); }
-  if (["g", "c", "h"].includes(k)) { gp.at = k; render(); return $("#full").scrollTo?.(0, 0); }
+  if (["g", "c"].includes(k)) { gp.at = k; render(); return $("#full").scrollTo?.(0, 0); }
   if (k === "cycle") { gp.cyc = !gp.cyc; return render(); }
   if (k === "cyc") { gp.cyc = false; return gsRun("주기를 저장하는 중", async () => { const out = await gsPost("settings", { cadence: v }); GS.cadence = out.cadence || v; GS.msg = `업데이트 주기를 ‘${GS_CYC[GS.cadence]}’(으)로 바꿨습니다.`; }); }
   if (k === "regroup") return gsRun("AI가 안경원을 다시 묶는 중 (30초쯤 걸립니다)", async () => { GS.cmp = await gsPost("regroup"); GS.suggested = { id: GS.cmp.set_id, version: GS.cmp.version }; gp.at = "c"; });
