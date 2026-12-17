@@ -527,13 +527,16 @@ function foldSide(off) {
 function paintSide() {
   const side = $(".side");
   if (!side || side.hidden || onPage()) { if (side) side.style.background = ""; return; }
-  const r = side.getBoundingClientRect(), y = Math.min(150, innerHeight - 1);
+  if (document.body.dataset.screen === "home") { side.style.background = "#040404"; side.classList.add("side-dark"); return; } // 메인 화면은 첫 메인 화면의 검정으로 고정 (스크롤해도 바뀌지 않음)
+  const r = side.getBoundingClientRect(), top = $(".top"), under = top && !top.hidden ? top.getBoundingClientRect().bottom : 0; // 위쪽 띠 아래의 화면 색을 읽습니다
+  const y = Math.min(under + 40, innerHeight - 1);
   let el = document.elementFromPoint(r.right + 12, y), bg = "rgb(255, 255, 255)";
   for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") { bg = c; break; } }
   const [R, G, B] = (bg.match(/\d+(\.\d+)?/g) || [255, 255, 255]).map(Number);
   side.style.background = bg;
   side.classList.toggle("side-dark", 0.299 * R + 0.587 * G + 0.114 * B < 128);
 }
+addEventListener("scroll", () => requestAnimationFrame(paintSide), { capture: true, passive: true }); // 아래로 내리면 그 자리의 배경색으로 다시 맞춤
 function syncSide() {
   foldSide(onPage() || !sideWant);
   floatMenu(onPage() && !$("#float-menu").hidden);
