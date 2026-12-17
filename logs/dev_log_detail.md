@@ -7051,3 +7051,17 @@
     배포 사이트에서 카탈로그의 글·착용 사진·디자인이 모두 실패했습니다. Vercel 로그와 Supabase `ai_calls`를 보니 Gemini 호출이 전부 `400 API key not valid`로 끝났습니다 (2026-12-17 09시(KST)부터 성공 0건). 착용 사진은 그림은 만들어졌지만, 원본과 같은지 보는 Gemini 확인이 실패해서 넣지 않았습니다. 그래서 유료 Claude로 바꾸기로 했습니다.
 - 미확인
     - | 5 | 배포 사이트에서 카탈로그 글·디자인이 만들어진다 | 병합·배포 뒤 Vercel에서 시험 | 미확인 |
+
+### [#479](https://github.com/LLM-Academy/llm-02-p2-team05/pull/479) fix/서버: Claude는 상세페이지·카탈로그 제작에만 쓰고 나머지는 Gemini로
+
+- `so-jung0729` · `fix/server-claude-promo-only` → `dev` · 17:55 병합 · 파일 5개 · +60 −16
+- 대화 기록: [20261217_server_claude_promo_only.md](conversations/20261217_server_claude_promo_only.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    Claude는 상세페이지·카탈로그 제작에만 쓰고, 나머지 글 AI는 모두 Gemini로 돌렸습니다. `llm.py`의 `CLAUDE_TASKS`에 든 일만 Claude로 갑니다: `copy`, `design`, `design_fresh`, `design_pick`, `catalog`, `catalog_fresh`, `promo_plan`, `promo_director`, `promo_critic`, `wearing_plan`, `wearing_check`.
+
+    **왜 바꿨나**
+    #478은 `LLM_PROVIDERS=claude`이면 모든 글 AI를 Claude로 보냈습니다. 유료 호출을 제작 일로만 줄이자는 결정에 따라 바꿨습니다. 이제 `LLM_PROVIDERS`는 읽지 않습니다. `ANTHROPIC_API_KEY`가 없으면 제작 일도 Gemini로 갑니다.
+- 미확인
+    - | 3 | 배포 사이트에서 카탈로그·상세페이지가 Claude로 만들어진다 | 배포 뒤 `ai_calls`의 provider 확인 | 미확인 |
