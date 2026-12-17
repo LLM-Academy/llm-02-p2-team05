@@ -304,10 +304,15 @@ function wsNext(p, i) { // 제품마다 다음에 할 일 하나
   if (!sfEver(p)) return `<button type="button" class="main" data-kv-send="${i}">판매처에 보내기</button>`;
   return `<button type="button" class="sub" data-mn="open" data-v="${i}">자세히 보기</button>`;
 }
+const wsSay = (p) => { const w = kvMade(p).filter((k) => !kvOk(p, k)).length; return !confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : w ? `상세페이지 ${w}장을 확인해 주세요` : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄"; };
+// 목록용 미리보기 조각 (내 작업실 첫 화면·보낸 제작물에서 같이 씁니다). 모두 inert라 누르면 감싼 단추가 받습니다.
+const thBook = () => { try { return `<div class="th-book" inert aria-hidden="true"><div class="cat-page look-${catNow().look}${catNow().web?.colors ? " tint" : ""}"${catWebStyle()}>${catPages()[0][2]}</div></div>`; } catch { return ""; } };
+const thShot = (src) => `<img src="${src}" alt="" loading="lazy">`;
+// 착용샷 모음: 사진함(DB.shots)과 제품마다 만든 AI 사진
+const wsShots = (list) => [...(DB.shots || []).map((src) => ({ src, at: `data-look="wear"`, name: "" })), ...list.flatMap(([p, i]) => p.extra.filter((x) => x.ai).map((x) => ({ src: x.src, at: `data-mn="open" data-v="${i}"`, name: nameOf(p) })))];
 function wsGoods(list) {
   const add = (c) => `<button type="button" class="${c}" data-do="new">제품 등록하기</button>`; // 목록이 있으면 선 단추로 낮춰, 짙은 단추는 줄마다 할 일 하나만
-  const say = (p) => { const w = kvMade(p).filter((k) => !kvOk(p, k)).length; return !confirmed(p) ? "정보를 마저 적어 주세요" : !kvMade(p).length ? "상세페이지가 아직 없습니다" : w ? `상세페이지 ${w}장을 확인해 주세요` : sfEver(p) ? "판매처에 보냄" : "승인함, 아직 안 보냄"; };
-  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("", 480)}</div><div class="ws-gt"><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${say(p)}</small></div>${wsNext(p, i)}</li>`);
+  const row = ([p, i]) => withProduct(p, () => `<li><div class="mn-pic">${productImage("", 480)}</div><div class="ws-gt"><button type="button" class="ws-name" data-mn="open" data-v="${i}">${esc(nameOf(p))}</button><small>${wsSay(p)}</small></div>${wsNext(p, i)}</li>`);
   return `<section class="ws-box ws-g" aria-labelledby="ws-goods">${wsHead('<span id="ws-goods">내 제품</span>', list.length ? `${list.length}개` : "", list.length ? add("sub") : "")}
     ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add("main"))}</section>`;
 }
@@ -315,7 +320,7 @@ function wsMade(list) {
   const pages = pgAll(), cat = !!DB.cat && list.length > 0;
   if (PG.kind && !pages.some((x) => x.k === PG.kind)) PG.kind = "";
   const shown = pages.filter((x) => !PG.kind || x.k === PG.kind).sort(PG_SORT[PG.sort][1]); // 판매처로 거르고 정렬 (단추는 page_list.js의 pgToolsHTML)
-  const shots = [...(DB.shots || []).map((src) => ({ src, at: `data-look="wear"` })), ...list.flatMap(([p, i]) => p.extra.filter((x) => x.ai).map((x) => ({ src: x.src, at: `data-mn="open" data-v="${i}"`, name: nameOf(p) })))];
+  const shots = wsShots(list);
   const tabs = [["cata", "카탈로그", cat ? 1 : 0], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
   if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
   const mk = { cata: `<button type="button" class="main" data-look="cata">${cat ? "카탈로그 고치기" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
@@ -345,7 +350,7 @@ function wsSum(list) { // 블록마다 숫자 하나와 한 줄, 눈에 띄게 �
   };
 }
 function wsTile([k, t, ic], s) {
-  const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : `data-wv="${k}"`;
+  const [n, unit, line, hot] = s[k], at = k === "brand" ? 'data-do="brand"' : k === "goods" ? 'data-look="goods"' : `data-wv="${k}"`;
   return `<li><button type="button" class="wv-tile${hot ? " hot" : ""}" ${at}><span class="wv-ic">${menuIcon(ic)}</span><b>${t}</b>${k === "brand" ? "" : `<strong>${n}<small>${unit}</small></strong>`}<span class="wv-line">${line}</span><span class="wv-go" aria-hidden="true">→</span></button></li>`;
 }
 let mkKind = "pages", mkPick = -1, mkQ = "", mkPg = 1; // 제작하기 화면: 종류, 고른 제품, 검색어, 쪽 번호
@@ -374,13 +379,46 @@ function talkPage() {
 }
 function talkBody() { return talkTab === "asks" ? askBody() : talkTab === "promo" && typeof promoHTML === "function" ? promoHTML() : talkTab === "sales" && typeof salesHTML === "function" ? salesHTML() : sentBody(); }
 function sentGallery() { return `${wsHead("보낸 제작물")}${sentBody()}`; }
+/* 보낸 제작물: 카드마다 미리보기, 누르면 어떻게 보냈는지 */
+let sentOpen = ""; // 자세히 보는 기록 (sentKey)
+const sentKey = (x) => `${x.shop}|${x.day}`;
+const sentItem = (g) => DB.items.find((p) => p.id === g.id);
+function sentPic(x) { // 보낸 상세페이지 첫 장. 제품이 없어졌으면 제품 사진, 그것도 없으면 이름만
+  const p = x.goods.map(sentItem).find(Boolean), k = x.kind;
+  if (p && k && kvHas(p, k)) return pgSheet({ p, k });
+  if (p) return `<span class="mn-pic sg-prod">${withProduct(p, () => productImage("", 480))}</span>`;
+  return `<span class="sg-none">${esc(x.goods[0]?.name || "제품")}</span>`;
+}
 function sentBody() {
   const list = sentList();
   if (!list.length) return wsEmpty("상세페이지를 승인한 뒤 안경원에 보내면 여기에 남습니다.", "");
+  const open = sentOpen && list.find((x) => sentKey(x) === sentOpen);
+  if (open) return sentDetail(open);
+  sentOpen = "";
   return `<ul class="sg-grid">${list.map((x) => {
-    const ids = x.goods.map((g) => g.id), n = MK.asks.filter((y) => y.replied_at && y.shop_id === x.shop && ids.includes(y.item_key)).length;
-    return `<li class="sg-card"><div class="sg-img">${n ? `<span class="sg-badge" aria-label="답장 ${n}개">${n}</span>` : ""}</div><b>${x.goods.map((g) => esc(g.name)).join(", ")}</b><small>${esc(x.name)} · ${dayText(x.day)}</small></li>`;
+    const ids = x.goods.map((g) => g.id), n = MK.asks.filter((y) => y.replied_at && y.shop_id === x.shop && ids.includes(y.item_key)).length, names = x.goods.map((g) => esc(g.name)).join(", ");
+    return `<li class="sg-card"><button type="button" class="sg-open" data-sent="${esc(sentKey(x))}" aria-label="${esc(x.name)}에 보낸 ${names} 내용 보기"><span class="sg-img">${n ? `<span class="sg-badge" aria-label="답장 ${n}개">${n}</span>` : ""}${sentPic(x)}</span><b>${names}</b><small>${esc(x.name)} · ${dayText(x.day)}</small></button></li>`;
   }).join("")}</ul>`;
+}
+// 이 기록에 남은 보낸 글: 보낼 때 저장한 글, 없으면 안경원 웹에 올라간 글
+const sentMsg = (x) => x.msg || MK.sent.find((y) => y.shop_id === x.shop && y.message && x.goods.some((g) => g.id === y.item_key))?.message || "";
+function sentDetail(x) {
+  const ids = x.goods.map((g) => g.id), has = (l) => l.some((y) => y.shop_id === x.shop && ids.includes(y.item_key));
+  const asked = has(MK.asks), seen = has(MK.sent.filter((y) => y.seen_at)), msg = sentMsg(x), when = new Date(x.day);
+  const at = isNaN(when) ? "" : when.toLocaleString("ko-KR", { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const how = x.send ? "안경원 웹의 '받은 제안'에 올렸습니다" : "직접 보내는 곳이라 글과 파일을 받아 보냈습니다";
+  const row = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : "");
+  const pages = x.goods.map((g) => { const p = sentItem(g); return p && x.kind && kvHas(p, x.kind) ? `<li><button type="button" class="th-card" data-kv="${DB.items.indexOf(p)}:${x.kind}" aria-label="${esc(g.name)} 상세페이지 보기"><span class="th-pic">${pgSheet({ p, k: x.kind })}</span><b>${esc(g.name)}</b><small>${kvName(x.kind)}용 상세페이지</small></button></li>` : `<li><span class="th-card"><span class="th-pic th-gone"><span>${esc(g.name)}</span></span><b>${esc(g.name)}</b><small>제품이 지워져 미리보기가 없습니다</small></span></li>`; });
+  const cat = x.cat ?? /카탈로그/.test(x.files || "");
+  const catLi = cat && DB.cat && goodsList().length ? `<li><button type="button" class="th-card" data-look="cata" aria-label="카탈로그 보기"><span class="th-pic">${thBook()}</span><b>카탈로그</b><small>${esc(DB.site.name || "우리 브랜드")} 카탈로그</small></button></li>` : "";
+  const mail = x.mail?.html ? `<section class="sd-sec"><h3>보낸 메일</h3><p class="sd-subj"><span>제목</span>${esc(x.mail.subject || "")}</p>${x.to ? `<p class="sd-subj"><span>받는 사람</span>${esc(x.to)}</p>` : ""}<div class="sd-mail" inert>${sfClean(x.mail.html)}</div></section>` : "";
+  return `<div class="sd"><button type="button" class="link sd-back" data-sent="">← 보낸 제작물</button>
+    <div class="head"><h1>${esc(x.name)}에 보낸 제작물</h1><span class="state${asked ? " share" : ""}">${asked ? "문의 옴" : x.send ? (seen ? "제안을 봄" : "보냄") : "직접 보냄"}</span></div>
+    <dl class="sd-facts">${row("보낸 때", at)}${row("보낸 방법", how)}${row("보낸 곳", `${esc(x.name)}${x.grp ? ` <small>보낼 당시 그룹: ${esc(x.grp)}</small>` : ""}`)}${row("보낸 것", esc(x.files || ""))}${row("제품", x.goods.map((g) => esc(g.name)).join(", "))}</dl>
+    <section class="sd-sec"><h3>보낸 글</h3>${msg ? `<p class="sd-text">${esc(msg)}</p>` : `<p class="sd-none">이 기능이 생기기 전에 보낸 기록이라 보낸 글이 남아 있지 않습니다.</p>`}</section>
+    ${mail}
+    <section class="sd-sec"><h3>함께 보낸 파일</h3>${pages.length || catLi ? `<ul class="th-tiles sd-files">${pages.join("")}${catLi}</ul><p class="sd-none">미리보기는 지금 저장된 내용입니다. 보낸 뒤 고쳤다면 보낸 것과 다를 수 있습니다.</p>` : `<p class="sd-none">${x.send ? "상세페이지 링크가 글에 담겨 갔습니다." : "남은 파일이 없습니다."}</p>`}</section>
+    ${asked ? `<p class="acts"><button type="button" class="main" data-wv="asks">받은 문의 보기</button></p>` : ""}</div>`;
 }
 function makePage(list) {
   const kinds = [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]];
@@ -410,6 +448,18 @@ document.addEventListener("input", (e) => {
   const f = fmtPhone(t.value);
   if (t.value !== f) t.value = f;
 });
+// 첫 화면의 제작물 칸: 카탈로그, 최근 상세페이지, 착용샷을 실제 미리보기로. 모자라면 빈 칸이 아니라 "만들러 가기" 칸으로 채웁니다.
+function wsMadeTiles(list) {
+  const pages = pgAll().sort(PG_SORT.new[1]), cat = !!DB.cat && list.length > 0, shots = wsShots(list), site = esc(DB.site.name || "우리 브랜드");
+  const card = (pic, name, line, at, label) => `<li><button type="button" class="th-card" ${at} aria-label="${label}"><span class="th-pic">${pic}</span><b>${name}</b><small>${line}</small></button></li>`;
+  const page = (x) => card(pgSheet(x), esc(x.name), `상세페이지 · ${x.shop} · ${pgState(x)}${x.day ? ` · ${dayText(x.day)}` : ""}`, `data-kv="${x.id}"`, `${esc(x.name)} 상세페이지 ${x.ok ? "보기" : "확인하고 승인하기"}`);
+  const book = () => card(thBook(), `${site} 카탈로그`, `카탈로그 · 제품 ${catItems().length}개${DB.cat.saved ? ` · ${dayText(DB.cat.saved)} 저장` : ""}`, 'data-look="cata"', "카탈로그 보고 고치기");
+  const shot = (x, n) => card(thShot(x.src), esc(x.name || "사진함"), `착용샷${shots.length > 1 ? ` ${n + 1}` : ""}`, x.at, `${x.name ? esc(x.name) : "사진함"} 착용샷 보기`);
+  const have = [cat && book(), pages[0] && page(pages[0]), shots[0] && shot(shots[0], 0), ...pages.slice(1).map(page), ...shots.slice(1).map(shot)].filter(Boolean).slice(0, 4);
+  const miss = [!cat && ["카탈로그", list.length ? "카탈로그 만들기" : "제품을 먼저 등록하세요"], !pages.length && ["상세페이지", "상세페이지 만들기"], !shots.length && ["착용샷", "착용샷 만들기"]].filter(Boolean);
+  while (have.length < 4) { const [t, go] = miss.shift() || ["제작물", "제작하러 가기"]; have.push(`<li><button type="button" class="th-card th-none" data-wv="make"><span class="th-pic"><span class="th-plus" aria-hidden="true">+</span></span><b>${t} 아직 없음</b><small>${go}</small></button></li>`); }
+  return `<ul class="th-tiles">${have.join("")}</ul>`;
+}
 function listHTML() {
   const list = goodsList();
   if (WS.open) {
@@ -417,20 +467,17 @@ function listHTML() {
     if (area) return `<div class="wide ws ws-in">${area()}</div>`;
     WS.open = "";
   }
-  const s = wsSum(list), fresh = newAsks(), left = mustLeft("b").length;
-  const talkTotal = fresh + MK.asks.filter((x) => x.replied_at).length; // 안경원 소통 배지: 새 문의 + 답장 총합
-  const shots = (DB.shots || []).length + list.reduce((n, [p]) => n + p.extra.filter((x) => x.ai).length, 0);
-  const tiles = [DB.cat && list.length ? `${esc(DB.site.name || "우리 브랜드")} 카탈로그` : null, pgAll()[0] ? `상세페이지 · ${esc(pgAll()[0].name)}` : null, shots ? "착용샷 있음" : null].filter(Boolean);
-  while (tiles.length < 4) tiles.push("아직 없음");
+  const s = wsSum(list), left = mustLeft("b").length;
   const brandRows = [["회사명", bGet("site")], ["담당자", bGet("person")], ["연락처", bGet("phone")], ["주 고객층", (DB.brand.target || []).map((v) => TARGETS.find((t) => t[0] === v)?.[1] || v).join(", ")]];
+  const prod = ([p, i]) => withProduct(p, () => `<li><button type="button" class="th-card th-prod" data-mn="open" data-v="${i}" aria-label="${esc(nameOf(p))} 자세히 보기"><span class="th-pic">${productImage("", 480)}</span><b>${esc(nameOf(p))}</b><small>${wsSay(p)}</small></button></li>`);
   return `<div class="wide ws-home">
     <div class="ws-top"><h1>${hello()}안녕하세요</h1><div class="ws-quick">
-      <button type="button" class="ws-qb" data-wv="talk">안경원 소통${talkTotal ? ` <b class="ws-badge" aria-label="새 문의와 답장 ${talkTotal}건">${talkTotal}</b>` : ""}</button>
       <button type="button" class="ws-qb" data-sf="new">보내기</button>
     </div></div>
+    <ul class="wv-tiles wv-sum">${WS_BLOCKS.map((b) => wsTile(b, s)).join("")}</ul>
     <section class="ws-card ws-made">
       <div class="ws-head"><h2>제작물</h2><div class="ws-acts"><button type="button" class="ws-btn on" data-wv="make">제작하러 가기</button></div></div>
-      <div class="ws-tiles">${tiles.map((t) => `<div class="ws-th">${t}</div>`).join("")}</div>
+      ${wsMadeTiles(list)}
       <div class="ws-foot"><button type="button" class="ws-open" data-wv="made">제작물 전체</button></div>
     </section>
     <div class="ws-two">
@@ -439,8 +486,8 @@ function listHTML() {
         <dl class="ws-form">${brandRows.map(([k, v]) => `<dt>${k}</dt><dd>${v ? esc(v) : "—"}</dd>`).join("")}</dl>
       </section>
       <section class="ws-card">
-        <div class="ws-brand-top"><h2>내 제품 <small class="ws-cnt">${list.length}건</small></h2><button type="button" class="ws-open" data-wv="goods">열기</button></div>
-        <div class="ws-thumbs">${list.slice(0, 6).map(([p]) => `<div class="ws-th">${esc(nameOf(p))}</div>`).join("") || `<p class="ws-line">아직 제품이 없습니다</p>`}</div>
+        <div class="ws-brand-top"><h2>내 제품 <small class="ws-cnt">${list.length}건</small></h2><button type="button" class="ws-open" data-look="goods">열기</button></div>
+        ${list.length ? `<ul class="th-prods">${list.slice(0, 6).map(prod).join("")}</ul>` : `<p class="ws-line">아직 제품이 없습니다</p>`}
       </section>
     </div>
   </div>`;
@@ -452,10 +499,16 @@ document.addEventListener("click", (e) => { // 블록에 들어가고 나오기
   WS.open = b.dataset.wv; if (b.dataset.tab) WS.tab = b.dataset.tab;
   if (view === "list") { render(); $("#full").scrollTop = 0; }
 });
-document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; }, true);
+document.addEventListener("click", (e) => { if (e.target.closest?.('[data-mg], #mine')) { sentOpen = ""; if (e.target.closest?.('[data-mg="list"], #mine')) WS.open = ""; } }, true);
+document.addEventListener("click", (e) => { // 보낸 제작물을 열고 닫기 (보낸 기록 화면에서 눌러도 여기로 옵니다)
+  const b = e.target.closest?.("[data-sent]");
+  if (!b) return;
+  sentOpen = b.dataset.sent; talkTab = "sent"; WS.open = "sent";
+  if (view === "list") { render(); $("#full").scrollTop = 0; } else look("list");
+});
 document.addEventListener("click", (e) => {
   const tk = e.target.closest?.("[data-talk]");
-  if (tk) { talkTab = tk.dataset.talk; render(); return; }
+  if (tk) { talkTab = tk.dataset.talk; sentOpen = ""; render(); return; }
   const k = e.target.closest?.("[data-askkind]");
   if (k) { askKind = k.dataset.askkind; askShopId = ""; askOpen = ""; render(); return; }
   const sh = e.target.closest?.("[data-askshop]");
