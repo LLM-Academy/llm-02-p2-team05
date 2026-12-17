@@ -106,8 +106,7 @@ function detailHTML() {
         <div class="dt-view"><div class="dt-paper" inert></div></div></section>
       <div class="cat-set dt-set">
         <section class="cat-sec"><button type="button" class="main" data-dt="ai"${AI.text && !demo && !busy ? "" : " disabled"}>${busy ? "만드는 중" : S.look ? "AI로 다시 생성하기" : "AI 생성하기"}</button>
-          <label class="cat-f"><span>원하는 느낌 (선택)</span><input data-pgnote value="${esc(pgNote)}" placeholder="예: 고급스럽게"></label>
-          ${AI.text ? "" : `<p class="cat-note">AI 서버에 연결되면 누를 수 있습니다.</p>`}</section>
+          <label class="cat-f"><span>원하는 느낌 (선택)</span><input data-pgnote value="${esc(pgNote)}" placeholder="예: 고급스럽게"></label></section>
         ${dtGroupHTML(busy)}${dtWearHTML(busy)}${dtCopyHTML()}
         <section class="cat-sec"><h2>담긴 제품 정보</h2><dl class="cat-info">${specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
           <button type="button" class="link" data-open="name">제품 정보 고치기</button></section>

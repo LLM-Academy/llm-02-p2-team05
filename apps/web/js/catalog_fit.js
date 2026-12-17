@@ -37,8 +37,8 @@ function catGroupUse(gid) {
 function catGroupHTML() {
   groupReady();
   const c = catNow(), g = c.groupInfo;
-  if (!catGroups().length && !g) return pgOn() ? `<section class="cat-sec"><h2>보낼 안경원 그룹</h2><p class="cat-note">${PGRP.groups === null || !PGRP.err ? "승인한 안경원 그룹이 생기면 그룹에 맞춘 카탈로그를 따로 만들 수 있습니다." : "그룹을 불러오지 못했습니다."}</p></section>` : "";
-  return `<section class="cat-sec" aria-label="보낼 안경원 그룹"><h2>2. 보낼 안경원 그룹 <small>그룹마다 카탈로그가 따로 저장됩니다</small></h2>${groupSelect(g, "data-cat-group", catAiBusy || !!PGRP.busy)}
+  if (!catGroups().length && !g) return pgOn() ? `<section class="cat-sec"><h2>2. 안경원 그룹 매칭</h2><p class="cat-note">${PGRP.groups === null || !PGRP.err ? "승인한 안경원 그룹이 생기면 그룹에 맞춘 카탈로그를 따로 만들 수 있습니다." : "그룹을 불러오지 못했습니다."}</p></section>` : "";
+  return `<section class="cat-sec" aria-label="보낼 안경원 그룹"><h2>2. 안경원 그룹 매칭 <small>그룹마다 카탈로그가 따로 저장됩니다</small></h2>${groupSelect(g, "data-cat-group", catAiBusy || !!PGRP.busy)}
     ${g ? `<p class="cat-note">${g.trait ? `${esc(g.trait)}<br>` : ""}${esc(catFitWhy())} 그룹 이름은 카탈로그에 나오지 않습니다.</p>` : ""}</section>`;
 }
 
@@ -129,15 +129,18 @@ async function catShootMany(want) {
   if (!ok) throw new Error(why);
   return ok < want ? `${want}장 중 ${ok}장` : `${ok}장`;
 }
+// 착용샷은 선택이라 접어 두고, 펼친 뒤에는 다시 그려도 펼친 채로 둡니다
+let catWearOpen = false;
+document.addEventListener("toggle", (e) => { if (e.target.matches?.("details.cat-wears")) catWearOpen = e.target.open; }, true);
 function catWearHTML() {
   const c = catNow(), all = catWearAll(), n = all.filter((x) => x.own).length, full = n >= CF_WEAR_MAX, can = AI.image && !demo && !catAiBusy && !full && catItems().some(photoOf);
-  return `<section class="cat-sec cat-wears" aria-label="착용 사진"><h2>3. AI 에이전트 추천: 착용 사진 <small>${all.length ? `${catWearPics().length}장 넣음` : "모델과 장수를 정해 만듭니다"}</small></h2>
+  return `<details class="cat-sec cat-wears" aria-label="착용샷"${all.length || catWearOpen ? " open" : ""}><summary><h2>4. 착용샷 <small>선택 · ${all.length ? `${catWearPics().length}장 넣음` : "넣지 않아도 만들 수 있습니다"}</small></h2></summary>
     <div class="wear-models cat-models" role="group" aria-label="착용 사진 모델">${MODELS.map(([v, t, age]) => `<button type="button" data-cat="wear-model" data-v="${v}" aria-pressed="${catWearModels().includes(v)}"${catAiBusy ? " disabled" : ""}><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!catNow().wearModels?.length && catWearRec().includes(v) ? " · AI 추천" : ""}</small></button>`).join("")}</div>
     <p class="cat-note">AI가 제품과 주 고객층을 보고 모델을 골라 두었습니다. 눌러서 바꿀 수 있고, 고른 모델이 돌아가며 나옵니다.${catNow().wearModels?.length ? ` <button type="button" class="link" data-cat="wear-model" data-v="">AI 추천대로</button>` : ""}</p>
     ${all.length ? `<ul class="cat-wearlist">${all.map((x, i) => { const on = !c.wearOff.includes(x.id); return `<li class="${on ? "" : "off"}"><label><input type="checkbox" data-cat-wear="${i}"${on ? " checked" : ""}${catAiBusy ? " disabled" : ""}><img src="${esc(x.src)}" alt="착용 사진 ${i + 1}"></label><p><small>${x.ai ? "AI" : "올린 사진"}${x.own ? "" : " · 상세페이지"}</small>${x.own ? `<button type="button" class="link" data-cat="wear-drop" data-v="${i}" aria-label="착용 사진 ${i + 1} 지우기"${catAiBusy ? " disabled" : ""}>지우기</button>` : ""}</p></li>`; }).join("")}</ul>` : `<p class="cat-note">얼굴에 쓴 사진을 올리거나 AI로 만들면 표지와 착용 쪽에 들어갑니다.</p>`}
     <p class="acts"><button type="button" class="sub" data-cat="wear-add"${full || catAiBusy ? " disabled" : ""}>사진 여러 장 올리기</button><button type="button" class="sub" data-cat="wear-make"${can ? "" : " disabled"}>AI로 만들기</button></p>
     <label class="cat-f cat-shotn"><span>AI가 한 번에 만들 장수</span><select data-cat-shots${catAiBusy ? " disabled" : ""}>${[1, 2, 3, 4, 5, 6].map((k) => `<option${k === catShotN() ? " selected" : ""}>${k}</option>`).join("")}</select></label>
-    <p class="cat-note">직접 넣은 사진 ${n}/${CF_WEAR_MAX}장. 체크를 빼면 지금 카탈로그에서만 빠집니다.</p></section>`;
+    <p class="cat-note">직접 넣은 사진 ${n}/${CF_WEAR_MAX}장. 체크를 빼면 지금 카탈로그에서만 빠집니다.</p></details>`;
 }
 function catWearModel(v) {
   const c = catNow(), now = catWearModels();

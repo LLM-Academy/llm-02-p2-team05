@@ -542,7 +542,7 @@ function wearHTML() {
   const have = DB.items.map((p, i) => [p, i]).filter(([p]) => photoOf(p));
   const target = w.item >= 0 ? DB.items[w.item] : null, gallery = DB.shots || [];
   const shot = (x, i) => `<li><img src="${x.image}" alt="AI ${x.mode === "wear" ? "착용샷" : "제품컷"} ${i + 1}"><div>${shotCheck(x)}<p class="acts">${target ? `<button type="button" class="main" data-ai="w-use:${i}"${x.used ? " disabled" : ""}>${x.used ? "넣었습니다" : "상세페이지에 쓰기"}</button>` : ""}<button type="button" class="sub" data-ai="w-keep:${i}"${x.kept ? " disabled" : ""}>${x.kept ? "담았습니다" : "사진함에 담기"}</button><a class="sub" href="${x.image}" download="eyeon_shot_${i + 1}.jpg">내려받기</a></p></div></li>`;
-  return `<div class="wide wear"><div class="head"><h1>착용샷</h1></div>${mkTabs("wear")}<p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
+  return `<div class="wide wear"><div class="head"><h1>착용샷</h1></div><p class="tip">안경 사진 한 장으로 모델 착용샷과 제품컷을 만듭니다.</p>
     <div class="wear-grid"><div class="wear-set">
       <section><div class="wear-h"><h2>1. 안경 사진</h2><button type="button" class="sub" data-ai="w-file">사진 올리기</button></div><div class="wear-src" data-drop-wear>${src ? `<img src="${src}" alt="고른 안경">` : `<p>정면 사진을 올리거나 끌어다 놓으세요</p>`}</div>
         <div class="bf-chips" role="group" aria-label="안경 사진">${have.map(([p, i]) => `<button type="button" data-ai="w-item:${i}" aria-pressed="${w.item === i}">${esc(p.a.name || "이름 없는 제품")}</button>`).join("")}${w.src ? `<button type="button" data-ai="w-item:-2" aria-pressed="${w.item === -2}">방금 올린 사진</button>` : ""}</div></section>
