@@ -14,7 +14,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       "id", "brand_id", "model_name", "product_type", "frame_shape", "rim_type",
       "lens_width_mm", "bridge_mm", "temple_length_mm", "front_material", "weight_g",
       "price_band", "moq", "lead_time_days", "sample_policy", "created_at", "origin_status",
-      "brands(id,name,motto,story,founded_year,target_ages)",
+      // 브랜드(이름·소개 글)는 제품마다 붙이지 않고 아래에서 한 번만 받아 합칩니다. 소개 글이 제품 행마다 복사되어 300행이 800KB가 되던 것을 막음 (2026-12-17 측정)
       "product_colors(color_name,color_group,sort)",
       "product_images(image_url,image_type,sort,rights_confirmed)",
       "pages(logo:copy->brand_page->>logo,listing_type,approved_at)",
@@ -22,7 +22,7 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
     // 제품이 1000개를 넘어도 다 읽도록 400개씩 나눠 한꺼번에 받는다 (서버가 한 번에 주는 행 수 제한 때문)
     const base = `${CONFIG.url.replace(/\/$/, "")}/rest/v1/products?select=${select}&order=created_at.desc,id.asc&product_images.image_type=eq.front`; // 목록에는 대표(정면) 사진만. 나머지는 상세를 열 때 읽음
     const hdr = { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}` };
-    const PAGE = 300, GROUP = 1, MAXP = 20; // 한 번에 하나씩: 세 개를 동시에 보내면 DB가 3초 제한(statement timeout)을 넘겨 실패한 적이 있음 (2026-12-16 로그)
+    const PAGE = 1000, GROUP = 1, MAXP = 20; // 서버가 한 번에 주는 최대 행 수(1000)까지 받음: 1000개도 300개와 시간이 같아 요청 수를 줄이는 쪽이 빠름 (2026-12-17 측정). 한 번에 하나씩: 세 개를 동시에 보내면 DB가 3초 제한(statement timeout)을 넘겨 실패한 적이 있음 (2026-12-16 로그)
     const one = async (k) => {
       for (let t = 0; t < 4; t++) {   // 바쁠 때 실패할 수 있어 간격을 늘려 가며 네 번까지 다시 시도
         try {
@@ -33,7 +33,12 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       }
       return null;
     };
-    const profP = fetch(`${CONFIG.url.replace(/\/$/, "")}/rest/v1/brands?select=id,public_profile&limit=300`, { headers: hdr }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const root = CONFIG.url.replace(/\/$/, "");
+    // 제품 쪽수를 받는 동안 브랜드·문의 수·가입일을 함께 받아 둡니다 (예전에는 제품을 다 받은 뒤 차례로 받았음)
+    const brandP = fetch(`${root}/rest/v1/brands?select=id,name,motto,story,founded_year,target_ages,public_profile&limit=300`, { headers: hdr }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const rpcP = (fn) => fetch(`${root}/rest/v1/rpc/${fn}`, { method: "POST", headers: { ...hdr, "Content-Type": "application/json" }, body: "{}" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const inqP = rpcP("product_inquiry_counts"); // 제품별 문의 수 (개수만 줌). 못 읽으면 0
+    const joinP = rpcP("brand_joined_dates"); // 브랜드 웹 가입 날짜 (id와 날짜만 줌). 못 읽으면 빈칸
     const rows = [];
     for (let g = 0; g < MAXP; g += GROUP) {
       const got = await Promise.all(Array.from({ length: GROUP }, (_, i) => one(g + i)));
@@ -46,28 +51,18 @@ const SAMPLE = { paid: "유료", free: "무료 1회" }; // products.sample_polic
       if (end) break;
     }
     if (!rows.length) return;
-    const profOf = new Map((await profP).map((b) => [b.id, b.public_profile]));
-    // 제품별 문의 수 (DB 함수 product_inquiry_counts: 개수만 줌). 권한이 없으면 0으로 둠
+    const brandRows = await brandP;
+    const brandOf = new Map(brandRows.map((x) => [x.id, x]));
+    const profOf = new Map(brandRows.map((x) => [x.id, x.public_profile]));
     const inqCount = {};
-    try {
-      const rc = await fetch(`${CONFIG.url.replace(/\/$/, "")}/rest/v1/rpc/product_inquiry_counts`, { method: "POST", headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}`, "Content-Type": "application/json" }, body: "{}" });
-      if (rc.ok) for (const x of await rc.json()) inqCount[x.item_key] = Number(x.n) || 0;
-    } catch {
-      // 문의 수를 못 읽어도 제품 목록은 보여 줌
-    }
-    // 브랜드 웹 가입 날짜 (DB 함수 brand_joined_dates: 브랜드 id와 날짜만 줌). 못 읽으면 빈칸
+    for (const x of await inqP) inqCount[x.item_key] = Number(x.n) || 0;
     const joinedOf = new Map();
-    try {
-      const rj = await fetch(`${CONFIG.url.replace(/\/$/, "")}/rest/v1/rpc/brand_joined_dates`, { method: "POST", headers: { apikey: CONFIG.key, Authorization: `Bearer ${CONFIG.key}`, "Content-Type": "application/json" }, body: "{}" });
-      if (rj.ok) for (const x of await rj.json()) joinedOf.set(x.brand_id, x.joined_at || "");
-    } catch {
-      // 가입 날짜를 못 읽어도 브랜드 목록은 보여 줌
-    }
+    for (const x of await joinP) joinedOf.set(x.brand_id, x.joined_at || "");
     if (!Array.isArray(rows) || !rows.length) return;
 
     const brandIds = new Map(), brands = [], items = [];
     for (const p of rows) {
-      const b = p.brands || {};
+      const b = brandOf.get(p.brand_id) || {};
       const key = p.brand_id;
       if (!brandIds.has(key)) {
         const id = `D${brandIds.size + 1}`;
