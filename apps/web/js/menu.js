@@ -7,7 +7,8 @@ const MENU_MAIN = [
   ["goodsg", "내 브랜드", [["brand", "브랜드 정보"], ["new", "제품 정보"]]],
   ["match", "AI 매칭", [["groups", "그룹"], ["match", "안경원 매칭"]]],
   ["make", "홍보물 만들기", [["cata", "카탈로그"], ["pages", "상세페이지"], ["wear", "착용샷"]]],
-  ["ship", "홍보하기", [["send", "홍보하기"], ["mallbrand", "라인업 브랜드관 등록"], ["mall", "라인업 제품 등록"]]],
+  ["send", "홍보하기"],
+  ["lineup", "라인업 등록", [["mallbrand", "브랜드관"], ["mall", "제품"]]],
 ];
 const MENU_EXTRA = []; // 내 제품·브랜드 정보·제작물은 내 작업실 홈에서 엽니다
 const MENU_IC = {
