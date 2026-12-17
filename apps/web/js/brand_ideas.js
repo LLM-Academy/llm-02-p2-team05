@@ -44,7 +44,7 @@ function pointsMerge() { // 직접 쓴 것은 두고, AI 추천만 새로 바꿉
 function pointsHTML() {
   if (AI.text && !IDEA.tried && !catNow().points && !catOnly && catItems().length) { IDEA.tried = true; queueMicrotask(async () => { if (await ideaAsk()) { pointsMerge(); catPaint(); } }); }
   const list = catNow().points || [];
-  return `<section class="cat-sec"><h2>AI 추천: 우리가 내세울 점 <small>체크한 것이 카탈로그에 들어갑니다</small></h2>
+  return `<section class="cat-sec"><h2>3. AI 에이전트 추천: 내세울 점 <small>체크한 것이 카탈로그에 들어갑니다</small></h2>
     ${IDEA.busy ? `<div class="cat-done" role="status">${busyHTML("AI가 브랜드와 제품 정보를 보고 고르고 있습니다.")}</div>` : ""}${IDEA.err ? `<p class="bf-err" role="alert">${esc(IDEA.err)}</p>` : ""}
     <ul class="cat-points">${list.map((x, i) => `<li><label><input type="checkbox" data-point="${i}"${x.on ? " checked" : ""}><span><b>${esc(x.text)}</b>${x.why ? `<small>${esc(x.why)}</small>` : ""}</span></label></li>`).join("")}</ul>
     <label class="cat-f"><span>직접 추가</span><input data-pointadd maxlength="24" placeholder="쓰고 Enter. 예: 수리를 오래 맡아 드려요"></label>
@@ -53,7 +53,7 @@ function pointsHTML() {
 function brandCheckHTML() {
   const names = (v) => [].concat(v || []).map((x) => label(TARGETS, x)).join(", ");
   const rows = [["브랜드 이름", DB.site.name], ["한 문장", catPart("motto")], ["소개 글", catPart("story")], ["강점", catPart("strengths")], ["주 손님", names(bGet("target"))], ["시작한 해", catPart("year")], ["이메일", catPart("email")]];
-  return `<section class="cat-sec"><h2>브랜드 정보 확인</h2><dl class="cat-info">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v ? esc(v) : "아직 없음"}</dd></div>`).join("")}</dl>
+  return `<section class="cat-sec"><h2>4. 브랜드 정보 확인</h2><dl class="cat-info">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v ? esc(v) : "아직 없음"}</dd></div>`).join("")}</dl>
     <p class="acts"><button type="button" class="sub" data-look="brand">브랜드 정보 수정하기</button><button type="button" class="link" data-cat="i-file">회사 소개서 올려서 채우기</button></p></section>`;
 }
 // 브랜드 정보 화면 위쪽의 추천 단추

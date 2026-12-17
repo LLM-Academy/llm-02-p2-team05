@@ -672,12 +672,12 @@ function bookHTML() {
     `<section class="cover"><p>${esc(a.name || "Brand and model")}</p>${productImage()}${line(t.lead[0], t.lead[1], "h2")}</section>`,
     `<section>${line("The brand", "브랜드 이야기", "h3")}${t.maker.map((m) => line(m[0], m[1])).join("")}${a.origin === "ok" ? line("Country of Origin: Korea", "원산지: 한국") : ""}</section>`,
     `<section>${line("Key specs", "핵심 사양", "h3")}<dl>${t.specs}</dl></section>`,
-    `<section>${line("Wholesale terms", "거래 조건", "h3")}<dl>${t.terms}</dl>${qr ? `<div class="code">${qr}${line("Scan for the full product page", "찍으면 상세페이지가 열립니다")}</div>` : `<p class="code wait">${S.photo ? "직접 올린 사진은 서버를 만든 뒤에 QR로 열 수 있습니다." : "승인하면 여기에 상세페이지 QR이 들어갑니다."}</p>`}<p class="mail">${a.email ? esc(a.email) : "Email address needed"}</p></section>`,
+    `<section>${line("", "거래 조건", "h3")}<dl>${t.terms}</dl>${qr ? `<div class="code">${qr}${line("", "찍으면 상세페이지가 열립니다")}</div>` : `<p class="code wait">${S.photo ? "직접 올린 사진은 서버를 만든 뒤에 QR로 열 수 있습니다." : "승인하면 여기에 상세페이지 QR이 들어갑니다."}</p>`}<p class="mail">${a.email ? esc(a.email) : "이메일 주소를 입력해 주세요"}</p></section>`,
   ];
-  return `<div class="book page" lang="en" style="${lookStyle(lookOf())}">${pages.join("")}</div>`;
+  return `<div class="book page" lang="ko" style="${lookStyle(lookOf())}">${pages.join("")}</div>`;
 }
 const moreHTML = () => `<div class="wide ${S.korean ? "korean" : ""}">
-    <div class="head"><h1>카탈로그</h1><label><input type="checkbox" id="korean" ${S.korean ? "checked" : ""}>한국어 뜻 함께 보기</label><button type="button" class="sub" data-do="page">돌아가기</button></div>
+    <div class="head"><h1>카탈로그</h1><button type="button" class="sub" data-do="page">돌아가기</button></div>
     <div class="more"><div class="book-box"><h2>영문 카탈로그 4쪽</h2>${viewHTML("book")}</div></div>
   </div>`;
 

@@ -16,6 +16,7 @@
 - sections: 상세페이지 구역 순서. hero features detail wear spec story supply 가운데 3~7개, 겹치지 않게. 사실이 없는 구역은 넣지 않습니다 (예: 공급 조건 정보가 없으면 supply 없음)
 - avoid: 근거가 없어 홍보물에 넣지 말아야 할 것 최대 3개, 각 30자 안쪽 (예: 소재의 이름)
 - image_needs: 이 기획에 필요한 사진 최대 4개. view는 front a45 side zoom wear 가운데, why는 30자 안쪽
+- wear_shots: 만들 착용 사진 1~6장. 손님이 입은 모습을 보고 고르는 편집숍·패션 쪽 판매처에 보내면 4~6장까지 늘려 여러 모델과 배경을 보여 주고, 제품 설명이 중심인 곳이면 2~3장이면 됩니다. 이 안경을 살 손님(주 고객층, group.trait)에 맞춰 모델과 배경을 고릅니다. model은 1~8 가운데 (1·2 20대, 3·4 30대, 5 40대, 6 60대, 7 10대 여성, 8 10대 남성), scene은 studio beige sky dark white cafe street office 가운데, why는 30자 안쪽. 같은 모델만 반복하지 않고, 장수는 메시지를 보여 주는 데 필요한 만큼만 정합니다
 
 ## 상세페이지에 group이 있을 때 (kind가 detail)
 이 상세페이지는 그 그룹의 안경원에게만 보냅니다. group.trait가 찾는 점을 facts에서 찾아 message와 angle의 중심으로 삼고, proof와 sections도 그 점이 먼저 나오게 정합니다. facts에 근거가 없으면 억지로 맞추지 않습니다. group.label은 우리끼리 쓰는 이름이라 어느 칸에도 쓰지 않습니다.

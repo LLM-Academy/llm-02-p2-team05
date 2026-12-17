@@ -444,7 +444,14 @@ function aiCopy(again = false) { // again: "다시 생성하기"는 글이 있�
 }
 /* 홍보 기획(A5): 공통 틀·사진 분석·확인된 강점으로 상세페이지의 메시지·근거·구역 순서를 정합니다. 글(copy)이 이것을 읽습니다.
    못 만들어도 글은 예전처럼 만듭니다. 승인(올리기) 때 promo_briefs로 저장됩니다. */
-async function aiPlan(of = S) {
+const PLANS = new WeakMap(); // 같은 제품의 기획을 글과 사진이 동시에 부르면 한 번만 물어봅니다
+function aiPlan(of = S) {
+  if (PLANS.has(of)) return PLANS.get(of);
+  const run = planRun(of).finally(() => PLANS.delete(of));
+  PLANS.set(of, run);
+  return run;
+}
+async function planRun(of) {
   if (!AI.text || demo) return null;
   const key = copyKey(of);
   try {
@@ -641,21 +648,41 @@ function openCut(kind) {
   if (p.extra.length >= MAX_EXTRA) { err = `추가 사진은 ${MAX_EXTRA}장까지입니다. 제품 정보에서 한 장을 빼 주세요.`; return draw(); }
   make();
 }
-// 상세페이지를 처음 만들 때 대표 화보 한 장만 자동으로 넣습니다. 나머지는 편집 화면에서 한 장씩 만듭니다.
+// 상세페이지를 처음 만들 때 착용 사진을 홍보 기획대로 자동으로 만듭니다 (대표 화보 + 기획이 정한 장수, 2~6장).
+// 모델과 배경은 기획안(brief.wear_shots)이 정합니다. 기획이 없으면 주 고객층의 기본 모델 하나로 만듭니다.
 const photoMark = (src) => src.length + src.slice(-40); // 사진을 통째로 저장하지 않고 같은 사진인지만 알아봅니다
+const WEAR_CUTS = [["front", "face"], ["turn", "face"], ["tilt", "close"], ["front", "half"], ["turn", "half"], ["temple", "face"]]; // 화보 다음 착용 사진의 포즈와 구도 (장마다 다르게)
+function shotPlan(of) {
+  const look = pageLook(of), ws = (of.brief?.wear_shots || []).filter((x) => MODELS.some((m) => m[0] === x.model));
+  const pick = (i) => ({ model: ws[i]?.model || (i % 2 ? PAIR[look.model] : look.model), scene: ws[i]?.scene || look.scene });
+  const total = Math.min(Math.max(ws.length, 2), WEAR_CUTS.length + 1, MAX_EXTRA - of.extra.length);
+  return Array.from({ length: Math.max(total, 0) }, (_, i) => (i === 0 ? { ...cutJob(of, "mood"), ...pick(0) } : { mode: "wear", pose: WEAR_CUTS[i - 1][0], shot: WEAR_CUTS[i - 1][1], ...pick(i) }));
+}
 function pageShots() {
   const of = S, src = photoOf(of);
   if (!AI.image || demo || shared || !src || of.shotsDone || of.shotsTried === photoMark(src) || AI.busy.shots || of.extra.length >= MAX_EXTRA || of.extra.some((x) => x.kind === "mood")) return;
-  const job = cutJob(of, "mood");
-  AI.coming = { of, kinds: ["mood"] }; // 디자인 AI가 자리를 비워 둘 사진
-  return withAI("shots", () => liveRun("shots", of, async (j) => {
-    const x = await shoot(src, job, j.tiles[0]);
+  AI.coming = { of, kinds: ["mood", "wear"] }; // 디자인 AI가 자리를 비워 둘 사진 (기획이 나오면 아래에서 장수에 맞춥니다)
+  return withAI("shots", async () => {
+    if (!of.brief && AI.text && !demo) await aiPlan(of);
+    const jobs = shotPlan(of);
+    if (!jobs.length) return;
+    AI.coming = { of, kinds: jobs.map((x, i) => (i === 0 ? "mood" : "wear")) };
     of.shotsTried = photoMark(src); // 넣지 못해도 같은 안경 사진으로 또 만들지 않음 (무료 한도)
-    if (x.check.status !== "same") throw new Error((x.check.status === "unknown" ? "대표 화보가 원본 안경과 같은지 AI가 비교하지 못해 넣지 않았습니다." : "대표 화보가 원본 안경과 다르거나 어색해서 넣지 않았습니다.") + " 왼쪽 '이미지 넣기'에서 다시 만들 수 있습니다.");
-    while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
-    if (photoOf(of) !== src) return; // 그사이 안경 사진을 바꿨으면 버림
-    if (await addShot(of, x)) of.shotsDone = true;
-  }, { tiles: [jobTile(src, job)] }));
+    return liveRun("shots", of, async (j) => {
+      let made = 0, err = "";
+      for (const [i, job] of jobs.entries()) {
+        try {
+          const x = await shoot(src, job, j.tiles[i]);
+          if (x.check.status !== "same") { err ||= (x.check.status === "unknown" ? "원본 안경과 같은지 AI가 비교하지 못해 넣지 않은 사진이 있습니다." : "원본 안경과 다르거나 어색해서 넣지 않은 사진이 있습니다.") + " 왼쪽 '이미지 넣기'에서 다시 만들 수 있습니다."; continue; }
+          while (ED.text || ED.busy) await new Promise((r) => setTimeout(r, 400)); // 글을 고치는 중이면 기다림
+          if (photoOf(of) !== src) return; // 그사이 안경 사진을 바꿨으면 버림
+          if (await addShot(of, x)) made++;
+        } catch (e) { err ||= e.message; } // 한 장이 실패해도 다음 사진은 이어서 만듭니다
+      }
+      if (made) of.shotsDone = true;
+      else throw new Error(err || "착용 사진을 만들지 못했습니다.");
+    }, { tiles: jobs.map((job) => jobTile(src, job)) });
+  });
 }
 async function useShot(x) {
   const p = DB.items[AI.wear.item];

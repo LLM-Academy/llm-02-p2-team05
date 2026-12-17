@@ -412,17 +412,16 @@ function renderInfo() {
 }
 
 /* 상세페이지 */
-const line = (en, ko, tag = "p") => `<${tag}>${esc(en)}<span class="ko">${esc(ko)}</span></${tag}>`;
-const row = (en, ko, v, vko) => `<dt>${en}<span class="ko">${ko}</span></dt><dd>${esc(v)}${vko ? `<span class="ko">${esc(vko)}</span>` : ""}</dd>`;
+// 한국인 판매처 담당자가 읽는 페이지라 한국어만 보여 줍니다. 한국어가 비면 원문(en)을 씁니다
+const line = (en, ko, tag = "p") => `<${tag}>${esc(ko || en)}</${tag}>`;
+const row = (en, ko, v, vko) => `<dt>${ko || en}</dt><dd>${esc(vko || v)}</dd>`;
 
 function checks() {
   const a = S.a, out = ORDER.filter((k) => isOpen(k)).map((k) => [k, `${Q[k].cap}: 아직 답하지 않았습니다`]);
-  if (a.material && !MATERIALS.some((m) => m[0] === a.material)) out.push(["material", "소재: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
-  if (a.story && !STORIES.some((x) => x[0] === a.story) && !copyNow()?.brand?.length) out.push(["story", "브랜드 이야기: 직접 쓴 내용은 AI 연결 뒤 영어로 옮깁니다"]);
-  if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 Made in Korea를 넣습니다"]);
+  if (a.origin === "unsure") out.push(["origin", "원산지: 한국산 기준을 확인하면 한국산을 넣습니다"]);
   if (a.origin === "no") out.push(["origin", "원산지: 업체와 표기를 정할 때까지 문구를 뺐습니다"]);
   if (noKind()) out.push(["photo", `사진: 종류를 고르지 않은 사진이 ${noKind()}장 있습니다`]);
-  ["moq", "lead", "sample"].forEach((k) => a[k] === "ask" && out.push([k, `${Q[k].cap}: 바이어에게는 Ask us로 보입니다`]));
+  ["moq", "lead", "sample"].forEach((k) => a[k] === "ask" && out.push([k, `${Q[k].cap}: 판매처에는 "문의 주세요"로 보입니다`]));
   out.push(...editChecks());
   return out;
 }

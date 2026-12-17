@@ -12,26 +12,26 @@ const MAKING = "(만드는 중)"; // 실패하면 자리가 빠집니다. prompt
 // coming: 지금 만들고 있어 아직 없는 사진의 종류. 디자인 AI에게 자리를 알릴 때만 씁니다
 function freeParts(coming = []) {
   const a = S.a, x = pageText(), P = S.page, slots = {}, photos = {};
-  const put = (k, en, ko, need) => { if (en) slots[k] = { html: esc(en) + (ko ? `<span class="ko">${esc(ko)}</span>` : ""), say: en, need }; };
+  const put = (k, en, ko, need) => { if (en) slots[k] = { html: esc(ko || en), say: ko || en, need }; };
   const raw = (k, html, say, need) => { slots[k] = { html, say, need, box: true }; };
-  put("name", a.name || "Brand and model", "", true);
+  put("name", a.name || "브랜드와 모델명", "", true);
   put("lead", ...(P.short ? x.short : x.lead), true);
   if (!P.short) put("sub", x.sub, x.subKo, true);
-  raw("cta", '<a class="cta" href="#contact">Request a sample<span class="ko">샘플 문의</span></a>', "Request a sample (버튼)");
+  raw("cta", '<a class="cta" href="#contact">샘플 문의하기</a>', "샘플 문의하기 (버튼)");
   x.maker.forEach((m, i) => put("story" + (i + 1), m[0], m[1], true));
   // 브랜드 상세 소개 (연혁, 만드는 생각, 공장, 만드는 순서, 품질). 대표가 적은 글을 그대로 싣습니다 (brand_profile.js)
   for (const [k, ko, en] of BPROF) if (bprofText(k)) { put(k + "_title", en, ko); raw(k, `<div class="bp-body">${bprofBody(k)}</div>`, bprofPlain(k), true); }
   const pts = pointsOf(x);
-  if (pts.length) put("points_title", "Design and fit", "디자인과 착용감");
+  if (pts.length) put("points_title", "", "디자인과 착용감");
   pts.forEach((p, i) => put("point" + (i + 1), p[0], p[1], true));
-  if (x.colors.length) { put("colors_title", "Colors", "색상"); put("colors", x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")); }
-  if (a.size) { put("size_title", "Size", "치수"); const c = lookOf(); raw("size", sizeSVG().replaceAll(c.ink, "currentColor").replaceAll(c.say, "currentColor"), "렌즈폭, 브릿지, 다리 길이를 그린 치수 그림", true); }
+  if (x.colors.length) { put("colors_title", "", "색상"); put("colors", x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")); }
+  if (a.size) { put("size_title", "", "치수"); const c = lookOf(); raw("size", sizeSVG().replaceAll(c.ink, "currentColor").replaceAll(c.say, "currentColor"), "렌즈폭, 브릿지, 다리 길이를 그린 치수 그림", true); }
   const list = (html) => { const d = document.createElement("div"); d.innerHTML = `<dl>${html}</dl>`; return [...d.querySelectorAll("dt")].map((t) => `${t.firstChild.textContent}: ${t.nextElementSibling.firstChild.textContent}`).join(" | "); };
-  const specs = x.specs + (a.origin === "ok" ? row("Country of origin", "원산지", "Korea", "한국") : "");
-  put("specs_title", "Key specs", "핵심 사양"); raw("specs", `<dl>${specs}</dl>`, list(specs), true);
-  put("terms_title", "Wholesale terms", "거래 조건"); raw("terms", `<dl>${x.terms}</dl>`, list(x.terms), true);
-  put("contact_title", "Request a sample", "샘플 문의");
-  raw("contact", a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "Email address needed", "문의할 이메일 주소", true);
+  const specs = x.specs + (a.origin === "ok" ? row("", "원산지", "", "한국") : "");
+  put("specs_title", "", "핵심 사양"); raw("specs", `<dl>${specs}</dl>`, list(specs), true);
+  put("terms_title", "", "거래 조건"); raw("terms", `<dl>${x.terms}</dl>`, list(x.terms), true);
+  put("contact_title", "", "샘플 문의");
+  raw("contact", a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "이메일 주소를 입력해 주세요", "문의할 이메일 주소", true);
 
   const pic = (k, src, say, need, ai, asset) => { photos[k] = { src, say, need, ai, asset, kind: k.replace(/\d+$/, "") }; };
   const front = S.photo || sampleOf();
@@ -104,8 +104,8 @@ function freeSections(html, parts, draft) {
       const was = from.getAttribute("data-was"); // 구역 모드: 이 자리의 사진을 바꿨으면 원래 사진은 일부러 뺀 것이라 맨 아래에 다시 붙이지 않습니다
       if (was && /^[a-z][a-z0-9_]{0,20}$/.test(was) && was !== photo) used.add("@" + was);
       if (!hide) used.add("@" + photo);
-      if (!p.src) { const d = document.createElement("div"); d.className = cls.join(" "); d.innerHTML = productImage("Product photo"); d.firstElementChild?.setAttribute("preserveAspectRatio", "xMidYMid meet"); return d; } // 사진이 없으면 그림
-      el.src = p.src; el.alt = hide ? "" : p.say ? "Product photo" : "";
+      if (!p.src) { const d = document.createElement("div"); d.className = cls.join(" "); d.innerHTML = productImage("제품 사진"); d.firstElementChild?.setAttribute("preserveAspectRatio", "xMidYMid meet"); return d; } // 사진이 없으면 그림
+      el.src = p.src; el.alt = hide ? "" : p.say ? "제품 사진" : "";
       if (p.ai) aiPics.add(el);
       if (p.kind === "wear" || p.kind === "mood") worn.add(el);
       return el;
@@ -114,8 +114,7 @@ function freeSections(html, parts, draft) {
       if (!hide) used.add(slot);
       if (slot === "contact") el.id = "contact";
       const en = from.getAttribute("data-en"), ko = from.getAttribute("data-ko"); // 구역 모드: 이 구역에서만 고친 글 (다른 구역과 글 전체는 그대로)
-      el.innerHTML = !s.box && (en || ko) ? esc(String(en || "").slice(0, 240)) + (ko ? `<span class="ko">${esc(String(ko).slice(0, 240))}</span>` : "") : s.html;
-      if (hide) el.querySelector(".ko")?.remove();
+      el.innerHTML = !s.box && (en || ko) ? esc(String(ko || en || "").slice(0, 240)) : s.html;
       return el;
     }
     if (from.textContent.trim() && !from.querySelector("[data-slot], [data-photo]")) return null; // AI가 지어낸 글이 든 장식은 글과 함께 뺍니다
@@ -132,7 +131,7 @@ function freeSections(html, parts, draft) {
     if (block && /^[a-z][a-z0-9_]{0,20}$/.test(block)) el.dataset.block = block;
     return el;
   }).filter(Boolean);
-  for (const el of out) if ([...aiPics].some((i) => el.contains(i))) { const n = document.createElement("div"); n.className = "ainote"; n.innerHTML = line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다."); el.append(n); }
+  for (const el of out) if ([...aiPics].some((i) => el.contains(i))) { const n = document.createElement("div"); n.className = "ainote"; n.innerHTML = line("", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다."); el.append(n); }
   if (draft) return out.map((x) => x.outerHTML).join(""); // 아직 쓰는 중이면 빠진 것을 따지지 않습니다
   // 디자인에 빠진 것과 나중에 더한 사진은 맨 아래에 기본 모양으로 붙입니다
   const rest = (name, inner) => { const el = document.createElement("section"); el.className = `${name} rest`; el.innerHTML = inner; out.push(el); };
@@ -142,12 +141,12 @@ function freeSections(html, parts, draft) {
   if (late.length && out.length) {
     const at = out.findLastIndex((el) => [...worn].some((i) => el.contains(i))), el = document.createElement("section");
     el.className = `f19 rest more-wear n${Math.min(late.length, 3)}`;
-    el.innerHTML = `<div class="mw">${late.map((k) => `<img src="${esc(photos[k].src)}" alt="Worn">`).join("")}</div>${late.some((k) => photos[k].ai) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""}`;
+    el.innerHTML = `<div class="mw">${late.map((k) => `<img src="${esc(photos[k].src)}" alt="착용 사진">`).join("")}</div>${late.some((k) => photos[k].ai) ? `<div class="ainote">${line("", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""}`;
     out.splice(at < 0 ? 1 : at + 1, 0, el);
     for (const k of late) pics.splice(pics.indexOf(k), 1);
   }
   const words = lost.filter((k) => !slots[k].box);
-  if (pics.length || words.length) rest("f20", words.map((k) => `<p>${slots[k].html}</p>`).join("") + pics.map((k) => `<img src="${esc(photos[k].src)}" alt="Product photo">`).join("") + (pics.some((k) => photos[k].ai) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""));
+  if (pics.length || words.length) rest("f20", words.map((k) => `<p>${slots[k].html}</p>`).join("") + pics.map((k) => `<img src="${esc(photos[k].src)}" alt="제품 사진">`).join("") + (pics.some((k) => photos[k].ai) ? `<div class="ainote">${line("", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : ""));
   lost.filter((k) => slots[k].box).forEach((k, i) => rest("f" + (21 + i), `${slots[k + "_title"] ? `<h3>${slots[k + "_title"].html}</h3>` : ""}<div${k === "contact" ? ' id="contact"' : ""}>${slots[k].html}</div>`));
   return out.map((x) => x.outerHTML).join("");
 }
@@ -158,7 +157,7 @@ function freeHTML(korean, draft) {
   if (draft) freeCssCache.delete(S.look.css);
   const body = css ? freeSections(S.look.html, freeParts(), draft) : "";
   if (!body) return "";
-  return `<article class="fdbox" lang="en"><style>${FREE_BASE}${css}</style><div class="fd ${korean ? "korean" : ""} ${S.page.minimal ? "minimal" : ""} ${S.page.big ? "big" : ""}" style="${lookStyle(lookOf())}">${body}</div></article>`;
+  return `<article class="fdbox" lang="ko"><style>${FREE_BASE}${css}</style><div class="fd ${korean ? "korean" : ""} ${S.page.minimal ? "minimal" : ""} ${S.page.big ? "big" : ""}" style="${lookStyle(lookOf())}">${body}</div></article>`;
 }
 
 // 글자가 바탕과 비슷해 안 보이면 보이는 색으로 옮깁니다
