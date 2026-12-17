@@ -147,3 +147,4 @@
 .in-head > div { flex: 1; min-width: 0; }
 .kd-bar .acts { display: flex; align-items: center; gap: 12px; }
 .in-next { justify-content: flex-end; } /* 브랜드 정보의 직접 입력: 오른쪽 아래 */
+@media (min-width: 901px) { #in-live { position: static !important; top: auto !important; max-height: none !important; overflow: visible !important; } } /* 우측 확인 칸은 스크롤 없이 전부 펼침 */
