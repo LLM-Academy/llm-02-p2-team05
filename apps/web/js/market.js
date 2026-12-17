@@ -187,9 +187,9 @@ function pitchImages(x) {
 function pitchImagesHTML(x) {
   const pics = pitchImages(x);
   if (!pics.length) return "";
-  const where = x.send ? "안경원 웹으로 보낼 때는 사진이 함께 가지 않습니다. 문자나 메일로 보낼 때 본문에 넣어 주세요." : forMall(x) ? "입점 신청서의 사진 칸에 올려 주세요." : "메일 본문(글 바로 아래)에 넣어 주세요. 메신저라면 사진 한 장만 먼저 보내세요.";
+  const where = x.send ? "안경원 웹에는 사진이 함께 가지 않습니다." : forMall(x) ? "입점 신청서의 사진 칸에 올려 주세요." : "메일 본문(글 바로 아래)에 넣어 주세요.";
   return `<div class="pt-pics"><h3>글과 함께 넣을 사진 <small>${pics.length}장</small></h3><ul>${pics.map((p, i) => `<li><img src="${esc(p.src)}" alt="${esc(p.name)}"><div><b>${i + 1}. ${esc(p.name)}</b>${p.ai ? `<small>AI로 만든 착용 사진입니다. 받는 분께도 알려 주세요.</small>` : ""}<a class="link" href="${esc(p.src)}" download="${p.file}" target="_blank" rel="noopener">사진 받기</a></div></li>`).join("")}</ul>
-    <p>${where} 상세페이지는 오른쪽에서 링크나 PDF로 받아 함께 보내 주세요.</p></div>`;
+    <p>${where}</p></div>`;
 }
 function startMarket() {
   const full = $("#full");
