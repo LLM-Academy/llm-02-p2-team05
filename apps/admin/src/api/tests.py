@@ -42,7 +42,7 @@ def _target_ok(kind: str, url: str) -> str:
 
 
 KINDS = "e2e|e2e_optical|harness|review"
-ONLY = re.compile(r"T([1-9]|10)(,T([1-9]|10))*")  # 트랙만 돌릴 때 (예: T1,T5). 워크플로에 넘기므로 글자를 좁게 받습니다
+ONLY = re.compile(r"T([1-9]|1[0-9]|20)(,T([1-9]|1[0-9]|20))*")  # 트랙만 돌릴 때 (예: T1,T5). 워크플로에 넘기므로 글자를 좁게 받습니다
 
 
 class Run(BaseModel):
