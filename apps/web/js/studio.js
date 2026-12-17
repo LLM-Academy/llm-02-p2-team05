@@ -3,7 +3,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const SAVE = "eyewear-studio-v2", OLD = "eyewear-studio-v1";
-const FULL = ["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
+const FULL = ["home", "list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "form", "info", "type", "match", "detail", "send", "sent", "ready", "more", "share", "buyer", "bookweb", "wear", "groups", "about", "signup", "role", "biz", "link"]; // 대화 없이 넓게 쓰는 화면
 
 // 칩: [값, 한국어, 영어]
 const COLORS = [["black", "검정", "Black"], ["silver", "은색", "Silver"], ["brown", "브라운", "Brown"], ["gold", "금색", "Gold"], ["navy", "네이비", "Navy"]];
@@ -279,7 +279,7 @@ function openItem(i, step) { DB.at = i; S = DB.items[i]; go(step || S.step); }
 
 /* 주소: 화면마다 주소에 ?w= 를 남깁니다. 뒤로 가기·앞으로 가기·새로 고침이 그 화면으로 가고, 주소를 복사해 보내면 같은 화면이 열립니다.
    제품 단계는 "단계.제품번호" (예: ?w=info.2), 그 밖의 화면은 이름 (예: ?w=brand). 첫 화면은 ?w= 없이. */
-const ROUTE_VIEWS = ["list", "asks", "mall", "goods", "pages", "cata", "brand", "match", "send", "sent", "ready", "more", "wear", "groups", "biz", "about", "signup", "role", "link"];
+const ROUTE_VIEWS = ["list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "match", "send", "sent", "ready", "more", "wear", "groups", "biz", "about", "signup", "role", "link"];
 const ROUTE_STEPS = ["form", "info", "type", "page", "share"];
 let routeKey = null, routing = false, routeWant = new URLSearchParams(location.search).get("w") || "";
 const routeNow = () => (view === "home" ? "" : view === "brand" && IN.brand === "detail" ? "brand-detail" : view || `${S.step}.${DB.at}`); // 브랜드 정보의 2단계(세부 정보)도 따로
@@ -476,8 +476,9 @@ function render() {
   if (!inside || rt || screen === "biz") $(".steps").hidden = true;
   syncSteps();
   if (full) {
-    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
+    $("#full").innerHTML = rt ? retailHTML(screen) : { about: aboutHTML, signup: signupHTML, role: roleHTML, biz: bizPageHTML, link: linkPageHTML, home: homeHTML, list: listHTML, asks: asksPageHTML, mall: mallHTML, mallbrand: mallbrandHTML, goods: goodsHTML, pages: pagesHTML, cata: cataHTML, brand: brandHTML, form: formHTML, info: infoHTML, type: typeHTML, match: matchHTML, detail: detailHTML, send: sendHTML, sent: sentHTML, ready: readyHTML, more: moreHTML, share: shareHTML, buyer: buyerHTML, bookweb: bookwebHTML, wear: wearHTML, groups: groupsHTML }[screen]();
     if (screen === "mall") mlPaint();
+    if (screen === "mallbrand") mbPaint();
     if (innerWidth <= 820) $("#full .wt [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" }); // 휴대폰: 지금 카테고리 탭이 보이게
     if (screen === "home") homeMotion();
     inAfter();
@@ -704,7 +705,7 @@ if (location.hash.startsWith("#b=")) {
   S = DB.items[0];
   S.okPage = pageKey();
   kvDemo(demoScreen); sfDemo(demoScreen);
-  if (["home", "list", "asks", "mall", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
+  if (["home", "list", "asks", "mall", "mallbrand", "goods", "pages", "cata", "brand", "about", "signup", "role", "biz", "link", "wear", "match", "send", "sent", "ready", "groups"].includes(demoScreen)) look(demoScreen);
   else go(["form", "info", "type", "page", "more", "share", "buyer"].includes(demoScreen) ? demoScreen : "form");
 } else if (!routeBoot()) render(); // 주소에 ?w= 가 있으면 그 화면부터
 }
@@ -716,6 +717,7 @@ if (shortId && !location.hash) {
 startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
 startInputs(); // 정보 받기: 정보 확인이 스크롤을 따라 움직이게 (inputs.js)
 startMallLink(); // 안경원 도매몰 (mall_link.js)
+startMallBrand(); // 도매몰 브랜드관 소개 (mall_brand.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인
