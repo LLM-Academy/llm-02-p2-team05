@@ -1,7 +1,7 @@
 """Supabase 공개 키를 apps/web/js/auth_config.js에 넣습니다. 웹은 환경 변수를 직접 읽지 못해서 필요합니다.
 
 - 웹 배포: Vercel 빌드가 루트 vercel.json의 buildCommand로 `set_login_key.py -`를 실행합니다 (`-`는 빌드의 환경 변수를 그대로 읽음).
-- 안경원 배포: deploy-optical.yml이 Vercel에서 받은 환경 변수 파일로 실행합니다.
+- 안경원 배포: apps/optical/vercel.json의 buildCommand가 같은 방식(`-`)으로 실행합니다. 안경원 Vercel 프로젝트에도 SUPABASE_PUBLISHABLE_KEY가 있어야 합니다.
 - 내 컴퓨터: python .github/scripts/set_login_key.py apps/server/.env
 """
 

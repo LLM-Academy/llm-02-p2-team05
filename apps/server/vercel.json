@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cp -r ../web/assets/models models",
   "framework": "fastapi",
   "functions": {
     "main.py": {

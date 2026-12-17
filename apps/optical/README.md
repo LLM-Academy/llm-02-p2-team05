@@ -95,9 +95,10 @@ python -m http.server 5174 --directory apps/optical
 
 ## 배포
 
-`.github/workflows/deploy-optical.yml`이 합니다. 처음 한 번은 사람이 준비합니다.
+Vercel Git 연동이 합니다. `main`이 바뀌면 Vercel이 직접 빌드해 운영에 올리고, 대시보드의 Redeploy도 됩니다. GitHub Actions에서는 배포하지 않습니다 (2026-12-17부터). 처음 한 번은 사람이 Vercel 웹에서 준비합니다.
 
-1. Vercel에 안경원용 프로젝트를 새로 만듭니다. Framework Preset은 Other, Root Directory는 비워 둡니다.
-2. 그 프로젝트의 ID를 GitHub Secrets에 `VERCEL_OPTICAL_PROJECT_ID`로 넣습니다.
+1. 안경원 프로젝트(`4sight-optical`) Settings > Git에서 이 저장소를 연결하고 Production Branch를 `main`으로 둡니다.
+2. Settings > Build and Deployment: Framework Preset `Other`, **Root Directory `apps/optical`**, "Include files outside the root directory" 켬. Build/Output 명령은 비워 둡니다 (`apps/optical/vercel.json`이 정함: 로그인 공개 키 넣기 → 공용 파일 복사, 출력은 이 폴더).
+3. Settings > Environment Variables(Production)에 `SUPABASE_PUBLISHABLE_KEY`를 넣습니다 (브랜드 웹 프로젝트와 같은 값, Sensitive 끔). 없으면 로그인 없이 시안으로 배포됩니다.
 
-ID가 없으면 배포를 건너뛰고 경고만 남깁니다.
+Root Directory를 비워 두면 루트 `vercel.json`(브랜드 웹용 `functions: api/index.py`)을 읽어 빌드가 실패합니다.

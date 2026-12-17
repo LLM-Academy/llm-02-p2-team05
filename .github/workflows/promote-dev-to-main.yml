@@ -1,7 +1,7 @@
 name: dev → main 자동 승격
 
 # dev에 쌓인 변경을 하루 3번(09시, 12시, 18시 무렵, 한국 시간) main으로 올립니다.
-# 순서: 앞선 커밋 확인 → main에 dev 병합해 push → Pages 다시 배포 → Vercel 운영 배포
+# 순서: 앞선 커밋 확인 → main에 dev 병합해 push → Pages 다시 배포. Vercel 운영 배포는 Vercel Git 연동이 main push를 보고 직접 합니다
 #
 # PR을 만들지 않습니다. 조직 정책으로 Actions가 PR을 만들 수 없기 때문입니다 (2026-12-08 확인).
 # 멈추기: Settings > Secrets and variables > Actions > Variables에서 AUTO_PROMOTE를 false로 둡니다.
@@ -19,7 +19,7 @@ on:
 
 permissions:
   contents: write  # main으로 push
-  actions: write   # Pages·Vercel 배포 워크플로 실행
+  actions: write   # Pages 배포 워크플로 실행
 
 # 승격이 겹치지 않게 하나씩 처리합니다.
 concurrency:
@@ -82,11 +82,3 @@ jobs:
       - name: Pages 다시 배포
         if: steps.diff.outputs.ahead != '0'
         run: gh workflow run deploy-pages.yml --ref main
-
-      # 같은 이유로 Vercel 운영 배포도 직접 실행합니다.
-      - name: Vercel 운영 배포
-        if: steps.diff.outputs.ahead != '0'
-        run: |
-          gh workflow run deploy-vercel.yml --ref main
-          gh workflow run deploy-optical.yml --ref main
-          gh workflow run deploy-admin.yml --ref main
