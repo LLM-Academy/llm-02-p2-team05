@@ -238,6 +238,14 @@ a.main:hover { background: var(--ink-2); }
 .buybox h1 { font-size: 30px; }
 .buybox > .tag { margin-top: 8px; }
 .buybox .spec { margin-top: 16px; }
+/* 제품 화면(웹): 제품 정보 칸은 오른쪽에 고정되어 페이지를 끝까지 스크롤해도 화면에 보임.
+   왼쪽에는 사진 아래에 상세페이지, 그 아래에 이 브랜드의 다른 안경이 옴 (둘 다 칸 바깥이 아닌 같은 묶음 안) */
+@media (min-width: 821px) {
+  .detail > div:first-child { grid-column: 1; grid-row: 1; }
+  .detail > .buybox { grid-column: 2; grid-row: 1; position: sticky; top: 96px; align-self: start; }
+  .detail > section:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .detail > section:nth-of-type(2) { grid-column: 1 / -1; grid-row: 3; }
+}
 .by a { color: var(--sub); text-decoration: none; }
 .by a:hover { text-decoration: underline; }
 .buy { margin-top: 22px; }
