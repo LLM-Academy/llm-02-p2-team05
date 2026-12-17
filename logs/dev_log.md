@@ -440,3 +440,4 @@
 | 2026-12-17 | `seongjihan-19` | fix/optical: 제품·브랜드 추천 이유는 AI 결과가 있을 때만 표시 | [#462](https://github.com/LLM-Academy/llm-02-p2-team05/pull/462) | [20261217_optical_reason_ai_only.md](conversations/20261217_optical_reason_ai_only.md) |
 | 2026-12-17 | `seongjihan-19` | feat/optical: 한눈에 비교 후보를 팝업에서 4개 고르기 | [#463](https://github.com/LLM-Academy/llm-02-p2-team05/pull/463) | [20261217_optical_candidate_pick.md](conversations/20261217_optical_candidate_pick.md) |
 | 2026-12-17 | `seongjihan-19` | fix/optical: 맞춤 브랜드·함께 들일 안경을 추천 제품 기준으로 바꿈 | [#464](https://github.com/LLM-Academy/llm-02-p2-team05/pull/464) | [20261217_optical_picks_brand_source.md](conversations/20261217_optical_picks_brand_source.md) |
+| 2026-12-17 | `so-jung0729` | feat/웹: 브랜드관 소개 AI가 모자란 정보를 되묻기 | [#465](https://github.com/LLM-Academy/llm-02-p2-team05/pull/465) | [20261217_brand_intro_ask.md](conversations/20261217_brand_intro_ask.md) |
