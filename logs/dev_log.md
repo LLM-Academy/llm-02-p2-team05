@@ -457,3 +457,4 @@
 | 2026-12-17 | `so-jung0729` | fix/서버: Claude는 상세페이지·카탈로그 제작에만 쓰고 나머지는 Gemini로 | [#479](https://github.com/LLM-Academy/llm-02-p2-team05/pull/479) | [20261217_server_claude_promo_only.md](conversations/20261217_server_claude_promo_only.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 브랜드 정보 탭·다음 정리, 직접 입력 버튼, 저장·카테고리 이름 정리 | [#480](https://github.com/LLM-Academy/llm-02-p2-team05/pull/480) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |
 | 2026-12-17 | `so-jung0729` | fix/웹: 작업 사진 저장 400 반복 수정, 관리자 1인 AI 한도 표시 300 | [#481](https://github.com/LLM-Academy/llm-02-p2-team05/pull/481) | [20261217_web_photo_save_ai_limit.md](conversations/20261217_web_photo_save_ai_limit.md) |
+| 2026-12-17 | `so-jung0729` | fix/웹: 작업 사진 중 이미 올린 것은 다시 올리지 않음 | [#482](https://github.com/LLM-Academy/llm-02-p2-team05/pull/482) | [20261217_web_photo_skip_existing.md](conversations/20261217_web_photo_skip_existing.md) |
