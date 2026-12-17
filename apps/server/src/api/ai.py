@@ -21,7 +21,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src import config, supabase
-from src.agent import brand_intro, calls, frame, llm, photo_analyze, promo_plan, registry, tasks, wearing
+from src.agent import brand_intro, calls, frame, llm, photo_analyze, promo_maker, promo_plan, recommend, registry, tasks, wearing
 from src.agent.files import FileError
 
 router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 모두 로그인해야 씀
@@ -149,6 +149,7 @@ def status():
 def read(
     req: Request, files: list[UploadFile] = File(default=[]), note: str = Form(default="", max_length=20_000),
     paths: list[str] = Form(default=[]), names: list[str] = Form(default=[]),  # 크기가 커서 Supabase에 올려 둔 파일의 위치와 이름
+    brand: str = Form(default="", max_length=6000),  # 이미 적어 둔 브랜드 값 (JSON 글, 선택). 읽은 값과 다르면 알려 줌
     token: str = Depends(supabase.login),
 ):
     if len(paths) != len(names):
@@ -170,7 +171,11 @@ def read(
         uploads.append((name, data))
     if sum(len(d) for _, d in uploads) > MAX_ALL:
         raise HTTPException(400, "파일을 모두 더해 14MB까지 올릴 수 있습니다.")
-    return run(req, tasks.read_files, uploads, note)
+    try:
+        known = {str(k)[:20]: str(v)[:300] for k, v in list((json.loads(brand) if brand.strip() else {}).items())[:20]}
+    except (ValueError, AttributeError):
+        known = {}
+    return run(req, tasks.read_files, uploads, note, known)
 
 
 @router.post("/summary")
@@ -214,6 +219,18 @@ def frame_route(req: Request, q: frame.In):
 def brand_intro_route(req: Request, q: brand_intro.In):
     """도매몰 브랜드관 소개 초안 (제품 이야기는 뺌)."""
     return agent(req, "brand_intro", q)
+
+
+@router.post("/recommend")
+def recommend_route(req: Request, q: recommend.In):
+    """읽은 데이터로 강점·제품별 추천 대상·홍보 문구 후보 제안 (저장은 사람이 확인한 뒤 화면이)."""
+    return agent(req, "recommend", q)
+
+
+@router.post("/promo")
+def promo_route(req: Request, q: promo_maker.In):
+    """홍보물 만들기: 지휘자가 계획하고 글·디자인·착샷을 동시에 만듦 (상세페이지 detail · 카탈로그는 /ai/group/catalog). 저장·승인은 하지 않음."""
+    return agent(req, "promo_maker", q)
 
 
 @router.post("/promo_plan")

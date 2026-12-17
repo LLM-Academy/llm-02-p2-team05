@@ -1,6 +1,6 @@
-"""그룹 단위 카탈로그(A5 kind=catalog)와 맞춤 메일(C3 mail_plan). 가짜 AI·가짜 Supabase만 씁니다 (실제 AI·DB를 부르지 않음). 입력은 모두 지어낸 값.
+"""그룹 단위 카탈로그(A5 kind=catalog). 맞춤 메일은 없어진 기능. 가짜 AI·가짜 Supabase만 씁니다 (실제 AI·DB를 부르지 않음). 입력은 모두 지어낸 값.
 
-켜지는 기준: T4 (카탈로그 쪽수·열림은 웹 시험 t4_catalog.py가 보고, 여기서는 그룹 카탈로그의 메시지·저장), T5 (카드마다 한 구역·안경원별 병렬·그룹 한 번에 승인·공개 이미지 주소).
+켜지는 기준: T4 (카탈로그 쪽수·열림은 웹 시험 t4_catalog.py가 보고, 여기서는 그룹 카탈로그의 메시지·저장), T5 (공개 이미지 주소). 메일 관련 시험은 기능과 함께 뺌.
 """
 
 import copy
@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src import supabase
-from src.agent import llm, mail_plan, promo, promo_plan
+from src.agent import llm, promo, promo_plan
 from src.agent.registry import run_agent
 from src.main import app
 
@@ -120,92 +120,14 @@ def test_photo_url_is_public_and_skips_samples(monkeypatch):
     assert promo.photo_url("u/p1.jpg") == ""  # 공개 주소가 아니면 빈 글 (T5-04)
 
 
-# ---------- C3 구역 정하기 ----------
-def products():
-    return {p["id"]: mail_plan.Prod(id=p["id"], name=p["name"], facts={}, image="") for p in inputs()["products"]}
-
-
-def sections(shop, sent=()):
-    i = inputs()
-    return mail_plan.plan_sections(promo.wants_by_shop(i)[shop], [m for m in i["matches"] if m["shop_id"] == shop], products(), set(sent))
-
-
-def test_one_section_per_card_and_card_without_fit_is_dropped():
-    s = sections(SH["A"])
-    assert [(x.label, [p.name for p in x.products]) for x in s] == [("가벼운 티타늄", ["무영 M-07"]), ("두툼한 뿔테", ["무영 M-09"])]
-    assert mail_plan.head(s[0]) == "찾으시는 가벼운 티타늄에는 무영 M-07"  # 안경원이 붙인 이름 그대로
-
-
-def test_up_to_two_products_per_card_and_best_first():
-    s = sections(SH["B"])
-    assert len(s) == 1 and [p.id for p in s[0].products] == ["P1", "P3"] and mail_plan.head(s[0]).endswith("무영 M-07, 무영 M-11")
-
-
-def test_shop_with_no_fitting_product_has_no_section():
-    assert sections(SH["C"]) == []  # 카드 하나뿐인데 점수가 낮음 → 초안 없음
-
-
-def test_already_sent_product_is_left_out():
-    assert [p.id for p in sections(SH["B"], sent={"P1"})[0].products] == ["P3"]
-
-
-def test_shop_without_cards_uses_final_score_as_one_card():
-    i = inputs()
-    s = mail_plan.plan_sections([], [m for m in i["matches"] if m["shop_id"] == SH["B"]], products(), set())
-    assert [x.want_id for x in s] == ["all"] and s[0].products[0].id == "P1"
-
-
-# ---------- C3 에이전트: AI 글 거르기, 규칙 대체 ----------
-def mail_in(**more):
-    p = mail_plan.Prod(id="P1", name="무영 M-07", facts={"소재": "티타늄", "무게": "12g"}, image="https://example-project.supabase.co/storage/v1/object/public/product-photos/u/p1.jpg")
-    base = {"brand": "무영", "shop_id": SH["A"], "sections": [mail_plan.Section(want_id="wA1", label="가벼운 티타늄", products=[p])], "catalog_link": "https://eyeon.example/#c=abc"}
-    return mail_plan.In(**{**base, **more})
-
-
-GOOD = {"subject": "무영 M-07 소개", "intro": "찾으시는 안경에 맞춰 골랐습니다.", "whys": [{"want_id": "wA1", "why": "무게 12g의 티타늄 테입니다."}, {"want_id": "zzz", "why": "없는 카드"}],
-        "closing": "회신 주시면 샘플을 안내드리겠습니다."}
-
-
-def test_mail_plan_keeps_known_cards_only(monkeypatch, db):
-    fake_plan(monkeypatch, [GOOD])
-    r = run_agent("mail_plan", mail_in())
-    assert r.source == "ai" and r.out["plan"]["whys"] == {"wA1": "무게 12g의 티타늄 테입니다."}
-
-
-def test_mail_plan_drops_contacts_numbers_and_hype(monkeypatch, db):
-    bad = {**GOOD, "intro": "문의는 02-555-0123으로 주세요.", "whys": [{"want_id": "wA1", "why": "세계 최고의 안경입니다."}], "closing": "메일은 a" + "\x40" + "b.test 입니다. 14g입니다."}
-    fake_plan(monkeypatch, [bad])
-    r = run_agent("mail_plan", mail_in())
-    p = r.out["plan"]
-    assert "555" not in p["intro"] and p["whys"] == {} and "@" not in p["closing"] and "14g" not in p["closing"]  # 근거 없는 숫자(14g)·연락처·과장은 기본 글로
-
-
-def test_mail_plan_ai_down_uses_rule_text(monkeypatch, db):
-    fake_plan(monkeypatch, [llm.AIError("안 됨")])
-    r = run_agent("mail_plan", mail_in())
-    assert r.source == "fallback" and r.out["plan"]["subject"] == "무영 무영 M-07 소개" and r.out["plan"]["whys"] == {}
-
-
-def test_mail_input_has_no_contact_or_shop_name(monkeypatch, db):
-    seen = fake_plan(monkeypatch, [GOOD])
-    run_agent("mail_plan", mail_in())
-    data = seen[0][1]
-    assert set(data) == {"brand", "sections"} and "shop_id" not in str(data) and SH["A"] not in str(data)
-
-
-def test_render_heading_images_and_escaping():
-    inp = mail_in(sections=[mail_plan.Section(want_id="wA1", label="가벼운 <티타늄>", products=[
-        mail_plan.Prod(id="P1", name="무영 M-07", facts={"소재": "티타늄"}, image="https://example-project.supabase.co/storage/v1/object/public/product-photos/u/p1.jpg"),
-        mail_plan.Prod(id="P2", name="무영 M-09", facts={}, image="http://localhost:8000/x.jpg")])])
-    out = mail_plan.render(inp, {"subject": "제목", "intro": "인사", "whys": {"wA1": "이유 <b>"}, "closing": "맺음"})
-    html = out["body_html"]
-    assert "찾으시는 가벼운 &lt;티타늄&gt;에는 무영 M-07, 무영 M-09" in html and "<script" not in html and "이유 &lt;b&gt;" in html
-    imgs = re.findall(r'<img src="([^"]+)"', html)
-    assert imgs == ["https://example-project.supabase.co/storage/v1/object/public/product-photos/u/p1.jpg"]  # localhost·data: 주소는 안 넣음
-    assert "카탈로그: https://eyeon.example/#c=abc" in out["body_text"] and "찾으시는" in out["body_text"]
-
-
 # ---------- 부르는 쪽: 그룹 → 안경원마다 병렬 → 저장 ----------
+FRESH_CSS = ".cf .a { color: #111111; padding: 24px; } " * 6
+FRESH_PAGES = [{"name": "표지", "html": '<div class="a"><img data-photo="cover"><h1 data-slot="title"></h1><p data-slot="intro"></p></div>'},
+               {"name": "제품", "html": '<div class="a"><img data-photo="p1"><b data-slot="p1.name"></b><span>소재</span><i data-slot="p1.material"></i></div>'},
+               {"name": "끝", "html": '<div class="a"><p data-slot="end"></p><p data-slot="email"></p></div>'}]
+FRESH = {"css": FRESH_CSS, "pages": FRESH_PAGES, "main": "#223344", "accent": "#aa6633", "paper": "#f5f2ee", "why": "새로 짬"}
+
+
 @pytest.fixture
 def world(monkeypatch, db):
     got = {"rpc": [], "threads": set(), "asked": []}
@@ -231,8 +153,12 @@ def world(monkeypatch, db):
             return {"tpl": "b", "main": "#223344", "collection": "Light Titanium", "intro": "가벼운 테", "brand_line": "", "features": [], "wear": "", "lines": [], "why": "지어낸 답"}
         if name == "review":
             return {"problems": []}
-        if name == "mail_plan":
-            return {**GOOD, "whys": [{"want_id": w["want_id"], "why": "이 카드에 맞는 테입니다."} for w in data["sections"]]}
+        if name == "catalog_fresh":
+            return FRESH
+        if name == "promo_director":
+            return {"calls": [], "done": True, "audience": "가벼운 테를 찾는 안경원", "direction": "차분하고 큼직한 사진", "ref_query": "", "note": "", "wear": []}
+        if name == "promo_critic":
+            return {"score": "85", "fixes": []}
         raise AssertionError(name)
 
     monkeypatch.setattr(supabase, "rpc_json", rpc)
@@ -241,49 +167,37 @@ def world(monkeypatch, db):
     return got
 
 
-def test_mail_builds_per_shop_drafts_and_skips_shops_without_fit(world):
-    out = promo.mail("tok", G, DOC, "무영", "https://eyeon.example/#c=abc")
-    assert [d["shop_id"] for d in out["drafts"]] == [SH["A"], SH["B"]] and out["skipped"] == [{"shop_id": SH["C"], "reason": "맞는 제품이 없음"}]
-    a = out["drafts"][0]
-    assert [(s["label"], [p["name"] for p in s["products"]]) for s in a["sections"]] == [("가벼운 티타늄", ["무영 M-07"]), ("두툼한 뿔테", ["무영 M-09"])]
-    name, body = world["rpc"][-1]
-    assert name == "save_proposal_drafts" and body["p_doc"] == DOC and len(body["p_rows"]) == 2
-    assert all(r["body_html"].startswith("<div") and r["source"] == "ai" for r in body["p_rows"])
-    assert "찾으시는 두툼한 뿔테에는 무영 M-09" in body["p_rows"][0]["body_html"]
-    assert "storage/v1/object/public/product-photos/u/p1_front.jpg" in body["p_rows"][0]["body_html"]  # 공개 주소
-    assert "sample:" not in body["p_rows"][0]["body_html"]  # 예시 안경 이름은 주소가 되지 않음
-
-
-def test_mail_calls_ai_once_per_shop_in_parallel_threads(world):
-    promo.mail("tok", G, DOC, "무영")
-    asked = [n for n, _ in world["asked"] if n == "mail_plan"]
-    assert len(asked) == 2  # 맞는 제품이 있는 안경원 2곳만 (C는 AI를 안 부름)
-    assert not any(SH["A"] in str(d) or SH["B"] in str(d) for n, d in world["asked"] if n == "mail_plan")  # 안경원 번호도 AI에 안 감
-
-
-def test_mail_with_no_fitting_shop_saves_nothing(world):
-    world["inputs"]["matches"] = []
-    out = promo.mail("tok", G, DOC, "무영")
-    assert out["drafts"] == [] and len(out["skipped"]) == 3 and not any(n == "save_proposal_drafts" for n, _ in world["rpc"])
-
-
-def test_mail_leaves_out_products_already_sent(world):
-    world["inputs"]["sent"] = [{"shop_id": SH["B"], "item_key": "P1"}]
-    out = promo.mail("tok", G, DOC, "무영")
-    b = next(d for d in out["drafts"] if d["shop_id"] == SH["B"])
-    assert [p["name"] for p in b["sections"][0]["products"]] == ["무영 M-11"]
-
-
 def test_catalog_saves_doc_with_lead_card_message_and_group(world):
     out = promo.catalog("tok", G, {"site": "무영"})
     assert out["id"] == DOC and out["brief"]["message"] == "가벼운 티타늄을 찾는 매장에"
-    assert out["doc"]["product_ids"] == ["P1", "P2", "P3"] and out["doc"]["lead_card"] == "가벼운 티타늄" and out["doc"]["design"]["tpl"] == "b"
+    assert out["doc"]["product_ids"] == ["P1", "P2", "P3"] and out["doc"]["lead_card"] == "가벼운 티타늄" and out["doc"]["design"]["fresh"] is True and len(out["doc"]["design"]["pages"]) == 3
     name, body = world["rpc"][-1]
     assert name == "save_promo_doc" and body["p_group"] == G and body["p_lead_product"] == "P1" and body["p_brief"]["kind"] == "catalog"
     cat = next(d for n, d in world["asked"] if n == "catalog")
     assert cat["brief"]["message"] == "가벼운 티타늄을 찾는 매장에"  # 디자인·글 AI가 기획안을 따름
     plan = next(d for n, d in world["asked"] if n == "promo_plan")
     assert plan["group"]["lead_card"]["label"] == "가벼운 티타늄" and SH["A"] not in str(plan)  # 안경원 번호는 AI 입력에 없음
+    assert out["plan"]["direction"] == "차분하고 큼직한 사진" and out["critic"]["score"] == 85  # 지휘자의 계획과 비평이 같이 돌아옴
+
+
+def test_catalog_runs_copy_and_design_lanes_in_parallel_threads(world):
+    promo.catalog("tok", G, {"site": "무영"})
+    asked = [n for n, _ in world["asked"]]
+    assert asked.count("catalog") == 1 and asked.count("catalog_fresh") == 1  # 글 갈래와 디자인 갈래 (틀 고르기 없음)
+    assert len(world["threads"]) >= 2
+
+
+def test_catalog_is_not_saved_when_a_lane_fails(world, monkeypatch):
+    base = llm.ask
+
+    def ask(name, data, shape, **k):
+        if name in ("catalog_fresh",) or (name == "catalog" and "tpl" in shape):
+            raise llm.AIError("붐빕니다")
+        return base(name, data, shape, **k)
+    monkeypatch.setattr(llm, "ask", ask)
+    with pytest.raises(Exception) as e:
+        promo.catalog("tok", G, {"site": "무영"})
+    assert getattr(e.value, "status_code", None) == 503 and not any(n == "save_promo_doc" for n, _ in world["rpc"])
 
 
 def test_catalog_without_products_is_409(world):
@@ -310,10 +224,11 @@ def test_group_list_has_shop_numbers_new_count_and_suggested(monkeypatch):
 # ---------- 주소 ----------
 def test_routes_exist_and_validate(monkeypatch, world):
     paths = set(client.get("/openapi.json").json()["paths"])
-    assert {"/ai/group/list", "/ai/group/catalog", "/ai/group/mail", "/ai/group/promo/approve", "/ai/group/promo/drafts", "/ai/group/promo/sent"} <= paths
-    assert client.post("/ai/group/mail", json={"group_id": G, "doc_id": DOC, "catalog_link": "http://localhost/x"}).status_code == 422  # 공개(https) 주소만
+    assert {"/ai/group/list", "/ai/group/catalog", "/ai/group/promo/approve"} <= paths
+    assert not {"/ai/group/mail", "/ai/group/promo/drafts", "/ai/group/promo/sent"} & paths  # 맞춤 메일은 없어진 기능
     assert client.post("/ai/group/promo/approve", json={"doc_id": DOC, "what": "send"}).status_code == 422
-    assert client.post("/ai/group/promo/approve", json={"doc_id": DOC, "what": "mail"}).json() == {"approved": 3}
+    assert client.post("/ai/group/promo/approve", json={"doc_id": DOC, "what": "mail"}).status_code == 422
+    assert client.post("/ai/group/promo/approve", json={"doc_id": DOC, "what": "catalog"}).json() == {"approved": 3}
     assert client.post("/ai/group/catalog", json={"group_id": "x"}).status_code == 422
 
 
@@ -332,11 +247,6 @@ def test_sql_functions_are_maker_only_and_revoked_from_anon():
         assert re.search(rf"revoke all on function public\.{fn}\(.*\) from public, anon;", SQL) or f"revoke execute on function public.{fn}" in SQL, fn
 
 
-def test_sql_mail_approval_needs_approved_catalog_and_sent_needs_approved_draft():
-    assert "catalog not approved" in SQL and "status = 'approved' and sent_at is null" in SQL
-    assert "alter table public.proposals add column if not exists mail_html" in SQL and "pdf_link" in SQL and "catalog_link" in SQL
-
-
 def test_sql_has_no_destructive_statements():
     low = SQL.lower()
     assert "drop table" not in low and "drop column" not in low and "truncate" not in low
@@ -346,18 +256,11 @@ def test_sql_has_no_destructive_statements():
 WEB = Path(__file__).resolve().parents[2]
 
 
-def test_optical_shows_custom_mail_only_in_sandbox_and_https_links():
-    js = (WEB / "optical" / "js" / "mall.js").read_text(encoding="utf-8")
-    assert 'sandbox=""' in js and "srcdoc=" in js and "httpsOnly" in js and "esc(p.mail_html)" in js  # 스크립트·이동이 막힌 칸막이, https 링크만, 글은 esc
-    assert "mail_html,catalog_link,pdf_link" in js and "catch { return { data: [] }; }" in js  # SQL 적용 전에도 받은 제안이 그대로 열림
-
-
-def test_brand_web_calls_the_group_routes_in_order():
+def test_brand_web_calls_the_group_routes_and_has_no_mail_step():
     js = (WEB / "web" / "js" / "promo_group.js").read_text(encoding="utf-8")
-    for route in ('"list"', '"catalog"', '"promo/approve"', '"mail"', '"promo/drafts"', '"promo/sent"'):
+    for route in ('"list"', '"catalog"', '"promo/approve"'):
         assert route in js, route
-    assert js.index('what: "catalog"') < js.index('what: "mail"')  # 카탈로그 승인이 메일 승인보다 먼저
-    assert 'status === "approved"' in js  # 승인한 초안만 보냄
+    assert '"mail"' not in js and "promo/drafts" not in js and "promo/sent" not in js  # 맞춤 메일 단계는 없음
     assert "promo_group.js" in (WEB / "web" / "index.html").read_text(encoding="utf-8")
 
 
@@ -385,3 +288,30 @@ def test_plan_stops_asking_after_two_skips_contact_questions_and_catalog(monkeyp
     assert run_agent("promo_plan", {"kind": "catalog", "facts": FACTS, "group": GROUP}).out["question"] == ""  # 카탈로그는 묻지 않음
     fake_plan(monkeypatch, [RuntimeError("ai off")])
     assert run_agent("promo_plan", {"facts": {"무게": "12g"}}).out["question"] == ""
+
+
+# ---------- 카탈로그 처음부터 새로 설계 (v2) ----------
+from src.agent import tasks  # noqa: E402
+
+
+def test_fresh_catalog_page_keeps_known_slots_and_drops_unknown_ones():
+    html = '<div data-slot="p9.name"></div><div data-slot="p1.name"></div><img data-photo="p1" src="javascript:x"><img data-photo="zzz"><img data-photo="wear3">'
+    out = tasks.cf_clean_page(html, 2)
+    assert 'data-slot="p1.name"' in out and "p9.name" not in out  # 제품 수(2)를 넘는 번호는 칸이 아님
+    assert 'data-photo="p1"' in out and 'data-photo="wear3"' in out and "zzz" not in out and "javascript" not in out  # src는 화면이 채움
+
+
+def test_fresh_catalog_rejects_text_written_outside_slots_and_bad_code():
+    ok = FRESH_PAGES
+    assert tasks.cf_bad(FRESH_CSS, ok) == ""
+    long = [*ok, {"name": "x", "html": '<div class="a"><p>세계 최고의 안경을 만듭니다</p></div>' * 3}]
+    assert "직접 쓴 글" in tasks.cf_bad(FRESH_CSS, long)
+    assert tasks.cf_bad(FRESH_CSS + "@import 'x';", ok) and tasks.cf_bad(FRESH_CSS, ok[:2])
+    assert tasks.cf_bad(FRESH_CSS, [*ok[:2], {"name": "x", "html": '<div class="a"><script>x()</script></div>' * 3}])
+    assert tasks.cf_bad(FRESH_CSS, [*ok[:2], {"name": "x", "html": '<div class="a"><img src="https://x/y.png"></div>' * 3}])
+
+
+def test_fresh_catalog_css_is_scoped_into_cf():
+    css = tasks.cf_scope_css("body { margin: 0 } h1, .cf .b { color: #111 } * { box-sizing: border-box }")
+    assert ".cf{margin: 0}" in css and ".cf h1,.cf .b{color: #111}" in css and ".cf,.cf *{box-sizing: border-box}" in css
+    assert "body" not in css

@@ -116,18 +116,11 @@ def card_act_route(req: Request, q: CardReq):
     return {"id": str(q.id), "status": q.status}
 
 
-# ---- 그룹 카탈로그와 맞춤 메일 (promo_v1.sql, 설계: docs/agent/20261215_agent_master_v7.md 3-3·3-5) ----
+# ---- 그룹 카탈로그 (promo_v1.sql, 설계: docs/agent/20261215_agent_master_v7.md 3-3·3-5) ----
 class CatalogReq(BaseModel):
     group_id: UUID
     brand: dict[str, str] = Field(default={}, max_length=20)  # 브랜드 정보 (이 브랜드가 확인한 글)
     note: str = Field(default="", max_length=200)
-
-
-class MailReq(BaseModel):
-    group_id: UUID
-    doc_id: UUID
-    brand_name: str = Field(default="", max_length=60)
-    catalog_link: str = Field(default="", max_length=20000, pattern="^(|https://.*)$")  # 웹 카탈로그 링크 (공개 주소)
 
 
 class DocReq(BaseModel):
@@ -135,11 +128,7 @@ class DocReq(BaseModel):
 
 
 class ApproveReq(DocReq):
-    what: str = Field(pattern="^(catalog|mail)$")
-
-
-class SentReq(BaseModel):
-    ids: list[UUID] = Field(min_length=1, max_length=60)
+    what: str = Field(pattern="^catalog$")
 
 
 @free.post("/list")
@@ -154,28 +143,9 @@ def catalog_route(req: Request, q: CatalogReq):
     return ai.run(req, lambda: promo.catalog(supabase.token_of(req), str(q.group_id), q.brand, q.note, request_id=calls.request_id()))
 
 
-@router.post("/mail")
-def mail_route(req: Request, q: MailReq):
-    """안경원마다 병렬로 맞춤 메일 초안 (C3): 카드마다 한 구역, 맞는 제품이 없는 카드는 뺌. proposal_drafts에 저장만 하고 보내지 않음."""
-    return ai.run(req, lambda: promo.mail(supabase.token_of(req), str(q.group_id), str(q.doc_id), q.brand_name, q.catalog_link, request_id=calls.request_id()))
-
-
 @free.post("/promo/approve")
 def promo_approve_route(req: Request, q: ApproveReq):
-    """카탈로그 한 권 승인, 또는 그 카탈로그의 메일 초안 전부를 한 번에 승인 (카탈로그 승인 뒤에만). AI 없음."""
+    """카탈로그 한 권 승인. AI 없음."""
     out = promo.approve(supabase.token_of(req), str(q.doc_id), q.what)
-    human(req, "mail_plan" if q.what == "mail" else "promo_plan", "approve", graph="g3", subject={"kind": "promo_doc", "id": str(q.doc_id)},
-          closes="mail_approve" if q.what == "mail" else None, summary="카탈로그 승인" if q.what == "catalog" else "메일 초안 한 번에 승인")
+    human(req, "promo_plan", "approve", graph="g3", subject={"kind": "promo_doc", "id": str(q.doc_id)}, closes=None, summary="카탈로그 승인")
     return out
-
-
-@free.post("/promo/drafts")
-def promo_drafts_route(req: Request, q: DocReq):
-    """한 카탈로그의 메일 초안 목록 (읽기만)."""
-    return promo.drafts(supabase.token_of(req), str(q.doc_id))
-
-
-@free.post("/promo/sent")
-def promo_sent_route(req: Request, q: SentReq):
-    """보냄 표시: 승인된 초안만 sent_at을 찍음. Gmail 임시보관함에 만든 것은 보낸 것이 아니므로 부르지 않음."""
-    return promo.mark_sent(supabase.token_of(req), [str(i) for i in q.ids])

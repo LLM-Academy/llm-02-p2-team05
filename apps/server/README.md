@@ -70,7 +70,14 @@ python -m venv .venv
 | `POST /ai/chat` | 말로 고치기. 기획 AI가 도구를 하나씩 골라 씀 (최대 5번, LangGraph 없이 반복문) |
 | `POST /ai/message` | 판매처에 보낼 글. 안경원은 샘플 제안, 온라인몰은 입점 신청서용. 함께 넣는 사진은 화면이 정함 |
 | `POST /ai/wear` | 착샷과 원본 비교 |
+| `POST /ai/promo` | **홍보물 만들기 (v2)**: 지휘자(`promo_director`)가 그룹·제품 사실을 보고 알아보기 도구(`search_brand`·`search_refs`·`get_group`)를 스스로 불러 계획한 뒤, **글(카피→문구 확인) · 디자인(참고자료로 처음부터 새로 설계→페이지 확인) · 착샷**을 동시에 돌리고 비평 AI가 점수를 매겨 낮으면 해당 갈래만 한 번 다시 돎. 저장·승인은 하지 않음 (`src/agent/promo_maker.py`, `tools.py`). 카탈로그는 `/ai/group/catalog`가 같은 에이전트를 씀 |
+| `POST /ai/recommend` | 읽은 데이터로 강점·제품별 추천 대상·홍보 문구 후보 제안. 근거 이름이 없으면 뺌 (`src/agent/recommend.py`) |
 
+- **도구 상자 (`src/agent/tools.py`)**: 기획 AI가 고르는 도구는 알아보기(read)·만들기·검사(make) 두 층뿐이고 **승인·보내기·삭제 도구는 이름에 `approve`·`send`·`delete` 등이 들어가면 등록할 수 없습니다.** 한 실행에서 허용 목록 밖 호출, 같은 도구·같은 인자 되풀이, 도구별 상한을 막고, `brand_id`·로그인 토큰 같은 서버 값은 AI가 정하는 인자에 들어 있지 않습니다. `search_brand`는 지금 요청 안에서 만든 조각(브랜드 칸·제품 값)을 낱말 겹침으로 찾습니다 (저장·벡터 검색은 `[결정 필요]`).
+- **파일 직접 읽기 (v2)**: 워드·PPT·엑셀은 AI에게 원본을 그대로 보냅니다. 코드가 글로 바꾼 것은 "인용이 원문에 있는지" 대조하는 데만 쓰고, AI가 원본을 못 받으면(형식 미지원) 글 변환본으로 다시 읽습니다. Gemini가 이 형식을 직접 받는지는 `[확인 필요]`입니다.
+- **읽기·추천의 도구 사용** (뼈대는 고정, 중간에만 도구 호출): 읽기 에이전트는 첫 읽기 뒤 거래에 중요한 칸(소재·무게·크기·최소 주문·납기, 브랜드 이야기·연도·강점)이 비면 `search_source`(원문 줄 찾기)·`view_file`(사진 한 부분 크게 보기)·`search_brand`(이미 적어 둔 브랜드 값)로 되짚어 채웁니다(`prompts/read_fill.md`, 최대 2바퀴). 글에서 찾은 값은 원문 인용이 코드 검사를 통과해야 들어가고, 사진에서 본 값은 검수 AI가 확대 그림으로 확인합니다. 실패해도 첫 읽기 결과는 그대로이고 `filled`로 알립니다. `/ai/read`는 선택 입력 `brand`(이미 적어 둔 값, JSON 글)를 받아 읽은 값과 다르면 `conflicts`로 알립니다. 추천 에이전트는 `scout`(공용 반복, `src/agent/scout.py`)로 `search_brand`·`get_facts`를 불러 근거 조각을 모은 뒤 제안합니다. 매칭은 도구 없이 AI 판단 + 코드 계산입니다.
+- **맞춤 메일은 없어졌습니다**: `/ai/group/mail`, `/ai/group/promo/drafts`, `/ai/group/promo/sent`와 `mail_plan` 에이전트를 뺐습니다 (DB 표·함수는 그대로 둠). 카탈로그 승인(`/ai/group/promo/approve`)은 `what=catalog`만 받습니다.
+- **카탈로그는 틀 없이 새로 짭니다**: `prompts/catalog_fresh.md`가 쪽 HTML·CSS를 처음부터 설계하고 글은 `data-slot` 칸, 사진은 `data-photo` 이름만 답니다. 서버가 CSS를 `.cf` 안으로 가두고, 칸 밖에 직접 쓴 글·스크립트·바깥 주소가 있으면 버립니다. 못 쓰는 답이면 예전 틀 방식(`catalog`)으로 대신합니다.
 - **검수 AI**: 글을 쓰는 AI(read, summary, shops, brands, copy, design, message, chat)는 모두 코드 검사 뒤 같은 검수 AI(`src/agent/review.py`, `prompts/review.md`)를 한 번 더 거칩니다. 걸린 글은 빼고(디자인은 알리기만) 답에 `dropped`(뺀 글과 이유), `checked`(검수했는지)를 붙입니다. 자세한 표는 [에이전트 구조 6-6절](../../docs/agent/20261211_agent_architecture_v1.md).
 - 큰 모델이 20초 안에 답하지 못하면 작은 모델로 넘기고, 5분 동안 작은 모델만 씁니다 (`src/agent/llm.py`).
 - 디자인은 먼저 틀을 고릅니다: 요청에 틀 이름이나 느낌("틀 F", "고급스럽게")이 있으면 그 틀, 일부만 고치는 요청이면 지금 틀, 아니면 작은 모델(`prompts/design_pick.md`)이 사진·판매처를 보고 지금과 다른 틀을 고릅니다. 고른 틀 파일(`src/agent/designs/`)을 `ref`로 함께 보내고, 결과 첫 section에 `tpl-<틀>` class를 붙여 다음에 어느 틀인지 압니다.

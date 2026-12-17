@@ -21,8 +21,7 @@ SQL = Path(__file__).parent.parent / "sql"
 
 # AI를 안 부르는 주소 (login_free: 로그인만 확인하고 횟수는 올리지 않음). 새 주소는 이 둘 중 하나에 있어야 함.
 FREE = {"/ai/status", "/ai/group/compare", "/ai/group/apply", "/ai/group/discard", "/ai/group/check", "/ai/group/cleanup", "/ai/group/cleanup/resolve",
-        "/ai/group/settings", "/ai/group/cards", "/ai/group/cards/act", "/ai/group/list", "/ai/group/promo/approve", "/ai/group/promo/drafts",
-        "/ai/group/promo/sent"}
+        "/ai/group/settings", "/ai/group/cards", "/ai/group/cards/act", "/ai/group/list", "/ai/group/promo/approve"}
 
 
 def counted_routes(monkeypatch) -> dict[str, bool]:
@@ -60,15 +59,15 @@ def test_every_ai_route_counts_against_the_limit_unless_listed_free(monkeypatch)
 
 def test_all_registered_agents_are_reachable_only_through_counted_routes(monkeypatch):
     """모든 등록 에이전트가 있고, 그 에이전트를 부르는 주소는 횟수를 올리는 쪽입니다."""
-    import src.agent.group, src.agent.inquiry_digest, src.agent.match, src.agent.mail_plan, src.agent.promo_plan  # noqa: F401,E401
+    import src.agent.group, src.agent.inquiry_digest, src.agent.match, src.agent.promo_plan  # noqa: F401,E401
     import src.agent.frame, src.agent.photo_analyze, src.agent.shop_agents, src.agent.shop_inquiry, src.agent.shop_picks  # noqa: F401,E401
-    assert {"group", "match", "mail_plan", "promo_plan", "inquiry_digest", "frame", "photo_analyze", "shop_look", "shop_read", "wishes_chat",
+    assert {"group", "match", "promo_plan", "inquiry_digest", "frame", "photo_analyze", "shop_look", "shop_read", "wishes_chat",
             "want_photo", "intro_draft", "inquiry_draft", "shop_picks"} <= set(registry.names())
     got = counted_routes(monkeypatch)
     routes_of = {"photo_analyze": "/ai/photo_analyze", "frame": "/ai/frame", "promo_plan": "/ai/promo_plan", "shop_look": "/ai/shop_look",
                  "shop_read": "/ai/shop_read", "wishes_chat": "/ai/wishes_chat", "want_photo": "/ai/want_photo", "intro_draft": "/ai/intro_draft",
                  "inquiry_draft": "/ai/inquiry_draft", "shop_picks": "/ai/shop_picks", "match": "/ai/match", "inquiry_digest": "/ai/inquiry_digest",
-                 "group": "/ai/group/regroup", "mail_plan": "/ai/group/mail"}
+                 "group": "/ai/group/regroup"}
     assert all(got[path] for path in routes_of.values()), {a: p for a, p in routes_of.items() if not got.get(p)}
 
 
@@ -219,18 +218,17 @@ def test_group_routes_leave_human_records(monkeypatch):
     assert c.post("/ai/group/apply", json={"set_id": sid}).status_code == 200
     assert c.post("/ai/group/discard", json={"set_id": sid}).status_code == 200
     assert c.post("/ai/group/cleanup/resolve", json={"table": "promo_docs", "id": "d1", "resolution": "remade"}).status_code == 200
-    assert c.post("/ai/group/promo/approve", json={"doc_id": sid, "what": "mail"}).status_code == 200
+    assert c.post("/ai/group/promo/approve", json={"doc_id": sid, "what": "mail"}).status_code == 422  # 메일은 없어진 기능
     assert c.post("/ai/group/promo/approve", json={"doc_id": sid, "what": "catalog"}).status_code == 200
     assert got == [("group", "approve", "group_approve", "group_set"), ("group", "reject", "group_approve", "group_set"),
-                   ("group", "edit", None, "promo_docs"), ("mail_plan", "approve", "mail_approve", "promo_doc"),
-                   ("promo_plan", "approve", None, "promo_doc")]
+                   ("group", "edit", None, "promo_docs"), ("promo_plan", "approve", None, "promo_doc")]
 
     def conflict(token, sid, confirm_big=False):
         raise supabase.HTTPException(409, "큰 변화")
 
     monkeypatch.setattr(group, "apply", conflict)
     assert c.post("/ai/group/apply", json={"set_id": sid}).status_code == 409
-    assert len(got) == 5  # 409에는 기록 없음
+    assert len(got) == 4  # 409에는 기록 없음
 
 
 def test_agent_base_v2_sql():
