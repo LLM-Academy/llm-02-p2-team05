@@ -470,3 +470,4 @@
 | 2026-12-17 | `so-jung0729` | fix/웹: 로그인 뒤 내 작업실로 이동, 카탈로그 그룹별 목록과 새로 만들기 | [#493](https://github.com/LLM-Academy/llm-02-p2-team05/pull/493) | [20261217_web_login_catalog_list.md](conversations/20261217_web_login_catalog_list.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 내 작업실 첫 화면 카드 4개로 정리 | [#494](https://github.com/LLM-Academy/llm-02-p2-team05/pull/494) | [20261217_web_workroom_home.md](conversations/20261217_web_workroom_home.md) |
 | 2026-12-17 | `so-jung0729` | fix/웹: 카탈로그 생성에서 AI 응답의 out을 꺼내 글·디자인이 실패로 보이던 문제 수정 | [#495](https://github.com/LLM-Academy/llm-02-p2-team05/pull/495) | [20261217_catalog_promo_out_fix.md](conversations/20261217_catalog_promo_out_fix.md) |
+| 2026-12-17 | `so-jung0729` | fix/웹: 라인업 목록이 AI 추천의 없는 브랜드 때문에 멈추는 오류 수정 | [#496](https://github.com/LLM-Academy/llm-02-p2-team05/pull/496) | [20261217_optical_lineup_stale_picks.md](conversations/20261217_optical_lineup_stale_picks.md) |

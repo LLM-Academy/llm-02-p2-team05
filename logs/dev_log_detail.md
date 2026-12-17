@@ -7285,3 +7285,19 @@
     서버는 `/ai/promo`를 `{out: {copy, design, wear, ...}, source}`로 답하는데(`apps/server/src/api/ai.py`의 `agent()`), 카탈로그 화면은 `out.copy`, `out.design`을 바로 읽었습니다. 서버가 글·디자인을 성공적으로 만들어도 화면에서는 비어 있어서 "글을 만들지 못했습니다", "디자인을 만들지 못했습니다"로 표시됐고, 기획 AI가 함께 만든 착샷도 쓰이지 않았습니다. API 키·서버·로그인 문제는 아니었습니다.
 - 미확인
     - | 4 | 로그인한 화면에서 카탈로그 "생성하기"가 끝까지 된다 | 로그인·제품 데이터가 없어 실행하지 못함 | 미확인 |
+
+### [#496](https://github.com/LLM-Academy/llm-02-p2-team05/pull/496) fix/웹: 라인업 목록이 AI 추천의 없는 브랜드 때문에 멈추는 오류 수정
+
+- `so-jung0729` · `fix/optical-lineup-stale-picks` → `dev` · 21:28 병합 · 파일 2개 · +42 −3
+- 대화 기록: [20261217_optical_lineup_stale_picks.md](conversations/20261217_optical_lineup_stale_picks.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - `apps/optical/js/mall.js`의 `picks()`, `itemPicks()`, `setPicks()`에서 AI 추천에 든 항목이 지금 브랜드·제품 목록에 없으면 건너뜁니다.
+
+    **왜 바꿨나**
+    - 라인업 화면의 브랜드·제품 목록이 뜨지 않고 콘솔에 `Cannot read properties of undefined (reading 'id')` (`mall.js:307`)가 났습니다.
+    - `products_db.js`가 DB에서 브랜드·제품을 불러오며 `BRANDS`/`ITEMS`를 통째로 바꾸는데, 그 전에 받아 둔 AI 추천(REC)에 옛 id가 남아 있으면 `brandOf()`가 undefined를 돌려줍니다. `listPage()`가 `x.b.id`를 읽다가 멈춥니다.
+    - 원인은 코드 추적으로 찾았고, 로그인 화면에서 같은 순서를 재현해 확인하지는 못했습니다. `[확인 필요]`
+- 미확인
+    - | 2 | 라인업 화면에서 브랜드·제품 목록이 뜨고 콘솔 오류가 없다 | 로그인 후 브랜드·제품 화면 확인 | 미확인 |
