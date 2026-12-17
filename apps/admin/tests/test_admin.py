@@ -70,9 +70,9 @@ def test_calls_filter_and_short_user(client, db):
 
 
 def test_usage_marks_people_near_the_limit(client, db):
-    db.tables["ai_usage"] = [{"day": today(), "user_id": ADMIN, "calls": 85}, {"day": today(), "user_id": "x" * 36, "calls": 3}]
+    db.tables["ai_usage"] = [{"day": today(), "user_id": ADMIN, "calls": 250}, {"day": today(), "user_id": "x" * 36, "calls": 3}]  # 1인 한도 300의 80% = 240
     u = client.get("/api/usage").json()
-    assert u["all_today"] == 88 and u["users_today"] == 2 and u["top"][0]["near"] and not u["top"][1]["near"]
+    assert u["all_today"] == 253 and u["users_today"] == 2 and u["top"][0]["near"] and not u["top"][1]["near"]
 
 
 def test_quality_rates_and_cost(client, db):
