@@ -385,3 +385,17 @@ def test_plan_stops_asking_after_two_skips_contact_questions_and_catalog(monkeyp
     assert run_agent("promo_plan", {"kind": "catalog", "facts": FACTS, "group": GROUP}).out["question"] == ""  # 카탈로그는 묻지 않음
     fake_plan(monkeypatch, [RuntimeError("ai off")])
     assert run_agent("promo_plan", {"facts": {"무게": "12g"}}).out["question"] == ""
+
+
+def test_plan_reads_said_text_as_fact_or_ignores_edit_request(monkeypatch, db):
+    seen = fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "question": "또?", "learned": "30대 직장인이 주 손님입니다",
+                                    "proof": [{"point": "30대 직장인이 씁니다", "evidence": ["말"]}]}])
+    d = run_agent("promo_plan", {"facts": {"무게": "12g"}, "said": "30대 직장인이 많이 써요"}).out
+    assert d["learned"] == "30대 직장인이 주 손님입니다" and d["brief"]["proof"][0]["evidence"] == ["말"]
+    assert d["question"] == "" and seen[0][1]["said"] == "30대 직장인이 많이 써요"  # 말을 읽은 호출에서는 새로 묻지 않음
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "learned": ""}])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}, "said": "더 고급스럽게 써 줘"}).out["learned"] == ""
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "learned": "문의는 010-1234-5678로"}])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}, "said": "문의는 010-1234-5678로"}).out["learned"] == ""  # 연락처가 든 줄은 버림
+    fake_plan(monkeypatch, [{"message": "가볍습니다", "sections": ["hero", "features", "spec"], "learned": "아무 말"}])
+    assert run_agent("promo_plan", {"facts": {"무게": "12g"}}).out["learned"] == ""  # said가 없으면 learned도 없음

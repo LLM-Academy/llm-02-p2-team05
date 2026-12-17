@@ -10,6 +10,9 @@ AI가 안 되면 정해진 구역 순서만 담은 기본 기획안으로 대신
 
 되묻기(상세페이지만): 사실이 모자라 메시지·근거를 못 정할 때 기획안과 함께 질문 한 개를 돌려준다 (최대 2번, 같은 질문은 되풀이하지 않음).
 대표의 대답은 facts처럼 근거("대답 1", "대답 2")가 되어 다시 기획할 때 반영된다. 카탈로그는 그룹이 정해져 있어 묻지 않는다.
+
+대화 창에 적은 말(said): 질문이 떠 있는 동안 대표가 아무 말이나 적으면 AI가 읽고, 새 사실이면 한 줄로 정리한 learned를 돌려준다
+(화면이 그것을 대답으로 저장해 기획·글을 다시 쓴다). 글 고치기 같은 요청이면 learned는 빈칸이고 화면이 평소처럼 고친다.
 """
 
 from typing import Literal
@@ -42,6 +45,7 @@ class Asked(BaseModel):
 class In(BaseModel):
     facts: dict[str, str] = Field(max_length=40)
     asked: list[Asked] = Field(default=[], max_length=ASK_MAX)  # 앞에서 되물은 질문과 대표의 대답
+    said: str = Field(default="", max_length=300)  # 질문이 떠 있는 동안 대화 창에 적은 말 (답일 수도, 수정 요청일 수도 있음)
     frame: dict = Field(default={}, max_length=6)  # A4 결과
     analysis: dict = Field(default={}, max_length=12)  # A3 결과
     strengths: list[str] = Field(default=[], max_length=10)
@@ -51,15 +55,21 @@ class In(BaseModel):
 
 def known_facts(inp: "In") -> dict[str, str]:
     """제품 사실 + 되묻기에 대한 대답 (대답도 근거로 쓸 수 있음)."""
-    return {**inp.facts, **{f"대답 {i + 1}": a.a for i, a in enumerate(inp.asked) if a.a.strip()}}
+    said = {"말": inp.said} if inp.said.strip() else {}
+    return {**inp.facts, **{f"대답 {i + 1}": a.a for i, a in enumerate(inp.asked) if a.a.strip()}, **said}
 
 
 def ask_clean(x, inp: "In") -> str:
     """되물을 질문 한 개. 카탈로그이거나, 두 번 물었거나, 같은 질문이거나, 연락처가 든 질문은 버립니다."""
     q = str(x or "").strip()[:80]
-    if inp.kind != "detail" or not q or len(inp.asked) >= ASK_MAX or q in {a.q for a in inp.asked} or rules.mask(q) != q:
+    if inp.kind != "detail" or inp.said.strip() or not q or len(inp.asked) >= ASK_MAX or q in {a.q for a in inp.asked} or rules.mask(q) != q:
         return ""
     return q
+
+
+def learned_clean(x, inp: "In") -> str:
+    """대표가 적은 말에서 새 사실을 한 줄로 정리한 것. 말이 없거나 연락처·모르는 숫자가 든 줄은 버립니다."""
+    return _line(x, 100, known_facts(inp)) if inp.said.strip() and inp.kind == "detail" else ""
 
 
 def lead_label(inp: "In") -> str:
@@ -109,7 +119,7 @@ def clean(out: dict, inp: In) -> dict:
 def by_rule(inp: In) -> dict:
     label = lead_label(inp)
     message = f"{label}를 찾는 매장에" if inp.kind == "catalog" and label else ""
-    return {"brief": {"kind": inp.kind, "message": message, "angle": "", "proof": [], "sections": list(sections_of(inp)[1]), "avoid": [], "image_needs": [], "wear_shots": []}, "question": ""}
+    return {"brief": {"kind": inp.kind, "message": message, "angle": "", "proof": [], "sections": list(sections_of(inp)[1]), "avoid": [], "image_needs": [], "wear_shots": []}, "question": "", "learned": ""}
 
 
 def check(out: dict, inp: In):
@@ -127,13 +137,14 @@ def check(out: dict, inp: In):
 
 @register("promo_plan", In, graph="g1", role="maker", max_tool_calls=0, fallback=by_rule, check=check, prompt="promo_plan")
 def run(ctx: Ctx, inp: In) -> dict:
-    data = rules.mask_all({"facts": inp.facts, **({"asked": [a.model_dump() for a in inp.asked]} if inp.asked else {}), "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind, **({"group": inp.group} if inp.group else {})})
+    data = rules.mask_all({"facts": inp.facts, **({"asked": [a.model_dump() for a in inp.asked]} if inp.asked else {}), **({"said": inp.said} if inp.said.strip() else {}), "frame": inp.frame, "analysis": inp.analysis, "strengths": inp.strengths, "kind": inp.kind, **({"group": inp.group} if inp.group else {})})
     out = llm.ask("promo_plan", data, {
         "message": "핵심 메시지 한 줄 (80자 안쪽)", "angle": "첫 화면에서 보여 줄 한 가지 (40자 안쪽)",
         "proof": [{"point": "근거 한 줄 (30자 안쪽)", "evidence": ["facts의 이름"]}],
         "sections": [sections_of(inp)[0]], "avoid": ["넣지 말 것"], "image_needs": [{"view": VIEWS, "why": "이유 (30자 안쪽)"}],
         "wear_shots": [{"model": WEAR_MODELS, "scene": WEAR_SCENES, "why": "이 모델과 배경을 고른 이유 (30자 안쪽)"}],
+        **({"learned": "said가 새 사실이면 한 줄로 정리 (100자 안쪽), 글 수정 요청이거나 사실이 아니면 빈칸"} if inp.said.strip() else {}),
         **({"question": "기획을 더 정확히 하려고 대표에게 꼭 물어야 할 것 한 가지 (80자 안쪽). 충분하면 빈칸"} if inp.kind == "detail" else {}),
     })
     ctx.step("llm", tool="promo_plan", input=data, output=out)
-    return {"brief": clean(out, inp), "question": ask_clean(out.get("question"), inp)}
+    return {"brief": clean(out, inp), "question": ask_clean(out.get("question"), inp), "learned": learned_clean(out.get("learned"), inp)}

@@ -461,20 +461,33 @@ async function planRun(of) {
     const out = await callAI("promo_plan", { facts: aiFacts(of), ...(asked.length ? { asked } : {}), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
     of.brief = out.out?.brief ? { key, source: out.source, ...out.out.brief } : null;
     const q = asked.length < 2 && of.brief ? out.out?.question || "" : ""; // AI가 되묻는 질문 한 개 (최대 2번). 다음 채팅 입력이 그 답이 됩니다
-    if (q && q !== of.planQ) of.log.push({ who: "agent", text: `기획을 더 정확히 하려고 하나 여쭤볼게요. ${q} 아래 입력칸에 답해 주세요. 건너뛰려면 "건너뛰기"라고 적어 주세요.` });
-    of.planQ = q;
+    if (q && q !== of.planQ && q !== of.planSkip) of.log.push({ who: "agent", text: `기획을 더 정확히 하려고 하나 여쭤볼게요. ${q} 아래 입력칸에 적어 주세요. 다른 요청을 적으셔도 되고, 건너뛰려면 "건너뛰기"라고 적어 주세요.` });
+    of.planQ = q === of.planSkip ? "" : q; // 건너뛴 질문은 다시 올리지 않습니다
     save();
   } catch { of.brief = null; }
   return briefOf(of);
 }
-// 기획 되묻기에 대한 답: 채팅 입력을 답으로 받아 기획과 글을 다시 씁니다. "건너뛰기"면 지금 기획 그대로 둡니다
-function aiPlanAnswer(text) {
-  const of = S, q = of.planQ, skip = /^건너\s*뛰기$/.test(text.trim());
-  me(text);
+// 기획 되묻기가 떠 있는 동안 대화 창에 적은 말: AI(promo_plan)가 먼저 읽습니다.
+// 새 사실이면 그 질문의 대답으로 저장하고 기획과 글을 다시 쓰고, 글 고치기 같은 요청이면 평소처럼 고칩니다. "건너뛰기"는 질문만 접습니다.
+async function aiPlanAnswer(text) {
+  const of = S, q = of.planQ, kind = S.kind;
+  if (/^건너\s*뛰기$/.test(text.trim())) { me(text); of.planQ = ""; of.planSkip = q; of.log.push({ who: "agent", text: "알겠습니다. 지금 정보 그대로 진행합니다." }); save(); return render(); }
+  let learned = "";
+  AI.busy.chat = true; render();
+  try {
+    const { key: _k, ...analysis } = of.analysis || {};
+    const names = (of.sum?.strengths || []).map((x) => x.name).filter(Boolean).slice(0, 10);
+    const asked = (of.planAsked || []).slice(0, 2);
+    const r = await callAI("promo_plan", { facts: aiFacts(of), said: text.trim().slice(0, 300), ...(asked.length ? { asked } : {}), frame: DB.frame || {}, analysis, strengths: names, ...(of.groupInfo ? { group: { label: of.groupInfo.label, trait: of.groupInfo.trait } } : {}) });
+    learned = r.out?.learned || "";
+  } catch { /* 못 읽으면 평소 수정 요청으로 처리합니다 */ }
+  AI.busy.chat = false;
+  if (of !== S || of.kind !== kind) return; // 읽는 사이 다른 제품·유형으로 옮겼으면 그대로 둡니다
   of.planQ = "";
-  if (skip) { of.log.push({ who: "agent", text: "알겠습니다. 지금 정보 그대로 진행합니다." }); save(); return render(); }
-  of.planAsked = [...(of.planAsked || []), { q, a: text.trim().slice(0, 300) }].slice(0, 2);
-  of.log.push({ who: "agent", text: "답을 넣어 기획과 글을 다시 씁니다." });
+  if (!learned) { of.planSkip = q; save(); return aiRevise(text); } // 답이 아니라 수정 요청이면 평소처럼
+  me(text);
+  of.planAsked = [...(of.planAsked || []), { q, a: learned }].slice(0, 2);
+  of.log.push({ who: "agent", text: `"${learned}"를 반영해 기획과 글을 다시 씁니다.` });
   save(); render();
   return aiCopy(true); // 글을 쓰기 전에 기획(aiPlan)을 새로 짭니다
 }
