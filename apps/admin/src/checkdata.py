@@ -33,12 +33,14 @@ def file_items() -> list[dict]:
 def ensure_items(version: str = VERSION) -> list[dict]:
     """check_items 표에 이 버전이 없으면 원본 파일에서 넣고, 기준 목록을 돌려줍니다."""
     rows = supabase.select("check_items", {"select": "*", "criteria_version": f"eq.{version}", "limit": "500"})
-    if rows:
-        return sorted(rows, key=lambda r: (int(r["track"][1:]), r["id"]))
     if version != source()["criteria_version"]:
+        if rows:
+            return sorted(rows, key=lambda r: (int(r["track"][1:]), r["id"]))
         raise HTTPException(400, "없는 기준 버전입니다.")
-    supabase.upsert("check_items", file_items(), "criteria_version,id")
-    return file_items()
+    if len(rows) != len(file_items()):  # 비었거나 파일에 기준이 늘었으면 파일 내용으로 맞춤
+        supabase.upsert("check_items", file_items(), "criteria_version,id")
+        rows = file_items()
+    return sorted(rows, key=lambda r: (int(r["track"][1:]), r["id"]))
 
 
 def tracks() -> dict:

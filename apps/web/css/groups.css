@@ -61,3 +61,8 @@
 .gp-tbl img { width: 76px; height: 44px; object-fit: contain; }
 .gp-tbl small { display: block; font-size: 14px; color: #7a848c; }
 .gp-day { color: #525557; white-space: nowrap; }
+
+.gp-empty { margin: 8px 0 20px; padding: 32px 24px; border-radius: 12px; background: #f3f5f6; text-align: center; }
+.gp-empty h2 { margin: 0 0 8px; font-size: 20px; }
+.gp-empty p { margin: 0 0 14px; color: #525557; }
+.gp-empty .acts { justify-content: center; }

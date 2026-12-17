@@ -249,7 +249,7 @@ class IntroIn(BaseModel):
     area: str = Field(default="", max_length=60)
     ages: list[str] = Field(default_factory=list, max_length=4)
     price: str = Field(default="", max_length=10)
-    style: list[str] = Field(default_factory=list, max_length=4)
+    style: list[str] = Field(default_factory=list, max_length=5)  # 안경원 웹 선택지 5개(auth.js STYLES)를 다 골라도 통과
     vibe: list[str] = Field(default_factory=list, max_length=4)  # B1이 읽은 분위기 (확정한 것)
     wants: list[str] = Field(default_factory=list, max_length=6)  # 찾는 안경 카드 이름
 

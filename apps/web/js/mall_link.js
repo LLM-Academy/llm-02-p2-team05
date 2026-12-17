@@ -119,6 +119,7 @@ function mallHTML() {
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
   return `<div class="wide ml"><div class="head"><h1>도매몰 상품 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+    <p class="acts"><button type="button" class="link" data-look="pages">← 상세페이지</button><button type="button" class="link" data-mt="go" data-v="${mlId(S)}">안경원 매칭 보기</button><button type="button" class="link" data-sf="new">보내기</button></p>
     <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 도매몰이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">

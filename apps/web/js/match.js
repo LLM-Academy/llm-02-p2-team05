@@ -209,7 +209,7 @@ function matchRowHTML(p, r, at) {
       ${meter}<span class="mt-short">${esc(short)}</span>
       <button type="button" class="mt-i" data-mt="why" data-v="${id}" aria-expanded="${open}" aria-label="${esc(x.name)} 매칭 이유">i</button>${act}</div>
     ${open ? matchWhyHTML(r) : ""}
-    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "보고 승인하기" : "만들기"}</button></div>` : ""}</li>`;
+    ${matchNeed === r.id ? `<div class="mt-need" role="alert"><p>제안하려면 상세페이지를 먼저 승인해 주세요.</p><button type="button" class="sub" data-kv="${i}:optician">${kvHas(p, "optician") ? "승인하러 가기" : "만들고 승인하러 가기"}</button></div>` : ""}</li>`;
 }
 
 function matchHTML() {
@@ -226,7 +226,11 @@ function matchHTML() {
     setTimeout(() => matchRun(p));
   }
   const pick = list.length > 1 ? `<label class="mt-pick">다른 안경 고르기<select data-mt-pick>${list.map((x) => `<option value="${mlId(x)}"${x === p ? " selected" : ""}>${esc(nameOf(x))}</option>`).join("")}</select></label>` : "";
-  const need = missing.length ? `<div class="mt-need"><p>${missing.join(", ")}을 적으면 매칭할 수 있습니다.</p>${missing.includes("안경 가격대") ? `<button type="button" class="sub" data-mt="goods" data-v="${DB.items.indexOf(p)}">안경 정보 적기</button>` : ""}${missing.includes("브랜드의 주 고객") ? `<button type="button" class="sub" data-do="brand">브랜드 정보 적기</button>` : ""}</div>` : "";
+  const need = missing.length ? `<div class="mt-need"><p>${missing.join(", ")}을 적으면 매칭할 수 있습니다.</p>${missing.includes("안경 가격대") ? `<button type="button" class="sub" data-item="${DB.items.indexOf(p)}" data-to="info">안경 정보 적기</button>` : ""}${missing.includes("브랜드의 주 고객") ? `<button type="button" class="sub" data-do="brand">브랜드 정보 적기</button>` : ""}</div>` : "";
+  const i = DB.items.indexOf(p), onMall = !!p.mall && !p.mall.off;
+  // 서버 점수는 도매몰에 올린 제품만 받습니다 (match_results). 안 올렸으면 올리러 가는 길을 보여 줍니다
+  const mall = !demo && !onMall && !missing.length ? `<div class="mt-need" role="status"><p>먼저 도매몰에 올리면 서버 점수를 받습니다. 올리지 않아도 조건이 맞는 안경원은 볼 수 있습니다.</p><button type="button" class="sub" data-mt="mall" data-v="${i}">도매몰에 올리러 가기</button></div>` : "";
+  const nav = `<p class="acts mt-nav"><button type="button" class="link" data-look="pages">← 상세페이지</button>${kvOks(p).length ? `<button type="button" class="main" data-kv-send="${i}">이 제품 보내기</button>` : `<button type="button" class="link" data-kv="${i}:optician">상세페이지를 승인하면 보낼 수 있습니다</button>`}</p>`;
   const busy = (text) => `<div class="mt-busy" role="status">${matchPic(p, 240)}<p>${text}</p><span class="mt-prog" aria-hidden="true"><i></i></span></div>`;
   let body = pick ? `<div class="mt-bar">${pick}</div>` : "";
   if (matchBusy) body = busy(got ? "맞는 안경원을 다시 찾고 있어요" : `${name}에 맞는 안경원을 찾고 있어요`);
@@ -242,7 +246,7 @@ function matchHTML() {
     if (matchOpen) setTimeout(matchPlace);
   }
   return `<div class="wide mt">${head}${pfBackHTML()}${fake ? `<p class="tip">지금 나오는 안경원은 예시이며 실제 업체가 아닙니다.</p>` : ""}
-    ${need}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
+    ${nav}${need}${mall}${["none", "fail"].includes(MK.state) ? `<p class="bf-hint">등록한 안경원을 보여 드리지 못했습니다. ${marketNote()}</p>${retryHTML()}` : ""}${body}</div>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -252,7 +256,8 @@ document.addEventListener("click", (e) => {
   if (!b || b.disabled) return;
   const { mt, v } = b.dataset, p = DB.items.find((x) => x.id === matchAt);
   if (mt === "go") { matchAt = v || null; matchOpen = matchNeed = matchErr = ""; return look("match"); }
-  if (mt === "goods") { DB.at = Number(v); S = DB.items[DB.at]; return go("form"); }
+  if (mt === "goods") { DB.at = Number(v); S = DB.items[DB.at]; return go("info"); }
+  if (mt === "mall") { DB.at = Number(v); S = DB.items[DB.at]; return look("mall"); }
   if (mt === "close") return matchShut();
   if (!p) return;
   if (mt === "run") { matchOpen = ""; return matchRun(p); }

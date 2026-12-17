@@ -128,7 +128,7 @@ def finish(cid: str, who: dict = auth.writer_or("n8n")):
 
 class Manual(BaseModel):
     round_no: int = Field(ge=1, le=20)
-    item_id: str = Field(pattern=r"^T([1-9]|10)-[0-9]{2}$")
+    item_id: str = Field(pattern=r"^T([1-9]|1[0-9]|20)-[0-9]{2}$")
     result: str = Field(pattern="^(pass|fail|skip)$")
     note: str = Field(default="", max_length=300)
 

@@ -65,7 +65,7 @@ function cataHTML() {
   };
   return `<div class="wide mn cat"><div class="head"><h1>카탈로그</h1><span class="acts cat-dl"><span class="cat-saved">${c.saved ? `계정에 저장함 · ${esc(dayText(c.saved))}` : ""}</span><button type="button" class="sub" data-cat="save"${ready ? "" : " disabled"}>계정에 저장하기</button><button type="button" class="main" data-cat="dl" aria-expanded="false" aria-controls="cat-dl"${ready ? "" : " disabled"}>${CAT_DL_IC}다운로드</button><span class="cat-dl-list" id="cat-dl" hidden><button type="button" data-cat="pdf">PDF</button><button type="button" data-cat="png">PNG</button><button type="button" data-cat="html">HTML</button></span></span></div>
     ${catNext ? `<section class="cat-next" aria-labelledby="cat-next-t"><p class="cat-done" role="status" id="cat-next-t">계정에 저장했습니다. 이어서 할 일을 골라 주세요.</p><button type="button" class="cat-x" data-cat="next-x" aria-label="닫기">✕</button>
-      <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="new">보내기</button></li>
+      <ul><li><b>안경원에 보내기</b><span>이 카탈로그를 안경원에 보냅니다.</span><button type="button" class="main" data-sf="catsend">보내기</button></li>
         <li><b>파일로 받기</b><span>PDF · PNG · HTML로 받습니다.</span><span class="cat-next-dl" role="group" aria-label="파일로 받기">${["pdf", "png", "html"].map((k) => `<button type="button" class="sub" data-cat="${k}">${CAT_DL_IC}${k.toUpperCase()}</button>`).join("")}</span></li>
         <li><b>내 작업실에서 보기</b><span>만든 홍보물 › 카탈로그에서 다시 엽니다.</span><button type="button" class="sub" data-look="list" data-wv="made" data-tab="cata">내 작업실</button></li></ul></section>` : catNote ? `<p class="cat-done" role="status">${esc(catNote)}</p>${catBulkGroup ? pfCataHTML() : ""}` : ""}
     ${catAiBusy ? catMakingHTML() : ""}
@@ -80,7 +80,7 @@ function cataHTML() {
     <div class="cat-set">
       <h2 class="cat-set-t">제품 정보 넣기</h2>
       <section class="cat-sec"><h2>1. 제품 고르기 <small>${on.length}개 넣음</small></h2>
-        ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 내 제품에서 정보를 확인하면 넣을 수 있습니다.</p>` : ""}
+        ${list.some(([p]) => !confirmed(p)) ? `<p class="cat-done">확인 전인 제품이 ${list.filter(([p]) => !confirmed(p)).length}개 있습니다. 정보를 확인하면 넣을 수 있습니다.</p><p class="cat-done">${list.filter(([p]) => !confirmed(p)).map(([p, i]) => `<button type="button" class="link" data-item="${i}" data-to="info">${esc(nameOf(p))} 정보 확인하러 가기</button>`).join(" ")}</p>` : ""}
         <ul>${ordered.map(good).join("")}</ul>
         <button type="button" class="link" data-look="goods">제품 올리기·고치기</button></section>
     ${catGroupHTML()}${brandCheckHTML()}${pointsHTML()}${catWearHTML()}${typeof pgHTML === "function" ? pgHTML() : ""}

@@ -342,11 +342,11 @@ def test_ui_reviews_add_and_read(team, client, db, robots):
 
 def test_home_without_and_with_campaign(team, client, db):
     h = as_user(app, "viewer").get("/api/home").json()
-    assert h["campaign"] is None and len(h["tracks"]) == 10 and h["todo"] == []
+    assert h["campaign"] is None and len(h["tracks"]) == len(checkdata.tracks()) and h["todo"] == []
     cid = new_campaign(client)
     h = as_user(app, "owner").get("/api/home").json()
     assert h["campaign"]["id"] == cid and h["campaign"]["rounds_done"] == 0
-    assert {t["track"] for t in h["tracks"] if t["main"]} == {"T1", "T2", "T3", "T5"}
+    assert {t["track"] for t in h["tracks"] if t["main"]} == {"T1", "T2", "T3", "T4", "T5"}
 
 
 def test_home_still_loads_when_reads_fail(team, client, db, monkeypatch):
@@ -364,7 +364,7 @@ def test_home_still_loads_when_reads_fail(team, client, db, monkeypatch):
     assert r.status_code == 200
     h = r.json()
     assert h["campaign"] is None and h["recent"] == [] and set(h["warnings"]) == {"점검 목록", "최근 일"}
-    assert len(h["tracks"]) == 10  # 기준 칸은 기준 파일에서 와서 그대로 보임
+    assert len(h["tracks"]) == len(checkdata.tracks())  # 기준 칸은 기준 파일에서 와서 그대로 보임
 
 
 def test_keys_status_shows_only_set_flags(team, client, robots):
@@ -499,3 +499,40 @@ def test_expire_only_for_n8n_key(team, client, db, robots):
     assert TestClient(app).post("/api/tests/expire", json={}).status_code == 401
     assert as_user(app, "owner").post("/api/tests/expire", json={}).status_code == 403  # 사람은 관리자도 못 부름
     assert TestClient(app).post("/api/tests/expire", headers=N8N_KEY, json={"older_than_min": 1}).status_code == 422
+
+
+# ── 화면 단추가 부르는 API (A4 점검 끝내기, A5 종합 검토 시작, A6 UI 평가 입력) ──
+def test_finish_only_when_running_and_writer(team, client, db):
+    cid = new_campaign(client)
+    assert as_user(app, "viewer").post(f"/api/checks/{cid}/finish", json={}).status_code == 403
+    r = client.post(f"/api/checks/{cid}/finish", json={})
+    assert r.status_code == 200 and r.json()["status"] == "done" and r.json()["finished_at"]
+    assert db.tables["admin_actions"][-1]["action"] == "check.done"
+    before = len(db.tables["admin_actions"])
+    assert client.post(f"/api/checks/{cid}/finish", json={}).json()["status"] == "done"   # 이미 끝났으면 그대로 (기록 안 늘림)
+    assert len(db.tables["admin_actions"]) == before
+
+
+def test_final_review_button_makes_approval_condition_fillable(team, client, db, robots):
+    cid = new_campaign(client)
+    assert client.get(f"/api/checks/{cid}/approval").json()["conditions"]["final_review"]["ok"] is False
+    assert as_user(app, "viewer").post("/api/tests/run", json={"kind": "review", "scope": "final", "campaign_id": cid}).status_code == 403
+    r = client.post("/api/tests/run", json={"kind": "review", "scope": "final", "campaign_id": cid, "note": "종합 검토"})
+    assert r.status_code == 200 and db.dispatched[-1][1]["scope"] == "final"
+    # 화면이 진행 상태를 찾는 방법: 종류=review, 점검 id로 거른 실행 목록에서 target이 campaign:<id>
+    rows = client.get(f"/api/tests/runs?kind=review&campaign={cid}&limit=30").json()["rows"]
+    assert any(x["target"] == f"campaign:{cid}" and x["status"] == "queued" for x in rows)
+    TestClient(app).post("/api/reviews", headers=REVIEW, json=review_body(cid, scope="final", round_no=None, verdict="pass"))
+    assert client.get(f"/api/checks/{cid}/approval").json()["conditions"]["final_review"]["ok"] is True
+
+
+def test_ui_review_form_row_from_reviewer(team, client, db):
+    cid = new_campaign(client)
+    row = {"campaign_id": cid, "round_no": 5, "web": "optical", "screen": "첫 화면", "viewport": 375, "role": "designer",
+           "scores": {"위계": 4, "색·대비": 2}, "findings": [{"severity": "warn", "where": "위쪽 단추", "what": "글자가 옅음"}], "task_result": None, "shot_ref": None}
+    assert as_user(app, "viewer").post("/api/ui-reviews", json=[row]).status_code == 403
+    assert as_user(app, "reviewer").post("/api/ui-reviews", json=[row]).json()["added"] == 1
+    got = client.get(f"/api/ui-reviews?campaign={cid}&web=optical").json()["rows"]
+    assert got[0]["low_items"] == ["색·대비"] and got[0]["findings"][0]["what"] == "글자가 옅음" and got[0]["reviewer"]
+    user_row = row | {"role": "user", "scores": {}, "findings": [], "task_result": "helped"}
+    assert client.post("/api/ui-reviews", json=[user_row]).json()["added"] == 1
