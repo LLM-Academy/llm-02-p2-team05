@@ -30,8 +30,9 @@ async function inquiryDraft(form) {
     msg.value = out.message.slice(0, 240);
     const mine = (out.picks || []).find((p) => p.product_id === String(x.id));
     if (mine?.color) { // 같은 안경의 색이면 색 칸도 채움
-      const radio = [...form.querySelectorAll("input[name=color][type=radio]")].find((i) => i.value === mine.color);
-      if (radio) radio.checked = true; else if (form.elements.color && form.elements.color.type !== "radio") form.elements.color.value = mine.color.slice(0, 40);
+      const boxes = [...form.querySelectorAll("input[name=color]")], pick = boxes.find((i) => i.type !== "text" && i.value === mine.color); // 색 칸은 checkbox(여러 개) 또는 글칸(쉼표)
+      if (pick) pick.checked = true;
+      else { const t = boxes.find((i) => i.type === "text"); if (t && !t.value.split(",").map((c) => c.trim()).includes(mine.color)) t.value = [t.value.trim(), mine.color.slice(0, 40)].filter(Boolean).join(", ").slice(0, 120); }
     }
     const other = (out.picks || []).filter((p) => p.product_id !== String(x.id)).length;
     iqSay(`초안을 채웠습니다. 읽고 고쳐서 보내 주세요.${other ? " 이 안경 말고 다른 안경도 함께 적었을 수 있으니 확인해 주세요." : ""}${(out.missing || []).length ? ` AI가 못 쓴 것: ${out.missing.join(", ")}` : ""}`);
