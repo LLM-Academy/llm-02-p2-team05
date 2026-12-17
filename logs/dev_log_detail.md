@@ -6781,3 +6781,11 @@
 - 미확인
     - | 4 | 실제 Supabase에서 카드 → 보낸 문의 | - | 미확인 |
     - | 5 | 브라우저에서 직접 눌러 보기 | - | 미확인 |
+
+### [#460](https://github.com/LLM-Academy/llm-02-p2-team05/pull/460) docs/README: ai_calls_v16 적용 완료 표시
+
+- `so-jung0729` · `docs/readme-ai-calls-v16` → `dev` · 10:47 병합 · 파일 2개 · +18 −1
+- 대화 기록: [20261217_readme_ai_calls_v16.md](conversations/20261217_readme_ai_calls_v16.md)
+- 변경 내용
+
+    - README의 `ai_calls_v16.sql` "실행 필요" 문구를 적용 완료(2026-12-17, 실제 호출 기록은 `[미확인]`)로 고침.
