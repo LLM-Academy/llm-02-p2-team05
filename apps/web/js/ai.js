@@ -105,6 +105,26 @@ function readHTML() {
       <details${AI.note ? " open" : ""}><summary>글을 붙여 넣기</summary><textarea id="ai-note" rows="4" maxlength="20000" aria-label="붙여 넣을 글" placeholder="${brand ? "회사 소개 글을 붙여 넣으세요." : "제품 설명을 붙여 넣으세요."}">${esc(AI.note)}</textarea><button type="button" class="sub" data-ai="read-note"${AI.text ? "" : " disabled"}>글 읽어서 채우기</button></details>
       ${errHTML("read")}${offHTML("text")}${brand ? "" : LIMITS_HTML}</div></section>`;
 }
+// 파일마다 값이 다르게 읽힌 칸(서버 conflicts)을 AI가 되묻는 질문으로 보여 줍니다. 두 값 중 하나를 고르면 그 값으로 채웁니다.
+const sameVal = (a, b) => String(a).replace(/\s+/g, "").toLowerCase() === String(b).replace(/\s+/g, "").toLowerCase();
+function readAskHTML(r) {
+  const open = (r.conflicts || []).map((c, i) => [c, i]).filter(([c]) => !c.done);
+  if (!open.length) return "";
+  const show = (c, v) => { const brand = r.brand.some((f) => f.key === c.key); try { return showAs(c.key, v, brand); } catch { return String(v); } };
+  const cap = (c) => (r.brand.some((f) => f.key === c.key) ? BCAP[c.key] : Q[c.key]?.cap) || c.key;
+  return `<div class="ai-ask" role="group" aria-label="AI의 질문"><h3>AI가 하나 물어봅니다</h3>${open.slice(0, 2).map(([c, i]) => `<p><b>${esc(cap(c))}</b> 값이 파일마다 다르게 적혀 있습니다. 어느 쪽이 맞나요?</p>
+    <p class="acts"><button type="button" class="sub" data-ai="pick:${i}:0">${esc(show(c, c.kept))}</button><button type="button" class="sub" data-ai="pick:${i}:1">${esc(show(c, c.other))}</button></p>`).join("")}</div>`;
+}
+function readPick(v) { // v: "충돌 번호:0(지금 값)|1(다른 값)"
+  const [i, which] = v.split(":").map(Number), r = AI.read, c = r?.conflicts?.[i];
+  if (!c) return;
+  if (which === 1) { // 다른 값으로 바꿉니다. 지금 값과 같은 칸만 찾아 바꿉니다
+    for (const f of r.brand) if (f.key === c.key && sameVal(f.value, c.kept)) { f.value = c.other; f.sure = true; }
+    for (const x of r.products) for (const f of x) if (f.key === c.key && sameVal(f.value, c.kept)) { f.value = c.other; f.sure = true; }
+  }
+  c.done = true;
+  render();
+}
 function reviewHTML(r) {
   const form = view !== "brand", p = r.products[r.at];
   const row = (f, brand) => {
@@ -118,7 +138,7 @@ function reviewHTML(r) {
   const bad = r.files.filter((f) => f.error).map((f) => `<li>${esc(f.name)}: ${esc(f.error)}</li>`).join("");
   const none = !prod && !brand && !others.length && !r.photos.length;
   return `<section class="ai-read" aria-labelledby="ai-got"><h2 id="ai-got">${none ? "새로 채울 내용을 찾지 못했습니다" : "AI가 이렇게 읽었습니다"}</h2>${none ? "" : "<p>맞는 것만 남기고 채워 주세요.</p>"}${checkNote(r)}
-    ${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
+    ${readAskHTML(r)}${bad ? `<ul class="ai-bad">${bad}</ul>` : ""}${r.over > 0 ? `<p class="bf-err" role="alert">한 번에 ${READ_MAX}개까지 올릴 수 있어요. 나머지 ${r.over}개는 다시 올려 주세요.</p>` : ""}
     ${form && r.products.length > 1 ? `<h3>이 화면에 채울 제품</h3><div class="bf-chips" role="group" aria-label="채울 제품">${r.products.map((x, i) => `<button type="button" data-ai="read-at:${i}" aria-pressed="${i === r.at}">${nameOf(x, i)}</button>`).join("")}</div>` : ""}
     ${prod ? `<h3>제품 정보</h3><ul class="ai-take">${prod}</ul>` : ""}
     ${brand ? `<h3>브랜드 정보</h3><ul class="ai-take">${brand}</ul>` : ""}
@@ -723,6 +743,7 @@ async function aiClick(what, button) {
   if (name === "read-note") { if (AI.note.trim()) return readFiles([]); AI.err.read = "글을 먼저 붙여 넣어 주세요."; return render(); }
   if (name === "read-at") { AI.read.at = Number(v); return render(); }
   if (name === "read-close") { AI.read = null; return render(); }
+  if (name === "pick") return readPick(v);
   if (name === "take") return takeRead();
   if (name === "summary") return aiSummary();
   if (name === "look") return aiLook();
