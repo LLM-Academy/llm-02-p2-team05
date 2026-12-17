@@ -115,11 +115,10 @@ function mlSet(k, raw) {
 const mlShown = () => DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
 function mallHTML() {
   const list = mlShown();
-  if (!list.length) return `<div class="wide ml"><div class="head"><h1>안경원 상품 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 EYEON 라인업에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
+  if (!list.length) return `<div class="wide ml"><div class="head"><h1>라인업 제품 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 EYEON 라인업에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
-  return `<div class="wide ml"><div class="head"><h1>안경원 상품 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">EYEON 라인업 열기 <span aria-hidden="true">↗</span></a></div>
-    <p class="acts"><button type="button" class="link" data-look="pages">← 상세페이지</button><button type="button" class="link" data-mt="go" data-v="${mlId(S)}">안경원 매칭 보기</button><button type="button" class="link" data-sf="new">보내기</button></p>
+  return `<div class="wide ml"><div class="head"><h1>라인업 제품 등록</h1></div>
     <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 EYEON 라인업이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">

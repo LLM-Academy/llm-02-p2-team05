@@ -4,6 +4,8 @@ AI는 제안만 합니다. 모든 제안은 근거가 된 사실의 이름(evide
 추천 대상은 안경원의 종류·성향까지만이고 안경원 이름·연락처는 입력에도 결과에도 없습니다. 저장은 사람이 확인한 뒤 화면이 합니다.
 """
 
+import re
+
 from pydantic import BaseModel, Field
 
 from src.agent import llm, rules, scout, tools
@@ -26,34 +28,75 @@ def facts_of(inp: In) -> dict[str, str]:
     return f
 
 
+# 추천에만 더하는 금칙어 (rules.BANNED는 모든 AI가 같이 씀). 판매·반응·건강을 장담하는 말
+EXTRA_BANNED = re.compile(r"인기|베스트셀러|판매량|튼튼|건강|피로|압도|독보")
+LIMITS = {"point": 20, "who": 60, "why": 80, "ko": 40}  # 넘으면 자르지 않고 버립니다 (잘린 문장은 뜻이 바뀜)
+
+# 검수 AI에 주는 기준 (매칭과 같은 연결표: tasks.BRAND_HOW)
+HOW = ("줄의 kind에 따라 다르게 봅니다. "
+       "strength: 말이 evidence 값보다 세면 문제입니다 (비교·최상급인데 비교할 값이 없음). "
+       "audience: who는 안경원의 성향이라 사실 목록에 없어도 됩니다. why가 연결표(소재 중시→소재, 착용감 중시→무게(가벼울수록), "
+       "디자인 중시→색 수(많을수록), 한정 생산 중시→최소 주문(적을수록))로 제품 값에서 이어지지 않으면 문제입니다. 가격은 도매가가 없어 근거가 될 수 없습니다. "
+       "특정 안경원이나 그 손님·매출을 단정하면 문제입니다. "
+       "slogan: 브랜드 전체가 아니라 제품 하나만 말하면 문제입니다. 효과·판매·순위를 장담하면 문제입니다. "
+       "evidence는 '이름 · 값'입니다. 값에 없는 말은 문제입니다.")
+
+
+def _flat(t: str) -> str:
+    return re.sub(r"\s+", "", t).lower()
+
+
 def _clean(out: dict, inp: In, facts: dict[str, str]) -> tuple[dict, list[dict]]:
     dropped: list[dict] = []
-    names = {str(p.get("name") or p.get("이름") or "") for p in inp.products}
+    names = {n for p in inp.products if (n := str(p.get("name") or p.get("이름") or "").strip())}
+    seen: set[str] = set()
 
-    def line(text, n: int) -> str:
-        t = rules.mask(str(text or "").strip()[:n])
-        return "" if not t or "@" in t else t
+    def line(text, key: str) -> str:
+        t = rules.mask(str(text or "").strip())
+        if not t or "@" in t:
+            return ""
+        if len(t) > LIMITS[key]:
+            dropped.append({"text": t, "why": f"{LIMITS[key]}자를 넘음"})
+            return ""
+        return t
 
     def ok(text: str, ev) -> list[str] | None:
         evidence = [e for e in dict.fromkeys(ev or []) if e in facts]
-        why = rules.bad_line(text, facts) or ("" if evidence else "근거가 없음")
+        # 숫자는 이 줄이 댄 근거의 값에 있는 것만 인정 (다른 제품의 숫자를 빌려 오지 못함)
+        why = ("" if evidence else "근거가 없음") or rules.bad_line(text, {e: facts[e] for e in evidence})
+        if not why and (m := EXTRA_BANNED.search(text)):
+            why = f"장담할 수 있는 표현: {m[0]}"
+        if not why and _flat(text) in seen:
+            why = "같은 말이 이미 있음"
         if why:
             dropped.append({"text": text, "why": why})
             return None
+        seen.add(_flat(text))
         return evidence
 
-    strengths, audiences, slogans = [], [], []
+    strengths, audiences, slogans, used = [], [], [], set()
     for x in out.get("strengths") or []:
-        t = line(x.get("point"), 20)
+        t = line(x.get("point"), "point")
         if t and (ev := ok(t, x.get("evidence"))) is not None:
             strengths.append({"point": t, "evidence": ev})
     for x in out.get("audiences") or []:
-        who, why = line(x.get("who"), 60), line(x.get("why"), 80)
-        if str(x.get("product") or "") in names and who and (ev := ok(f"{who} {why}", x.get("evidence"))) is not None:
-            audiences.append({"product": str(x["product"]), "who": who, "why": why, "evidence": ev})
+        who, why, prod = line(x.get("who"), "who"), line(x.get("why"), "why"), str(x.get("product") or "").strip()
+        if not (who and prod in names):
+            continue
+        if prod in used:
+            dropped.append({"text": f"{who} {why}", "why": "그 제품의 추천이 이미 있음"})
+        elif (ev := ok(f"{who} {why}", x.get("evidence"))) is not None:
+            used.add(prod)
+            audiences.append({"product": prod, "who": who, "why": why, "evidence": ev})
     for x in out.get("slogans") or []:
-        t = line(x.get("ko"), 40)
-        if t and (ev := ok(t, x.get("evidence"))) is not None:
+        t = line(x.get("ko"), "ko")
+        if not t:
+            continue
+        ev = [e for e in dict.fromkeys(x.get("evidence") or []) if e in facts]
+        # 브랜드 전체 문구: 브랜드 칸을 근거로 하거나, 제품 둘 이상에 걸쳐야 합니다
+        if ev and not any(e.startswith("브랜드") for e in ev) and len({e.split()[1] for e in ev if e.startswith("제품 ")}) < 2:
+            dropped.append({"text": t, "why": "제품 하나만 근거라 브랜드 전체 문구가 아님"})
+        elif (ev := ok(t, x.get("evidence"))) is not None:
             slogans.append({"ko": t, "evidence": ev})
     return {"strengths": strengths[:5], "audiences": audiences[:MAX_PRODUCTS], "slogans": slogans[:3]}, dropped
 
@@ -86,8 +129,15 @@ def run(ctx: Ctx, inp: In) -> dict:
     }, smart=True)
     ctx.step("llm", tool="recommend", input={"facts": len(facts)}, output=out)
     got, dropped = _clean(out, inp, facts)
-    rows = [{"text": x["point"], "evidence": x["evidence"]} for x in got["strengths"]] + [{"text": f"{x['who']} {x['why']}", "evidence": x["evidence"]} for x in got["audiences"]] + [{"text": x["ko"], "evidence": x["evidence"]} for x in got["slogans"]]
-    bad, checked = review("recommend", facts, rows, how="추천이 evidence의 사실로 뒷받침되는지, 사실에 없는 장점을 지어내지 않았는지 봅니다.")
+    shown = rules.mask_all(facts)  # 검수 AI에 보내는 사실·근거 값은 모두 가린 것만 (연락처가 밖으로 나가지 않게)
+
+    def ev(names: list[str]) -> list[str]:
+        return [f"{e} · {shown[e][:120]}" for e in names]
+
+    rows = ([{"kind": "strength", "text": x["point"], "evidence": ev(x["evidence"])} for x in got["strengths"]]
+            + [{"kind": "audience", "text": f"{x['who']} {x['why']}", "evidence": ev(x["evidence"])} for x in got["audiences"]]
+            + [{"kind": "slogan", "text": x["ko"], "evidence": ev(x["evidence"])} for x in got["slogans"]])
+    bad, checked = review("recommend", shown, rows, how=HOW, smart=True)
     if bad:
         keys = [("strengths", len(got["strengths"])), ("audiences", len(got["audiences"])), ("slogans", len(got["slogans"]))]
         start = 0
