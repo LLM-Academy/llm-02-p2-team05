@@ -1,4 +1,4 @@
-"""e2e: 배포된 안경원 웹(도매몰)을 실제 브라우저(Playwright, Chromium)로 열어 화면 흐름을 확인합니다.
+"""e2e: 배포된 안경원 웹(EYEON 라인업)을 실제 브라우저(Playwright, Chromium)로 열어 화면 흐름을 확인합니다.
 
 시험은 트랙별 파일 cases/t<번호>_<이름>.py에 있고, 실행기는 .github/scripts/e2e_common.py (브랜드 웹과 같이 씀).
 실행 (저장소 맨 위에서):

@@ -88,7 +88,7 @@ def login_fake(page: Page, tables: dict) -> None:
 
 @case("T6", items=["T6-01"])
 def mall_listed_after_publish(page: Page, base: str):
-    """브랜드 웹이 올린 제품이 도매몰 목록에 사진과 함께 보임. 새로 올린 사진(저장소 주소)과, 고치기 전에 올라간 견본 사진(sample:s2) 둘 다."""
+    """브랜드 웹이 올린 제품이 EYEON 라인업 목록에 사진과 함께 보임. 새로 올린 사진(저장소 주소)과, 고치기 전에 올라간 견본 사진(sample:s2) 둘 다."""
     fake_db(page, [UPLOADED, LEGACY, NOPHOTO])
     page.goto(base + "/#items")
     expect(page.get_by_role("heading", name="제품")).to_be_visible(timeout=WAIT)
@@ -114,7 +114,7 @@ def mall_listed_after_publish(page: Page, base: str):
 
 @case("T6", items=["T6-02"])
 def proposal_reaches_shop(page: Page, base: str):
-    """브랜드가 보낸 제안(proposals 한 줄)이 안경원 도매몰 "받은 제안"(제안·문의, 내 매장)에 새 제안으로 보임."""
+    """브랜드가 보낸 제안(proposals 한 줄)이 EYEON 라인업 "받은 제안"(제안·문의, 내 매장)에 새 제안으로 보임."""
     tables = fake_db(page, [UPLOADED], {"proposals": [dict(PROPOSAL)]})
     page.goto(base + "/#home")
     login_fake(page, tables)

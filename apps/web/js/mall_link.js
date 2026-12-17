@@ -1,7 +1,7 @@
-// 안경원 도매몰에 올리기: 미리보기, 고치기, 올리기·내리기. 설계: docs/spec/20261214_products_table_v1.md 7절
+// EYEON 라인업에 올리기: 미리보기, 고치기, 올리기·내리기. 설계: docs/spec/20261214_products_table_v1.md 7절
 // 미리보기는 안경원 웹(apps/optical)을 그대로 불러와(iframe) 지금 값만 넘깁니다. 화면을 따로 만들지 않아 실제와 어긋나지 않습니다.
 // 올리기·내리기는 apps/server/sql/products_v1.sql의 publish_product, set_product_hidden을 부릅니다.
-const MALL_SITE = "https://4sight-optical.vercel.app/"; // 누르면 열리는 도매몰. 내 PC에서 시험할 때도 이 주소로 갑니다
+const MALL_SITE = "https://4sight-optical.vercel.app/"; // 누르면 열리는 EYEON 라인업. 내 PC에서 시험할 때도 이 주소로 갑니다
 const MALL_WEB = ["localhost", "127.0.0.1"].includes(location.hostname) ? `http://${location.hostname}:5174/` : MALL_SITE; // 미리보기(iframe)만 씁니다
 const MALL_ORIGIN = new URL(MALL_WEB).origin;
 // 안경원 웹은 제품 표를 읽어 올린 제품을 바로 보여 줍니다 (apps/optical/js/products_db.js). 그래서 안내 문구는 "바로 보입니다"로 둡니다 (done_criteria_v3 9절 10번)
@@ -15,7 +15,7 @@ function mallData(p) {
   const a = p.a, n = (v) => (v === undefined || v === "ask" ? undefined : Number(v));
   const group = { ti: "titanium", tiall: "titanium", ac: "acetate", mix: "acetate", 금속: "metal" }[a.material] || "other";
   return { name: a.name || "이름 없는 제품", group, material: a.material ? vocabMaterial(a.material) || mlSaid(MATERIALS, a.material) : undefined, // 분류 값(티타늄). 사전에 없으면 쓴 글 그대로
-    use: vocabUse(a.type), color: vocabColors(a.colors)[0] || "", colorCats: vocabColors(a.colors), // 도매몰 필터 값
+    use: vocabUse(a.type), color: vocabColors(a.colors)[0] || "", colorCats: vocabColors(a.colors), // EYEON 라인업 필터 값
     short: { ti: "티타늄", tiall: "티타늄", ac: "아세테이트", mix: "아세테이트·티타늄" }[a.material] || a.material || "소재 문의",
     weight: n(a.weight), lenses: a.lenses, size: a.size ? a.size.split("-").map(Number) : undefined, colorNames: vocabColors(a.colors),
     moq: n(a.moq), lead: n(a.lead), sample: { paid: "유료", free: "무료" }[a.sample],
@@ -24,8 +24,8 @@ function mallData(p) {
 const mlBrandVal = (k) => (DB.brand[k] === "skip" ? undefined : DB.brand[k]);
 const mallBrand = () => ({ name: DB.site.name || "브랜드 이름", motto: mlBrandVal("motto") ? mlSaid(MOTTOS, DB.brand.motto) : "", year: mlBrandVal("year") || "", story: mlBrandVal("story") ? mlSaid(STORIES, DB.brand.story) : "" });
 
-// 브랜드관 "브랜드 이야기"에 올릴 상세 소개 (brands.public_profile, save_brand_profile). 도매몰 mall.js story()가 읽는 모양입니다.
-// 값이 없는 칸은 null로 보내 도매몰에서도 지웁니다. 대표가 적은 글을 그대로 옮기고 AI가 새로 쓰지 않습니다 (brand_profile.js).
+// 브랜드관 "브랜드 이야기"에 올릴 상세 소개 (brands.public_profile, save_brand_profile). EYEON 라인업 mall.js story()가 읽는 모양입니다.
+// 값이 없는 칸은 null로 보내 EYEON 라인업에서도 지웁니다. 대표가 적은 글을 그대로 옮기고 AI가 새로 쓰지 않습니다 (brand_profile.js).
 // 브랜드관 소개 글(+눈여겨볼 강점). 대표가 쓴 소개 글이 없으면 예전처럼 시작한 이야기를 씁니다 (mall_brand.js)
 function mbStory(story) {
   const intro = typeof DB.brand.intro === "string" ? DB.brand.intro.trim() : "", hl = Array.isArray(DB.brand.hl) ? DB.brand.hl.filter((x) => x?.title && x?.body) : [];
@@ -49,7 +49,7 @@ function mallProfile() {
 /* 제품 표에 올릴 값 (products_v1.sql의 칸 이름). 묻지 않는 칸은 보내지 않아 비어 있습니다. */
 // 값은 분류 값 사전(vocab.js)의 값으로 저장합니다: 순티타늄은 티타늄 묶음, 베타티타늄은 "베타 티타늄"
 const ML_MATERIAL = { ti: ["티타늄", "베타 티타늄"], tiall: ["티타늄", "티타늄"], ac: ["아세테이트", "아세테이트"], mix: ["아세테이트", "티타늄"] };
-// 웹은 코드(round, full, optical)로 저장하지만 제품 표와 도매몰은 한글 값(라운드, 풀림, 안경)을 씁니다. DB 값은 attr_vocab 표와 같습니다.
+// 웹은 코드(round, full, optical)로 저장하지만 제품 표와 EYEON 라인업은 한글 값(라운드, 풀림, 안경)을 씁니다. DB 값은 attr_vocab 표와 같습니다.
 // 모양·림은 SHAPES·RIMS의 한글 이름을 그대로 쓰고, 종류만 DB에 있는 이름으로 바꿉니다. 모르는 값은 빈 칸으로 보냅니다.
 // 종류는 분류 값 사전(vocab.js)의 용도 값으로 저장합니다: 안경 → 시력교정 안경, 블루라이트 → 기능성 안경
 const mlDbLabel = (list, v) => (list.find((x) => x[0] === v) || [])[1] || "";
@@ -72,7 +72,7 @@ const mallNow = (p) => JSON.stringify([mallBody(p), p.photo ? p.photo.length : p
 // 상태: none(올리기 전), live(보임), edit(고친 내용을 아직 안 올림), off(내려 둠), wait(앞 단계가 남음)
 const mallState = (p) => (p.kind !== "optician" && kvHas(p, "optician") ? withVer(p, "optician", () => mlState(p)) : mlState(p));
 const mlState = (p) => (!p.mall ? (mlReady(p) ? "none" : "wait") : p.mall.off ? "off" : p.mall.now === mallNow(p) ? "live" : "edit");
-const MALL_STATE = { none: "올리기 전", live: "도매몰에 보임", edit: "고친 내용 안 올림", off: "내려 둠", wait: "승인 전" };
+const MALL_STATE = { none: "올리기 전", live: "EYEON 라인업에 보임", edit: "고친 내용 안 올림", off: "내려 둠", wait: "승인 전" };
 const mallBadge = (p) => { const s = mallState(p); return `<span class="state mls-${s}">${MALL_STATE[s]}</span>`; };
 
 /* 고칠 수 있는 칸: optical에 실제로 나오는 값만 */
@@ -115,17 +115,17 @@ function mlSet(k, raw) {
 const mlShown = () => DB.items.map((p, i) => [p, i]).filter(([p]) => started(p));
 function mallHTML() {
   const list = mlShown();
-  if (!list.length) return `<div class="wide ml"><div class="head"><h1>도매몰 상품 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 도매몰에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
+  if (!list.length) return `<div class="wide ml"><div class="head"><h1>안경원 상품 등록</h1></div><div class="empty"><h2>올릴 제품이 아직 없습니다</h2><p>제품을 등록하고 홍보물을 승인하면 EYEON 라인업에 올릴 수 있습니다.</p><p class="acts"><button type="button" class="main" data-do="new">새 제품 등록</button></p></div></div>`;
   if (!started(S)) { DB.at = list[0][1]; S = DB.items[DB.at]; }
   const seg = (what, name, list) => `<div class="ml-seg" role="group" aria-label="${name}">${list.map(([k, t]) => `<button type="button" data-ml="${what}" data-v="${k}">${t}</button>`).join("")}</div>`;
-  return `<div class="wide ml"><div class="head"><h1>도매몰 상품 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">도매몰 열기 <span aria-hidden="true">↗</span></a></div>
+  return `<div class="wide ml"><div class="head"><h1>안경원 상품 등록</h1><a class="sub" href="${MALL_SITE}" target="_blank" rel="noopener">EYEON 라인업 열기 <span aria-hidden="true">↗</span></a></div>
     <p class="acts"><button type="button" class="link" data-look="pages">← 상세페이지</button><button type="button" class="link" data-mt="go" data-v="${mlId(S)}">안경원 매칭 보기</button><button type="button" class="link" data-sf="new">보내기</button></p>
-    <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 도매몰이 바뀌지 않습니다.</p>
+    <p class="tip">안경원 사장님이 보는 화면입니다. 미리 보고 고친 뒤 올려 주세요. 올리기를 누르기 전에는 EYEON 라인업이 바뀌지 않습니다.</p>
     <div class="ml-items" role="group" aria-label="제품 고르기"></div>
     <div class="ml-grid">
       <section class="ml-view" aria-label="미리보기">
         <div class="ml-bar">${seg("tab", "볼 화면", [["item", "안경 페이지"], ["list", "상품 목록"]])}${seg("wide", "화면 크기", [["1", "PC"], ["", "휴대폰"]])}</div>
-        <div class="ml-frame"><iframe title="안경원 도매몰 미리보기" src="${MALL_WEB}?demo&preview#items"></iframe><p class="ml-wait" role="status">미리보기를 불러오는 중입니다.</p></div>
+        <div class="ml-frame"><iframe title="EYEON 라인업 미리보기" src="${MALL_WEB}?demo&preview#items"></iframe><p class="ml-wait" role="status">미리보기를 불러오는 중입니다.</p></div>
         <p class="ml-note">미리보기에서 고치고 싶은 글자를 누르면 고치는 칸이 열립니다.</p>
       </section>
       <aside class="ml-side" aria-label="올리기와 고치기"><div class="ml-go"></div><div class="ml-edit"></div></aside>
@@ -146,7 +146,7 @@ function mlPaint() {
   const f = $(".ml-frame iframe");
   if (!f.dataset.wait) { f.dataset.wait = 1; setTimeout(() => { if (!f.dataset.ready && f.isConnected) f.nextElementSibling.textContent = "미리보기를 불러오지 못했습니다. 고치기와 올리기는 그대로 할 수 있습니다."; }, 8000); }
 }
-// 지금 도매몰에 있는 값과 달라진 칸
+// 지금 EYEON 라인업에 있는 값과 달라진 칸
 const mlDiff = () => [...ML_ITEM, "lenses", ...ML_BRAND].filter((k) => JSON.stringify(S.mall.was[k]) !== JSON.stringify(mlVal(k))).map((k) => [k === "lenses" ? "무게 기준" : mlCap(k), mlText(k, S.mall.was[k] ?? ""), mlText(k)]);
 function mlGoHTML(st) {
   const done = mlBad ? `<p class="error" role="alert">${esc(mlBad)}</p>` : mlDone ? `<p class="ml-ok" role="status">${esc(mlDone)}</p>` : "", busy = mlBusy === S ? " disabled" : "";
@@ -157,15 +157,15 @@ function mlGoHTML(st) {
       : ["홍보물을 승인하면 올릴 수 있습니다.", "홍보물 보기", "page"];
     return `<h2>아직 올릴 수 없습니다</h2><p>${why}</p><p class="acts"><button type="button" class="main" data-item="${DB.at}" data-to="${to}">${todo}</button></p>`;
   }
-  if (st === "live") return `${done}<h2>도매몰에 보이고 있습니다</h2>${mlAsk
+  if (st === "live") return `${done}<h2>EYEON 라인업에 보이고 있습니다</h2>${mlAsk
     ? `<p role="alert">내리면 안경원이 이 안경을 볼 수 없습니다. 받은 문의는 그대로 남고, 언제든 다시 올릴 수 있습니다.</p><p class="acts"><button type="button" class="sub" data-ml="off-no">취소</button><button type="button" class="main" data-ml="off"${busy}>네, 내립니다</button></p>`
-    : `<p>올린 제품은 도매몰에 바로 보입니다. 안경원이 이 안경을 보고 샘플을 문의할 수 있습니다.</p><p class="acts"><a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">도매몰에서 보기 <span aria-hidden="true">↗</span></a><button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
+    : `<p>올린 제품은 EYEON 라인업에 바로 보입니다. 안경원이 이 안경을 보고 샘플을 문의할 수 있습니다.</p><p class="acts"><a class="sub" href="${MALL_SITE}#item/${mlId(S)}" target="_blank" rel="noopener">EYEON 라인업에서 보기 <span aria-hidden="true">↗</span></a><button type="button" class="link" data-ml="off-ask">내리기</button></p>`}`;
   const own = S.photo ? `<label class="ml-right"><input type="checkbox" name="ml-rights"${mlRights ? " checked" : ""}>올린 사진은 직접 찍었거나 허락받은 사진입니다</label>` : "";
   const up = (t) => `<button type="button" class="main" data-ml="up" data-key="up"${busy || (S.photo && !mlRights) ? " disabled" : ""}>${busy ? "올리는 중" : t}</button>`;
-  if (st === "off") return `${done}<h2>도매몰에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;
-  if (st === "none") return `${done}<h2>아직 올리지 않았습니다</h2><p>미리보기가 맞으면 올려 주세요. 적은 정보와 사진이 올라갑니다.</p>${own}<p class="acts">${up("도매몰에 올리기")}</p>`;
+  if (st === "off") return `${done}<h2>EYEON 라인업에서 내려 두었습니다</h2><p>지금은 안경원이 볼 수 없습니다.</p>${own}<p class="acts">${up("다시 올리기")}</p>`;
+  if (st === "none") return `${done}<h2>아직 올리지 않았습니다</h2><p>미리보기가 맞으면 올려 주세요. 적은 정보와 사진이 올라갑니다.</p>${own}<p class="acts">${up("EYEON 라인업에 올리기")}</p>`;
   const diff = mlDiff().map(([c, a, b]) => `<li><b>${c}</b><span><s>${esc(a || "비어 있음")}</s> <i aria-hidden="true">→</i><span class="sr">에서</span> ${esc(b || "비어 있음")}</span></li>`).join("");
-  return `${done}<h2>고친 내용을 아직 올리지 않았습니다</h2><p>도매몰에는 고치기 전 내용이 있습니다.</p><ul class="ml-diff">${diff || "<li>사진이나 여기에 없는 정보가 바뀌었습니다.</li>"}</ul>${own}<p class="acts">${diff ? `<button type="button" class="link" data-ml="undo">되돌리기</button>` : ""}${up("고친 내용 올리기")}</p>`;
+  return `${done}<h2>고친 내용을 아직 올리지 않았습니다</h2><p>EYEON 라인업에는 고치기 전 내용이 있습니다.</p><ul class="ml-diff">${diff || "<li>사진이나 여기에 없는 정보가 바뀌었습니다.</li>"}</ul>${own}<p class="acts">${diff ? `<button type="button" class="link" data-ml="undo">되돌리기</button>` : ""}${up("고친 내용 올리기")}</p>`;
 }
 function mlFieldHTML(k) {
   const q = mlQ(k), v = mlVal(k), free = ["name", "size", "year"].includes(k); // 보기 없이 직접 쓰는 칸
@@ -194,7 +194,7 @@ function mlEditHTML() {
 /* 미리보기로 값 넘기기 */
 const mlId = (p) => p.id || (p.id = crypto.randomUUID()); // products.id와 같은 번호 (제안 보내기와 함께 씀)
 const mlPack = (p) => ({ id: mlId(p), ...mallData(p) });
-const mlUp = () => DB.items.filter((p) => p.mall && !p.mall.off); // 도매몰에 올라가 있는 제품
+const mlUp = () => DB.items.filter((p) => p.mall && !p.mall.off); // EYEON 라인업에 올라가 있는 제품
 function mlSend() {
   const f = $(".ml-frame iframe");
   if (!f?.dataset.ready) return;
@@ -210,14 +210,14 @@ function mlFit() {
 }
 // 왜 안 됐는지. 표나 함수가 아직 없으면(PGRST202·PGRST205·42P01·42883, 사진 상자 없음) 준비 중이라고 알립니다
 function mlWhy(e) {
-  if (["PGRST202", "PGRST205", "42P01", "42883"].includes(e?.code) || /bucket not found/i.test(e?.message || "")) return "도매몰 올리기를 아직 준비하고 있습니다. 적은 내용은 그대로 있습니다.";
+  if (["PGRST202", "PGRST205", "42P01", "42883"].includes(e?.code) || /bucket not found/i.test(e?.message || "")) return "EYEON 라인업 올리기를 아직 준비하고 있습니다. 적은 내용은 그대로 있습니다.";
   if (e?.code === "42501") return "이 계정으로는 할 수 없습니다. 다시 로그인한 뒤 해 주세요.";
-  if (["22023", "23514", "22003", "22001"].includes(e?.code)) return "도매몰에 올릴 수 없는 값이 있습니다. 적은 정보를 확인해 주세요.";
+  if (["22023", "23514", "22003", "22001"].includes(e?.code)) return "EYEON 라인업에 올릴 수 없는 값이 있습니다. 적은 정보를 확인해 주세요.";
   return "처리하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
 }
 // 직접 올린 사진을 사진 상자에 넣고 목록을 만듭니다. 파일 이름을 내용으로 정해서, 바뀌지 않은 사진은 다시 올라가지 않습니다.
 async function mlPhotos(p, me) {
-  // 견본 사진(SAMPLES)은 `sample:s2` 같은 이름 대신 사진 상자에 올린 주소로 저장합니다 (도매몰이 읽을 수 있게. done_criteria_v3 9절 11번)
+  // 견본 사진(SAMPLES)은 `sample:s2` 같은 이름 대신 사진 상자에 올린 주소로 저장합니다 (EYEON 라인업이 읽을 수 있게. done_criteria_v3 9절 11번)
   const front = p.photo || (p.a.photo && Object.hasOwn(SAMPLES, p.a.photo) ? samplePhoto(p.a.photo) : "");
   if (!front) return [];
   const out = [];
@@ -268,11 +268,11 @@ async function mlPublish() {
   if (!error) { inVer(p, "optician", () => { p.okPage = ok; }); delete p.mallOk; p.mall = { now, item, was }; save(); mlSaveAI(p); }
   if (S === p) {
     if (error) mlBad = mlWhy(error);
-    else mlDone = (first ? "도매몰에 올렸습니다." : again ? "다시 올렸습니다." : "고친 내용을 올렸습니다.") + (mlMock() ? " 예시 화면이라 실제로 올라가지는 않습니다." : "");
+    else mlDone = (first ? "EYEON 라인업에 올렸습니다." : again ? "다시 올렸습니다." : "고친 내용을 올렸습니다.") + (mlMock() ? " 예시 화면이라 실제로 올라가지는 않습니다." : "");
   }
   mlPaint();
 }
-// 도매몰에서 내리기. 안 됐으면 까닭을 돌려줍니다.
+// EYEON 라인업에서 내리기. 안 됐으면 까닭을 돌려줍니다.
 async function mlHide(p) {
   let error = null;
   if (!mlMock()) try { ({ error } = await sb.rpc("set_product_hidden", { product: mlId(p), hide: true })); } catch (e) { error = e; }
@@ -290,11 +290,11 @@ async function mlOff() {
   if (S === p) { mlBad = bad; mlAsk = false; }
   mlPaint();
 }
-// 제품 지우기. 도매몰에 올린 제품은 먼저 내리고, 내리지 못하면 지우지 않습니다 (지우면 내릴 길이 없어짐).
+// 제품 지우기. EYEON 라인업에 올린 제품은 먼저 내리고, 내리지 못하면 지우지 않습니다 (지우면 내릴 길이 없어짐).
 async function mlRemove(p) {
   const me = USER?.id, bad = p.mall && !p.mall.off ? await mlHide(p) : "", at = DB.items.indexOf(p);
   if (USER?.id !== me || at < 0) return;
-  if (bad) return alert(`도매몰에서 내리지 못해 지우지 않았습니다. ${bad}`);
+  if (bad) return alert(`EYEON 라인업에서 내리지 못해 지우지 않았습니다. ${bad}`);
   DB.items.splice(at, 1);
   if (!DB.items.length) DB.items.push(newProduct());
   DB.at = 0; S = DB.items[0]; look(view || "list");

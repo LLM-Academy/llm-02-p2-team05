@@ -1,4 +1,4 @@
-"""T6 두 웹 연결 (브랜드 웹 쪽): 견본 사진이 사진 상자에 올라감, 도매몰 안내 문구, 안경원이 보낸 샘플 문의가 "받은 문의"에 보임.
+"""T6 두 웹 연결 (브랜드 웹 쪽): 견본 사진이 사진 상자에 올라감, EYEON 라인업 안내 문구, 안경원이 보낸 샘플 문의가 "받은 문의"에 보임.
 안경원 쪽은 apps/optical/tests/e2e/cases/t6_link.py. 기준: done_criteria_v3 2절 T6, 작은 결정 9절 10·11번.
 
 가짜 DB 방식 (T9와 같음): 로그인 설정을 가짜 주소로 바꾸고, 로그인한 브랜드는 화면의 로그인 값(USER, MEM, sb)을 직접 채워 흉내 냅니다.
@@ -46,8 +46,8 @@ def login_fake(page: Page, tables: dict | None = None) -> None:
 
 @case("T6", items=["T6-01"])
 def mall_publish_then_listed(page: Page, base: str):
-    """브랜드 웹이 도매몰에 올릴 때 견본 사진(sample:s2)을 `sample:` 이름 대신 사진 상자(product-photos)에 올린 주소로 저장함.
-    도매몰 목록에 사진이 보이는지는 안경원 쪽 mall_listed_after_publish가 봅니다 (이 값이 그 시험의 입력)."""
+    """브랜드 웹이 EYEON 라인업에 올릴 때 견본 사진(sample:s2)을 `sample:` 이름 대신 사진 상자(product-photos)에 올린 주소로 저장함.
+    EYEON 라인업 목록에 사진이 보이는지는 안경원 쪽 mall_listed_after_publish가 봅니다 (이 값이 그 시험의 입력)."""
     fake_config(page)
     page.goto(base + "/")
     login_fake(page)
@@ -79,8 +79,8 @@ def mall_publish_then_listed(page: Page, base: str):
 
 @case("T6", items=["T6-04"])
 def mall_open_notice_true(page: Page, base: str):
-    """도매몰 올리기 화면의 안내 문구가 실제와 같음. 도매몰은 이미 제품 표를 읽어 올린 제품을 바로 보여 주므로
-    "예시 안경만 나옵니다" 같은 말이 없고, "바로 보입니다"로 안내하며 도매몰로 가는 링크가 있음 (done_criteria_v3 9절 10번)."""
+    """EYEON 라인업 올리기 화면의 안내 문구가 실제와 같음. EYEON 라인업은 이미 제품 표를 읽어 올린 제품을 바로 보여 주므로
+    "예시 안경만 나옵니다" 같은 말이 없고, "바로 보입니다"로 안내하며 EYEON 라인업로 가는 링크가 있음 (done_criteria_v3 9절 10번)."""
     fake_config(page)
     page.goto(base + "/")
     page.wait_for_function("() => typeof mlGoHTML === 'function' && typeof MALL_STATE === 'object'", timeout=WAIT)
@@ -89,12 +89,12 @@ def mall_open_notice_true(page: Page, base: str):
     text = page.evaluate("(h) => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }", html)
     assert "바로 보입니다" in text, f"'바로 보입니다' 안내가 없음: {text[:200]}"
     assert "예시 안경만" not in text and "기능이 열리면" not in text, f"실제와 다른 안내가 남아 있음: {text[:200]}"
-    assert "도매몰에서 보기" in text, "도매몰에서 보기 링크가 없음"
-    assert page.evaluate("() => MALL_STATE.live") == "도매몰에 보임", "목록 표시가 '도매몰에 보임'이 아님"
+    assert "EYEON 라인업에서 보기" in text, "EYEON 라인업에서 보기 링크가 없음"
+    assert page.evaluate("() => MALL_STATE.live") == "EYEON 라인업에 보임", "목록 표시가 'EYEON 라인업에 보임'이 아님"
     # 올리기 전·내려 둔 안내는 그대로
     off = page.evaluate("() => { const d = document.createElement('div'); d.innerHTML = mlGoHTML('off'); return d.textContent; }")
     assert "내려 두었습니다" in off and "볼 수 없습니다" in off, f"내린 상태 안내가 달라짐: {off[:120]}"
-    # 올리기 화면 맨 위 안내도 올리기 전에는 도매몰이 바뀌지 않는다고만 말함
+    # 올리기 화면 맨 위 안내도 올리기 전에는 EYEON 라인업이 바뀌지 않는다고만 말함
     top = page.evaluate("() => { const d = document.createElement('div'); d.innerHTML = mallHTML(); return d.textContent; }")
     assert "예시 안경만" not in top, "올리기 화면에 실제와 다른 안내가 있음"
     step(page, "첫 화면")

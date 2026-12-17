@@ -162,8 +162,8 @@ function homeLowerHTML(start) {
     <p class="hv-more"><button type="button" class="sub" data-hv="page:can">주요 기능 모두 보기</button></p></section>
 
   <section class="hs-duo" aria-label="브랜드와 안경원">
-    <div class="hs-brand"><img src="assets/brand_temple.jpg" alt="" loading="lazy"><p class="hs-tag">BRAND</p><h2>브랜드 대표님이라면.</h2><p>더 많은 판매처와 연결되어<br>브랜드의 성장을 경험하세요.</p><button type="button" data-do="start">브랜드 시작하기 ${HS_AR}</button></div>
-    <div class="hs-shop"><picture><source media="(min-width: 1640px)" srcset="${HS_WALL[1]}"><img src="${HS_WALL[0]}" alt="" loading="lazy"></picture><p class="hs-tag">RETAILER</p><h2>안경원 사장님이라면.</h2><p>좋은 안경을 더 쉽게,<br>더 많은 브랜드와 연결하세요.</p><a href="${MALL_SITE}" target="_blank" rel="noopener">안경원 시작하기 ${HS_AR}</a></div></section>
+    <div class="hs-brand"><img src="assets/brand_temple.jpg" alt="" loading="lazy"><p class="hs-tag">BRAND</p><h2>브랜드 대표님이라면.</h2><p>더 많은 판매처와 연결되어<br>브랜드의 성장을 경험하세요.</p><button type="button" data-do="start">아이웨어 시작하기 ${HS_AR}</button></div>
+    <div class="hs-shop"><picture><source media="(min-width: 1640px)" srcset="${HS_WALL[1]}"><img src="${HS_WALL[0]}" alt="" loading="lazy"></picture><p class="hs-tag">RETAILER</p><h2>안경원 사장님이라면.</h2><p>좋은 안경을 더 쉽게,<br>더 많은 브랜드와 연결하세요.</p><a href="${MALL_SITE}" target="_blank" rel="noopener">라인업 시작하기 ${HS_AR}</a></div></section>
 
   <section class="hv-story" id="h-steps" aria-labelledby="hv-steps-t"><div class="hv-stage">
     <div><p class="hv-small">이용 순서</p><h2 id="hv-steps-t">넣고, 만들고,<br>고르고, 보내면 끝</h2>
@@ -239,7 +239,7 @@ function homeMotion() {
     if (key === "auto") { auto = !auto; return play(); }
     if (key === "page") return hvGo(v);
     if (key === "voice") return voices.scrollBy({ left: Number(v) * (voices.firstElementChild.offsetWidth + 20), behavior: how });
-    if (key === "ask") return act("start"); // 추천 판매처 찾기: 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면 (판매처 찾기와 같은 길)
+    if (key === "ask") return look("match"); // 추천 판매처 찾기: AI 안경원 매칭 화면 (판매처 찾기와 같은 길)
     if (key === "more") hv.more = !hv.more; else hv[key] = v;
     if (key === "price" || key === "age") return home.querySelectorAll(`[data-hv^="${key}:"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
     const out = home.querySelector(".hv-out");
@@ -260,7 +260,7 @@ function homeHTML() {
   const now = hvPage();
   return `<div class="home" data-page="${now}">
     <section class="intro hs"><img class="hero-photo" src="assets/hero_light.jpg" alt="빛이 비치는 검정 바탕 위의 금색 금속테 안경" fetchpriority="high">
-      <div class="words"><h1><span>좋은 안경을<br>만드는 일에 집중하세요.</span><span class="big"><b>판매처</b>를 찾는 일은</span><span class="big sig"><i class="hs-sig" role="img" aria-label="EyeOn"></i><span class="tail">이 합니다.</span></span></h1><p>안경 브랜드와 판매처를 연결하는<br>가장 스마트한 비즈니스 플랫폼</p><p class="acts"><button type="button" class="main" data-do="start">판매처 찾기 <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h18M13 1l6 6-6 6"/></svg></button></p></div>
+      <div class="words"><h1><span>좋은 안경을<br>만드는 일에 집중하세요.</span><span class="big"><b>판매처</b>를 찾는 일은</span><span class="big sig"><i class="hs-sig" role="img" aria-label="EyeOn"></i><span class="tail">이 합니다.</span></span></h1><p>안경 브랜드와 판매처를 연결하는<br>가장 스마트한 비즈니스 플랫폼</p><p class="acts"><button type="button" class="main" data-look="match">판매처 찾기 <svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h18M13 1l6 6-6 6"/></svg></button></p></div>
       <div class="hs-link"><div><svg width="66" height="28" viewBox="0 0 66 28" aria-hidden="true"><circle cx="18" cy="15" r="11"/><circle cx="48" cy="15" r="11"/><path d="M29 13q4-4 8 0M7 12L1 9M59 12l6-3"/></svg><b>BRAND</b><small>다양한 안경 브랜드</small></div><u></u><em>EYEON</em><u></u><div><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M7 2h22l5 10a4 4 0 0 1-8 1 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8-1zM5 17v13h26V17M13 2l-3 11M23 2l3 11M18 2v11"/></svg><b>RETAILER</b><small>전국 판매처와 연결</small></div></div>
     </section>
     ${homeWhyHTML()}
@@ -359,7 +359,7 @@ const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리)
 let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
 function askBody() {
   if (typeof chatActive === "function" && chatActive()) return `<div class="ws-box">${asksHTML(true)}</div>`; // 대화방 화면 (chat.js)
-  // 왼쪽: 대화 목록 (안경원별, 도매몰). 오른쪽: 고른 곳의 문의
+  // 왼쪽: 대화 목록 (안경원별, EYEON 라인업). 오른쪽: 고른 곳의 문의
   const shops = [...new Map(MK.asks.filter((x) => (x.kind || "shop") === "shop").map((x) => [x.shop_id, x])).values()];
   const mallN = MK.asks.filter((x) => x.kind === "mall").length;
   const row = (on, attr, name, sub, n) => `<button type="button" class="ask-chat${on ? " on" : ""}" ${attr} aria-pressed="${on}"><span class="ask-cw"><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${n}</em></button>`;
@@ -367,8 +367,8 @@ function askBody() {
     <div class="ask-grp">${row(askKind === "shop" && !askShopId, 'data-askshop=""', "전체", "", MK.asks.filter((x) => (x.kind || "shop") === "shop").length)}</div>
     <div class="ask-grp"><p class="ask-chats-h">안경원</p>
     ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}</div>
-    <div class="ask-grp"><p class="ask-chats-h">도매몰</p>
-    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "", mallN)}</div>
+    <div class="ask-grp"><p class="ask-chats-h">EYEON 라인업</p>
+    ${row(askKind === "mall", 'data-askkind="mall"', "EYEON 라인업 문의", "", mallN)}</div>
   </nav>`;
   return `<div class="ask-split">${list}<div class="ws-box">${asksHTML(true)}</div></div>`;
 }
@@ -677,7 +677,7 @@ const KIND_HOW = {
 };
 const KIND_GROUP = { optician: "optician", highend: "fashion", select: "fashion", fashion: "fashion", general: "general", funding: "general" }; // 서버 AI는 아직 이 세 묶음만 압니다
 const GROUP_NAME = { optician: "안경 전문", fashion: "패션몰", general: "종합몰" };
-// 유형은 고르지 않습니다: 상세페이지는 제품마다 안경 전문(안경원·도매몰) 한 장입니다. 옛 저장 데이터의 다른 유형은 불러올 때 이 값으로 옮깁니다 (studio.js oldShop)
+// 유형은 고르지 않습니다: 상세페이지는 제품마다 안경 전문(안경원·EYEON 라인업) 한 장입니다. 옛 저장 데이터의 다른 유형은 불러올 때 이 값으로 옮깁니다 (studio.js oldShop)
 const ONLY_KIND = "optician";
 const KINDS = [
   [ONLY_KIND, "안경 전문", "안경원, 안경 전문 멀티브랜드"],
@@ -809,11 +809,11 @@ function act(what, button) {
     if (!hasBrand()) inNote("브랜드 정보는 나중에 내 작업실 › 브랜드 정보에서 적어도 됩니다.");
     return;
   }
-  if (what === "brand-next") { // "저장하고 상세페이지 만들기"는 제품 등록(파일 올리기)부터, "저장만 하기"는 내 작업실로
+  if (what === "brand-next") { // 제품 등록 흐름에서 왔으면 제품 파일 올리기부터, 아니면 "저장하기"로 브랜드 정보 화면
     if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto;
-    const make = brandThenNew || button?.dataset.v !== "only"; brandThenNew = false; save();
+    const make = brandThenNew; brandThenNew = false; save();
     if (make) { newItem(); IN.fromBrand = true; return render(); } // 제품 파일 올리기 위에 안내 띠를 둡니다 (inputs.js formHTML)
-    look("list"); return inNote("브랜드 정보를 저장했습니다.");
+    look("brand"); return inNote("브랜드 정보를 저장했습니다.");
   }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
@@ -826,7 +826,6 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (inAccount()) return look("match"); sMode = "login"; sError = ""; return look("signup"); } // 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면
   if (what === "upload") return $("#file").click();
-  if (what === "save-goods") { save(); look("goods"); return inNote(`${S.a.name || "제품"}을(를) 내 제품에 등록했습니다. 상세페이지는 나중에 따로 만들 수 있어요.`); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
     if (inStop("p")) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
@@ -839,7 +838,7 @@ function act(what, button) {
       IN.list = null; mnItem = null; matchAt = null; look("match"); scrollTo(0, 0);
       return inNote(`제품 ${list.length}개를 모두 등록했습니다. 이어서 이 제품을 찾는 안경원을 찾아 봅니다.`);
     }
-    save(); matchAt = mlId(S); look("match"); scrollTo(0, 0); // 다음 단계는 AI 매칭. 상세페이지·카탈로그는 매칭 뒤에 만듭니다
+    save(); look("goods"); scrollTo(0, 0); // 등록하기 → 제품 목록 (AI 매칭은 카테고리에서 고릅니다)
     return inNote(`${nameOf(S)}을(를) 등록했습니다. 이 제품을 찾는 안경원을 찾아 봅니다.`);
   }
   if (what === "tidy") { // 파일 올리기는 필수입니다
@@ -993,7 +992,7 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">EYEON 라인업으로 가기 <span aria-hidden="true">↗</span></a></p>`;
 const agreeHTML = () => `<fieldset class="sec agree-sec"><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 가입 화면: 약관 동의만 읽고 확인 (브랜드 정보 칸은 가입 화면에서 뺌)
 const readAgree = (f) => Object.fromEntries(AGREE.map(([k]) => [k, !!f.get(k)]));
@@ -1164,7 +1163,7 @@ function bizPageHTML() {
       </div>
       ${msg}
     </form>
-    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 올린 자료가 모두 지워지고, 다시 로그인할 수 없습니다. 같은 계정으로 안경원 도매몰도 함께 탈퇴됩니다.</p>${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}<button type="button" class="withdraw-btn" data-do="withdraw-open">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
+    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 올린 자료가 모두 지워지고, 다시 로그인할 수 없습니다. 같은 계정으로 EYEON 라인업도 함께 탈퇴됩니다.</p>${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}<button type="button" class="withdraw-btn" data-do="withdraw-open">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
     ${pwModal}${withdrawOpen ? `<div class="pw-back"><div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
       <h2 id="withdraw-title">회원 탈퇴</h2>
       <p>계정과 올린 자료가 모두 지워지고 되돌릴 수 없습니다. 계속하려면 아래 칸에 <b>탈퇴합니다</b>라고 적어 주세요.</p>

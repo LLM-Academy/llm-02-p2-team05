@@ -228,8 +228,8 @@ function matchHTML() {
   const pick = list.length > 1 ? `<label class="mt-pick">다른 안경 고르기<select data-mt-pick>${list.map((x) => `<option value="${mlId(x)}"${x === p ? " selected" : ""}>${esc(nameOf(x))}</option>`).join("")}</select></label>` : "";
   const need = missing.length ? `<div class="mt-need"><p>${missing.join(", ")}을 적으면 매칭할 수 있습니다.</p>${missing.includes("안경 가격대") ? `<button type="button" class="sub" data-item="${DB.items.indexOf(p)}" data-to="info">안경 정보 적기</button>` : ""}${missing.includes("브랜드의 주 고객") ? `<button type="button" class="sub" data-do="brand">브랜드 정보 적기</button>` : ""}</div>` : "";
   const i = DB.items.indexOf(p), onMall = !!p.mall && !p.mall.off;
-  // 서버 점수는 도매몰에 올린 제품만 받습니다 (match_results). 안 올렸으면 올리러 가는 길을 보여 줍니다
-  const mall = !demo && !onMall && !missing.length ? `<div class="mt-need" role="status"><p>먼저 도매몰에 올리면 서버 점수를 받습니다. 올리지 않아도 조건이 맞는 안경원은 볼 수 있습니다.</p><button type="button" class="sub" data-mt="mall" data-v="${i}">도매몰에 올리러 가기</button></div>` : "";
+  // 서버 점수는 EYEON 라인업에 올린 제품만 받습니다 (match_results). 안 올렸으면 올리러 가는 길을 보여 줍니다
+  const mall = !demo && !onMall && !missing.length ? `<div class="mt-need" role="status"><p>먼저 EYEON 라인업에 올리면 서버 점수를 받습니다. 올리지 않아도 조건이 맞는 안경원은 볼 수 있습니다.</p><button type="button" class="sub" data-mt="mall" data-v="${i}">EYEON 라인업에 올리러 가기</button></div>` : "";
   const nav = `<p class="acts mt-nav"><button type="button" class="link" data-item="${i}" data-to="info">← 제품 정보</button></p>`;
   // 다음 단계: 홍보물 만들기 (상세페이지 또는 카탈로그). 만든 홍보물은 매칭된 안경원에 바로 보냅니다
   const next = got && !matchBusy ? `<section class="flow-next" aria-label="다음에 할 일"><div><b>다음: 홍보물 만들기 → 홍보하기</b><span>맞는 안경원 ${matchRows(p).filter((r) => r.matched).length}곳을 기억해 둡니다. 카탈로그는 브랜드 전체 홍보물이고, 상세페이지는 고를 때만 함께 갑니다.</span></div><p class="acts"><button type="button" class="sub" data-flow="keep" data-sf="tocata" data-i="${i}">카탈로그 만들기</button><button type="button" class="sub" data-flow="keep" data-kv="${i}:optician" data-i="${i}">상세페이지 만들기</button><button type="button" class="main" data-flow="promote" data-keep data-i="${i}">홍보하기</button></p></section>` : "";

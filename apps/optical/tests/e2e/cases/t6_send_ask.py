@@ -1,5 +1,5 @@
 """샘플 문의 보내기 sendAsk (안경원 웹 쪽). 설계: docs/agent/20261215_data_and_features_v2.md 6-5-1.
-T6-03(받은 제안에서 문의, t6_link.py)의 ready는 T6 창이 올립니다. 이 파일은 그와 별개로 도매몰 제품에 하는 문의를 봅니다.
+T6-03(받은 제안에서 문의, t6_link.py)의 ready는 T6 창이 올립니다. 이 파일은 그와 별개로 EYEON 라인업 제품에 하는 문의를 봅니다.
 시험 계정(TEST_SHOP_EMAIL, TEST_SHOP_PASSWORD, 지어낸 계정)이 없으면 건너뜀. 연락처도 지어낸 값만 씁니다."""
 
 from _login import shop_login

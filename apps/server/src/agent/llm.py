@@ -1,4 +1,4 @@
-"""AI 부르기. 글은 Gemini 또는 Claude(LLM_PROVIDERS=claude), 착샷은 Cloudflare Workers AI를 씁니다."""
+"""AI 부르기. 글은 Gemini, 상세페이지·카탈로그 제작(CLAUDE_TASKS)만 Claude, 착샷 그림은 Cloudflare Workers AI를 씁니다."""
 
 import base64
 import json
@@ -32,12 +32,21 @@ class AIError(Exception):
 
 
 def has_text() -> bool:
-    return bool(config.gemini_keys()) or _claude_on()
+    return bool(config.gemini_keys()) or bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
 
 
-def _claude_on() -> bool:
-    """LLM_PROVIDERS 맨 앞이 claude이고 ANTHROPIC_API_KEY가 있으면 글 AI는 모두 Claude로 부릅니다."""
-    return config.llm_providers()[0] == "claude" and bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
+# 상세페이지·카탈로그를 만드는 일만 Claude로 부릅니다 (2026-12-17 결정). 나머지는 모두 Gemini.
+CLAUDE_TASKS = frozenset({
+    "copy", "design", "design_fresh", "design_pick",       # 상세페이지 글·디자인
+    "catalog", "catalog_fresh",                            # 카탈로그 글·디자인
+    "promo_plan", "promo_director", "promo_critic",        # 홍보물 기획·비평
+    "wearing_plan", "wearing_check",                       # 착용 사진 계획·같은 안경인지 확인
+})
+
+
+def _claude_on(name: str) -> bool:
+    """CLAUDE_TASKS에 든 일이고 ANTHROPIC_API_KEY가 있으면 Claude로 부릅니다. 키가 없으면 Gemini."""
+    return name in CLAUDE_TASKS and bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
 
 
 # Gemini 키 여러 개 (GEMINI_API_KEY, _2, _3 ...). 한 키가 429면 잠시 쉬게 하고 다음 키로 다시 부릅니다.
@@ -95,7 +104,7 @@ def ask(name: str, data, shape: dict, smart: bool = False, parts: list[dict] | N
         raise AIError("AI 키가 없습니다. 서버의 .env에 GEMINI_API_KEY를 넣어 주세요.")
     system = prompt("common") + "\n\n" + prompt(name)
     _asking.set({"prompt": name, "prompt_hash": calls.phash(system)})
-    if _claude_on():  # 높은 일(smart, 디자인)은 Sonnet, 나머지는 Haiku
+    if _claude_on(name):  # 높은 일(smart, 디자인)은 Sonnet, 나머지는 Haiku
         tell("ai", name=name)
         level = "SMART" if (smart or good) else "FAST"
         wait = CLAUDE_LONG_WAIT if good else CLAUDE_SMART_WAIT if smart else CLAUDE_FAST_WAIT

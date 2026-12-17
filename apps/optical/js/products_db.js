@@ -1,4 +1,4 @@
-// 제품 표(Supabase products)를 읽어 도매몰 목록에 넣습니다. 설명: apps/server/sql/products_v1.sql
+// 제품 표(Supabase products)를 읽어 EYEON 라인업 목록에 넣습니다. 설명: apps/server/sql/products_v1.sql
 // 공개 읽기 정책(products: read, anon)만 씁니다. 로그인 정보나 비밀 키는 쓰지 않습니다.
 // 브랜드 이름·소개는 brands 표에서, 색상은 product_colors 표에서 같이 읽습니다.
 // 표가 비었거나 못 읽으면 mall_data.js의 예시를 그대로 둡니다.

@@ -46,7 +46,7 @@ python -m venv .venv
 | `GEMINI_API_KEY` | 글 AI 전부 (필수) |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | 착샷 (없으면 착샷만 꺼짐) |
 | `GEMINI_MODEL_SMART`, `GEMINI_MODEL_FAST`, `GEMINI_MODEL_DESIGN`(디자인만), `CLOUDFLARE_IMAGE_MODEL` | 모델을 바꿀 때만 |
-| `LLM_PROVIDERS`, `ANTHROPIC_API_KEY` | LLM 고르기. `LLM_PROVIDERS` 맨 앞이 `claude`이고 키가 있으면 글 AI를 모두 Claude로 부름 (높은 일·디자인은 `claude-sonnet-5-5`, 나머지는 `claude-haiku-5-5`, `src/agent/llm.py`). 비우면 Gemini. `CLAUDE_MODEL_*`는 읽지 않음 |
+| `ANTHROPIC_API_KEY` | 있으면 상세페이지·카탈로그 제작(`src/agent/llm.py`의 `CLAUDE_TASKS`: 글·디자인·홍보물 기획·비평·착용 사진 계획과 확인)만 Claude로 부름. 높은 일·디자인은 `claude-sonnet-5-5`, 나머지는 `claude-haiku-5-5`. 그 밖의 글 AI는 모두 Gemini. `LLM_PROVIDERS`, `CLAUDE_MODEL_*`는 읽지 않음 |
 | `SUPABASE_*`, `KAKAO_*`, `GOOGLE_*` | 로그인 키 보관용. 실제 설정은 Supabase에서 함 |
 | `GEMINI_IMAGE_*`, `FASHN_*`, `PHOTTA_API_KEY`, `TAVILY_API_KEY`, `NAVER_*`, `DATA_GO_KR_SERVICE_KEY` | 나중에 쓸 키. 아직 안 씀 |
 
@@ -86,7 +86,7 @@ python -m venv .venv
 - AI를 부를 때마다(다시 묻기 포함) 기능·지시문·모델·걸린 시간·결과·토큰을 한 줄씩 모아, 요청이 끝날 때 Supabase `ai_calls`에 한 번에 남깁니다 (`src/agent/calls.py`, `sql/ai_calls_v1.sql`). 사용자가 넣은 글과 AI 답, 키는 남기지 않습니다. 남기지 못해도 AI 답은 막지 않고 경고만 남깁니다. 로그인 없이(`AI_LOGIN=off`) 쓸 때는 남기지 않습니다.
 - 화면 요청 하나마다 시작할 때 `ai_runs`에 running 한 줄을 넣고, 끝나면 ok·error로 바꿉니다 (`src/api/ai.py`의 `run`·`answer`, `sql/ai_runs_v1.sql`). 관리자 앱 대시보드가 이것으로 지금 도는 AI를 봅니다. Vercel에서는 요청마다 서버가 따로 떠서 메모리로는 알 수 없기 때문입니다. 요청마다 Supabase를 두 번 더 부르며(각 3초까지 기다림), 남기지 못해도 AI 답은 막지 않습니다. 큰 파일 가져오기는 따로 세지 않습니다.
 - 착샷(Cloudflare) 계정도 여러 개 씁니다. `CLOUDFLARE_ACCOUNT_ID`와 `CLOUDFLARE_API_TOKEN`에 쉼표로 같은 순서에 맞춰 적으면 짝이 맞고, 한 계정이 429를 받으면 60초 쉬고 다음 계정으로 다시 부릅니다. 두 값의 쉼표 개수가 다르면 착샷을 만들지 않고 그 이유를 보여 줍니다 (`src/config.py`의 `cloudflare_pairs`, `src/agent/llm.py`의 `draw`).
-- Claude로 부를 때(`LLM_PROVIDERS=claude`): 기다리는 시간은 빠른 일 90초, 높은 일 150초, 디자인 240초입니다. 디자인 답이 검사(`rules.bad_page`)에 걸리면 한 번 더 부릅니다. 워드·PPT·엑셀 원본은 Claude가 받지 않아 글로 바꾼 것만 보냅니다. 실제 호출 확인(2026-12-17, 로컬, 작업 PR 브랜치): 요약 Haiku 4초, Sonnet 3초, 사진 입력 정상, 디자인 Sonnet 12~16초 3번 모두 검사 통과. 배포에서는 `[미확인]`.
+- Claude로 부를 때(상세페이지·카탈로그 제작): 기다리는 시간은 빠른 일 90초, 높은 일 150초, 디자인 240초입니다. 디자인 답이 검사(`rules.bad_page`)에 걸리면 한 번 더 부릅니다. 워드·PPT·엑셀 원본은 Claude가 받지 않아 글로 바꾼 것만 보냅니다. 실제 호출 확인(2026-12-17, 로컬, 작업 PR 브랜치): 요약 Haiku 4초, Sonnet 3초, 사진 입력 정상, 디자인 Sonnet 12~16초 3번 모두 검사 통과. 배포에서는 `[미확인]`.
 - Gemini 키는 `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `_3`… 순서로 씁니다 (`src/agent/llm.py`). 한 키가 429를 받으면 그 키를 60초 쉬게 하고 같은 질문을 다음 키로 다시 부릅니다 (다시 묻기 횟수에 넣지 않음). 모든 키가 429면 전처럼 "횟수를 다 썼습니다"를 보여 줍니다. 쉬는 키는 서버가 켜져 있는 동안만 기억합니다. 무료 한도는 키가 아니라 Google 프로젝트마다 세므로, 키를 서로 다른 프로젝트에서 만들어야 한도가 늘어납니다 (https://aistudio.google.com/docs/rate-limits, 2026-12-14 확인). 호출 기록에는 키 값이 아니라 번호(`key_slot`)만 남습니다. `/ai/status`는 키 개수(`text_keys`)만 알려 줍니다.
 - 내 컴퓨터에서 로그인 없이 시험하려면 `.env`에 `AI_LOGIN=off`를 넣습니다. Vercel에서는 off여도 로그인을 확인합니다.
 - Vercel은 요청 한 번에 4.5MB까지만 받습니다. 4MB가 넘는 파일은 웹이 Supabase(`ai-uploads`)에 올리고 서버가 가져와 읽은 뒤 지웁니다.
