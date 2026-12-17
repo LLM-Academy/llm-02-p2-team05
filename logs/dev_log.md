@@ -429,3 +429,4 @@
 | 2026-12-17 | `so-jung0729` | feat/웹: 내 작업실 미리보기, 메뉴 정리, 보낸 제작물 상세 추가 | [#451](https://github.com/LLM-Academy/llm-02-p2-team05/pull/451) | [20261217_web_workspace_thumbs_sent_detail.md](conversations/20261217_web_workspace_thumbs_sent_detail.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 도매몰 브랜드관 소개 생성기와 그룹·매칭 한 화면 통합 | [#452](https://github.com/LLM-Academy/llm-02-p2-team05/pull/452) | [20261217_mall_brand_intro.md](conversations/20261217_mall_brand_intro.md) |
 | 2026-12-17 | `so-jung0729` | feat/웹: 제작 화면 세 곳에 상세페이지·카탈로그·착용샷 탭 추가 | [#453](https://github.com/LLM-Academy/llm-02-p2-team05/pull/453) | [20261217_make_tabs.md](conversations/20261217_make_tabs.md) |
+| 2026-12-17 | `pmj1124` | feat/웹: 상세페이지 메뉴 카드 화면, 늘 보이는 단추, 편집 화면 잘림 고치기 | [#454](https://github.com/LLM-Academy/llm-02-p2-team05/pull/454) | [20261217_web_pages_cards.md](conversations/20261217_web_pages_cards.md) |
