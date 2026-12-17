@@ -26,8 +26,9 @@ async function csUpload(url) {
   if (!m) return url;
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(url)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
   const name = `${hash}.${CS_EXT[m[1]]}`, blob = await (await fetch(url)).blob();
-  const { error } = await sb.storage.from(CS_BOX).upload(`${USER.id}/${name}`, blob, { contentType: m[1], upsert: true });
-  if (error && !/exists|Duplicate/i.test(error.message || "")) throw error;
+  // 이름이 내용으로 만든 값이라 같은 이름이면 같은 사진입니다. 덮어쓰지 않습니다 (upsert는 수정 권한이 필요한데 상자에 수정 권한이 없어 400이 남)
+  const { error } = await sb.storage.from(CS_BOX).upload(`${USER.id}/${name}`, blob, { contentType: m[1], upsert: false });
+  if (error && !/exists|Duplicate|409/i.test(`${error.message || ""} ${error.statusCode || ""}`)) throw error;
   CS.urlRef.set(url, CS_REF + name); CS.refUrl.set(CS_REF + name, url);
   return CS_REF + name;
 }
