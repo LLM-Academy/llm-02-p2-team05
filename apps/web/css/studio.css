@@ -1147,7 +1147,9 @@ body[data-screen="page"] .answer form input { height: 42px; font-size: 16px; }
 .home .home-feats { padding: 72px 4.8% 56px; background: var(--mist); }
 .home-feats h2 { margin: 0 0 24px; font-size: 32px; line-height: 1.3; }
 .ai-read { margin: 0 0 16px; padding: 20px 22px; background: #fff; border-radius: 4px; box-shadow: 0 0 0 1.5px #51626f; }
-.ai-read .ai-tag { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 4px; background: #51626f; color: #fff; font-size: 13px; font-weight: 700; }
+.ai-read .ai-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 6px; }
+.ai-read .ai-head h2 { margin: 0; }
+.ai-read .ai-tag { display: inline-block; padding: 3px 9px; border-radius: 4px; background: #4d6b2f; color: #fff; font-size: 13px; font-weight: 700; }
 .ai-read .ai-how { margin: 0; color: #525557; font-size: 16px; }
 .ai-manual { margin: 10px 0 0; padding: 10px 2px 0; border-top: 1px solid #e4e9ed; color: #525557; font-size: 15px; }
 .ai-manual .link { min-height: 36px; padding: 0 2px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

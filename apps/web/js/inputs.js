@@ -88,12 +88,12 @@ function inLive(w) {
     const rows = [["site", "이름"], ["person", "담당자"], ["phone", "연락처"], ["motto", "한 문장"], ["target", "주 고객층"], ["story", "소개 글"], ["quote", "한마디"], ["year", "시작한 해"], ["email", "이메일"], ["area", "지역"], ...BPROF.map(([k, n]) => [k, n])], q = Object.fromEntries(BQ());
     const val = (k) => { const v = bGet(k); return !v || v === "skip" ? "" : q[k].show ? q[k].show(v) : k === "year" ? `${v}년` : String(v); };
     const strong = [...(bGet("strengths") || []).map((k) => [label(STRENGTHS, k)]), ...own("b").map((t, i) => [t, "직접 적음", i])];
-    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><div class="in-acts"><button type="button" class="main" data-do="brand-next" data-v="make">${brandThenNew ? "저장하고 제품 등록하기" : "저장하고 상세페이지 만들기"}</button><button type="button" class="link" data-do="brand-next" data-v="only">저장만 하기</button></div>${liveHTML()}`; // 저장한 뒤 바로 상세페이지(제품 등록부터)로 이어 가거나, 저장만 하고 작업실로
+    return `<h2>브랜드 정보 확인</h2>${inStr(strong, "b")}<dl class="in-dl">${rows.map(([k, c]) => inRow("b-" + k, c, val(k), "b")).join("")}</dl><div class="in-acts"><button type="button" class="main" data-do="brand-next">${brandThenNew ? "저장하고 제품 등록하기" : "저장하기"}</button></div>${liveHTML()}`; // 저장한 뒤 바로 상세페이지(제품 등록부터)로 이어 가거나, 저장만 하고 작업실로
   }
   const left = inKeys().filter((k) => S.a[k] === undefined && k !== "pride").length;
   const reg = (cls) => inBatch() ? `<button type="button" class="${cls}" data-do="confirm">${inNextLeft() ? "등록하고 다음 제품" : "모두 등록하기"}</button>` : `<button type="button" class="${cls}" data-do="confirm">등록하기</button>`; // 등록하기는 위·아래에 둘 다
   return `<div class="in-top"><div class="pic">${productImage()}</div><h2>정보 확인<small class="in-name">${esc(nameOf(S))}</small></h2>${reg("main in-reg")}</div>${inAskHTML()}${inStr(inStrong(), "p")}<dl class="in-dl">${inKeys().filter((k) => !["pride", "lenses"].includes(k)).map((k) => inRow(k, Q[k].cap, S.a[k] === undefined ? "" : show(k), "p")).join("")}</dl>
-    ${reg("main")}${inBatch() ? "" : `<button type="button" class="link in-only" data-do="save-goods">등록만 하고 끝내기</button>`}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
+    ${reg("main")}<p class="in-left">${must ? `필수 ${must}개가 남았습니다.` : left ? `${left}개가 비어 있습니다. 빈 것은 “문의 주세요”로 씁니다.` : "모두 채웠습니다."}</p>${liveHTML()}`;
 }
 const inBox = () => document.querySelector("#in-live");
 const inPaint = (w) => { const box = inBox(); if (!box) return; const top = box.scrollTop; box.innerHTML = inLive(w); box.scrollTop = top; inMark(); if (w === "p") sumSoon(); };

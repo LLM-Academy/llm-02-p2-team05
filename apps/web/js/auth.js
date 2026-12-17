@@ -392,7 +392,7 @@ function startAuth() {
 }
 
 // 로그인 없이도 화면은 모두 볼 수 있습니다. 파일을 올리거나 제품을 추가·저장하는 동작만 막고 팝업을 띄웁니다.
-const LOGIN_NEEDED = 'input[type="file"], [data-do="new"], [data-do="upload"], [data-do="save-goods"], [data-do="brand-next"], [data-do="confirm"], [data-do="approve"], [data-ai="pick-files"], [data-ai="w-file"], [data-ai="take"], [data-add="file"]';
+const LOGIN_NEEDED = 'input[type="file"], [data-do="new"], [data-do="upload"], [data-do="brand-next"], [data-do="confirm"], [data-do="approve"], [data-ai="pick-files"], [data-ai="w-file"], [data-ai="take"], [data-add="file"]';
 function loginPop() {
   if (document.querySelector(".login-pop")) return;
   const d = document.createElement("div");

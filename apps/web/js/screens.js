@@ -809,11 +809,11 @@ function act(what, button) {
     if (!hasBrand()) inNote("브랜드 정보는 나중에 내 작업실 › 브랜드 정보에서 적어도 됩니다.");
     return;
   }
-  if (what === "brand-next") { // "저장하고 상세페이지 만들기"는 제품 등록(파일 올리기)부터, "저장만 하기"는 내 작업실로
+  if (what === "brand-next") { // 제품 등록 흐름에서 왔으면 제품 파일 올리기부터, 아니면 "저장하기"로 브랜드 정보 화면
     if (IN.brand === "detail" && inStop("b")) return; delete DB.site.auto;
-    const make = brandThenNew || button?.dataset.v !== "only"; brandThenNew = false; save();
+    const make = brandThenNew; brandThenNew = false; save();
     if (make) { newItem(); IN.fromBrand = true; return render(); } // 제품 파일 올리기 위에 안내 띠를 둡니다 (inputs.js formHTML)
-    look("list"); return inNote("브랜드 정보를 저장했습니다.");
+    look("brand"); return inNote("브랜드 정보를 저장했습니다.");
   }
   if (what === "biz") { openBiz(); return look("biz"); }
   if (what === "logout") return logout();
@@ -826,7 +826,6 @@ function act(what, button) {
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
   if (what === "start") { if (inAccount()) return look("match"); sMode = "login"; sError = ""; return look("signup"); } // 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면
   if (what === "upload") return $("#file").click();
-  if (what === "save-goods") { save(); look("goods"); return inNote(`${S.a.name || "제품"}을(를) 내 제품에 등록했습니다. 상세페이지는 나중에 따로 만들 수 있어요.`); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
     if (inStop("p")) return;
     S.skip = [...new Set([...S.skip, ...ORDER.filter(isOpen)])]; S.cur = null; S.follow = []; S.okInfo = infoKey();
@@ -839,7 +838,7 @@ function act(what, button) {
       IN.list = null; mnItem = null; matchAt = null; look("match"); scrollTo(0, 0);
       return inNote(`제품 ${list.length}개를 모두 등록했습니다. 이어서 이 제품을 찾는 안경원을 찾아 봅니다.`);
     }
-    save(); matchAt = mlId(S); look("match"); scrollTo(0, 0); // 다음 단계는 AI 매칭. 상세페이지·카탈로그는 매칭 뒤에 만듭니다
+    save(); look("goods"); scrollTo(0, 0); // 등록하기 → 제품 목록 (AI 매칭은 카테고리에서 고릅니다)
     return inNote(`${nameOf(S)}을(를) 등록했습니다. 이 제품을 찾는 안경원을 찾아 봅니다.`);
   }
   if (what === "tidy") { // 파일 올리기는 필수입니다
