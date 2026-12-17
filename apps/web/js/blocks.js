@@ -350,7 +350,7 @@ function libHTML(name) {
     const w = wide ? 900 : it.w, h = tall(it);
     const pad = wide ? 0 : name === "text" ? 20 : Math.max(w, h) * 0.12, side = name === "el" ? Math.max(w, h) + pad * 2 : 0, W = side || w + pad * 2, H = side || h + pad * 2;
     const els = [...(it.fill ? [R(0, 0, w, h, it.fill)] : []), ...it.els()].map((x) => ({ ...x, x: x.x + (W - w) / 2, y: x.y + (H - h) / 2 }));
-    return `<button type="button" data-add="lib:${name}:${i}:${j}" data-name="${esc(`${c} ${it.name}`)}" title="${esc(it.name)}" aria-label="${esc(it.name)} 넣기">${thumb(els, W, Math.max(H, wide ? 60 : 0))}${name === "el" ? "" : `<small>${esc(it.name)}</small>`}</button>`;
+    return `<button type="button" data-add="lib:${name}:${i}:${j}" data-name="${esc(`${c} ${it.name}`)}" title="${esc(it.name)}" aria-label="${esc(it.name)} 넣기">${thumb(els, W, Math.max(H, wide ? 60 : 0))}<small>${esc(it.name)}</small></button>`;
   }).join("")}</div></section>`).join("");
 }
 function skinHTML() {

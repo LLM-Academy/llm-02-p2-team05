@@ -1,5 +1,5 @@
-// 상세페이지 목록: 만든 장을 그림, 제품 이름, 판매처와 함께 보여 줍니다. 판매처로 거르고, 정렬하고, 세 가지 모양으로 봅니다.
-const PG = { sort: "new", kind: "", view: "grid", open: false, item: -1, ks: new Set(), next: "" }; // item, ks: 새로 만들 제품과 판매처
+// 상세페이지: 만들기 화면(pagesHTML, 제품 카드)과 내 작업실이 쓰는 만든 장 목록(pgAll, pgCard, pgRow). 만든 장은 정렬하고 세 가지 모양으로 봅니다.
+const PG = { sort: "new", kind: "", view: "album", next: "" }; // 만든 홍보물 기본 보기는 앨범 (12/17: 상세페이지 모습이 크게 보이게)
 const PG_SORT = { new: ["최근 만든 순", (x, y) => y.day - x.day], name: ["제품 이름순", (x, y) => x.name.localeCompare(y.name, "ko")], kind: ["판매처순", (x, y) => x.n - y.n], wait: ["승인 전 먼저", (x, y) => x.ok - y.ok || y.day - x.day] };
 const PG_ICON = { detail: "M4 6h3v3H4zM10 7.5h10M4 15h3v3H4zM10 16.5h10", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", album: "M4 4h16v12H4zM4 20h16" };
 const PG_VIEW = [["detail", "자세히"], ["grid", "그리드"], ["album", "앨범"]];
@@ -7,14 +7,6 @@ const pgAll = () => goodsList().flatMap(([p, i]) => kvMade(p).map((k) => ({ p, i
 const pgSheet = (x) => `<div class="mn-sheet" inert aria-hidden="true"><div>${withVer(x.p, x.k, () => viewHTML("page"))}</div></div>`;
 const pgState = (x) => `<span class="state${x.ok ? "" : " info"}">${x.ok ? "승인함" : "승인 전"}</span>`;
 
-function pgNewHTML() {
-  if (!PG.open) return "";
-  const list = goodsList().filter(([p]) => confirmed(p)), p = DB.items[PG.item];
-  const made = p && kvHas(p, ONLY_KIND);
-  const pics = list.map(([x, i]) => `<button type="button" class="pg-pick" data-pg="item" data-v="${i}" aria-pressed="${PG.item === i}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span>${esc(nameOf(x))}</button>`).join("");
-  return `<section class="pg-new" aria-label="새로 만들기"><div><h2>제품${MUST_HTML}${list.length < goodsList().length ? " <small>정보를 확인한 제품만 나옵니다</small>" : ""}</h2><div class="pg-picks">${pics}<button type="button" class="pg-pick pg-plus" data-do="new"><span class="mn-pic">+</span>새 제품</button></div></div>
-    <button type="button" class="main" data-pg="go"${p && !made ? "" : " disabled"}>${!p ? "제품을 골라 주세요" : made ? "이미 만든 제품입니다" : "상세페이지 만들기"}</button><button type="button" class="sub" data-pg="both"${p ? "" : " disabled"} title="상세페이지를 만들고 이어서 카탈로그를 이 제품으로 만듭니다">상세페이지와 카탈로그 함께 만들기</button></section>`;
-}
 function pgToolsHTML(all) {
   const n = (k) => all.filter((x) => x.k === k).length;
   return `<div class="pg-tools"><div class="pg-right"><label>정렬 <select data-pg-sort>${Object.entries(PG_SORT).map(([k, [t]]) => `<option value="${k}"${PG.sort === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -31,13 +23,37 @@ function pgNextHTML() {
   return p ? `<p class="tip pg-next" role="status"><b>${esc(nameOf(p))}</b>의 카탈로그를 이어서 만들 차례입니다. <button type="button" class="main" data-look="cata">카탈로그 만들기</button><button type="button" class="link" data-pg="skipnext">나중에</button></p>` : "";
 }
 const mkTabs = (at) => `<nav class="gp-tabs mk-tabs" aria-label="만들 것 고르기">${[["pages", "상세페이지"], ["cata", "카탈로그"], ["wear", "착용샷"]].map(([k, t]) => `<button type="button" data-look="${k}"${k === at ? ' aria-current="page"' : ""}>${t}${k === "cata" && pgNextP() && at !== "cata" ? " <small>· 이어서</small>" : ""}</button>`).join("")}</nav>`;
-// 메뉴에서 열면 바로 만들기. 만든 상세페이지는 내 작업실에서 봅니다 (pgAll, pgCard는 screens.js의 내 작업실이 씀)
+// 상세페이지 만들기 (메뉴 > 제작 > 상세페이지). 12/17 시안 E (design_options/pages_made, 레퍼런스: Canva 템플릿 목록·Notion 갤러리)
+// 맨 앞 "+ 제품 추가", 제품마다 큰 사진 + 이름 + 상태 칩 하나. 카드를 한 번 누르면 엽니다: 안 만든 제품은 바로 만들고, 만든 제품은 고칩니다.
+// 할 일 단어와 "보내기"는 늘 보입니다. 만든 상세페이지 모아 보기는 내 작업실 > 만든 홍보물 (pgAll, pgCard는 screens.js가 씀)
 function pagesHTML() {
   if (!goodsList().length) return goodsEmpty("상세페이지");
-  if (!DB.items[PG.item] || !confirmed(DB.items[PG.item])) PG.item = -1;
-  PG.open = true;
-  const n = pgAll().length;
-  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div>${mkTabs("pages")}${pgNextHTML()}<p class="tip">제품을 고르면 상세페이지를 만듭니다.</p>${pgNewHTML()}</div>`;
+  const list = goodsList().filter(([p]) => confirmed(p)), rank = ([x]) => (!kvHas(x, ONLY_KIND) ? 0 : kvOk(x, ONLY_KIND) ? 2 : 1);
+  const card = ([x, i]) => {
+    const made = kvHas(x, ONLY_KIND), ok = made && kvOk(x, ONLY_KIND);
+    const chip = !made ? '<span class="pg-chip new">만들기 전</span>' : ok ? '<span class="pg-chip ok">승인함</span>' : '<span class="pg-chip wait">확인 전</span>';
+    const verb = !made ? "만들기" : ok ? "고치기" : "확인하기";
+    const go = made ? `data-kv="${i}:${ONLY_KIND}"` : `data-pg="make" data-v="${i}"`;
+    return `<li><button type="button" class="pg-card2" ${go} aria-label="${esc(nameOf(x))} 상세페이지 ${verb}"><span class="mn-pic">${withProduct(x, () => productImage(""))}</span><span class="pg-row"><b>${esc(nameOf(x))}</b>${chip}</span><span class="pg-verb" aria-hidden="true">${verb} →</span></button><span class="pg-acts"><button type="button" class="pg-both" data-pg="both" data-v="${i}" title="${made ? "이 제품으로 카탈로그를 만듭니다" : "상세페이지를 만들고 이어서 카탈로그를 이 제품으로 만듭니다"}" aria-label="${esc(nameOf(x))} 카탈로그도 만들기">카탈로그도 만들기</button>${ok ? `<button type="button" class="pg-send" data-kv-send="${i}" aria-label="${esc(nameOf(x))} 보내기">보내기</button>` : ""}</span></li>`;
+  };
+  const add = `<li><button type="button" class="pg-card2 pg-add" data-do="new"><span class="mn-pic"><i aria-hidden="true">+</i>제품 추가</span></button></li>`;
+  const hidden = list.length < goodsList().length ? '<p class="tip">정보를 확인한 제품만 나옵니다.</p>' : "";
+  return `<div class="wide mn pg pg-make"><div class="head"><h1>상세페이지</h1></div>${mkTabs("pages")}${pgNextHTML()}${hidden}<ul class="pg-cards">${add}${[...list].sort((x, y) => rank(x) - rank(y)).map(card).join("")}</ul></div>`;
+}
+// 카드 한 번으로 만들기를 시작한 뒤 6초 동안 "취소"를 보여 줍니다. 누르면 만들기 전으로 되돌립니다 (AI가 이미 쓰고 있던 글은 버려집니다)
+let pgUndo = null;
+function pgUndoBar(p) {
+  document.querySelector(".pg-toast")?.remove();
+  const t = Object.assign(document.createElement("div"), { className: "pg-toast", role: "status" });
+  t.innerHTML = `<span>${esc(nameOf(p))} 상세페이지를 만들고 있습니다</span><button type="button">취소</button>`;
+  t.querySelector("button").onclick = () => {
+    const u = pgUndo; pgUndo = null; t.remove();
+    if (!u || u.p !== p) return;
+    Object.assign(p, u.snap); p.kind = u.kind; if (u.vers) p.vers = u.vers; else delete p.vers;
+    save(); look("pages");
+  };
+  document.body.append(t);
+  setTimeout(() => { if (t.isConnected) t.remove(); if (pgUndo?.p === p) pgUndo = null; }, 6000);
 }
 
 document.addEventListener("click", (e) => {
@@ -45,25 +61,23 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   const { pg, v } = b.dataset;
   if (pg === "skipnext") { PG.next = ""; return render(); }
-  if (pg === "both") {
-    const p = DB.items[PG.item];
+  if (pg === "both") { // 상세페이지 카드의 "카탈로그도 만들기" (PR 453 함께 만들기)
+    const i = Number(v), p = DB.items[i];
     if (!p) return;
     PG.next = mlId(p); catNow().items = [mlId(p)]; // 카탈로그에는 이 제품 하나만 들어 있게 함 (카탈로그 화면에서 더할 수 있음)
-    if (kvHas(p, ONLY_KIND)) { Object.assign(PG, { open: false, item: -1 }); return look("cata"); } // 상세페이지를 이미 만들었으면 바로 카탈로그로
-    DB.at = PG.item; S = p;
-    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return kvMake(p, [ONLY_KIND]);
+    if (kvHas(p, ONLY_KIND)) { return look("cata"); } // 상세페이지를 이미 만들었으면 바로 카탈로그로
+    DB.at = i; S = p;
+    return kvMake(p, [ONLY_KIND]);
   }
-  if (pg === "go") {
-    const p = DB.items[PG.item], ks = p && !kvHas(p, ONLY_KIND) ? [ONLY_KIND] : [];
-    if (!ks.length) return;
-    DB.at = PG.item; S = p;
-    Object.assign(PG, { open: false, item: -1, ks: new Set() }); return kvMake(p, ks);
+  if (pg === "make") { // 상세페이지 카드: 안 만든 제품이면 바로 만들기
+    const i = Number(v), p = DB.items[i];
+    if (!p || kvHas(p, ONLY_KIND)) return;
+    pgUndo = { p, kind: p.kind, snap: kvSnap(p), vers: p.vers ? { ...p.vers } : null };
+    DB.at = i; S = p;
+    kvMake(p, [ONLY_KIND]); return pgUndoBar(p);
   }
   const top = $("#full").scrollTop;
-  if (pg === "new") PG.open = !PG.open;
-  else if (pg === "item") { PG.item = Number(v); }
-  else if (pg === "ks") PG.ks.has(v) ? PG.ks.delete(v) : PG.ks.add(v);
-  else PG[pg] = v;
+  PG[pg] = v;
   render(); $("#full").scrollTop = top;
   document.querySelector(`[data-pg="${pg}"]${v === undefined ? "" : `[data-v="${v}"]`}`)?.focus({ preventScroll: true });
 });
