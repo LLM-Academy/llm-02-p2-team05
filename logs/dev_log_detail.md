@@ -6804,3 +6804,17 @@
 - 미확인
     - | 3 | 소개 글 전체를 읽고 쓴 이유 | AI 없이는 불가. 키워드 4개만 봄 | 미확인 (설계상 한계, 결정 필요) |
     - | 4 | 실제 배포 화면 | 4sight-optical.vercel.app | 미확인 |
+
+### [#462](https://github.com/LLM-Academy/llm-02-p2-team05/pull/462) fix/optical: 제품·브랜드 추천 이유는 AI 결과가 있을 때만 표시
+
+- `seongjihan-19` · `fix/optical-ai-only-reason` → `dev` · 11:17 병합 · 파일 2개 · +49 −2
+- 대화 기록: [20261217_optical_reason_ai_only.md](conversations/20261217_optical_reason_ai_only.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    제품·브랜드 추천 이유를 AI 결과가 있을 때만 보여 줍니다. (1) 제품 페이지: AI 추천 줄(찾는 안경 추천)이나 AI 제품 목록에 든 제품만 AI가 쓴 이유를 보여 줌. 그 밖의 제품에는 이유 상자가 없음 (2) 브랜드 페이지: AI 결과가 있을 때만 이유를 보여 줌.
+
+    **왜 바꿨나**
+    규칙으로 만든 문장이 모든 제품에 붙어서, AI 추천 줄에서 들어간 제품은 이유가 없고 다른 제품은 이유가 보이는 어긋남이 있었습니다. 추천 이유는 AI가 쓴 것만 보여 줘야 합니다.
+- 미확인
+    - | 4 | 실제 AI 결과가 있는 배포 화면 | 4sight-optical.vercel.app | 미확인 |
