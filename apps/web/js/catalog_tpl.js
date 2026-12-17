@@ -300,7 +300,7 @@ async function catGenerate() {
       const chosen = catPoints().join(", ");
       c.ai = await callAI("catalog", { ...body, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, part: "text" });
     }),
-    shot ? step("image", () => catShootMany(c.shots)) : null,
+    shot ? step("image", () => catShootMany(catShotN())) : null,
     step("design", async () => {
       const out = await callAI("catalog", { ...body, part: "design", photo: await catPhoto(cover.photo || photoOf(cover)) });
       const tpl = Object.keys(CAT_STYLES).find((k) => k.startsWith(out.design.tpl + "_")) || "a_swiss_mono";
@@ -308,5 +308,6 @@ async function catGenerate() {
     }),
   ]);
   save();
-  catAiBusy = false; catPaint();
+  catAiBusy = false; if (c.design) catStage = "result"; catPaint(); // 만든 결과는 크게 보여 줍니다
+  $("#full")?.scrollTo?.(0, 0);
 }

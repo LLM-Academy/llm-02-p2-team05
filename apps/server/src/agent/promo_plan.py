@@ -18,6 +18,10 @@ from src.agent.registry import Ctx, register
 
 SECTIONS = ("hero", "features", "detail", "wear", "spec", "story", "supply")
 VIEWS = ("front", "a45", "side", "zoom", "wear")
+# 착용샷 모델과 배경 (화면 ai.js의 MODELS·SCENES와 같아야 합니다). 모델 번호: 1·2 20대, 3·4 30대, 5 40대, 6 60대, 7·8 10대(7 여, 8 남)
+WEAR_MAX = 6  # 한 번에 정하는 착용 사진 수의 위쪽 한계 (화면 detail.js MAX_EXTRA=10 안에서, 편집숍·패션은 여러 장이 필요)
+WEAR_MODELS = ("1", "2", "3", "4", "5", "6", "7", "8")
+WEAR_SCENES = ("studio", "beige", "sky", "dark", "white", "cafe", "street", "office")
 MAX_CHARS = {"message": 80, "angle": 40}
 DEFAULT_SECTIONS = ["hero", "features", "detail", "spec", "story"]
 CATALOG_SECTIONS = ("cover", "brand", "goods", "wear", "compare", "end")  # 카탈로그 쪽 구성 (인쇄용 catalog_tpl.js의 표지·브랜드 소개·제품·한눈에 비교·마지막)
@@ -63,7 +67,13 @@ def clean(out: dict, inp: In) -> dict:
         view, why = n.get("view"), _line(n.get("why"), 30, inp.facts)
         if view in VIEWS and view not in [x["view"] for x in needs]:
             needs.append({"view": view, "why": why})
+    wear_shots = []
+    for n in out.get("wear_shots") or []:
+        model, scene = str(n.get("model") or ""), str(n.get("scene") or "")
+        if model in WEAR_MODELS:
+            wear_shots.append({"model": model, "scene": scene if scene in WEAR_SCENES else "", "why": _line(n.get("why"), 30, inp.facts)})
     return {
+        "wear_shots": wear_shots[:WEAR_MAX],
         "kind": inp.kind, "message": _line(out.get("message"), MAX_CHARS["message"], inp.facts),
         "angle": _line(out.get("angle"), MAX_CHARS["angle"], inp.facts), "proof": proof[:4], "sections": sections,
         "avoid": [t for t in (_line(x, 30, {}) for x in out.get("avoid") or []) if t][:3], "image_needs": needs[:4],
@@ -73,7 +83,7 @@ def clean(out: dict, inp: In) -> dict:
 def by_rule(inp: In) -> dict:
     label = lead_label(inp)
     message = f"{label}를 찾는 매장에" if inp.kind == "catalog" and label else ""
-    return {"brief": {"kind": inp.kind, "message": message, "angle": "", "proof": [], "sections": list(sections_of(inp)[1]), "avoid": [], "image_needs": []}}
+    return {"brief": {"kind": inp.kind, "message": message, "angle": "", "proof": [], "sections": list(sections_of(inp)[1]), "avoid": [], "image_needs": [], "wear_shots": []}}
 
 
 def check(out: dict, inp: In):
@@ -96,6 +106,7 @@ def run(ctx: Ctx, inp: In) -> dict:
         "message": "핵심 메시지 한 줄 (80자 안쪽)", "angle": "첫 화면에서 보여 줄 한 가지 (40자 안쪽)",
         "proof": [{"point": "근거 한 줄 (30자 안쪽)", "evidence": ["facts의 이름"]}],
         "sections": [sections_of(inp)[0]], "avoid": ["넣지 말 것"], "image_needs": [{"view": VIEWS, "why": "이유 (30자 안쪽)"}],
+        "wear_shots": [{"model": WEAR_MODELS, "scene": WEAR_SCENES, "why": "이 모델과 배경을 고른 이유 (30자 안쪽)"}],
     })
     ctx.step("llm", tool="promo_plan", input=data, output=out)
     return {"brief": clean(out, inp)}

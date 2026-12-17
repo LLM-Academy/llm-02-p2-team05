@@ -200,6 +200,14 @@ def test_promo_plan_keeps_only_grounded_and_known_values(monkeypatch, db):
     assert b["avoid"] == ["소재 이름 단정"]  # 연락처가 든 줄은 버림
 
 
+def test_promo_plan_keeps_only_known_wear_shots(monkeypatch, db):
+    plan = {**GOOD_PLAN, "wear_shots": [{"model": "3", "scene": "cafe", "why": "30대가 주 고객"}, {"model": "99", "scene": "studio", "why": "없는 모델"},
+                                      {"model": "6", "scene": "없는배경", "why": "배경은 비움"}, {"model": "1"}, {"model": "2"}, {"model": "4"}, {"model": "5"}, {"model": "7"}, {"model": "8"}]}
+    fake_llm(monkeypatch, plan)
+    b = run_agent("promo_plan", {"facts": PLAN_FACTS, "frame": {"tone": "담백"}, "strengths": ["가벼운 착용감"]}).out["brief"]
+    assert [(x["model"], x["scene"]) for x in b["wear_shots"]] == [("3", "cafe"), ("6", ""), ("1", ""), ("2", ""), ("4", ""), ("5", "")]  # 없는 모델 제거, 모르는 배경은 비움, 최대 6장
+
+
 def test_promo_plan_drops_numbers_not_in_facts(monkeypatch, db):
     fake_llm(monkeypatch, {**GOOD_PLAN, "message": "무게 99g의 최고 안경", "angle": "가벼운 장면"})
     b = run_agent("promo_plan", {"facts": PLAN_FACTS}).out["brief"]

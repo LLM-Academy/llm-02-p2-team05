@@ -133,7 +133,7 @@ function pageHTML(korean, slots) {
   const img = (src, alt) => `<img src="${src}" alt="${esc(alt)}">`;
   const sec = (name, html) => `<section class="${name}${mark(name)}">${html}</section>`;
   const gap = (name) => (slots ? slotHTML(name) : "");
-  const aiNote = (srcs) => (S.extra.some((e) => e.ai && srcs.includes(e.src)) ? `<div class="ainote">${line("Images created with AI. The actual product may differ.", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : "");
+  const aiNote = (srcs) => (S.extra.some((e) => e.ai && srcs.includes(e.src)) ? `<div class="ainote">${line("", "AI로 만든 이미지입니다. 실제 제품과 다를 수 있습니다.")}</div>` : "");
 
   const wears = S.extra.filter((x) => x.kind === "wear").sort((p, q) => (q.cut === "half") - (p.cut === "half")).map((x) => x.src), moods = picsOf("mood"), colorPics = picsOf("color"), cases = picsOf("case");
   const mood = moods[0] || (wears.length >= 3 ? wears.pop() : ""), moodNote = aiNote([mood]);
@@ -142,21 +142,21 @@ function pageHTML(korean, slots) {
   const side = picsOf("a45", "side", ""), shown = [...side, ...autoCrops(points.length - side.length, 0.5)].slice(0, points.length);
   const near = [...picsOf("zoom"), ...side.slice(points.length), ...moods.slice(1)], close = near.length > 1 ? near : [...near, ...autoCrops(3, 0.3)].slice(0, 3);
 
-  const pic = `<div class="heropic">${productImage("Product photo")}</div>`;
-  const text = `<div class="herotext"><p class="name">${esc(a.name || "Brand and model")}</p>${line(...(P.short ? x.short : x.lead), "h2")}${x.sub && !P.short ? line(x.sub, x.subKo) : ""}<a class="cta" href="#contact">Request a sample</a></div>`;
-  return `<article class="page ${korean ? "korean" : ""} ${P.minimal ? "minimal" : ""} ${P.big ? "big" : ""}" lang="en" style="${lookStyle(l)}">
+  const pic = `<div class="heropic">${productImage("제품 사진")}</div>`;
+  const text = `<div class="herotext"><p class="name">${esc(a.name || "브랜드와 모델명")}</p>${line(...(P.short ? x.short : x.lead), "h2")}${x.sub && !P.short ? line(x.sub, x.subKo) : ""}<a class="cta" href="#contact">샘플 문의하기</a></div>`;
+  return `<article class="page ${korean ? "korean" : ""} ${P.minimal ? "minimal" : ""} ${P.big ? "big" : ""}" lang="ko" style="${lookStyle(l)}">
     <section class="hero h-${l.hero}${mark("hero")}">${l.hero === "title" ? text + pic : pic + text}</section>
     ${x.maker.length || mood ? sec(mood ? "mood over" : "mood", `${mood ? img(mood, "Lifestyle") + '<i class="shade"></i>' : ""}<div class="msay">${x.maker.map((m, i) => line(m[0], m[1], i ? "p" : "h2")).join("")}</div>${mood ? moodNote : ""}`) : ""}
     ${mood ? "" : gap("moodslot")}
     ${bprofKeys().length ? sec("binfo", BPROF.filter(([k]) => bprofText(k)).map(([k, , en, , , ]) => `<div class="bp">${line(en, BPROF.find((x) => x[0] === k)[1], "h3")}<div class="bp-body">${bprofBody(k)}</div></div>`).join("")) : ""}
-    ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "Worn")).join("")}${aiNote(wears)}`) : gap("wear")}
+    ${wears.length ? sec(`wear w-${l.wear}`, `${wears.map((s) => img(s, "착용 사진")).join("")}${aiNote(wears)}`) : gap("wear")}
     ${points.length ? `<section class="design f-${l.feat}${mark("design")}">${line("Design and fit", "디자인과 착용감", "h3")}${points.map((p, i) => `<div class="feat">${shown[i] ? img(shown[i], "Product detail") : ""}<div class="ft"><p class="no">0${i + 1}</p><div class="pt">${line(p[0], p[1])}</div></div></div>`).join("")}${aiNote(shown)}</section>` : ""}
     ${colorPics.length ? sec("colors", `${line("Colors", "색상", "h3")}${x.colors.length ? line(x.colors.map((c) => c[0]).join(" / "), x.colors.map((c) => c[1]).join(" / ")) : ""}<div class="two">${colorPics.map((s) => img(s, "Color option")).join("")}</div>`) : x.colors.length > 1 ? gap("colors") : ""}
     ${close.length ? sec("zoom", `${line("Up close", "자세히 보기", "h3")}<div class="two first">${close.map((s) => img(s, "Close-up")).join("")}</div>${aiNote(close)}`) : ""}
     ${a.size ? sec("size", `${line("Size", "치수", "h3")}<div class="dims">${sizeSVG()}</div>${line("Drawing shows measurements only.", "크기를 보여 주는 그림이며 실제 테 모양과 다를 수 있습니다.")}`) : ""}
     ${cases.length ? sec("pack", `${line("What's included", "구성품", "h3")}<div class="two">${cases.map((s) => img(s, "What's included")).join("")}</div>`) : gap("pack")}
     ${sec("specs", `${line("Key specs", "핵심 사양", "h3")}<dl>${x.specs}${a.origin === "ok" ? row("Country of origin", "원산지", "Korea", "한국") : ""}</dl>`)}
-    ${sec("terms", `${line("Wholesale terms", "거래 조건", "h3")}<dl>${x.terms}</dl>`)}
-    ${sec("contact", `${line("Request a sample", "샘플 문의", "h3")}<p>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "Email address needed"}</p>`)}
+    ${sec("terms", `${line("", "거래 조건", "h3")}<dl>${x.terms}</dl>`)}
+    ${sec("contact", `${line("", "샘플 문의", "h3")}<p>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : "이메일 주소를 입력해 주세요"}</p>`)}
   </article>`;
 }

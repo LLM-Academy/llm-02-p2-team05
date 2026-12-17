@@ -38,7 +38,7 @@ function catGroupHTML() {
   groupReady();
   const c = catNow(), g = c.groupInfo;
   if (!catGroups().length && !g) return pgOn() ? `<section class="cat-sec"><h2>보낼 안경원 그룹</h2><p class="cat-note">${PGRP.groups === null || !PGRP.err ? "승인한 안경원 그룹이 생기면 그룹에 맞춘 카탈로그를 따로 만들 수 있습니다." : "그룹을 불러오지 못했습니다."}</p></section>` : "";
-  return `<section class="cat-sec" aria-label="보낼 안경원 그룹"><h2>보낼 안경원 그룹 <small>그룹마다 카탈로그가 따로 저장됩니다</small></h2>${groupSelect(g, "data-cat-group", catAiBusy || !!PGRP.busy)}
+  return `<section class="cat-sec" aria-label="보낼 안경원 그룹"><h2>2. 보낼 안경원 그룹 <small>그룹마다 카탈로그가 따로 저장됩니다</small></h2>${groupSelect(g, "data-cat-group", catAiBusy || !!PGRP.busy)}
     ${g ? `<p class="cat-note">${g.trait ? `${esc(g.trait)}<br>` : ""}${esc(catFitWhy())} 그룹 이름은 카탈로그에 나오지 않습니다.</p>` : ""}</section>`;
 }
 
@@ -94,13 +94,23 @@ const catWearPics = () => (catNow().web ? catNow().web.wear : catWearAll().filte
 const catOwnWear = () => catWearAll().filter((x) => x.own).map(({ src, ai }) => ({ src, ai })); // 다시 저장할 모양
 const CF_AI_NOTE = "AI로 만든 사진이 들어 있습니다. 실제 제품과 다를 수 있습니다.";
 
+// AI 추천 모델: 대표 제품의 홍보 기획(brief.wear_shots)이 정한 모델. 기획이 없으면 주 고객층의 기본 모델과 그 짝
+function catWearRec() {
+  const c = catNow(), list = catItems().filter(photoOf), cover = list.find((p) => p.id === c.cover) || list[0];
+  if (!cover) return [];
+  const ws = (cover.brief?.wear_shots || []).map((x) => x.model).filter((m) => MODELS.some((y) => y[0] === m)), base = pageLook(cover).model;
+  return [...new Set(ws.length ? ws : [base, PAIR[base]])];
+}
+// 한 번에 만들 장수: 직접 고르지 않았으면(0) 추천(또는 고른) 모델 수만큼, 2~6장
+const catShotN = () => catNow().shots || Math.min(Math.max(catWearModels().length, 2), 6);
+const catWearModels = () => (catNow().wearModels?.length ? catNow().wearModels : catWearRec());
 // 만들 때마다 다른 제품, 다른 구도로. 모델과 배경은 제품마다 정해 둔 것을 씁니다 (ai.js pageLook)
 const CF_CUTS = [["front", "wide"], ["turn", "face"], ["front", "half", 1], ["tilt", "close"], ["turn", "half"], ["front", "face", 1], ["temple", "half"], ["chin", "wide", 1]];
 function catCut(n) {
   const c = catNow(), list = catItems().filter(photoOf), cover = list.find((p) => p.id === c.cover), ps = cover ? [cover, ...list.filter((p) => p !== cover)] : list, p = ps[n % ps.length];
   if (!p) return null;
-  const { model, scene } = pageLook(p), [pose, shot, other] = CF_CUTS[n % CF_CUTS.length];
-  return [p, { mode: "wear", pose, shot, model: other ? PAIR[model] : model, scene }];
+  const { scene } = pageLook(p), [pose, shot] = CF_CUTS[n % CF_CUTS.length], models = catWearModels(), model = models[n % models.length] || pageLook(p).model; // 모델은 추천(또는 고른) 모델을 돌아가며
+  return [p, { mode: "wear", pose, shot, model, scene }];
 }
 // 원본과 같다고 확인된 것만 씁니다. 제품 상세페이지에는 넣지 않아 승인한 것이 풀리지 않습니다
 async function catShoot(n) {
@@ -121,11 +131,18 @@ async function catShootMany(want) {
 }
 function catWearHTML() {
   const c = catNow(), all = catWearAll(), n = all.filter((x) => x.own).length, full = n >= CF_WEAR_MAX, can = AI.image && !demo && !catAiBusy && !full && catItems().some(photoOf);
-  return `<section class="cat-sec cat-wears" aria-label="착용 사진"><h2>착용 사진 <small>${all.length ? `${catWearPics().length}장 넣음` : "여러 장 넣을 수 있습니다"}</small></h2>
+  return `<section class="cat-sec cat-wears" aria-label="착용 사진"><h2>3. AI 에이전트 추천: 착용 사진 <small>${all.length ? `${catWearPics().length}장 넣음` : "모델과 장수를 정해 만듭니다"}</small></h2>
+    <div class="wear-models cat-models" role="group" aria-label="착용 사진 모델">${MODELS.map(([v, t, age]) => `<button type="button" data-cat="wear-model" data-v="${v}" aria-pressed="${catWearModels().includes(v)}"${catAiBusy ? " disabled" : ""}><img src="assets/models/model_${v}.jpg" alt="" loading="lazy"><b>${t}</b><small>${age}${!catNow().wearModels?.length && catWearRec().includes(v) ? " · AI 추천" : ""}</small></button>`).join("")}</div>
+    <p class="cat-note">AI가 제품과 주 고객층을 보고 모델을 골라 두었습니다. 눌러서 바꿀 수 있고, 고른 모델이 돌아가며 나옵니다.${catNow().wearModels?.length ? ` <button type="button" class="link" data-cat="wear-model" data-v="">AI 추천대로</button>` : ""}</p>
     ${all.length ? `<ul class="cat-wearlist">${all.map((x, i) => { const on = !c.wearOff.includes(x.id); return `<li class="${on ? "" : "off"}"><label><input type="checkbox" data-cat-wear="${i}"${on ? " checked" : ""}${catAiBusy ? " disabled" : ""}><img src="${esc(x.src)}" alt="착용 사진 ${i + 1}"></label><p><small>${x.ai ? "AI" : "올린 사진"}${x.own ? "" : " · 상세페이지"}</small>${x.own ? `<button type="button" class="link" data-cat="wear-drop" data-v="${i}" aria-label="착용 사진 ${i + 1} 지우기"${catAiBusy ? " disabled" : ""}>지우기</button>` : ""}</p></li>`; }).join("")}</ul>` : `<p class="cat-note">얼굴에 쓴 사진을 올리거나 AI로 만들면 표지와 착용 쪽에 들어갑니다.</p>`}
     <p class="acts"><button type="button" class="sub" data-cat="wear-add"${full || catAiBusy ? " disabled" : ""}>사진 여러 장 올리기</button><button type="button" class="sub" data-cat="wear-make"${can ? "" : " disabled"}>AI로 만들기</button></p>
-    <label class="cat-f cat-shotn"><span>AI가 한 번에 만들 장수</span><select data-cat-shots${catAiBusy ? " disabled" : ""}>${[1, 2, 3, 4].map((k) => `<option${k === c.shots ? " selected" : ""}>${k}</option>`).join("")}</select></label>
+    <label class="cat-f cat-shotn"><span>AI가 한 번에 만들 장수</span><select data-cat-shots${catAiBusy ? " disabled" : ""}>${[1, 2, 3, 4, 5, 6].map((k) => `<option${k === catShotN() ? " selected" : ""}>${k}</option>`).join("")}</select></label>
     <p class="cat-note">직접 넣은 사진 ${n}/${CF_WEAR_MAX}장. 체크를 빼면 지금 카탈로그에서만 빠집니다.</p></section>`;
+}
+function catWearModel(v) {
+  const c = catNow(), now = catWearModels();
+  c.wearModels = !v ? [] : now.includes(v) ? (now.length > 1 ? now.filter((m) => m !== v) : now) : [...now, v].slice(0, 3);
+  save(); catPaint();
 }
 function catWearAdd() {
   if (!catDropEdit("착용 사진이")) return;
@@ -139,7 +156,7 @@ function catWearAdd() {
 async function catWearMake() {
   if (catAiBusy || !catDropEdit("착용 사진이")) return;
   catAiBusy = true; catSteps = { image: ["run"] }; catPaint();
-  try { catSteps = { image: ["ok", await catShootMany(catNow().shots)] }; } catch (e) { catSteps = { image: ["fail", e.message] }; }
+  try { catSteps = { image: ["ok", await catShootMany(catShotN())] }; } catch (e) { catSteps = { image: ["fail", e.message] }; }
   save(); catAiBusy = false; catPaint();
 }
 function catWearDrop(i) {
@@ -185,7 +202,7 @@ function startFit() {
   full.addEventListener("click", (e) => {
     const what = e.target.closest("button[data-cat^='wear-']");
     if (!what || ED.cat) return;
-    ({ "wear-add": catWearAdd, "wear-make": catWearMake, "wear-drop": () => catWearDrop(Number(what.dataset.v)) })[what.dataset.cat]?.();
+    ({ "wear-add": catWearAdd, "wear-make": catWearMake, "wear-drop": () => catWearDrop(Number(what.dataset.v)), "wear-model": () => catWearModel(what.dataset.v) })[what.dataset.cat]?.();
   });
   full.addEventListener("change", (e) => {
     const t = e.target, c = catNow();

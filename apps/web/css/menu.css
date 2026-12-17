@@ -402,3 +402,17 @@
   .cat-two > .cat-set { grid-column: 1; grid-row: 1; }
   .cat-two > .cat-view { grid-column: 2; grid-row: 1; }
 }
+
+/* 카탈로그: 만드는 중 팝업과 만든 결과 크게 보기 */
+.cat-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(20 24 27 / .55); }
+.cat-pop .cat-making { width: min(760px, 100%); max-height: calc(100dvh - 40px); margin: 0; overflow-y: auto; background: #fff; box-shadow: 0 12px 40px rgb(20 24 27 / .3); }
+.cat-pop .cat-making-paper { grid-template-columns: repeat(4, 96px); }
+.cat-pop .cat-making .cat-steps li { background: #ebeeef; }
+.cat-result { display: grid; gap: 16px; }
+.cat-result-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.cat-result-bar h2 { margin: 0; font-size: 26px; }
+.cat-result-bar p { margin: 4px 0 0; color: var(--steel); }
+.cat-result .cat-view.cat-view-big { position: static; max-height: none; width: 100%; padding: 20px 28px 28px; overflow: visible; }
+.cat-models { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cat-models button img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+@media (max-width: 760px) { .cat-models { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cat-pop .cat-making-paper { grid-template-columns: repeat(2, 96px); } }
