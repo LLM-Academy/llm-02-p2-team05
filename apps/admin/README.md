@@ -83,8 +83,8 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 
 ## 배포 (사람이 한 번)
 
-1. Vercel에서 새 프로젝트를 만듭니다 (Root Directory는 비워 둠. 워크플로가 `apps/admin`을 올림).
-2. 프로젝트 id를 GitHub Secrets `VERCEL_ADMIN_PROJECT_ID`에 넣습니다. `VERCEL_TOKEN`, `VERCEL_ORG_ID`는 브랜드 웹과 같습니다.
+1. Vercel에서 새 프로젝트를 만들고 Settings > Git에 이 저장소를 연결합니다 (Production Branch `main`).
+2. Settings > Build and Deployment: **Root Directory `apps/admin`**, "Include files outside the root directory" 켬. 빌드 명령(파비콘 복사)은 `apps/admin/vercel.json`이 정합니다.
 3. Vercel 관리자 프로젝트의 환경 변수(**Production**)에 `.env.example`의 값을 넣습니다. 비밀 키(`SUPABASE_SECRET_KEY`, `GITHUB_TOKEN`, `TEST_REPORT_TOKEN`)는 **Preview에 넣지 않는 것**을 권장합니다. 미리보기는 PR마다 새 주소가 생기므로, 화면만 확인하고 데이터는 운영 주소에서 봅니다.
 4. Vercel 프로젝트 Settings → Deployment Protection을 켭니다 (팀원만 열 수 있게). 관리자 확인(ADMIN_USER_IDS)과 별개로 한 겹 더 막습니다 `[확인 필요: 무료 요금제에서 되는 범위]`.
 5. `GITHUB_TOKEN`은 fine-grained 토큰으로 이 저장소만, 권한은 Actions: Read and write만 줍니다.
@@ -99,10 +99,7 @@ SQL Editor에서 차례로 실행합니다. 다시 실행해도 됩니다.
 
    워크플로는 `GITHUB_WORKFLOW_REF`(기본 `dev`) 브랜치의 파일로 돕니다. GitHub가 기본 브랜치(`main`)에도 그 워크플로 파일이 있어야 실행을 받는지는 `[확인 필요]`입니다. `dev → main` 자동 승격 뒤에는 둘 다 있습니다.
 
-`main`에 들어가면 `.github/workflows/deploy-admin.yml`이 테스트를 돌린 뒤 운영으로 배포합니다. `dev`로 가는 PR은 미리보기로 배포합니다.
-
-- `dev → main` 자동 승격의 push는 다른 워크플로를 깨우지 않으므로, `promote-dev-to-main.yml`이 브랜드·안경원 웹과 함께 `deploy-admin.yml`도 직접 실행합니다.
-- 바로 운영에 올리려면 GitHub Actions → "관리자 앱 배포 (Vercel)" → Run workflow에서 브랜치를 `main`으로 실행합니다. 운영 주소는 그 실행의 요약(Summary)에 나옵니다.
+`main`이 바뀌면 Vercel Git 연동이 운영으로 배포합니다 (자동 승격 포함). 다시 올리려면 Vercel 대시보드 Deployments의 Redeploy를 씁니다. `.github/workflows/deploy-admin.yml`은 배포하지 않고 테스트만 합니다 (2026-12-17부터).
 
 ## 환경 변수
 
