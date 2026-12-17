@@ -6993,3 +6993,18 @@
     - | 8 | 4단계 실제 보내기 | - | 미확인 |
     - | 9 | AI 서버·서버 그룹 연동 상태 | - | 미확인 |
     - | 10 | 모바일 크기 화면 | - | 미확인 |
+
+### [#475](https://github.com/LLM-Academy/llm-02-p2-team05/pull/475) fix/CI: 안경원 배포를 저장소 밖 복사본에서 실행 (루트 vercel.json functions 오류)
+
+- `so-jung0729` · `fix/ci-optical-deploy-root-config` → `dev` · 15:44 병합 · 파일 2개 · +32 −1
+- 대화 기록: [20261217_optical_deploy_root_config.md](conversations/20261217_optical_deploy_root_config.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    deploy-optical이 `apps/optical`을 `$RUNNER_TEMP/optical`(저장소 밖)로 복사한 뒤 그 폴더에서 `vercel deploy`를 실행하도록 바꿨습니다.
+
+    **왜 바꿨나**
+    #445 이후 안경원 운영 배포가 3번 연속 `unused_function`(`The pattern "api/index.py" defined in functions doesn't match ...`)으로 실패했습니다. 실패한 배포(`dpl_APV8PCafZuDW97pWvUky6kzmVxLo`)에 올라간 파일은 `apps/optical`의 49개뿐이고 `vercel.json`도 안경원 것이었는데, 빌드는 루트 `vercel.json`의 functions 설정을 읽었습니다. 저장소 안에서 배포하면 CLI가 루트 설정을 배포 요청에 넣는 것으로 판단했습니다 `[확인 필요: Vercel CLI 문서로는 미확인]`.
+    #446이 같은 방식이었지만 #447 되돌림과 같은 승격(`caa67cc`)에 들어가 한 번도 실행되지 않았습니다.
+- 미확인
+    - | 3 | main에서 안경원 배포가 성공한다 | 승격 후 deploy-optical 수동 실행 | 미확인 |
