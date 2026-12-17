@@ -34,7 +34,7 @@ function gpCard(g) {
 }
 function gpPick() {
   const d = GP_DEMO, sel = d.groups.filter((g) => gp.pick.has(g.k)), shops = sel.reduce((a, g) => a + g.n, 0);
-  return `<div class="head"><h1>안경원 그룹</h1></div>${gpNote()}
+  return `<div class="head"><h1>안경원 그룹·매칭</h1></div>${gpNote()}
     <div class="gp-stats">${gpStat("업데이트 주기", d.cycle, { go: "cycle", text: "변경" })}${gpStat("이번 주 새 안경원", `${d.fresh}곳 추가`)}${d.moved ? gpStat("그룹 변경 안내", `${d.moved}곳 이동 예정`, { go: "c", text: "확인하기", hot: true }) : gpStat("그룹 변경 안내", "변경 사항 없음")}</div>
     <div class="gp-hd"><h2>브랜드 맞춤 안경원 그룹</h2><p>성향이 비슷한 안경원끼리 모았습니다.</p></div>
     <ul class="gp-grid">${d.groups.map(gpCard).join("")}</ul>
@@ -44,7 +44,7 @@ function gpChange() {
   const d = GP_DEMO;
   const card = (g) => `<li class="gp-card sm"><span class="gp-pic"><img src="${GP_PIC(g.big)}" alt="" loading="lazy"></span><span class="gp-info"><span class="gp-nm">${esc(g.name)}</span>${g.rename ? `<span class="gp-was">이름 변경 · ${esc(g.rename)}</span>` : ""}
     <span class="gp-chg">${g.add ? `<span class="in">+${g.add} 추가</span>` : ""}${g.out ? `<span class="out">−${g.out} 이동</span>` : ""}${!g.add && !g.out ? `<span class="same">구성 그대로</span>` : ""}</span></span></li>`;
-  return `<div class="head"><h1>안경원 그룹</h1></div>${gpNote()}
+  return `<div class="head"><h1>안경원 그룹·매칭</h1></div>${gpNote()}
     <div class="gp-stats">${gpStat("이동하는 안경원", `${d.moved}곳`)}${gpStat("새로 들어오는 안경원", `${d.joined}곳`)}${gpStat("보낸 기록", `${d.sentN}건 그대로 유지`)}</div>
     <div class="gp-hd"><h2>그룹 변경 안내</h2><p>적용하기 전까지는 지금 그룹이 그대로 유지됩니다.</p></div>
     <ul class="gp-grid">${d.groups.map(card).join("")}</ul>
@@ -53,20 +53,27 @@ function gpChange() {
 function gpSent() {
   const d = GP_DEMO;
   const row = ([pic, shop, day, g, now]) => `<li><img src="${GP_PIC(pic)}" alt="" loading="lazy"><b>${esc(shop)}</b><span class="gp-day">${day}</span><span>${esc(g)}${now ? `<small>현재 ${esc(now)}</small>` : ""}</span></li>`;
-  return `<div class="head"><h1>안경원 그룹</h1></div>${gpNote()}
+  return `<div class="head"><h1>안경원 그룹·매칭</h1></div>${gpNote()}
     <div class="gp-stats">${gpStat("보낸 제안", `${d.sentN}건`)}${gpStat("이번 달", `${d.monthN}건`)}${gpStat("받은 안경원", `${d.shopsN}곳`)}</div>
     <div class="gp-hd"><h2>보낸 기록</h2></div>
     <ul class="gp-tbl"><li class="hd"><span>제품</span><span>안경원</span><span>보낸 날</span><span>그룹</span></li>${d.sent.map(row).join("")}</ul>`;
 }
+// 그룹을 만드는 것도, 그 그룹에 맞는 안경원을 찾는 것도 같은 일이라 한 화면의 탭으로 둡니다 (AI 안경원 매칭 match.js 포함)
+const gmTabs = (at) => `<nav class="gp-tabs" aria-label="안경원 그룹과 매칭">${[["g", "그룹"], ["m", "안경원 매칭"], ["c", "그룹 변경"], ["h", "보낸 기록"]].map(([k, t]) => `<button type="button" data-gm="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 function groupsHTML() {
   const tabs = [["g", "그룹"], ["c", "그룹 변경"], ["h", "보낸 기록"]];
   const at = tabs.some(([k]) => k === gp.at) ? gp.at : "g";
   // 제목은 맨 위(다른 화면과 같은 자리), 세부 탭은 제목 아래에 둡니다
   const view = { g: gpPick, c: gpChange, h: gpSent }[at](), cut = view.indexOf("</h1></div>") + "</h1></div>".length;
-  return `<div class="wide gp">${view.slice(0, cut)}<nav class="gp-tabs" aria-label="안경원 그룹 화면">${tabs.map(([k, t]) => `<button type="button" data-gp="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>${view.slice(cut)}</div>`;
+  return `<div class="wide gp">${view.slice(0, cut)}${gmTabs(at)}${view.slice(cut)}</div>`;
 }
 
 document.addEventListener("click", (e) => {
+  const t = e.target.closest?.("[data-gm]");
+  if (t && (view === "groups" || view === "match")) { // 한 화면의 탭: 그룹·그룹 변경·보낸 기록은 groups, 안경원 매칭은 match
+    if (t.dataset.gm === "m") return look("match");
+    gp.at = t.dataset.gm; return view === "groups" ? (render(), $("#full").scrollTo?.(0, 0)) : look("groups");
+  }
   if (view !== "groups") return;
   const b = e.target.closest?.("[data-gp]");
   if (!b) { if ((gp.tip || gp.cyc) && !e.target.closest?.(".gp-tip")) { gp.tip = null; gp.cyc = false; render(); } return; }

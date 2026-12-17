@@ -62,3 +62,33 @@
 @media (max-width: 720px) { .ml-items > button { min-width: 200px; } .ml-seg button { padding: 6px 12px; font-size: 15px; } .ml-go .acts > * { flex: 1 1 auto; justify-content: center; } }
 .ml-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--steel); pointer-events: none; }
 .ml-wait[hidden] { display: none; }
+
+/* 도매몰 브랜드관 (js/mall_brand.js) */
+.mb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+.mb-view { position: sticky; top: 16px; max-height: calc(100dvh - 100px); overflow-y: auto; padding: 16px 20px 24px; border-radius: 4px; background: #ebeeef; }
+.mb-page { padding: 28px 32px; border-radius: 6px; background: #fff; }
+.mb-page h2 { margin: 0; font-size: 28px; }
+.mb-motto { margin: 6px 0 0; font-size: 17px; color: #525557; }
+.mb-year { margin: 2px 0 0; color: var(--steel); }
+.mb-page blockquote { margin: 18px 0 0; padding-left: 14px; border-left: 3px solid #51626f; font-size: 17px; }
+.mb-page section { margin-top: 22px; }
+.mb-page h3 { margin: 0 0 8px; font-size: 18px; }
+.mb-page p { margin: 0 0 8px; line-height: 1.75; }
+.mb-empty { color: var(--steel); }
+.mb-hl { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mb-hl li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 6px; background: #f3f5f6; }
+.mb-hl.edit li { grid-template-columns: minmax(0, 1fr) auto; }
+.mb-hl.edit li span { grid-column: 1; }
+.mb-hl.edit li button { grid-row: 1 / 3; grid-column: 2; }
+.mb-side { display: grid; gap: 14px; }
+.mb-sec { padding: 16px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.mb-sec h2 { margin: 0 0 8px; font-size: 18px; }
+.mb-sec h2 small { font-weight: 400; color: var(--steel); }
+.mb-sec textarea { width: 100%; box-sizing: border-box; line-height: 1.6; }
+.mb-draft { display: grid; gap: 8px; padding: 12px; border-radius: 6px; background: #f3f5f6; }
+.mb-draft h3 { margin: 0; font-size: 16px; }
+.mb-need { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.mb-need li { display: grid; gap: 1px; }
+.mb-need li small { color: var(--steel); }
+.mb-need li.on b { color: #2f6b45; }
+@media (max-width: 1100px) { .mb-grid { grid-template-columns: minmax(0, 1fr); } .mb-view { position: static; max-height: none; } }

@@ -21,7 +21,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from src import config, supabase
-from src.agent import calls, frame, llm, photo_analyze, promo_plan, registry, tasks, wearing
+from src.agent import brand_intro, calls, frame, llm, photo_analyze, promo_plan, registry, tasks, wearing
 from src.agent.files import FileError
 
 router = APIRouter(prefix="/ai", dependencies=[Depends(supabase.login)])  # 모두 로그인해야 씀
@@ -208,6 +208,12 @@ def photo_analyze_route(req: Request, q: photo_analyze.In):
 @router.post("/frame")
 def frame_route(req: Request, q: frame.In):
     return agent(req, "frame", q)
+
+
+@router.post("/brand_intro")
+def brand_intro_route(req: Request, q: brand_intro.In):
+    """도매몰 브랜드관 소개 초안 (제품 이야기는 뺌)."""
+    return agent(req, "brand_intro", q)
 
 
 @router.post("/promo_plan")
