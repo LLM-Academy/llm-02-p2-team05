@@ -7226,3 +7226,15 @@
     - 안경원 목록은 5곳씩 이전·다음만 (스크롤 없음, 쪽수 표시 없음). 테스트용 `?mtv=page` 제거
     - "안경원 목록" 제목 24px, "전체 35곳"과 간격 6px (`css/match.css`)
     - README 현재 상태, 대화 기록 갱신
+
+### [#492](https://github.com/LLM-Academy/llm-02-p2-team05/pull/492) feat/웹: 라인업 등록 대분류 (브랜드관·제품), 홍보하기 단일 대분류
+
+- `seongjihan-19` · `feat/web-login-menu` → `dev` · 20:37 병합 · 파일 5개 · +15 −9
+- 대화 기록: [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md)
+- 변경 내용
+
+    - 대분류 "홍보하기"를 소분류 없는 단일 대분류로 바꿈. 메뉴 키 `send`로 바꿔 클릭 시 홍보하기 화면이 열리고 선택 표시도 됨 (`js/menu.js`)
+    - 새 대분류 "라인업 등록" 추가, 소분류 "브랜드관"·"제품" (`js/menu.js`)
+    - 화면 제목: "안경원 브랜드관" → "라인업 브랜드관 등록", "안경원 상품 등록" → "라인업 제품 등록" (`js/mall_brand.js`, `js/mall_link.js`)
+    - 라인업 제품 등록: "← 상세페이지 / 안경원 매칭 보기 / 보내기" 줄과 "EYEON 라인업 열기" 버튼 삭제
+    - README 왼쪽 메뉴 설명 갱신, 대화 기록 갱신
