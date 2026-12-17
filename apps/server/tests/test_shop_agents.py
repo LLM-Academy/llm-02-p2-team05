@@ -290,3 +290,8 @@ def test_all_shop_agents_registered_with_shop_role():
         assert a.graph == "g2" and a.role == "shop" and a.prompt, name
         assert (Path(__file__).resolve().parents[1] / "src" / "agent" / "prompts" / f"{a.prompt}.md").exists()
     assert rules  # 가림 규칙은 rules 모듈
+
+
+def test_intro_in_accepts_all_five_styles():
+    IntroIn = shop_agents.IntroIn  # 안경원 웹 스타일 선택지 5개를 다 골라도 422가 나지 않아야 함
+    assert len(IntroIn(style=["design", "fit", "material", "price", "few"]).style) == 5
