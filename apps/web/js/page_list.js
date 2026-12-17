@@ -23,13 +23,15 @@ function pgToolsHTML(all) {
 // 카드 어디를 눌러도 고치는 화면으로
 const pgCard = (x) => `<li class="pg-card">${pgSheet(x)}<div class="pg-cap"><button type="button" class="pg-open" data-kv="${x.id}">${esc(x.name)}</button><span>${x.shop}</span>${pgState(x)}</div></li>`;
 const pgRow = (x) => `<li>${pgSheet(x)}<button type="button" class="pg-open" data-kv="${x.id}">${esc(x.name)}</button><span>${x.shop}</span><span>${x.day ? dayText(x.day) : ""}</span><span>${pgState(x)}</span>${x.ok ? `<button type="button" class="sub" data-kv-send="${x.i}" aria-label="${esc(x.name)} 보내기">보내기</button>` : `<button type="button" class="main" data-kv="${x.id}" aria-label="${esc(x.name)} ${x.shop}용 승인하기">승인하기</button>`}</li>`;
+// 제작 화면 세 곳(상세페이지, 카탈로그, 착용샷)을 한 묶음으로 보이는 탭. 한 제품으로 둘 다 만드는 일이 많아서 서로 바로 오가게 합니다
+const mkTabs = (at) => `<nav class="gp-tabs mk-tabs" aria-label="만들 것 고르기">${[["pages", "상세페이지"], ["cata", "카탈로그"], ["wear", "착용샷"]].map(([k, t]) => `<button type="button" data-look="${k}"${k === at ? ' aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`;
 // 메뉴에서 열면 바로 만들기. 만든 상세페이지는 내 작업실에서 봅니다 (pgAll, pgCard는 screens.js의 내 작업실이 씀)
 function pagesHTML() {
   if (!goodsList().length) return goodsEmpty("상세페이지");
   if (!DB.items[PG.item] || !confirmed(DB.items[PG.item])) PG.item = -1;
   PG.open = true;
   const n = pgAll().length;
-  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div><p class="tip">제품을 고르면 상세페이지를 만듭니다.</p>${pgNewHTML()}</div>`;
+  return `<div class="wide mn pg"><div class="head"><h1>상세페이지 만들기</h1>${n ? `<button type="button" class="sub" data-look="list" data-wv="made" data-tab="pages">만든 상세페이지 ${n}장 보기</button>` : ""}</div>${mkTabs("pages")}<p class="tip">제품을 고르면 상세페이지를 만듭니다.</p>${pgNewHTML()}</div>`;
 }
 
 document.addEventListener("click", (e) => {
