@@ -76,3 +76,23 @@
 
 /* 제품 고르기 화면의 제작 버튼: 다른 버튼과 같은 둥근 모서리 */
 .pg .main { border-radius: 4px; }
+/* 카탈로그 목록 (catalog.js catListHTML): 상세페이지 카드와 같은 모양, 그룹마다 한 권 */
+.cat-list .pg-meta { padding: 0 20px; font-size: 16px; color: #525557; }
+.cat-list .cat-th { position: relative; display: block; overflow: hidden; background: #eef1f3; }
+.cat-list .cat-th .th-book { width: 100%; height: 100%; }
+.cat-list .pg-card2 { padding-bottom: 56px; }
+.cat-del { position: absolute; right: 16px; bottom: 14px; min-height: 40px; font-size: 16px; color: #525557; }
+.cat-new { margin: 0 0 28px; padding: 22px 24px; border: 1.5px solid #51626f; border-radius: 10px; background: #fff; }
+.cat-new h2 { margin: 0 0 14px; font-size: 22px; }
+.cat-new ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 8px; padding: 0; list-style: none; }
+.cat-new li button { display: grid; gap: 4px; width: 100%; min-height: 64px; padding: 12px 16px; text-align: left; }
+.cat-new li button small { font-size: 15px; font-weight: 400; color: #525557; }
+.cat-back { margin: 0 0 6px; font-size: 16px; }
+.cat-for { margin-left: 10px; font-size: 20px; font-weight: 600; color: #51626f; }
+.cat-list .pg-row { flex-wrap: wrap; row-gap: 6px; }
+.cat-list .pg-row b { font-size: 19px; line-height: 1.35; }
+.cat-list .pg-row .pg-chip { margin-left: 0; }
+/* "+ 새로 만들기"·"+ 제품 추가" 카드: 더하기와 글자를 카드 한가운데에 (12/17) */
+.pg-cards .pg-add, .cat-list .pg-cards .pg-add { display: grid; place-items: center; padding: 0; text-align: center; }
+.pg-add .mn-pic { width: 100%; height: 100%; place-content: center; place-items: center; text-align: center; }
+.pg-cards .pg-add { min-height: 340px; } /* 다른 카드가 없어도 납작해지지 않게 */

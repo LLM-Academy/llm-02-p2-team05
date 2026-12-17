@@ -72,6 +72,7 @@ function menuGo(k) {
   if (k === "talk-asks" || k === "talk-sent") { talkTab = k === "talk-asks" ? "asks" : "sent"; WS.open = "talk"; return look("list"); } // 안경원 소통 (screens.js)
   if (k === "made") { WS.open = "made"; return look("list"); }
   if (k === "list") WS.open = "";
+  if (k === "cata") { catHome = true; catNewOpen = false; } // 카탈로그는 만든 목록(그룹마다 한 권)부터
   look(k);
 }
 

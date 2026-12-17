@@ -331,6 +331,7 @@ function userReady(before) {
   if (sMode === "newpw") return look("signup"); // 비밀번호 찾기의 인증번호가 맞아 새 비밀번호를 정하는 중
   if (before || view === "signup" || returned) return afterLogin();
   if (routeBoot()) return; // 주소에 ?w= 로 적힌 화면이 있으면 로그인 확인 뒤 그 화면으로
+  if (view === "home") return afterLogin(); // 로그인한 채로 첫 주소를 열면 소개 화면 대신 내 작업실로
   render();
 }
 

@@ -6,7 +6,7 @@
 // 서버 apps/server/src/agent/tasks.py의 CATALOG_LAYOUT, CATALOG_ORDER와 같아야 합니다
 const CF_SET = { cover: ["split", "band", "dark", "photo"], title: ["sans", "serif"], goods: ["1", "2", "4"], shots: ["full", "mosaic", "strip"] };
 const CF_ORDER = ["brand", "wear", "goods", "terms"];
-const CF_KEEP = ["items", "tpl", "design", "ai", "text", "lines", "cover", "points", "note", "edit", "wearOff"]; // 그룹마다 따로 두는 것. 착용 사진은 함께 쓰고, 뺀 것(wearOff)만 따로
+const CF_KEEP = ["items", "tpl", "design", "ai", "text", "lines", "cover", "points", "note", "edit", "wearOff", "saved"]; // 그룹마다 따로 두는 것 (계정에 저장한 때도 카탈로그마다). 착용 사진은 함께 쓰고, 뺀 것(wearOff)만 따로
 const CF_WEAR_MAX = 8;
 
 /* 1. 보낼 그룹 */
@@ -24,10 +24,10 @@ function catGroupUse(gid) {
   c.vers[was] = structuredClone({ ...Object.fromEntries(CF_KEEP.map((k) => [k, c[k]])), info: c.groupInfo });
   const next = c.vers[gid];
   delete c.vers[gid];
-  if (next) { const { info, ...rest } = next; Object.assign(c, rest, { groupInfo: g ? groupBrief(g) : info || null }); }
-  else { // 처음 고른 그룹: 대표가 쓴 글과 고른 제품은 이어받고, AI가 만든 것은 새로 만듭니다
-    const ids = catItems().map((p) => p.id), lead = ids.includes(g.lead) ? g.lead : "";
-    Object.assign(c, { items: lead ? [lead, ...ids.filter((x) => x !== lead)] : c.items, cover: lead || c.cover, tpl: "a_swiss_mono", design: null, ai: null, edit: undefined, text: { ...c.text }, lines: { ...c.lines }, groupInfo: groupBrief(g) });
+  if (next) { const { info, ...rest } = next; Object.assign(c, { saved: undefined }, rest, { groupInfo: g ? groupBrief(g) : info || null }); }
+  else { // 처음 고른 그룹: 대표가 쓴 글과 고른 제품은 이어받고, AI가 만든 것은 새로 만듭니다 (그룹 없이 새로 만들 때는 g가 없음)
+    const ids = catItems().map((p) => p.id), lead = g && ids.includes(g.lead) ? g.lead : "";
+    Object.assign(c, { items: lead ? [lead, ...ids.filter((x) => x !== lead)] : c.items, cover: lead || c.cover, tpl: "a_swiss_mono", design: null, ai: null, edit: undefined, saved: undefined, text: { ...c.text }, lines: { ...c.lines }, groupInfo: g ? groupBrief(g) : null });
   }
   c.group = gid; catSteps = null;
   if (gid && PGRP.gid !== gid) Object.assign(PGRP, { gid, doc: null, drafts: null, skipped: [], approved: { catalog: false, mail: false }, done: "", err: "" });
