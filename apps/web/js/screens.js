@@ -318,15 +318,15 @@ function wsGoods(list) {
     ${list.length ? `<ul class="ws-goods">${list.map(row).join("")}</ul>` : wsEmpty("안경 정면 사진 한 장이면 시작할 수 있습니다.", add("main"))}</section>`;
 }
 function wsMade(list) {
-  const pages = pgAll(), cat = !!DB.cat && list.length > 0;
+  const pages = pgAll(), cats = list.length ? catList() : [], cat = cats.length > 0;
   if (PG.kind && !pages.some((x) => x.k === PG.kind)) PG.kind = "";
   const shown = pages.filter((x) => !PG.kind || x.k === PG.kind).sort(PG_SORT[PG.sort][1]); // 판매처로 거르고 정렬 (단추는 page_list.js의 pgToolsHTML)
   const shots = wsShots(list);
-  const tabs = [["cata", "카탈로그", cat ? 1 : 0], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
+  const tabs = [["cata", "카탈로그", cats.length], ["pages", "상세페이지", pages.length], ["wear", "착용샷", shots.length]];
   if (!WS.tab) WS.tab = pages.length ? "pages" : cat ? "cata" : shots.length ? "wear" : "pages";
-  const mk = { cata: `<button type="button" class="main" data-look="cata">${cat ? "카탈로그 고치기" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
+  const mk = { cata: `<button type="button" class="main" data-catlist="go-home">${cat ? "카탈로그 목록" : "카탈로그 만들기"}</button>`, pages: `<button type="button" class="main" data-look="pages">상세페이지 만들기</button>`, wear: `<button type="button" class="main" data-look="wear">착용샷 만들기</button>` };
   const body = {
-    cata: () => (cat ? `<ul class="ws-cata"><li><button type="button" class="ws-name" data-look="cata">${esc(DB.site.name || "우리 브랜드")} 카탈로그</button><small>제품 ${catItems().length}개 · 한 쪽에 ${DB.cat.per || 2}개${DB.cat.saved ? ` · ${esc(dayText(DB.cat.saved))} 저장` : ""}</small><button type="button" class="sub" data-look="cata">보고 고치기</button></li></ul>`
+    cata: () => (cat ? `<ul class="ws-cata">${cats.map((x) => `<li><button type="button" class="ws-name" data-catlist="go" data-v="${esc(x.gid)}">${esc(catLabel(x))} 카탈로그</button><small>제품 ${x.n}개${x.saved ? ` · ${esc(dayText(x.saved))} 저장` : ""}</small><button type="button" class="sub" data-catlist="go" data-v="${esc(x.gid)}" aria-label="${esc(catLabel(x))} 카탈로그 보고 고치기">보고 고치기</button></li>`).join("")}</ul>`
       : wsEmpty(list.length ? "브랜드 소개와 제품을 한 권으로 묶은 책자입니다." : "제품을 먼저 등록하면 카탈로그를 만들 수 있습니다.", list.length ? mk.cata : `<button type="button" class="main" data-do="new">제품 등록하기</button>`)),
     pages: () => (pages.length ? pgToolsHTML(pages) + (PG.view === "detail" ? `<ul class="pg-rows ws-pages"><li class="pg-th" aria-hidden="true"><span></span><span>제품</span><span>판매처</span><span>만든 날</span><span>상태</span><span></span></li>${shown.map(pgRow).join("")}</ul>` : `<ul class="pg-${PG.view} ws-pages">${shown.map(pgCard).join("")}</ul>`) : wsEmpty("제품과 판매처를 고르면 판매처에 맞는 상세페이지를 만듭니다.", mk.pages)),
     wear: () => (shots.length ? `<ul class="ws-shots">${shots.map((x, n) => `<li><button type="button" ${x.at} aria-label="${x.name ? `${esc(x.name)} 착용샷 보기` : `사진함 ${n + 1}번 보기`}"><img src="${x.src}" alt="" loading="lazy"></button>${x.name ? `<small>${esc(x.name)}</small>` : "<small>사진함</small>"}</li>`).join("")}</ul>` : wsEmpty("안경 사진 한 장으로 모델이 쓴 사진을 만듭니다.", mk.wear)),
@@ -451,12 +451,12 @@ document.addEventListener("input", (e) => {
 });
 // 첫 화면의 제작물 칸: 카탈로그, 최근 상세페이지, 착용샷을 실제 미리보기로. 모자라면 빈 칸이 아니라 "만들러 가기" 칸으로 채웁니다.
 function wsMadeTiles(list) {
-  const pages = pgAll().sort(PG_SORT.new[1]), cat = !!DB.cat && list.length > 0, shots = wsShots(list), site = esc(DB.site.name || "우리 브랜드");
+  const pages = pgAll().sort(PG_SORT.new[1]), cats = list.length ? catList() : [], cat = cats.length > 0, shots = wsShots(list), site = esc(DB.site.name || "우리 브랜드");
   const card = (pic, name, line, at, label) => `<li><button type="button" class="th-card" ${at} aria-label="${label}"><span class="th-pic">${pic}</span><b>${name}</b><small>${line}</small></button></li>`;
   const page = (x) => card(pgSheet(x), esc(x.name), `상세페이지 · ${x.shop} · ${pgState(x)}${x.day ? ` · ${dayText(x.day)}` : ""}`, `data-kv="${x.id}"`, `${esc(x.name)} 상세페이지 ${x.ok ? "보기" : "확인하고 승인하기"}`);
-  const book = () => card(thBook(), `${site} 카탈로그`, `카탈로그 · 제품 ${catItems().length}개${DB.cat.saved ? ` · ${dayText(DB.cat.saved)} 저장` : ""}`, 'data-look="cata"', "카탈로그 보고 고치기");
+  const book = (x) => card(catWith(x.gid, thBook), `${site} 카탈로그`, `카탈로그 · ${esc(catLabel(x))} · 제품 ${x.n}개${x.saved ? ` · ${dayText(x.saved)} 저장` : ""}`, `data-catlist="go" data-v="${esc(x.gid)}"`, `${esc(catLabel(x))} 카탈로그 보고 고치기`);
   const shot = (x, n) => card(thShot(x.src), esc(x.name || "사진함"), `착용샷${shots.length > 1 ? ` ${n + 1}` : ""}`, x.at, `${x.name ? esc(x.name) : "사진함"} 착용샷 보기`);
-  const have = [cat && book(), pages[0] && page(pages[0]), shots[0] && shot(shots[0], 0), ...pages.slice(1).map(page), ...shots.slice(1).map(shot)].filter(Boolean).slice(0, 4);
+  const have = [cat && book(cats[0]), pages[0] && page(pages[0]), shots[0] && shot(shots[0], 0), ...pages.slice(1).map(page), ...shots.slice(1).map(shot)].filter(Boolean).slice(0, 4);
   const miss = [!cat && ["카탈로그", list.length ? "카탈로그 만들기" : "제품을 먼저 등록하세요"], !pages.length && ["상세페이지", "상세페이지 만들기"], !shots.length && ["착용샷", "착용샷 만들기"]].filter(Boolean);
   while (have.length < 4) { const [t, go] = miss.shift() || ["제작물", "제작하러 가기"]; have.push(`<li><button type="button" class="th-card th-none" data-wv="make"><span class="th-pic"><span class="th-plus" aria-hidden="true">+</span></span><b>${t} 아직 없음</b><small>${go}</small></button></li>`); }
   return `<ul class="th-tiles">${have.join("")}</ul>`;
@@ -1252,4 +1252,5 @@ function retailHTML(screen) {
   ].join("");
 }
 // 로그인한 뒤: 브랜드 정보가 없으면 4번(브랜드 정보)부터, 있으면 3번(내 작업실)으로
-function afterLogin() { if (!authOn) mockIn = true; if (askLink) return look("link"); if (sMode === "login") { sMode = "signup"; return look("home"); } if (hasBrand()) return look("list"); brandThenNew = true; look("brand"); } // 로그인 화면에서 로그인하면 메인 화면으로
+// 로그인하면 바로 내 작업실(대시보드)로. 브랜드 정보가 아직 없으면 브랜드 정보부터 (12/17: 로그인해도 첫 소개 화면에 머물러 로그인이 안 된 것처럼 보였음)
+function afterLogin() { if (!authOn) mockIn = true; if (askLink) return look("link"); if (sMode === "login") sMode = "signup"; if (hasBrand()) { WS.open = ""; return look("list"); } brandThenNew = true; look("brand"); }
