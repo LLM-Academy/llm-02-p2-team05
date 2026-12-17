@@ -1,4 +1,4 @@
-"""T5 홍보 메일: 판매처 고르기 → 메일 글 → 임시보관함·메일 창·도매몰 제안 (브랜드 웹). 기준: done_criteria_v3 2절 T5.
+"""T5 홍보 메일: 판매처 고르기 → 메일 글 → 임시보관함·메일 창·EYEON 라인업 제안 (브랜드 웹). 기준: done_criteria_v3 2절 T5.
 
 예시 화면(?screen=send)에서 시작합니다. 실제 Google·Gmail·저장소는 부르지 않고, 화면 안의 저장소만 가짜로 꽂아
 같은 코드 길을 탑니다 (T3 시험과 같은 방법). T5-06(실제 Gmail 저장)은 수동 한 번이라 이 파일에 없습니다.
@@ -153,7 +153,7 @@ def gmail_draft_request_shape(page: Page, base: str):
     assert page.evaluate("(DB.sent || []).length") == sent_before, "임시보관함에 만든 것을 '보냄'으로 기록함"
 
 
-# ---- T5-03 도매몰 안경원에는 proposals 1줄 ----
+# ---- T5-03 EYEON 라인업 안경원에는 proposals 1줄 ----
 FAKE_DB = """() => {
   window.__rows = []; window.__loads = 0;
   demo = false; USER = { id: '%s' };
@@ -181,12 +181,12 @@ def _pick_first_product_and_shop(page: Page, shop: str, extra: str | None = None
 
 @case("T5", items=["T5-03"])
 def mall_proposal_once(page: Page, base: str):
-    """안경원(도매몰)에는 제품마다 proposals 1줄, 같은 제품을 또 보내려 하면 막힘. 메일만 받는 판매처에는 줄이 없음. 저장소는 가짜."""
+    """안경원(EYEON 라인업)에는 제품마다 proposals 1줄, 같은 제품을 또 보내려 하면 막힘. 메일만 받는 판매처에는 줄이 없음. 저장소는 가짜."""
     page.goto(base + "/?screen=send")
     page.wait_for_load_state("networkidle")
     _close_menu(page)
     page.evaluate(FAKE_DB)
-    _pick_first_product_and_shop(page, "d15", extra="R2")  # d15 도매몰 안경원, R1 메일로 직접 보내는 판매처
+    _pick_first_product_and_shop(page, "d15", extra="R2")  # d15 EYEON 라인업 안경원, R1 메일로 직접 보내는 판매처
     step(page, "보내기 전 확인")
     page.locator('[data-sf="send"]').click()
     expect(page.get_by_role("button", name="보낸 기록 보기")).to_be_visible(timeout=WAIT)

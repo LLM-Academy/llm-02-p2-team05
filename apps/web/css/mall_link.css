@@ -1,4 +1,4 @@
-/* 안경원 도매몰 (js/mall_link.js). 색은 studio.css 값을 그대로 씁니다. */
+/* EYEON 라인업 (js/mall_link.js). 색은 studio.css 값을 그대로 씁니다. */
 .ml { max-width: 1280px; }  /* 작업실 화면과 같은 폭 (제목 위치 통일) */
 .ml .head { margin-bottom: 20px; }
 .ml a.sub, .ml-strip .sub { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 8px 18px; color: var(--ink); text-decoration: none; }
@@ -63,7 +63,7 @@
 .ml-wait { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--steel); pointer-events: none; }
 .ml-wait[hidden] { display: none; }
 
-/* 도매몰 브랜드관 (js/mall_brand.js) */
+/* 안경원 브랜드관 (js/mall_brand.js) */
 .mb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
 .mb-view { position: sticky; top: 16px; max-height: calc(100dvh - 100px); overflow-y: auto; padding: 16px 20px 24px; border-radius: 4px; background: #ebeeef; }
 .mb-page { padding: 28px 32px; border-radius: 6px; background: #fff; }

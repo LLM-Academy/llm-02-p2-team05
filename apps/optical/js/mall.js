@@ -1,4 +1,4 @@
-// 안경원 도매몰 화면. 기획서: docs/plan/flow/20261211_optical_mall_screens_v1.html, 디자인 시안: docs/plan/flow/20261214_optical_mall_pages_v2.html
+// EYEON 라인업 화면. 기획서: docs/plan/flow/20261211_optical_mall_screens_v1.html, 디자인 시안: docs/plan/flow/20261214_optical_mall_pages_v2.html
 // 로그인과 내 페이지는 auth.js, 어느 화면을 보여 줄지는 auth.js의 gate()가 정합니다.
 // 받은 제안과 샘플 문의는 Supabase 표(apps/server/sql/proposals_v1.sql)를 씁니다. 남이 적은 글은 모두 esc()를 거칩니다.
 const brandOf = (id) => BRANDS.find((b) => b.id === id);

@@ -69,7 +69,7 @@ function sfAI(id) { // 제품 하나를 보낼 때만. 매장 이름은 보내�
   });
 }
 
-/* 안경원마다 다른 문단: 그 안경원이 도매몰에 적어 둔 정보와 안경이 맞은 까닭을 읽어 "이 점에 우리가 이렇게 도울 수 있다"를 씁니다.
+/* 안경원마다 다른 문단: 그 안경원이 EYEON 라인업에 적어 둔 정보와 안경이 맞은 까닭을 읽어 "이 점에 우리가 이렇게 도울 수 있다"를 씁니다.
    처음에는 AI 없이 규칙으로 쓰고, 'AI로 이 안경원에 맞춰 쓰기'를 누르면 AI 문단으로 바꿉니다. 안경원이 적지 않은 것은 쓰지 않습니다. */
 const sfMine = {}; // 판매처마다 AI가 쓴 문단 {key, v}
 const josa = (w, a, b) => (/[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
@@ -104,14 +104,14 @@ function sfAIFit(id) {
   });
 }
 
-/* 메일로 보내기. 도매몰('받은 제안')로 보내는 안경원에도 따로 메일을 보낼 수 있습니다.
+/* 메일로 보내기. EYEON 라인업('받은 제안')로 보내는 안경원에도 따로 메일을 보낼 수 있습니다.
    실제 영업 메일처럼 씁니다: 인사·소개 → 고른 제품(사양, 상세페이지 링크) → 카탈로그(링크) → 거래 조건 → 부탁 → 서명(연락처).
    메일 창에 자동으로 넣을 수 있는 것은 글자뿐입니다(mailto·Gmail 작성 주소는 받는 사람·제목·본문 글자만 받음).
    그래서 두 가지를 같이 합니다: 글자 본문은 메일 창에 바로 넣고, 사진·링크 단추가 든 본문(HTML)은 클립보드에 복사해 두어 붙여 넣으면 되게 합니다.
    도매가는 넣지 않습니다(승인한 홍보물에 없는 값). */
 const sfMailEdit = {}, sfMailBad = {}, sfMailSaid = {}; // 판매처마다 고친 본문({key, html}), 오류, 연 뒤 안내
 // 받는 사람: 대표님이 이 판매처에 적어 둔 주소(DB.mailTo, 저장됨) → 판매처 정보에 있는 주소(x.email) 순서로 채웁니다.
-// 실제 안경원은 도매몰에 연락처를 공개하지 않아(proposals_v1.sql shops 표) 비어 있습니다. 한 번 적으면 다음부터 채워집니다.
+// 실제 안경원은 EYEON 라인업에 연락처를 공개하지 않아(proposals_v1.sql shops 표) 비어 있습니다. 한 번 적으면 다음부터 채워집니다.
 let sfRcptSave = 0;
 const sfRcpt = (x) => (DB.mailTo?.[x.id] ?? x.email ?? "").trim();
 const sfRcptFrom = (x) => (DB.mailTo?.[x.id] !== undefined ? "지난번에 적은 주소" : x.email ? "판매처 정보의 주소" : "");
@@ -148,7 +148,7 @@ function sfMailFirst(x) { // 메일 속 제품 카드는 카탈로그의 제품 
   const pic = (p) => abs(withVer(p, x.kind, () => S.photo || sampleOf()));
   const btn = (href, t, inv) => `<a href="${e(href)}" style="display:inline-block;padding:11px 20px;background:${inv ? L.key : "#1f1f1f"};color:${inv ? L.keyInk : "#ffffff"};text-decoration:none;border-radius:4px;font-weight:700;font-size:15px">${t}</a>`;
   const specs = (p) => CAT_FACTS.filter(([k]) => cat.facts.includes(k) && !["moq", "lead", "sample"].includes(k)).map(([k, t]) => [t, catFact(p, k)]).filter(([, v]) => v); // 카탈로그 "보여 줄 정보"에서 고른 칸. 최소 주문·납기·샘플은 거래 조건 칸에
-  const mallOn = (p) => x.kind === "optician" && withProduct(p, () => mlState(p)) === "live"; // 도매몰에 올라가 있는 제품만 도매몰 링크를 겁니다
+  const mallOn = (p) => x.kind === "optician" && withProduct(p, () => mlState(p)) === "live"; // EYEON 라인업에 올라가 있는 제품만 EYEON 라인업 링크를 겁니다
   const card = (p, i) => {
     const link = shortLink(withVer(p, x.kind, sfMailLink)) || book, src = pic(p), line = (cat.lines[p.id] || "").trim();
     const img = `<td width="50%" style="width:50%;padding:12px;vertical-align:middle">${src ? `<a href="${e(link)}"><img src="${e(src)}" alt="${e(nameOf(p))} 사진" width="264" style="display:block;width:100%;max-width:264px;height:auto;border-radius:6px;border:0"></a>` : ""}</td>`;
@@ -157,7 +157,7 @@ function sfMailFirst(x) { // 메일 속 제품 카드는 카탈로그의 제품 
       <p style="margin:0 0 8px;font-size:20px;font-weight:700;line-height:1.35">${e(nameOf(p))}</p>
       ${line ? `<p style="margin:0 0 10px;font-size:15px;line-height:1.6">${e(line)}</p>` : ""}
       <table data-kv role="presentation" style="border-collapse:collapse;margin:0 0 14px;font-size:14px;line-height:1.6">${specs(p).map(([k, v]) => `<tr><td style="padding:1px 10px 1px 0;color:#7a746c;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:1px 0">${e(v)}</td></tr>`).join("")}</table>
-      ${btn(link, "상세페이지 보기 →")}${mallOn(p) ? `<p style="margin:10px 0 0;font-size:14px"><a href="${e(`${MALL_SITE}#item/${mlId(p)}`)}" style="color:#5c5852">도매몰에서도 보기</a></p>` : ""}</td>`;
+      ${btn(link, "상세페이지 보기 →")}${mallOn(p) ? `<p style="margin:10px 0 0;font-size:14px"><a href="${e(`${MALL_SITE}#item/${mlId(p)}`)}" style="color:#5c5852">EYEON 라인업에서도 보기</a></p>` : ""}</td>`;
     return `<tr><td style="padding:10px 12px;border-top:1px solid #e6e2dc"><table role="presentation" width="100%" style="border-collapse:collapse"><tr>${i % 2 ? txt + img : img + txt}</tr></table></td></tr>`;
   };
   const cover = ps.find((p) => p.id === cat.cover) || ps[0], coverSrc = cover && pic(cover);
@@ -228,7 +228,7 @@ function sfSendHTML(x, files) {
   const btn = (w, cls, t) => `<button type="button" class="${cls}" data-sf="mail" data-v="${id}" data-w="${w}">${t}</button>`;
   return `<h2>메일 보내기</h2>
     <label class="pt-to"><span>받는 사람</span><input id="sf-to" data-id="${id}" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="판매처 메일 주소" value="${esc(sfRcpt(x))}"></label>
-    ${sfRcptFrom(x) ? "" : `<p class="pt-mail-in pt-from">${x.send ? "안경원 메일 주소는 도매몰에 공개되지 않습니다. 아시면 적어 주세요." : "메일 주소를 적어 주세요."}</p>`}
+    ${sfRcptFrom(x) ? "" : `<p class="pt-mail-in pt-from">${x.send ? "안경원 메일 주소는 EYEON 라인업에 공개되지 않습니다. 아시면 적어 주세요." : "메일 주소를 적어 주세요."}</p>`}
     ${sfMailBad[x.id] ? `<p class="error" role="alert">${esc(sfMailBad[x.id])}</p>` : ""}
     ${said?.draft !== undefined ? `<div class="pt-ok" role="status"><p>Gmail 임시보관함에 만들었습니다${said.who ? ` (${esc(said.who)})` : ""}. 열어서 확인한 뒤 보내기를 눌러 주세요.</p><p class="acts"><a class="main" href="${esc(gmailOpenURL(said))}" target="_blank" rel="noopener">Gmail에서 열기</a></p></div>`
       : said ? `<p class="pt-ok" role="status">${esc(said)}</p>` : ""}

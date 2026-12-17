@@ -1,5 +1,5 @@
 // 맞춤 추천 > 찾는 안경 카드마다 AI 추천 (B6 shop_picks). 서버: /ai/shop_picks, 저장: shop_picks 표 (apps/server/sql/shop_picks_v1.sql).
-// AI는 입력(카드, 매장 정보, 도매몰 안경 값)이 바뀌었을 때와 [다시 추천]에서만 부릅니다. 그 사이에는 저장본을 보여 줍니다 (input_hash).
+// AI는 입력(카드, 매장 정보, EYEON 라인업 안경 값)이 바뀌었을 때와 [다시 추천]에서만 부릅니다. 그 사이에는 저장본을 보여 줍니다 (input_hash).
 // AI가 안 되면 서버가 규칙 추천(source=fallback)을 돌려주고, 서버에 닿지 못하면 저장본을 그대로 보여 줍니다. mall.js 다음에 불러옵니다.
 const CP = { uid: "", state: "idle", rows: [], hash: "", src: "", checked: false, msg: "", store: null };
 const BP = { uid: "", map: null }; // 브랜드 매칭(my_picks) 순위. 점수는 오지 않고 순위·이유 한 줄만 옴. 없으면 null
