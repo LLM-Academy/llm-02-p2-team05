@@ -146,3 +146,4 @@
 .in .in-head { display: flex; align-items: flex-start; gap: 16px; } /* .in .head의 block을 이김 */
 .in-head > div { flex: 1; min-width: 0; }
 .kd-bar .acts { display: flex; align-items: center; gap: 12px; }
+.in-next { justify-content: flex-end; } /* 브랜드 정보의 직접 입력: 오른쪽 아래 */

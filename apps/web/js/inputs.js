@@ -108,17 +108,16 @@ function infoHTML() {
 function brandHTML() {
   if (IN.db !== DB) Object.assign(IN, { db: DB, was: {}, brand: "" }); // 다른 계정으로 로그인함
   if (!IN.brand) IN.brand = "file"; // 늘 1. 파일 올리기부터 (전에는 적은 값이 하나라도 있으면 세부 정보가 먼저 떴음)
-  const tabs = `<div class="in-tabs" role="group" aria-label="브랜드 정보 순서">${[["file", "1. 파일 올리기"], ["detail", "2. 세부 정보"]].map(([v, t]) => `<button type="button" data-in="brand" data-v="${v}"${IN.brand === v ? ' aria-current="step"' : ""}>${t}</button>`).join("")}</div>`;
   // 제목과 탭은 왼쪽 위에, 정보 확인은 그 옆 맨 위에서 시작해 처음부터 모든 줄이 보이게 합니다
   // 두 단계 모두 제목 → 탭 순서로 같은 자리에 둡니다. 탭이 단계마다 위치를 바꾸지 않게 합니다
   const head = `<div class="head"><h1>브랜드 정보</h1><p class="in-sub">한 번만 적으면 모든 제품에 들어갑니다.</p></div>`; // 두 단계의 문구 길이가 같아야 탭 높이가 같습니다
   // 제목·탭은 왼쪽 열 맨 위에 둡니다. 오른쪽 칸은 그 줄에서 시작하므로 처음부터 화면 위에 온전히 보입니다
   // 2단계: 제목·탭은 왼쪽 맨 위, 질문 칸은 그 아래, 브랜드 정보 확인은 질문 칸과 같은 줄에 둡니다
-  if (IN.brand === "detail") return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${head}${tabs}</div><div class="in-form">${ideaBarHTML()}${brandFormHTML()}</div><aside id="in-live" aria-label="브랜드 정보 확인">${inLive("b")}</aside></div></div>`;
+  if (IN.brand === "detail") return `<div class="wide in brandchat"><div class="in-two in-detail"><div class="in-lead">${head}</div><div class="in-form">${ideaBarHTML()}${brandFormHTML()}</div><aside id="in-live" aria-label="브랜드 정보 확인">${inLive("b")}</aside></div></div>`;
   // 파일 안내는 올리기 카드와 같은 줄(맨 위)에 맞춥니다
-  // 1단계 아래에는 늘 "다음" 단추를 둡니다. 파일을 읽은 뒤 확인하는 중이면 "고른 것 채우기"가 다음 단계로 데려가므로 숨깁니다
-  const bar = AI.read || AI.busy.read ? "" : `<div class="kd-bar in-next"><p>파일을 올리지 않아도 세부 정보에서 직접 적을 수 있습니다.</p><p class="acts"><button type="button" class="main" data-in="brand" data-v="detail">다음</button></p></div>`;
-  return `<div class="wide in"><div class="in-two in-file"><div class="in-lead">${head}${tabs}</div><div class="in-step">${readHTML()}${bar}</div><aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div></div>`;
+  // 직접 입력은 제품 정보와 같이 화면 맨 아래 오른쪽에 둡니다 (kd-bar, 읽은 뒤 확인 카드가 떠 있을 땐 숨김)
+  const bar = AI.read || AI.busy.read ? "" : `<div class="kd-bar in-next"><p class="acts"><button type="button" class="sub" data-in="brand" data-v="detail">직접 입력</button></p></div>`;
+  return `<div class="wide in"><div class="in-two in-file"><div class="in-lead">${head}</div><div class="in-step">${readHTML()}</div><aside class="in-note" aria-label="파일 안내">${LIMITS_HTML}</aside></div>${bar}</div>`;
 }
 
 /* 스크롤 위치에 따라: 왼쪽에서 보고 있는 질문의 줄을 오른쪽에 표시하고, 그 줄이 보이게 블록 안도 같이 움직입니다 */
