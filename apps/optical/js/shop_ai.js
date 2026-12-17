@@ -2,7 +2,7 @@
 // 설계: docs/agent/20261215_agent_master_v7.md 1절, 7절. AI는 초안만 만들고, 안경원이 [맞아요]를 눌러야 저장·적용됩니다.
 // 서버: apps/server/src/api/shop_ai.py (/ai/wishes_chat, want_photo, shop_look, shop_read, intro_draft). wants.js 다음에 불러옵니다.
 // 사진은 이 화면에서 줄이고 다시 그려(위치 정보 제거) 보내며 저장하지 않습니다. 목소리 입력은 없습니다.
-const AI = { mode: "", busy: false, msg: "", talk: "", asked: [], q: "", draft: null, done: {}, photo: null, look: null, read: null, intro: "", saved: false, talkSaved: false, profile: null };
+const AI = { mode: "", busy: false, msg: "", talk: "", asked: [], q: "", draft: null, done: {}, photo: null, look: null, read: null, intro: "", iq: "", iasked: [], saved: false, talkSaved: false, profile: null };
 const AI_NOTE = "AI가 지금 답하지 못했습니다. 잠시 뒤 다시 해 보시거나 직접 적어 주세요.";
 /* 왜 못 답했는지 사람이 알아볼 말로 (서버가 준 설명이 있으면 그대로). 어느 경우든 직접 적는 길을 함께 알립니다 */
 function aiWhy(e) {
@@ -249,19 +249,23 @@ function readFill(keys) {
 function drawIntro() {
   let h = aiHead("소개글 초안", "폼에 적은 지역·나이대·가격대·찾는 안경으로 소개글을 만듭니다. 마음에 들면 [맞아요]로 칸에 채우세요. [저장하기]를 눌러야 저장됩니다.");
   if (AI.busy) return h + aiBusy("초안을 만드는 중입니다…") + aiFoot();
+  if (AI.intro && AI.iq && AI.iasked.length < 2) h += `<div class="ai-ask"><label for="ai-ians"><b>AI가 하나 물어봅니다</b> ${esc(AI.iq)}</label><input id="ai-ians" maxlength="300" placeholder="한 줄로 답해 주세요"><div class="w-acts"><button type="button" class="main-btn" data-ai="ianswer">답하고 다시 쓰기</button><button type="button" class="sub" data-ai="iskip">묻지 않고 이 초안 쓰기</button></div></div>`;
+  if (AI.intro && AI.iasked.length) h += `<ul class="ai-asked">${AI.iasked.map((a) => `<li><small>${esc(a.q)}</small> ${esc(a.a)}</li>`).join("")}</ul>`;
   if (AI.intro) h += `<blockquote class="ai-intro">${esc(AI.intro)}</blockquote><p class="w-note">연락처나 없는 사실이 들어 있지 않은지 읽어 보세요.</p><div class="w-acts"><button type="button" class="sub" data-ai="intro">다시 만들기</button><button type="button" class="main-btn" data-ai="iyes">맞아요</button></div>`;
   else if (!AI.msg) h += `<p class="w-note">${AI_NOTE}</p>`;
   return h + aiFoot();
 }
-async function introStart() {
+async function introStart(again = false) { // again: 되물음에 답하고 다시 쓰는 경우 (앞의 질문·대답을 이어 보냄)
   const f = $("#my-form");
   if (!f) return;
+  if (!again) AI.iasked = [];
   const fd = new FormData(f), vibe = await shopVibe();
-  Object.assign(AI, { busy: true, msg: "", intro: "" }); aiOpen("intro", { busy: true, intro: "" });
+  Object.assign(AI, { busy: true, msg: "", intro: "", iq: "" }); aiOpen("intro", { busy: true, intro: "" });
   try {
     const r = await aiCall("intro_draft", { area: String(fd.get("area") || "").slice(0, 60), ages: fd.getAll("ages"), price: String(fd.get("price") || ""), style: fd.getAll("style"),
-      vibe: vibe.slice(0, 4), wants: itemCards().filter((c) => c.status !== "off").map((c) => c.label).slice(0, 6) });
+      vibe: vibe.slice(0, 4), wants: itemCards().filter((c) => c.status !== "off").map((c) => c.label).slice(0, 6), ...(AI.iasked.length ? { asked: AI.iasked.slice(0, 2) } : {}) });
     AI.intro = r.out?.intro || "";
+    AI.iq = AI.intro && AI.iasked.length < 2 ? r.out?.question || "" : ""; // AI가 되묻는 질문 한 개 (최대 2번)
   } catch (e) { AI.intro = ""; AI.msg = e?.status === 422 ? "고른 항목이 너무 많거나 형식이 맞지 않아 초안을 만들지 못했습니다. 항목을 줄여서 다시 눌러 주세요." : aiWhy(e); }
   AI.busy = false; aiDraw();
 }
@@ -278,6 +282,8 @@ document.addEventListener("click", async (e) => {
   if (what === "upload") return $("#ai-files")?.click();
   if (what === "paste") { const t = $("#ai-paste")?.value.trim(); return t ? readStart([], t) : null; }
   if (what === "intro") return introStart();
+  if (what === "ianswer") { const a = ($("#ai-ians")?.value || "").trim().slice(0, 300); if (!a) { AI.msg = "질문에 한 줄로 답해 주세요."; return aiDraw(); } AI.msg = ""; AI.iasked.push({ q: AI.iq, a }); return introStart(true); }
+  if (what === "iskip") { AI.iq = ""; return aiDraw(); }
   if (what === "iyes") { const t = $("#my-form [name=intro]"); if (t) t.value = AI.intro.slice(0, 200); aiClose(); return openShopDlg(); }
   if (what === "lyes") return lookSave();
   if (what === "pyes") return photoSave(arg);
