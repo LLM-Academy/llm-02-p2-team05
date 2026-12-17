@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>EYEON AI 설계 문서 v2 (바뀐 방향)</title>
+<style>
+  :root{--ai:#efeafd;--aib:#8b7bdc;--co:#e6f5ee;--cob:#3a9d73;--hu:#fbeae6;--hub:#d9674f;--to:#fff3d6;--tob:#d9a02f;--ag:#e3eefc;--agb:#5b8fd6;--gr:#efece6;--grb:#9a958b}
+  body{margin:0;background:#eef0f3;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#1f2937}
+  .label{max-width:1120px;margin:22px auto 6px;font-weight:700;font-size:14px}
+  .page{max-width:1120px;margin:0 auto 18px;background:#fff;border:1px solid #d8dde4;border-radius:8px;padding:26px 30px 22px}
+  .page h1{font-size:28px;margin:0 0 4px;padding-bottom:8px;border-bottom:2px solid #1f2937;display:flex;justify-content:space-between;align-items:flex-end}
+  .page h1 small{font-size:12px;font-weight:400;color:#6b7280;font-family:Consolas,monospace}
+  .easy{background:#f6f8fb;border-left:4px solid #5b8fd6;padding:8px 12px;margin:12px 0;font-size:14.5px;line-height:1.6}
+  .now{font-size:13px;color:#4b5563;margin:0 0 10px}
+  .two{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+  .card{border:1px solid #d8dde4;border-radius:8px;overflow:hidden;font-size:12.5px;line-height:1.55}
+  .card .hd{background:#1f2937;color:#fff;padding:10px 12px}
+  .card .hd code{font-weight:700;font-size:14px;display:block;margin-top:4px}
+  .card .tg{background:#fff3d6;color:#7a5a10;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px}
+  .card section{padding:7px 12px;border-top:1px solid #e5e8ee}
+  .card h4{margin:0 0 3px;font-size:12.5px}
+  .card ul{margin:0;padding-left:16px}
+  .card code,.src code{font-family:Consolas,monospace;font-size:11.5px}
+  .flow{border:1px solid #d8dde4;border-radius:8px;padding:14px 16px}
+  .flow h3{margin:0 0 2px;font-size:17px}.flow .sub{font-size:12px;color:#6b7280;margin-bottom:10px}
+  .n{border:1.5px solid;border-radius:10px;padding:6px 10px;text-align:center;font-size:12.5px;line-height:1.4;position:relative}
+  .n b{display:block;font-size:13.5px}.n small{display:block;font-size:11.5px;color:#4b5563}
+  .ai{background:var(--ai);border-color:var(--aib)}.co{background:var(--co);border-color:var(--cob)}.hu{background:var(--hu);border-color:var(--hub)}
+  .to{background:var(--to);border-color:var(--tob)}.ag{background:var(--ag);border-color:var(--agb)}.gr{background:var(--gr);border-color:var(--grb)}
+  .new{border-style:dotted;border-width:2.5px}
+  .t{position:absolute;right:5px;top:-8px;font-style:normal;font-size:10px;padding:0 6px;border-radius:8px;color:#fff;background:#d9534f}
+  .t.w{background:#e07b1f}
+  .ar{text-align:center;color:#6b7280;height:15px;line-height:15px;font-size:13px}
+  .arl{text-align:left;padding-left:48%;color:#6b7280;font-size:11.5px;height:15px;line-height:15px}
+  .cols{display:grid;gap:10px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+  .loop{border:1.5px dashed var(--aib);border-radius:10px;padding:10px 8px 6px;margin:4px 0;position:relative}
+  .loop>em{position:absolute;left:10px;top:-9px;background:#fff;padding:0 6px;font-style:normal;font-size:11.5px;color:#5b4fc0}
+  .layer{border:1px solid #d8dde4;background:#f8f9fb;border-radius:8px;padding:10px 12px;margin:10px 0}
+  .layer>b{display:block;font-size:13px;margin-bottom:6px}
+  .legend{display:flex;gap:14px;font-size:12px;color:#4b5563;margin-top:10px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:12px;border-radius:3px;border:1.5px solid;vertical-align:-2px;margin-right:4px}
+  .foot{font-size:12px;color:#6b7280;margin-top:10px;line-height:1.6}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{background:#eef0f4;text-align:left;padding:7px 8px;border-bottom:1px solid #cfd5de;white-space:nowrap}
+  td{padding:7px 8px;border-bottom:1px solid #e5e8ee;vertical-align:top;line-height:1.5}
+  td:first-child{font-family:Consolas,monospace;font-weight:700;white-space:nowrap}
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+  .rules h3{font-size:15px;margin:0 0 8px}
+  .rule{border-left:4px solid #d9534f;background:#f6f7f9;padding:6px 10px;margin-bottom:6px;font-size:12.5px;line-height:1.55}
+  .toc{font-size:13px;line-height:1.9}
+  .st{display:inline-block;font-size:11px;padding:0 7px;border-radius:9px;color:#fff;background:#3a9d73;margin-right:4px}.st.w{background:#e07b1f}.st.n{background:#d9534f}
+</style>
+</head>
+<body>
+
+<div class="label">AI-00 v2에서 바뀐 것</div>
+<div class="page">
+  <h1>EYEON AI 설계 문서 v2 <small>2026-12-17 · 사용자 결정 반영</small></h1>
+  <div class="easy"><b>한 줄 요약.</b> 만들기(상세페이지·카탈로그)는 <b>기획 AI가 그룹·제품 정보를 보고 계획을 세운 뒤, 카피·디자인·착샷을 병렬로 불러</b> 진행합니다. 읽기는 <b>파일 변환 없이 AI가 직접 읽고</b> 칸을 채우며, 그 데이터로 <b>강점·추천 대상·홍보 문구</b>까지 제안합니다. 메일과 문의는 하나로 합치고, AI의 구역 고르기는 뺍니다.</div>
+  <table>
+    <tr><th>항목</th><th>v1</th><th>v2 (결정)</th></tr>
+    <tr><td>만들기</td><td>상세페이지·카탈로그를 따로, 카피→디자인 순서, 틀 8종 중 고르기</td><td>하나의 “홍보물 만들기”. 기획 AI가 계획 → <b>카피→문구확인 ‖ 디자인 기획→디자인 ‖ 모델 착샷</b> 병렬. 디자인은 참고자료로 <b>처음부터 새로 디자인</b></td></tr>
+    <tr><td>도구 사용</td><td>화면이 단계마다 호출</td><td>기획 AI가 필요한 도구를 스스로 골라 호출</td></tr>
+    <tr><td>입력(파일 읽기)</td><td>코드가 파일을 글로 변환 후 읽기</td><td><b>변환 없이 AI가 파일 자체를 읽음</b>, 칸 자동 채움</td></tr>
+    <tr><td>읽은 뒤</td><td>값 저장까지</td><td>+ <b>강점 추천 · 제품별 추천 대상 · 전체 홍보 문구 추천</b></td></tr>
+    <tr><td>메일 / 문의</td><td>따로 설명</td><td><b>같은 기능</b>(제안·문의)으로 합침</td></tr>
+    <tr><td>구역 고르기(코드)</td><td>코드가 카드·제품을 골라 구역 조립</td><td><b>삭제</b>. 그룹과 보낼 곳은 사람이 정함. AI는 글만 씀</td></tr>
+  </table>
+  <p class="foot"><b>[확인 필요]</b> “변환 없이 읽기”: Gemini가 PDF·사진은 직접 읽지만 DOCX·PPTX·HWPX·XLSX를 그대로 받는지는 확인하지 못했습니다. 안 되면 서버가 PDF로 바꿔 주는 최소 변환만 남기거나, 이런 형식은 PDF 저장을 안내해야 합니다. 상한 숫자는 모두 임시값 <b>[결정 필요]</b>.</p>
+</div>
+
+<div class="label">AI-01 에이전트 전체 구조 (v2)</div>
+<div class="page">
+  <h1>AI 에이전트 전체 구조 v2 <small>목표 구조</small></h1>
+  <div class="easy"><b>쉽게 말하면:</b> 일은 두 줄기입니다. ① 자료가 들어오면 AI가 읽고 채우고 추천합니다. ② 사람이 그룹·보낼 곳을 정하면 기획 AI가 홍보물과 제안 글을 만듭니다. 승인·발송은 항상 사람입니다.</div>
+  <div class="cols c2" style="max-width:640px;margin:0 auto">
+    <div class="n ag"><b>브랜드 웹</b><small>자료 올리기 · 홍보물 · 보내기</small></div>
+    <div class="n ag"><b>안경원 웹</b><small>매장 정보 · 받은 제안 · 문의</small></div>
+  </div><div class="ar">↓</div>
+  <div class="n co" style="max-width:640px;margin:0 auto"><b>입구 (코드)</b><small>로그인 · 하루 상한 · 입력 모양 · 실행 기록</small></div><div class="ar">↓</div>
+  <div class="cols c2">
+    <div class="layer"><b>줄기 ① 자료 → 읽기 → 추천</b>
+      <div class="n ai new"><i class="t">신규</i><b>읽기 AI (파일 직접 읽기)</b><small>칸 채움 + 원문 인용</small></div><div class="ar">↓</div>
+      <div class="n co"><b>대조 (코드)</b><small>인용·값 범위</small></div><div class="ar">↓</div>
+      <div class="n ai new"><i class="t">신규</i><b>추천 AI</b><small>강점 · 추천 대상 · 홍보 문구</small></div><div class="ar">↓</div>
+      <div class="n hu"><b>사람 확인·저장</b></div>
+    </div>
+    <div class="layer"><b>줄기 ② 그룹 → 기획 → 만들기 → 보내기</b>
+      <div class="n hu"><b>사람: 그룹·보낼 곳 정함 + 승인</b></div><div class="ar">↓</div>
+      <div class="n ai new"><i class="t">신규</i><b>기획 AI (도구 호출)</b><small>그룹·제품 정보를 보고 계획</small></div><div class="ar">↓ 병렬</div>
+      <div class="n ag"><b>카피 · 디자인 · 착샷 에이전트</b></div><div class="ar">↓</div>
+      <div class="n ag"><b>제안·문의 글 에이전트</b><small>안경원마다 글만 씀</small></div>
+    </div>
+  </div>
+  <div class="layer"><b>공통 도구 (기획 AI가 부름)</b>
+    <div class="cols c5">
+      <div class="n to"><b>search_brand</b><small>브랜드 지식(RAG)</small></div>
+      <div class="n to"><b>search_refs</b><small>디자인 참고자료</small></div>
+      <div class="n to"><b>get_group</b><small>그룹·제품·카드 읽기</small></div>
+      <div class="n to"><b>check_copy · check_page</b><small>문구·페이지 검사(코드)</small></div>
+      <div class="n to"><b>wear_photo</b><small>AI 모델 착샷</small></div>
+    </div>
+    <div class="ar">승인·발송은 도구에 없음</div></div>
+  <div class="n co" style="max-width:640px;margin:0 auto"><b>공통 · 기록 (코드)</b><small>키·모델 전환 · 호출 예산 · 개인정보 가림 · 금칙어 · agent_runs 기록</small></div>
+</div>
+
+<div class="label">TOOL-01 파일 읽기 · 채우기 · 추천</div>
+<div class="page">
+  <h1>파일 읽기 · 채우기 · 추천 <small>TOOL-01 · read_files (v2)</small></h1>
+  <div class="easy"><b>쉽게 말하면:</b> 올린 파일을 코드가 글로 바꾸지 않고 AI가 그대로 읽습니다. 표와 사진 속 글자까지 보고 제품·브랜드 칸을 알아서 채우고, 그 데이터로 “이 브랜드의 강점”, “이 제품은 어떤 안경원에 맞는지”, “홍보 문구 후보”까지 제안합니다.</div>
+  <p class="now"><span class="st w">에이전트화</span> 지금은 PDF·사진만 직접 읽고 나머지는 코드가 글로 변환(<code>files.py</code>). <span class="st n">신규</span> 직접 읽기 확대, 자동 채움, 추천 3종.</p>
+  <div class="two">
+    <div class="card"><div class="hd"><span class="tg">TOOL</span><code>read_files</code>읽기·추천 에이전트</div>
+      <section><h4>AI가 정하는 값</h4><ul><li>제품·브랜드 칸 값 + 원문 인용 + 쪽</li><li>빈 칸을 다른 쪽·파일에서 찾아 채움</li><li>강점 후보, 추천 대상, 홍보 문구 후보</li></ul></section>
+      <section><h4>코드가 넣는 값</h4><ul><li>허용 칸 이름, 값 범위</li><li>이메일(정규식), 개인정보 가림</li><li>인용이 원문에 있는지 대조</li></ul></section>
+      <section><h4>돌려주는 값</h4><ul><li>products[]·brand[] (값·인용·확실 여부)</li><li>strengths[] 강점 + 근거 인용</li><li>audiences[] 제품별 추천 대상 + 이유</li><li>slogans[] 홍보 문구 후보 + 근거</li><li>conflicts[], dropped[]</li></ul></section>
+      <section><h4>규칙</h4><ul><li>추천도 근거 인용 필수. 근거 없는 강점·과장은 코드가 뺌</li><li>추천 대상은 “안경원 종류·성향”까지만. 안경원 이름·연락처는 쓰지 않음</li><li>사람이 확인해야 저장</li></ul></section>
+      <section><h4>[확인 필요]</h4><ul><li>DOCX·PPTX·HWPX·XLSX 직접 읽기 가능 여부</li><li>요청 4.5MB 한도: 큰 파일은 Supabase 경유 유지</li></ul></section>
+    </div>
+    <div class="flow"><h3>읽기·추천 에이전트</h3><div class="sub">변환 단계 삭제</div>
+      <div class="n hu"><b>파일·글 올림 (사람)</b><small>PDF · 사진 · 문서 · 엑셀 · 글</small></div><div class="ar">↓ 변환 없이 파일 그대로</div>
+      <div class="n ai"><b>읽기 AI (파일마다)</b><small>표·사진 속 글자까지 읽고 칸 채움 + 인용 + 위치</small></div><div class="ar">↓</div>
+      <div class="n co"><b>대조 (코드, 거부권)</b><small>인용이 원본에 있나 · 값 범위 · 개인정보 가림</small></div>
+      <div class="loop" style="margin-top:12px"><em>빈 칸·의심 칸이 있으면 (최대 N번)</em>
+        <div class="cols c2"><div class="n ai"><b>다시 읽기</b><small>그 쪽·영역을 다시 봄</small></div><div class="n to"><b>search_brand</b><small>이미 아는 값과 충돌?</small></div></div></div><div class="ar">↓</div>
+      <div class="n ai"><b>병합 AI</b><small>같은 제품 묶기 · 충돌 표시</small></div><div class="ar">↓</div>
+      <div class="n ai new"><i class="t">신규</i><b>추천 AI</b><small>채운 데이터 전체를 보고 강점 · 제품별 추천 대상 · 홍보 문구 후보</small></div><div class="ar">↓</div>
+      <div class="n co"><b>근거 확인 (코드)</b><small>근거 없는 강점·과장·금칙어 제거</small></div><div class="ar">↓</div>
+      <div class="n hu"><b>사람 확인</b><small>채운 값 · 추천을 보고 고치고 저장</small></div><div class="ar">↓</div>
+      <div class="n co new"><i class="t">신규</i><b>저장 + 색인</b><small>값 저장 · 원문 조각 RAG 색인</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="label">TOOL-02 홍보물 만들기 (상세페이지 · 카탈로그)</div>
+<div class="page">
+  <h1>홍보물 만들기 <small>TOOL-02 · make_promo (v2, 상세페이지·카탈로그 통합)</small></h1>
+  <div class="easy"><b>쉽게 말하면:</b> 기획 AI가 “매칭된 그룹과 제품 정보”를 보고 어떤 홍보물을 어떻게 만들지 계획을 세웁니다. 그 계획에 따라 <b>글(카피→확인)</b>, <b>디자인(기획→디자인)</b>, <b>AI 모델 착샷</b>을 <b>동시에</b> 진행합니다. 디자인은 틀을 고르는 게 아니라 참고자료를 보고 <b>처음부터 새로 설계</b>합니다.</div>
+  <p class="now"><span class="st w">에이전트화</span> 지금은 <code>copy</code>·<code>design</code>·<code>catalog</code>·<code>wearing</code>이 따로 있고 순서도 화면이 정함. 지금 디자인은 틀 8종/5종 중 고르기. <span class="st n">신규</span> 기획 AI, 병렬 실행, 디자인 기획, 새 디자인, 비평 반복.</p>
+  <div class="flow"><h3>홍보물 만들기 에이전트 (상세페이지·카탈로그 공통)</h3><div class="sub">종류(kind): page · catalog — 같은 구조, 재료와 출력만 다름</div>
+    <div class="n hu"><b>입력 (사람이 정함)</b><small>매칭된 그룹 · 제품 · 안경원 성향 / 브랜드 정보</small></div><div class="ar">↓</div>
+    <div class="n to"><b>get_group · search_brand</b><small>그룹·제품·카드 읽기 · 브랜드 이야기 조각</small></div><div class="ar">↓</div>
+    <div class="n ai new"><i class="t">신규</i><b>기획 AI (지휘자)</b><small>누구에게 · 무슨 메시지 · 구성(구역·분량) · 필요한 도구와 순서 · 착샷이 필요한가를 정함</small></div><div class="ar">↓ 계획대로 동시에 (병렬)</div>
+    <div class="cols c3">
+      <div class="loop"><em>① 글</em>
+        <div class="n ai"><b>카피 AI</b><small>칸별 문구 + 근거</small></div><div class="ar">↓</div>
+        <div class="n co"><b>문구 확인 (check_copy)</b><small>근거 없음·금칙어·없는 숫자 → 해당 문장 제거</small></div></div>
+      <div class="loop"><em>② 디자인</em>
+        <div class="n ai new"><i class="t">신규</i><b>디자인 기획 AI</b><small>분위기·색·글꼴·레이아웃 방향</small></div><div class="ar">↓ search_refs로 참고자료 검색</div>
+        <div class="n ai new"><i class="t">신규</i><b>디자인 AI</b><small>참고를 바탕으로 처음부터 HTML·CSS 설계</small></div><div class="ar">↓</div>
+        <div class="n co"><b>페이지 확인 (check_page)</b><small>스크립트·바깥 주소 금지 · 구역 표기</small></div></div>
+      <div class="loop"><em>③ 이미지</em>
+        <div class="n to"><b>wear_photo</b><small>AI 모델 착샷 (필요할 때만)</small></div><div class="ar">↓</div>
+        <div class="n ai"><b>착샷 확인 AI</b><small>제품과 같은 안경인지 (wearing_check)</small></div></div>
+    </div>
+    <div class="ar">↓ 세 결과 합치기</div>
+    <div class="n co"><b>조립 (코드)</b><small>글을 디자인 칸에 넣고 착샷을 배치 · 오류 있으면 해당 부분만 다시</small></div><div class="ar">↓</div>
+    <div class="n ai new"><i class="t">신규</i><b>비평 AI</b><small>완성 화면을 보고 점수·고칠 점 → 부족하면 기획 AI가 해당 레인만 다시 (최대 N번)</small></div><div class="ar">↓</div>
+    <div class="n ai"><b>검수 AI</b><small>보이는 글 최종 검수</small></div><div class="ar">↓</div>
+    <div class="n hu"><b>사람 확인 · 말로 수정 · 승인</b><small>수정 요청은 기획 AI가 받아 해당 레인만 다시</small></div><div class="ar">↓</div>
+    <div class="n gr"><b>저장</b><small>상세페이지 · 카탈로그(promo_docs). PDF는 웹이 만듦</small></div>
+  </div>
+  <div class="two" style="margin-top:14px;grid-template-columns:1fr 1fr">
+    <div class="card"><div class="hd"><span class="tg">TOOL</span><code>make_promo</code>입출력</div>
+      <section><h4>AI가 정하는 값</h4><ul><li>누구에게·메시지·구성, 호출할 도구와 순서</li><li>문구, 디자인 방향·HTML·CSS, 착샷 장면</li></ul></section>
+      <section><h4>코드가 넣는 값</h4><ul><li>제품 사실(확인된 것만), 그룹 구성, 글자 수 한도</li><li>금칙어, 스크립트·바깥 주소 금지, 허용 색</li><li>하루·호출·시간 상한</li></ul></section>
+      <section><h4>돌려주는 값</h4><ul><li>plan · copy · design(html·css) · wear 이미지</li><li>dropped[] 뺀 글+이유, 비평 점수</li></ul></section></div>
+    <div class="card"><div class="hd"><span class="tg">규칙</span><code>병렬 · 실패 처리</code></div>
+      <section><h4>병렬</h4>글·디자인·착샷은 서로 입력이 달라 동시에 실행합니다. 합치는 단계에서만 기다립니다.</section>
+      <section><h4>실패</h4><ul><li>한 레인 실패: 그 레인만 다시, 안 되면 규칙 대체(색·글꼴만 바꿈, 착샷 생략)</li><li>전체 실패: 지금까지 결과와 이유를 사람에게 보여 줌</li></ul></section>
+      <section><h4>[결정 필요]</h4><ul><li>화면 이미지를 비평 AI에 주는 방법(웹이 캡처해 전송)</li><li>Vercel 요청 시간 안에 끝나는지 (비동기 실행 필요할 수 있음)</li><li>착샷 비용(Cloudflare 이미지 모델) 상한</li></ul></section></div>
+  </div>
+</div>
+
+<div class="label">TOOL-03 제안·문의 (메일+문의 통합)</div>
+<div class="page">
+  <h1>제안·문의 (메일과 문의를 하나로) <small>TOOL-03 · write_proposal (v2)</small></h1>
+  <div class="easy"><b>쉽게 말하면:</b> 메일과 문의는 같은 “글 주고받기”입니다. 사람이 <b>그룹과 보낼 안경원을 정하면</b>, AI는 안경원마다 <b>글만</b> 씁니다(제목·인사·제품별 이유 한 줄·맺음). 어떤 제품을 넣을지, 어느 구역에 둘지는 AI가 고르지 않습니다. 안경원이 문의를 보내면 같은 방식으로 정리·초안을 돕습니다.</div>
+  <p class="now"><span class="st w">에이전트화</span> 지금은 <code>mail_plan</code>(코드가 구역 고르기 + AI 글), <code>inquiry_draft</code>(안경원 쪽 초안), <code>inquiry_digest</code>(브랜드 쪽 정리)가 따로 있음. <span class="st n">신규</span> 통합, 구역 고르기 삭제, 검수 AI.</p>
+  <div class="flow"><h3>제안·문의 에이전트</h3><div class="sub">보내기·받기·정리를 한 흐름으로</div>
+    <div class="n hu"><b>사람: 그룹 확정 · 보낼 안경원 선택 · 넣을 제품 선택</b><small>구역 고르기는 AI도 코드도 하지 않음</small></div><div class="ar">↓ 안경원마다 병렬</div>
+    <div class="n ai"><b>제안 글 AI</b><small>제목 · 인사 · 제품별 이유 한 줄 · 맺음 (사람이 정한 제품만 다룸)</small></div><div class="ar">↓</div>
+    <div class="n co"><b>확인 (코드, 거부권)</b><small>글자 수 · 없는 숫자 · 장담 · 안경원 이름·연락처는 AI 입력에 없음</small></div><div class="ar">↓</div>
+    <div class="n ai new"><i class="t">신규</i><b>검수 AI</b><small>이유가 근거로 뒷받침되나</small></div><div class="ar">↓</div>
+    <div class="n co"><b>조립 (코드)</b><small>제목 줄 · 제품 사진 · 모양 (공개 사진 주소만)</small></div><div class="ar">↓</div>
+    <div class="n hu"><b>메일 승인 (사람, 그룹 한 번에)</b></div><div class="ar">↓</div>
+    <div class="cols c2">
+      <div class="n co"><b>안경원 웹: 제안 등록 (웹 코드)</b><small>proposals · 제품당 한 번만</small></div>
+      <div class="n co"><b>그 밖: Gmail 임시보관함 (웹 코드)</b><small>보내기는 사람이 누름</small></div>
+    </div><div class="ar">↓ 안경원이 반응</div>
+    <div class="n hu"><b>안경원: 샘플 문의</b></div><div class="ar">↓</div>
+    <div class="n ai"><b>문의 초안 AI</b><small>안경원 쪽 글 초안 (사람이 고쳐 보냄)</small></div><div class="ar">↓</div>
+    <div class="n ai"><b>문의 정리 AI</b><small>브랜드 쪽: 요약 · 어느 카드 때문인지 · 우선순위</small></div><div class="ar">↓</div>
+    <div class="n co"><b>확인 (코드)</b><small>id 대조 · 장담 거름 · 틀리면 규칙으로 대신</small></div><div class="ar">↓</div>
+    <div class="n gr"><b>저장 · 보낸/받은 기록 (mark_sent)</b></div>
+  </div>
+  <p class="foot">AI 매칭(TOOL-04)과 브랜드 지식 검색(TOOL-05)은 v1 문서 그대로입니다. 바뀐 점은 매칭 결과가 “기획 AI가 읽는 재료(get_group)”로 쓰인다는 것뿐입니다.</p>
+</div>
+</body>
+</html>

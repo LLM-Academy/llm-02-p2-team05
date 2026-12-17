@@ -20,6 +20,8 @@ def fake(monkeypatch, *answers):
     def ask(name, *a, **k):
         if name == "review" and not (left and "problems" in left[0]):
             return {"problems": []}
+        if name == "read_fill":  # 빈 칸 다시 찾기: 기본은 더 찾을 것이 없음
+            return {"calls": [], "done": True, "fields": []}
         return left.pop(0)
     monkeypatch.setattr(llm, "ask", ask)
 
@@ -686,6 +688,8 @@ def test_read_asks_each_file_separately_then_merges(monkeypatch):
     def ask(name, data, shape, **k):
         if name == "review":
             return {"problems": []}
+        if name == "read_fill":
+            return {"calls": [], "done": True, "fields": []}
         if name == "merge_read":  # 전체 보기: 같은 제품 묶기, 연도는 1번(2005)이 아니라 0번(2001)
             assert len(data["products"]) == 2 and [b["n"] for b in data["brand"]] == [0, 1]
             return {"same_products": [{"items": ["0", "1"]}], "brand_pick": [{"key": "year", "n": "0"}]}
@@ -700,3 +704,106 @@ def test_read_asks_each_file_separately_then_merges(monkeypatch):
     assert len(asked) == 2 and "최소 30장" not in asked[0]  # 파일마다 따로 물음
     assert len(out["products"]) == 1 and {f["key"] for f in out["products"][0]} == {"name", "weight", "moq"}  # 같은 제품은 합침
     assert [f["value"] for f in out["brand"]] == ["2001"] and out["conflicts"] == [{"key": "year", "kept": "2001", "other": "2005"}]
+
+
+# ---- 읽기 에이전트: 빈 칸 다시 찾기 (도구 사용) ----
+def test_read_fills_a_gap_by_calling_search_source_and_checks_the_quote(monkeypatch):
+    rounds = []
+
+    def ask(name, data, shape, **k):
+        if name == "review":
+            return {"problems": []}
+        if name == "read_fill":
+            rounds.append(data["round"])
+            if data["round"] == 1:
+                assert any(g == {"target": 0, "key": "weight"} for g in data["gaps"])
+                return {"calls": [{"tool": "search_source", "query": "무게", "k": "2"}, {"tool": "approve_page", "query": "x"}], "done": False, "fields": []}
+            assert data["found"] and "14그램" in str(data["found"][0]["result"])
+            return {"calls": [], "done": True, "fields": [
+                {"target": "0", "key": "weight", "value": "14", "quote": "14그램"},
+                {"target": "0", "key": "moq", "value": "30", "quote": "지어낸 문장"},  # 원문에 없는 인용
+                {"target": "0", "key": "name", "value": "다른 이름", "quote": "무영 M-07"}]}  # 빈 칸이 아닌 칸
+        return {"products": [{"fields": [{"key": "name", "value": "무영 M-07", "quote": "무영 M-07"}]}], "brand": [], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.txt", "무영 M-07 은 가볍습니다.\n프레임 무게는 14그램입니다.".encode())], "")
+    got = {f["key"]: f["value"] for f in out["products"][0]}
+    assert got == {"name": "무영 M-07", "weight": "14"} and rounds == [1, 2]
+    assert out["filled"] == [{"target": "0", "key": "weight", "value": "14", "quote": "14그램"}]
+
+
+def test_read_fill_failure_keeps_the_first_read(monkeypatch):
+    def ask(name, data, shape, **k):
+        if name == "review":
+            return {"problems": []}
+        if name == "read_fill":
+            raise llm.AIError("붐빕니다")
+        return {"products": [{"fields": [{"key": "name", "value": "무영 M-07", "quote": "무영 M-07"}]}], "brand": [], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.txt", "무영 M-07".encode())], "")
+    assert [f["key"] for f in out["products"][0]] == ["name"] and out["filled"] == []
+
+
+def test_read_view_file_crops_a_photo_and_checks_values_seen_in_it(monkeypatch):
+    b = io.BytesIO()
+    Image.new("RGB", (400, 300), "white").save(b, "PNG")
+    parts_seen = []
+
+    def ask(name, data, shape, parts=None, **k):
+        if name == "read_fill":
+            parts_seen.append(len(parts or []))
+            if data["round"] == 1:
+                assert any(t["name"] == "view_file" for t in data["tools"])
+                return {"calls": [{"tool": "view_file", "file": "1", "region": "0,50,50,100"}, {"tool": "view_file", "file": "9", "region": "0,0,10,10"}], "done": False, "fields": []}
+            return {"calls": [], "done": True, "fields": [{"target": "0", "key": "weight", "value": "14", "quote": ""}]}
+        if name == "review":
+            return {"problems": []}
+        return {"products": [{"fields": [{"key": "shape", "value": "round", "quote": ""}]}], "brand": [], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.png", b.getvalue())], "")
+    assert parts_seen == [0, 1]  # 두 번째 질문에 크게 본 그림이 함께 감
+    assert {f["key"]: f["sure"] for f in out["products"][0]} == {"shape": False, "weight": False} and out["filled"][0]["key"] == "weight"
+
+
+def test_read_value_without_quote_or_view_is_dropped(monkeypatch):
+    def ask(name, data, shape, **k):
+        if name == "read_fill":
+            return {"calls": [], "done": True, "fields": [{"target": "0", "key": "weight", "value": "14", "quote": ""}]}
+        if name == "review":
+            return {"problems": []}
+        return {"products": [{"fields": [{"key": "name", "value": "무영", "quote": "무영"}]}], "brand": [], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.txt", "무영".encode())], "")
+    assert out["filled"] == []
+
+
+def test_read_reports_brand_value_that_differs_from_the_one_already_written(monkeypatch):
+    def ask(name, data, shape, **k):
+        if name == "read_fill":
+            return {"calls": [], "done": True, "fields": []}
+        if name == "review":
+            return {"problems": []}
+        return {"products": [], "brand": [{"key": "year", "value": "2005", "quote": "2005년"}], "glasses": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    out = tasks.read_files([("a.txt", "2005년 시작".encode())], "", {"year": "2001"})
+    assert out["conflicts"] == [{"key": "year", "kept": "2001", "other": "2005"}]
+
+
+def test_recommend_scouts_with_tools_and_found_pieces_become_evidence(monkeypatch):
+    from src.agent import recommend
+    seen = {}
+
+    def ask(name, data, shape, **k):
+        if name == "scout":
+            if data["round"] == 1:
+                return {"calls": [{"tool": "search_brand", "query": "티타늄 공방", "k": "2"}, {"tool": "approve_page", "query": "x"}], "done": False}
+            return {"calls": [], "done": True}
+        if name == "review":
+            return {"problems": []}
+        seen["names"] = data["facts_names"]
+        return {"strengths": [{"point": "대구 공방의 티타늄", "evidence": ["브랜드 자료 1"]}], "audiences": [], "slogans": []}
+    monkeypatch.setattr(llm, "ask", ask)
+    class Cx:
+        def step(self, *a, **k):
+            pass
+    out = recommend.run(Cx(), recommend.In(brand={"story": "대구 티타늄 공방입니다"}, products=[{"name": "무영", "소재": "티타늄"}]))
+    assert "브랜드 자료 1" in seen["names"] and [x["point"] for x in out["strengths"]] == ["대구 공방의 티타늄"]

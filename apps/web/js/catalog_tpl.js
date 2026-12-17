@@ -26,6 +26,7 @@ const catBoxSize = (size) => { const m = String(size || "").match(/^\s*(\d+)\D+(
 const catWithStyle = (html, fit) => String(html || "").replace(/^\s*<(\w+)/, `<$1 style="display:block;width:100%;height:100%;object-fit:${fit}"`);
 
 function catBook() {
+  if (catNow().design?.pages) return catFreshBook(); // AI가 틀 없이 처음부터 짠 카탈로그 (서버 catalog_fresh)
   const c = catNow(), L = catLook(), P = catLayout(), ai = c.ai || {}, list = catItems(), e = esc;
   const brand = catSay("title"), motto = catMotto(), story = catStory();
   const year = (catShown("year").match(/\d{4}/) || [""])[0], email = catShown("email"), points = (c.points ? catPoints() : ai.features || []).slice(0, 4), wear = catWearPics();
@@ -172,6 +173,44 @@ function catBook() {
 @page{size:1200px 849px;margin:0}@media print{body{background:#ffffff}.sheet{margin:0;break-after:page}}`;
   return `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><title>${e(brand)} 카탈로그</title>${CAT_FONTS}<style>${css}</style></head><body>${sheets.join("\n")}</body></html>`;
 }
+
+/* AI가 틀 없이 처음부터 짠 카탈로그. 서버가 쪽 HTML과 CSS(.cf 안으로 가둠)를 주고, 글은 data-slot 칸, 사진은 data-photo 이름만 달아 둡니다.
+   여기서는 칸을 확인한 값으로 채우고, 값이 없는 칸과 빈 상자는 지웁니다. 서버: apps/server/src/agent/tasks.py catalog_fresh, 지시문 prompts/catalog_fresh.md */
+function catFreshSlots(list) {
+  const c = catNow(), ai = c.ai || {}, said = (x) => String(x || "").trim(), pts = (c.points ? catPoints() : ai.features || []);
+  const slots = { title: catSay("title"), motto: catMotto(), story: catStory(), year: (catShown("year").match(/\d{4}/) || [""])[0], strengths: catShown("strengths"), email: catShown("email"), end: catSay("end"),
+    collection: said(ai.collection), intro: said(ai.intro), brand_line: said(ai.brand_line), wear: said(ai.wear), feature1: pts[0], feature2: pts[1], feature3: pts[2] };
+  list.forEach((p, i) => {
+    const n = i + 1;
+    slots[`p${n}.name`] = p.a.name || "이름 없는 제품"; slots[`p${n}.line`] = catLine(p);
+    for (const k of ["shape", "material", "size", "weight", "colors", "moq", "lead", "sample", "price"]) slots[`p${n}.${k}`] = catFact(p, k);
+  });
+  return slots;
+}
+function catFreshPhotos(list) {
+  const own = (p) => { const m = String(withProduct(p, () => productImage(""))).match(/<img\b[^>]*\bsrc="([^"]+)"/); return m ? m[1].replace(/&amp;/g, "&") : ""; }; // 그림(svg)뿐이면 사진이 없는 것으로 칩니다
+  const photos = { cover: list[0] ? own(catItems().find((p) => p.id === catNow().cover) || list[0]) : "" };
+  list.forEach((p, i) => { photos[`p${i + 1}`] = own(p); });
+  catWearPics().slice(0, 8).forEach((x, i) => { photos[`wear${i + 1}`] = x.src; });
+  return photos;
+}
+function catFreshBook() {
+  const c = catNow(), d = c.design, list = catItems(), slots = catFreshSlots(list), photos = catFreshPhotos(list), brand = catSay("title"), e = esc;
+  const sheet = (html) => {
+    const box = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html").body;
+    for (const el of [...box.querySelectorAll("[data-slot]")]) { const v = String(slots[el.getAttribute("data-slot")] ?? "").trim(); if (v) el.textContent = v; else el.remove(); }
+    for (const img of [...box.querySelectorAll("img[data-photo]")]) { const v = photos[img.getAttribute("data-photo")]; if (v) { img.setAttribute("src", v); img.setAttribute("alt", ""); } else img.remove(); }
+    // 글과 사진이 다 빠져 비어 버린 상자도 지웁니다 (안쪽부터)
+    for (const el of [...box.querySelectorAll("*")].reverse()) if (!el.children.length && !el.textContent.trim() && !/^(img|br|hr|svg)$/i.test(el.tagName) && !el.hasAttribute("data-keep") && el.parentElement !== box) el.remove();
+    return `<section class="sheet cf">${box.innerHTML}</section>`;
+  };
+  const css = `*{box-sizing:border-box}body{margin:0;background:#8a8a8a;font-family:"Pretendard","Malgun Gothic",sans-serif}
+.sheet{width:1200px;height:849px;margin:0 auto 16px;overflow:hidden;position:relative;background:${d.colors?.paper || "#ffffff"};color:#111111}
+.sheet img{display:block}
+${d.css || ""}
+@page{size:1200px 849px;margin:0}@media print{body{background:#ffffff}.sheet{margin:0;break-after:page}}`;
+  return `<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><title>${e(brand)} 카탈로그</title>${CAT_FONTS}<style>${css}</style></head><body>${(d.pages || []).map((x) => sheet(x.html)).join("\n")}</body></html>`;
+}
 const catFilled = async () => catBook();
 
 /* 편집 화면(editor.js)이 낱개 요소로 풀 수 있게, 틀의 CSS를 .fdcat 안에서만 듣게 바꿉니다. 앱의 class와 섞이지 않게 t- 를 붙입니다. */
@@ -284,7 +323,7 @@ async function catGenerate() {
   // 담는 제품들에 가장 많이 맞는 유형. 글의 강조점을 정하는 데 씁니다
   const kinds = list.map(bestKind), aim = [...kinds].sort((a, b) => kinds.filter((k) => k === b).length - kinds.filter((k) => k === a).length)[0];
   brand["주로 보낼 곳"] = kvName(aim);
-  const cover = list.find((p) => p.id === c.cover) || list[0], body = { brand, products, note: (c.note || "").trim(), avoid: c.design?.tpl || "", ...(c.groupInfo ? { group: { label: c.groupInfo.label, trait: c.groupInfo.trait, lead_product: cover.a.name || "" } } : {}) };
+  const cover = list.find((p) => p.id === c.cover) || list[0];
   const shot = AI.image && photoOf(cover); // 착용 사진은 생성할 때마다 고른 장수만큼 더 만듭니다 (catalog_fit.js)
   catAiBusy = true; catAiErr = "";
   catSteps = { text: ["run"], image: shot ? ["run"] : ["skip", !AI.image ? "이미지 AI가 꺼져 있습니다" : "제품 사진이 없습니다"], design: ["run"] };
@@ -294,17 +333,37 @@ async function catGenerate() {
     const li = $(".cat-steps"); if (li) li.outerHTML = catStepsHTML();
   };
   delete c.edit;
+  // 글과 디자인은 기획 AI(/ai/promo)가 한 번에 맡습니다: 계획 → 글·디자인을 동시에 → 비평. 착용 사진은 따로 나란히 만듭니다.
+  const made = (async () => {
+    if (!c.points && (await ideaAsk())) pointsMerge(); // 내세울 점을 아직 안 받았으면 먼저 받습니다
+    const chosen = catPoints().join(", "), names = products.map((p) => p.name).filter(Boolean);
+    const facts = {}; // 근거 이름 → 값 (서버 기획 AI가 근거로 씁니다. 40개까지)
+    for (const [k, v] of Object.entries({ ...brand, ...(chosen ? { "내세울 점": chosen } : {}) })) facts[k] = String(v).slice(0, 200);
+    products.slice(0, 8).forEach((p, i) => { for (const [k, v] of Object.entries(p)) if (k !== "name" && Object.keys(facts).length < 40) facts[`제품 ${i + 1} ${k}`] = String(v).slice(0, 100); });
+    const g = c.groupInfo, group = { label: g?.label || "전체", trait: g?.trait || "", lead_card: { label: g?.label || kvName(aim), summary: "" }, products: names.slice(0, 12), inner: g ? { label: g.label, trait: g.trait || "", lead_product: cover.a.name || "" } : {} };
+    return callAI("promo", { kind: "catalog", facts, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, products: products.slice(0, 12), group, note: (c.note || "").trim(), photo: await catPhoto(cover.photo || photoOf(cover)), ...(shot ? { glasses: await catPhoto(photoOf(cover)) } : {}) }); // 사진이 있으면 착샷도 기획 AI가 함께 계획해 만듭니다
+  })();
+  made.catch(() => {});
   await Promise.all([
     step("text", async () => {
-      if (!c.points && (await ideaAsk())) pointsMerge(); // 내세울 점을 아직 안 받았으면 먼저 받습니다
-      const chosen = catPoints().join(", ");
-      c.ai = await callAI("catalog", { ...body, brand: chosen ? { ...brand, "내세울 점": chosen } : brand, part: "text" });
+      const out = await made, text = out.copy?.copy;
+      if (!text) throw new Error(out.lanes?.copy?.error || "글을 만들지 못했습니다");
+      c.ai = text;
     }),
-    shot ? step("image", () => catShootMany(catShotN())) : null,
+    shot ? step("image", async () => {
+      // 기획 AI가 같이 만든 착샷 중 원본과 같다고 확인된 것만 씁니다. 하나도 없으면 예전처럼 한 장씩 따로 만듭니다 (catalog_fit.js)
+      const out = await made.catch(() => null), got = (out?.wear || []).filter((x) => x.ok && x.image && x.check?.status === "same");
+      if (!got.length) return catShootMany(catShotN());
+      const room = Math.max(0, CF_WEAR_MAX - catOwnWear().length), add = [];
+      for (const x of got.slice(0, room)) add.push({ src: await smaller(x.image), ai: true });
+      c.wear = [...catOwnWear(), ...add];
+      return `${add.length}장`;
+    }) : null,
     step("design", async () => {
-      const out = await callAI("catalog", { ...body, part: "design", photo: await catPhoto(cover.photo || photoOf(cover)) });
-      const tpl = Object.keys(CAT_STYLES).find((k) => k.startsWith(out.design.tpl + "_")) || "a_swiss_mono";
-      Object.assign(c, { design: out.design, tpl });
+      const out = await made, design = out.design?.design;
+      if (!design) throw new Error(out.lanes?.design?.error || "디자인을 만들지 못했습니다");
+      const tpl = Object.keys(CAT_STYLES).find((k) => k.startsWith(design.tpl + "_")) || "a_swiss_mono";
+      Object.assign(c, { design, tpl });
     }),
   ]);
   save();

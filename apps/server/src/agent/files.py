@@ -89,6 +89,21 @@ def small_jpeg(data: bytes, side: int) -> bytes:
     return out.getvalue()
 
 
+# AI가 파일 그대로 읽게 보내는 형식 (v2: 코드가 글로 바꾸지 않고 AI가 직접 읽음). 표·배치·사진 속 글자까지 보게 하려는 것.
+# [확인 필요] Gemini가 이 형식을 직접 받는지는 공식 문서로 확인하지 못했습니다. 받지 못하면 read_files가 글 변환본으로 다시 읽습니다 (tasks._read_one).
+NATIVE_MIME = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+def native(name: str, data: bytes) -> tuple[str, bytes] | None:
+    """AI에게 그대로 보여 줄 파일 (mime, 원본). 해당 없으면 None."""
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    return (NATIVE_MIME[ext], data) if ext in NATIVE_MIME else None
+
+
 def read(name: str, data: bytes) -> tuple[str, str, bytes | None]:
     """(종류, 글, AI에 그림으로 보여 줄 원본). 종류는 photo, scan, doc."""
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
