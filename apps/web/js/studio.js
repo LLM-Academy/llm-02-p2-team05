@@ -236,6 +236,7 @@ function choose(v) {
 
 function submit(text) {
   error = "";
+  if (S.step === "page" && S.planQ && AI.text && !demo && !AI.busy.chat) return aiPlanAnswer(text); // AI가 기획 질문을 했으면 이 입력이 그 답입니다
   if (S.step === "page") return AI.busy.chat ? undefined : AI.text ? aiRevise(text) : revise(text);
   if (S.follow.length || !S.cur) { error = "위 버튼 중에 골라 주세요."; return render(); }
   const q = Q[S.cur];
