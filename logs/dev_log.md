@@ -465,3 +465,4 @@
 | 2026-12-17 | `so-jung0729` | fix/서버: 추천 AI 검수 기준을 종류별로 나누고 코드 검사 보강 | [#488](https://github.com/LLM-Academy/llm-02-p2-team05/pull/488) | [20261217_recommend_review_rules.md](conversations/20261217_recommend_review_rules.md) |
 | 2026-12-17 | `so-jung0729` | fix/시연데이터: Dalion 사진 연결 SQL v2 (바뀐 브랜드 id 폴더) | [#489](https://github.com/LLM-Academy/llm-02-p2-team05/pull/489) | [20261217_dalion_photos_v2.md](conversations/20261217_dalion_photos_v2.md) |
 | 2026-12-17 | `seongjihan-19` | feat/웹: 안경원 그룹·매칭 화면 정리 (예시 보기) | [#490](https://github.com/LLM-Academy/llm-02-p2-team05/pull/490) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |
+| 2026-12-17 | `seongjihan-19` | feat/웹: AI 매칭 소분류 (그룹·안경원 매칭), 안경원 목록 5곳씩 | [#491](https://github.com/LLM-Academy/llm-02-p2-team05/pull/491) | [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md) |

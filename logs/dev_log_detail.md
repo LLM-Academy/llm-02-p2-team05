@@ -7214,3 +7214,15 @@
     - 보낸 기록 탭을 그룹 화면에서 뺌 (내 작업실에서 봄)
     - 안경원 목록 5곳씩 쪽 나누기는 테스트용(`?mtv=page`), 기본은 스크롤 (어느 쪽으로 할지 확인 필요)
     - README 현재 상태, 대화 기록 갱신
+
+### [#491](https://github.com/LLM-Academy/llm-02-p2-team05/pull/491) feat/웹: AI 매칭 소분류 (그룹·안경원 매칭), 안경원 목록 5곳씩
+
+- `seongjihan-19` · `feat/web-login-menu` → `dev` · 20:14 병합 · 파일 6개 · +20 −12
+- 대화 기록: [20261217_web_lineup_rename.md](conversations/20261217_web_lineup_rename.md)
+- 변경 내용
+
+    - 메뉴 AI 매칭 아래 소분류 "그룹"·"안경원 매칭" 추가 (`js/menu.js`)
+    - 그룹 변경은 그룹 화면 안의 탭으로 이동. 안경원 매칭 화면에는 탭 없음 (`js/groups.js`, `js/match.js`)
+    - 안경원 목록은 5곳씩 이전·다음만 (스크롤 없음, 쪽수 표시 없음). 테스트용 `?mtv=page` 제거
+    - "안경원 목록" 제목 24px, "전체 35곳"과 간격 6px (`css/match.css`)
+    - README 현재 상태, 대화 기록 갱신
