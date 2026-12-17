@@ -446,3 +446,4 @@
 | 2026-12-17 | `so-jung0729` | feat/웹: 파일 읽기에서 값이 다르게 읽힌 칸을 AI가 되묻기 | [#468](https://github.com/LLM-Academy/llm-02-p2-team05/pull/468) | [20261217_read_ask.md](conversations/20261217_read_ask.md) |
 | 2026-12-17 | `seongjihan-19` | fix/웹: 판매처 찾기를 로그인 상태에 따라 나눔 | [#469](https://github.com/LLM-Academy/llm-02-p2-team05/pull/469) | [20261217_web_start_route.md](conversations/20261217_web_start_route.md) |
 | 2026-12-17 | `so-jung0729` | feat/optical: 소개글·문의 초안 AI가 모자란 정보를 되묻기 | [#470](https://github.com/LLM-Academy/llm-02-p2-team05/pull/470) | [20261217_optical_draft_ask.md](conversations/20261217_optical_draft_ask.md) |
+| 2026-12-17 | `so-jung0729` | feat/서버: 기획 에이전트와 도구 호출 도입, 카탈로그 새로 짜기, 맞춤 메일 제거 | [#471](https://github.com/LLM-Academy/llm-02-p2-team05/pull/471) | [20261217_agent_planner_v2_server.md](conversations/20261217_agent_planner_v2_server.md) |

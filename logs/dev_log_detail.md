@@ -6919,3 +6919,20 @@
     - 안경원 웹의 매장 소개글 초안(`intro_draft`)과 샘플 문의 초안(`inquiry_draft`)이 초안과 함께 질문 한 개를 돌려줌 (최대 2번, 같은 질문·연락처가 든 질문은 버림). 사장님의 대답은 입력으로 들어가 다시 쓸 때 반영
     - 소개글 창과 문의 글칸 아래에 질문 칸 추가: 답하고 다시 쓰기 / 묻지 않기
     - 앞의 되묻기 PR(#465, #466, #468)과 같은 방식이고 서로 다른 파일이라 병합 순서는 상관없음
+
+### [#471](https://github.com/LLM-Academy/llm-02-p2-team05/pull/471) feat/서버: 기획 에이전트와 도구 호출 도입, 카탈로그 새로 짜기, 맞춤 메일 제거
+
+- `so-jung0729` · `feat/server-agent-planner` → `dev` · 14:52 병합 · 파일 37개 · +3699 −504
+- 대화 기록: [20261217_agent_planner_v2_server.md](conversations/20261217_agent_planner_v2_server.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    - 홍보물 만들기를 기획 에이전트가 도구(search_brand, get_facts, get_group, search_refs, check_copy, check_page, wear_photo)로 자료를 찾아 방향을 정하고, 글·디자인·착샷이 병렬로 돌고, 비평 AI가 낮은 갈래를 1회 다시 돌리는 구조로 바꿈 (`POST /ai/promo`). 도구 호출은 코드 문지기(`Toolbox`)가 허용·반복·횟수를 막고 승인·보내기 도구는 없음.
+    - 카탈로그를 고정 틀 없이 AI가 새로 짬. 글자는 칸에만 들어가고 코드가 검사하며, 실패하면 기존 틀로 대신.
+    - 읽기: Office 원본을 AI에 직접 보내고(안 되면 글로 대체), 첫 읽기 뒤 빈 칸을 search_source·view_file·search_brand로 되짚어 채움. 원문 인용 검사와 검수 AI를 통과한 값만 들어감. `/ai/read`가 선택 입력 `brand`를 받아 다른 값을 conflicts로 알림.
+    - 추천 에이전트(`POST /ai/recommend`)와 공용 도구 반복(`scout`) 추가.
+    - 맞춤 메일 기능과 `/ai/group/mail`·`/promo/drafts`·`/promo/sent` 삭제. 웹 `promo_group.js`는 카탈로그 만들기·승인만 남김. 웹 `catalog_tpl.js`는 새로 짠 카탈로그를 그림.
+    - 구현 확인표, 지시문 모음, AI 설계 문서 추가.
+
+    **왜 바꿨나**
+    - 구조도 v4 기준으로 읽기·추천·자료 만들기에서 AI가 필요할 때만 도구를 부르게 하고, 고정 틀과 맞춤 메일을 없애기 위해.
