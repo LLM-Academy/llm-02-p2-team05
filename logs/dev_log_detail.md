@@ -7271,3 +7271,17 @@
 - 미확인
     - | 담당자 이름 표시 | 예시 데이터에 담당자 없음 | 미확인 |
     - | 모바일(820px 이하) 배치 | 확인하지 않음 | 미확인 |
+
+### [#495](https://github.com/LLM-Academy/llm-02-p2-team05/pull/495) fix/웹: 카탈로그 생성에서 AI 응답의 out을 꺼내 글·디자인이 실패로 보이던 문제 수정
+
+- `so-jung0729` · `fix/web-catalog-promo-out` → `dev` · 21:28 병합 · 파일 2개 · +42 −1
+- 대화 기록: [20261217_catalog_promo_out_fix.md](conversations/20261217_catalog_promo_out_fix.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    카탈로그 생성(`catGenerate`)에서 `/ai/promo` 응답의 `.out`을 꺼내 글·디자인·착샷을 읽도록 한 줄을 고쳤습니다.
+
+    **왜 바꿨나**
+    서버는 `/ai/promo`를 `{out: {copy, design, wear, ...}, source}`로 답하는데(`apps/server/src/api/ai.py`의 `agent()`), 카탈로그 화면은 `out.copy`, `out.design`을 바로 읽었습니다. 서버가 글·디자인을 성공적으로 만들어도 화면에서는 비어 있어서 "글을 만들지 못했습니다", "디자인을 만들지 못했습니다"로 표시됐고, 기획 AI가 함께 만든 착샷도 쓰이지 않았습니다. API 키·서버·로그인 문제는 아니었습니다.
+- 미확인
+    - | 4 | 로그인한 화면에서 카탈로그 "생성하기"가 끝까지 된다 | 로그인·제품 데이터가 없어 실행하지 못함 | 미확인 |
