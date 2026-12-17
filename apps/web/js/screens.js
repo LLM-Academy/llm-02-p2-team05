@@ -823,7 +823,7 @@ function act(what, button) {
   if (what.startsWith("mail-")) return mailCheck(what, document.querySelector(`#sform [data-do="${what}"]`));
   if (what === "link-done") { askLink = false; return afterLogin(); }
   if (what === "resend") { if (!authOn) { sInfo = "인증번호를 새로 보냈습니다."; return look("signup"); } return resendCode(); }
-  if (what === "start") { if (USER) return afterLogin(); sMode = "signup"; sError = ""; return look("signup"); }
+  if (what === "start") { if (inAccount()) return look("match"); sMode = "login"; sError = ""; return look("signup"); } // 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면
   if (what === "upload") return $("#file").click();
   if (what === "save-goods") { save(); look("goods"); return inNote(`${S.a.name || "제품"}을(를) 내 제품에 등록했습니다. 상세페이지는 나중에 따로 만들 수 있어요.`); }
   if (what === "confirm") { // 필수가 비어 있으면 그 질문으로. 나머지 빈 것은 'Ask us'로 둡니다
