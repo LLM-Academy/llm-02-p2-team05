@@ -453,15 +453,23 @@ function setPicks() {
   return picks().map((p) => ({ ...p, list: fits.filter((x) => x.brand === p.b.id) })).filter((x) => x.list.length);
 }
 const whyOf = (list) => Object.fromEntries(list.map((p) => [p.x.id, p]));
-// 한눈에 비교에 넣을 제품 4개: 찾는 안경 카드별 추천에 나온 제품 가운데, 여러 카드에 든 제품부터, 같으면 카드 순서
-function cardFour() {
+// 한눈에 비교에서 고른 후보 제품 id 목록 (사장님이 "후보 바꾸기"로 고른 것). 없으면 자동으로 앞의 4개
+let CMP_PICK = null;
+// 찾는 안경 카드별 추천에 나온 제품 전부. 여러 카드에 든 제품부터, 같으면 카드 순서
+function cardPool() {
   if (typeof CP === "undefined" || CP.state !== "ok") return [];
   const seen = new Map();
   CP.rows.filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)).forEach((r) => {
     const e = seen.get(r.product_id) || { x: ITEMS.find((i) => i.id === r.product_id), ev: [], n: 0 };
     e.n += 1; e.ev.push(...(r.evidence || [])); seen.set(r.product_id, e);
   });
-  return [...seen.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+  return [...seen.values()].sort((a, b) => b.n - a.n);
+}
+// 한눈에 비교에 넣을 제품: 사장님이 고른 후보가 있으면 그것, 없으면 앞의 4개
+function cardFour() {
+  const pool = cardPool();
+  const picked = CMP_PICK ? CMP_PICK.map((id) => pool.find((p) => p.x.id === id)).filter(Boolean) : [];
+  return picked.length ? picked : pool.slice(0, 4);
 }
 // 한눈에 비교 표. 매칭 기준 칸에는 맞은 기준 이름만 적습니다 (예: 소재, 무게). 자세한 값은 아래 칸에 있습니다
 const CRITERIA = ["최소 주문", "소재", "무게", "색", "납기", "샘플", "크기"];
@@ -471,7 +479,7 @@ function compareHTML(list) {
   const cols = list.map((p) => p.x);
   const matchCell = (p) => { const t = [...new Set((p.ev || []).map((e) => criterionOf(String(e.text || ""))).filter(Boolean))]; return t.length ? t.map((x) => `<span class="mt">${esc(x)}</span>`).join("") : "-"; };
   const rows = [["매칭 기준", matchCell], ["소재", (p) => esc(known(p.x.material))], ["무게", (p) => known(p.x.weight, "g")], ["크기", (p) => (p.x.size ? `${p.x.size.join(" / ")} mm` : "문의")], ["최소 주문", (p) => known(p.x.moq, "장")], ["납기", (p) => known(p.x.lead, p.x.colorNames ? "일" : "영업일")], ["샘플", (p) => esc(known(p.x.sample))]];
-  return sec("한눈에 비교", `<span class="peek">찾는 안경 추천에서 ${list.length}개</span>`, `<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x) => `<th scope="col"><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${list.map((p) => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x) => `<td>${askOf(x.id) ? link(`inbox?tab=${askTab(askOf(x.id))}`, "문의함", "sub sm") : link(`ask/${x.id}`, "문의하기", "main sm")}</td>`).join("")}</tr></tbody></table></div>`);
+  return sec("한눈에 비교", `<button type="button" class="plain cmp-pick" data-cmp="pick">후보 바꾸기</button>`,`<div class="cmp-wrap"><table class="cmp"><thead><tr><td></td>${cols.map((x) => `<th scope="col"><a href="#item/${x.id}">${art(x)}<b>${esc(x.name)}</b></a><small>${esc(brandOf(x.brand)?.name || "")}</small></th>`).join("")}</tr></thead><tbody>${rows.map(([k, f]) => `<tr><th scope="row">${k}</th>${list.map((p) => `<td>${f(p)}</td>`).join("")}</tr>`).join("")}<tr><td></td>${cols.map((x) => `<td>${askOf(x.id) ? link(`inbox?tab=${askTab(askOf(x.id))}`, "문의함", "sub sm") : link(`ask/${x.id}`, "문의하기", "main sm")}</td>`).join("")}</tr></tbody></table></div>`);
 }
 // 근거: 매장 기준과, 이유에 쓴 안경 값
 const proof = ({ ev = [], want = "" }) => (ev.length || want ? `<p class="proof">${want ? `<span class="want-tag">매장 기준: ${esc(want)}</span>` : ""}${ev.map((e) => `<span>${esc(e.name)}, ${esc(e.text)}</span>`).join("")}</p>` : "");
