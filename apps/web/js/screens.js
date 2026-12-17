@@ -239,7 +239,8 @@ function homeMotion() {
     if (key === "auto") { auto = !auto; return play(); }
     if (key === "page") return hvGo(v);
     if (key === "voice") return voices.scrollBy({ left: Number(v) * (voices.firstElementChild.offsetWidth + 20), behavior: how });
-    if (key === "more") hv.more = !hv.more; else if (key === "ask") { hv.asked = [hv.price, hv.age]; hv.shop = ""; } else hv[key] = v;
+    if (key === "ask") return act("start"); // 추천 판매처 찾기: 로그인한 사람은 AI 안경원 매칭, 아니면 로그인 화면 (판매처 찾기와 같은 길)
+    if (key === "more") hv.more = !hv.more; else hv[key] = v;
     if (key === "price" || key === "age") return home.querySelectorAll(`[data-hv^="${key}:"]`).forEach((x) => x.setAttribute("aria-pressed", x === b));
     const out = home.querySelector(".hv-out");
     out.innerHTML = hvResultHTML();
