@@ -21,11 +21,11 @@ def test_claude_part_converts_photo_pdf_and_drops_office():
     assert llm._claude_part(llm.image_part(b"doc", docx)) is None
 
 
-def test_claude_on_needs_provider_and_key(monkeypatch):
-    monkeypatch.setenv("LLM_PROVIDERS", "claude")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
-    assert not llm._claude_on()
+def test_only_page_and_catalog_tasks_use_claude(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
-    assert llm._claude_on()
-    monkeypatch.setenv("LLM_PROVIDERS", "gemini,claude")
-    assert not llm._claude_on()
+    for name in ("design", "design_fresh", "copy", "catalog", "catalog_fresh", "wearing_check"):
+        assert llm._claude_on(name)
+    for name in ("read_files", "summary", "match", "review", "inquiry_draft", "shops"):
+        assert not llm._claude_on(name)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    assert not llm._claude_on("design")
