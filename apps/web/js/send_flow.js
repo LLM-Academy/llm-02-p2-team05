@@ -3,13 +3,14 @@
 // 안경원 웹의 안경원(send: true)에는 proposals 표로 바로 보내고, 다른 판매처는 글과 파일을 받아 대표님이 직접 보냅니다.
 const SF_STEPS = ["보낼 제품", "판매처 고르기", "보낼 메일 확인", "보내기"];
 const SF_MAX = 600; // proposals.message의 글자 수
-let sfBusy = false, buyerBack = false; // buyerBack: 보내기에서 "받는 분 화면"을 연 상태
-const sfNew = (goods = [], at = 1) => ({ at, goods: goods.map(mlId), cat: true, shops: {}, text: {}, cur: "", one: at > 1, sent: false, bad: {} });
+let sfBusy = false, buyerBack = ""; // buyerBack: "받는 분 화면"을 연 자리 ("send" 보내기, "ready" 승인한 뒤). 돌아가기가 그리로 갑니다
+const sfNew = (goods = [], at = 1, way = "") => ({ at, way, goods: goods.map(mlId), cat: true, shops: {}, text: {}, cur: "", one: at > 1, sent: false, bad: {} }); // way: "web" 안경원 웹으로만, "mail" 메일로만, "" 둘 다
 const sfReady = () => goodsList().map(([p]) => p).filter((p) => kvOks(p).length);
 const sfItem = (id) => DB.items.find((p) => p.id === id);
 const sfGoods = () => DB.send.goods.map(sfItem);
-function sfStart(goods = [], at = 1) { DB.send = sfNew(goods, at); look("send"); }
-function sfOne(p = S) { sfStart([p], 2); }
+function sfStart(goods = [], at = 1, way = "") { DB.send = sfNew(goods, at, way); look("send"); }
+function sfOne(p = S, way = "") { sfStart([p], 2, way); }
+const sfNow = (x) => x.send && DB.send.way !== "mail"; // 안경원 웹 '받은 제안'으로 바로 올리는 곳. 메일로만 보내기를 고르면 안경원도 메일로 보냅니다
 function sfOpen() { if (DB.send && !DB.send.sent && DB.send.goods.length) look("send"); else sfStart(); } // 준비하던 것이 있으면 이어서
 
 /* 보낸 기록: 이 브라우저에 남긴 것(DB.sent)과 안경원 웹에 올라간 것(MK.sent) */
@@ -48,11 +49,11 @@ function sfFirst(x) {
 const sfText = (x) => sfOwn(x)?.v ?? sfFirst(x);
 // 안경원 웹으로 보낼 수 없는 까닭. 없으면 ""
 function sfWrong(x) {
-  if (!x.send) return "";
+  if (!sfNow(x)) return "";
   const n = sfText(x).trim().length;
   return !DB.site.name ? "안경원이 누가 보냈는지 알 수 있게 브랜드 이름을 먼저 적어 주세요." : !n ? "보낼 글을 적어 주세요." : n > SF_MAX ? `글은 ${SF_MAX}자까지 보낼 수 있습니다. 지금은 ${n}자입니다.` : "";
 }
-const sfWith = (x) => (x.send ? (sfFor(x).some((p) => !p.photo) ? "글과 상세페이지 링크" : "글") : [`${kvName(x.kind)}용 상세페이지 ${sfFor(x).length}장`, sfCat(x) && "카탈로그 1권"].filter(Boolean).join(", "));
+const sfWith = (x) => (sfNow(x) ? (sfFor(x).some((p) => !p.photo) ? "글과 상세페이지 링크" : "글") : [`${kvName(x.kind)}용 상세페이지 ${sfFor(x).length}장`, sfCat(x) && "카탈로그 1권"].filter(Boolean).join(", "));
 function sfAI(id) { // 제품 하나를 보낼 때만. 매장 이름은 보내지 않고 어떤 곳인지만 알려 줍니다
   const x = sfPicked().find((y) => y.id === id), d = DB.send, p = x && sfFor(x)[0];
   if (!p || AI.busy.msg) return;
@@ -61,6 +62,41 @@ function sfAI(id) { // 제품 하나를 보낼 때만. 매장 이름은 보내�
   return withAI("msg", async () => {
     const out = await callAI("message", body);
     d.text[id] = { key, v: out.body, check: { dropped: out.dropped || [], checked: out.checked !== false } };
+  });
+}
+
+/* 안경원마다 다른 문단: 그 안경원이 도매몰에 적어 둔 정보와 안경이 맞은 까닭을 읽어 "이 점에 우리가 이렇게 도울 수 있다"를 씁니다.
+   처음에는 AI 없이 규칙으로 쓰고, 'AI로 이 안경원에 맞춰 쓰기'를 누르면 AI 문단으로 바꿉니다. 안경원이 적지 않은 것은 쓰지 않습니다. */
+const sfMine = {}; // 판매처마다 AI가 쓴 문단 {key, v}
+const josa = (w, a, b) => (/[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b);
+const sfFitOwn = (x) => (sfMine[x.id]?.key === sfKey(x) ? sfMine[x.id].v : "");
+function sfFitText(x) {
+  const ps = sfFor(x), no = (t) => String(t || "").trim().replace(/[.。]+$/, ""), ages = labels(TARGETS, x.ages || []), price = labels(PRICES, [x.price || []].flat());
+  const know = [ages && `${ages} 손님`, price && `가격대 ${price}`, x.send && x.first && x.first !== "모름" && `${x.first} 취향`].filter(Boolean);
+  const wants = (typeof wantWords === "function" ? wantWords(x.want) : "").split(", ").filter(Boolean), key = wants.filter((w) => /^(소재|무게|최소 주문|납기|샘플)/.test(w)), ask = (key.length ? key : wants).slice(0, 3).join(", ");
+  const fit = (p) => { // 맞은 까닭: 조건 이름이 길게 이어진 것은 앞의 셋만. 서버가 쓴 문장은 그대로
+    const w = no(x.fits.find((f) => f.p === p)?.why), names = w.replace(/\s*맞음$/, "").split(", ");
+    return w ? (/맞음$/.test(w) && names.length > 1 ? `${names.slice(0, 3).join(", ")}${names.length > 3 ? " 등" : ""} 조건이 맞습니다` : w) : "";
+  };
+  const l1 = know.length ? `${x.name}의 매장 정보에서 ${know.join(", ")}${josa(know[know.length - 1], "을", "를")} 확인했습니다.` : `${x.name}에 어울릴 만한 제품을 골라 연락드렸습니다.`;
+  const nm = (p) => `'${nameOf(p)}'`, one = ps.length === 1;
+  const l2 = one ? `그래서 저희 ${nm(ps[0])}${josa(nameOf(ps[0]), "을", "를")} 골랐습니다.${fit(ps[0]) ? ` ${fit(ps[0])}.` : ""}` : `그래서 저희 제품 중 ${ps.length}가지를 골랐습니다.\n${ps.map((p) => `· ${nameOf(p)}${fit(p) ? `: ${fit(p)}` : ""}`).join("\n")}`;
+  const l3 = `매장에서 손님께 바로 보여 드릴 수 있게 상세페이지와 카탈로그를 함께 드립니다.${ask ? ` 적어 두신 ${ask} 조건에 맞는 제품은 더 추려서 보내 드리겠습니다.` : ""}`;
+  return [l1, l2, l3].join("\n");
+}
+const sfFitHTML = (x) => esc(sfFitOwn(x) || sfFitText(x)).replace(/\n/g, "<br>");
+function sfAIFit(id) {
+  const x = sfPicked().find((y) => y.id === id), d = DB.send, ps = x ? sfFor(x) : [];
+  if (!ps.length || AI.busy.msg) return;
+  const key = sfKey(x), facts = {};
+  ps.forEach((p, i) => Object.entries(aiFacts(p)).forEach(([k, v]) => { facts[ps.length > 1 ? `제품${i + 1} ${k}` : k] = v; }));
+  const why = ps.map((p) => `${ps.length > 1 ? `${nameOf(p)}: ` : ""}${x.fits.find((f) => f.p === p)?.why || ""}`).filter((t) => t.replace(/^.*: /, "")).join(" / ");
+  const put = { 종류: x.send ? "안경원" : x.what, 가격대: labels(PRICES, [x.price || []].flat()), 주손님: labels(TARGETS, x.ages || []), 취향: x.send && x.first !== "모름" ? x.first : "", 찾는안경: typeof wantWords === "function" ? wantWords(x.want) : "", 맞은까닭: why, 형식: "메일 안경원 맞춤 문단", 언어: "한국어" };
+  const shop = { ...withVer(ps[0], x.kind, shopFacts), ...Object.fromEntries(Object.entries(put).filter(([, y]) => y)) };
+  return withAI("msg", async () => {
+    const out = await callAI("message", { facts, shop });
+    sfMine[id] = { key, v: out.body };
+    delete sfMailEdit[id]; // 고친 본문이 있으면 새 문단이 안 보이므로 처음 본문으로
   });
 }
 
@@ -108,6 +144,7 @@ function sfMailFirst(x) {
   const pic = (p) => abs(withVer(p, x.kind, () => S.photo || sampleOf()));
   const btn = (href, t, inv) => `<a href="${e(href)}" style="display:inline-block;padding:11px 20px;background:${inv ? L.key : "#1f1f1f"};color:${inv ? L.keyInk : "#ffffff"};text-decoration:none;border-radius:4px;font-weight:700;font-size:15px">${t}</a>`;
   const specs = (p) => CAT_FACTS.filter(([k]) => cat.facts.includes(k) && !["moq", "lead", "sample"].includes(k)).map(([k, t]) => [t, catFact(p, k)]).filter(([, v]) => v); // 카탈로그 "보여 줄 정보"에서 고른 칸. 최소 주문·납기·샘플은 거래 조건 칸에
+  const mallOn = (p) => x.kind === "optician" && withProduct(p, () => mlState(p)) === "live"; // 도매몰에 올라가 있는 제품만 도매몰 링크를 겁니다
   const card = (p, i) => {
     const link = shortLink(withVer(p, x.kind, sfMailLink)) || book, src = pic(p), line = (cat.lines[p.id] || "").trim();
     const img = `<td width="50%" style="width:50%;padding:12px;vertical-align:middle">${src ? `<a href="${e(link)}"><img src="${e(src)}" alt="${e(nameOf(p))} 사진" width="264" style="display:block;width:100%;max-width:264px;height:auto;border-radius:6px;border:0"></a>` : ""}</td>`;
@@ -116,7 +153,7 @@ function sfMailFirst(x) {
       <p style="margin:0 0 8px;font-size:20px;font-weight:700;line-height:1.35">${e(nameOf(p))}</p>
       ${line ? `<p style="margin:0 0 10px;font-size:15px;line-height:1.6">${e(line)}</p>` : ""}
       <table data-kv role="presentation" style="border-collapse:collapse;margin:0 0 14px;font-size:14px;line-height:1.6">${specs(p).map(([k, v]) => `<tr><td style="padding:1px 10px 1px 0;color:#7a746c;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:1px 0">${e(v)}</td></tr>`).join("")}</table>
-      ${btn(link, "상세페이지 보기 →")}</td>`;
+      ${btn(link, "상세페이지 보기 →")}${mallOn(p) ? `<p style="margin:10px 0 0;font-size:14px"><a href="${e(`${MALL_SITE}#item/${mlId(p)}`)}" style="color:#5c5852">도매몰에서도 보기</a></p>` : ""}</td>`;
     return `<tr><td style="padding:10px 12px;border-top:1px solid #e6e2dc"><table role="presentation" width="100%" style="border-collapse:collapse"><tr>${i % 2 ? txt + img : img + txt}</tr></table></td></tr>`;
   };
   const cover = ps.find((p) => p.id === cat.cover) || ps[0], coverSrc = cover && pic(cover);
@@ -125,11 +162,12 @@ function sfMailFirst(x) {
   const reach = [c.person && `담당 ${e(c.person)}`, c.phone && `전화 ${e(c.phone)}`, c.email && `메일 <a href="mailto:${e(c.email)}" style="color:${L.ink}">${e(c.email)}</a>`].filter(Boolean).join(" &nbsp;|&nbsp; ");
   const P = (t, more = "") => `<p style="margin:0 0 14px;${font}font-size:15px;line-height:1.7;color:#1f1f1f${more}">${t}</p>`;
   return `${P(`${e(x.name)} ${x.send ? "사장님" : "담당자님"}, 안녕하세요.<br>${who}${why}`)}
+${P(sfFitHTML(x))}
 ${P(mall ? `${e(x.name)}에 입점을 제안드리고 싶어 연락드렸습니다. 소개드리고 싶은 제품을 아래 카탈로그로 정리했습니다.` : `사장님 매장 손님들께 잘 맞을 만한 안경테를 ${ps.length > 1 ? `${ps.length}가지 ` : ""}골라, 아래에 카탈로그로 정리했습니다.`)}
 <table role="presentation" width="600" style="width:100%;max-width:600px;border-collapse:collapse;border:1px solid #e6e2dc;background:#ffffff;${font}">
 ${coverSrc ? `<tr><td style="padding:0"><a href="${e(book)}"><img src="${e(coverSrc)}" alt="${e(brand)} 카탈로그 표지" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>` : ""}
 <tr><td style="padding:26px 28px 24px;background:${L.bg};color:${L.ink}">
-  <p style="margin:0 0 6px;font-size:13px;letter-spacing:2px;color:${L.soft}">CATALOG${/\d{4}/.test(y) ? ` · SINCE ${y.match(/\d{4}/)[0]}` : ""}</p>
+  <p style="margin:0 0 6px;font-size:13px;letter-spacing:2px;color:${L.soft}">카탈로그${/\d{4}/.test(y) ? ` · ${y.match(/\d{4}/)[0]}년부터` : ""}</p>
   <p style="margin:0 0 8px;font-size:30px;font-weight:800;line-height:1.2">${e(brand)}</p>
   ${motto ? `<p style="margin:0 0 16px;font-size:17px;line-height:1.5">${e(motto)}</p>` : ""}
   <p data-noplain style="margin:0"><span style="display:inline-block;padding:5px 14px;border-radius:20px;background:${L.key};color:${L.keyInk};font-size:13px;font-weight:700">사진이나 단추를 누르면 상세페이지로 바로 연결됩니다</span></p></td></tr>
@@ -171,11 +209,12 @@ function sfMail(x) {
 }
 // 오른쪽: 받는 분이 볼 메일 (제목과 본문, 고칠 수 있음)
 function sfLetterHTML(x) {
-  const id = esc(x.id), own = sfMailEdit[x.id]?.key === sfMailKey(x), m = sfMail(x), c = sfContact();
+  const id = esc(x.id), own = sfMailEdit[x.id]?.key === sfMailKey(x) || !!sfFitOwn(x), m = sfMail(x), c = sfContact();
   const miss = [!c.phone && "연락처", !c.person && "담당자 이름"].filter(Boolean);
   return `<div class="pt-mail"><p class="pt-to"><span>제목</span><span class="pt-subj">${esc(m.subject)}</span></p>
-    <div class="pt-to"><span id="sf-mail-l">본문 <small>받는 분이 보는 모양입니다. 눌러서 고칠 수 있습니다. 카탈로그 부분은 카탈로그 설정을 따릅니다.</small></span><div id="sf-mail" class="pt-letter" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="sf-mail-l" data-id="${id}">${m.html}</div></div>
-    <p class="pt-mail-in"><button type="button" class="link" data-sf="mail-reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button><button type="button" class="link" data-look="cata">카탈로그 고치기</button></p>
+    <div class="pt-to"><span id="sf-mail-l">본문 <small>눌러서 고칠 수 있습니다</small></span><div id="sf-mail" class="pt-letter" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="sf-mail-l" data-id="${id}">${m.html}</div></div>
+    ${AI.busy.msg ? busyHTML("AI가 이 안경원에 맞춰 쓰고 있습니다.") : ""}${sfNow(x) ? "" : errHTML("msg")}
+    <p class="pt-mail-in">${AI.text && !AI.busy.msg ? `<button type="button" class="link" data-sf="fit" data-v="${id}">AI로 이 안경원에 맞춰 쓰기</button>` : ""}<button type="button" class="link" data-sf="mail-reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button><button type="button" class="link" data-look="cata">카탈로그 고치기</button></p>
     ${miss.length ? `<p class="pt-mail-in caution">서명에 ${miss.join("과 ")}이 없습니다. <button type="button" class="link" data-do="biz">업체 정보</button>에 적으면 들어갑니다.</p>` : ""}</div>`;
 }
 // 왼쪽: 받는 사람, 보내기 단추, 첨부 파일
@@ -183,17 +222,17 @@ function sfSendHTML(x, files) {
   const id = esc(x.id), said = sfMailSaid[x.id];
   gmailLoad();
   const btn = (w, cls, t) => `<button type="button" class="${cls}" data-sf="mail" data-v="${id}" data-w="${w}">${t}</button>`;
-  return `<h2>${x.send ? "메일로도 보내기" : "메일 보내기"}</h2>${x.send ? "<p class=\"pt-mail-in\">도매몰 '받은 제안'은 다음 화면에서 보냅니다. 사장님 메일로도 보낼 수 있습니다.</p>" : ""}
+  return `<h2>메일 보내기</h2>
     <label class="pt-to"><span>받는 사람</span><input id="sf-to" data-id="${id}" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="판매처 메일 주소" value="${esc(sfRcpt(x))}"></label>
-    <p class="pt-mail-in pt-from">${sfRcptFrom(x) ? `${sfRcptFrom(x)}를 넣었습니다. 고치면 다음에도 이 주소가 들어갑니다.` : x.send ? "안경원 메일 주소는 도매몰에 공개되지 않습니다. 알고 계시면 적어 주세요. 한 번 적으면 다음부터 들어갑니다." : "이 판매처의 메일 주소가 아직 없습니다. 적어 두면 다음부터 들어갑니다."}</p>
+    ${sfRcptFrom(x) ? "" : `<p class="pt-mail-in pt-from">${x.send ? "안경원 메일 주소는 도매몰에 공개되지 않습니다. 아시면 적어 주세요." : "메일 주소를 적어 주세요."}</p>`}
     ${sfMailBad[x.id] ? `<p class="error" role="alert">${esc(sfMailBad[x.id])}</p>` : ""}
     ${said?.draft !== undefined ? `<div class="pt-ok" role="status"><p>Gmail 임시보관함에 만들었습니다${said.who ? ` (${esc(said.who)})` : ""}. 열어서 확인한 뒤 보내기를 눌러 주세요.</p><p class="acts"><a class="main" href="${esc(gmailOpenURL(said))}" target="_blank" rel="noopener">Gmail에서 열기</a></p></div>`
       : said ? `<p class="pt-ok" role="status">${esc(said)}</p>` : ""}
     ${gmailOn() ? `<div class="pt-gmail"><p class="acts"><button type="button" class="main" data-sf="gmail-draft" data-v="${id}"${gm.busy ? " disabled" : ""}>${gm.busy === x.id ? "Gmail에 만드는 중" : "Gmail 임시보관함에 바로 만들기"}</button></p>
-      <p class="pt-tip">오른쪽 모양 그대로(사진·링크 단추) 대표님 Gmail 임시보관함에 메일이 만들어집니다. 처음 한 번 Google 로그인과 허락 창이 뜹니다. 보내기는 Gmail에서 직접 누릅니다.</p></div>` : ""}
+</div>` : ""}
     <p class="acts">${btn("gmail", gmailOn() ? "sub" : "main", "Gmail로 열기")}${btn("app", "sub", "메일 앱으로 열기")}</p>
-    <p class="pt-tip">받는 사람·제목·본문 글이 들어간 메일 창이 열립니다. 사진과 단추가 든 본문은 클립보드에 복사해 두니, 메일 창 본문을 모두 지우고(Ctrl+A) 붙여 넣으면(Ctrl+V) 오른쪽 모양 그대로 들어갑니다. Gmail은 로그인하지 않았으면 Google 로그인부터 나옵니다. 저절로 보내지지는 않습니다.</p>
-    ${files ? `<h2 class="pt-att">첨부 파일</h2><p class="pt-tip">메일 창에서 클립 단추로 붙여 주세요. 먼저 'PDF 받기'로 저장합니다 (인쇄 창에서 'PDF로 저장'). 메일 창에는 파일을 자동으로 붙일 수 없습니다.</p><ul>${files}</ul>` : ""}`;
+    <p class="pt-tip">메일 창이 열리면 본문을 모두 지우고(Ctrl+A) 붙여 넣어(Ctrl+V) 주세요. 사진과 단추가 든 본문을 복사해 둡니다.</p>
+    ${files ? `<h2 class="pt-att">첨부 파일</h2><ul>${files}</ul>` : ""}`;
 }
 async function sfOpenMail(id, where) {
   const x = sfPicked().find((y) => y.id === id);
@@ -368,30 +407,31 @@ function sfFileHTML(p, k, att) { // PDF, 링크, QR. att: 메일 첨부 칸이�
 function sfStep3() {
   const d = DB.send, list = sfPicked(), x = list.find((y) => y.id === d.cur) || list[0], ps = sfFor(x), id = esc(x.id), text = sfText(x), own = sfOwn(x), bad = list.filter(sfWrong);
   const edits = AI.busy.msg ? "" : `<button type="button" class="link" data-sf="reset" data-v="${id}"${own ? "" : " hidden"}>처음 글로 되돌리기</button>${AI.text && ps.length === 1 ? `<button type="button" class="link" data-ai="msg:${id}">AI로 다시 쓰기</button>` : ""}`;
-  const how = x.send ? `안경원 웹의 '받은 제안'에 글${ps.some((p) => !p.photo) ? "과 상세페이지 링크가" : "이"} 올라갑니다.${ps.length > 1 ? " 제품마다 한 건씩 올라가고 글은 같습니다." : ""}${ps.some((p) => p.photo) ? " 직접 올린 정면 사진은 보낼 때 저장소에 올려 링크에 담깁니다." : ""}`
-    : "";
+  const web = sfNow(x), way = d.way, only = web && way === "web"; // only: 안경원 웹으로만 (메일 칸 없음)
+  const how = web ? `'받은 제안'에 글${ps.some((p) => !p.photo) ? "과 상세페이지 링크가" : "이"} 올라갑니다.${ps.length > 1 ? " 제품마다 한 건씩, 글은 같습니다." : ""}` : "";
   const tabs = list.length > 1 ? `<div class="pt-tabs sf-tabs" role="group" aria-label="판매처">${list.map((y) => `<button type="button" class="pt-tab" data-sf="cur" data-v="${esc(y.id)}" aria-pressed="${y === x}"><b>${esc(y.name)}</b><small>제품 ${sfFor(y).length}개</small></button>`).join("")}</div>` : "";
   const files = ps.map((p) => `<li><div class="pt-thumb" inert aria-hidden="true"><div>${withVer(p, x.kind, () => viewHTML("page"))}</div></div><div><h3>${esc(nameOf(p))}</h3><p>${kvName(x.kind)}용 상세페이지</p>${sfFileHTML(p, x.kind, true)}</div></li>`).join("");
   const book = d.cat ? `<li><div class="sf-book" inert aria-hidden="true"><div class="cat-page look-${catNow().look}">${catPages()[0][2]}</div></div><div><h3>카탈로그</h3><p>고른 제품 ${d.goods.length}개를 담은 인쇄용 책자</p><p class="sf-get"><button type="button" class="link" data-sf="cat" aria-label="카탈로그 PDF 받기">PDF 받기</button></p></div></li>` : "";
-  const shop = x.send ? `<section class="pt-body pt-shop"><h2><label for="sf-text">도매몰 '받은 제안'에 올라갈 글</label><small>다음 화면에서 보냄</small></h2>
+  const shop = web && way !== "mail" ? `<section class="pt-body pt-shop"><h2><label for="sf-text">안경원 웹 '받은 제안'에 올라갈 글</label></h2>
       ${AI.busy.msg ? busyHTML("AI가 보낼 글을 쓰고 있습니다.") : `<textarea id="sf-text" data-id="${id}" rows="8">${esc(text)}</textarea>`}
-      <p class="pt-info"><span>승인한 홍보물에 있는 사실만 썼습니다. 도매가는 넣지 않습니다.</span><span id="sf-n">${text.length}자</span></p>
+      <p class="pt-info"><span></span><span id="sf-n">${text.length}자</span></p>
       ${checkNote(own?.check)}${errHTML("msg")}<p class="error" role="alert" id="sf-bad">${esc(sfWrong(x))}</p>${edits ? `<p class="acts">${edits}</p>` : ""}
       ${withVer(ps[0], x.kind, () => pitchImagesHTML(x))}<p class="pt-how">${how}</p></section>` : "";
-  return `<div class="head"><h1>보낼 메일 확인</h1></div><p class="tip">판매처마다 메일을 따로 준비했습니다. 오른쪽 메일을 읽고 고친 뒤, 왼쪽에서 보내 주세요.</p>
-    <div class="pt-grid pt-mailgrid"><aside class="pt-files pt-send" aria-label="보내기">${sfSendHTML(x, files + book)}</aside>
-    <section class="pt-main" aria-label="보낼 메일">${tabs}
-      <div class="pt-body"><h2>${esc(x.name)}에 보낼 메일<small>${forMall(x) ? "입점 제안" : "샘플 제안"}</small></h2>${sfLetterHTML(x)}</div>${shop}</section></div>
+  const ways = list.some((y) => y.send) ? `<div class="pt-tabs sf-tabs sf-way" role="group" aria-label="보내는 방법">${[["", "둘 다", "안경원 웹과 메일"], ["web", "안경원 웹으로", "받은 제안에 올립니다"], ["mail", "메일로", "메일을 따로 보냅니다"]].map(([v, t, s]) => `<button type="button" class="pt-tab" data-sf="way" data-v="${v}" aria-pressed="${(way || "") === v}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>` : "";
+  return `<div class="head"><h1>보낼 내용 확인</h1></div>${ways}
+    <div class="pt-grid pt-mailgrid${only ? " pt-one" : ""}">${only ? "" : `<aside class="pt-files pt-send" aria-label="보내기">${sfSendHTML(x, files + book)}</aside>`}
+    <section class="pt-main" aria-label="보낼 내용">${tabs}
+      ${only ? "" : `<div class="pt-body"><h2>${esc(x.name)}에 보낼 메일<small>${forMall(x) ? "입점 제안" : "샘플 제안"}</small></h2>${sfLetterHTML(x)}</div>`}${shop}</section></div>
     ${sfBar(bad.length ? `${bad.map((y) => esc(y.name)).join(", ")}: 보내기 전에 고쳐 주세요.` : "다음 화면에서 한 번 더 확인하고 보냅니다.", 2, sfTo(4, "보내기 전 확인", true))}`;
 }
 /* 4. 보내기 */
 function sfStep4() {
-  const d = DB.send, list = sfPicked(), now = list.filter((x) => x.send), own = list.filter((x) => !x.send);
+  const d = DB.send, list = sfPicked(), now = list.filter(sfNow), own = list.filter((x) => !sfNow(x));
   const left = now.filter((x) => sfFor(x).some((p) => !sfGot(x, p))), bad = left.filter(sfWrong), noName = now.length && !DB.site.name && !d.sent;
   const state = (x) => { const ok = !left.includes(x); return `<span class="state${ok ? " share" : ""}">${ok ? "보냄" : sfBusy ? "보내는 중" : "보내기 전"}</span>`; };
   const row = (x) => {
     const err = d.bad[x.id] || (!d.sent && !noName && left.includes(x) ? sfWrong(x) : "");
-    return `<li><div><b>${esc(x.name)}</b><small>${esc(x.what)}</small></div><div><span>${sfFor(x).map((p) => esc(nameOf(p))).join(", ")}</span><small>${sfWith(x)}</small>${err ? `<p class="error" role="alert">${esc(err)}</p>` : ""}</div>${x.send ? `<span class="sf-own">${state(x)}<button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button></span>` : `<span class="sf-own"><button type="button" class="sub" data-sf="copy" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 글 복사하기">글 복사하기</button><button type="button" class="sub" data-sf="files" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 링크와 PDF 받기">PDF·링크 받기</button><button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button></span>`}</li>`;
+    return `<li><div><b>${esc(x.name)}</b><small>${esc(x.what)}</small></div><div><span>${sfFor(x).map((p) => esc(nameOf(p))).join(", ")}</span><small>${sfWith(x)}</small>${err ? `<p class="error" role="alert">${esc(err)}</p>` : ""}</div>${sfNow(x) ? `<span class="sf-own">${state(x)}${d.way === "web" ? "" : `<button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button>`}</span>` : `<span class="sf-own">${x.send ? "" : `<button type="button" class="sub" data-sf="copy" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 글 복사하기">글 복사하기</button><button type="button" class="sub" data-sf="files" data-v="${esc(x.id)}" aria-label="${esc(x.name)} 링크와 PDF 받기">PDF·링크 받기</button>`}<button type="button" class="sub" data-sf="mail" data-v="${esc(x.id)}" data-w="app" aria-label="${esc(x.name)} 메일 쓰기">메일 쓰기</button></span>`}</li>`;
   };
   const part = (t, why, l) => (l.length ? `<section class="sf-part"><h2>${t}</h2><p>${why}</p><ul class="sf-last">${l.map(row).join("")}</ul></section>` : "");
   const checksOf = new Map(list.flatMap((x) => sfFor(x).map((p) => [p, withVer(p, x.kind, () => warnHTML(p))])));
@@ -447,11 +487,11 @@ const sfLink = () => { const t = S.photo && !sharePathOf(S) ? "" : shareLink(); 
 async function sfSend() {
   const d = DB.send, db = DB, me = USER?.id, list = sfPicked(), todo = (x) => sfFor(x).filter((p) => !sfGot(x, p));
   if (sfBusy || d.sent || list.some((x) => todo(x).length && sfWrong(x))) return;
-  const entry = (x, ps) => ({ shop: x.id, name: x.name, kind: x.kind, goods: ps.map((p) => ({ id: p.id, name: nameOf(p) })), files: sfWith(x), day: new Date().toISOString(), send: !!x.send });
+  const entry = (x, ps) => ({ shop: x.id, name: x.name, kind: x.kind, goods: ps.map((p) => ({ id: p.id, name: nameOf(p) })), files: sfWith(x), day: new Date().toISOString(), send: !!sfNow(x) });
   // 누른 때의 내용을 보냅니다. 기다리는 동안 화면을 옮겨도 달라지지 않습니다
-  for (const x of list) if (x.send) for (const p of todo(x)) await sharePhoto(p); // 직접 올린 사진을 먼저 올려 링크에 담음
-  const jobs = list.filter((x) => x.send && todo(x).length).map((x) => ({ x, message: sfText(x).trim(), log: entry(x, []), goods: todo(x).map((p) => [p, withVer(p, x.kind, sfLink)]) }));
-  const own = list.filter((x) => !x.send).map((x) => entry(x, sfFor(x)));
+  for (const x of list) if (sfNow(x)) for (const p of todo(x)) await sharePhoto(p); // 직접 올린 사진을 먼저 올려 링크에 담음
+  const jobs = list.filter((x) => sfNow(x) && todo(x).length).map((x) => ({ x, message: sfText(x).trim(), log: entry(x, []), goods: todo(x).map((p) => [p, withVer(p, x.kind, sfLink)]) }));
+  const own = list.filter((x) => !sfNow(x)).map((x) => entry(x, sfFor(x)));
   let again = false;
   sfBusy = true; d.bad = {}; render();
   for (const { x, message, log, goods } of jobs) {
@@ -493,20 +533,21 @@ function sentHTML() {
     ${list.length ? `<ul class="sf-last">${list.map(sentRow).join("")}</ul>` : `<div class="empty"><h2>아직 보낸 곳이 없습니다</h2><p>상세페이지를 승인하면 판매처에 보낼 수 있습니다.</p></div>`}</div>`;
 }
 
-/* 승인한 바로 뒤: 도매몰에 올리기 → 제품 홍보(안경원에 보내기) → 다른 제품도 만들기 */
+/* 승인한 바로 뒤: 결과를 먼저 보여 주고, 보내기·고치기를 고릅니다 */
 function readyHTML() {
-  const n = sfReady().length, i = DB.items.indexOf(S), wait = kvMade(S).filter((k) => !kvOk(S, k)), more = KINDS.filter(([k]) => !kvHas(S, k)).map(([, t]) => t);
-  const card = (t, x, btn) => `<li><h2>${t}</h2><p>${x}</p>${btn}</li>`;
-  return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} 상세페이지를 승인했습니다</h1></div><p class="tip">이어서 할 일을 골라 주세요.</p>
-    <p class="kv-chips">${kvMade(S).map((k) => kvChip(S, k)).join("")}</p><ul class="sf-next">
-      ${wait.length ? card(`${kvName(wait[0])}용도 확인하기`, "같이 만든 상세페이지가 승인을 기다립니다.", `<button type="button" class="main" data-kv="${i}:${wait[0]}">보고 승인하기</button>`) : ""}
-      ${card("도매몰 올리기", "만든 상세페이지로 안경원 도매몰에 올립니다. 안경원이 보고 샘플을 문의합니다.", `<button type="button" class="${wait.length ? "sub" : "main"}" data-look="mall">도매몰 올리기</button>`)}
-      ${card("제품 홍보", "이 제품에 맞는 안경원을 골라 상세페이지를 보냅니다.", `<p class="acts"><button type="button" class="sub" data-sf="one">안경원에 보내기</button>${n > 1 ? `<button type="button" class="link" data-sf="many">승인한 제품 ${n}개 함께 보내기</button>` : ""}</p>`)}
-      ${card("다른 제품도 만들기", "다음 제품을 등록하고 상세페이지를 만듭니다.", `<button type="button" class="sub" data-do="new">새 제품 등록</button>`)}</ul></div>`;
+  const n = sfReady().length, i = DB.items.indexOf(S), wait = kvMade(S).filter((k) => !kvOk(S, k));
+  const go = (w, t, cls) => `<button type="button" class="${cls}" data-sf="one" data-way="${w}">${t}</button>`;
+  return `<div class="wide sf"><div class="head"><h1>${esc(nameOf(S))} 상세페이지를 승인했습니다</h1></div>
+    <p class="kv-chips">${kvMade(S).map((k) => kvChip(S, k)).join("")}</p>
+    <div class="approve"><div class="mini" inert aria-hidden="true"><div>${viewHTML("page")}</div></div><div>
+      <h2>이대로 보낼까요?</h2>
+      <p class="acts">${go("web", "안경원 웹으로 보내기", "main")}${go("mail", "메일로 보내기", "main")}</p>
+      <p class="acts"><button type="button" class="sub" data-sf="see" data-i="${i}" data-v="${S.kind}" data-back="ready">결과 보기</button><button type="button" class="sub" data-do="page">수정하기</button>${n > 1 ? `<button type="button" class="sub" data-sf="many">승인한 제품 ${n}개 한 번에 보내기</button>` : ""}</p>
+      <p class="acts">${wait.length ? `<button type="button" class="link" data-kv="${i}:${wait[0]}">${kvName(wait[0])}용도 승인하기</button>` : ""}<button type="button" class="link" data-look="mall">도매몰에 올리기</button><button type="button" class="link" data-do="new">새 제품 등록</button></p></div></div></div>`;
 }
 
 /* 파일 받기. 인쇄 창에서 PDF로 저장합니다 */
-function sfSee(p, k) { DB.at = DB.items.indexOf(p); S = p; kvUse(p, k); buyerBack = true; go("buyer"); }
+function sfSee(p, k, back = "send") { DB.at = DB.items.indexOf(p); S = p; kvUse(p, k); buyerBack = back; go("buyer"); }
 function sfPrint(p, k) {
   sfSee(p, k);
   addEventListener("afterprint", () => act("buyer-back"), { once: true });
@@ -522,23 +563,25 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-sf]");
   if (!b || b.disabled) return;
   const { sf, v, i } = b.dataset, p = DB.items[Number(i)];
-  if (sf === "one") return sfOne();
+  if (sf === "one") return sfOne(S, b.dataset.way || "");
   if (sf === "many") return sfStart([S]);
   if (sf === "new") return sfStart();
   if (sf === "copy") return copy(sfText(sfPicked().find((x) => x.id === v)), b);
   if (sf === "link") return copy(withVer(p, v, shareLink), b);
-  if (sf === "see") return sfSee(p, v);
+  if (sf === "see") return sfSee(p, v, b.dataset.back || "send");
   if (sf === "pdf") return sfPrint(p, v);
   if (sf === "cat") return sfPrintCat();
   if (sf === "send") return sfSend();
   if (sf === "mail") return sfOpenMail(v, b.dataset.w);
   if (sf === "gmail-draft") return gmailDraft(v);
-  if (sf === "mail-reset") { delete sfMailEdit[v]; return render(); }
+  if (sf === "mail-reset") { delete sfMailEdit[v]; delete sfMine[v]; return render(); }
+  if (sf === "fit") return sfAIFit(v);
   const d = DB.send;
   if (sf === "reset") { delete d.text[v]; return render(); }
   if (sf === "cur") { d.cur = v; AI.err.msg = ""; render(); return document.querySelector(`[data-sf="cur"][data-v="${CSS.escape(v)}"]`)?.focus(); }
   if (sf === "files") { d.cur = v; d.at = 3; }
   if (sf === "at") { d.at = Number(v); d.bad = {}; }
+  if (sf === "way") d.way = v;
   look("send");
 });
 document.addEventListener("change", (e) => {
