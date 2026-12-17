@@ -438,3 +438,4 @@
 | 2026-12-17 | `so-jung0729` | docs/README: ai_calls_v16 적용 완료 표시 | [#460](https://github.com/LLM-Academy/llm-02-p2-team05/pull/460) | [20261217_readme_ai_calls_v16.md](conversations/20261217_readme_ai_calls_v16.md) |
 | 2026-12-17 | `seongjihan-19` | fix/optical: 추천 이유를 매장 정보 기반 문구로 바꿈 | [#461](https://github.com/LLM-Academy/llm-02-p2-team05/pull/461) | [20261217_optical_reason_display.md](conversations/20261217_optical_reason_display.md) |
 | 2026-12-17 | `seongjihan-19` | fix/optical: 제품·브랜드 추천 이유는 AI 결과가 있을 때만 표시 | [#462](https://github.com/LLM-Academy/llm-02-p2-team05/pull/462) | [20261217_optical_reason_ai_only.md](conversations/20261217_optical_reason_ai_only.md) |
+| 2026-12-17 | `seongjihan-19` | feat/optical: 한눈에 비교 후보를 팝업에서 4개 고르기 | [#463](https://github.com/LLM-Academy/llm-02-p2-team05/pull/463) | [20261217_optical_candidate_pick.md](conversations/20261217_optical_candidate_pick.md) |
