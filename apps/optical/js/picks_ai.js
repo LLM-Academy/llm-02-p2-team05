@@ -76,7 +76,7 @@ function cardPicksHTML() {
   const wants = cpWants(), by = (id) => CP.rows.filter((r) => r.want_id === id);
   const body = wants.map((w) => {
     const rows = by(w.id).filter((r) => r.product_id && ITEMS.some((x) => x.id === r.product_id)), none = by(w.id).find((r) => !r.product_id)?.none_reason;
-    return `<li class="cp-want"><h3>${esc(w.label || "찾는 안경")}</h3>${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
+    return `<li class="cp-want">${w.label && w.label !== "매장 전체" ? `<h3>${esc(w.label)}</h3>` : ""}${rows.length ? `<ul class="cp-items">${bpSort(rows).map((r) => { const x = ITEMS.find((i) => i.id === r.product_id);
       return `<li><a href="#item/${esc(x.id)}">${art(x)}<b>${esc(x.name)}</b></a>${criteriaTag(r.evidence)}</li>`; }).join("")}</ul>`
       : `<p class="w-note">${esc(none || "이 카드에 맞는 안경이 아직 없습니다.")}</p>`}</li>`;
   }).join("");
