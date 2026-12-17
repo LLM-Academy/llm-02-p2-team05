@@ -434,3 +434,4 @@
 | 2026-12-17 | `so-jung0729` | fix/관리자: 점검 기준 T11~T20 추가와 점검 끝내기·종합 검토·UI 평가 화면 | [#456](https://github.com/LLM-Academy/llm-02-p2-team05/pull/456) | [20261217_admin_check_tracks.md](conversations/20261217_admin_check_tracks.md) |
 | 2026-12-17 | `so-jung0729` | fix/웹: 등록→상세→카탈로그→매칭→보내기 이동 연결과 그룹 화면 서버 연결 | [#458](https://github.com/LLM-Academy/llm-02-p2-team05/pull/458) | [20261217_web_flow_groups.md](conversations/20261217_web_flow_groups.md) |
 | 2026-12-17 | `so-jung0729` | fix/서버: 소개글 AI 스타일 한도를 선택지 수(5개)에 맞춤 | [#457](https://github.com/LLM-Academy/llm-02-p2-team05/pull/457) | [20261217_server_intro_style_limit.md](conversations/20261217_server_intro_style_limit.md) |
+| 2026-12-17 | `so-jung0729` | fix/안경원: 카드 문의가 보낸 문의에 보이게 하고 대화 진입·매장 저장 끊김 고침 | [#459](https://github.com/LLM-Academy/llm-02-p2-team05/pull/459) | [20261217_optical_ask_inbox_save.md](conversations/20261217_optical_ask_inbox_save.md) |
