@@ -262,7 +262,7 @@ async function introStart() {
     const r = await aiCall("intro_draft", { area: String(fd.get("area") || "").slice(0, 60), ages: fd.getAll("ages"), price: String(fd.get("price") || ""), style: fd.getAll("style"),
       vibe: vibe.slice(0, 4), wants: itemCards().filter((c) => c.status !== "off").map((c) => c.label).slice(0, 6) });
     AI.intro = r.out?.intro || "";
-  } catch { AI.intro = ""; }
+  } catch (e) { AI.intro = ""; AI.msg = e?.status === 422 ? "고른 항목이 너무 많거나 형식이 맞지 않아 초안을 만들지 못했습니다. 항목을 줄여서 다시 눌러 주세요." : aiWhy(e); }
   AI.busy = false; aiDraw();
 }
 

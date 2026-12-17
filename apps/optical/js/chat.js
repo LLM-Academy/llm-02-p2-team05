@@ -2,7 +2,7 @@
 // 표와 함수는 apps/server/sql/chat_v1.sql. 남이 적은 값은 모두 esc(), 홍보 HTML은 스크립트가 막힌 칸막이(sandbox) 안에서만 보입니다.
 const NO_CHAT = { state: "idle", convs: [], msgs: {}, open: "", draft: {}, err: "", busy: false, promoOpen: "", replyOpen: "" }; // state: idle, wait, ok, none(함수 없음), fail
 let CT = { ...NO_CHAT };
-const clearChat = () => { CT = { ...NO_CHAT, msgs: {}, draft: {} }; PROMO_TRIED.clear(); };
+const clearChat = () => { CT = { ...NO_CHAT, msgs: {}, draft: {} }; PROMO_TRIED.clear(); IMG_URL.clear(); };
 const chatRooms = () => (CT.state === "ok" ? CT.convs : []);
 const clockOf = (t) => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" }); };
 const sizeOf = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`);
@@ -34,6 +34,16 @@ async function loadChat(force) {
   const r = await ctCall("chat_list", {});
   if (USER?.id !== id) return;
   CT = r.error ? { ...CT, state: CHAT_MISSING.includes(r.error.code) ? "none" : "fail" } : { ...CT, state: "ok", convs: r.data || [] };
+  paintMall();
+  if (CT.state === "ok") loadRooms(force); // 보낸 문의 카드는 대화방 안에 있으므로 방마다 글을 읽어 옴
+}
+// 방마다 글을 읽음. force면 이미 읽은 방도 다시 읽음 (방금 카드를 보낸 뒤)
+async function loadRooms(force) {
+  if (demo) return;
+  const todo = CT.convs.filter((c) => force || (!CT.msgs[c.conversation_id] && !PROMO_TRIED.has(c.conversation_id)));
+  if (!todo.length) return;
+  todo.forEach((c) => PROMO_TRIED.add(c.conversation_id));
+  await Promise.all(todo.map((c) => loadRoom(c.conversation_id)));
   paintMall();
 }
 async function loadRoom(id) {
@@ -75,14 +85,7 @@ async function fileUrl(path) { // 비공개 파일은 60초짜리 링크로만 �
 }
 // 홍보 구역은 열 때 방마다 글을 읽어 옵니다 (홍보만 골라 보여 줌)
 const PROMO_TRIED = new Set(); // 한 방은 한 번만 읽어 봄 (실패해도 다시 읽지 않음. 그리기가 끝없이 되풀이되지 않게)
-async function loadPromos() {
-  if (demo) return;
-  const todo = CT.convs.filter((c) => !CT.msgs[c.conversation_id] && !PROMO_TRIED.has(c.conversation_id));
-  if (!todo.length) return;
-  todo.forEach((c) => PROMO_TRIED.add(c.conversation_id));
-  await Promise.all(todo.map((c) => loadRoom(c.conversation_id)));
-  paintMall();
-}
+const loadPromos = () => loadRooms(false);
 const promosOf = () => CT.convs.flatMap((c) => (CT.msgs[c.conversation_id] || []).filter(isPromo).map((m) => ({ ...m, room: c.conversation_id, from: c.other_name }))).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 const unreadPromos = () => promosOf().filter((m) => !m.read_at).length;
 const roomUnread = (c) => Math.max(0, (Number(c.unread) || 0) - (CT.msgs[c.conversation_id] || []).filter((m) => isPromo(m) && !m.read_at).length); // 홍보는 홍보 구역에서 셈
@@ -142,12 +145,12 @@ function bubble(m) {
   return `<li class="ct-m ${mine ? "me" : "you"}"><div class="ct-bub">${body}</div><small>${dayOf(m.created_at)} ${clockOf(m.created_at)} ${seen}</small></li>`;
 }
 function talkList() {
-  if (CT.state !== "ok") return `<p class="peek">${{ idle: "불러오는 중입니다.", wait: "불러오는 중입니다.", fail: "불러오지 못했습니다.", none: "대화 기능을 준비하고 있습니다." }[CT.state]}</p>`;
+  if (CT.state !== "ok") return `<p class="peek" role="status">${{ idle: "불러오는 중입니다.", wait: "불러오는 중입니다.", fail: `불러오지 못했습니다. <button type="button" class="back-btn" data-ct="retry">다시 시도</button>`, none: "대화 기능을 준비하고 있습니다." }[CT.state]}</p>`;
   if (!CT.convs.length) return `<p class="peek">아직 주고받은 대화가 없습니다. 안경 상세에서 문의 카드를 보내 보세요.</p>`;
   const room = CT.convs.find((c) => c.conversation_id === CT.open), msgs = room && CT.msgs[room.conversation_id];
   const list = `<ul class="ct-rooms">${CT.convs.map((c) => `<li><button type="button" class="ct-room${CT.open === c.conversation_id ? " on" : ""}" data-ct="room" data-id="${esc(c.conversation_id)}" aria-pressed="${CT.open === c.conversation_id}"><b>${esc(c.other_name || "브랜드")}</b><small>${esc(c.last_body)}</small>${roomUnread(c) ? `<em>${roomUnread(c)}<span class="sr">개 안 읽음</span></em>` : ""}</button></li>`).join("")}</ul>`;
   const talk = (msgs || []).filter((m) => !isPromo(m));
-  const thread = room ? `<section class="ct-thread" aria-label="${esc(room.other_name)}와의 대화"><h2>${esc(room.other_name)}</h2>${CT.err ? `<p class="error" role="alert">${esc(CT.err)}</p>` : ""}${msgs ? (talk.length ? `<ol class="ct-msgs">${talk.map(bubble).join("")}</ol>` : `<p class="peek">아직 주고받은 글이 없습니다.</p>`) : `<p class="peek">불러오는 중입니다.</p>`}
+  const thread = room ? `<section class="ct-thread" aria-label="${esc(room.other_name)}와의 대화"><h2>${esc(room.other_name)}</h2>${CT.err ? `<p class="error" role="alert">${esc(CT.err)}</p>` : ""}${msgs ? (talk.length ? `<ol class="ct-msgs">${talk.map(bubble).join("")}</ol>` : `<p class="peek">아직 주고받은 글이 없습니다.</p>`) : CT.err ? `<p class="peek"><button type="button" class="back-btn" data-ct="room" data-id="${esc(room.conversation_id)}">다시 시도</button></p>` : `<p class="peek">불러오는 중입니다.</p>`}
     <form class="ct-form" data-ct-form="${esc(room.conversation_id)}"><label class="sr" for="ct-text">답장</label><textarea id="ct-text" data-ct-draft="${esc(room.conversation_id)}" maxlength="4000" placeholder="브랜드에 보낼 글">${esc(CT.draft[room.conversation_id] || "")}</textarea><button type="submit" class="main"${CT.busy ? " disabled" : ""}>${CT.busy ? "보내는 중..." : "보내기"}</button></form></section>` : `<p class="peek">브랜드를 고르면 주고받은 문의와 글이 보입니다.</p>`;
   return `<div class="ct-split">${list}${thread}</div>`;
 }
@@ -163,8 +166,13 @@ function promoList() {
       ${on ? `<div class="ct-pbody"><iframe sandbox="" referrerpolicy="no-referrer" title="${esc(p.title || "홍보")}" srcdoc="${esc(p.html || "")}"></iframe><p class="acts">${link(p.catalog_link, "카탈로그 보기")}${link(p.pdf_link, "PDF 보기")}</p>${filesList(m)}</div>` : ""}</li>`;
   }).join("")}</ul>`;
 }
+const IMG_URL = new Map(); // 경로 → [링크, 만든 시각]. 60초짜리 링크라 50초만 다시 씀 (그릴 때마다 새로 받지 않게)
 async function hydrateImages() {
-  for (const img of document.querySelectorAll("img[data-ct-img]:not([src])")) { const u = await fileUrl(img.dataset.ctImg); if (u) { img.src = u; img.hidden = false; } }
+  for (const img of document.querySelectorAll("img[data-ct-img]:not([src])")) {
+    const path = img.dataset.ctImg, hit = IMG_URL.get(path);
+    const u = hit && Date.now() - hit[1] < 50000 ? hit[0] : await fileUrl(path);
+    if (u) { IMG_URL.set(path, [u, hit && hit[0] === u ? hit[1] : Date.now()]); if (img.isConnected) { img.src = u; img.hidden = false; } }
+  }
 }
 
 document.addEventListener("click", async (e) => {
@@ -172,6 +180,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const { ct, id, path, room } = b.dataset;
   if (ct === "room") openRoom(id);
+  if (ct === "retry") { CT.state = "idle"; CT.err = ""; paintMall(); loadChat(true); }
   if (ct === "qr") quoteAnswerSend(id, b.dataset.act, "");
   if (ct === "qr-open") { CT.replyOpen = id; paintMall(); }
   if (ct === "qr-close") { CT.replyOpen = ""; paintMall(); }
