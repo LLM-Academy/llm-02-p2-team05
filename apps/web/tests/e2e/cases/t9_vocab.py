@@ -1,4 +1,4 @@
-"""T9 제품군·이미지 (브랜드 웹): 도매몰에 올리는 값이 분류 값 사전(apps/web/js/vocab.js)의 값이고, 이미지에 alt가 있음.
+"""T9 제품군·이미지 (브랜드 웹): EYEON 라인업에 올리는 값이 분류 값 사전(apps/web/js/vocab.js)의 값이고, 이미지에 alt가 있음.
 깨진 이미지는 공통 실행기가 모든 시험에서 모아 images_web(T9-03)으로 판정. 기준: done_criteria_v3 2절, 9절 9번.
 안경원 웹 쪽 시험은 apps/optical/tests/e2e/cases/t9_vocab.py (optical_filter_brand_product가 T9-01)."""
 

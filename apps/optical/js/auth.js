@@ -178,13 +178,13 @@ function drawJoin(box) {
       ${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입하기</button>
     </form>
     <p class="switch">이미 계정이 있나요? ${to("login", "로그인")}</p>
-    <p class="switch to-mall">브랜드 회원이신가요? <a href="${BRAND_WEB}" target="_blank" rel="noopener">브랜드 웹으로 가기 <span aria-hidden="true">↗</span></a></p>`);
+    <p class="switch to-mall">브랜드 회원이신가요? <a href="${BRAND_WEB}" target="_blank" rel="noopener">EYEON 아이웨어로 가기 <span aria-hidden="true">↗</span></a></p>`);
   for (const k of ["pw", "pw2"]) box.querySelector(`[name="${k}"]`).value = draft[k] || ""; // 다시 그려도 적던 비밀번호를 이어 씀
 }
 // 로그인했지만 안경원으로 가입을 마치지 않은 계정
 function drawFinish() {
   const out = `<p class="switch">다른 계정을 쓰시나요? <button type="button" data-do="logout">로그아웃</button></p>`;
-  $('[data-screen="login"]').innerHTML = card("join-card", "안경원 가입 마무리", "약관에 동의하면 이 계정으로 안경원 도매몰에 가입합니다. 브랜드 웹에 가입한 계정도 같이 쓸 수 있습니다.",
+  $('[data-screen="login"]').innerHTML = card("join-card", "안경원 가입 마무리", "약관에 동의하면 이 계정으로 EYEON 라인업에 가입합니다. 브랜드 웹에 가입한 계정도 같이 쓸 수 있습니다.",
     `<form id="finish" novalidate>${agreeHTML(draft)}${msgHTML()}<button type="submit" class="main">가입 마치기</button></form>${out}`);
 }
 // 세부 정보 창의 본문: 내 매장 화면의 창과 추천 화면의 팝업이 같이 씁니다. withAi는 내 매장 화면에서만 (AI 초안은 매장 화면의 form을 읽음)

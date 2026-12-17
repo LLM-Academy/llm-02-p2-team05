@@ -657,7 +657,7 @@ $("#full").addEventListener("click", (e) => {
   if (b.dataset.fset) { const k = b.dataset.fset, v = b.dataset.v; setField(k, S.a[k] === v ? "" : v); document.querySelector(`[data-fset="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.ftog) { const k = b.dataset.ftog, v = b.dataset.v, cur = S.a[k] || []; setField(k, cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]); document.querySelector(`[data-ftog="${k}"][data-v="${v}"]`)?.focus(); }
   if (b.dataset.item) openItem(Number(b.dataset.item), b.dataset.to);
-  if (b.dataset.remove && confirm(`이 제품을 지울까요? 되돌릴 수 없습니다.${DB.items[Number(b.dataset.remove)].mall ? " 안경원 도매몰에서도 내려갑니다." : ""}`)) {
+  if (b.dataset.remove && confirm(`이 제품을 지울까요? 되돌릴 수 없습니다.${DB.items[Number(b.dataset.remove)].mall ? " EYEON 라인업에서도 내려갑니다." : ""}`)) {
     mlRemove(DB.items[Number(b.dataset.remove)]);
   }
 });
@@ -732,8 +732,8 @@ if (shortId && !location.hash) {
 } else boot();
 startMenu(); // 왼쪽 메뉴의 화면들 (menu.js)
 startInputs(); // 정보 받기: 정보 확인이 스크롤을 따라 움직이게 (inputs.js)
-startMallLink(); // 안경원 도매몰 (mall_link.js)
-startMallBrand(); // 도매몰 브랜드관 소개 (mall_brand.js)
+startMallLink(); // EYEON 라인업 (mall_link.js)
+startMallBrand(); // 안경원 브랜드관 소개 (mall_brand.js)
 startMarket(); // 안경원과 주고받기 (market.js)
 startLive(); // 만드는 과정 보기
 startAuth(); // 로그인 상태 확인

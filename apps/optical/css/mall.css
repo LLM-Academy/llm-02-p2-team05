@@ -1,4 +1,4 @@
-/* 안경원 도매몰 화면 (js/mall.js, 내 매장은 js/auth.js의 drawMy). 색·글꼴·둥근 정도는 optical.css의 토큰만 씁니다.
+/* EYEON 라인업 화면 (js/mall.js, 내 매장은 js/auth.js의 drawMy). 색·글꼴·둥근 정도는 optical.css의 토큰만 씁니다.
    디자인 시안: docs/plan/flow/20261214_optical_mall_pages_v2.html
    첫 화면 = 큰 첫 장면 + 펼침 메뉴, 브랜드·제품 = 접히는 사이드바, 내 매장 = 대시보드, 맞춤 추천 = 가로 진열대 + 나란히 비교, 받은 제안 = 받은편지함 */
 html, body { overflow-x: clip; }

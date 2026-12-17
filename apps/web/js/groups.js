@@ -152,7 +152,7 @@ function gsPick() {
   const stats = `<div class="gp-stats">${gsStat("업데이트 주기", GS_CYC[GS.cadence] || GS_CYC.monthly, { go: "cycle", text: "변경" })}${gsStat("이번 주 새 안경원", `${fresh}곳 추가`)}${GS.cmp && GS.suggested ? gsStat("그룹 변경 안내", `${gsMoved()}곳 이동 예정`, { go: "c", text: "확인하기", hot: true }) : gsStat("그룹 변경 안내", "변경 사항 없음")}</div>`;
   if (!GS.groups.length) {
     const wait = GS.check?.waiting || 0;
-    return stats + gsEmpty("승인한 안경원 그룹이 아직 없습니다", wait ? `새 안경원 ${wait}곳이 기다리고 있어요. 안경원 그룹을 먼저 묶고 적용해 주세요.` : "안경원 그룹을 먼저 묶고 적용해 주세요. 묶으려면 등록한 제품과 도매몰 안경원이 필요합니다.",
+    return stats + gsEmpty("승인한 안경원 그룹이 아직 없습니다", wait ? `새 안경원 ${wait}곳이 기다리고 있어요. 안경원 그룹을 먼저 묶고 적용해 주세요.` : "안경원 그룹을 먼저 묶고 적용해 주세요. 묶으려면 등록한 제품과 EYEON 라인업 안경원이 필요합니다.",
       `<p class="acts"><button type="button" class="main" data-gp="regroup"${GS.busy ? " disabled" : ""}>AI로 그룹 묶기</button></p>`);
   }
   const card = (g) => {

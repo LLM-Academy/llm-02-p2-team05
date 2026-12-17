@@ -3,7 +3,7 @@
 const NO_MARKET = { state: "idle", shops: [], sent: [], asks: [], notes: {}, at: 0 }; // state: idle, wait, ok, none(표 없음), fail
 let MK = { ...NO_MARKET };
 let askTab = "all", askOpen = "", askErr = "", digestBusy = false, digestMsg = ""; // digest*: 받은 문의 AI 정리 (서버 /ai/inquiry_digest)
-let askKind = "shop"; // 문의 페이지의 탭: shop(안경원), mall(도매몰)
+let askKind = "shop"; // 문의 페이지의 탭: shop(안경원), mall(EYEON 라인업)
 let askShopId = ""; // 안경원 소통 목록에서 고른 안경원 (빈 값이면 전체)
 const askRows = () => MK.asks.filter((x) => (x.kind || "shop") === askKind && (!askShopId || x.shop_id === askShopId));
 

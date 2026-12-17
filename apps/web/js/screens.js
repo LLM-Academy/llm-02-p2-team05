@@ -162,8 +162,8 @@ function homeLowerHTML(start) {
     <p class="hv-more"><button type="button" class="sub" data-hv="page:can">주요 기능 모두 보기</button></p></section>
 
   <section class="hs-duo" aria-label="브랜드와 안경원">
-    <div class="hs-brand"><img src="assets/brand_temple.jpg" alt="" loading="lazy"><p class="hs-tag">BRAND</p><h2>브랜드 대표님이라면.</h2><p>더 많은 판매처와 연결되어<br>브랜드의 성장을 경험하세요.</p><button type="button" data-do="start">브랜드 시작하기 ${HS_AR}</button></div>
-    <div class="hs-shop"><picture><source media="(min-width: 1640px)" srcset="${HS_WALL[1]}"><img src="${HS_WALL[0]}" alt="" loading="lazy"></picture><p class="hs-tag">RETAILER</p><h2>안경원 사장님이라면.</h2><p>좋은 안경을 더 쉽게,<br>더 많은 브랜드와 연결하세요.</p><a href="${MALL_SITE}" target="_blank" rel="noopener">안경원 시작하기 ${HS_AR}</a></div></section>
+    <div class="hs-brand"><img src="assets/brand_temple.jpg" alt="" loading="lazy"><p class="hs-tag">BRAND</p><h2>브랜드 대표님이라면.</h2><p>더 많은 판매처와 연결되어<br>브랜드의 성장을 경험하세요.</p><button type="button" data-do="start">아이웨어 시작하기 ${HS_AR}</button></div>
+    <div class="hs-shop"><picture><source media="(min-width: 1640px)" srcset="${HS_WALL[1]}"><img src="${HS_WALL[0]}" alt="" loading="lazy"></picture><p class="hs-tag">RETAILER</p><h2>안경원 사장님이라면.</h2><p>좋은 안경을 더 쉽게,<br>더 많은 브랜드와 연결하세요.</p><a href="${MALL_SITE}" target="_blank" rel="noopener">라인업 시작하기 ${HS_AR}</a></div></section>
 
   <section class="hv-story" id="h-steps" aria-labelledby="hv-steps-t"><div class="hv-stage">
     <div><p class="hv-small">이용 순서</p><h2 id="hv-steps-t">넣고, 만들고,<br>고르고, 보내면 끝</h2>
@@ -359,7 +359,7 @@ const MK_PER = 6; // 제작하기 화면: 종류, 고른 제품(DB.items 자리)
 let talkTab = "sent"; // 안경원 소통 화면: sent(보낸 제작물) | asks(받은 문의)
 function askBody() {
   if (typeof chatActive === "function" && chatActive()) return `<div class="ws-box">${asksHTML(true)}</div>`; // 대화방 화면 (chat.js)
-  // 왼쪽: 대화 목록 (안경원별, 도매몰). 오른쪽: 고른 곳의 문의
+  // 왼쪽: 대화 목록 (안경원별, EYEON 라인업). 오른쪽: 고른 곳의 문의
   const shops = [...new Map(MK.asks.filter((x) => (x.kind || "shop") === "shop").map((x) => [x.shop_id, x])).values()];
   const mallN = MK.asks.filter((x) => x.kind === "mall").length;
   const row = (on, attr, name, sub, n) => `<button type="button" class="ask-chat${on ? " on" : ""}" ${attr} aria-pressed="${on}"><span class="ask-cw"><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><em>${n}</em></button>`;
@@ -367,8 +367,8 @@ function askBody() {
     <div class="ask-grp">${row(askKind === "shop" && !askShopId, 'data-askshop=""', "전체", "", MK.asks.filter((x) => (x.kind || "shop") === "shop").length)}</div>
     <div class="ask-grp"><p class="ask-chats-h">안경원</p>
     ${shops.map((x) => row(askKind === "shop" && askShopId === x.shop_id, `data-askshop="${esc(x.shop_id)}"`, x.shops?.name || "안경원", "", MK.asks.filter((y) => (y.kind || "shop") === "shop" && y.shop_id === x.shop_id).length)).join("")}</div>
-    <div class="ask-grp"><p class="ask-chats-h">도매몰</p>
-    ${row(askKind === "mall", 'data-askkind="mall"', "도매몰 문의", "", mallN)}</div>
+    <div class="ask-grp"><p class="ask-chats-h">EYEON 라인업</p>
+    ${row(askKind === "mall", 'data-askkind="mall"', "EYEON 라인업 문의", "", mallN)}</div>
   </nav>`;
   return `<div class="ask-split">${list}<div class="ws-box">${asksHTML(true)}</div></div>`;
 }
@@ -677,7 +677,7 @@ const KIND_HOW = {
 };
 const KIND_GROUP = { optician: "optician", highend: "fashion", select: "fashion", fashion: "fashion", general: "general", funding: "general" }; // 서버 AI는 아직 이 세 묶음만 압니다
 const GROUP_NAME = { optician: "안경 전문", fashion: "패션몰", general: "종합몰" };
-// 유형은 고르지 않습니다: 상세페이지는 제품마다 안경 전문(안경원·도매몰) 한 장입니다. 옛 저장 데이터의 다른 유형은 불러올 때 이 값으로 옮깁니다 (studio.js oldShop)
+// 유형은 고르지 않습니다: 상세페이지는 제품마다 안경 전문(안경원·EYEON 라인업) 한 장입니다. 옛 저장 데이터의 다른 유형은 불러올 때 이 값으로 옮깁니다 (studio.js oldShop)
 const ONLY_KIND = "optician";
 const KINDS = [
   [ONLY_KIND, "안경 전문", "안경원, 안경 전문 멀티브랜드"],
@@ -993,7 +993,7 @@ function findHTML() {
     <form id="sform" novalidate>${mailHTML(false)}${err}<button type="submit" class="main">인증번호 받기</button></form>${toLogin}`);
 }
 // 회원가입과 가입 마무리가 같이 쓰는 칸
-const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">안경원 도매몰로 가기 <span aria-hidden="true">↗</span></a></p>`;
+const shopLine = () => `<p class="switch to-mall">안경원 사장님이신가요? <a href="${MALL_SITE}#login" target="_blank" rel="noopener">EYEON 라인업으로 가기 <span aria-hidden="true">↗</span></a></p>`;
 const agreeHTML = () => `<fieldset class="sec agree-sec"><div class="agree"><label><input type="checkbox" data-all${AGREE.every(([k]) => sBiz[k]) ? " checked" : ""}>전체 동의</label>${AGREE.map(([k, t]) => `<label><input type="checkbox" name="${k}"${sBiz[k] ? " checked" : ""}>${t}</label>`).join("")}</div></fieldset>`;
 // 가입 화면: 약관 동의만 읽고 확인 (브랜드 정보 칸은 가입 화면에서 뺌)
 const readAgree = (f) => Object.fromEntries(AGREE.map(([k]) => [k, !!f.get(k)]));
@@ -1164,7 +1164,7 @@ function bizPageHTML() {
       </div>
       ${msg}
     </form>
-    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 올린 자료가 모두 지워지고, 다시 로그인할 수 없습니다. 같은 계정으로 안경원 도매몰도 함께 탈퇴됩니다.</p>${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}<button type="button" class="withdraw-btn" data-do="withdraw-open">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
+    ${inAccount() ? `<section class="sec links acct-out"><h2>회원 탈퇴</h2><p>탈퇴하면 계정과 올린 자료가 모두 지워지고, 다시 로그인할 수 없습니다. 같은 계정으로 EYEON 라인업도 함께 탈퇴됩니다.</p>${withdrawMsg ? `<p class="${withdrawMsg.bad ? "error" : "info"}" role="${withdrawMsg.bad ? "alert" : "status"}">${esc(withdrawMsg.text)}</p>` : ""}<button type="button" class="withdraw-btn" data-do="withdraw-open">탈퇴하기</button></section><section class="links mn-out"><button type="button" class="logout-btn" data-do="logout"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>로그아웃</button></section>` : ""}
     ${pwModal}${withdrawOpen ? `<div class="pw-back"><div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="withdraw-title">
       <h2 id="withdraw-title">회원 탈퇴</h2>
       <p>계정과 올린 자료가 모두 지워지고 되돌릴 수 없습니다. 계속하려면 아래 칸에 <b>탈퇴합니다</b>라고 적어 주세요.</p>

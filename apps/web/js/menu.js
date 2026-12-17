@@ -174,7 +174,7 @@ function goodHTML(p, i) {
             ${made("상세페이지", vers.length ? vers.map((k) => (kvOk(p, k) ? "승인함" : "승인 전")).join(", ") : confirmed() ? "아직 없음" : "정보를 확인하면 만들 수 있음", confirmed() ? `<button type="button" class="sub" data-look="pages">${vers.length ? "모두 보기" : "만들러 가기"}</button>` : "")}
             ${made("카탈로그", at >= 0 ? `${at + 1}번째 제품으로 들어 있음` : !confirmed() ? "정보를 확인하면 넣을 수 있음" : "빠져 있음", `<button type="button" class="sub" data-mn="cata">카탈로그 보기</button>`)}
             ${made("착용샷", p.extra.some((x) => x.kind === "wear") ? "착용 사진 있음" : "아직 없음", `<button type="button" class="sub" data-mn="wear" data-v="${i}">착용샷 만들기</button>`)}
-            ${made("안경원 도매몰", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">도매몰에서 보기</button>`)}
+            ${made("EYEON 라인업", MALL_STATE[ml], `<button type="button" class="sub" data-mn="mall" data-v="${i}">EYEON 라인업에서 보기</button>`)}
           </ul></section></div></div></div>`;
   });
 }
