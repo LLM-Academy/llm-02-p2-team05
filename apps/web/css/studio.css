@@ -2014,12 +2014,22 @@ body[data-screen="page"] main { position: relative; }
 .pw-modal .pw-acts .sub, .pw-modal .pw-acts .main { box-sizing: border-box; width: 120px; height: 44px; min-height: 44px; max-width: 120px; margin: 0; padding: 0; border-radius: 4px; font-size: 16px; font-weight: 600; line-height: 1; justify-self: auto; }
 .pw-acts .sub { background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); }
 
-/* 가로 화면: 왼쪽 메뉴는 맨 위 메뉴 줄 아래에서 밀고 나오고, 본문 자리는 그대로 */
+/* 가로 화면, 작업실: 왼쪽 메뉴(카테고리)는 본문 옆에 늘 펼쳐 둡니다 (폭 200px). 줄 3개(☰)를 누르면 접고, 다시 누르면 펼칩니다 */
 @media (min-width: 821px) {
-  body:has(.side:not([hidden])), body:has(.side:not([hidden])):not(.side-off) { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) !important; }
-  body:has(.side:not([hidden])) > :is(.top, .steps, main, #full) { grid-area: auto !important; grid-column: 1 !important; }
-  body:has(.side:not([hidden])) > .side { position: fixed; top: 68px; bottom: 0; left: 0; width: 264px; grid-area: auto; z-index: 40; transition: transform .25s ease, visibility .25s; box-shadow: 2px 0 12px rgb(20 24 27 / .08); }
-  body.side-off > .side { transform: translateX(-100%); visibility: hidden; box-shadow: none; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) { grid-template: auto auto minmax(0, 1fr) / 200px minmax(0, 1fr) !important; transition: grid-template-columns .2s ease; }
+  body.side-off:has(.side:not([hidden])):not([data-screen="page"]) { grid-template: auto auto minmax(0, 1fr) / 0 minmax(0, 1fr) !important; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) > .top { grid-area: 1 / 1 / 2 / 3 !important; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) > .side { position: static; top: auto; bottom: auto; left: auto; width: auto; grid-area: 2 / 1 / 4 / 2 !important; z-index: auto; transform: none; visibility: visible; box-shadow: none; overflow-x: hidden; }
+  body.side-off:has(.side:not([hidden])):not([data-screen="page"]) > .side { visibility: hidden; border: 0; padding-inline: 0; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) > .steps { grid-area: 2 / 2 !important; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) > :is(main, #full) { grid-area: 3 / 2 !important; }
+  body:has(.side:not([hidden])):not([data-screen="page"]) .side :is(nav, .logout) { width: 168px; }
+  /* 홍보물 고치기(page): 메뉴가 화면 위에 떠서 열립니다 (예전 방식) */
+  body:has(.side:not([hidden]))[data-screen="page"], body:has(.side:not([hidden]))[data-screen="page"]:not(.side-off) { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) !important; }
+  body:has(.side:not([hidden])) > :is(.steps, main, #full) { grid-area: auto !important; grid-column: 1 !important; }
+  body:has(.side:not([hidden]))[data-screen="page"] > .top { grid-area: auto !important; grid-column: 1 !important; }
+  body:has(.side:not([hidden]))[data-screen="page"] > .side { position: fixed; top: 68px; bottom: 0; left: 0; width: 264px; grid-area: auto; z-index: 40; transition: transform .25s ease, visibility .25s; box-shadow: 2px 0 12px rgb(20 24 27 / .08); }
+  body.side-off[data-screen="page"] > .side { transform: translateX(-100%); visibility: hidden; box-shadow: none; }
 }
 /* 홍보물 고치기: 메뉴를 접으면 편집 도구 띠(76px)가 왼쪽에 고정되므로, 위 줄·안내 줄·패널·편집 칸은 그 오른쪽에서 시작 (12/17 패널 앞부분이 띠에 가려지던 문제) */
 @media (min-width: 821px) { body.side-off[data-screen="page"] .ed > :is(.bar, .ed-ctx, .ed-body) { margin-left: 76px; } }
@@ -2112,14 +2122,6 @@ body[data-screen="page"] main { position: relative; }
 
 /* 브랜드 정보 표: 항목 이름을 가운데에 */
 .ws-form dt { text-align: center; }
-
-/* 데스크톱 작업실 화면: 왼쪽 메뉴는 본문 위에 떠서 열리므로 본문은 한 칸으로 (메뉴 칸이 본문을 밀지 않게) */
-@media (min-width: 821px) {
-  body:not([data-screen="page"]):has(.side:not([hidden])) { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) !important; }
-  body:not([data-screen="page"]):has(.side:not([hidden])) > .top { grid-area: 1 / 1; }
-  body:not([data-screen="page"]):has(.side:not([hidden])) > .steps { grid-area: 2 / 1; }
-  body:not([data-screen="page"]):has(.side:not([hidden])) > :is(main, #full) { grid-area: 3 / 1; }
-}
 
 /* 흔들림 방지: 스크롤바가 생기고 사라져도 본문 자리 고정, 선택해도 글자 폭 그대로 */
 .in-tabs button, .steps button { font-weight: 700; }
