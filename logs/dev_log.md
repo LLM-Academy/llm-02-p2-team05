@@ -476,3 +476,4 @@
 | 2026-12-17 | `lovechoi527` | docs/발표: 최종 덱 v34와 20261218 발표 자료 dev에도 추가 | [#500](https://github.com/LLM-Academy/llm-02-p2-team05/pull/500) | [20261217_ppt_deck_v34.md](conversations/20261217_ppt_deck_v34.md) |
 | 2026-12-17 | `so-jung0729` | docs/설계: 설계서 v2 (화면 재캡처, 사용자 흐름, AI 설계도 보강) | [#501](https://github.com/LLM-Academy/llm-02-p2-team05/pull/501) | [20261217_design_docs_v2.md](conversations/20261217_design_docs_v2.md) |
 | 2026-12-18 | `so-jung0729` | perf/웹: 라인업 제품 목록과 로그인 직후 읽기 속도 개선 | [#502](https://github.com/LLM-Academy/llm-02-p2-team05/pull/502) | [20261217_optical_lineup_load_speed.md](conversations/20261217_optical_lineup_load_speed.md) |
+| 2026-12-18 | `pmj1124` | docs/발표: 시연 영상과 스토리보드 v29를 dev에도 추가 | [#505](https://github.com/LLM-Academy/llm-02-p2-team05/pull/505) | [20261218_demo_video.md](conversations/20261218_demo_video.md) |
