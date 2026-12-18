@@ -10,6 +10,18 @@
 
 [아이웨어 웹](https://4sight-eyewear.vercel.app/) · [라인업 웹](https://4sight-optical.vercel.app/) · [관리자 웹](https://4sight-admin.vercel.app/) · [시연 영상](#시연-영상) · [작업물 모음](https://llm-academy.github.io/llm-02-p2-team05/) · [개발 로그](logs/dev_log.md)
 
+</div>
+
+## 개요
+
+- **무엇** · 안경 제조사와 안경원을 잇는 AI 에이전트 서비스. 제조사는 제품에 맞는 안경원을 찾고 제안 자료를 만들고, 안경원은 매장에 맞는 브랜드·안경을 추천받습니다
+- **왜** · 대구의 작은 안경 제조사는 홍보물을 만들 여력이 없고 맞는 판매처를 찾기 어렵습니다. 안경원은 브랜드가 너무 많아 권할 근거가 부족합니다
+- **어떻게** · 에이전트 4개가 **파일 읽기 → 자료 제작 → 양방향 매칭 → 영업**을 맡고, AI가 쓴 것은 코드와 검수 에이전트가 확인한 뒤 사람이 승인합니다
+- **웹** · 제조사용 [아이웨어 웹](https://4sight-eyewear.vercel.app/), 안경원용 [라인업 웹](https://4sight-optical.vercel.app/), 팀이 AI 실행을 점검하는 [관리자 웹](https://4sight-admin.vercel.app/)
+- **팀·기간** · LLM Academy 2기 프로젝트 2 · 5팀 4SIGHT · 2026-12-07 ~ 2026-12-18
+
+<div align="center">
+
 <img src="docs/images/readme_shot_web_v1.jpg" alt="EyeOn 아이웨어 웹 첫 화면: 검은 배경에 안경 사진과 '좋은 안경을 만드는 일에 집중하세요. 판매처를 찾는 일은 EyeOn이 합니다.'" width="820">
 
 </div>
@@ -23,11 +35,9 @@
 | [<img src="docs/images/readme_demo_part1_v1.gif" alt="영상 1부 미리보기: 소개서에서 AI가 찾은 정보 가운데 고른 것만 채우고 저장" width="300">](docs/images/readme_demo_part1_v1.mp4) | [<img src="docs/images/readme_demo_part2_v1.gif" alt="영상 2부 미리보기: 안경원 매칭 목록에서 '이래서 잘 맞아요' 이유 창을 봄" width="300">](docs/images/readme_demo_part2_v1.mp4) | [<img src="docs/images/readme_demo_part3_v1.gif" alt="영상 3부 미리보기: 라인업 웹에서 찾던 안경 추천을 한눈에 비교" width="300">](docs/images/readme_demo_part3_v1.mp4) |
 | ▶ 1분 10초 | ▶ 1분 25초 | ▶ 1분 22초 |
 
-## 프로젝트 개요
+## 기획 배경
 
-- **기간** 2026-12-07 ~ 2026-12-18 · **팀** LLM Academy 2기 프로젝트 2 · 5팀 (4SIGHT)
-- **대상** 주문 제작(OEM)을 하다가 자기 브랜드를 시작한 대구의 작은 안경 제조사, 그리고 그 안경을 들여 손님에게 권하는 동네 안경원
-- **웹** 제조사가 쓰는 **아이웨어 웹**, 안경원이 쓰는 **라인업 웹**, 팀이 AI 실행을 점검하는 **관리자 웹**(운영 콘솔)
+**대상** 주문 제작(OEM)을 하다가 자기 브랜드를 시작한 대구의 작은 안경 제조사, 그리고 그 안경을 들여 손님에게 권하는 동네 안경원
 
 ### 현장에서 확인한 문제
 
