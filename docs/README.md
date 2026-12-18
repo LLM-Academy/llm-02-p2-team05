@@ -26,19 +26,21 @@
 
 ## 폴더
 
+폴더마다 README에 먼저 볼 문서와 파일 목록이 있습니다.
+
 | 폴더 | 넣는 것 |
 | --- | --- |
-| `plan/` | 기획·화면 흐름·피드백 (`board/`, `service/`, `ax/`, `persona/`, `flow/`, `feedback/`, `images/`) |
-| `agent/` | 에이전트 설계, 지시문, 점검 기준 (그림은 `agent/images/`) |
-| `spec/` | 기능별 명세 (로그인, 제품 표, 링크, 메일) |
-| `research/` | 조사 자료 (`voc/`, `valuechain/`, `customer/`, `category/`, `matching/`, `data/`, `reference/`, `samples/`) |
-| `persona/` | 시연용 가상 자료 (`brand/`, `optical/`), 내려받기 묶음 zip |
-| `design/` | 로고 후보, Dalion 시연 이미지·도면 |
-| `daily/` | 일차별 산출물 목록 ([규칙](daily/README.md)) |
-| `pitch/` | 중간 발표 구성안·원고·예상 질문 |
+| [plan/](plan/README.md) | 기획·화면 흐름·피드백 (`board/`, `service/`, `ax/`, `persona/`, `flow/`, `feedback/`, `images/`) |
+| [agent/](agent/README.md) | 에이전트 설계, 지시문, 점검 기준 (그림은 `agent/images/`) |
+| [spec/](spec/README.md) | 기능별 명세 (로그인, 제품 표, 링크, 메일) |
+| [research/](research/README.md) | 조사 자료 (`voc/`, `valuechain/`, `customer/`, `category/`, `matching/`, `data/`, `reference/`, `samples/`) |
+| [persona/](persona/README.md) | 시연용 가상 자료 (`brand/`, `optical/`), 내려받기 묶음 zip |
+| [design/](design/README.md) | 로고 후보, Dalion 시연 이미지·도면 |
+| [daily/](daily/README.md) | 일차별 산출물 목록과 제출 원본 |
+| [pitch/](pitch/README.md) | 중간 발표 구성안·원고·예상 질문 |
 | `images/` | 루트 README와 앱 README에 쓰는 그림·영상 (`readme_*`) |
 | `*/backup/` | 고치기 전 옛 판 |
-| `git-convention.md` | Git 협업 규칙 |
+| [git-convention.md](git-convention.md) | Git 협업 규칙 |
 
 ## 규칙
 
