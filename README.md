@@ -206,14 +206,14 @@ llm-02-p2-team05/
 
 | 폴더 | 안내 |
 | --- | --- |
-| `apps/` | [apps/README.md](apps/README.md) (앱 4개 한눈에, 키는 어디에) |
-| `apps/web/` | [apps/web/README.md](apps/web/README.md) (아이웨어 웹 기능·실행) |
-| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 기능·실행) |
-| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 기능·실행·환경 변수·처음 설정) |
-| `apps/server/` | [apps/server/README.md](apps/server/README.md) (에이전트·실행·환경 변수) |
+| `apps/` | [apps/README.md](apps/README.md) (앱 4개, 한 번에 켜기, 환경 변수 위치) |
+| `apps/web/` | [apps/web/README.md](apps/web/README.md) (아이웨어 웹 기능·로컬 실행·환경 변수) |
+| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 기능·로컬 실행·환경 변수) |
+| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 기능·로컬 실행·환경 변수 전체·처음 설정) |
+| `apps/server/` | [apps/server/README.md](apps/server/README.md) (에이전트·로컬 실행·환경 변수·배포) |
 | `apps/web/templates/` | [apps/web/templates/README.md](apps/web/templates/README.md) (상세페이지·카탈로그 틀) |
 | `api/` | [api/README.md](api/README.md) |
-| `docs/` | [docs/README.md](docs/README.md) |
+| `docs/` | [docs/README.md](docs/README.md) (먼저 볼 기획·에이전트·명세 문서) |
 | `presentation/` | [presentation/README.md](presentation/README.md) |
 | `logs/` | [logs/README.md](logs/README.md) |
 | `archive/` | [archive/README.md](archive/README.md) |
@@ -268,7 +268,7 @@ python -m http.server 5174 --directory apps/optical
 | 아이웨어 웹 | http://localhost:5173 | AI는 `localhost:8000`을 부름 (다른 번호면 주소 끝에 `?ai=8001`) |
 | 라인업 웹 | http://localhost:5174 | 아이웨어 웹의 라인업 미리보기도 이 주소를 씀 |
 | AI 서버 API 목록 | http://localhost:8000/docs | `/health`, `/ai/*` |
-| 관리자 웹 | http://localhost:8810 | 설치·실행은 [apps/admin/README.md](apps/admin/README.md#실행). 화면만 보려면 `.env`에 `ADMIN_LOGIN=off` |
+| 관리자 웹 | http://localhost:8810 | 설치·실행은 [apps/admin/README.md](apps/admin/README.md#로컬에서-실행). 화면만 보려면 `.env`에 `ADMIN_LOGIN=off` |
 
 **3) 테스트**
 
