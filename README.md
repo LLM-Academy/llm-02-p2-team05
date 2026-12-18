@@ -133,7 +133,7 @@ EyeOn은 Gemini·Claude 같은 기존 모델을 쓰고, 팀은 **어떤 에이�
 | 올린 파일에서 제품 정보를 채우고 강점을 제안합니다. 원본에 없는 값은 코드가 지우고, 사람이 확인해야 저장됩니다. | 기획 에이전트가 방향을 정하면 문구·디자인·착용샷을 동시에 만듭니다. 비평 점수가 낮으면 그 부분만 다시 만들고, 사람이 승인해야 씁니다. |
 | **③ 양방향 AI 매칭** | **④ 영업** |
 | <img src="docs/images/readme_agent_match_v1.png" alt="양방향 AI 매칭 에이전트: 아이웨어 웹의 제품·거래 조건과 라인업 웹의 희망 안경·문의 이력을 매칭 에이전트, 점수 계산, 검수 에이전트가 처리해 양쪽에 추천과 이유를 줌. 점수 규칙은 조건 위반 최대 40점 감점, 피하고 싶은 것 최대 20점 감점, 우선순위 가중치, 문의 이력 최대 15점 가산" width="440"> | <img src="docs/images/readme_agent_sales_v1.png" alt="영업 에이전트: 아이웨어 웹에서는 홍보 문구 에이전트, 코드 검사, 승인 후 발송. 홍보가 안경원에 닿으면 라인업 웹에서 문의 글 에이전트, 코드 검사, 사람 수정 후 발송" width="440"> |
-| 제품과 안경원을 양쪽 방향으로 추천합니다. 점수는 코드가 규칙대로 계산하고, 근거 없는 이유는 점수에서 뺍니다. | 안경원마다 다른 홍보 문구와 샘플 문의 글을 씁니다. 에이전트에는 발송 권한이 없고, 보내는 것은 사람입니다. |
+| 제품과 안경원을 양쪽 방향으로 추천합니다. AI가 맞는 정도와 이유를 쓰고, 조건 위반 상한·가중치·문의 가산은 코드가 계산합니다. | 안경원마다 다른 홍보 문구와 샘플 문의 글을 씁니다. 에이전트에는 발송 권한이 없고, 보내는 것은 사람입니다. |
 
 ### 모든 에이전트가 거치는 통제
 
@@ -144,9 +144,11 @@ EyeOn은 Gemini·Claude 같은 기존 모델을 쓰고, 팀은 **어떤 에이�
 | 단계 | 입력 | 팀이 설계한 처리 | 결과 |
 | --- | --- | --- | --- |
 | ① 파일 읽기 | M-07 사양서, 정면 사진, 회사 소개서 | 읽기 에이전트가 원본을 직접 읽어 칸마다 값과 원문 인용을 냄. 빈 칸은 도구(원문 찾기·사진 크게 보기·브랜드 값)로 되짚음. 인용이 원문에 없으면 코드가 지우고, 검수 에이전트가 한 번 더 확인 | 브랜드 카드, 제품 카드, 강점·추천 대상 제안 |
-| ③ 양방향 매칭 | 제품 카드, 안경원의 매장 조건과 찾는 안경 카드, 문의 이력 | 매칭 에이전트가 조건을 비교해 적합도와 이유를 쓰고, 점수 규칙은 코드가 계산(조건 위반 −최대 40, 피할 것 −최대 20, 우선순위 ×1.0·0.85·0.7, 문의 이력 +최대 15). 근거 없는 이유는 점수에서 뺌. 화면의 순위는 안경·조건·안경원 그래프의 Personalized PageRank | 추천 안경원과 이유, 안경원 그룹(사람 승인) |
+| ③ 양방향 매칭 | 제품 카드, 안경원의 매장 조건과 찾는 안경 카드, 문의 이력 | 매칭 에이전트(AI)가 찾는 안경 카드마다 맞는 정도(0~100)와 이유·원문 인용을 씀. 점수 규칙은 코드가 적용: 카드 조건(무게·최소 주문·납기·종류)을 어기면 40점 상한, 피하고 싶은 것에 걸리면 20점 상한, 카드 우선순위 ×1.0·0.85·0.7, 같은 제품 문의 이력 +최대 15 (최종 100점 상한). 근거 없는 이유는 검사에서 빠지고 검수 에이전트가 이유를 확인. AI가 안 되면 규칙 점수로 대신 | 추천 안경원과 이유(두 웹이 같은 최종 점수를 읽음), 안경원 그룹(사람 승인) |
 | ② 자료 제작 | 제품·브랜드 카드, 승인한 안경원 그룹 | 기획 에이전트가 도구(그룹 조회·자료 검색)로 방향을 정하고, 문구·디자인·착용샷 에이전트가 동시에 만듦. 비평 에이전트가 점수를 매겨 70점 미만이면 그 부분만 한 번 다시. 말로 고치기는 기획 AI가 도구를 하나씩 골라 최대 5번 | 상세페이지, 그룹용 카탈로그, 착용 사진 |
 | ④ 영업 | 홍보물, 받을 안경원, 안경원의 문의 | 안경원마다 다른 제안 글, 샘플 문의 초안, 받은 문의 요약·우선순위. 연락처·없는 제품·과장은 코드가 막음 | 사람이 확인하고 보내는 제안·문의 |
+
+아이웨어 웹의 매칭 목록은 ① 조건이 맞거나 문의한 곳 → ② 위 최종 점수 → ③ 안경·조건·안경원을 잇는 그래프의 **Personalized PageRank** 순으로 줄 세웁니다. PageRank는 점수가 같거나 AI 점수가 아직 없을 때의 보조 순서이고, 샘플 문의가 쌓이면 연결선이 늘어 순서에 반영됩니다.
 
 | 모델 | 맡는 일 |
 | --- | --- |
@@ -172,7 +174,7 @@ EyeOn은 Gemini·Claude 같은 기존 모델을 쓰고, 팀은 **어떤 에이�
 | API·에이전트 | ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white) | AI 요청, 도구 실행, 코드 검증과 검수, 실행 기록 |
 | 텍스트·문서 AI | ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Claude](https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=claude&logoColor=white) | Gemini는 읽기·매칭·문구·검수, Claude는 상세페이지·카탈로그 제작 |
 | 이미지 생성 | ![Cloudflare](https://img.shields.io/badge/Cloudflare%20Workers%20AI-F38020?style=flat-square&logo=cloudflare&logoColor=white) | FLUX.2 klein으로 안경 착용 사진 |
-| 매칭 | Personalized PageRank · 점수 규칙 | 안경·조건·안경원 그래프의 순위, 코드가 계산하는 감점·가중치 |
+| 매칭 | 매칭 에이전트 · 점수 규칙 · Personalized PageRank | AI가 맞는 정도와 이유, 코드가 상한·가중치·문의 가산, 그래프 순위는 보조 순서 |
 | 인증·데이터·파일 | ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white) | 로그인, 제품·매장·제안·문의·실행 기록, 사진과 올린 파일 |
 | 배포·공유 | ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white) ![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat-square&logo=githubpages&logoColor=white) | 세 웹과 AI 서버 배포, 기획·조사·발표 자료 공개 |
 | 점검 | ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white) | 브라우저 E2E, 서버 테스트, AI 하네스 채점 |
@@ -180,17 +182,36 @@ EyeOn은 Gemini·Claude 같은 기존 모델을 쓰고, 팀은 **어떤 에이�
 
 ## 폴더 구조
 
-| 경로 | 내용 |
+```
+llm-02-p2-team05/
+├─ apps/
+│  ├─ web/          아이웨어 웹(제조사): 화면 동작(js/), 상세페이지·카탈로그 틀(templates/), 이미지(assets/)
+│  ├─ optical/      라인업 웹(안경원): 매장 정보, 맞춤 추천, 라인업, 제안·문의
+│  ├─ admin/        관리자 웹: 화면(web/), 관리 API(src/), 관리 데이터 정의(sql/)
+│  └─ server/       AI 에이전트 서버: AI 주소(src/api/), 에이전트(src/agent/), DB 정의·시연 데이터(sql/), 테스트(tests/)
+├─ api/             Vercel이 AI 서버(FastAPI)를 불러오는 입구
+├─ docs/            기획(plan/), 조사(research/), 에이전트 설계(agent/), README 그림(images/), 예시 자료(persona/)
+├─ presentation/    발표 자료 (발표일 폴더)
+├─ logs/            개발 로그(자동 기록), 작업 대화 기록(conversations/)
+├─ archive/         폐기·보류한 문서
+├─ .claude/         Claude Code 스킬·설정
+└─ .github/         Actions(배포, E2E·AI 하네스, dev→main 자동 승격, Slack 알림), PR 양식
+```
+
+에이전트 코드는 `apps/server/src/agent/`에 모여 있습니다: `prompts/` 지시문, `designs/` 디자인 틀, `tools.py` 도구, `rules.py` 코드 검증, `review.py` 검수, `match.py` 매칭 점수, `llm.py` 모델 호출.
+
+| 폴더 | 안내 |
 | --- | --- |
-| `apps/web/` | 아이웨어 웹 (제조사용). `js/` 화면 동작, `templates/` 상세페이지·카탈로그 틀, `assets/` 이미지 |
-| `apps/optical/` | 라인업 웹 (안경원용). 매장 정보, 맞춤 추천, 라인업, 제안·문의 화면 |
-| `apps/admin/` | 관리자 웹. `web/` 화면, `src/` 관리 API, `sql/` 관리 데이터 정의 |
-| `apps/server/src/api/` | 공용 AI API 주소 (`/ai/*`) |
-| `apps/server/src/agent/` | 에이전트: `prompts/` 지시문, `designs/` 디자인 틀, `tools.py` 도구, `rules.py` 코드 검증, `review.py` 검수, `llm.py` 모델 호출 |
-| `apps/server/sql/` · `apps/server/tests/` | 서비스 DB 정의와 시연 데이터, 서버 테스트와 AI 하네스 |
-| `api/index.py` | Vercel이 공용 FastAPI 앱을 불러오는 입구 |
-| `docs/` · `presentation/` | 기획·조사·에이전트 설계 문서, 발표 자료 |
-| `.github/workflows/` · `logs/` | 배포·테스트·알림 자동화, 개발 로그와 대화 기록 |
+| `apps/` | [apps/README.md](apps/README.md) |
+| `apps/server/` | [apps/server/README.md](apps/server/README.md) (AI 주소·환경 변수·AI 하네스) |
+| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 실행·로그인·배포) |
+| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 화면·권한·배포) |
+| `apps/web/templates/` | [apps/web/templates/README.md](apps/web/templates/README.md) (상세페이지·카탈로그 틀) |
+| `api/` | [api/README.md](api/README.md) |
+| `docs/` | [docs/README.md](docs/README.md) |
+| `presentation/` | [presentation/README.md](presentation/README.md) |
+| `logs/` | [logs/README.md](logs/README.md) |
+| `archive/` | [archive/README.md](archive/README.md) |
 
 ## 로컬에서 실행하기
 
@@ -265,7 +286,7 @@ cd apps/server; .venv\Scripts\python -m pytest -q
 
 ### 확인한 것
 
-- **매칭** · 항목별 비중을 손으로 정하는 대신 안경·조건·안경원을 잇는 그래프 순위(Personalized PageRank)를 골랐습니다. 샘플 문의가 쌓이면 연결선이 늘어 순위가 바뀝니다. 실제 문의·거래 기록으로 추천 품질을 검증하는 것은 다음 과제입니다.
+- **매칭** · 처음에는 규칙만으로 매칭했지만 매장마다 요구가 달라, AI가 카드별로 판단하고 코드가 상한·가중치를 거는 방식으로 바꿨습니다. AI 점수가 같거나 없을 때의 순서는 비중을 손으로 정하지 않는 그래프 순위(Personalized PageRank)로 정합니다. 상한·가중치 값은 아직 가설이고, 실제 문의·거래 기록으로 추천 품질을 검증하는 것은 다음 과제입니다.
 - **서버 시험** · `apps/server`의 시험 547개가 가짜 AI·가짜 DB로 모두 통과합니다 (2026-12-18, `dev` 기준). 홍보물 병렬 제작, 일부 실패 시 동작, 다시 만들기 상한을 포함합니다 ([구현 확인표](docs/research/20261217_implementation_check_v1.md)).
 - **AI 품질** · 지어낸 입력을 배포된 AI 서버에 보내 서버와 같은 규칙으로 채점하는 AI 하네스를 GitHub Actions에서 돌리고, 결과를 관리자 웹에서 지시문 고치기 전·후로 비교합니다.
 
