@@ -1,0 +1,63 @@
+# 루트 README를 프로젝트 소개용으로 다시 쓰기
+
+- 날짜: 2026-12-18
+- 담당: 사용자와 Claude Code
+- 도구: Claude Code (로컬)
+- 브랜치 / PR: `docs/readme-intro` / 이 PR
+
+## 요청
+- README로 프로젝트를 소개하고 싶다. 시연 영상을 잘라 같이 올리고, 예시 데이터를 내려받게 하고, 기능을 그림과 함께 짧게 소개하고, 각자 한 일을 정리한다.
+- 홍보·프로젝트 README로 쓴다. 상태 표시·개발 중 목록·"볼 수 있는 곳"·협업 규칙은 빼고, 기능은 한 줄씩. 기획 의도, 서버·AI 에이전트 구조도, 파일 구조를 넣는다. 영상은 3칸으로 나누고 영상 설명은 넣지 않는다. 실제 화면 캡처를 쓰고 관리자 웹도 넣는다. 계정은 만들라고만 안내한다. AI 생성은 지금 다 된다.
+- 발표 자료 v40과 포트폴리오 README 가이드를 읽고 다시 쓴다.
+- 다른 팀(team03) README처럼 로컬에서 실행하는 방법을 넣고, 팀원 절은 맨 끝으로 옮긴다.
+- 발표 자료의 유저 플로우, 서비스 구조, 에이전트 기능 4개 그림을 쓰고, 에이전트별 슬라이드 4장은 2×2 표로 넣는다.
+
+## 결정
+- 구성은 포트폴리오 가이드 순서를 따랐다: 시연 영상 → 프로젝트 개요 → 주요 기능·화면 → 서비스 이용 방법 → AI 에이전트 워크플로 → 서비스 구조 → 기술 스택 → 폴더 구조 → 로컬에서 실행하기 → 설계 판단과 검증 → 팀원 역할과 기여(맨 끝).
+- 문제 상황 숫자, 가설, 시행착오, 한계, 에이전트 4개, 매칭 점수 규칙은 발표 자료 v40에서 옮겼다. 출처 이름은 발표 자료 출처 쪽 그대로 적었고 원문은 열어 보지 않았다.
+- 시연 데이터는 영상과 같은 가상 제품 무영 M-07(G01) 하나로 이었다. 값은 `docs/research/data/20261211_demo_factories_v2.csv`와 대조했다.
+- 웹 이름은 발표 자료에 맞춰 "아이웨어 웹(제조사) / 라인업 웹(안경원)"으로 통일했다. 관리자 웹은 발표 그림의 "운영 콘솔"과 같은 것으로 적었다.
+- 영상은 전체 영상(3분 57초)을 1분 10초·1분 25초·1분 22초로 나눠 mp4 3개(합 약 9MB)와 미리보기 GIF 3개를 만들었다. 저장소 맨 위의 원본 영상(44MB)은 올리지 않는다.
+- 계정 아이디·비밀번호는 저장소가 공개라 적지 않았다. 본인 이메일 가입만 안내하고, 관리자 웹은 팀원 계정만 된다고 적었다.
+- 관리자 웹 캡처는 배포본에 로그인할 수 없어서, 내 컴퓨터에서 테스트용 가짜 데이터로 띄워 찍었다. README에 "숫자는 예시"라고 적었다.
+- 발표 그림은 발표 자료의 복사본에서 슬라이드를 PNG로 내보내 잘랐다 (원본 발표 파일은 그림 하나가 깨져 있어 복사본에서 고침, 원본은 손대지 않음).
+- 제가 따로 그린 시스템 구조도는 발표 그림으로 바꾸면서 지웠다. 에이전트 흐름도는 발표 그림과 겹치는 아래쪽을 빼고 "모든 에이전트가 거치는 통제" 한 줄만 남겼다.
+- 고르지 않은 것: 영상 전체 하나를 README에서 트는 방식(사용자가 3분할을 원함), 기능 상태표·실행 방법 전체를 README에 두는 방식(홍보용과 맞지 않음), git 기록 기준 PR 수로 팀원 기여를 세는 방식(발표 자료의 역할과 가이드의 대표 PR로 바꿈).
+
+## 바꾼 파일
+| 구분 | 경로 | 내용 |
+| --- | --- | --- |
+| 수정 | `README.md` | 프로젝트 소개용으로 다시 씀 |
+| 수정 | `docs/README.md` | `images/`, `persona/` 줄에 새 파일 설명 |
+| 추가 | `docs/images/readme_demo_part1~3_v1.mp4`, `.gif` | 시연 영상 3분할과 미리보기 |
+| 추가 | `docs/images/readme_feat_*.jpg` | 영상에서 뽑은 화면 6장 |
+| 추가 | `docs/images/readme_shot_web_v1.jpg`, `readme_shot_optical_v1.jpg`, `readme_shot_admin_ai_v1.jpg` | 배포본 첫 화면, 관리자 웹(가짜 데이터) 캡처 |
+| 추가 | `docs/images/readme_user_flow_v1.png`, `readme_service_structure_v1.png`, `readme_agents_v1.png`, `readme_agent_{read,make,match,sales}_v1.png` | 발표 자료 v40에서 뽑은 그림 |
+| 추가 | `docs/images/readme_agent_flow_v1.svg` | 공통 통제 흐름도 |
+| 추가 | `docs/persona/20261218_demo_data_pack_v1.zip` | 가상 브랜드 Dalion·가상 안경원 예시 자료 묶음 (17개) |
+| 추가 | `logs/conversations/20261218_readme_intro.md` | 이 기록 |
+
+## 검증
+| 확인 | 방법 | 결과 |
+| --- | --- | --- |
+| README 상대 경로 | 스크립트로 링크·그림 경로 36개 존재 확인 | 통과 |
+| 대표 PR 12개 | `gh pr view`로 번호·제목·작성자·병합 확인 | 통과 |
+| 로컬 실행 순서 | README 순서대로 설치 후 `/health`·`/docs`·5173·5174 응답 | 통과 (200) |
+| 서버 테스트 | `apps/server`에서 `pytest -q` | 통과 (547개) |
+| 배포본 AI 켜짐 | `/ai/status` | 통과 (글·그림 AI 켜짐) |
+| 관리자 웹 배포 주소 | 접속 응답 | 통과 (200), 로그인은 미확인 |
+| GitHub에서 README 모양과 mp4 재생 | 올린 뒤 GitHub에서 보기 | 미확인 |
+| 실제 AI 생성 결과 | 직접 돌리지 않음 (사용자가 "생성 다 돼"라고 확인) | 미확인 |
+
+## 남은 일
+- GitHub에서 README 첫 화면(가운데 정렬, 배지)과 영상 링크가 잘 열리는지 확인.
+- 쓰지 않게 된 옛 그림(`docs/images/readme_hero.png`, `readme_screen_*.png`, `readme_flow.svg`, `readme_outputs.svg`, `readme_docs_*.png`)을 `archive/`로 옮길지 결정. 이 PR에서는 그대로 둠.
+- 팀원 역할 표는 팀원이 한 번 읽고 고친다.
+
+## 출처
+- 발표 자료 v40 (팀 공유본, 2026-12-17)
+- `docs/research/data/20261211_demo_data_v3.md`, `docs/research/data/20261211_demo_factories_v2.csv`
+- `docs/research/20261217_implementation_check_v1.md`
+- `apps/server/README.md`, `apps/optical/README.md`, `apps/admin/README.md`
+- `apps/web/js/match.js`, `apps/server/src/agent/llm.py`
+- 참고 README: `https://github.com/LLM-Academy/llm-02-p2-team03`
