@@ -58,7 +58,7 @@
 | 🤝 **안경원 매칭** | 제조사 | 제품과 안경원의 고객층·가격대·취급 조건을 비교한 추천 순위와 이유(맞은 항목·다른 항목), 비슷한 안경원 그룹 |
 | 🖼️ **홍보물 제작** | 제조사 | 제품별 상세페이지, 안경원 그룹용 카탈로그(PDF·PNG), AI 착용 사진. 채팅창에서 말로 고치기 |
 | 🎯 **맞춤 라인업** | 안경원 | 매장 조건과 찾는 안경(말·사진)에 맞는 브랜드·안경 추천과 이유, 후보 한눈에 비교 |
-| 💬 **제안·문의** | 제조사·안경원 | 안경원마다 다른 제안 글, 샘플 문의 초안, 대화방의 견적서 카드와 수락, 홍보 결과·판매 현황 |
+| 💬 **제안·문의** | 제조사·안경원 | 안경원마다 다른 제안 글, 샘플 문의 초안, 대화방의 견적서 카드, 홍보 결과·판매 현황 |
 | 🛠️ **서비스 점검** | 관리자 | AI 호출·단계별 실행 기록, E2E·AI 하네스 결과와 검토 현황 |
 
 ### 화면
@@ -206,11 +206,11 @@ llm-02-p2-team05/
 
 | 폴더 | 안내 |
 | --- | --- |
-| `apps/` | [apps/README.md](apps/README.md) (앱 4개 한눈에, 무엇을 먼저 켜나, 배포 구조, 키를 어디에 두나) |
-| `apps/web/` | [apps/web/README.md](apps/web/README.md) (아이웨어 웹 메뉴별 기능·실행·설정 값·배포) |
-| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 화면·AI 도우미·실행·로그인·배포) |
-| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 처음 설정 순서·환경 변수 전체·Supabase·배포·화면과 권한) |
-| `apps/server/` | [apps/server/README.md](apps/server/README.md) (AI 서버 실행·환경 변수·AI 주소·AI 하네스·배포) |
+| `apps/` | [apps/README.md](apps/README.md) (앱 4개 한눈에, 키는 어디에) |
+| `apps/web/` | [apps/web/README.md](apps/web/README.md) (아이웨어 웹 기능·실행) |
+| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 기능·실행) |
+| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 기능·실행·환경 변수·처음 설정) |
+| `apps/server/` | [apps/server/README.md](apps/server/README.md) (에이전트·실행·환경 변수) |
 | `apps/web/templates/` | [apps/web/templates/README.md](apps/web/templates/README.md) (상세페이지·카탈로그 틀) |
 | `api/` | [api/README.md](api/README.md) |
 | `docs/` | [docs/README.md](docs/README.md) |
@@ -268,7 +268,7 @@ python -m http.server 5174 --directory apps/optical
 | 아이웨어 웹 | http://localhost:5173 | AI는 `localhost:8000`을 부름 (다른 번호면 주소 끝에 `?ai=8001`) |
 | 라인업 웹 | http://localhost:5174 | 아이웨어 웹의 라인업 미리보기도 이 주소를 씀 |
 | AI 서버 API 목록 | http://localhost:8000/docs | `/health`, `/ai/*` |
-| 관리자 웹 | http://localhost:8810 | 설치·실행은 [apps/admin/README.md](apps/admin/README.md#내-컴퓨터에서-실행). 화면만 보려면 `.env`에 `ADMIN_LOGIN=off` |
+| 관리자 웹 | http://localhost:8810 | 설치·실행은 [apps/admin/README.md](apps/admin/README.md#실행). 화면만 보려면 `.env`에 `ADMIN_LOGIN=off` |
 
 **3) 테스트**
 
