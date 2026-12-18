@@ -109,11 +109,15 @@
 1. **내 매장** · 고객층, 가격대, 지금 들이는 안경, 찾는 안경을 적습니다. 찾는 안경은 말이나 사진으로 넣으면 카드가 됩니다.
 2. **AI 추천** · 매장에 맞는 브랜드·안경을 이유와 함께 보고, 후보를 한눈에 비교합니다.
 3. **샘플 문의** · 제품 상세에서 AI가 쓴 문의 초안을 고쳐 보냅니다. 브랜드가 보낸 제안도 라인업 웹으로 받습니다.
-4. **견적** · 브랜드가 대화방에 올린 견적서 카드를 보고 수락합니다. 아이웨어 웹에는 문의 도착, 홍보 결과, 판매 현황이 쌓입니다.
+4. **견적** · 브랜드가 대화방에 올린 견적서 카드(단가·총액·납기)를 확인합니다. 아이웨어 웹에는 문의 도착, 홍보 결과, 판매 현황이 쌓입니다.
 
 ### 관리자 웹에서 실행 기록과 품질 점검 보기
 
-관리자 웹은 팀의 운영·검증 도구라 팀원으로 등록된 계정만 들어갑니다 ([관리자 웹 기능과 권한](apps/admin/README.md)).
+관리자 웹은 팀의 운영·검증 도구라 팀원으로 등록된 계정만 들어갑니다 ([관리자 웹 기능과 권한](apps/admin/README.md)). 관리자 웹에는 따로 넣는 시연 데이터가 없습니다. 위 두 웹에서 M-07로 한 읽기·매칭·제작·영업이 그대로 실행 기록으로 쌓이고, 관리자 웹은 그것을 봅니다.
+
+- 계정 없이 화면만 보려면 내 컴퓨터에서 `ADMIN_LOGIN=off`로 켭니다 ([로컬에서 실행하기](#로컬에서-실행하기)). 비밀 키가 없으면 데이터 칸은 비어 있습니다.
+- 점검(E2E·AI 하네스)에 쓰는 계정은 `데이터 → 시험 계정`에서 지어낸 계정(`@eyeon.test`)으로 만들고, 한 번에 지웁니다.
+
 
 1. **홈** · 아이웨어 웹과 라인업 웹의 AI 요청·오류·방문 현황
 2. **AI → 실행 단계** · 에이전트 실행 하나를 열어 단계별 도구 호출·결과·걸린 시간
@@ -202,10 +206,11 @@ llm-02-p2-team05/
 
 | 폴더 | 안내 |
 | --- | --- |
-| `apps/` | [apps/README.md](apps/README.md) |
-| `apps/server/` | [apps/server/README.md](apps/server/README.md) (AI 주소·환경 변수·AI 하네스) |
-| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 실행·로그인·배포) |
-| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 화면·권한·배포) |
+| `apps/` | [apps/README.md](apps/README.md) (앱 4개 한눈에, 무엇을 먼저 켜나, 배포 구조, 키를 어디에 두나) |
+| `apps/web/` | [apps/web/README.md](apps/web/README.md) (아이웨어 웹 메뉴별 기능·실행·설정 값·배포) |
+| `apps/optical/` | [apps/optical/README.md](apps/optical/README.md) (라인업 웹 화면·AI 도우미·실행·로그인·배포) |
+| `apps/admin/` | [apps/admin/README.md](apps/admin/README.md) (관리자 웹 처음 설정 순서·환경 변수 전체·Supabase·배포·화면과 권한) |
+| `apps/server/` | [apps/server/README.md](apps/server/README.md) (AI 서버 실행·환경 변수·AI 주소·AI 하네스·배포) |
 | `apps/web/templates/` | [apps/web/templates/README.md](apps/web/templates/README.md) (상세페이지·카탈로그 틀) |
 | `api/` | [api/README.md](api/README.md) |
 | `docs/` | [docs/README.md](docs/README.md) |

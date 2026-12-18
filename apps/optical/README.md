@@ -1,6 +1,16 @@
-# apps/optical/
+# apps/optical — 라인업 웹 (안경원용)
 
-안경원 사장님이 보는 웹페이지입니다. 브랜드용 웹(`apps/web/`)과 따로 배포합니다. 브랜드와 안경을 둘러보고 샘플을 문의하는 EYEON 라인업입니다. 화면 기획은 [EYEON 라인업 화면](../../docs/plan/flow/20261211_optical_mall_screens_v1.html)입니다.
+안경원 사장님이 쓰는 도매몰 웹입니다. 브랜드와 안경을 둘러보고, 매장이 찾는 안경을 적으면 AI가 맞는 제품을 추천하고, 브랜드에 샘플을 문의합니다. 화면 기획은 [EYEON 라인업 화면](../../docs/plan/flow/20261211_optical_mall_screens_v1.html)입니다.
+
+| | |
+| --- | --- |
+| 배포 주소 | <https://4sight-optical.vercel.app/> |
+| 로그인 없이 보기 | <https://4sight-optical.vercel.app/?demo#picks> (예시 안경원. 저장·전송 안 함) |
+| 만든 방식 | 빌드 없는 HTML·CSS·JavaScript. 아이웨어 웹과 **다른 Vercel 프로젝트**(`4sight-optical`) |
+| AI | 아이웨어 웹 주소의 AI 에이전트 서버(`/ai/*`)를 부름 ([apps/server](../server/README.md)) |
+| 데이터 | 아이웨어 웹과 같은 Supabase. 계정도 같지만 사이트별로 따로 가입 |
+
+## 화면
 
 | 주소 | 화면 |
 | --- | --- |
@@ -62,7 +72,7 @@ python -m pytest apps/optical/tests/local
 - 문의는 카드(문의 종류, 수량, 받고 싶은 날짜, 업체 위치, 받는 방법, 업체 특성, 연락 방법. 샘플은 개수 10개까지·받고 싶은 색 여러 개·받을 주소·용도)로 보내고, 문의사항(240자)은 카드 다음에 글로 한 번 더 올라가며 브랜드와 한 대화방에 쌓입니다 (`js/ask_card.js`, `js/chat.js`). 제안·문의 페이지의 '대화'(글·카드), '홍보'(브랜드가 보낸 HTML·이미지·첨부, HTML은 스크립트가 막힌 칸 안에서만 보임)에 읽음 표시가 있습니다. [chat_v1.sql](../server/sql/chat_v1.sql)이 없으면 옛 문의(`inquiries`)로 보냅니다. 브랜드가 보낸 견적서·확정서(`kind=quote`)는 대화에 카드로 나오고 단가·총액·납기·유효기간·조건·프로모션 문구가 보입니다 ([quote_v1.sql](../server/sql/quote_v1.sql) 필요, 읽기만 가능). 로컬 시험은 `python -m pytest apps/optical/tests/local` (브라우저 시험, 운영 DB 연결은 `[미확인]`).
 - 받은 제안과 그 제안에 하는 문의는 Supabase 표를 씁니다. 먼저 [proposals_v1.sql](../server/sql/proposals_v1.sql)을 실행해야 합니다. 실제 연결은 `[미확인]`입니다.
 - 추천은 AI 서버의 브랜드 추천 AI(`/ai/brands`, `js/recommend.js`)가 매장 정보(지역, 나이대, 가격대, 중요하게 보는 것, 소개)와 안경 값(소재, 무게, 색 수, 최소 주문, 납기, 샘플)을 보고 맞는 브랜드, 안경, 브랜드+안경 묶음을 이유(2~3문장)와 근거(매장 기준, 어느 안경의 어떤 값)와 함께 고릅니다. 근거 값은 서버가 목록에서 다시 확인하고, 검수 AI가 이유를 한 번 더 봅니다. 개수는 정하지 않고 맞는 만큼 보여 줍니다. 추천은 맞춤 추천(`#picks`), 첫 화면, 브랜드관, 제품 상세에 나옵니다. 구조도: [브랜드·안경 추천 구조](../../docs/agent/20261214_brand_recommend_v1.md). 이름·담당자·연락처는 보내지 않습니다. AI 답이 오기 전, 서버가 꺼져 있을 때, 실패했을 때, 예시 안경원(`?demo`)일 때는 소재·무게·색 수·최소 주문만 보는 정해진 규칙으로 고릅니다. 화면 위쪽에 누가 골랐는지(AI 또는 규칙) 적습니다.
-- 내 컴퓨터에서는 AI 서버를 `http://localhost:8000`에서 찾습니다 (다른 번호면 주소 끝에 `?ai=8003`). 배포본은 브랜드 웹 주소(`4sight-eyewear.vercel.app`)의 AI 서버를 부르는데, 그 서버는 아직 꺼져 있습니다 `[확인 필요]`.
+- 내 컴퓨터에서는 AI 서버를 `http://localhost:8000`에서 찾습니다 (다른 번호면 주소 끝에 `?ai=8003`). 배포본은 아이웨어 웹 주소(`4sight-eyewear.vercel.app`)의 AI 서버를 부릅니다.
 
 ## 브랜드 웹의 미리보기
 
@@ -80,6 +90,8 @@ python -m pytest apps/optical/tests/local
 python .github/scripts/add_shared_to_optical.py
 python -m http.server 5174 --directory apps/optical
 ```
+
+AI를 쓰려면 AI 서버를 8000으로 같이 켭니다 ([apps/server](../server/README.md#내-컴퓨터에서-실행)).
 
 첫 줄은 `apps/web`의 로고·파비콘, 로그인 설정, 분류 값 사전(`js/vocab.js`, 브랜드 웹과 같은 값을 씀)을 복사합니다. 복사본(`assets/`, `favicon.ico`, `js/auth_config.js`, `js/vocab.js`)은 git에 올리지 않습니다.
 
