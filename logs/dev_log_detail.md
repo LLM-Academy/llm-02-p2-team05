@@ -7426,3 +7426,31 @@
 - 미확인
     - | 5 | 관리자 웹 테스트 | `pytest` | 미확인 |
     - | 6 | GitHub에서 화면 모양 | 올린 뒤 보기 | 미확인 |
+
+### [#509](https://github.com/LLM-Academy/llm-02-p2-team05/pull/509) docs/README: 아이웨어 웹 첫 화면을 맨 위에서 화면 절로 옮기기
+
+- `so-jung0729` · `docs/readme-hero-move` → `dev` · 14:35 병합 · 파일 2개 · +34 −9
+- 대화 기록: [20261218_readme_hero_move.md](conversations/20261218_readme_hero_move.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    루트 README 맨 위(문제 정의·답 바로 아래)에 있던 아이웨어 웹 첫 화면 그림을 빼고, "주요 기능 → 화면"의 첫 화면 표로 옮겼습니다. 이제 그 표에 아이웨어 웹·라인업 웹·관리자 웹 첫 화면 3장이 한 줄로 나란히 있습니다.
+
+    **왜 바꿨나**
+    그림 속 문구가 바로 위 "EyeOn은 이렇게 풉니다"와 겹치고, 그림이 커서 시연 영상 GIF를 스크롤 아래로 밀었습니다. 빼면 문제 → 답 → 시연 영상이 첫 화면에 붙습니다. #508 병합 직후라 새 PR로 올립니다.
+- 미확인
+    - | 3 | GitHub에서 3칸 표가 잘 보인다 | 올린 뒤 보기 | 미확인 |
+
+### [#510](https://github.com/LLM-Academy/llm-02-p2-team05/pull/510) docs/발표: presentation 브랜치의 발표 자료와 대화 기록을 dev에 맞추기
+
+- `so-jung0729` · `docs/presentation-sync-dev` → `dev` · 15:51 병합 · 파일 28개 · +2152 −171
+- 대화 기록: [20261218_presentation_sync_dev.md](conversations/20261218_presentation_sync_dev.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation` 브랜치에만 있던 발표 자료(최종 덱 v38, v35~v37, 12/15 기획 수정본과 로고)와 그 작업 대화 기록 12개를 dev에 넣었습니다. presentation 쪽에서 옮긴 파일(v34 → backup, 인포그래픽 v4 → 날짜 폴더)은 dev에서도 같은 위치로 맞췄습니다.
+
+    **왜 바꿨나**
+    두 브랜치의 `presentation/`이 서로 달랐습니다. 이제 dev가 presentation 브랜치의 발표 자료를 모두 갖습니다. dev에만 있던 기획 근거 backup 10개는 그대로 둡니다.
+- 미확인
+    - | 2 | 발표 html이 열린다 | 브라우저 확인 | 미확인 |

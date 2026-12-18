@@ -29,12 +29,6 @@
 - **웹 3개** · 제조사용 [아이웨어 웹](https://4sight-eyewear.vercel.app/), 안경원용 [라인업 웹](https://4sight-optical.vercel.app/), 팀이 AI 실행을 점검하는 [관리자 웹](https://4sight-admin.vercel.app/)
 - **팀·기간** · LLM Academy 2기 프로젝트 2 · 5팀 4SIGHT · 2026-12-07 ~ 2026-12-18
 
-<div align="center">
-
-<img src="docs/images/readme_shot_web_v1.jpg" alt="EyeOn 아이웨어 웹 첫 화면: 검은 배경에 안경 사진과 '좋은 안경을 만드는 일에 집중하세요. 판매처를 찾는 일은 EyeOn이 합니다.'" width="820">
-
-</div>
-
 ## 시연 영상
 
 시연 제품 **무영 M-07 둥근 메탈** 하나로 브랜드와 안경원이 번갈아 쓰는 모습입니다. 그림을 누르면 영상(mp4)이 열립니다.
@@ -90,9 +84,9 @@
 | **4. 말로 고치기** | **5. 안경원의 AI 추천** | **6. 견적서** |
 | <img src="docs/images/readme_feat_edit.jpg" alt="상세페이지 편집 화면: 무영 M-07 첫 화면 글이 '말한 대로 바뀌었어요'" width="270"> | <img src="docs/images/readme_feat_shopai.jpg" alt="라인업 웹 한눈에 비교 화면: 후보 안경 세 개의 매칭 기준, 소재, 무게, 크기, 최소 주문, 납기를 표로 비교" width="270"> | <img src="docs/images/readme_feat_quote.jpg" alt="문의 대화방 화면: 견적서(수량 30장, 단가 45,000원, 총액 1,350,000원)가 카드로 올라감" width="270"> |
 
-| 라인업 웹 첫 화면 | 관리자 웹 AI 대시보드 |
-| :---: | :---: |
-| <img src="docs/images/readme_shot_optical_v1.jpg" alt="라인업 웹 첫 화면: 내 매장에 맞는 안경(AI 추천), 새로 들어온 안경, 매장에 들일 안경 세 카드와 검색창" width="400"> | <img src="docs/images/readme_shot_admin_ai_v1.jpg" alt="관리자 웹 AI 대시보드: 접속자별 실행 중인 AI와 에이전트별 오늘 호출 카드" width="400"> |
+| 아이웨어 웹 첫 화면 | 라인업 웹 첫 화면 | 관리자 웹 AI 대시보드 |
+| :---: | :---: | :---: |
+| <img src="docs/images/readme_shot_web_v1.jpg" alt="EyeOn 아이웨어 웹 첫 화면: 검은 배경에 안경 사진과 '좋은 안경을 만드는 일에 집중하세요. 판매처를 찾는 일은 EyeOn이 합니다.'" width="270"> | <img src="docs/images/readme_shot_optical_v1.jpg" alt="라인업 웹 첫 화면: 내 매장에 맞는 안경(AI 추천), 새로 들어온 안경, 매장에 들일 안경 세 카드와 검색창" width="270"> | <img src="docs/images/readme_shot_admin_ai_v1.jpg" alt="관리자 웹 AI 대시보드: 접속자별 실행 중인 AI와 에이전트별 오늘 호출 카드" width="270"> |
 
 <sub>관리자 웹 화면은 테스트용 가짜 데이터로 띄운 것이라 숫자는 예시입니다.</sub>
 
