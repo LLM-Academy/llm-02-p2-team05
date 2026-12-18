@@ -83,7 +83,7 @@
 | 실제 AI 생성 결과 | 직접 돌리지 않음 (사용자가 "생성 다 돼"라고 확인) | 미확인 |
 
 ## 남은 일
-- `presentation/README.md`를 `presentation` 브랜치에도 같은 내용으로 넣어 두 브랜치를 맞춘다.
+- `presentation` 브랜치에 같은 `presentation/README.md`를 넣는 PR #507을 열었다. 두 PR이 모두 병합되면 두 브랜치가 같아진다.
 - GitHub에서 README 첫 화면(가운데 정렬, 배지)과 영상 링크가 잘 열리는지 확인.
 - 쓰지 않게 된 옛 그림(`docs/images/readme_hero.png`, `readme_screen_*.png`, `readme_flow.svg`, `readme_outputs.svg`, `readme_docs_*.png`)을 `archive/`로 옮길지 결정. 이 PR에서는 그대로 둠.
 - 팀원 역할 표는 팀원이 한 번 읽고 고친다.
