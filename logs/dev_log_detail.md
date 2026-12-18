@@ -7411,3 +7411,18 @@
 - 미확인
     - | 6 | GitHub에서 README 첫 화면과 mp4 링크가 잘 열린다 | 이 PR의 Files changed에서 보기 | 미확인 |
     - | 7 | 배포본에서 실제 AI 생성이 된다 | 직접 돌리지 않음 (팀원 확인 "생성 다 돼") | 미확인 |
+
+### [#508](https://github.com/LLM-Academy/llm-02-p2-team05/pull/508) docs/README: 맨 위 문제 정의와 폴더별 README를 같은 형식으로
+
+- `so-jung0729` · `docs/readme-folders` → `dev` · 14:27 병합 · 파일 18개 · +767 −428
+- 대화 기록: [20261218_readme_folders.md](conversations/20261218_readme_folders.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    루트 README 맨 위를 문제 정의("좋은 안경을 만들어도, 팔 곳을 찾기 어렵습니다") → EyeOn의 답 순서로 바꾸고, 그림·영상은 그 아래로 내렸습니다. 매칭 설명을 코드 기준으로 고쳤습니다(AI가 점수를 쓰고 코드가 상한·가중치 적용, PageRank는 보조 순서). `apps/`, `docs/`와 하위 7개, `presentation/`, `logs/`, `archive/` README를 같은 형식(가운데 머리 + 짧은 표)으로 맞췄습니다. 앱 README에는 로컬 실행 방법과 환경 변수를 모두 넣었고, `apps/web/README.md`와 `docs/` 하위 README 7개는 새로 만들었습니다.
+
+    **왜 바꿨나**
+    #506은 첫 커밋만 병합되어, 그 뒤 같은 브랜치에 올린 변경이 `dev`에 들어가지 않았습니다. 이 PR이 그 변경을 최신 `dev` 기준으로 옮깁니다. 팀원 의견(사진·영상은 스크롤 전에 잘 안 본다)에 따라 문제 정의를 맨 위에 두었습니다.
+- 미확인
+    - | 5 | 관리자 웹 테스트 | `pytest` | 미확인 |
+    - | 6 | GitHub에서 화면 모양 | 올린 뒤 보기 | 미확인 |
