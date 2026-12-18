@@ -2,7 +2,7 @@
 
 - 날짜: 2026-12-18
 - 도구: Claude Code (로컬)
-- 브랜치: `docs/presentation-sync-dev`
+- 브랜치 / PR: `docs/presentation-sync-dev` / #510, `chore/presentation-only-slides` / #511 (presentation 브랜치로)
 
 ## 요청
 - "지금 presentation에 올라온 것도 dev에 올리고 presentation은 presentation만 놔두고 싶어"
@@ -33,5 +33,6 @@
 | 발표 html 화면 | 브라우저로 열어 보기 | 미확인 |
 
 ## 남은 일
-- presentation 브랜치에서 `presentation/` 밖의 파일을 지우는 일(사용자 확인 뒤 진행).
+- presentation 브랜치에서 `presentation/` 밖의 파일 102개를 지우는 PR #511을 엶. `.github/`는 남김(발표 탭 배포 워크플로가 이 브랜치 푸시로 돎). 그 브랜치에 `logs/`가 없어 대화 기록은 이 파일에 함께 적음.
+- `CLAUDE.md`에 presentation 브랜치는 `presentation/`과 `.github/`만 둔다는 규칙 추가.
 - dev에만 있는 backup 10개를 presentation 브랜치에도 넣을지 결정.
