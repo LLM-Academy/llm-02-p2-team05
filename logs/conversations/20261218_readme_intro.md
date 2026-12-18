@@ -16,6 +16,7 @@
 - 앱 README가 너무 길다. 루트 README처럼 글을 줄여 달라.
 - 줄이더라도 로컬 실행 방법과 환경 변수는 다 들어와야 한다. docs README도 있어야 하지 않나.
 - docs도 앱 README와 같이 폴더마다 README를 만든다.
+- presentation, logs, archive README도 같은 형식으로.
 
 ## 결정
 - 구성은 포트폴리오 가이드 순서를 따랐다: 시연 영상 → 프로젝트 개요 → 주요 기능·화면 → 서비스 이용 방법 → AI 에이전트 워크플로 → 서비스 구조 → 기술 스택 → 폴더 구조 → 로컬에서 실행하기 → 설계 판단과 검증 → 팀원 역할과 기여(맨 끝).
@@ -42,6 +43,7 @@
 - AI 서버 SQL은 파일이 50개 가까이 되어 순서를 다 적지 않고, `ai_server_v1` 먼저·번호 순·파일 맨 위 안내를 따르라고만 적었다 (전체 순서 `[확인 필요]`).
 - `docs/README.md`를 같은 형식(가운데 머리, 먼저 볼 문서 표, 폴더 표, 규칙)으로 다시 썼다. 파일별 긴 목록은 지웠다.
 - `docs/`의 하위 폴더 7개(`agent/`, `plan/`, `spec/`, `research/`, `persona/`, `design/`, `pitch/`)에 같은 형식의 README를 새로 만들었다. 각 README는 가운데 머리(그림), 먼저 볼 문서, 묶음별 파일 표(최신 판과 이전 판 구분)로 되어 있고, 문서 설명은 각 파일 맨 위 제목에서 옮겼다. `daily/`는 일정·제출 목록 README가 이미 있어 그대로 두었다. `docs/README.md` 폴더 표에서 각 README로 잇는다.
+- `presentation/`, `logs/`, `archive/` README를 같은 형식으로 다시 썼다. 규칙(발표 만드는 순서, 이미지 경로, 로그 자동 기록, 보관 방법)과 목록 표는 내용을 그대로 두고 글만 줄였다. 발표 목록은 `presentation` 브랜치가 `dev`보다 앞서 있어(최종 덱 v38, 시연 영상) 그 브랜치 기준으로 적고, `dev`에 없는 최종본은 파일 링크 대신 이름과 폴더 링크만 걸었다. 규칙상 `presentation/` 파일은 `presentation` 브랜치에도 같게 맞춰야 한다.
 - 고르지 않은 것: 영상 전체 하나를 README에서 트는 방식(사용자가 3분할을 원함), 기능 상태표·실행 방법 전체를 README에 두는 방식(홍보용과 맞지 않음), git 기록 기준 PR 수로 팀원 기여를 세는 방식(발표 자료의 역할과 가이드의 대표 PR로 바꿈).
 
 ## 바꾼 파일
@@ -55,6 +57,7 @@
 | 수정 | `apps/optical/README.md` | 기능·실행·폴더로 줄임 (옛 "AI 꺼짐" 문장 없어짐) |
 | 수정 | `docs/README.md` | 먼저 볼 문서·폴더·규칙으로 다시 씀 |
 | 추가 | `docs/{agent,plan,spec,research,persona,design,pitch}/README.md` | 하위 폴더 README |
+| 수정 | `presentation/README.md`, `logs/README.md`, `archive/README.md` | 같은 형식으로 줄임 |
 | 수정(이전) | `docs/README.md` | `images/`, `persona/` 줄에 새 파일 설명 |
 | 추가 | `docs/images/readme_demo_part1~3_v1.mp4`, `.gif` | 시연 영상 3분할과 미리보기 |
 | 추가 | `docs/images/readme_feat_*.jpg` | 영상에서 뽑은 화면 6장 |
@@ -80,6 +83,7 @@
 | 실제 AI 생성 결과 | 직접 돌리지 않음 (사용자가 "생성 다 돼"라고 확인) | 미확인 |
 
 ## 남은 일
+- `presentation/README.md`를 `presentation` 브랜치에도 같은 내용으로 넣어 두 브랜치를 맞춘다.
 - GitHub에서 README 첫 화면(가운데 정렬, 배지)과 영상 링크가 잘 열리는지 확인.
 - 쓰지 않게 된 옛 그림(`docs/images/readme_hero.png`, `readme_screen_*.png`, `readme_flow.svg`, `readme_outputs.svg`, `readme_docs_*.png`)을 `archive/`로 옮길지 결정. 이 PR에서는 그대로 둠.
 - 팀원 역할 표는 팀원이 한 번 읽고 고친다.
