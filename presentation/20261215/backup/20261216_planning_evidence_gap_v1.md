@@ -23,7 +23,7 @@
 **현재 문구**: "대구의 비중: 업체 75% · 수출 55%" (7쪽 헤드라인, 477행). 출처에는 "전국 893곳 중 667곳, 연도 확인 필요" (495행).
 
 **확인된 값**
-- 대구 안경 및 안경렌즈 제조업 사업체 수: 2023년 667, 2024년 617 (KOSIS 전국사업체조사, 표 `INH_DT_1K52F03_22`, 자료 갱신 2026-05-11, 수록 2020~2024). 출처: `presentation/20261215/backup/20261215_planning_raw_v1.csv` 42행, 47행.
+- 대구 안경 및 안경렌즈 제조업 사업체 수: 2023년 667, 2024년 617 (KOSIS 전국사업체조사, 표 `INH_DT_1K52F03_22`, 자료 갱신 2026-05-11, 수록 2020~2024). 출처: `docs/research/valuechain/20261215_planning_raw_v1.csv` 42행, 47행.
 - 대구일보 칼럼(idxno=655956): "2023년 기준 전국 안광학업체 979개 중 667개가 대구에 있다." 발행일 미확인.
 - 대구일보 기사(idxno=657662, 입력 2026.02.25): "2024년 기준 전체 안광학 사업체 893개사 중 667개사가 대구에 자리잡고 있다."
 
@@ -101,9 +101,9 @@
 
 ## 관련 파일
 
-- `presentation/20261215/backup/20261215_planning_raw_v1.csv`
-- `presentation/20261215/backup/20261215_planning_data_v2.md`
-- `presentation/20261215/backup/20261215_daegu_hypothesis_v1.md`
+- `docs/research/valuechain/20261215_planning_raw_v1.csv`
+- `docs/research/valuechain/20261215_planning_data_v2.md`
+- `docs/plan/feedback/20261215_daegu_hypothesis_v1.md`
 - `docs/research/data/20261208_crosscheck_v1.md` (979 vs 893 해결 불가 기록, 113행)
 - `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md` (363행 667/893 주석, 471~498행 출처 목록)
 - `logs/conversations/20261208_crosscheck.md` (893/667 사용 보류 결정, 16~17행)
