@@ -483,3 +483,4 @@
 | 2026-12-18 | `so-jung0729` | docs/발표: presentation 브랜치의 발표 자료와 대화 기록을 dev에 맞추기 | [#510](https://github.com/LLM-Academy/llm-02-p2-team05/pull/510) | [20261218_presentation_sync_dev.md](conversations/20261218_presentation_sync_dev.md) |
 | 2026-12-21 | `so-jung0729` | rename/문서: 발표 backup의 기획·에이전트 설계·조사 문서를 docs로 옮기기 | [#513](https://github.com/LLM-Academy/llm-02-p2-team05/pull/513) | [20261221_backup_docs_move.md](conversations/20261221_backup_docs_move.md) |
 | 2026-12-21 | `so-jung0729` | docs/발표: 중간발표 v50과 v11 덱을 dev에도 넣기 | [#514](https://github.com/LLM-Academy/llm-02-p2-team05/pull/514) | [20261221_presentation_branch_sync.md](conversations/20261221_presentation_branch_sync.md) |
+| 2026-12-21 | `so-jung0729` | docs/조사: 안경 제조·유통 현장 설문 응답 PDF 추가 | [#516](https://github.com/LLM-Academy/llm-02-p2-team05/pull/516) | [20261221_field_survey.md](conversations/20261221_field_survey.md) |

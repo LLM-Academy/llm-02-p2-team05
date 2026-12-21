@@ -7480,3 +7480,15 @@
 
     **왜 바꿨나**
     발표 자료는 `presentation`에 먼저 넣고 `dev`에도 같은 파일을 둔다는 규칙을 따르려는 것입니다.
+
+### [#516](https://github.com/LLM-Academy/llm-02-p2-team05/pull/516) docs/조사: 안경 제조·유통 현장 설문 응답 PDF 추가
+
+- `so-jung0729` · `docs/research-field-survey` → `dev` · 11:59 병합 · 파일 3개 · +32 −1
+- 대화 기록: [20261221_field_survey.md](conversations/20261221_field_survey.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경 제조·유통 현장 설문(Google Forms)의 응답 1건을 화면 그대로 저장한 PDF(27쪽)를 `docs/research/voc/`에 추가하고, 조사 폴더 README에 링크했습니다.
+
+    **왜 바꿨나**
+    현장 설문 결과를 다른 VOC 자료와 같은 곳에 모아 두기 위해서입니다.
