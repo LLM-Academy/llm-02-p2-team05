@@ -7454,3 +7454,17 @@
     두 브랜치의 `presentation/`이 서로 달랐습니다. 이제 dev가 presentation 브랜치의 발표 자료를 모두 갖습니다. dev에만 있던 기획 근거 backup 10개는 그대로 둡니다.
 - 미확인
     - | 2 | 발표 html이 열린다 | 브라우저 확인 | 미확인 |
+
+## 2026-12-21
+
+### [#513](https://github.com/LLM-Academy/llm-02-p2-team05/pull/513) rename/문서: 발표 backup의 기획·에이전트 설계·조사 문서를 docs로 옮기기
+
+- `so-jung0729` · `rename/docs-backup-docs-move` → `dev` · 11:31 병합 · 파일 37개 · +89 −43
+- 대화 기록: [20261221_backup_docs_move.md](conversations/20261221_backup_docs_move.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation/*/backup/`에 섞여 있던 기획·에이전트 설계·조사 문서 27개를 `git mv`로 `docs/plan/`, `docs/agent/`, `docs/research/valuechain/`에 옮겼습니다. 옛 경로를 인용하던 14개 파일을 고쳤습니다. 이동 커밋과 인용 고침 커밋은 나눴습니다.
+
+    **왜 바꿨나**
+    발표 자료가 아닌 문서가 발표 backup에 있어서 찾기 어려웠습니다. CLAUDE.md "나누지 않기" 규칙에 맞추려고 옮겼습니다.
