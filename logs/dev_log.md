@@ -482,3 +482,4 @@
 | 2026-12-18 | `so-jung0729` | docs/README: 아이웨어 웹 첫 화면을 맨 위에서 화면 절로 옮기기 | [#509](https://github.com/LLM-Academy/llm-02-p2-team05/pull/509) | [20261218_readme_hero_move.md](conversations/20261218_readme_hero_move.md) |
 | 2026-12-18 | `so-jung0729` | docs/발표: presentation 브랜치의 발표 자료와 대화 기록을 dev에 맞추기 | [#510](https://github.com/LLM-Academy/llm-02-p2-team05/pull/510) | [20261218_presentation_sync_dev.md](conversations/20261218_presentation_sync_dev.md) |
 | 2026-12-21 | `so-jung0729` | rename/문서: 발표 backup의 기획·에이전트 설계·조사 문서를 docs로 옮기기 | [#513](https://github.com/LLM-Academy/llm-02-p2-team05/pull/513) | [20261221_backup_docs_move.md](conversations/20261221_backup_docs_move.md) |
+| 2026-12-21 | `so-jung0729` | docs/발표: 중간발표 v50과 v11 덱을 dev에도 넣기 | [#514](https://github.com/LLM-Academy/llm-02-p2-team05/pull/514) | [20261221_presentation_branch_sync.md](conversations/20261221_presentation_branch_sync.md) |

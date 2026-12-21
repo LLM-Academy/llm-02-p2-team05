@@ -7468,3 +7468,15 @@
 
     **왜 바꿨나**
     발표 자료가 아닌 문서가 발표 backup에 있어서 찾기 어려웠습니다. CLAUDE.md "나누지 않기" 규칙에 맞추려고 옮겼습니다.
+
+### [#514](https://github.com/LLM-Academy/llm-02-p2-team05/pull/514) docs/발표: 중간발표 v50과 v11 덱을 dev에도 넣기
+
+- `so-jung0729` · `docs/presentation-dev-sync-v50` → `dev` · 11:36 병합 · 파일 6개 · +79 −2
+- 대화 기록: [20261221_presentation_branch_sync.md](conversations/20261221_presentation_branch_sync.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    #512에서 `presentation` 브랜치에 넣은 파일을 `dev`에도 넣었습니다. 중간발표 최종본 `20261214_mid_presentation_v50` (pptx·pdf), 최종 발표 앞선 덱 `20261217_ppt_deck_v11.pptx`(backup), 발표 목록 표 두 줄, 그 대화 기록입니다.
+
+    **왜 바꿨나**
+    발표 자료는 `presentation`에 먼저 넣고 `dev`에도 같은 파일을 둔다는 규칙을 따르려는 것입니다.
