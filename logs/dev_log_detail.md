@@ -7454,3 +7454,41 @@
     두 브랜치의 `presentation/`이 서로 달랐습니다. 이제 dev가 presentation 브랜치의 발표 자료를 모두 갖습니다. dev에만 있던 기획 근거 backup 10개는 그대로 둡니다.
 - 미확인
     - | 2 | 발표 html이 열린다 | 브라우저 확인 | 미확인 |
+
+## 2026-12-21
+
+### [#513](https://github.com/LLM-Academy/llm-02-p2-team05/pull/513) rename/문서: 발표 backup의 기획·에이전트 설계·조사 문서를 docs로 옮기기
+
+- `so-jung0729` · `rename/docs-backup-docs-move` → `dev` · 11:31 병합 · 파일 37개 · +89 −43
+- 대화 기록: [20261221_backup_docs_move.md](conversations/20261221_backup_docs_move.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    `presentation/*/backup/`에 섞여 있던 기획·에이전트 설계·조사 문서 27개를 `git mv`로 `docs/plan/`, `docs/agent/`, `docs/research/valuechain/`에 옮겼습니다. 옛 경로를 인용하던 14개 파일을 고쳤습니다. 이동 커밋과 인용 고침 커밋은 나눴습니다.
+
+    **왜 바꿨나**
+    발표 자료가 아닌 문서가 발표 backup에 있어서 찾기 어려웠습니다. CLAUDE.md "나누지 않기" 규칙에 맞추려고 옮겼습니다.
+
+### [#514](https://github.com/LLM-Academy/llm-02-p2-team05/pull/514) docs/발표: 중간발표 v50과 v11 덱을 dev에도 넣기
+
+- `so-jung0729` · `docs/presentation-dev-sync-v50` → `dev` · 11:36 병합 · 파일 6개 · +79 −2
+- 대화 기록: [20261221_presentation_branch_sync.md](conversations/20261221_presentation_branch_sync.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    #512에서 `presentation` 브랜치에 넣은 파일을 `dev`에도 넣었습니다. 중간발표 최종본 `20261214_mid_presentation_v50` (pptx·pdf), 최종 발표 앞선 덱 `20261217_ppt_deck_v11.pptx`(backup), 발표 목록 표 두 줄, 그 대화 기록입니다.
+
+    **왜 바꿨나**
+    발표 자료는 `presentation`에 먼저 넣고 `dev`에도 같은 파일을 둔다는 규칙을 따르려는 것입니다.
+
+### [#516](https://github.com/LLM-Academy/llm-02-p2-team05/pull/516) docs/조사: 안경 제조·유통 현장 설문 응답 PDF 추가
+
+- `so-jung0729` · `docs/research-field-survey` → `dev` · 11:59 병합 · 파일 3개 · +32 −1
+- 대화 기록: [20261221_field_survey.md](conversations/20261221_field_survey.md)
+- 변경 내용
+
+    **무엇을 바꿨나**
+    안경 제조·유통 현장 설문(Google Forms)의 응답 1건을 화면 그대로 저장한 PDF(27쪽)를 `docs/research/voc/`에 추가하고, 조사 폴더 README에 링크했습니다.
+
+    **왜 바꿨나**
+    현장 설문 결과를 다른 VOC 자료와 같은 곳에 모아 두기 위해서입니다.

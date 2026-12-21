@@ -13,6 +13,7 @@
 | 문서 | 내용 |
 | --- | --- |
 | [VOC 의견 모음](voc/20261210_voc_opinions_v1.md) | 현장 의견을 묶은 결과 ([csv](voc/20261210_voc_opinions_v1.csv), [전체 csv](voc/20261210_voc_all_v1.csv)) |
+| [현장 설문 응답 (pdf)](voc/20261216_field_survey_response_v1.pdf) | 안경 제조·유통 현장 설문 Google Forms 응답 1건 화면 저장본 (2026-12-16, 27쪽) |
 | [안경 산업 실태 분석](valuechain/20261215_eyewear_industry_analysis_v1.md) ([html](valuechain/20261215_eyewear_industry_analysis_v1.html)) | 구조도, 5가지 힘, 가치사슬, KOSIS·DART 수치 |
 | [시연 데이터 v3](data/20261211_demo_data_v3.md) | README 시연 제품 M-07 등 지어낸 데이터 설명 |
 | [구현 확인표](20261217_implementation_check_v1.md) | 2026-12-17 기준 무엇이 되는지 |
@@ -29,7 +30,7 @@
 
 | 폴더 | 넣는 것 | 대표 문서 |
 | --- | --- | --- |
-| [voc/](voc/) | 현장 의견 조사 결과 (합치기 전 30개는 `backup/`) | [의견 모음](voc/20261210_voc_opinions_v1.md) |
+| [voc/](voc/) | 현장 의견 조사 결과, 현장 설문 응답 (합치기 전 30개는 `backup/`) | [의견 모음](voc/20261210_voc_opinions_v1.md) |
 | [valuechain/](valuechain/) | 산업 밸류체인, 실태 분석, 업계 흐름도 | [대구 안경 밸류체인](valuechain/20261208_daegu_eyewear_valuechain_v1.md) · [업계 흐름도](valuechain/20261215_eyewear_industry_flow_v1.html) |
 | [customer/](customer/) | 페르소나 조사, 수출 고객 여정, 페인포인트 | [여정 지도](customer/20261208_export_journey_v1.md) · [페인포인트 v3](customer/20261210_painpoint_v3.md) |
 | [matching/](matching/) | 매칭 기준과 레퍼런스 | [안경원 매칭 레퍼런스 v2](matching/20261215_match_reference_v2.md) |

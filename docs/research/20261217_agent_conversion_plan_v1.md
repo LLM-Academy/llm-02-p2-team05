@@ -1,6 +1,6 @@
 # 에이전트 아닌 것 → 에이전트로 바꾸는 목록
 
-도면: `presentation/20261218/backup/20261217_agent_blueprints_v1.html` (0 전체, 1~4 기능별).
+도면: `docs/agent/20261217_agent_blueprints_v1.html` (0 전체, 1~4 기능별).
 기준: 2026-12-17 `apps/server` 코드 확인.
 
 ## "에이전트"의 기준 (코드 기준)
