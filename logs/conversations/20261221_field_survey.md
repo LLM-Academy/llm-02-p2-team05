@@ -3,7 +3,7 @@
 - 날짜: 2026-12-21
 - 담당: LEE SOJUNG
 - 도구: Claude Code (로컬)
-- 브랜치 / PR: `docs/research-field-survey` / [확인 필요]
+- 브랜치 / PR: `docs/research-field-survey` / #516
 
 ## 요청
 - "설문조사도 넣어줘": 안경 제조·유통 현장 설문(Google Forms) 응답 화면을 저장한 PDF를 저장소에 넣기
