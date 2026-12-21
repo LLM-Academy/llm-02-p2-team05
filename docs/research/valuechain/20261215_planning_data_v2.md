@@ -15,7 +15,7 @@
 | 가정 | 우리가 임의로 둔 값 |
 
 - 근거 문서: `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md`(이하 "산업 실태 분석"), `docs/research/valuechain/20261215_optical_shop_market_v1.md`, `docs/research/20261208_painpoint_v1.md`, `docs/research/20261208_daegu_eyewear_voc_v1.md`, `docs/research/20261208_eyewear_export_marketing_valuechain_v1.md`.
-- 원자료(raw)는 `presentation/20261215/backup/20261215_planning_raw_v1.csv`에 214행(머리글 제외)으로 있다(분류, 항목, 기간, 값, 단위, 출처, 신뢰도, 비고).
+- 원자료(raw)는 `docs/research/valuechain/20261215_planning_raw_v1.csv`에 214행(머리글 제외)으로 있다(분류, 항목, 기간, 값, 단위, 출처, 신뢰도, 비고).
 - 계산한 증감률은 표의 숫자로 우리가 직접 구했다.
 
 ## 1. 핵심 수치 한눈에 보기
@@ -245,7 +245,7 @@
 
 ## 12. 원자료(raw)
 
-- 파일: `presentation/20261215/backup/20261215_planning_raw_v1.csv` (UTF-8 BOM, 엑셀에서 바로 열림).
+- 파일: `docs/research/valuechain/20261215_planning_raw_v1.csv` (UTF-8 BOM, 엑셀에서 바로 열림).
 - 분류: 무역, 대구 제조업체, 대구 도매업, 대구 비중, 자체 브랜드, 제조업(10명 이상), 안경원·도매, 브랜드·체인 재무(DART), 제조 몫, 정부 지원, 판로(온라인·오프라인), 판촉물 비용, 시장, 현장 목소리.
 - 위 본문의 표는 이 CSV에서 읽기 쉽게 옮긴 것이다. 숫자를 고칠 때는 CSV를 먼저 고치고 본문을 맞춘다.
 - 별도 원자료: 전국 안경원 인허가 18,838건을 지역별로 집계한 `docs/research/valuechain/20261215_optical_shops_by_region_v1.csv`, VOC 957건(`docs/research/20261208_daegu_eyewear_voc_v2.csv`).
