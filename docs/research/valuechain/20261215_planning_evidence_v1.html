@@ -47,7 +47,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 </table>
 <ul>
 <li>근거 문서: <code>docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md</code>(이하 "산업 실태 분석"), <code>docs/research/valuechain/20261215_optical_shop_market_v1.md</code>, <code>docs/research/20261208_painpoint_v1.md</code>, <code>docs/research/20261208_daegu_eyewear_voc_v1.md</code>, <code>docs/research/20261208_eyewear_export_marketing_valuechain_v1.md</code>.</li>
-<li>원자료(raw)는 <code>presentation/20261215/backup/20261215_planning_raw_v1.csv</code>에 214행(머리글 제외)으로 있다(분류, 항목, 기간, 값, 단위, 출처, 신뢰도, 비고).</li>
+<li>원자료(raw)는 <code>docs/research/valuechain/20261215_planning_raw_v1.csv</code>에 214행(머리글 제외)으로 있다(분류, 항목, 기간, 값, 단위, 출처, 신뢰도, 비고).</li>
 <li>계산한 증감률은 표의 숫자로 우리가 직접 구했다.</li>
 </ul>
 <h2>1. 핵심 수치 한눈에 보기</h2>
@@ -779,7 +779,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 </ul>
 <h2>12. 원자료(raw)</h2>
 <ul>
-<li>파일: <code>presentation/20261215/backup/20261215_planning_raw_v1.csv</code> (UTF-8 BOM, 엑셀에서 바로 열림).</li>
+<li>파일: <code>docs/research/valuechain/20261215_planning_raw_v1.csv</code> (UTF-8 BOM, 엑셀에서 바로 열림).</li>
 <li>분류: 무역, 대구 제조업체, 대구 도매업, 대구 비중, 자체 브랜드, 제조업(10명 이상), 안경원·도매, 브랜드·체인 재무(DART), 제조 몫, 정부 지원, 판로(온라인·오프라인), 판촉물 비용, 시장, 현장 목소리.</li>
 <li>위 본문의 표는 이 CSV에서 읽기 쉽게 옮긴 것이다. 숫자를 고칠 때는 CSV를 먼저 고치고 본문을 맞춘다.</li>
 <li>별도 원자료: 전국 안경원 인허가 18,838건을 지역별로 집계한 <code>docs/research/valuechain/20261215_optical_shops_by_region_v1.csv</code>, VOC 957건(<code>docs/research/20261208_daegu_eyewear_voc_v2.csv</code>).</li>
@@ -1369,7 +1369,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 <li>작성일: 2026-12-15</li>
 <li>성격: 기획안 보강 초안. 팀 확인 전입니다.</li>
 <li>표기: <code>[원문]</code> 공식 자료 원문 확인, <code>[기사]</code> 기사 인용, <code>[발표자료]</code> 12/15 발표 PDF에 적힌 수치(원 출처는 발표 각주), <code>[가설]</code> 확인 전 생각, <code>[미검증]</code> 근거 부족, <code>[결정 필요]</code> 팀이 정할 것</li>
-<li>근거 문서: <a href="../research/valuechain/20261215_eyewear_industry_analysis_v1.md">안경 산업 실태 분석 v1</a>, <a href="../research/valuechain/20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a>, <a href="service/20261211_mvp_definition_v2.md">MVP 정의서 v2</a>, <a href="feedback/20261211_presentation_feedback_v1.md">12/11 발표 피드백</a></li>
+<li>근거 문서: <a href="20261215_eyewear_industry_analysis_v1.md">안경 산업 실태 분석 v1</a>, <a href="20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a>, <a href="../../plan/service/20261211_mvp_definition_v2.md">MVP 정의서 v2</a>, <a href="../../plan/feedback/20261211_presentation_feedback_v1.md">12/11 발표 피드백</a></li>
 <li>"스왑분석"은 SWOT 분석으로 읽었습니다. 다른 분석이면 알려 주세요.</li>
 </ul>
 <h2>1. 이번 피드백과 어디서 고치나</h2>
@@ -1563,12 +1563,12 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 <td>매칭 기준이 안경원이 보기에 "맞다"</td>
 <td>안경원 평가 "맞다"가 우리 추천 50% 미만, 또는 규칙 기반 기본값과 차이 없음</td>
 <td>안경원 5곳에 추천 결과를 보여 주고 맞음 표시 받기. 무작위 추천과 비교</td>
-<td>기준 설계는 있음 (<a href="../agent/20261215_shop_match_v1.md">매칭 설계</a>). <strong>실제 평가 없음</strong></td>
+<td>기준 설계는 있음 (<a href="../../agent/20261215_shop_match_v1.md">매칭 설계</a>). <strong>실제 평가 없음</strong></td>
 </tr>
 <tr>
 <td>H5 결과</td>
 <td>안경원이 승인된 자료를 보고 샘플을 문의한다</td>
-<td>팀 밖 5곳 중 문의 3곳 미만 (<a href="service/20261211_mvp_definition_v2.md">MVP 정의서 v2</a> 기준)</td>
+<td>팀 밖 5곳 중 문의 3곳 미만 (<a href="../../plan/service/20261211_mvp_definition_v2.md">MVP 정의서 v2</a> 기준)</td>
 <td>팀 밖 사용 확인, 문의 저장 기록</td>
 <td>12/15 확인 예정, 결과 미기록</td>
 </tr>
@@ -1663,7 +1663,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 </tbody>
 </table>
 <ul>
-<li>이전 판단: 업체 직접 문의는 12/09에 보류했습니다 (<a href="persona/20261210_jtbd_v2.md">JTBD v2</a> <code>[보류]</code>). 보류를 풀지 팀이 정해야 합니다 <code>[결정 필요]</code>. 풀기 어렵다면 <strong>대안</strong>은 지인 소개 인터뷰와, 안경원 쪽 질문만이라도 먼저 하는 것입니다.</li>
+<li>이전 판단: 업체 직접 문의는 12/09에 보류했습니다 (<a href="../../plan/persona/20261210_jtbd_v2.md">JTBD v2</a> <code>[보류]</code>). 보류를 풀지 팀이 정해야 합니다 <code>[결정 필요]</code>. 풀기 어렵다면 <strong>대안</strong>은 지인 소개 인터뷰와, 안경원 쪽 질문만이라도 먼저 하는 것입니다.</li>
 <li>연락처·실제 응답 원문은 저장소에 올리지 않습니다 (CLAUDE.md 개인정보 규칙). 요약과 숫자만 남깁니다.</li>
 </ul>
 <h3>4-3. 인터뷰 질문 초안</h3>
@@ -1673,12 +1673,12 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 3. 카탈로그 PDF나 디자인 파일은 이미 있나요? 어떤 형식인가요? (PDF 올리기 기능의 전제)
 4. 정부 브랜드 쇼나 수주회에 나가 보셨나요? 거기서 쓰는 자료는요?
 5. 이런 자료를 대신 만들어 주는 서비스가 있다면 어떤 조건에서 쓰겠나요? 얼마까지요?</p>
-<p><strong>안경원 (H2, 실무 고민)</strong> : <a href="../research/valuechain/20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a> 6절의 질문표를 그대로 씁니다. 추가로:
+<p><strong>안경원 (H2, 실무 고민)</strong> : <a href="20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a> 6절의 질문표를 그대로 씁니다. 추가로:
 1. 새 브랜드 연락이 오면 어떻게 처음 확인하나요? (영업사원, 도매몰, 수주회, 지인)
 2. 어떤 자료가 있으면 "한번 들여 볼까" 하게 되나요? 지금까지 받아 본 자료 중 좋았던 것은요?
 3. 매칭 결과를 보여 주면: 이 추천 이유가 납득되나요?</p>
 <h2>5. 안경원이 브랜드를 가져올 때의 실무 고민</h2>
-<p>공개 자료로 확인된 것과 <strong>아직 못 채운 것</strong>을 나눠 발표에 씁니다. 근거는 <a href="../research/valuechain/20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a>입니다.</p>
+<p>공개 자료로 확인된 것과 <strong>아직 못 채운 것</strong>을 나눠 발표에 씁니다. 근거는 <a href="20261215_optical_shop_sourcing_v1.md">안경원 매입 조사 v1</a>입니다.</p>
 <table>
 <thead>
 <tr>
@@ -1778,7 +1778,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 </tbody>
 </table>
 <h3>6-2. 매칭 기준을 발표에서 어떻게 보이나 (제안)</h3>
-<p>현재 설계는 <strong>코드가 후보를 거르고 AI는 이유만 씁니다</strong>(<a href="../agent/20261215_agent_redesign_v1.md">에이전트 재설계</a>, 12/15 발표 슬라이드 19). 발표에서는 "AI가 골랐다"가 아니라 <strong>기준 표</strong>를 보여 주는 편이 기술 강조가 됩니다.</p>
+<p>현재 설계는 <strong>코드가 후보를 거르고 AI는 이유만 씁니다</strong>(<a href="../../agent/20261215_agent_redesign_v1.md">에이전트 재설계</a>, 12/15 발표 슬라이드 19). 발표에서는 "AI가 골랐다"가 아니라 <strong>기준 표</strong>를 보여 주는 편이 기술 강조가 됩니다.</p>
 <table>
 <thead>
 <tr>
@@ -1816,11 +1816,11 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 </tbody>
 </table>
 <ul>
-<li><strong>설명할 수 없는 값을 쓰지 않는다</strong>는 것이 우리 기준입니다. 점수 식의 세부는 <a href="../agent/20261215_shop_match_v1.md">매칭 설계</a>에서 가져옵니다 (이 문서에서 숫자를 새로 정하지 않았습니다).</li>
+<li><strong>설명할 수 없는 값을 쓰지 않는다</strong>는 것이 우리 기준입니다. 점수 식의 세부는 <a href="../../agent/20261215_shop_match_v1.md">매칭 설계</a>에서 가져옵니다 (이 문서에서 숫자를 새로 정하지 않았습니다).</li>
 <li>아직 비교 기준(규칙만으로 한 추천 vs AI 이유)에서 AI가 더하는 가치는 측정하지 않았습니다 <code>[미검증]</code>. H4 검증에서 같이 봅니다.</li>
 </ul>
 <h2>7. 페르소나: 쓰는 사람과 안 쓰는 사람</h2>
-<p>기존 <a href="persona/20261208_persona_profile_v1.md">페르소나 프로필</a>과 <a href="persona/20261210_jtbd_v2.md">JTBD v2</a>에 맞춰 읽어 주세요. 아래는 <strong>발표용 비교</strong> 초안이고, 수치는 가설입니다.</p>
+<p>기존 <a href="../../plan/persona/20261208_persona_profile_v1.md">페르소나 프로필</a>과 <a href="../../plan/persona/20261210_jtbd_v2.md">JTBD v2</a>에 맞춰 읽어 주세요. 아래는 <strong>발표용 비교</strong> 초안이고, 수치는 가설입니다.</p>
 <h3>대구 소형 자체 브랜드 제조사 대표 (직원 1~4명)</h3>
 <table>
 <thead>
@@ -2007,7 +2007,7 @@ code{background:#f2f2f2;padding:0 2px;font-size:9pt;word-break:break-all}
 <li>문어체 대신 구어체(~예요, ~거든요, ~인데요)를 섞습니다. 모든 문장을 "~합니다"로 끝내지 않습니다.</li>
 <li>"AI가 ~을 수행합니다" 대신 사람 이야기로: "사장님이 PDF를 올리면 칸이 채워져요."</li>
 <li>대본은 한 문장을 소리 내어 읽었을 때 숨이 한 번에 끝나는 길이로 자릅니다.</li>
-<li>어색한 표현이 나오면 발표자 본인이 입에 붙는 말로 바꿉니다. (대본은 <a href="../pitch/script.md">docs/pitch/script.md</a> 참고, 이 문서에서는 고치지 않았습니다.)</li>
+<li>어색한 표현이 나오면 발표자 본인이 입에 붙는 말로 바꿉니다. (대본은 <a href="../../pitch/script.md">docs/pitch/script.md</a> 참고, 이 문서에서는 고치지 않았습니다.)</li>
 </ul>
 <h2>11. 다음에 할 일 (제안)</h2>
 <ol>

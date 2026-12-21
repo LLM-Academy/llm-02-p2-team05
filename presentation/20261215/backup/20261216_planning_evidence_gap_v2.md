@@ -3,7 +3,7 @@
 - 작성일: 2026-12-16
 - 대상: `presentation/20261215/20261215_planning_infographic_v4.html` (발표용 v4, 이하 "v4")
 - v1 대비: v1(`20261216_planning_evidence_gap_v1.md`)의 8개 항목을 원자료와 다시 맞춰 봤고, 새로 찾은 불일치 4건을 추가했습니다.
-- 근거로 본 것: 원자료 `presentation/20261215/backup/20261215_planning_raw_v1.csv`, 분석 문서 `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md`, 12/15 가설 문서 `presentation/20261215/backup/20261215_daegu_hypothesis_v1.md`, 12/15 멘토링 피드백 `docs/plan/feedback/20261215_mentoring_feedback_v1.md`(피드백이며 근거 아님).
+- 근거로 본 것: 원자료 `docs/research/valuechain/20261215_planning_raw_v1.csv`, 분석 문서 `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md`, 12/15 가설 문서 `docs/plan/feedback/20261215_daegu_hypothesis_v1.md`, 12/15 멘토링 피드백 `docs/plan/feedback/20261215_mentoring_feedback_v1.md`(피드백이며 근거 아님).
 - 표기: `[원문]` 원자료에서 확인, `[기사]` 기사 인용, `[확인 필요]` 출처나 측정 방식이 확인되지 않음, `[미검증]` 원문을 열지 않음, `[미확인]` 찾지 못함
 
 ## 0. v1 이후 달라진 것
@@ -69,8 +69,8 @@
 
 ## 관련 파일
 
-- `presentation/20261215/backup/20261215_planning_raw_v1.csv` (42·47행: 대구 667·617, 48행: 1~4명 536, 85–92행: 서비스업조사 안경원)
-- `presentation/20261215/backup/20261215_daegu_hypothesis_v1.md` (H1–H6, 52행 감소율 불일치)
+- `docs/research/valuechain/20261215_planning_raw_v1.csv` (42·47행: 대구 667·617, 48행: 1~4명 536, 85–92행: 서비스업조사 안경원)
+- `docs/plan/feedback/20261215_daegu_hypothesis_v1.md` (H1–H6, 52행 감소율 불일치)
 - `docs/research/valuechain/20261215_eyewear_industry_analysis_v1.md` (363행 667/893 주석)
 - `docs/research/data/20261208_crosscheck_v1.md` (979 vs 893 해결 불가 기록)
 - `docs/plan/feedback/20261215_mentoring_feedback_v1.md` (12/15 피드백 md, 이번에 추가)
